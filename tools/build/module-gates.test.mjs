@@ -1362,6 +1362,12 @@ test('checkViewReads: auch tile/*.js', () => {
   assert.deepEqual(checkViewReads([tile]), ['view: tile/tile.js: stateManager im view-Block — Arbeitsblätter über ctx.source lesen']);
 });
 
+test('checkViewReads: runs imported from another file of the module', () => {
+  const base = appWith({ 'viewmodel/runs.js': 'export const runs = { go: asyncTask({ async run() { return this._ui.services.stateManager.get("a"); } }) };\n' });
+  const vm = { path: 'viewmodel/viewmodel.js', text: "import { runs } from './runs.js';\nexport default createModule({ asyncTasks: runs });\n" };
+  assert.deepEqual(checkViewReads([vm], base), ['view: viewmodel/viewmodel.js: stateManager in asyncTasks.go.run — Arbeitsblätter über ctx.source lesen']);
+});
+
 test('checkSchemaLiteral: default als Funktion des Kontexts', () => {
   const src = `import { defineModel, number } from 'core/model.js';
 export const State = defineModel({ fields: {

@@ -25,7 +25,7 @@ import { BOOKS } from '../../js/core/references-books.js';
 import { readExampleOwners } from './example-catalog.mjs';
 import { CONVERTED_MODULES } from './converted-modules.mjs';
 import { VIEW_READ_EXEMPTIONS } from './view-read-exemptions.mjs';
-import { readViewmodelAsyncTasks, checkAsyncTaskRefs, checkAsyncTaskDecls, asyncTaskHelpKeys } from './async-task-gates.mjs';
+import { asyncTaskBlocks, readViewmodelAsyncTasks, checkAsyncTaskRefs, checkAsyncTaskDecls, checkAsyncTasksRef, asyncTaskHelpKeys } from './async-task-gates.mjs';
 
 /**
  * Alle Dateien eines Moduls, relativ zum Modulordner, POSIX, sortiert.
@@ -973,16 +973,13 @@ export function checkTileDerivedReuse(files) {
 
 /**
  * Die `run`-Glieder der `asyncTasks`-Deklarationen (Namen aus readViewmodelAsyncTasks).
- * @param {string} text
+ * @param {string} text @param {string} [file] path of the file, for runs from imports
  * @returns {Array<[string, import('typescript').Node]>}
  */
-function asyncTaskRuns(text) {
-  const names = Object.keys(readViewmodelAsyncTasks(text));
-  const arg = factoryArgument(ts.createSourceFile('viewmodel.js', text, ts.ScriptTarget.Latest, true));
-  const block = arg?.properties.find((p) => ts.isPropertyAssignment(p) && keyOf(p) === 'asyncTasks');
-  if (!block || !ts.isPropertyAssignment(block) || !ts.isObjectLiteralExpression(block.initializer)) return [];
+function asyncTaskRuns(text, file) {
+  const names = Object.keys(readViewmodelAsyncTasks(text, file));
   const out = [];
-  for (const p of block.initializer.properties) {
+  for (const p of asyncTaskBlocks(text, file).blocks.flatMap((b) => [...b.properties])) {
     const name = ts.isPropertyAssignment(p) ? keyOf(p) : null;
     if (!name || !names.includes(name) || !ts.isCallExpression(p.initializer)) continue;
     const def = p.initializer.arguments[0];
@@ -1125,7 +1122,7 @@ export function checkViewReads(files, base, exemptions = []) {
       find(sf);
       if (called && !factoryArgument(sf)) out.push(`view: ${path}: ${called}-Argument ist kein Objektliteral — view-Block nicht prüfbar`);
     }
-    for (const [name, run] of asyncTaskRuns(text)) scan(run, `in asyncTasks.${name}.run`);
+    for (const [name, run] of asyncTaskRuns(text, base ? join(base, path) : undefined)) scan(run, `in asyncTasks.${name}.run`);
   }
   for (const e of exemptions) {
     if (!used.has(e)) out.push(`view: Ausnahme ${e.file} › ${e.member} (${e.names.join(', ')}) trifft nichts — aus view-read-exemptions.mjs entfernen`);
@@ -1999,6 +1996,7 @@ export async function checkConvertedModule(appDir, id, ctx = {}) {
   out.push(...checkViewReads(js, base, VIEW_READ_EXEMPTIONS[id] ?? []));
   out.push(...checkCtxDataReads(js));
   out.push(...checkCommandsRef(js, base));
+  out.push(...checkAsyncTasksRef(js, base));
   out.push(...checkAsyncTaskDecls(js));
   const cssPath = 'resources/style.css';
   out.push(...checkPickerCss(paths.includes(cssPath) ? read(cssPath) : null));
@@ -2063,7 +2061,7 @@ export async function checkConvertedModule(appDir, id, ctx = {}) {
       const commands = new Set([...Object.keys(schema?.commands ?? {}), ...Object.keys(vmCommands)]);
       out.push(...checkWidgetTemplates(templates, { widgets, schema, stateSchema, viewNames: vmNames, tileText, tileFile: (p) => join(base, p), algoIds: loadAlgoIds(appDir), commands }));
       out.push(...checkCommandRefs(templates, schema, formSchemas, vmCommands));
-      const asyncTasks = existsSync(vmFile) ? readViewmodelAsyncTasks(readFileSync(vmFile, 'utf8')) : {};
+      const asyncTasks = existsSync(vmFile) ? readViewmodelAsyncTasks(readFileSync(vmFile, 'utf8'), vmFile) : {};
       out.push(...checkAsyncTaskRefs(templates, asyncTasks));
       if (existsSync(vmFile)) out.push(...checkHistoryOption(readFileSync(vmFile, 'utf8'), undefined, schema));
       out.push(...checkFileDropRefs(templates, existsSync(vmFile) ? viewMemberNamesOf(tileText('viewmodel/viewmodel.js'), vmFile) : []));

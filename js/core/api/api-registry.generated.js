@@ -11693,6 +11693,62 @@ export const API_REGISTRY = {
         "keysOf": "clearMarks",
         "keysHelp": "actions.clearMarks.params",
         "keys": {}
+      },
+      "toWorksheet": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "toWorksheet",
+        "keysHelp": "asyncTasks.toWorksheet.params",
+        "keys": {},
+        "task": "toWorksheet",
+        "op": "start",
+        "helpKey": "asyncTasks.toWorksheet.help"
+      },
+      "toWorksheet.cancel": {
+        "target": "asyncTask",
+        "task": "toWorksheet",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.toWorksheet.cancel.help"
+      },
+      "openPareto": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "openPareto",
+        "keysHelp": "asyncTasks.openPareto.params",
+        "keys": {},
+        "task": "openPareto",
+        "op": "start",
+        "helpKey": "asyncTasks.openPareto.help"
+      },
+      "openPareto.cancel": {
+        "target": "asyncTask",
+        "task": "openPareto",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.openPareto.cancel.help"
       }
     },
     "fields": {
@@ -11747,9 +11803,26 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false,
         "derived": true
+      },
+      "asyncTasks": {
+        "type": "object",
+        "help": "",
+        "bulk": false,
+        "derived": true
       }
     },
-    "asyncTasks": [],
+    "asyncTasks": [
+      {
+        "name": "toWorksheet",
+        "auto": false,
+        "params": []
+      },
+      {
+        "name": "openPareto",
+        "auto": false,
+        "params": []
+      }
+    ],
     "viewFields": [
       "tab"
     ],
@@ -31039,6 +31112,34 @@ export const API_REGISTRY = {
         "keysOf": "clearDecision",
         "keysHelp": "actions.clearDecision.params",
         "keys": {}
+      },
+      "handOverDecision": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "handOverDecision",
+        "keysHelp": "asyncTasks.handOverDecision.params",
+        "keys": {},
+        "task": "handOverDecision",
+        "op": "start",
+        "helpKey": "asyncTasks.handOverDecision.help"
+      },
+      "handOverDecision.cancel": {
+        "target": "asyncTask",
+        "task": "handOverDecision",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.handOverDecision.cancel.help"
       }
     },
     "fields": {
@@ -31218,9 +31319,21 @@ export const API_REGISTRY = {
             }
           }
         }
+      },
+      "asyncTasks": {
+        "type": "object",
+        "help": "",
+        "bulk": false,
+        "derived": true
       }
     },
-    "asyncTasks": [],
+    "asyncTasks": [
+      {
+        "name": "handOverDecision",
+        "auto": false,
+        "params": []
+      }
+    ],
     "viewFields": [],
     "settable": [
       "method",
@@ -35992,6 +36105,34 @@ export const API_REGISTRY = {
             "help": ""
           }
         }
+      },
+      "createComparison": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "createComparison",
+        "keysHelp": "asyncTasks.createComparison.params",
+        "keys": {},
+        "task": "createComparison",
+        "op": "start",
+        "helpKey": "asyncTasks.createComparison.help"
+      },
+      "createComparison.cancel": {
+        "target": "asyncTask",
+        "task": "createComparison",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.createComparison.cancel.help"
       }
     },
     "fields": {
@@ -36099,9 +36240,21 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false,
         "derived": true
+      },
+      "asyncTasks": {
+        "type": "object",
+        "help": "",
+        "bulk": false,
+        "derived": true
       }
     },
-    "asyncTasks": [],
+    "asyncTasks": [
+      {
+        "name": "createComparison",
+        "auto": false,
+        "params": []
+      }
+    ],
     "viewFields": [
       "activeVocId"
     ],

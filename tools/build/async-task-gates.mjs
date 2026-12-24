@@ -10,7 +10,9 @@
  * (`asyncTaskHelpKeys`). Befunde `<gate>: <pfad im Modul>: <Text>`; leer = grün.
  */
 import ts from 'typescript';
+import { join } from 'node:path';
 import { TAG, camel, keyOf, parseJs, bodyEnd } from './template-scan.mjs';
+import { resolvePart } from './view-names.mjs';
 
 const CONTAINER = /(?:^|\s)x-async-task="\s*([^"]*?)\s*"/;
 const CHILD = /(?:^|\s)x-async-task-(start|cancel|progress|error)(?=[\s=/]|$)/g;
@@ -52,34 +54,67 @@ function scan(html) {
 }
 
 /**
- * Tasks aus `asyncTasks: { name: asyncTask({ … }) }` in viewmodel/viewmodel.js.
- * Was kein erkennbares Literal ist, bleibt außen vor.
- * @param {string} text Inhalt von viewmodel/viewmodel.js
- * @returns {Record<string, { params: Record<string, true>, auto: boolean }>}
+ * The object literals behind `asyncTasks` in viewmodel/viewmodel.js: written in
+ * place, or behind an identifier (`asyncTasks: runs`, `asyncTasks,`) in the same
+ * file or a relative import. A node knows its own file (`getSourceFile()`).
+ * @param {string} text content of viewmodel/viewmodel.js
+ * @param {string} [file] its path, to resolve imports
+ * @returns {{ blocks: import('typescript').ObjectLiteralExpression[], unresolved: string[] }}
  */
-export function readViewmodelAsyncTasks(text) {
-  const out = {};
+export function asyncTaskBlocks(text, file) {
+  const blocks = [];
+  const unresolved = [];
+  const sf = parseJs(file ?? 'viewmodel.js', text);
   const visit = (n) => {
-    const block = ts.isPropertyAssignment(n) && keyOf(n) === 'asyncTasks' && ts.isObjectLiteralExpression(n.initializer) ? n.initializer : null;
-    if (block) {
-      for (const p of block.properties) {
-        const name = ts.isPropertyAssignment(p) ? keyOf(p) : null;
-        if (!name || !isAsyncTaskCall(p.initializer)) continue;
-        const arg = p.initializer.arguments[0];
-        const def = arg && ts.isObjectLiteralExpression(arg) ? arg : null;
-        const params = def ? propOf(def, 'params') : null;
-        const auto = def ? propOf(def, 'auto') : null;
-        out[name] = { params: {}, auto: Boolean(auto && ts.isPropertyAssignment(auto) && auto.initializer.kind === ts.SyntaxKind.TrueKeyword) };
-        if (params && ts.isPropertyAssignment(params) && ts.isObjectLiteralExpression(params.initializer)) {
-          for (const q of params.initializer.properties) { const k = ts.isPropertyAssignment(q) || ts.isShorthandPropertyAssignment(q) ? keyOf(q) : null; if (k) out[name].params[k] = true; }
-        }
-      }
-      return;
+    const shorthand = ts.isShorthandPropertyAssignment(n);
+    if ((shorthand || ts.isPropertyAssignment(n)) && keyOf(n) === 'asyncTasks') {
+      const value = shorthand ? n.name : n.initializer;
+      const block = ts.isIdentifier(value) ? resolvePart(sf, value.text, file) : value;
+      if (block && ts.isObjectLiteralExpression(block)) { blocks.push(block); return; }
+      if (ts.isIdentifier(value)) { unresolved.push(value.text); return; }
     }
     ts.forEachChild(n, visit);
   };
-  visit(parseJs('viewmodel.js', text));
+  visit(sf);
+  return { blocks, unresolved };
+}
+
+/**
+ * Tasks aus `asyncTasks: { name: asyncTask({ … }) }` in viewmodel/viewmodel.js,
+ * auch hinter einem Bezeichner (`asyncTaskBlocks`). Was kein erkennbares Literal
+ * ist, bleibt außen vor; einen unauflösbaren Bezeichner meldet `checkAsyncTasksRef`.
+ * @param {string} text Inhalt von viewmodel/viewmodel.js
+ * @param {string} [file] Pfad der Datei, für Abläufe aus Importen
+ * @returns {Record<string, { params: Record<string, true>, auto: boolean }>}
+ */
+export function readViewmodelAsyncTasks(text, file) {
+  const out = {};
+  for (const p of asyncTaskBlocks(text, file).blocks.flatMap((b) => [...b.properties])) {
+    const name = ts.isPropertyAssignment(p) ? keyOf(p) : null;
+    if (!name || !isAsyncTaskCall(p.initializer)) continue;
+    const arg = p.initializer.arguments[0];
+    const def = arg && ts.isObjectLiteralExpression(arg) ? arg : null;
+    const params = def ? propOf(def, 'params') : null;
+    const auto = def ? propOf(def, 'auto') : null;
+    out[name] = { params: {}, auto: Boolean(auto && ts.isPropertyAssignment(auto) && auto.initializer.kind === ts.SyntaxKind.TrueKeyword) };
+    if (params && ts.isPropertyAssignment(params) && ts.isObjectLiteralExpression(params.initializer)) {
+      for (const q of params.initializer.properties) { const k = ts.isPropertyAssignment(q) || ts.isShorthandPropertyAssignment(q) ? keyOf(q) : null; if (k) out[name].params[k] = true; }
+    }
+  }
   return out;
+}
+
+/**
+ * Gate: an `asyncTasks` identifier that does not lead to an object literal is
+ * reported; otherwise its runs are silently missing in every gate and in the API registry.
+ * @param {{ path: string, text: string }[]} files
+ * @param {string} [base] module folder, to read imports
+ * @returns {string[]}
+ */
+export function checkAsyncTasksRef(files, base) {
+  return files.filter((f) => f.path === 'viewmodel/viewmodel.js').flatMap(({ path, text }) => (
+    asyncTaskBlocks(text, base ? join(base, path) : undefined).unresolved
+      .map((name) => `asyncTask: ${path}: asyncTasks (${name}) nicht auflösbar — Abläufe nicht prüfbar`)));
 }
 
 /**

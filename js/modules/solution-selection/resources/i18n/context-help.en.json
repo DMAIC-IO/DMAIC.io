@@ -177,11 +177,19 @@
       "params": {
         "command": "An empty object; the command takes no arguments."
       }
+    },
+    "handOverDecision": {
+      "params": {
+        "command": "An empty object; the run takes no input."
+      }
     }
   },
   "asyncTasks": {
     "handOverDecision": {
-      "help": "Adds a task to implement the chosen solution to the first task list of the project and opens it. Without a task list one is created. Every hand-over adds another task. Disabled without a decision."
+      "help": "Adds a task to implement the chosen solution to the first task list of the project and opens it. Without a task list one is created. Every hand-over adds another task. Disabled without a decision.",
+      "cancel": {
+        "help": "Stops waiting for the hand-over. A task that is already being created may still appear."
+      }
     }
   },
   "types": {

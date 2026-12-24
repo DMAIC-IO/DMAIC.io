@@ -154,14 +154,30 @@
       "params": {
         "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
       }
+    },
+    "toWorksheet": {
+      "params": {
+        "command": "Ein leeres Objekt; der Ablauf nimmt keine Angaben."
+      }
+    },
+    "openPareto": {
+      "params": {
+        "command": "Ein leeres Objekt; der Ablauf nimmt keine Angaben."
+      }
     }
   },
   "asyncTasks": {
     "toWorksheet": {
-      "help": "Legt ein neues Arbeitsblatt mit einer Zeile je Kategorie und Spalte an und öffnet es. Es ist eine Kopie: Spätere Striche ändern es nicht."
+      "help": "Legt ein neues Arbeitsblatt mit einer Zeile je Kategorie und Spalte an und öffnet es. Es ist eine Kopie: Spätere Striche ändern es nicht.",
+      "cancel": {
+        "help": "Wartet nicht länger auf das neue Arbeitsblatt. Was schon angelegt wird, kann trotzdem entstehen."
+      }
     },
     "openPareto": {
-      "help": "Legt ein neues Arbeitsblatt mit den Zahlen und dazu ein Pareto-Diagramm der Kategorien an und öffnet das Diagramm. Beides ist eine Kopie: Spätere Striche ändern sie nicht."
+      "help": "Legt ein neues Arbeitsblatt mit den Zahlen und dazu ein Pareto-Diagramm der Kategorien an und öffnet das Diagramm. Beides ist eine Kopie: Spätere Striche ändern sie nicht.",
+      "cancel": {
+        "help": "Wartet nicht länger auf Arbeitsblatt und Diagramm. Was schon angelegt wird, kann trotzdem entstehen."
+      }
     }
   },
   "types": {

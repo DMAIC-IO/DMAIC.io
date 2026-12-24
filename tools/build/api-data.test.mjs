@@ -124,6 +124,15 @@ test('collectApiData: die Vorschau-Adapter des doe-planner stehen nicht auf der 
   assert.ok('setPreviewCell' in actions && 'setPreviewCells' in actions, 'die Modell-Kommandos der Vorschau bleiben');
 });
 
+test('collectApiData: runs declared in a file of their own are on the API', async () => {
+  const { modules } = await collectApiData(join(import.meta.dirname, '..', '..'));
+  const runs = (id) => modules[id].asyncTasks.map((t) => t.name).sort();
+  assert.deepEqual(runs('data-collection-plan'), ['openPareto', 'toWorksheet']);
+  assert.deepEqual(runs('solution-selection'), ['handOverDecision']);
+  assert.deepEqual(runs('voc-ctx-tree'), ['createComparison']);
+  assert.ok('createComparison' in modules['voc-ctx-tree'].actions && 'createComparison.cancel' in modules['voc-ctx-tree'].actions);
+});
+
 test('collectApiData: morphological-box nennt seine Invarianten in Deklarationsreihenfolge', async () => {
   const appDir = join(import.meta.dirname, '..', '..');
   const { modules } = await collectApiData(appDir);

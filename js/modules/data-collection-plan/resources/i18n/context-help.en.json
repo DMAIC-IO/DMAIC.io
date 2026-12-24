@@ -154,14 +154,30 @@
       "params": {
         "command": "An empty object; the command takes no arguments."
       }
+    },
+    "toWorksheet": {
+      "params": {
+        "command": "An empty object; the run takes no input."
+      }
+    },
+    "openPareto": {
+      "params": {
+        "command": "An empty object; the run takes no input."
+      }
     }
   },
   "asyncTasks": {
     "toWorksheet": {
-      "help": "Creates a new worksheet with one row per category and column and opens it. It is a copy: later marks do not change it."
+      "help": "Creates a new worksheet with one row per category and column and opens it. It is a copy: later marks do not change it.",
+      "cancel": {
+        "help": "Stops waiting for the new worksheet. What is already being created may still appear."
+      }
     },
     "openPareto": {
-      "help": "Creates a new worksheet with the counts and a Pareto chart of the categories, and opens the chart. Both are copies: later marks do not change them."
+      "help": "Creates a new worksheet with the counts and a Pareto chart of the categories, and opens the chart. Both are copies: later marks do not change them.",
+      "cancel": {
+        "help": "Stops waiting for the worksheet and the chart. What is already being created may still appear."
+      }
     }
   },
   "types": {

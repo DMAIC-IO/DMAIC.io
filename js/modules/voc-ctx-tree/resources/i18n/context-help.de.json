@@ -222,11 +222,19 @@
         "toId": "Die Kennung des Geschwisterknotens, an dessen Stelle er rückt. Dieselbe Kennung lässt die Reihenfolge stehen und liefert false.",
         "command": "Das Kommando als ein Objekt mit kind, vocId, fromId, toId und je nach Ebene needId und drvId; es liefert true, wenn sich die Reihenfolge geändert hat."
       }
+    },
+    "createComparison": {
+      "params": {
+        "command": "Ein leeres Objekt; der Ablauf nimmt keine Angaben."
+      }
     }
   },
   "asyncTasks": {
     "createComparison": {
-      "help": "Legt einen Paarvergleich in der Phase des Baums an und öffnet ihn; dort werden die Knoten ausgewählt und gegeneinander gestellt. Ist er abgeschlossen, steht der Rang am Knoten, daneben die Kategorie aus einer verknüpften Kano-Auswertung. Ohne Bedürfnisse gesperrt."
+      "help": "Legt einen Paarvergleich in der Phase des Baums an und öffnet ihn; dort werden die Knoten ausgewählt und gegeneinander gestellt. Ist er abgeschlossen, steht der Rang am Knoten, daneben die Kategorie aus einer verknüpften Kano-Auswertung. Ohne Bedürfnisse gesperrt.",
+      "cancel": {
+        "help": "Wartet nicht länger auf den neuen Paarvergleich. Ein Vergleich, der schon angelegt wird, kann trotzdem entstehen."
+      }
     }
   },
   "tile": {

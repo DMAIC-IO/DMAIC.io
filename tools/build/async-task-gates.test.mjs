@@ -7,7 +7,7 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { bindingChecks } from './widget-gates.mjs';
-import { readViewmodelAsyncTasks, checkAsyncTaskRefs, asyncTaskHelpKeys, checkAsyncTaskDecls, asyncTaskAnchors } from './async-task-gates.mjs';
+import { readViewmodelAsyncTasks, checkAsyncTaskRefs, asyncTaskHelpKeys, checkAsyncTaskDecls, checkAsyncTasksRef, asyncTaskAnchors } from './async-task-gates.mjs';
 
 const CORE = ['..', '..', '..', 'core'].join('/');
 const VM = `
@@ -27,6 +27,32 @@ test('Tasks statisch aus dem Viewmodel', () => {
 
 test('ohne asyncTasks-Block: leer', () => {
   assert.deepEqual(readViewmodelAsyncTasks('export default createModule({ commands: {} });'), {});
+});
+
+test('asyncTasks as an identifier: resolved in the file or through the relative import', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'async-tasks-ref-'));
+  writeFileSync(join(dir, 'runs.js'), "export const runs = {\n  send: asyncTask({ params: { id: number() }, async run() {} }),\n  sum: asyncTask({ auto: true, async run() {} }),\n};\n");
+  const vmFile = join(dir, 'viewmodel.js');
+  const want = { send: { params: { id: true }, auto: false }, sum: { params: {}, auto: true } };
+  const named = "import { runs } from './runs.js';\nexport default createModule({ asyncTasks: runs });\n";
+  const short = "import { runs as asyncTasks } from './runs.js';\nexport default createModule({ asyncTasks });\n";
+  const local = 'const own = { go: asyncTask({ async run() {} }) };\nexport default createModule({ asyncTasks: own });\n';
+  assert.deepEqual(readViewmodelAsyncTasks(named, vmFile), want);
+  assert.deepEqual(readViewmodelAsyncTasks(short, vmFile), want);
+  assert.deepEqual(readViewmodelAsyncTasks(local), { go: { params: {}, auto: false } });
+  assert.deepEqual(readViewmodelAsyncTasks(named), {});
+});
+
+test('checkAsyncTasksRef: an identifier that cannot be resolved is reported', () => {
+  const base = mkdtempSync(join(tmpdir(), 'async-tasks-gate-'));
+  mkdirSync(join(base, 'viewmodel'));
+  writeFileSync(join(base, 'viewmodel', 'runs.js'), 'export const runs = { go: asyncTask({ async run() {} }) };\n');
+  const file = (text) => [{ path: 'viewmodel/viewmodel.js', text }];
+  const found = (name) => [`asyncTask: viewmodel/viewmodel.js: asyncTasks (${name}) nicht auflösbar — Abläufe nicht prüfbar`];
+  assert.deepEqual(checkAsyncTasksRef(file("import { runs } from './runs.js';\nexport default createModule({ asyncTasks: runs });\n"), base), []);
+  assert.deepEqual(checkAsyncTasksRef(file(VM), base), []);
+  assert.deepEqual(checkAsyncTasksRef(file("import { runs } from './gone.js';\nexport default createModule({ asyncTasks: runs });\n"), base), found('runs'));
+  assert.deepEqual(checkAsyncTasksRef(file('const runs = make();\nexport default createModule({ asyncTasks: runs });\n'), base), found('runs'));
 });
 
 test('grün: richtige Elemente im Behälter', () => {

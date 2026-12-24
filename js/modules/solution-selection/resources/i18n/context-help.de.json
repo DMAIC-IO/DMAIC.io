@@ -177,11 +177,19 @@
       "params": {
         "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
       }
+    },
+    "handOverDecision": {
+      "params": {
+        "command": "Ein leeres Objekt; der Ablauf nimmt keine Angaben."
+      }
     }
   },
   "asyncTasks": {
     "handOverDecision": {
-      "help": "Legt in der ersten Aufgabenliste des Projekts eine Aufgabe zur Umsetzung der gewählten Lösung an und öffnet sie. Gibt es noch keine Aufgabenliste, entsteht eine. Jede Übergabe legt eine weitere Aufgabe an. Ohne Entscheidung gesperrt."
+      "help": "Legt in der ersten Aufgabenliste des Projekts eine Aufgabe zur Umsetzung der gewählten Lösung an und öffnet sie. Gibt es noch keine Aufgabenliste, entsteht eine. Jede Übergabe legt eine weitere Aufgabe an. Ohne Entscheidung gesperrt.",
+      "cancel": {
+        "help": "Wartet nicht länger auf die Übergabe. Eine Aufgabe, die schon angelegt wird, kann trotzdem entstehen."
+      }
     }
   },
   "types": {
