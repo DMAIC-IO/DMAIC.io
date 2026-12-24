@@ -9,6 +9,9 @@
  * beim Aufbau und wenn sich ein Wert ändert, den `run` vor dem ersten
  * `await` reaktiv gelesen hat; ein Neustart bricht den laufenden Lauf ab.
  * Ergebnisse abgelöster Läufe (Neustart, Abbruch, Abbau) werden verworfen.
+ * One exception: a manual run that has sent a stack (`noteWrite`) is not
+ * reported as cancelled when its component goes away — the stack itself may
+ * cause that by opening another phase. Its caller gets the real end.
  * Rein: die Reaktivität (`effect`, `release`) kommt von außen.
  */
 
@@ -131,7 +134,7 @@ function readableValue(v) {
 export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, notify = () => {} }) {
   /** @type {Record<string, TaskStatus>} */
   const statuses = vm._asyncTasks;
-  /** @type {Record<string, { token: number, controller: AbortController, outcome: Promise<TaskOutcome>, resolve: (o: TaskOutcome) => void, unlinkAbort?: () => void }>} */
+  /** @type {Record<string, { token: number, controller: AbortController, outcome: Promise<TaskOutcome>, resolve: (o: TaskOutcome) => void, unlinkAbort?: () => void, wrote?: boolean }>} */
   const live = {};
   /** @type {Record<string, string>} message of the last error, for API clients */
   const messages = {};
@@ -170,6 +173,12 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
     if (!run || run.token !== token) return;
     delete live[name];
     run.unlinkAbort?.();
+    // The component is gone: only the caller still waits for the outcome.
+    if (released) {
+      if (out.status === 'failed') console.error(`[asyncTask] ${name}:`, out.error);
+      run.resolve(out);
+      return;
+    }
     const st = statuses[name];
     st.running = false;
     st.progress = null;
@@ -285,6 +294,14 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
       if (defOf(name).auto) throw new Error(`asyncTask ${name} is an auto task; it cannot be cancelled`);
       return stop(name);
     },
+    /**
+     * The component is sending a stack. Which run sends it is not known here,
+     * so every live manual run is marked; one that only computes still ends
+     * as cancelled through its abort signal.
+     */
+    noteWrite() {
+      for (const name of Object.keys(live)) if (!defs[name].auto) live[name].wrote = true;
+    },
     /** The reason as a text for the user. */
     blockedReason(name) {
       const blocked = blockedBy(name);
@@ -321,14 +338,19 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
       released = true;
       for (const h of handles) reactivity.release(h);
       handles.length = 0;
-      for (const name of Object.keys(live)) stop(name);
+      for (const name of Object.keys(live)) {
+        if (!live[name].wrote) { stop(name); continue; }
+        statuses[name].running = false;
+        statuses[name].progress = null;
+        live[name].controller.abort();
+      }
     },
   };
 }
 /**
  * @typedef {{ names: string[], isAuto: (name: string) => boolean, params: (name: string) => Record<string, object>,
  *   start: (name: string, args?: any, ownerSignal?: AbortSignal) => Promise<TaskOutcome>, cancel: (name: string) => boolean,
- *   blockedReason: (name: string) => string|null,
+ *   noteWrite: () => void, blockedReason: (name: string) => string|null,
  *   readStatus: () => Record<string, { running: boolean, progress: number|null, error: string|null, value?: any }>,
  *   settle: (timeoutMs: number) => Promise<boolean>, release: () => void }} AsyncTaskHost
  */

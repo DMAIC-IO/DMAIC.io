@@ -290,8 +290,8 @@ suite('survey-builder handover: Kano', () => {
     const h = await mount(mixed(), { instances: fake });
     fake.hooks.onReadStack = () => h.destroy();
     const out = await start(h, 'handOverToKano', { questionId: 'q4' });
-    assertEqual(out.status, 'cancelled', 'the run of the torn-down view is cancelled');
-    await until(() => fake.stacks().length === 2);
+    assertDeepEqual(out, { status: 'done', value: { instanceId: 'kano-1' } }, 'everything was written, so the run reports its result');
+    assertEqual(fake.stacks().length, 2);
     const write = fake.stacks()[1];
     assert(write, 'write stack sent');
     const [transfer, target] = write.slice(-2);
@@ -306,8 +306,7 @@ suite('survey-builder handover: Kano', () => {
     const fake = fakeInstances({ kano: [{ instanceId: 'kano-1', phase: 'define' }], failWrite: true });
     const h = await mount(mixed(), { instances: fake });
     fake.hooks.onReadStack = () => h.destroy();
-    await start(h, 'handOverToKano', { questionId: 'q4' });
-    await until(() => h.notes.some(([m]) => m === de('handoverFailed')));
+    assertEqual((await start(h, 'handOverToKano', { questionId: 'q4' })).status, 'failed');
     await settle();
     assertEqual(h.notes.filter(([m, t]) => m === de('handoverFailed') && t === 'error').length, 1);
   });

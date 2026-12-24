@@ -385,4 +385,62 @@ suite('asyncTask: Abbau', () => {
     assertEqual(starts, 1);
     assertEqual((await host.start('calc')).status, 'rejected');
   });
+  test('release while a stack is under way: the run reports how it really ended', async () => {
+    const stack = deferred();
+    const { vm, host, notified } = setup({
+      create: asyncTask({ async run() { host.noteWrite(); await stack.promise; return { instanceId: 'new' }; } }),
+    });
+    const p = host.start('create');
+    host.release();
+    assertEqual(vm._asyncTasks.create.running, false);
+    stack.resolve();
+    assertDeepEqual(await p, { status: 'done', value: { instanceId: 'new' } });
+    assertEqual(vm.create, null, 'the released component gets no value');
+    assertDeepEqual(notified, []);
+  });
+  test('release while a stack is under way: a failed stack is a failure, an AbortError a cancellation', async () => {
+    const stack = deferred();
+    const { host, notified } = setup({
+      create: asyncTask({ async run() { host.noteWrite(); await stack.promise; } }),
+      stops: asyncTask({ async run(_a, { signal }) { await waitFor(stack, signal); } }),
+    });
+    const failed = host.start('create');
+    const stopped = host.start('stops');
+    host.noteWrite();
+    host.release();
+    assertDeepEqual(await stopped, { status: 'cancelled' });
+    stack.reject(new Error('stack failed'));
+    const out = await failed;
+    assertEqual(out.status, 'failed');
+    assertEqual(out.error.message, 'stack failed');
+    assertDeepEqual(notified, []);
+  });
+  test('a real cancellation stays one, also while a stack is under way', async () => {
+    const stack = deferred();
+    const { host } = setup({
+      create: asyncTask({ async run() { host.noteWrite(); await stack.promise; return 1; } }),
+    });
+    const byUser = host.start('create');
+    host.cancel('create');
+    assertDeepEqual(await byUser, { status: 'cancelled' });
+    const owner = new AbortController();
+    const byOwner = host.start('create', {}, owner.signal);
+    host.release();
+    owner.abort();
+    assertDeepEqual(await byOwner, { status: 'cancelled' });
+    stack.resolve();
+  });
+  test('a stack of an earlier run does not count for the next one', async () => {
+    const gate = deferred();
+    let write = true;
+    const { host } = setup({
+      create: asyncTask({ async run() { if (write) { host.noteWrite(); return 1; } await gate.promise; return 2; } }),
+    });
+    assertEqual((await host.start('create')).status, 'done');
+    write = false;
+    const p = host.start('create');
+    host.release();
+    assertDeepEqual(await p, { status: 'cancelled' });
+    gate.resolve();
+  });
 });

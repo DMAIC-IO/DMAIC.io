@@ -209,7 +209,9 @@ Wert des Laufs) und im Katalog als zwei Aktionen:
 - `<name>` startet den Ablauf und **wartet bis zum Ende**. Erfolg: `value` ist
   der Rückgabewert des Ablaufs. Fehler im Ablauf: `call_failed` mit dem Text
   des Fehlers. Abbruch: `value: { cancelled: true }`, kein Fehler. Parameter
-  stehen wie bei Kommandos in einem Objekt: `args: [{ … }]`.
+  stehen wie bei Kommandos in einem Objekt: `args: [{ … }]`. Legt der Ablauf
+  ein Modul an, dessen Phase sich dabei öffnet, bleibt die Antwort sein
+  Ergebnis und kein Abbruch.
 - `<name>.cancel` ohne Parameter bricht einen laufenden Ablauf ab (er läuft
   sofort, nicht in der Kette) und antwortet `{ cancelled: boolean }` (`false`, wenn keiner lief).
 
