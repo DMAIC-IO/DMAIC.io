@@ -2,14 +2,16 @@
  * D.Mike — Brainwriting: viewmodel.
  *
  * Content, commands and the rotation live in the model (domain/); the template
- * binds texts and names through `x-model`, the selection through `x-field`. Here are the names,
+ * binds texts, names and marks through `x-model`. Here are the names,
  * the ideas of the shown round and the reasons for locked buttons.
  */
 import { createModule } from '../../../core/template-module.js';
 import descriptor from '../module.js';
 import { IDEAS_PER_ROUND, MAX_PARTICIPANTS, MIN_PARTICIPANTS, State } from '../domain/model.js';
 import { isWritten } from '../domain/rotation.js';
+import { pointsOf } from '../domain/votes.js';
 import { handoverTasks, handoverView } from './handover.js';
+import { votesView } from './votes.js';
 import { ideaTable, participantName, toRows, toTree, writerName } from '../io/export.js';
 
 /** @typedef {import('../domain/model.types.js').StateModel} BrainwritingModel */
@@ -24,7 +26,10 @@ import { ideaTable, participantName, toRows, toTree, writerName } from '../io/ex
  * @property {string} question  what ideas are sought for
  * @property {object[]} participants  the people in the order in which the sheets travel
  * @property {object[]} ideas  the ideas in the order of entry
+ * @property {number} pointsPerPerson  points everybody may spread over the ideas
+ * @property {object[]} groups  groups of similar ideas
  * @property {import('../domain/model.js').Board} board  who writes where in every round, and the numbers of ideas
+ * @property {import('../domain/model.js').Votes} votes  points per person, per idea and per group
  */
 
 export default createModule({
@@ -38,7 +43,7 @@ export default createModule({
     table() { return toRows(this.model, this.t); },
     tree() { return toTree(this.model); },
   },
-  view: [handoverView, /** @type {import('../../../core/template-module.js').ViewFn<BrainwritingModel, {}>} */ ((ctx) => ({
+  view: [handoverView, votesView, /** @type {import('../../../core/template-module.js').ViewFn<BrainwritingModel, {}>} */ ((ctx) => ({
     tabs: ['collect', 'select'],
     /** @param {string} name @returns {string} a DOM id of this instance */
     fieldId(name) { return `brainwriting-${name}-${ctx.instanceId}`; },
@@ -107,8 +112,8 @@ export default createModule({
 
     // ─── Selection ────────────────────────────────────────
     get hasWritten() { return this.board.ideas > 0; },
-    /** An emptied idea has nothing to select. Read by id, like the names. @param {string} id @returns {boolean} */
-    isShown(id) { return this.model.ideas.some((/** @type {Idea} */ i) => i.id === id && isWritten(i)); },
+    /** An emptied idea has nothing to select, but its points can be taken back. Read by id, like the names. @param {string} id @returns {boolean} */
+    isShown(id) { return this.model.ideas.some((/** @type {Idea} */ i) => i.id === id && (isWritten(i) || pointsOf(i) > 0)); },
     get isEmptySelection() { return !this.hasWritten; },
     /** Read by id, like the names. @param {string} id @returns {string} */
     writerOf(id) {

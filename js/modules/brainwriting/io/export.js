@@ -2,9 +2,10 @@
  * D.Mike — Brainwriting: exports.
  *
  * The written ideas with sheet, round and writer as a table, the content with
- * its board as a tree. Pure; `t` is the translator of the module.
+ * its board and points as a tree. Pure; `t` is the translator of the module.
  */
 import { boardOf, isWritten, writerIdOf } from '../domain/rotation.js';
+import { pointsOf, votesOf } from '../domain/votes.js';
 
 /**
  * @typedef {import('../domain/model.types.js').StateModel} Model
@@ -32,13 +33,25 @@ export function writerName(participants, idea, t) {
 }
 
 /**
- * The written ideas; null without any.
+ * The name of a group; the placeholder while it is empty.
+ * @param {ReadonlyArray<{ id: string, name: string }>} groups @param {string|undefined} id @param {Translate} t
+ * @returns {string} empty without a group
+ */
+export function groupName(groups, id, t) {
+  const index = groups.findIndex((g) => g.id === id);
+  return index < 0 ? '' : groups[index].name.trim() || t('unnamedGroup', { n: index + 1 });
+}
+
+/**
+ * The written ideas; null without any. Points and group are columns once used.
  * @param {Model} m @param {Translate} t @returns {TableDescriptor|null}
  */
 export function ideaTable(m, t) {
-  const { participants } = m;
+  const { participants, groups } = m;
   const written = m.ideas.filter(isWritten);
   if (written.length === 0) return null;
+  const hasPoints = written.some((i) => pointsOf(i) > 0);
+  const hasGroups = written.some((i) => i.groupId !== undefined);
   return {
     title: t('tableTitle'),
     columns: [
@@ -47,12 +60,16 @@ export function ideaTable(m, t) {
       { label: t('sheet'), type: 'text' },
       { label: t('round'), type: 'numeric' },
       { label: t('writer'), type: 'text' },
+      ...(hasPoints ? [{ label: t('points'), type: /** @type {const} */ ('numeric') }] : []),
+      ...(hasGroups ? [{ label: t('group'), type: /** @type {const} */ ('text') }] : []),
     ],
     rows: written.map((idea) => {
       const sheet = participants.findIndex((p) => p.id === idea.sheetId);
       return [
         idea.selected ? t('yes') : '', idea.text, participantName(participants, sheet, t), idea.round,
         writerName(participants, idea, t),
+        ...(hasPoints ? [pointsOf(idea)] : []),
+        ...(hasGroups ? [groupName(groups, idea.groupId, t)] : []),
       ];
     }),
   };
@@ -68,10 +85,12 @@ export function toRows(m, t) {
 }
 
 /**
- * Content and board for the JSON export.
+ * Content, board and points for the JSON export.
  * @param {Model} m @returns {object}
  */
 export function toTree(m) {
-  const { question, participants, ideas } = m;
-  return JSON.parse(JSON.stringify({ question, participants, ideas, board: boardOf(participants, ideas) }));
+  const { question, participants, ideas, pointsPerPerson, groups } = m;
+  return JSON.parse(JSON.stringify({
+    question, participants, ideas, pointsPerPerson, groups, board: boardOf(participants, ideas), votes: votesOf(m),
+  }));
 }

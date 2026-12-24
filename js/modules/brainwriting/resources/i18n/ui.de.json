@@ -43,8 +43,29 @@
   "handoverTooMany": "Die Lösungsauswahl fasst höchstens 12 Lösungen. Neue Ideen: {n}, freie Plätze: {free}. Markieren Sie weniger Ideen; es wurde nichts übergeben.",
   "handoverFailed": "Die Übergabe ist fehlgeschlagen. Es wurde nichts übergeben.",
   "handoverNotSaved": "Die Ideen sind übergeben, das Projekt ließ sich aber nicht speichern.",
+  "points": "Punkte",
+  "ownPoints": "Punkte geben",
+  "pointsPerPerson": "Punkte je Person",
+  "voter": "Punkte von",
+  "pointsLeft": "Noch {n} von {max} Punkten",
+  "pointsFor": "Punkte von {name} für: {idea}",
+  "noPointsLeft": "So viele Punkte hat diese Person nicht mehr.",
+  "sort": "Reihenfolge",
+  "sort_entry": "Eingabe",
+  "sort_points": "Punkte",
+  "groups": "Gruppen",
+  "group": "Gruppe",
+  "noGroup": "Keine",
+  "unnamedGroup": "Gruppe {n}",
+  "addGroup": "Gruppe hinzufügen",
+  "removeGroup": "Gruppe entfernen",
+  "maxGroups": "Höchstens 30 Gruppen",
+  "groupSums": "Ideen: {ideas}, Punkte: {points}",
   "invariants": {
     "uniqueIds": "Jede Person und jede Idee braucht eine eigene, nicht leere id.",
-    "knownPlaces": "Jede Idee gehört auf ein vorhandenes Blatt und in eine vorhandene Runde, höchstens 3 je Blatt und Runde."
+    "knownPlaces": "Jede Idee gehört auf ein vorhandenes Blatt und in eine vorhandene Runde, höchstens 3 je Blatt und Runde.",
+    "uniqueGroupIds": "Jede Gruppe braucht eine eigene, nicht leere id.",
+    "knownGroups": "Eine Idee kann nur in einer vorhandenen Gruppe stehen.",
+    "pointBudget": "Eine Person hat mehr Punkte vergeben, als je Person erlaubt sind. Nehmen Sie zuerst Punkte zurück."
   }
 }

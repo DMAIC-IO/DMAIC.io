@@ -25,7 +25,7 @@ suite('Brainwriting — texts', () => {
   test('one text per invariant and per refusal', async () => {
     const ui = await load('ui.de.json');
     assertDeepEqual(Object.keys(ui.invariants), Object.keys(State.schema.invariants));
-    for (const key of ['circleLocked', 'maxParticipants', 'minParticipants', 'maxIdeas']) assertTrue(!!ui[key], key);
+    for (const key of ['circleLocked', 'maxParticipants', 'minParticipants', 'maxIdeas', 'noPointsLeft', 'maxGroups']) assertTrue(!!ui[key], key);
   });
 
   test('the handbook has the same sections in both languages and explains groups other than six', async () => {

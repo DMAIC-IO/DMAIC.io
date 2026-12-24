@@ -38,8 +38,8 @@ suite('Brainwriting — exports', () => {
   });
 
   test('the tree holds content and board', () => {
-    const { board, ...content } = /** @type {any} */ (toTree(model(FULL)));
+    const { board, votes, pointsPerPerson, groups, ...content } = /** @type {any} */ (toTree(model(FULL)));
     assertDeepEqual(content, FULL);
-    assertEqual(board.ideas, 3);
+    assertDeepEqual([board.ideas, votes.ideas.length, pointsPerPerson, groups], [3, 3, 5, []]);
   });
 });

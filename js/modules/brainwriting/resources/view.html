@@ -88,6 +88,36 @@
           <button class="btn btn--secondary btn--sm context-help-anchor--overlay" type="button" data-action="to-morphological-box" data-help-key="modules.brainwriting.asyncTasks.toMorphologicalBox.help"
                   :disabled="isHandoverLocked" :title="handoverBlocked" @click="startHandover('toMorphologicalBox')" x-text="t('toMorphologicalBox')"></button>
         </div>
+        <div class="brainwriting__bar" x-show="hasWritten">
+          <label class="brainwriting__title" :for="fieldId('budget')"><span data-help-key="modules.brainwriting.fields.pointsPerPerson.help" x-text="t('pointsPerPerson')"></span></label>
+          <input class="field field--num field--inline brainwriting__points" :id="fieldId('budget')" x-field="model.pointsPerPerson" data-field="budget">
+          <label class="brainwriting__title" :for="fieldId('voter')"><span data-help-key="modules.brainwriting.fields.voterId.help" x-text="t('voter')"></span></label>
+          <select class="field field--sm brainwriting__voter" :id="fieldId('voter')" x-model="model.voterId" data-field="voter">
+            <template x-for="p in model.participants" :key="p.id">
+              <option :value="p.id" :selected="isVoter(p.id)" x-text="nameOf(p.id)"></option>
+            </template>
+          </select>
+          <span class="brainwriting__note" data-points-left role="status" x-text="pointsLeftText"></span>
+          <span class="brainwriting__title"><span data-help-key="modules.brainwriting.fields.sort.help" x-text="t('sort')"></span></span>
+          <div class="btn-group" role="radiogroup" x-set="model.sort" data-help-key="" :aria-label="t('sort')">
+            <template x-for="s in sorts" :key="s">
+              <button class="btn--segment" type="button" role="radio" :value="s" :data-sort="s" x-text="t('sort_' + s)"></button>
+            </template>
+          </div>
+        </div>
+        <div class="brainwriting__people" x-show="hasWritten">
+          <span class="brainwriting__title"><span data-help-key="modules.brainwriting.fields.groups.help" x-text="t('groups')"></span></span>
+          <template x-for="(g, i) in model.groups" :key="g.id">
+            <div class="brainwriting__group dmike-del-btn-host" :data-group="g.id">
+              <input type="text" class="field field--sm" x-model="g.name" data-field="group-name" :placeholder="groupPlaceholder(i)" :aria-label="groupPlaceholder(i)">
+              <span class="brainwriting__note" data-group-sums x-text="groupSums(g.id)"></span>
+              <button class="dmike-del-btn" type="button" data-action="remove-group" data-help-key=""
+                      :title="t('removeGroup')" x-command="removeGroup" :data-arg-group-id="g.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
+            </div>
+          </template>
+          <button class="btn btn--secondary btn--sm context-help-anchor--overlay" type="button" data-action="add-group" data-help-key="modules.brainwriting.actions.addGroup.help"
+                  :disabled="isGroupBlocked" :title="groupBlocked" @click="addGroupAndFocus()" x-text="t('addGroup')"></button>
+        </div>
         <template x-if="hasWritten">
           <div class="brainwriting__scroll" x-table-export="ideaTableExport">
             <table class="dmike-table">
@@ -95,16 +125,35 @@
                 <tr>
                   <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.brainwriting.fields.ideas.selected.help" x-text="t('selected')"></span></th>
                   <th class="brainwriting__col-idea" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.brainwriting.fields.ideas.text.help" x-text="t('idea')"></span></th>
+                  <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.brainwriting.fields.ideas.points.help" x-text="t('ownPoints')"></span></th>
+                  <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.brainwriting.types.IdeaPoints.points" x-text="t('points')"></span></th>
+                  <th scope="col" x-show="hasGroups"><span class="context-help-anchor--overlay" data-help-key="modules.brainwriting.fields.ideas.groupId.help" x-text="t('group')"></span></th>
                   <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.brainwriting.fields.ideas.sheetId.help" x-text="t('sheet')"></span></th>
                   <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.brainwriting.fields.ideas.round.help" x-text="t('round')"></span></th>
                   <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.brainwriting.fields.ideas.writerId.help" x-text="t('writer')"></span></th>
                 </tr>
               </thead>
               <tbody>
-                <template x-for="i in model.ideas" :key="i.id">
+                <template x-for="i in rows" :key="i.id">
                   <tr x-show="isShown(i.id)" :data-choice="i.id" :class="{ 'brainwriting__row--selected': isSelected(i.id) }">
-                    <td><input type="checkbox" x-field="i.selected" data-help-key="" data-field="selected" :aria-label="i.text"></td>
+                    <td><input type="checkbox" x-model="i.selected" data-help-key="" data-field="selected" :aria-label="i.text"></td>
                     <td class="brainwriting__cell-idea" data-cell="idea" x-text="i.text"></td>
+                    <td>
+                      <select class="field field--sm brainwriting__points" data-field="points" data-help-key="" :aria-label="pointsLabel(i.id)" @change="pointsChanged(i.id, $event)">
+                        <template x-for="n in pointChoices(i.id)" :key="n">
+                          <option :value="n" :selected="isOwnPoints(i.id, n)" x-text="n"></option>
+                        </template>
+                      </select>
+                    </td>
+                    <td data-cell="points" x-text="totalPoints(i.id)"></td>
+                    <td x-show="hasGroups">
+                      <select class="field field--sm" data-field="group" data-help-key="" :aria-label="t('group')" @change="groupChanged(i.id, $event)">
+                        <option value="" :selected="isInGroup(i.id, '')" x-text="t('noGroup')"></option>
+                        <template x-for="g in model.groups" :key="g.id">
+                          <option :value="g.id" :selected="isInGroup(i.id, g.id)" x-text="groupLabel(g.id)"></option>
+                        </template>
+                      </select>
+                    </td>
                     <td x-text="nameOf(i.sheetId)"></td>
                     <td x-text="i.round"></td>
                     <td data-cell="writer" x-text="writerOf(i.id)"></td>

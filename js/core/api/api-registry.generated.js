@@ -9028,6 +9028,97 @@ export const API_REGISTRY = {
           }
         }
       },
+      "setPoints": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setPoints",
+        "keysHelp": "actions.setPoints.params",
+        "keys": {
+          "ideaId": {
+            "type": "string",
+            "help": ""
+          },
+          "participantId": {
+            "type": "string",
+            "help": ""
+          },
+          "points": {
+            "type": "number",
+            "help": ""
+          }
+        }
+      },
+      "addGroup": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addGroup",
+        "keysHelp": "actions.addGroup.params",
+        "keys": {}
+      },
+      "removeGroup": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeGroup",
+        "keysHelp": "actions.removeGroup.params",
+        "keys": {
+          "groupId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "setGroup": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setGroup",
+        "keysHelp": "actions.setGroup.params",
+        "keys": {
+          "ideaId": {
+            "type": "string",
+            "help": ""
+          },
+          "groupId": {
+            "type": "string|null",
+            "help": ""
+          }
+        }
+      },
       "toSolutionSelection": {
         "target": "asyncTask",
         "params": [
@@ -9097,7 +9188,17 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "ideas": {
-        "type": "{ id: string, sheetId: string, round: number, text: string, selected: boolean, writerId?: string }[]",
+        "type": "{ id: string, sheetId: string, round: number, text: string, selected: boolean, writerId?: string, points?: Record<string, number>, groupId?: string }[]",
+        "help": "",
+        "bulk": false
+      },
+      "pointsPerPerson": {
+        "type": "number",
+        "help": "",
+        "bulk": false
+      },
+      "groups": {
+        "type": "{ id: string, name: string }[]",
         "help": "",
         "bulk": false
       },
@@ -9156,6 +9257,68 @@ export const API_REGISTRY = {
           }
         }
       },
+      "votes": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "Votes",
+        "keys": {
+          "voters": {
+            "type": "VoterPoints[]",
+            "help": "one entry per person",
+            "keysOf": "VoterPoints",
+            "keys": {
+              "participantId": {
+                "type": "string",
+                "help": "id of the person"
+              },
+              "given": {
+                "type": "number",
+                "help": "points given to ideas"
+              },
+              "left": {
+                "type": "number",
+                "help": "points still to give"
+              }
+            }
+          },
+          "ideas": {
+            "type": "IdeaPoints[]",
+            "help": "one entry per idea with a text, in the order of entry",
+            "keysOf": "IdeaPoints",
+            "keys": {
+              "ideaId": {
+                "type": "string",
+                "help": "id of the idea"
+              },
+              "points": {
+                "type": "number",
+                "help": "points of all people together"
+              }
+            }
+          },
+          "groups": {
+            "type": "GroupPoints[]",
+            "help": "one entry per group",
+            "keysOf": "GroupPoints",
+            "keys": {
+              "groupId": {
+                "type": "string",
+                "help": "id of the group"
+              },
+              "ideas": {
+                "type": "number",
+                "help": "ideas with a text in the group"
+              },
+              "points": {
+                "type": "number",
+                "help": "points of these ideas"
+              }
+            }
+          }
+        }
+      },
       "asyncTasks": {
         "type": "object",
         "help": "",
@@ -9177,16 +9340,23 @@ export const API_REGISTRY = {
     ],
     "viewFields": [
       "tab",
-      "activeRound"
+      "activeRound",
+      "voterId",
+      "sort"
     ],
     "settable": [
       "question",
       "participants",
-      "ideas"
+      "ideas",
+      "pointsPerPerson",
+      "groups"
     ],
     "invariants": [
       "uniqueIds",
-      "knownPlaces"
+      "knownPlaces",
+      "uniqueGroupIds",
+      "knownGroups",
+      "pointBudget"
     ]
   },
   "calculator": {

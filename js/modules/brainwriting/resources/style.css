@@ -118,6 +118,25 @@
 
 /* ── Selection ────────────────────────────────────────────── */
 
+.brainwriting__voter {
+  width: auto;
+  max-width: 200px;
+}
+
+.brainwriting .brainwriting__points {
+  width: 64px;
+}
+
+.brainwriting__group {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.brainwriting__group .field {
+  width: 140px;
+}
+
 .brainwriting__scroll {
   overflow-x: auto;
 

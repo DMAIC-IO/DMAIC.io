@@ -35,7 +35,8 @@
             "Enter the participants. The first idea fixes the circle; renaming is still possible.",
             "Within five minutes, everyone writes up to three ideas on the sheet they have at the moment. Keep the time yourself.",
             "Move on to the next round. The earlier ideas of the sheet are shown above as a stimulus.",
-            "After the last round, switch to “Select” and mark the best ideas together.",
+            "After the last round, switch to “Select” and put similar ideas into a group.",
+            "Everybody spreads their points over the ideas, also several on one. Then mark the best ideas together; the points help, but do not decide.",
             "Hand the selected ideas over: to the solution selection if each idea is a solution of its own, or to the morphological box if you want to combine partial solutions. There they start in one shared parameter."
           ]
         }
@@ -54,7 +55,7 @@
         },
         {
           "type": "pitfall",
-          "content": "Many ideas resemble each other. Merge identical ideas when selecting."
+          "content": "Many ideas resemble each other. Put them into a group before giving points, otherwise the points are spread over nearly identical ideas."
         },
         {
           "type": "pitfall",

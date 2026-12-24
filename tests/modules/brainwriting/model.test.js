@@ -2,7 +2,7 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { setFields } from '../../../js/core/model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
-import { IDEAS_PER_ROUND, MAX_PARTICIPANTS, MIN_PARTICIPANTS, State } from '../../../js/modules/brainwriting/domain/model.js';
+import { IDEAS_PER_ROUND, MAX_PARTICIPANTS, MAX_GROUPS, MIN_PARTICIPANTS, State } from '../../../js/modules/brainwriting/domain/model.js';
 import { writerIdOf } from '../../../js/modules/brainwriting/domain/rotation.js';
 import { FULL, people } from './fixtures.js';
 
@@ -171,7 +171,8 @@ suite('Brainwriting model', () => {
   });
 
   test('literals of the schema match the constants', () => {
-    const { participants, ideas } = /** @type {any} */ (State.schema.fields);
+    const { participants, ideas, groups } = /** @type {any} */ (State.schema.fields);
+    assertEqual(groups.maxCount, MAX_GROUPS);
     assertDeepEqual([participants.minCount, participants.maxCount], [MIN_PARTICIPANTS, MAX_PARTICIPANTS]);
     assertEqual(ideas.maxCount, MAX_PARTICIPANTS * MAX_PARTICIPANTS * IDEAS_PER_ROUND);
   });

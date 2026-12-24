@@ -43,8 +43,29 @@
   "handoverTooMany": "The solution selection holds at most 12 solutions. New ideas: {n}, free places: {free}. Mark fewer ideas; nothing was handed over.",
   "handoverFailed": "The hand-over failed. Nothing was handed over.",
   "handoverNotSaved": "The ideas were handed over, but the project could not be saved.",
+  "points": "Points",
+  "ownPoints": "Give points",
+  "pointsPerPerson": "Points per person",
+  "voter": "Points from",
+  "pointsLeft": "{n} of {max} points left",
+  "pointsFor": "Points from {name} for: {idea}",
+  "noPointsLeft": "This person does not have that many points left.",
+  "sort": "Order",
+  "sort_entry": "Entry",
+  "sort_points": "Points",
+  "groups": "Groups",
+  "group": "Group",
+  "noGroup": "None",
+  "unnamedGroup": "Group {n}",
+  "addGroup": "Add group",
+  "removeGroup": "Remove group",
+  "maxGroups": "At most 30 groups",
+  "groupSums": "Ideas: {ideas}, points: {points}",
   "invariants": {
     "uniqueIds": "Every person and every idea needs an id of its own that is not empty.",
-    "knownPlaces": "Every idea belongs on an existing sheet and in an existing round, at most 3 per sheet and round."
+    "knownPlaces": "Every idea belongs on an existing sheet and in an existing round, at most 3 per sheet and round.",
+    "uniqueGroupIds": "Every group needs an id of its own that is not empty.",
+    "knownGroups": "An idea can only be in an existing group.",
+    "pointBudget": "A person has given more points than allowed per person. Take points back first."
   }
 }

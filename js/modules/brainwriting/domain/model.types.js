@@ -5,13 +5,17 @@
  * @typedef {object} StateFields
  * @property {string} question
  * @property {{ id: string, name: string }[]} participants
- * @property {{ id: string, sheetId: string, round: number, text: string, selected: boolean, writerId?: string }[]} ideas
+ * @property {{ id: string, sheetId: string, round: number, text: string, selected: boolean, writerId?: string, points?: Record<string, number>, groupId?: string }[]} ideas
+ * @property {number} pointsPerPerson
+ * @property {{ id: string, name: string }[]} groups
  */
 
 /**
  * @typedef {object} StateView
  * @property {'collect'|'select'} tab
  * @property {number} activeRound
+ * @property {string} voterId
+ * @property {'entry'|'points'} sort
  */
 
 /**
@@ -36,12 +40,38 @@
  */
 
 /**
+ * @typedef {object} SetPointsCommand
+ * @property {string} ideaId
+ * @property {string} participantId
+ * @property {number} points
+ */
+
+/**
+ * @typedef {{}} AddGroupCommand
+ */
+
+/**
+ * @typedef {object} RemoveGroupCommand
+ * @property {string} groupId
+ */
+
+/**
+ * @typedef {object} SetGroupCommand
+ * @property {string} ideaId
+ * @property {string|null} groupId
+ */
+
+/**
  * @typedef {StateFields & StateView & {
  *   addIdea(cmd: AddIdeaCommand): string,
  *   removeIdea(cmd: RemoveIdeaCommand): void,
  *   addParticipant(cmd: AddParticipantCommand): string,
  *   removeParticipant(cmd: RemoveParticipantCommand): void,
- *   execute(cmd: ({ type: 'addIdea' } & AddIdeaCommand) | ({ type: 'removeIdea' } & RemoveIdeaCommand) | ({ type: 'addParticipant' } & AddParticipantCommand) | ({ type: 'removeParticipant' } & RemoveParticipantCommand)): unknown,
+ *   setPoints(cmd: SetPointsCommand): void,
+ *   addGroup(cmd: AddGroupCommand): string,
+ *   removeGroup(cmd: RemoveGroupCommand): void,
+ *   setGroup(cmd: SetGroupCommand): void,
+ *   execute(cmd: ({ type: 'addIdea' } & AddIdeaCommand) | ({ type: 'removeIdea' } & RemoveIdeaCommand) | ({ type: 'addParticipant' } & AddParticipantCommand) | ({ type: 'removeParticipant' } & RemoveParticipantCommand) | ({ type: 'setPoints' } & SetPointsCommand) | ({ type: 'addGroup' } & AddGroupCommand) | ({ type: 'removeGroup' } & RemoveGroupCommand) | ({ type: 'setGroup' } & SetGroupCommand)): unknown,
  *   toJSON(): object,
  *   hasContent(): boolean,
  *   readonly context: import('../../../core/model.js').ModelContext,

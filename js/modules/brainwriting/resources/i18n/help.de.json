@@ -35,7 +35,8 @@
             "Tragen Sie die Teilnehmenden ein. Mit der ersten Idee steht der Kreis fest; umbenennen geht weiterhin.",
             "Jede Person schreibt in fünf Minuten bis zu drei Ideen auf das Blatt, das gerade bei ihr liegt. Die Zeit messen Sie selbst.",
             "Schalten Sie eine Runde weiter. Die bisherigen Ideen des Blattes stehen als Anregung darüber.",
-            "Wechseln Sie nach der letzten Runde zu „Auswählen“ und markieren Sie gemeinsam die besten Ideen.",
+            "Wechseln Sie nach der letzten Runde zu „Auswählen“ und ordnen Sie ähnliche Ideen einer Gruppe zu.",
+            "Jede Person verteilt ihre Punkte auf die Ideen, auch mehrere auf eine. Markieren Sie danach gemeinsam die besten Ideen; die Punkte helfen dabei, entscheiden aber nicht.",
             "Übergeben Sie die ausgewählten Ideen: an die Lösungsauswahl, wenn jede Idee für sich eine Lösung ist, oder an den Morphologischen Kasten, wenn Sie Teillösungen kombinieren wollen. Dort stehen sie zunächst in einem gemeinsamen Parameter."
           ]
         }
@@ -54,7 +55,7 @@
         },
         {
           "type": "pitfall",
-          "content": "Viele Ideen ähneln sich. Fassen Sie gleiche Ideen bei der Auswahl zusammen."
+          "content": "Viele Ideen ähneln sich. Ordnen Sie sie vor dem Punkten einer Gruppe zu, sonst verteilen sich die Punkte auf fast gleiche Ideen."
         },
         {
           "type": "pitfall",

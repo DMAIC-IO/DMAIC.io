@@ -252,6 +252,54 @@ suite('brainwriting view — selection', () => {
   });
 });
 
+suite('brainwriting view — points and groups', () => {
+  /** @param {any} el @param {string} value */
+  const choose = (el, value) => { el.value = value; el.dispatchEvent(new Event('change', { bubbles: true })); };
+  const options = (/** @type {any} */ el) => [...el.querySelectorAll('option')].map((o) => o.value);
+
+  test('points go to the shown person; the lists offer only what is left', async () => {
+    const h = await mount({ ...FULL, tab: 'select', pointsPerPerson: 3 });
+    const own = (/** @type {string} */ id) => h.$(`[data-choice="${id}"] [data-field="points"]`);
+    assertDeepEqual([h.$('[data-field="voter"]').value, h.text('[data-points-left]')], ['anna', tr('pointsLeft', { n: 3, max: 3 })]);
+    choose(own('i4'), '2');
+    await until(() => h.text('[data-points-left]') === tr('pointsLeft', { n: 1, max: 3 }), 'left');
+    await settle();
+    assertDeepEqual([options(own('i4')), options(own('i1')), own('i4').value], [['0', '1', '2', '3'], ['0', '1'], '2']);
+    choose(h.$('[data-field="voter"]'), 'ben');
+    await until(() => own('i4').value === '0', 'own points of Ben');
+    choose(own('i4'), '3');
+    await until(() => shown(h, 'points')[2] === '5', 'total');
+    assertDeepEqual(shown(h, 'points'), ['0', '0', '5']);
+    h.$('[data-sort="points"]').click();
+    await until(() => shown(h, 'idea')[0] === 'Oven with two belts', 'sorted');
+    assertEqual(own('i4').value, '3');
+    assertEqual(h.notes.length, 0);
+    unmountAll();
+  });
+
+  test('an emptied idea stays as long as it has points', async () => {
+    const h = await mount({ ...FULL, tab: 'select', ideas: FULL.ideas.map((i) => (i.id === 'i3' ? { ...i, points: { anna: 1 } } : i)) });
+    assertEqual(shown(h, 'idea').length, 4);
+    choose(h.$('[data-choice="i3"] [data-field="points"]'), '0');
+    await until(() => shown(h, 'idea').length === 3, 'gone');
+    unmountAll();
+  });
+
+  test('a new group is named, takes ideas and shows its sums', async () => {
+    const h = await mount({ ...FULL, tab: 'select' });
+    h.$('[data-action="add-group"]').click();
+    await until(() => document.activeElement?.getAttribute('data-field') === 'group-name', 'focus');
+    type(document.activeElement, 'Ofen');
+    const { id } = h.vm().model.groups[0];
+    await until(() => options(h.$('[data-choice="i1"] [data-field="group"]')).length === 2, 'offered');
+    for (const i of ['i1', 'i4']) choose(h.$(`[data-choice="${i}"] [data-field="group"]`), id);
+    await until(() => h.text('[data-group-sums]') === tr('groupSums', { ideas: 2, points: 0 }), 'sums');
+    choose(h.$('[data-choice="i4"] [data-field="group"]'), '');
+    await until(() => h.text('[data-group-sums]') === tr('groupSums', { ideas: 1, points: 0 }), 'taken out');
+    unmountAll();
+  });
+});
+
 suite('brainwriting view — hand-over', () => {
   /** A project with other instances: `list`, `read` and the stacks sent. @param {Record<string, any>} others @param {any} answer */
   const project = (others, answer) => {

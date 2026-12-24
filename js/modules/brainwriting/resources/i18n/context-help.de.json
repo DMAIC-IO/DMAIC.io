@@ -32,6 +32,12 @@
       },
       "writerId": {
         "help": "Die Person, die die Idee geschrieben hat. Sie bleibt, auch wenn sich der Personenkreis später ändert. Fehlt die Angabe, ergibt sie sich aus Blatt, Runde und Reihenfolge der Teilnehmenden."
+      },
+      "points": {
+        "help": "Die Punkte je Person, als id der Person und Zahl. Mehrere Punkte für eine Idee sind erlaubt. Punkte ersetzen die Auswahl nicht: Was weiterverfolgt wird, markiert das Team."
+      },
+      "groupId": {
+        "help": "Die Gruppe ähnlicher Ideen, zu der die Idee gehört; ohne Angabe zu keiner."
       }
     },
     "tab": {
@@ -42,11 +48,32 @@
     },
     "board": {
       "help": "Wer in welcher Runde auf welchem Blatt schreibt, und wie viele Ideen es gibt."
+    },
+    "pointsPerPerson": {
+      "help": "So viele Punkte verteilt jede Person auf die Ideen, 1 bis 20. Der Wert lässt sich nicht unter das senken, was jemand schon vergeben hat."
+    },
+    "groups": {
+      "help": "Gruppen ähnlicher Ideen, höchstens 30. Eine Idee gehört zu höchstens einer Gruppe; ihre Punkte zählen auch für die Gruppe.",
+      "id": {
+        "help": "Die id der Gruppe; Wert für groupId."
+      },
+      "name": {
+        "help": "Der Name der Gruppe; leer ist erlaubt."
+      }
+    },
+    "voterId": {
+      "help": "Die Person, deren Punkte Sie gerade eintragen."
+    },
+    "sort": {
+      "help": "Zeigt die Ideen in der Reihenfolge der Eingabe oder nach Punkten. Bei gleicher Punktzahl bleibt die Reihenfolge der Eingabe."
+    },
+    "votes": {
+      "help": "Die Punkte je Person, je Idee und je Gruppe."
     }
   },
   "actions": {
     "read": {
-      "help": "Liefert Fragestellung, Personen, Ideen und die Verteilung der Blätter."
+      "help": "Liefert Fragestellung, Personen, Ideen, die Verteilung der Blätter, Punkte und Gruppen."
     },
     "addIdea": {
       "help": "Schreibt eine Idee auf ein Blatt und gibt ihre id zurück. Höchstens 3 je Blatt und Runde.",
@@ -86,19 +113,49 @@
       "params": {
         "command": "Ein leeres Objekt; der Ablauf nimmt keine Angaben."
       }
+    },
+    "setPoints": {
+      "help": "Setzt die Punkte, die eine Person einer Idee gibt. Zusammen höchstens so viele, wie je Person erlaubt sind.",
+      "params": {
+        "ideaId": "Die id der Idee. Eine unbekannte id ist ein Fehler.",
+        "participantId": "Die id der Person. Eine unbekannte id ist ein Fehler.",
+        "points": "Die neue Zahl der Punkte dieser Person für diese Idee; 0 nimmt sie zurück.",
+        "command": "Das Kommando als ein Objekt mit ideaId, participantId und points."
+      }
+    },
+    "addGroup": {
+      "help": "Fügt eine Gruppe für ähnliche Ideen hinzu und gibt ihre id zurück, höchstens 30.",
+      "params": {
+        "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
+      }
+    },
+    "removeGroup": {
+      "help": "Entfernt eine Gruppe. Ihre Ideen bleiben und gehören danach zu keiner Gruppe.",
+      "params": {
+        "groupId": "Die id der Gruppe. Eine unbekannte id ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit groupId."
+      }
+    },
+    "setGroup": {
+      "help": "Ordnet eine Idee einer Gruppe zu oder nimmt sie heraus.",
+      "params": {
+        "ideaId": "Die id der Idee. Eine unbekannte id ist ein Fehler.",
+        "groupId": "Die id der Gruppe; null für keine.",
+        "command": "Das Kommando als ein Objekt mit ideaId und groupId."
+      }
     }
   },
   "asyncTasks": {
     "toSolutionSelection": {
       "help": "Kopiert die ausgewählten Ideen als Lösungen in die erste Lösungsauswahl des Projekts und öffnet sie; gibt es keine, entsteht eine. Die erste Zeile einer Idee wird der Name, weitere Zeilen die Notiz. Schon übergebene Ideen kommen nicht doppelt, spätere Änderungen hier wirken dort nicht. Passen nicht alle neuen Ideen hinein (höchstens 12 Lösungen), wird nichts übergeben.",
       "cancel": {
-        "help": "Bricht die Übergabe ab. Was schon geschrieben ist, bleibt."
+        "help": "Wartet nicht länger auf die Übergabe und öffnet die Lösungsauswahl nicht. Die Übergabe selbst hält das nicht auf: Die Lösungen können trotzdem noch entstehen, dann alle zusammen. Eine erneute Übergabe legt sie nicht doppelt an."
       }
     },
     "toMorphologicalBox": {
       "help": "Kopiert die ausgewählten Ideen in den ersten Morphologischen Kasten des Projekts und öffnet ihn; gibt es keinen, entsteht einer. Alle Ideen werden Ausprägungen eines Parameters, der wie die Fragestellung heißt. Schon übergebene Ideen kommen nicht doppelt, spätere Änderungen hier wirken dort nicht.",
       "cancel": {
-        "help": "Bricht die Übergabe ab. Was schon geschrieben ist, bleibt."
+        "help": "Wartet nicht länger auf die Übergabe und öffnet den Morphologischen Kasten nicht. Die Übergabe selbst hält das nicht auf: Die Ausprägungen können trotzdem noch entstehen, dann alle zusammen. Eine erneute Übergabe legt sie nicht doppelt an."
       }
     }
   },
@@ -118,6 +175,25 @@
       "sheetId": "Die id der Person, die das Blatt begonnen hat.",
       "writerId": "Die Person, bei der das Blatt in dieser Runde liegt: wer darauf geschrieben hat, sonst wer nach der Reihenfolge der Teilnehmenden an der Reihe ist.",
       "count": "Die Zahl der Ideen auf diesem Blatt in dieser Runde."
+    },
+    "Votes": {
+      "voters": "Ein Eintrag je Person.",
+      "ideas": "Ein Eintrag je Idee mit Text, in der Reihenfolge der Eingabe.",
+      "groups": "Ein Eintrag je Gruppe."
+    },
+    "VoterPoints": {
+      "participantId": "Die id der Person.",
+      "given": "So viele Punkte hat die Person vergeben.",
+      "left": "So viele Punkte kann die Person noch vergeben."
+    },
+    "IdeaPoints": {
+      "ideaId": "Die id der Idee.",
+      "points": "Die Punkte aller Personen für diese Idee, auch von Personen, die nicht mehr dabei sind."
+    },
+    "GroupPoints": {
+      "groupId": "Die id der Gruppe.",
+      "ideas": "Die Zahl der Ideen in der Gruppe.",
+      "points": "Die Punkte aller Ideen der Gruppe."
     }
   }
 }

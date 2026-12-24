@@ -96,6 +96,7 @@ async function importAndRestore(file) {
  * releases that added them and the restored values.
  */
 const ADDED_WITHOUT_BUMP = {
+  brainwriting: [{ since: '2.14.0', fields: { pointsPerPerson: 5, groups: [], voterId: '', sort: 'entry' } }],
   'data-transformation': [{ since: '2.13.0', fields: { shiftRows: 1 } }],
   correlation: [{ since: '2.13.0', fields: { lagAnalysis: false, maxLag: null, ccfEdits: {} } }],
   'process-capability': [{ since: '2.13.0', fields: { locationChart: {}, dispersionChart: {} } }],

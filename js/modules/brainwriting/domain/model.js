@@ -4,21 +4,25 @@
  * The question, the people in the order in which the sheets travel, and the
  * ideas with their sheet, round and writer. The commands keep the circle as it
  * is while there are ideas, because every sheet visits everyone once; a write of
- * `participants` may change it and leaves every idea with its writer. No DOM,
- * no i18n.
+ * `participants` may change it and leaves every idea with its writer. Points and
+ * groups help to select (`votes.js`). No DOM, no i18n.
  *
- * Stored: `{ _schema, question, participants, ideas, tab, activeRound }`.
+ * Stored: `{ _schema, question, participants, ideas, pointsPerPerson, groups,
+ * tab, activeRound, voterId, sort }`.
  */
-import { defineModel, command, list, object, text, number, boolean, oneOf, idOf } from '../../../core/model.js';
+import { defineModel, command, list, object, map, text, number, boolean, oneOf, idOf } from '../../../core/model.js';
 import { requireForm } from '../../../core/validate.js';
 import { uid } from '../../../core/uid.js';
 import { boardOf, IDEAS_PER_ROUND, writerIdAt, writerIdOf } from './rotation.js';
+import { cutToBudget, givenBy, votesOf, withinBudget } from './votes.js';
 
 export { IDEAS_PER_ROUND };
 /** Fewest people: a sheet has to go to somebody. */
 export const MIN_PARTICIPANTS = 2;
 /** Most people in one circle. */
 export const MAX_PARTICIPANTS = 8;
+/** Most groups of similar ideas. */
+export const MAX_GROUPS = 30;
 
 /**
  * Lists the types the derived value uses, so the description shows their shape.
@@ -26,6 +30,10 @@ export const MAX_PARTICIPANTS = 8;
  * @typedef {import('./rotation.js').Round} Round
  * @typedef {import('./rotation.js').SheetTurn} SheetTurn
  * @typedef {import('./rotation.js').Idea} Idea
+ * @typedef {import('./votes.js').Votes} Votes
+ * @typedef {import('./votes.js').VoterPoints} VoterPoints
+ * @typedef {import('./votes.js').IdeaPoints} IdeaPoints
+ * @typedef {import('./votes.js').GroupPoints} GroupPoints
  */
 
 /**
@@ -72,7 +80,20 @@ function placedIdeas(participants, ideas) {
   });
 }
 
-/** Persisted state of the brainwriting: question, people and ideas. */
+/**
+ * Ideas whose group does not exist lose it.
+ * @param {ReadonlyArray<{ id: string }>} groups @param {ReadonlyArray<Idea>} ideas @returns {Idea[]}
+ */
+function withKnownGroups(groups, ideas) {
+  const known = new Set(groups.map((g) => g.id));
+  return ideas.map((idea) => {
+    if (idea.groupId === undefined || known.has(idea.groupId)) return idea;
+    const { groupId: _, ...rest } = idea;
+    return rest;
+  });
+}
+
+/** Persisted state of the brainwriting: question, people, ideas, points and groups. */
 export class State extends defineModel({
   version: '1.0',
   fields: {
@@ -90,6 +111,7 @@ export class State extends defineModel({
     /**
      * the ideas in the order of entry; `sheetId` is the id of the person who started the sheet,
      * `writerId` of the one who wrote the idea. Without it the rotation decides (`writerIdOf`).
+     * `points` are the points by person id, `groupId` the group of similar ideas.
      */
     ideas: list(object({
       id: text(),
@@ -98,13 +120,23 @@ export class State extends defineModel({
       text: text(),
       selected: boolean(),
       writerId: text({ optional: true }),
+      points: map(text(), number({ integer: true, min: 1, max: 20, default: 1 }), { optional: true }),
+      groupId: text({ optional: true }),
     }), { maxCount: 192 }),
+    /** points everybody may spread over the ideas */
+    pointsPerPerson: number({ integer: true, min: 1, max: 20, default: 5 }),
+    /** groups of similar ideas */
+    groups: list(object({ id: text(), name: text() }), { maxCount: 30 }),
   },
   view: {
     /** collecting and selecting are apart, so nothing is judged too early */
     tab: oneOf(['collect', 'select']),
     /** the shown round */
     activeRound: number({ integer: true, min: 1, max: 8, default: 1 }),
+    /** the person whose points are being given; the first one while empty or unknown */
+    voterId: text(),
+    /** order of the ideas in the selection */
+    sort: oneOf(['entry', 'points']),
   },
   invariants: {
     uniqueIds: {
@@ -119,6 +151,21 @@ export class State extends defineModel({
       fields: ['ideas', 'participants'],
       test(m) { return placedIdeas(m.participants, m.ideas).length === m.ideas.length; },
       repair(m) { m._v.ideas = placedIdeas(m._v.participants, m._v.ideas); },
+    },
+    uniqueGroupIds: {
+      fields: ['groups'],
+      test(m) { return distinctIds(m.groups); },
+      repair(m) { renewIds(m._v.groups); },
+    },
+    knownGroups: {
+      fields: ['ideas', 'groups'],
+      test(m) { return m.ideas.every((/** @type {Idea} */ i) => i.groupId === undefined || m.groups.some((/** @type {{ id: string }} */ g) => g.id === i.groupId)); },
+      repair(m) { m._v.ideas = withKnownGroups(m._v.groups, m._v.ideas); },
+    },
+    pointBudget: {
+      fields: ['ideas', 'pointsPerPerson'],
+      test(m) { return withinBudget(m.ideas, m.pointsPerPerson); },
+      repair(m) { m._v.ideas = cutToBudget(m._v.ideas, m._v.pointsPerPerson); },
     },
   },
   commands: {
@@ -158,6 +205,44 @@ export class State extends defineModel({
         this.activeRound = Math.min(this.activeRound, this.participants.length);
       },
     }),
+    setPoints: command({
+      params: { ideaId: idOf('ideas'), participantId: idOf('participants'), points: number({ integer: true, min: 0, max: 20 }) },
+      run({ ideaId, participantId, points }) {
+        const idea = this.ideas.find((i) => i.id === ideaId);
+        const others = givenBy(this.ideas, participantId) - (idea.points?.[participantId] ?? 0);
+        const free = this.pointsPerPerson - others;
+        requireHinted('points', points, points <= free, `at most ${free}, the points this person has left`, 'noPointsLeft');
+        const { [participantId]: _, ...rest } = idea.points ?? {};
+        const next = points > 0 ? { ...rest, [participantId]: points } : rest;
+        if (Object.keys(next).length > 0) idea.points = next;
+        else delete idea.points;
+      },
+    }),
+    addGroup: command({
+      returns: text(),
+      run() {
+        requireHinted('command', 'addGroup', this.groups.length < MAX_GROUPS, `at most ${MAX_GROUPS} groups`, 'maxGroups');
+        const id = uid();
+        this.groups.push({ id, name: '' });
+        return id;
+      },
+    }),
+    removeGroup: command({
+      params: { groupId: idOf('groups') },
+      run({ groupId }) {
+        const left = this.groups.filter((g) => g.id !== groupId);
+        this.ideas = withKnownGroups(left, this.ideas);
+        this.groups = left;
+      },
+    }),
+    setGroup: command({
+      params: { ideaId: idOf('ideas'), groupId: idOf('groups', { nullable: true }) },
+      run({ ideaId, groupId }) {
+        const idea = this.ideas.find((i) => i.id === ideaId);
+        if (groupId === null) delete idea.groupId;
+        else idea.groupId = groupId;
+      },
+    }),
   },
   derived: {
     /**
@@ -166,6 +251,12 @@ export class State extends defineModel({
      * @returns {Board}
      */
     board() { return boardOf(this.participants, this.ideas); },
+    /**
+     * Points per person, per idea and per group.
+     * @this {import('./model.types.js').StateModel}
+     * @returns {Votes}
+     */
+    votes() { return votesOf(this); },
   },
 }) {
   /** @returns {{ id: string, name: string }[]} the people in the order in which the sheets travel */
@@ -173,15 +264,17 @@ export class State extends defineModel({
 
   /**
    * Every write of the people passes here, loading and undo do not. Ideas
-   * without a writer first get the one of the circle so far; a circle that will
-   * be refused writes nothing down.
+   * without a writer first get the one of the circle so far, and nobody who has
+   * left stays chosen to give points; a circle that will be refused writes
+   * nothing down.
    */
   set participants(next) {
     const before = this.participants;
     super.participants = next;
     const { participants, ideas } = this;
-    if (ideas.every((/** @type {Idea} */ i) => i.writerId)) return;
     if (!distinctIds(participants) || placedIdeas(participants, ideas).length < ideas.length) return;
+    if (this.voterId !== '' && !participants.some((/** @type {{ id: string }} */ p) => p.id === this.voterId)) this.voterId = '';
+    if (ideas.every((/** @type {Idea} */ i) => i.writerId)) return;
     this.ideas = ideas.map((/** @type {Idea} */ i) => ({ ...i, writerId: writerIdOf(before, i) }));
   }
 
