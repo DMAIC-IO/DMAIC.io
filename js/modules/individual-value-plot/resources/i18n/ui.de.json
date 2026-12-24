@@ -6,6 +6,7 @@
   "sectionData": "Datenquelle",
   "sectionOptions": "Optionen",
   "confLevel": "Konfidenzniveau (%)",
+  "showStats": "Statistiktabelle",
   "placeholderText": "Wählen Sie Datenquellen, um das Einzelwertdiagramm zu erstellen.",
   "chartTitle": "Einzelwertdiagramm",
   "yLabel": "Messwert",

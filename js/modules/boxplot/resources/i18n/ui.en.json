@@ -4,6 +4,8 @@
   "description": "Horizontal boxplots for comparing distributions",
   "whenToUse": "Compare the spread, median and outliers of one or more numeric columns, optionally split by a group.",
   "sectionData": "Data Source",
+  "sectionOptions": "Options",
+  "showStats": "Statistics table",
   "chartTitle": "Boxplot",
   "xLabel": "Value",
   "errTooFew": "Not plotted, fewer than 2 values: {names}"

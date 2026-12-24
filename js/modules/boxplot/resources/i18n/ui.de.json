@@ -4,6 +4,8 @@
   "description": "Horizontale Boxplots zum Vergleich von Verteilungen",
   "whenToUse": "Streuung, Median und Ausreißer einer oder mehrerer numerischer Spalten vergleichen, optional nach einer Gruppe aufgeteilt.",
   "sectionData": "Datenquelle",
+  "sectionOptions": "Optionen",
+  "showStats": "Statistiktabelle",
   "chartTitle": "Boxplot",
   "xLabel": "Messwert",
   "errTooFew": "Nicht gezeichnet, weil weniger als 2 Werte: {names}"

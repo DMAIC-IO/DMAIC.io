@@ -6,6 +6,7 @@
   "sectionData": "Data Source",
   "sectionOptions": "Options",
   "confLevel": "Confidence level (%)",
+  "showStats": "Statistics table",
   "placeholderText": "Select data sources to create the individual value plot.",
   "chartTitle": "Individual Value Plot",
   "yLabel": "Value",

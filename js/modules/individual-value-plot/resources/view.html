@@ -9,6 +9,10 @@
       <label data-help-key="modules.individual-value-plot.fields.confLevel.help" x-text="t('confLevel')"></label>
       <input class="field field--num" data-ref="conf-level" x-field="model.confLevel">
     </div>
+    <label class="field-check" data-help-key="modules.individual-value-plot.fields.showStats.help">
+      <input type="checkbox" data-ref="show-stats" x-model="model.showStats">
+      <span x-text="t('showStats')"></span>
+    </label>
 
     <div class="field-error" data-ref="error-box" x-show="errorText" x-text="errorText"></div>
   </div>
