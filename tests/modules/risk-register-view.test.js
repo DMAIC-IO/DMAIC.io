@@ -285,6 +285,39 @@ suite('risk-register view — measures to the task list', () => {
   });
 });
 
+suite('risk-register view — closer look in another module', () => {
+  test('adds the entry in the first FMEA and opens it', async () => {
+    const p = targets('fmea', 'risks', { F: [] }, { ok: true, results: [{ id: 'entry', result: { value: 'f1' } }] });
+    const h = await mount(FULL, { instances: p.instances });
+    const opened = openedOf(h);
+    h.$(cell('oven', 'deepen')).click();
+    await until(() => opened.length === 1, 'opened');
+    assertEqual(opened[0], 'F');
+    assertDeepEqual(p.writes[0].map((op) => op.module), ['fmea', 'fmea', 'fmea', 'fmea', 'fmea', 'risk-register']);
+    assertDeepEqual(h.notes, [[tr('deepenCreated'), 'success']]);
+    unmountAll();
+  });
+
+  test('an entry that is there is only opened', async () => {
+    const p = targets('stakeholder-analysis', 'stakeholders', { S: [], S2: [{ id: 's1', name: 'Drivers' }] });
+    const h = await mount({ ...FULL, handovers: [{ riskId: 'drivers', target: 'stakeholder-analysis', instanceId: 'S2', entryId: 's1', text: 'x' }] }, { instances: p.instances });
+    const opened = openedOf(h);
+    h.$(cell('drivers', 'deepen')).click();
+    await until(() => opened.length === 1, 'opened');
+    assertDeepEqual([opened[0], p.writes.length], ['S2', 0]);
+    assertDeepEqual(h.notes, [[tr('deepenFound'), 'info']]);
+    unmountAll();
+  });
+
+  test('a risk without a name is locked with the reason', async () => {
+    const h = await mount(withRisk('oven', { name: ' ' }));
+    assertEqual(h.$(cell('oven', 'deepen')).disabled, true);
+    assertEqual(h.$(cell('oven', 'deepen')).title, tr('deepenNeedsName'));
+    assertEqual(h.$(cell('drivers', 'deepen')).disabled, false);
+    unmountAll();
+  });
+});
+
 suite('risk-register view — barriers of the charter', () => {
   /** @param {Record<string, any>} reads barriers per charter id; an error rejects */
   const project = (reads) => ({

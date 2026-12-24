@@ -93,6 +93,12 @@
   "asyncTasks": {
     "handOverMeasures": {
       "help": "Legt für jedes offene Risiko mit einer Maßnahme eine Aufgabe mit der verantwortlichen Person an und öffnet die Aufgabenliste; fehlt sie, entsteht sie. Beim nächsten Mal gibt es keine Dubletten: Eine geänderte Maßnahme ändert ihre Aufgabe, solange die Aufgabe dort weder bearbeitet noch erledigt ist."
+    },
+    "deepenRisk": {
+      "help": "Öffnet zu einem offenen Risiko ab der Stufe hoch den Eintrag in der FMEA oder, bei Akzeptanz, in der Stakeholder-Analyse. Fehlt er, wird er mit Name und Maßnahme angelegt; Bewertungen werden nicht übernommen, weil die Skalen verschieden sind. Ein vorhandener Eintrag bleibt unverändert.",
+      "params": {
+        "riskId": "Die id des Risikos. Eine unbekannte id ist ein Fehler."
+      }
     }
   },
   "types": {
@@ -106,7 +112,7 @@
     },
     "RiskResult": {
       "id": "Die id des Risikos.",
-      "level": "Ergibt sich aus Wahrscheinlichkeit und Auswirkung. Ein Strich heißt: Eine Bewertung fehlt. Ab der Stufe hoch steht darunter, wo sich ein genauerer Blick lohnt.",
+      "level": "Ergibt sich aus Wahrscheinlichkeit und Auswirkung. Ein Strich heißt: Eine Bewertung fehlt. Ab der Stufe hoch steht darunter ein Knopf für den genaueren Blick: Er öffnet das Risiko in der FMEA oder der Stakeholder-Analyse und legt es dort an, wenn es noch fehlt.",
       "residual": "Das Restrisiko: die Stufe aus Wahrscheinlichkeit und Auswirkung nach der Maßnahme. Matrix und Kennzahlen zählen weiter die heutige Bewertung.",
       "deepen": "Das Werkzeug für den genaueren Blick: FMEA bei Lösung und Umsetzung, Stakeholder-Analyse bei Akzeptanz; nur bei offenen Risiken ab der Stufe hoch."
     },

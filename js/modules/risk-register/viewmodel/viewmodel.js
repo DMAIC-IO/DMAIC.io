@@ -9,6 +9,7 @@ import { createModule } from '../../../core/template-module.js';
 import descriptor from '../module.js';
 import { UiState } from './state.js';
 import { barriersView } from './barriers.js';
+import { deepenTasks, deepenView } from './deepen.js';
 import { handoverTasks, handoverView } from './handover.js';
 import { State, MAX_RISKS } from '../domain/model.js';
 import { riskTable, toRows, toTree } from '../io/export.js';
@@ -30,14 +31,14 @@ export default createModule({
   Model: State,
   State: UiState,
   history: true,
-  asyncTasks: handoverTasks,
+  asyncTasks: { ...handoverTasks, ...deepenTasks },
   /** @type {import('./state.types.js').RiskRegisterExports} */
   exports: {
     fileName: 'risk-register',
     table() { return toRows(this.model, this.t); },
     tree() { return toTree(this.model); },
   },
-  view: [barriersView, handoverView, /** @type {import('./state.types.js').RiskRegisterViewFn} */ (() => ({
+  view: [barriersView, handoverView, deepenView, /** @type {import('./state.types.js').RiskRegisterViewFn} */ (() => ({
     // ─── Matrix ───────────────────────────────────────────
     /** @param {Cell} cell @returns {string} */
     cellKey(cell) { return `${cell.probability}-${cell.impact}`; },

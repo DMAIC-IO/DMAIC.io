@@ -41,7 +41,7 @@
             "Schätzen Sie Wahrscheinlichkeit und Auswirkung gemeinsam ein.",
             "Legen Sie je Risiko eine Maßnahme und eine verantwortliche Person fest, zuerst für Show-Stopper.",
             "Übergeben Sie die Maßnahmen an die Aufgabenliste. Das geht jederzeit erneut; vorhandene Aufgaben werden nicht verdoppelt.",
-            "Vertiefen Sie hohe Risiken: Lösung und Umsetzung in der FMEA, Akzeptanz in der Stakeholder-Analyse.",
+            "Vertiefen Sie hohe Risiken über den Knopf an der Stufe: Lösung und Umsetzung in der FMEA, Akzeptanz in der Stakeholder-Analyse. Bewerten Sie den neuen Eintrag dort; bei den Stakeholdern ersetzen Sie den Namen durch die Betroffenen.",
             "Schätzen Sie, wie viel Risiko nach der Maßnahme bleibt. Ist sie umgesetzt, übernehmen Sie diese Werte als neue Bewertung; Risiken, die nicht mehr bestehen, setzen Sie auf „erledigt“."
           ]
         }

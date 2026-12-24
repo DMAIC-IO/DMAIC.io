@@ -93,6 +93,12 @@
   "asyncTasks": {
     "handOverMeasures": {
       "help": "Adds a task with the responsible person for every open risk with a measure and opens the to-do list; if there is none, it is created. The next time there are no duplicates: a changed measure changes its task as long as the task was neither edited nor done there."
+    },
+    "deepenRisk": {
+      "help": "Opens the entry of an open risk from level high on in the FMEA or, for acceptance, in the stakeholder analysis. If it is missing, it is added with name and measure; ratings are not taken over, because the scales differ. An existing entry stays unchanged.",
+      "params": {
+        "riskId": "The id of the risk. An unknown id is an error."
+      }
     }
   },
   "types": {
@@ -106,7 +112,7 @@
     },
     "RiskResult": {
       "id": "The id of the risk.",
-      "level": "Follows from probability and impact. A dash means: a rating is missing. From level high on, the line below says where a closer look pays off.",
+      "level": "Follows from probability and impact. A dash means: a rating is missing. From level high on there is a button for the closer look: it opens the risk in the FMEA or the stakeholder analysis and adds it there if it is missing.",
       "residual": "The residual risk: the level from probability and impact after the measure. Matrix and key figures keep counting the present rating.",
       "deepen": "The tool for the closer look: FMEA for solution and implementation, stakeholder analysis for acceptance; only for open risks from level high on."
     },

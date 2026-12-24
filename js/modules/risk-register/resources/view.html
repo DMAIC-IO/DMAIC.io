@@ -114,7 +114,8 @@
                 </td>
                 <td>
                   <span class="risk-register__level" data-cell="level" :data-level="levelOf(r.id)" x-text="levelText(r.id)"></span>
-                  <span class="risk-register__deepen" data-cell="deepen" x-show="deepenText(r.id)" x-text="deepenText(r.id)"></span>
+                  <button class="btn btn--secondary btn--sm risk-register__deepen" type="button" data-cell="deepen" data-help-key="" x-show="deepenText(r.id)"
+                          :disabled="isDeepenLocked(r.id)" :title="deepenTitle(r.id)" @click="deepen(r.id)" x-text="deepenText(r.id)"></button>
                 </td>
                 <td><textarea class="field field--sm field--ghost risk-register__text" rows="1" x-field="r.measure" data-help-key="" data-field="measure" :title="r.measure" :aria-label="t('measure')"></textarea></td>
                 <td>
