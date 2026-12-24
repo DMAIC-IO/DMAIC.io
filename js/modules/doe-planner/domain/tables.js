@@ -243,7 +243,10 @@ export const TAGUCHI = {
     name: 'L18',
     levels: 'mixed',
     // Per-column level count: column 0 is 2-level, columns 1-7 are 3-level.
-    // This is the classical 2¹·3⁷ Taguchi mixed-level array.
+    // This is the classical 2¹·3⁷ Taguchi mixed-level array, rearranged: runs 10-12 and
+    // 16-18 differ from the published one in columns 5-8 (NIST handbook 3.3.10, R package
+    // DoE.base), but swapping columns 3/4, 5/7 and 6/8, levels 2 and 3 of columns 3-8 and
+    // the run order turns one into the other. Kept, because stored designs use it.
     levelStructure: [2, 3, 3, 3, 3, 3, 3, 3],
     maxFactors: 8,
     runs: 18,
