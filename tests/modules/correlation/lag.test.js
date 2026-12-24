@@ -72,7 +72,10 @@ assertEqual(lagSentence(cc(2), names, T, 'de'), 'lagShift{"lag":"2","r":"-0,651"
     const cfg = ccfConfig({ n: 9, maxLag: 1, limit: 0.6, lags: [-1, 0, 1], r: [0.1, null, 0.9], strongest: { lag: 1, r: 0.9, beyondLimit: true } }, T);
     const [stems, upper, lower, values] = cfg.series;
     assertDeepEqual(stems.x, [-1, -1, -1, 1, 1, 1]);
-    assertDeepEqual(stems.y, [0, 0.1, null, 0, 0.9, null]);
+    // Back to zero instead of a gap: the widget turns null into NaN, and one NaN empties the y axis.
+    assertDeepEqual(stems.y, [0, 0.1, 0, 0, 0.9, 0]);
+    assertTrue(cfg.series.every((s) => s.y.every(Number.isFinite)), 'only finite values');
+    assertDeepEqual([cfg.yMin, cfg.yMax], [-1, 1]);
     assertDeepEqual(upper.y, [0.6, 0.6]);
     assertDeepEqual(lower.y, [-0.6, -0.6]);
     assertEqual(upper.connectLine.dash, 'dash');

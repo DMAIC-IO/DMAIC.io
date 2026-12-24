@@ -400,7 +400,8 @@ export function lagSentence(cc, names, t, lang) {
 }
 
 /**
- * Stem chart of the correlation per lag with both limits.
+ * Stem chart of the correlation per lag with both limits. One line draws all
+ * stems: up to r and back to zero, so it needs no gaps.
  * @param {import('../domain/lag.js').CrossCorrelation} cc @param {T} t
  * @returns {any}
  */
@@ -414,11 +415,11 @@ export function ccfConfig(cc, t) {
     connectLine: { show: true, dash: 'dash', width: 1.5, color: 'var(--color-error)' },
   });
   return {
-    xLabel: t('lagAxis'), yLabel: 'r', showLegend: false, xDec: 0,
+    xLabel: t('lagAxis'), yLabel: 'r', showLegend: false, xDec: 0, yMin: -1, yMax: 1,
     series: [
       {
         ...bare, key: 'stems', name: t('lagStems'),
-        x: points.flatMap((p) => [p.lag, p.lag, p.lag]), y: points.flatMap((p) => [0, p.r, null]),
+        x: points.flatMap((p) => [p.lag, p.lag, p.lag]), y: points.flatMap((p) => [0, p.r, 0]),
         connectLine: { show: true, dash: 'solid', width: 2, color: 'var(--color-chart-1)' },
       },
       limit('upper', t('lagLimitUpper'), cc.limit),
