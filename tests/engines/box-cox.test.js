@@ -2,6 +2,7 @@
  * D.Mike — Box-Cox engine: transformation, slope and estimated lambda.
  */
 import { suite, test, assertAlmostEqual, assertEqual, assertTrue } from '../test-utils.js';
+import { assertRelativeTime } from '../helpers/time-budget.js';
 import { boxCox, boxCoxDerivative, boxCoxInverse, estimateBoxCoxLambda, numericProblem } from '../../js/engines/box-cox-engine.js';
 import { andersonDarling, andersonDarlingOrdered } from '../../js/engines/normality-test-engine.js';
 import { optimizeBoxCox } from '../../js/modules/data-transformation/domain/transforms.js';
@@ -53,15 +54,9 @@ suite('box-cox engine', () => {
     assertEqual(numericProblem([1, 2], [1, Infinity]), 'errOverflow');
     assertEqual(numericProblem(SKEWED, SKEWED.map(Math.log)), null);
   });
-  test('10,000 values take less than 500 ms', () => {
+  test('10,000 values stay within the time budget', () => {
     const data = Array.from({ length: 10000 }, (_, i) => 5 * (-Math.log(1 - (((i * 7919) % 10000) + 0.5) / 10000)) ** (1 / 1.5));
-    // The best of up to five runs: a busy machine must not fail the test.
-    let best = Infinity;
-    for (let i = 0; i < 5 && best >= 500; i++) {
-      const start = performance.now();
-      assertEqual(estimateBoxCoxLambda(data), 0.4);
-      best = Math.min(best, performance.now() - start);
-    }
-    assertTrue(best < 500, `lambda search too slow: ${best} ms`);
+    // Measured: 24 to 31 × the reference work, at most 53 on a fully loaded machine.
+    assertRelativeTime('lambda search', 75, () => assertEqual(estimateBoxCoxLambda(data), 0.4));
   });
 });

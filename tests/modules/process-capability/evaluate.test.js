@@ -3,6 +3,7 @@
  * (domain/evaluate.js, domain/analyze.js, derivations, tables).
  */
 import { suite, test, assertAlmostEqual, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
+import { assertRelativeTime } from '../../helpers/time-budget.js';
 import { State } from '../../../js/modules/process-capability/domain/model.js';
 import { analyze, inputValues } from '../../../js/modules/process-capability/domain/analyze.js';
 import { checkFit, suggest, fitRuns } from '../../../js/modules/process-capability/domain/evaluate.js';
@@ -88,9 +89,10 @@ suite('process-capability: check of the distribution', () => {
     assertEqual(analysis({ usl: 30 }, twoStreams(200)).warning, 'warnNormal suggestNone');
   });
   test('above 10,000 values Box-Cox is only named, not tried', () => {
-    const start = performance.now();
-    assertEqual(suggest(twoStreams(10001), UPPER), 'tryBoxcox');
-    assertTrue(performance.now() - start < 1000);
+    // Fits are remembered per series of values, so every round needs another series.
+    let n = 10001;
+    // Measured: about 4 × the reference work; trying Box-Cox would add more than 25.
+    assertRelativeTime('suggestion', 14, (values) => assertEqual(suggest(values, UPPER), 'tryBoxcox'), { prepare: () => twoStreams(n++) });
   });
   test('values at or below 0 rule the other evaluations out', () => {
     assertEqual(suggest([...SKEWED, 0], UPPER), 'notPositive');

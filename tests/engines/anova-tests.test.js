@@ -4,6 +4,7 @@
  */
 
 import { suite, test, assertAlmostEqual, assertEqual } from '../test-utils.js';
+import { assertRelativeTime } from '../helpers/time-budget.js';
 import { ptukey, qtukey } from '../../js/engines/math-utils.js';
 import { oneWayANOVA, welchANOVA, tukeyHSD, gamesHowell, welchTTest } from '../../js/engines/hypothesis-test-engine.js';
 import { oneWayModelSummary } from '../../js/engines/anova-engine.js';
@@ -159,11 +160,8 @@ suite('One-way model summary', () => {
     // (identical variances, so all Games-Howell pairs share one df)
     const groups = Array.from({ length: 10 }, (_, g) => [0, 3, 1, 4, 2].map((x) => x + 2 * g));
     for (const fn of [tukeyHSD, gamesHowell]) {
-      const t0 = performance.now();
-      const res = fn(groups);
-      const ms = performance.now() - t0;
-      assertEqual(res.comparisons.length, 45);
-      assertEqual(ms < 1500, true, `${fn.name} took ${ms.toFixed(0)} ms`);
+      // Measured: 15 to 23 × the reference work, at most 27 on a fully loaded machine.
+      assertRelativeTime(fn.name, 60, () => assertEqual(fn(groups).comparisons.length, 45));
     }
   });
 });

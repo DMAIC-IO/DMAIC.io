@@ -4,6 +4,7 @@
  */
 
 import { suite, test, assertAlmostEqual, assertEqual } from '../test-utils.js';
+import { assertRelativeTime } from '../helpers/time-budget.js';
 import {
   chiSquareVarianceTest, fTest, leveneTest,
   oneSampleTTest, pairedTTest, twoSampleTTest, welchTTest, meanEquivalenceTest,
@@ -368,15 +369,12 @@ suite('Hypothesis — Hodges-Lehmann (targeted)', () => {
     assertAlmostEqual(ba.upper, -ab.lower, tol, 'upper');
   });
 
-  test('n1 = n2 = 500 runs in under 200 ms', () => {
+  test('n1 = n2 = 500 stays within the time budget', () => {
     const rnd = lcg(7);
     const x = Array.from({ length: 500 }, () => rnd());
     const y = Array.from({ length: 500 }, () => rnd());
-    const t0 = performance.now();
-    const r = hodgesLehmann(x, y, 0.05);
-    const ms = performance.now() - t0;
-    assertEqual(r.method, 'normal', 'method');
-    if (ms > 200) throw new Error(`took ${ms.toFixed(0)} ms`);
+    // Measured: 6 to 8 × the reference work, at most 11 on a fully loaded machine.
+    assertRelativeTime('hodgesLehmann', 20, () => assertEqual(hodgesLehmann(x, y, 0.05).method, 'normal', 'method'));
   });
 });
 

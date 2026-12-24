@@ -3,6 +3,7 @@
  * (engines/design-power-engine.js) against SciPy's noncentral F.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertAlmostEqual, assertTrue } from '../test-utils.js';
+import { assertRelativeTime } from '../helpers/time-budget.js';
 import { powerOneWayAnova, powerFactorial, factorialDesign } from '../../js/engines/design-power-engine.js';
 import { powerTwoSampleT } from '../../js/engines/hypothesis-test-engine.js';
 
@@ -38,9 +39,10 @@ suite('design-power-engine', () => {
   });
 
   test('a huge effect stays finite and quick', () => {
-    const t0 = Date.now();
-    assertTrue(powerOneWayAnova(5000, 3, 1e6, 1, 0.05) > 0.999999);
-    assertTrue(powerFactorial(5000, { factors: 15, fraction: 0, terms: 'full' }, 1e6, 1, 0.05) > 0.999999);
-    assertTrue(Date.now() - t0 < 1000, `${Date.now() - t0} ms`);
+    // Measured: 0.2 × the reference work; a series that does not end early takes far longer.
+    assertRelativeTime('power of a huge effect', 1, () => {
+      assertTrue(powerOneWayAnova(5000, 3, 1e6, 1, 0.05) > 0.999999);
+      assertTrue(powerFactorial(5000, { factors: 15, fraction: 0, terms: 'full' }, 1e6, 1, 0.05) > 0.999999);
+    });
   });
 });
