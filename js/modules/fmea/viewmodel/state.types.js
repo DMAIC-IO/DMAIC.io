@@ -4,6 +4,7 @@
 /**
  * @typedef {object} UiState
  * @property {boolean} scaleVisible
+ * @property {boolean} structureVisible
  * @property {boolean} burndownOpen
  */
 

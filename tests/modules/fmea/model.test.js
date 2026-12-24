@@ -183,21 +183,22 @@ suite('fmea Model — Lesefläche und API-Katalog', () => {
   const entry = schemaApiEntry(State);
   const read = (m, options) => readSchemaModel(entry, m, options, evaluateDerived(m, /** @type {any} */ (undefined)));
 
-  test('read() ohne Parameter: Felder und die drei Ableitungen, ohne Ansichtsfelder', () => {
+  test('read() ohne Parameter: Felder und die vier Ableitungen, ohne Ansichtsfelder', () => {
     const out = read(legacy(), { fields: ['method', 'fmeaType', 'risks', 'scales', 'stats', 'riskRatings', 'burndown'] });
-    assertDeepEqual(Object.keys(out), ['method', 'fmeaType', 'risks', 'scales', 'burndownEdits', 'stats', 'riskRatings', 'burndown']);
+    assertDeepEqual(Object.keys(out), ['method', 'fmeaType', 'risks', 'elements', 'scales', 'burndownEdits', 'stats', 'riskRatings', 'functionCoverage', 'burndown']);
     assertEqual(out.risks[1].sev, 10, 'S 15 auf 10 geklemmt (A9)');
     assertEqual(out.risks[0].actions[0].id, 'a1');
     assertTrue(!('collapsed' in read(legacy())));
   });
-  test('Katalog: read und neun Kommandos; Zuklappen nur Oberfläche', () => {
-    assertDeepEqual(Object.keys(entry.actions), ['read', 'addRisk', 'removeRisk', 'setRiskValue', 'addRiskAction',
+  test('Katalog: read und sechzehn Kommandos; Zuklappen nur Oberfläche', () => {
+    assertDeepEqual(Object.keys(entry.actions), ['read', 'addRisk', 'removeRisk', 'setRiskValue', 'addElement', 'setElementName',
+      'moveElement', 'removeElement', 'addFunction', 'setFunctionValue', 'removeFunction', 'addRiskAction',
       'removeRiskAction', 'setActionValue', 'setScaleValue', 'resetScales', 'sortByPriority']);
     assertDeepEqual(Object.keys(entry.actions.setActionValue.keys), ['riskId', 'actionId', 'field', 'value']);
   });
-  test('instance.set: method, fmeaType, risks, scales, burndownEdits; Invarianten', () => {
-    assertDeepEqual(entry.settable, ['method', 'fmeaType', 'risks', 'scales', 'burndownEdits']);
-    assertDeepEqual(entry.invariants, ['riskIds', 'actionIds', 'knownCollapsed', 'knownScaleKeys']);
+  test('instance.set: method, fmeaType, risks, elements, scales, burndownEdits; Invarianten', () => {
+    assertDeepEqual(entry.settable, ['method', 'fmeaType', 'risks', 'elements', 'scales', 'burndownEdits']);
+    assertDeepEqual(entry.invariants, ['riskIds', 'actionIds', 'structureIds', 'elementTree', 'riskFunctions', 'knownCollapsed', 'knownScaleKeys']);
     assertDeepEqual(entry.viewFields, ['collapsed']);
   });
 });

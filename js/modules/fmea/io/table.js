@@ -2,6 +2,7 @@
  * D.Mike — FMEA Export: die Risiken als Zeilen (für `exports.table()`); der
  * Exporter macht daraus CSV und XLSX.
  */
+import { findFunction } from '../domain/structure.js';
 import { rpn, ap, projS, projO, projD, projAp, isMsr, msrRating, projF, projM } from '../domain/rating.js';
 
 /**
@@ -42,6 +43,37 @@ function msrRows(m, t) {
 }
 
 /**
+ * Element, function and requirement after the process step, once the FMEA has
+ * elements; otherwise the rows stay as they are. The number in the first
+ * column marks the first row of a risk, the other rows stay empty there.
+ * @param {Array<Array<string|number>>} rows
+ * @param {{ risks: ReadonlyArray<any>, elements: ReadonlyArray<any> }} m
+ * @param {(key: string) => string} t translator of the module
+ * @returns {Array<Array<string|number>>}
+ */
+function withStructure(rows, m, t) {
+  if (m.elements.length === 0) return rows;
+  return rows.map((row, i) => {
+    if (i === 0) return [...row.slice(0, 2), t('element'), t('elementFunction'), t('requirement'), ...row.slice(2)];
+    const risk = typeof row[0] === 'number' ? m.risks[row[0] - 1] : null;
+    const hit = risk && findFunction(m.elements, risk.functionId);
+    const cells = hit ? [hit.element.name, hit.fn.text, hit.fn.requirement] : ['', '', ''];
+    return [...row.slice(0, 2), ...cells, ...row.slice(2)];
+  });
+}
+
+/**
+ * The rows of the risk export: S/O/D or FMEA-MSR, with the structure columns
+ * if the FMEA has elements.
+ * @param {{ method: string, fmeaType: string, risks: ReadonlyArray<any>, elements: ReadonlyArray<any> }} m
+ * @param {(key: string) => string} t translator of the module
+ * @returns {Array<Array<string|number>>}
+ */
+export function toRows(m, t) {
+  return withStructure(isMsr(m) ? msrRows(m, t) : sodRows(m, t), m, t);
+}
+
+/**
  * Kopfzeile wie der Altexport, dann je Maßnahme eine Zeile (ein Risiko ohne
  * Maßnahme eine). Die Risikospalten und die Zielwerte stehen nur in der
  * ersten Zeile eines Risikos. Spalten: #, Prozessschritt, Fehlermodus,
@@ -49,12 +81,11 @@ function msrRows(m, t) {
  * S, O, D, RPN, AP, Maßnahme, Verantwortlich, Zieldatum, Umgesetzt, ΔS, ΔO,
  * ΔD, Ziel-S, Ziel-O, Ziel-D, Ziel-RPN, Ziel-AP. Leere Werte sind `''`.
  * Eine FMEA-MSR hat eigene Spalten (`msrRows`).
- * @param {{ method: string, fmeaType: string, risks: ReadonlyArray<any> }} m
+ * @param {{ risks: ReadonlyArray<any> }} m
  * @param {(key: string) => string} t Übersetzer des Moduls
  * @returns {Array<Array<string|number>>}
  */
-export function toRows(m, t) {
-  if (isMsr(m)) return msrRows(m, t);
+function sodRows(m, t) {
   const yes = t('csvYes');
   const no = t('csvNo');
   /** @type {Array<Array<string|number>>} */

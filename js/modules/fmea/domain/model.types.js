@@ -5,7 +5,8 @@
  * @typedef {object} StateFields
  * @property {'ap'|'rpn'} method
  * @property {'process'|'design'|'msr'} fmeaType
- * @property {Array<{ id: string, step: string, failureMode: string, effect: string, cause: string, prevention: string, control: string, monitoring?: string, systemResponse?: string, specialChar: ''|'CC'|'SC', justification: string, sev: number|null, occ: number|null, det: number|null, freq?: number|null, mon?: number|null, actions: { id: string, text: string, resp: string, date: string, done: boolean, deltaS: number, deltaO: number, deltaD: number, deltaF?: number, deltaM?: number }[] }>} risks
+ * @property {Array<{ id: string, step: string, failureMode: string, effect: string, cause: string, prevention: string, control: string, monitoring?: string, systemResponse?: string, specialChar: ''|'CC'|'SC', justification: string, sev: number|null, occ: number|null, det: number|null, freq?: number|null, mon?: number|null, functionId?: string, actions: { id: string, text: string, resp: string, date: string, done: boolean, deltaS: number, deltaO: number, deltaD: number, deltaF?: number, deltaM?: number }[] }>} risks
+ * @property {{ id: string, name: string, parentId: string, functions: { id: string, text: string, requirement: string }[] }[]} elements
  * @property {Record<string, string>} scales
  * @property {{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], fills?: Array<{ series: string, to: 'value'|'series'|'top'|'bottom', value: number, toSeries?: string, xMin?: number|null, xMax?: number|null, zone: 'all'|'above'|'below'|'split', color: string, colorBelow?: string, label?: string, hidden?: boolean }>, series?: { key?: string, name: string, label?: string, connectLine?: { show: boolean, dash?: string, width?: number, color?: string, foreground?: boolean }, color?: string, visible?: boolean, symbol?: string, markerSize?: number, stroke?: string, strokeWidth?: number }[] }} burndownEdits
  */
@@ -16,7 +17,8 @@
  */
 
 /**
- * @typedef {{}} AddRiskCommand
+ * @typedef {object} AddRiskCommand
+ * @property {string} [functionId]
  */
 
 /**
@@ -27,8 +29,47 @@
 /**
  * @typedef {object} SetRiskValueCommand
  * @property {string} riskId
- * @property {'step'|'failureMode'|'effect'|'cause'|'prevention'|'control'|'monitoring'|'systemResponse'|'specialChar'|'justification'|'sev'|'occ'|'det'|'freq'|'mon'} field
+ * @property {'step'|'failureMode'|'effect'|'cause'|'prevention'|'control'|'monitoring'|'systemResponse'|'specialChar'|'justification'|'sev'|'occ'|'det'|'freq'|'mon'|'functionId'} field
  * @property {string|number|null} value
+ */
+
+/**
+ * @typedef {object} AddElementCommand
+ * @property {string} [parentId]
+ */
+
+/**
+ * @typedef {object} SetElementNameCommand
+ * @property {string} elementId
+ * @property {string} name
+ */
+
+/**
+ * @typedef {object} MoveElementCommand
+ * @property {string} elementId
+ * @property {'up'|'down'} direction
+ */
+
+/**
+ * @typedef {object} RemoveElementCommand
+ * @property {string} elementId
+ */
+
+/**
+ * @typedef {object} AddFunctionCommand
+ * @property {string} elementId
+ */
+
+/**
+ * @typedef {object} SetFunctionValueCommand
+ * @property {string} functionId
+ * @property {'text'|'requirement'} field
+ * @property {string} value
+ */
+
+/**
+ * @typedef {object} RemoveFunctionCommand
+ * @property {string} functionId
  */
 
 /**
@@ -74,6 +115,13 @@
  *   addRisk(cmd: AddRiskCommand): string,
  *   removeRisk(cmd: RemoveRiskCommand): void,
  *   setRiskValue(cmd: SetRiskValueCommand): void,
+ *   addElement(cmd: AddElementCommand): string,
+ *   setElementName(cmd: SetElementNameCommand): void,
+ *   moveElement(cmd: MoveElementCommand): void,
+ *   removeElement(cmd: RemoveElementCommand): void,
+ *   addFunction(cmd: AddFunctionCommand): string,
+ *   setFunctionValue(cmd: SetFunctionValueCommand): void,
+ *   removeFunction(cmd: RemoveFunctionCommand): void,
  *   addRiskAction(cmd: AddRiskActionCommand): string,
  *   removeRiskAction(cmd: RemoveRiskActionCommand): void,
  *   setActionValue(cmd: SetActionValueCommand): void,
@@ -81,11 +129,15 @@
  *   resetScales(cmd: ResetScalesCommand): void,
  *   sortByPriority(cmd: SortByPriorityCommand): void,
  *   toggleRiskCollapsed(cmd: ToggleRiskCollapsedCommand): void,
- *   execute(cmd: ({ type: 'addRisk' } & AddRiskCommand) | ({ type: 'removeRisk' } & RemoveRiskCommand) | ({ type: 'setRiskValue' } & SetRiskValueCommand) | ({ type: 'addRiskAction' } & AddRiskActionCommand) | ({ type: 'removeRiskAction' } & RemoveRiskActionCommand) | ({ type: 'setActionValue' } & SetActionValueCommand) | ({ type: 'setScaleValue' } & SetScaleValueCommand) | ({ type: 'resetScales' } & ResetScalesCommand) | ({ type: 'sortByPriority' } & SortByPriorityCommand) | ({ type: 'toggleRiskCollapsed' } & ToggleRiskCollapsedCommand)): unknown,
+ *   execute(cmd: ({ type: 'addRisk' } & AddRiskCommand) | ({ type: 'removeRisk' } & RemoveRiskCommand) | ({ type: 'setRiskValue' } & SetRiskValueCommand) | ({ type: 'addElement' } & AddElementCommand) | ({ type: 'setElementName' } & SetElementNameCommand) | ({ type: 'moveElement' } & MoveElementCommand) | ({ type: 'removeElement' } & RemoveElementCommand) | ({ type: 'addFunction' } & AddFunctionCommand) | ({ type: 'setFunctionValue' } & SetFunctionValueCommand) | ({ type: 'removeFunction' } & RemoveFunctionCommand) | ({ type: 'addRiskAction' } & AddRiskActionCommand) | ({ type: 'removeRiskAction' } & RemoveRiskActionCommand) | ({ type: 'setActionValue' } & SetActionValueCommand) | ({ type: 'setScaleValue' } & SetScaleValueCommand) | ({ type: 'resetScales' } & ResetScalesCommand) | ({ type: 'sortByPriority' } & SortByPriorityCommand) | ({ type: 'toggleRiskCollapsed' } & ToggleRiskCollapsedCommand)): unknown,
  *   toJSON(): object,
  *   hasContent(): boolean,
  *   readonly context: import('../../../core/model.js').ModelContext,
  * }} StateModel
+ */
+
+/**
+ * @typedef {(this: StateModel, args: RemoveElementCommand) => ({ key: string, params?: Record<string, unknown> }|null)} RemoveElementConfirm
  */
 
 export {};

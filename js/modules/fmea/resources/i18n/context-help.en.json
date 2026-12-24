@@ -57,6 +57,9 @@
       "mon": {
         "help": "Monitoring (M) in FMEA-MSR, 1 to 10: how reliably the system notices the failure and reacts in time. 1 means always, 10 not at all or too late – so a high number is bad; empty means not rated yet. If noticing and reacting differ in quality, the weaker one counts. Together with severity and frequency it gives the action priority from the MSR table."
       },
+      "functionId": {
+        "help": "The function this failure violates: id of a function from the structure, empty without a link. Optional; it has no effect on the rating."
+      },
       "actions": {
         "help": "The actions for this risk in table order, each with its own id.",
         "id": {
@@ -91,6 +94,30 @@
         }
       }
     },
+    "elements": {
+      "help": "The elements of the examined system or process as a tree, each with its functions. An optional step before the failure analysis; it has no effect on RPN and AP.",
+      "id": {
+        "help": "The id of the element; the commands address it by this id (elementId)."
+      },
+      "name": {
+        "help": "The name of the element: process step, assembly, part or work equipment. Free text. A risk started from a function takes it over once as its process step."
+      },
+      "parentId": {
+        "help": "The id of the element above, empty at the top level. Siblings stand in the order of the list."
+      },
+      "functions": {
+        "help": "The functions of the element in table order.",
+        "id": {
+          "help": "The id of the function, unique across all elements; value for functionId."
+        },
+        "text": {
+          "help": "What the element has to do, best with a verb, for example \"knead the dough evenly\". Its opposite gives the possible failures. Free text."
+        },
+        "requirement": {
+          "help": "How to measure that the function is fulfilled: limit, tolerance or condition. Free text."
+        }
+      }
+    },
     "scales": {
       "help": "The custom scale texts: meaning, description or failure rate per level of the RPN scales and meaning and criterion per level of the AP scales. A cell without a custom text shows the shipped one. Click into a cell to change its text."
     },
@@ -103,6 +130,12 @@
     "riskRatings": {
       "help": "Per risk in list order the risk priority number, the action priority, both after all actions, and whether a justification is missing — the values of the badges on the card."
     },
+    "functionCoverage": {
+      "help": "Per function the number of linked risks, in the order of the structure table. 0 means no failure of this function has been examined yet."
+    },
+    "structureTable": {
+      "help": "The structure as a tree: one row per element, below it its functions with requirement and number of risks."
+    },
     "burndown": {
       "help": "The burndown series of the active method, plan (all dated actions) and actual (implemented ones only); empty while no rated risk has a dated action with an effect."
     },
@@ -112,9 +145,10 @@
   },
   "actions": {
     "addRisk": {
-      "help": "Adds an empty risk at the end of the list and returns its id.",
+      "help": "Adds a risk at the end of the list and returns its id. Without a parameter it is empty; with a function it is linked to it and carries the name of its element as process step.",
       "params": {
-        "command": "The command as an empty object."
+        "functionId": "The function the risk belongs to; optional. An unknown id is an error.",
+        "command": "The command as one object, empty or with functionId."
       }
     },
     "removeRisk": {
@@ -128,9 +162,62 @@
       "help": "Sets one field of a risk.",
       "params": {
         "riskId": "The id of the risk. An unknown id is an error.",
-        "field": "Which field: step, failureMode, effect, cause, prevention, control, monitoring, systemResponse, specialChar, justification, sev, occ, det, freq or mon; each is described under fields.risks. Any other value is an error.",
-        "value": "The value: text for the text fields; for specialChar empty, CC or SC; for sev, occ, det, freq and mon a whole number 1 to 10 (also as numeric text), empty or null takes the rating back. A value outside is an error.",
+        "field": "Which field: step, failureMode, effect, cause, prevention, control, monitoring, systemResponse, specialChar, justification, sev, occ, det, freq, mon or functionId; each is described under fields.risks. Any other value is an error.",
+        "value": "The value: text for the text fields; for specialChar empty, CC or SC; for sev, occ, det, freq and mon a whole number 1 to 10 (also as numeric text), empty or null takes the rating back. A value outside is an error. For functionId the id of an existing function or empty.",
         "command": "The command as one object with riskId, field and value."
+      }
+    },
+    "addElement": {
+      "help": "Appends an empty element at the end of its level and returns its id.",
+      "params": {
+        "parentId": "The id of the element above; omitted or empty puts the element at the top level. An unknown id is an error.",
+        "command": "The command as one object with parentId (optional)."
+      }
+    },
+    "setElementName": {
+      "help": "Sets the name of an element.",
+      "params": {
+        "elementId": "The id of the element. An unknown id is an error.",
+        "name": "The new name; free text.",
+        "command": "The command as one object with elementId and name."
+      }
+    },
+    "moveElement": {
+      "help": "Moves an element with everything below it by one place among its siblings. At the end nothing happens.",
+      "params": {
+        "elementId": "The id of the element. An unknown id is an error.",
+        "direction": "up or down.",
+        "command": "The command as one object with elementId and direction."
+      }
+    },
+    "removeElement": {
+      "help": "Removes an element with its sub-elements and their functions. Risks stay but lose their link.",
+      "params": {
+        "elementId": "The id of the element. An unknown id is an error.",
+        "command": "The command as one object with elementId."
+      }
+    },
+    "addFunction": {
+      "help": "Appends an empty function to an element and returns its id.",
+      "params": {
+        "elementId": "The id of the element. An unknown id is an error.",
+        "command": "The command as one object with elementId."
+      }
+    },
+    "setFunctionValue": {
+      "help": "Sets the text or the requirement of a function.",
+      "params": {
+        "functionId": "The id of the function. An unknown id is an error.",
+        "field": "Which field: text or requirement. Any other value is an error.",
+        "value": "The new text.",
+        "command": "The command as one object with functionId, field and value."
+      }
+    },
+    "removeFunction": {
+      "help": "Removes a function. Its risks stay but lose their link.",
+      "params": {
+        "functionId": "The id of the function. An unknown id is an error.",
+        "command": "The command as one object with functionId."
       }
     },
     "addRiskAction": {
@@ -228,6 +315,11 @@
       "planHM": "The number of H and M risks in the plan per point in time, ap only.",
       "actH": "The number of H risks in the actual course per point in time, ap only.",
       "actHM": "The number of H and M risks in the actual course per point in time, ap only."
+    },
+    "FunctionCoverage": {
+      "functionId": "The id of the function.",
+      "elementId": "The id of its element.",
+      "risks": "The number of risks linked to the function."
     }
   }
 }

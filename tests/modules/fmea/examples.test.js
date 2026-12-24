@@ -68,9 +68,9 @@ suite('fmea: Beispiel', () => {
   test('read() ohne Option: Umfang der Risiken wie in der Altform, dazu die Ableitungen', async () => {
     const m = State.fromJSON(plain(await fetchJson(`${BASE}${FILE}`)));
     const r = plain(read(m));
-    assertDeepEqual(Object.keys(r).sort(), ['burndown', 'burndownEdits', 'fmeaType', 'method', 'riskRatings', 'risks', 'scales', 'stats']);
+    assertDeepEqual(Object.keys(r).sort(), ['burndown', 'burndownEdits', 'elements', 'fmeaType', 'functionCoverage', 'method', 'riskRatings', 'risks', 'scales', 'stats']);
     assertDeepEqual(r.risks, { $bulk: true, kind: 'table', rowCount: 5, columns: ['id', 'step', 'failureMode', 'effect',
-      'cause', 'prevention', 'control', 'monitoring', 'systemResponse', 'specialChar', 'justification', 'sev', 'occ', 'det', 'freq', 'mon', 'actions'] });
+      'cause', 'prevention', 'control', 'monitoring', 'systemResponse', 'specialChar', 'justification', 'sev', 'occ', 'det', 'freq', 'mon', 'functionId', 'actions'] });
     assertEqual(r.method, 'ap');
     assertEqual(r.fmeaType, 'process');
     assertDeepEqual(r.scales, {});

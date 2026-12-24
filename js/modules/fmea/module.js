@@ -1,7 +1,7 @@
 /** @type {import('../../core/module-descriptor.js').ModuleDescriptor} */
 export default {
   id: 'fmea',
-  version: '1.4.0',
+  version: '1.5.0',
   icon: 'module.fmea',
   phase: 'analyze',
   group: 'causes',

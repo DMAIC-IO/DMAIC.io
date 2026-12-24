@@ -1,0 +1,117 @@
+/**
+ * D.Mike — FMEA: the structure tree with its functions.
+ *
+ * The elements are a flat list; `parentId` names the element above, `''` is
+ * the top level, and siblings keep the order of the list. Pure helpers, no
+ * DOM, no i18n. Every walk ends also on a damaged tree (unknown parents,
+ * loops): the invariants use them before a stored state is repaired.
+ */
+
+/**
+ * A function of an element with its requirements.
+ * @typedef {{ id: string, text: string, requirement: string }} ElementFunction
+ */
+/**
+ * An element of the examined system or process.
+ * @typedef {{ id: string, name: string, parentId: string, functions: ElementFunction[] }} StructureElement
+ */
+/**
+ * An element in display order.
+ * @typedef {object} StructureRow
+ * @property {StructureElement} element
+ * @property {number} level  0 for the top level
+ * @property {string[]} path  names from the top level down to the element itself
+ * @property {boolean} isFirst  first among its siblings
+ * @property {boolean} isLast  last among its siblings
+ */
+
+/**
+ * The elements depth first, siblings in list order.
+ * @param {ReadonlyArray<any>} elements
+ * @returns {StructureRow[]}
+ */
+export function structureRows(elements) {
+  /** @type {Map<string, any[]>} */
+  const children = new Map();
+  for (const e of elements) {
+    const list = children.get(e.parentId);
+    if (list) list.push(e);
+    else children.set(e.parentId, [e]);
+  }
+  /** @type {StructureRow[]} */
+  const rows = [];
+  /** @param {string} parentId @param {number} level @param {string[]} above */
+  const visit = (parentId, level, above) => {
+    const list = children.get(parentId) ?? [];
+    children.delete(parentId);
+    list.forEach((element, i) => {
+      const path = [...above, element.name];
+      rows.push({ element, level, path, isFirst: i === 0, isLast: i === list.length - 1 });
+      visit(element.id, level + 1, path);
+    });
+  };
+  visit('', 0, []);
+  return rows;
+}
+
+/**
+ * All functions with their element, in display order.
+ * @param {ReadonlyArray<any>} elements
+ * @returns {Array<{ element: StructureElement, fn: ElementFunction }>}
+ */
+export function functionList(elements) {
+  return structureRows(elements).flatMap(({ element }) => element.functions.map((fn) => ({ element, fn })));
+}
+
+/**
+ * The function with this id and its element, in list order (independent of the tree).
+ * @param {ReadonlyArray<any>} elements @param {string|undefined} functionId
+ * @returns {{ element: StructureElement, fn: ElementFunction }|null}
+ */
+export function findFunction(elements, functionId) {
+  if (!functionId) return null;
+  for (const element of elements) {
+    const fn = element.functions.find((/** @type {ElementFunction} */ f) => f.id === functionId);
+    if (fn) return { element, fn };
+  }
+  return null;
+}
+
+/**
+ * The ids of all functions, in list order.
+ * @param {ReadonlyArray<any>} elements @returns {string[]}
+ */
+export function functionIds(elements) {
+  return elements.flatMap((e) => e.functions.map((/** @type {ElementFunction} */ f) => f.id));
+}
+
+/**
+ * The ids of an element and of everything below it.
+ * @param {ReadonlyArray<any>} elements @param {string} elementId
+ * @returns {Set<string>}
+ */
+export function subtreeIds(elements, elementId) {
+  const ids = new Set([elementId]);
+  for (let size = 0; size !== ids.size;) {
+    size = ids.size;
+    for (const e of elements) if (ids.has(e.parentId)) ids.add(e.id);
+  }
+  return ids;
+}
+
+/**
+ * True if walking up from the element reaches the top level.
+ * @param {ReadonlyArray<any>} elements @param {any} element
+ * @returns {boolean}
+ */
+export function reachesTop(elements, element) {
+  const seen = new Set();
+  let current = element;
+  while (current && current.parentId !== '') {
+    if (seen.has(current)) return false;
+    seen.add(current);
+    const { parentId } = current;
+    current = elements.find((e) => e.id === parentId);
+  }
+  return Boolean(current);
+}

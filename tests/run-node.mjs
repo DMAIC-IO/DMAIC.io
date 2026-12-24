@@ -226,6 +226,7 @@ const SKIP = new Set([
   'modules/run-chart-view.test.js',
   'modules/fmea/view.test.js',
   'modules/fmea/msr-view.test.js',
+  'modules/fmea/structure-view.test.js',
   'modules/gage-run-chart-view.test.js',
   'modules/transformed-imr-chart-view.test.js',
   'modules/multivariate-control-chart-view.test.js',

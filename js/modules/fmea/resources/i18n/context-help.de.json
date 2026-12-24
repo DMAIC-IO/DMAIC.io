@@ -57,6 +57,9 @@
       "mon": {
         "help": "Das Monitoring (M) bei FMEA-MSR, 1 bis 10: wie sicher das System den Fehler erkennt und rechtzeitig reagiert. 1 heißt immer, 10 heißt gar nicht oder zu spät – eine hohe Zahl ist also schlecht; leer heißt noch nicht bewertet. Sind Erkennen und Reagieren verschieden gut, zählt das schwächere. Zusammen mit Bedeutung und Häufigkeit ergibt es die Aufgabenpriorität aus der MSR-Tabelle."
       },
+      "functionId": {
+        "help": "Die Funktion, gegen die dieser Fehler verstößt: Kennung einer Funktion aus der Struktur, leer ohne Zuordnung. Freiwillig; auf die Bewertung wirkt sie nicht."
+      },
       "actions": {
         "help": "Die Maßnahmen zu diesem Risiko in Tabellenreihenfolge, jede mit eigener Kennung.",
         "id": {
@@ -91,6 +94,30 @@
         }
       }
     },
+    "elements": {
+      "help": "Die Elemente des betrachteten Systems oder Prozesses als Baum, je mit ihren Funktionen. Ein freiwilliger Schritt vor der Fehleranalyse; auf RPN und AP wirkt er nicht.",
+      "id": {
+        "help": "Die Kennung des Elements; die Kommandos sprechen es damit an (elementId)."
+      },
+      "name": {
+        "help": "Der Name des Elements: Prozessschritt, Baugruppe, Bauteil oder Arbeitsmittel. Freitext. Ein Risiko, das aus einer Funktion entsteht, übernimmt ihn einmalig als Prozessschritt."
+      },
+      "parentId": {
+        "help": "Die Kennung des Elements darüber, leer auf der obersten Ebene. Geschwister stehen in der Reihenfolge der Liste."
+      },
+      "functions": {
+        "help": "Die Funktionen des Elements in Tabellenreihenfolge.",
+        "id": {
+          "help": "Die Kennung der Funktion, eindeutig über alle Elemente; Wert für functionId."
+        },
+        "text": {
+          "help": "Was das Element leisten soll, am besten mit einem Verb, etwa „Teig gleichmäßig kneten“. Aus dem Gegenteil ergeben sich die möglichen Fehler. Freitext."
+        },
+        "requirement": {
+          "help": "Woran sich messen lässt, dass die Funktion erfüllt ist: Grenzwert, Toleranz oder Bedingung. Freitext."
+        }
+      }
+    },
     "scales": {
       "help": "Die eigenen Skalentexte: Bedeutung, Beschreibung bzw. Fehlerrate je Stufe der RPN-Skalen und Bedeutung und Kriterium je Stufe der AP-Skalen. Eine Zelle ohne eigenen Text zeigt den mitgelieferten. Ein Klick in die Zelle ändert den Text."
     },
@@ -103,6 +130,12 @@
     "riskRatings": {
       "help": "Je Risiko in Listenreihenfolge die Risikoprioritätszahl, die Aufgabenpriorität, beide nach allen Maßnahmen und ob eine Begründung fehlt — die Werte der Abzeichen auf der Karte."
     },
+    "functionCoverage": {
+      "help": "Je Funktion die Zahl der zugeordneten Risiken, in der Reihenfolge der Strukturtabelle. 0 heißt: Zu dieser Funktion ist noch kein Fehler untersucht."
+    },
+    "structureTable": {
+      "help": "Die Struktur als Baum: je Element eine Zeile, darunter seine Funktionen mit Anforderung und Zahl der Risiken."
+    },
     "burndown": {
       "help": "Die Reihen des Burndowns der aktiven Methode, Plan (alle datierten Maßnahmen) und Ist (nur umgesetzte); leer, solange kein bewertetes Risiko eine datierte Maßnahme mit Wirkung hat."
     },
@@ -112,9 +145,10 @@
   },
   "actions": {
     "addRisk": {
-      "help": "Legt ein leeres Risiko am Ende der Liste an und liefert seine Kennung.",
+      "help": "Fügt am Ende der Liste ein Risiko hinzu und liefert seine Kennung. Ohne Angabe ist es leer; mit einer Funktion ist es ihr zugeordnet und trägt den Namen ihres Elements als Prozessschritt.",
       "params": {
-        "command": "Das Kommando als leeres Objekt."
+        "functionId": "Die Funktion, zu der das Risiko gehört; weglassbar. Eine unbekannte Kennung ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt, leer oder mit functionId."
       }
     },
     "removeRisk": {
@@ -128,9 +162,62 @@
       "help": "Setzt ein Feld eines Risikos.",
       "params": {
         "riskId": "Die Kennung des Risikos. Eine unbekannte Kennung ist ein Fehler.",
-        "field": "Welches Feld: step, failureMode, effect, cause, prevention, control, monitoring, systemResponse, specialChar, justification, sev, occ, det, freq oder mon; jedes ist unter fields.risks beschrieben. Jeder andere Wert ist ein Fehler.",
-        "value": "Der Wert: Text für die Textfelder; für specialChar leer, CC oder SC; für sev, occ, det, freq und mon eine ganze Zahl 1 bis 10 (auch als Zahlentext), leer oder null nimmt die Bewertung zurück. Ein Wert außerhalb ist ein Fehler.",
+        "field": "Welches Feld: step, failureMode, effect, cause, prevention, control, monitoring, systemResponse, specialChar, justification, sev, occ, det, freq, mon oder functionId; jedes ist unter fields.risks beschrieben. Jeder andere Wert ist ein Fehler.",
+        "value": "Der Wert: Text für die Textfelder; für specialChar leer, CC oder SC; für sev, occ, det, freq und mon eine ganze Zahl 1 bis 10 (auch als Zahlentext), leer oder null nimmt die Bewertung zurück. Ein Wert außerhalb ist ein Fehler. Für functionId die Kennung einer vorhandenen Funktion oder leer.",
         "command": "Das Kommando als ein Objekt mit riskId, field und value."
+      }
+    },
+    "addElement": {
+      "help": "Hängt ein leeres Element am Ende seiner Ebene an und liefert seine Kennung.",
+      "params": {
+        "parentId": "Die Kennung des Elements darüber; ohne Angabe oder leer entsteht das Element auf der obersten Ebene. Eine unbekannte Kennung ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit parentId (weglassbar)."
+      }
+    },
+    "setElementName": {
+      "help": "Setzt den Namen eines Elements.",
+      "params": {
+        "elementId": "Die Kennung des Elements. Eine unbekannte Kennung ist ein Fehler.",
+        "name": "Der neue Name; Freitext.",
+        "command": "Das Kommando als ein Objekt mit elementId und name."
+      }
+    },
+    "moveElement": {
+      "help": "Verschiebt ein Element samt allem darunter um einen Platz unter seinen Geschwistern. Am Rand geschieht nichts.",
+      "params": {
+        "elementId": "Die Kennung des Elements. Eine unbekannte Kennung ist ein Fehler.",
+        "direction": "up für nach oben, down für nach unten.",
+        "command": "Das Kommando als ein Objekt mit elementId und direction."
+      }
+    },
+    "removeElement": {
+      "help": "Entfernt ein Element mit seinen Unterelementen und deren Funktionen. Risiken bleiben erhalten, verlieren aber die Zuordnung.",
+      "params": {
+        "elementId": "Die Kennung des Elements. Eine unbekannte Kennung ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit elementId."
+      }
+    },
+    "addFunction": {
+      "help": "Hängt einem Element eine leere Funktion an und liefert ihre Kennung.",
+      "params": {
+        "elementId": "Die Kennung des Elements. Eine unbekannte Kennung ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit elementId."
+      }
+    },
+    "setFunctionValue": {
+      "help": "Setzt den Text oder die Anforderung einer Funktion.",
+      "params": {
+        "functionId": "Die Kennung der Funktion. Eine unbekannte Kennung ist ein Fehler.",
+        "field": "Welches Feld: text oder requirement. Jeder andere Wert ist ein Fehler.",
+        "value": "Der neue Text.",
+        "command": "Das Kommando als ein Objekt mit functionId, field und value."
+      }
+    },
+    "removeFunction": {
+      "help": "Entfernt eine Funktion. Ihre Risiken bleiben erhalten, verlieren aber die Zuordnung.",
+      "params": {
+        "functionId": "Die Kennung der Funktion. Eine unbekannte Kennung ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit functionId."
       }
     },
     "addRiskAction": {
@@ -228,6 +315,11 @@
       "planHM": "Die Zahl der H- und M-Risiken im Plan je Zeitpunkt, nur bei ap.",
       "actH": "Die Zahl der H-Risiken im Ist je Zeitpunkt, nur bei ap.",
       "actHM": "Die Zahl der H- und M-Risiken im Ist je Zeitpunkt, nur bei ap."
+    },
+    "FunctionCoverage": {
+      "functionId": "Die Kennung der Funktion.",
+      "elementId": "Die Kennung ihres Elements.",
+      "risks": "Die Zahl der Risiken, die der Funktion zugeordnet sind."
     }
   }
 }

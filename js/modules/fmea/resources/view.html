@@ -171,6 +171,51 @@
       </div>
     </div>
 
+    <!-- Structure and functions (optional steps before the failure analysis) -->
+    <div class="fmea__structure" data-ref="structure" x-show="state.structureVisible">
+      <h3 data-help-key="modules.fmea.fields.structureTable.help" x-text="t('structureTitle')"></h3>
+      <p class="fmea__structure-empty" data-ref="structure-empty" x-show="!hasElements" x-text="t('structureEmpty')"></p>
+      <div x-table-export="structureTableExport" x-show="hasElements">
+        <table class="dmike-table fmea__structure-table">
+          <thead><tr>
+            <th><span data-help-key="modules.fmea.fields.elements.help" x-text="t('colElementFunction')"></span></th>
+            <th><span data-help-key="modules.fmea.fields.elements.functions.requirement.help" x-text="t('colRequirement')"></span></th>
+            <th class="fmea__col--count"><span data-help-key="modules.fmea.fields.functionCoverage.help" x-text="t('colRiskCount')"></span></th>
+            <th class="fmea__col--tools" data-help-key=""></th>
+          </tr></thead>
+          <template x-for="row in structure" :key="row.element.id">
+            <tbody :data-element-id="row.element.id" :data-level="row.level" :style="levelStyle(row)">
+              <tr class="fmea__element-row">
+                <td colspan="3" class="fmea__element-cell"><input class="field field--sm" name="elementName" :placeholder="t('elementPlaceholder')" :aria-label="t('element')" data-help-key="modules.fmea.fields.elements.name.help" x-model="row.element.name"></td>
+                <td class="fmea__structure-tools">
+                  <button type="button" class="btn btn--icon-sm" data-action="add-function" data-help-key="" :title="t('addFunction')" :aria-label="t('addFunction')" x-command="addFunction" :data-arg-element-id="row.element.id"><span class="icon icon--sm" data-icon="action.add" aria-hidden="true"></span></button>
+                  <button type="button" class="btn btn--icon-sm" data-action="add-sub-element" data-help-key="" :title="t('addSubElement')" :aria-label="t('addSubElement')" x-command="addElement" :data-arg-parent-id="row.element.id"><span class="icon icon--sm" data-icon="action.branch" aria-hidden="true"></span></button>
+                  <button type="button" class="btn btn--icon-sm" data-action="move-up" data-help-key="" :title="t('moveUp')" :aria-label="t('moveUp')" :disabled="row.isFirst" x-command="moveElement" :data-arg-element-id="row.element.id" data-arg-direction="up"><span class="icon icon--sm" data-icon="nav.arrow-up" aria-hidden="true"></span></button>
+                  <button type="button" class="btn btn--icon-sm" data-action="move-down" data-help-key="" :title="t('moveDown')" :aria-label="t('moveDown')" :disabled="row.isLast" x-command="moveElement" :data-arg-element-id="row.element.id" data-arg-direction="down"><span class="icon icon--sm" data-icon="nav.arrow-down" aria-hidden="true"></span></button>
+                  <button type="button" class="btn btn--icon-sm btn--danger" data-action="del-element" data-help-key="" :title="t('common.delete')" :aria-label="t('common.delete')" x-command="removeElement" :data-arg-element-id="row.element.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
+                </td>
+              </tr>
+              <template x-for="fn in row.element.functions" :key="fn.id">
+                <tr class="fmea__function-row" :data-function-id="fn.id">
+                  <td class="fmea__function-cell"><textarea class="field field--sm" rows="1" name="functionText" :placeholder="t('functionPlaceholder')" :aria-label="t('elementFunction')" data-help-key="modules.fmea.fields.elements.functions.text.help" x-model="fn.text"></textarea></td>
+                  <td><textarea class="field field--sm" rows="1" name="functionRequirement" :placeholder="t('requirementPlaceholder')" :aria-label="t('requirement')" data-help-key="" x-model="fn.requirement"></textarea></td>
+                  <td class="fmea__col--count"><span class="fmea__risk-count" data-risk-count :class="riskCountClass(fn.id)" :title="riskCountTitle(fn.id)" x-text="riskCount(fn.id)"></span></td>
+                  <td class="fmea__structure-tools">
+                    <button type="button" class="btn btn--icon-sm" data-action="add-risk-for" data-help-key="" :title="t('addRiskForFunction')" :aria-label="t('addRiskForFunction')" @click="addRiskFor(fn.id)"><span class="icon icon--sm" data-icon="action.add" aria-hidden="true"></span></button>
+                    <button type="button" class="btn btn--icon-sm btn--danger" data-action="del-function" data-help-key="" :title="t('common.delete')" :aria-label="t('common.delete')" x-command="removeFunction" :data-arg-function-id="fn.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </template>
+        </table>
+      </div>
+      <button type="button" class="btn btn--secondary btn--sm fmea__add-element-btn" data-action="add-element" data-help-key="modules.fmea.actions.addElement.help" x-command="addElement">
+        <span class="icon icon--sm icon--text" data-icon="action.add" aria-hidden="true"></span>
+        <span x-text="t('addElement')"></span>
+      </button>
+    </div>
+
     <!-- Risiken -->
     <div class="fmea__risk-list" data-ref="risk-list">
       <template x-for="(risk, ri) in model.risks" :key="risk.id">
@@ -200,6 +245,16 @@
             <button type="button" class="fmea__risk-delete" data-action="del-risk" :data-risk-id="risk.id" :title="t('common.delete')" :aria-label="t('common.delete')" data-help-key="" x-command="removeRisk" :data-arg-id="risk.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
           </div>
           <div class="fmea__risk-body">
+            <div class="field-group fmea__function-link" x-show="hasFunctions">
+              <label :for="riskFieldId(risk, 'functionId')" data-help-key="modules.fmea.fields.risks.functionId.help" x-text="t('elementFunction')"></label>
+              <select class="field" name="functionId" :id="riskFieldId(risk, 'functionId')" @change="functionChosen(risk, $event)">
+                <option value="" :selected="isFunctionOf(risk, '')" x-text="t('noFunction')"></option>
+                <template x-for="o in functionOptions" :key="o.id">
+                  <option :value="o.id" :selected="isFunctionOf(risk, o.id)" x-text="o.label"></option>
+                </template>
+              </select>
+              <span class="field-hint" data-requirement x-show="requirementOf(risk)" x-text="requirementOf(risk)"></span>
+            </div>
             <div class="field-grid field-grid--3">
               <div class="field-group">
                 <label :for="riskFieldId(risk, 'failureMode')" data-help-key="modules.fmea.fields.risks.failureMode.help" x-text="t('failureMode')"></label>

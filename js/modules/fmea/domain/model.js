@@ -10,7 +10,11 @@
  * die zugeklappten Risiken. Kennzahlen, Bewertung je Risiko und Burndown-Reihen
  * sind abgeleitet (rating.js). Ohne DOM, ohne i18n.
  *
- * Gespeichert: `{ _schema, method, fmeaType, risks, scales, collapsed, burndownEdits }`.
+ * Optional steps before the failure analysis: `elements` is the structure tree
+ * (structure.js) with the functions of each element; a risk refers to one
+ * function by `functionId`. They never influence a rating.
+ *
+ * Gespeichert: `{ _schema, method, fmeaType, risks, elements, scales, collapsed, burndownEdits }`.
  */
 import {
   defineModel, command, list, object, map, text, number, boolean, oneOf, idOf, unchecked,
@@ -23,13 +27,14 @@ import { uid } from '../../../core/uid.js';
 import scatterChart from '../../../widgets/scatter-chart/schema.js';
 import { from0, from1_0 } from './migrations.js';
 import { SCALE_KEYS } from './scales.js';
+import { functionList, functionIds, findFunction, subtreeIds, reachesTop } from './structure.js';
 import {
   rating, rpn, projRpn, apRating, msrRating, isMsr, SPECIAL_CHARS,
 } from './rating.js';
 
 /** Die Felder eines Risikos, die `setRiskValue` schreibt. */
 export const RISK_FIELDS = Object.freeze(['step', 'failureMode', 'effect', 'cause', 'prevention',
-  'control', 'monitoring', 'systemResponse', 'specialChar', 'justification', 'sev', 'occ', 'det', 'freq', 'mon']);
+  'control', 'monitoring', 'systemResponse', 'specialChar', 'justification', 'sev', 'occ', 'det', 'freq', 'mon', 'functionId']);
 /** Die Felder einer Maßnahme, die `setActionValue` schreibt. */
 export const ACTION_FIELDS = Object.freeze(['text', 'resp', 'date', 'done', 'deltaS', 'deltaO', 'deltaD', 'deltaF', 'deltaM']);
 
@@ -84,6 +89,34 @@ function actionOf(risk, actionId) {
   requireKnownId('actionId', actionId, ids);
   return risk.actions.find((/** @type {{ id: string }} */ a) => a.id === actionId);
 }
+
+/**
+ * The function with this id; an unknown id throws.
+ * @param {any} m @param {string} functionId @param {string} [param] name of the parameter in the error
+ */
+function functionOf(m, functionId, param = 'functionId') {
+  requireKnownId(param, functionId, functionIds(m.elements));
+  return /** @type {NonNullable<ReturnType<typeof findFunction>>} */ (findFunction(m.elements, functionId));
+}
+
+/**
+ * Clears the links of all risks whose function no longer exists.
+ * @param {ReadonlyArray<any>} risks @param {ReadonlyArray<any>} elements
+ * @returns {void}
+ */
+function clearDeadLinks(risks, elements) {
+  const known = new Set(functionIds(elements));
+  for (const r of risks) if (r.functionId && !known.has(r.functionId)) r.functionId = '';
+}
+
+/**
+ * How many risks a function has.
+ *
+ * @typedef {object} FunctionCoverage
+ * @property {string} functionId  id of the function
+ * @property {string} elementId  id of its element
+ * @property {number} risks  number of risks linked to the function
+ */
 
 /**
  * Die Kennzahlen der aktiven Bewertungsmethode, wie `read().stats` sie
@@ -161,6 +194,9 @@ export const State = defineModel({
       det: number({ integer: true, min: 1, max: 10, nullable: true }),
       freq: number({ integer: true, min: 1, max: 10, nullable: true, optional: true }),
       mon: number({ integer: true, min: 1, max: 10, nullable: true, optional: true }),
+      // Text instead of `idOf`: loading drops a list entry with an invalid
+      // `idOf`, and a lost link must not cost a risk (invariant riskFunctions).
+      functionId: text({ optional: true }),
       actions: list(object({
         id: text(),
         text: text(),
@@ -174,6 +210,17 @@ export const State = defineModel({
         deltaM: number({ integer: true, min: 0, max: 9, default: 0, optional: true }),
       })),
     }), { bulk: true }),
+    /** the elements of the examined system or process, each with its functions; `parentId` is the element above, empty at the top level */
+    elements: list(object({
+      id: text(),
+      name: text(),
+      parentId: text(),
+      functions: list(object({
+        id: text(),
+        text: text(),
+        requirement: text(),
+      })),
+    })),
     /** die eigenen Skalentexte, je Schlüssel einer Skalenzelle ein Text */
     scales: map(text(), text()),
     /** Editor-Einstellungen des Burndown-Diagramms */
@@ -193,6 +240,31 @@ export const State = defineModel({
       fields: ['risks'],
       test(m) { return m.risks.every((/** @type {any} */ r) => validIds(r.actions)); },
       repair(m) { for (const r of m._v.risks) repairIds(r.actions, ''); },
+    },
+    structureIds: {
+      fields: ['elements'],
+      test(m) {
+        return validIds(m.elements) && validIds(m.elements.flatMap((/** @type {any} */ e) => e.functions));
+      },
+      repair(m) {
+        repairIds(m._v.elements, 'e');
+        repairIds(m._v.elements.flatMap((/** @type {any} */ e) => e.functions), 'n');
+      },
+    },
+    elementTree: {
+      fields: ['elements'],
+      test(m) { return m.elements.every((/** @type {any} */ e) => reachesTop(m.elements, e)); },
+      repair(m) {
+        for (const e of m._v.elements) if (!reachesTop(m._v.elements, e)) e.parentId = '';
+      },
+    },
+    riskFunctions: {
+      fields: ['risks', 'elements'],
+      test(m) {
+        const known = new Set(functionIds(m.elements));
+        return m.risks.every((/** @type {any} */ r) => !r.functionId || known.has(r.functionId));
+      },
+      repair(m) { clearDeadLinks(m._v.risks, m._v.elements); },
     },
     knownCollapsed: {
       fields: ['collapsed'],
@@ -215,14 +287,17 @@ export const State = defineModel({
   },
   commands: {
     addRisk: command({
+      params: { functionId: text({ optional: true }) },
       returns: text(),
-      run() {
+      run({ functionId }) {
+        const source = functionId ? functionOf(this, functionId) : null;
         let id = `f${uid()}`;
         while (riskOf(this, id)) id = `f${uid()}`;
         this.risks.push({
-          id, step: '', failureMode: '', effect: '', cause: '', prevention: '', control: '',
+          id, step: source ? source.element.name : '', failureMode: '', effect: '', cause: '', prevention: '', control: '',
           monitoring: '', systemResponse: '', specialChar: '', justification: '',
           sev: null, occ: null, det: null, freq: null, mon: null, actions: [],
+          ...(source ? { functionId: source.fn.id } : {}),
         });
         return id;
       },
@@ -237,7 +312,7 @@ export const State = defineModel({
     setRiskValue: command({
       params: {
         riskId: idOf('risks'),
-        field: oneOf(['step', 'failureMode', 'effect', 'cause', 'prevention', 'control', 'monitoring', 'systemResponse', 'specialChar', 'justification', 'sev', 'occ', 'det', 'freq', 'mon']),
+        field: oneOf(['step', 'failureMode', 'effect', 'cause', 'prevention', 'control', 'monitoring', 'systemResponse', 'specialChar', 'justification', 'sev', 'occ', 'det', 'freq', 'mon', 'functionId']),
         value: unchecked({ type: 'string|number|null' }),
       },
       run({ riskId, field, value }) {
@@ -245,8 +320,80 @@ export const State = defineModel({
         if (field === 'specialChar') requireEnum('value', value, SPECIAL_CHARS);
         else if (RATING_FIELDS.includes(field)) {
           clean = value === '' || value === null ? null : requireNumber('value', value, SOD_RANGE);
-        } else requireText('value', value);
+        } else {
+          requireText('value', value);
+          if (field === 'functionId' && value !== '') functionOf(this, value, 'value');
+        }
         riskOf(this, riskId)[field] = clean;
+      },
+    }),
+    addElement: command({
+      params: { parentId: text({ optional: true }) },
+      returns: text(),
+      run({ parentId = '' }) {
+        const ids = this.elements.map((/** @type {{ id: string }} */ e) => e.id);
+        if (parentId !== '') requireKnownId('parentId', parentId, ids);
+        let id = `e${uid()}`;
+        while (ids.includes(id)) id = `e${uid()}`;
+        this.elements.push({ id, name: '', parentId, functions: [] });
+        return id;
+      },
+    }),
+    setElementName: command({
+      params: { elementId: idOf('elements'), name: text() },
+      run({ elementId, name }) {
+        this.elements.find((/** @type {{ id: string }} */ e) => e.id === elementId).name = name;
+      },
+    }),
+    moveElement: command({
+      params: { elementId: idOf('elements'), direction: oneOf(['up', 'down']) },
+      run({ elementId, direction }) {
+        const from = this.elements.findIndex((/** @type {{ id: string }} */ e) => e.id === elementId);
+        const { parentId } = this.elements[from];
+        const step = direction === 'up' ? -1 : 1;
+        let to = from + step;
+        while (this.elements[to] && this.elements[to].parentId !== parentId) to += step;
+        if (!this.elements[to]) return;
+        const next = [...this.elements];
+        [next[from], next[to]] = [next[to], next[from]];
+        this.elements = next;
+      },
+    }),
+    removeElement: command({
+      params: { elementId: idOf('elements') },
+      confirm({ elementId }) {
+        const element = this.elements.find((/** @type {{ id: string }} */ e) => e.id === elementId);
+        if (!element) return null;
+        return element.functions.length > 0 || subtreeIds(this.elements, elementId).size > 1
+          ? { key: 'confirm.removeElement' } : null;
+      },
+      run({ elementId }) {
+        const gone = subtreeIds(this.elements, elementId);
+        this.elements = this.elements.filter((/** @type {{ id: string }} */ e) => !gone.has(e.id));
+        clearDeadLinks(this.risks, this.elements);
+      },
+    }),
+    addFunction: command({
+      params: { elementId: idOf('elements') },
+      returns: text(),
+      run({ elementId }) {
+        const taken = functionIds(this.elements);
+        let id = `n${uid()}`;
+        while (taken.includes(id)) id = `n${uid()}`;
+        this.elements.find((/** @type {{ id: string }} */ e) => e.id === elementId).functions.push({ id, text: '', requirement: '' });
+        return id;
+      },
+    }),
+    setFunctionValue: command({
+      params: { functionId: text(), field: oneOf(['text', 'requirement']), value: text() },
+      run({ functionId, field, value }) { functionOf(this, functionId).fn[/** @type {'text'|'requirement'} */ (field)] = value; },
+    }),
+    removeFunction: command({
+      params: { functionId: text() },
+      run({ functionId }) {
+        const { element } = functionOf(this, functionId);
+        element.functions = element.functions.filter((f) => f.id !== functionId);
+        clearDeadLinks(this.risks, this.elements);
       },
     }),
     addRiskAction: command({
@@ -343,6 +490,19 @@ export const State = defineModel({
         projAp: table.projAp(r),
         needsJustification: table.needsJustification(r),
       }));
+    },
+    /**
+     * Per function, in the order of the structure table, the number of risks
+     * linked to it; 0 means the function has not been examined yet.
+     *
+     * @this {import('./model.types.js').StateModel}
+     * @returns {FunctionCoverage[]}
+     */
+    functionCoverage() {
+      /** @type {Map<string, number>} */
+      const counts = new Map();
+      for (const r of this.risks) if (r.functionId) counts.set(r.functionId, (counts.get(r.functionId) ?? 0) + 1);
+      return functionList(this.elements).map(({ element, fn }) => ({ functionId: fn.id, elementId: element.id, risks: counts.get(fn.id) ?? 0 }));
     },
     /**
      * Die Burndown-Reihen der aktiven Methode; `null`, solange kein

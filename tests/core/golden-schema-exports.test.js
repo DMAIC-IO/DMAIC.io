@@ -97,6 +97,7 @@ async function importAndRestore(file) {
  */
 const ADDED_WITHOUT_BUMP = {
   brainwriting: [{ since: '2.14.0', fields: { pointsPerPerson: 5, groups: [], voterId: '', sort: 'entry' } }],
+  fmea: [{ since: '2.14.0', fields: { elements: [] } }],
   'data-transformation': [{ since: '2.13.0', fields: { shiftRows: 1 } }],
   correlation: [{ since: '2.13.0', fields: { lagAnalysis: false, maxLag: null, ccfEdits: {} } }],
   'process-capability': [{ since: '2.13.0', fields: { locationChart: {}, dispersionChart: {} } }],
@@ -184,6 +185,7 @@ const CONTENT_BUMPS = {
     from: ['1.0'],
     expected: (/** @type {any} */ saved) => ({
       ...saved,
+      elements: [],
       risks: saved.risks.map((/** @type {any} */ risk) => ({
         ...risk,
         monitoring: '',

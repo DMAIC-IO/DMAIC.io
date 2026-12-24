@@ -21,6 +21,7 @@ import {
 import { S_BANDS, O_BANDS, D_BANDS, AP_TABLE, AP_CATEGORY, bandLabel } from '../domain/ap.js';
 import { MSR_ROWS } from '../domain/ap-msr.js';
 import { RPN_ROWS, RPN_SECOND, scaleRow, isDefaultScaleText } from '../domain/scales.js';
+import { structureRows, functionList, findFunction } from '../domain/structure.js';
 import { toRows } from '../io/table.js';
 import { UiState } from './state.js';
 
@@ -62,6 +63,8 @@ export default createModule({
     actions: [
       { icon: 'action.glossary', title: 'scales', onClick: (/** @type {any} */ d) => d.toggleScale(),
         dynamicText: (/** @type {any} */ d, /** @type {(k: string) => string} */ tf) => tf(d?.state?.scaleVisible ? 'scalesHide' : 'scalesShow') },
+      { icon: 'action.branch', title: 'structure', onClick: (/** @type {any} */ d) => d.toggleStructure(),
+        dynamicText: (/** @type {any} */ d, /** @type {(k: string) => string} */ tf) => tf(d?.state?.structureVisible ? 'structureHide' : 'structureShow') },
       { icon: 'chart.run-chart', title: 'burndown', onClick: (/** @type {any} */ d) => d.showBurndown() },
       { icon: 'nav.expand-down', title: 'sortByPriority', command: 'sortByPriority' },
       { icon: 'action.add', title: 'addRisk', variant: 'primary', command: 'addRisk' },
@@ -205,6 +208,67 @@ export default createModule({
       projFDisp(risk) { return risk.freq ? String(projF(risk)) : '—'; },
       /** @param {Risk} risk @returns {string} */
       projMDisp(risk) { return risk.mon ? String(projM(risk)) : '—'; },
+
+      // ─── Structure and functions ─────────────────────────
+      /** Show or hide the structure table. */
+      toggleStructure() { this.state.structureVisible = !this.state.structureVisible; },
+      /** The elements in display order. */
+      get structure() { return structureRows(this.model.elements); },
+      /** @returns {boolean} */
+      get hasElements() { return this.model.elements.length > 0; },
+      /** Indentation by level. @param {{ level: number }} row @returns {string} */
+      levelStyle(row) { return `--fmea-level: ${row.level}`; },
+      /** @param {string} functionId @returns {number} risks linked to the function */
+      riskCount(functionId) { return this.functionCoverage.find((c) => c.functionId === functionId)?.risks ?? 0; },
+      /** @param {string} functionId @returns {string} a function without a risk stands out */
+      riskCountClass(functionId) { return this.riskCount(functionId) === 0 ? 'fmea__risk-count--none' : ''; },
+      /** @param {string} functionId @returns {string} */
+      riskCountTitle(functionId) { return this.riskCount(functionId) === 0 ? this.t('noRiskYet') : ''; },
+      /** Add a risk for a function and put the cursor into its failure mode. @param {string} functionId */
+      addRiskFor(functionId) {
+        const id = this.model.addRisk({ functionId });
+        this.$nextTick(() => {
+          /** @type {HTMLElement|null} */ (this.$root.querySelector(`.fmea__risk-card[data-risk-id="${id}"] [name="failureMode"]`))?.focus();
+        });
+      },
+      /** The choices of the card: every function as "element: function". */
+      get functionOptions() {
+        return functionList(this.model.elements).map(({ element, fn }) => ({
+          id: fn.id, label: `${element.name || this.t('unnamedElement')}: ${fn.text || this.t('unnamedFunction')}`,
+        }));
+      },
+      /** @returns {boolean} the card offers a function only once there is one */
+      get hasFunctions() { return this.functionOptions.length > 0; },
+      /** @param {Risk} risk @param {string} functionId '' for none @returns {boolean} */
+      isFunctionOf(risk, functionId) { return (risk.functionId ?? '') === functionId; },
+      /** @param {Risk} risk @param {Event} event */
+      functionChosen(risk, event) {
+        this.model.setRiskValue({ riskId: risk.id, field: 'functionId', value: /** @type {HTMLSelectElement} */ (event.target).value });
+      },
+      /** The requirement of the linked function. @param {Risk} risk @returns {string} */
+      requirementOf(risk) { return findFunction(this.model.elements, risk.functionId)?.fn.requirement ?? ''; },
+      /**
+       * The structure: one row per function with the path of its element,
+       * requirement and number of risks; an element without functions has one row.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      structureTableExport() {
+        if (!this.hasElements) return null;
+        return {
+          title: this.t('structureTitle'),
+          columns: [
+            { label: this.t('element'), type: 'text' },
+            { label: this.t('elementFunction'), type: 'text' },
+            { label: this.t('requirement'), type: 'text' },
+            { label: this.t('colRiskCount'), type: 'numeric' },
+          ],
+          rows: this.structure.flatMap(({ element, path }) => {
+            const name = path.join(' > ');
+            return element.functions.length === 0 ? [[name, '', '', null]]
+              : element.functions.map((f) => [name, f.text, f.requirement, this.riskCount(f.id)]);
+          }),
+        };
+      },
 
       // ─── Kennzahlen ──────────────────────────────────────
       /** @returns {string} */
@@ -474,8 +538,12 @@ export default createModule({
         dialog = handle;
       },
 
-      /** Nach dem Sortieren (Oberfläche oder API-Client) ein Hinweis mit der Methode. */
+      /**
+       * Die Strukturtabelle steht offen, wenn es Elemente gibt. Nach dem
+       * Sortieren (Oberfläche oder API-Client) ein Hinweis mit der Methode.
+       */
       init() {
+        this.state.structureVisible = this.hasElements;
         onCommand = (e) => {
           if (e?.instanceId === ctx.instanceId && e.command === 'sortByPriority') {
             const key = this.isMsr ? 'sortedByMsr' : 'sortedByAP';

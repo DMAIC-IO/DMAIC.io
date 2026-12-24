@@ -15199,7 +15199,13 @@ export const API_REGISTRY = {
         "help": "",
         "keysOf": "addRisk",
         "keysHelp": "actions.addRisk.params",
-        "keys": {}
+        "keys": {
+          "functionId": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
       },
       "removeRisk": {
         "target": "model",
@@ -15242,11 +15248,175 @@ export const API_REGISTRY = {
             "help": ""
           },
           "field": {
-            "type": "'step'|'failureMode'|'effect'|'cause'|'prevention'|'control'|'monitoring'|'systemResponse'|'specialChar'|'justification'|'sev'|'occ'|'det'|'freq'|'mon'",
+            "type": "'step'|'failureMode'|'effect'|'cause'|'prevention'|'control'|'monitoring'|'systemResponse'|'specialChar'|'justification'|'sev'|'occ'|'det'|'freq'|'mon'|'functionId'",
             "help": ""
           },
           "value": {
             "type": "string|number|null",
+            "help": ""
+          }
+        }
+      },
+      "addElement": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addElement",
+        "keysHelp": "actions.addElement.params",
+        "keys": {
+          "parentId": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "setElementName": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setElementName",
+        "keysHelp": "actions.setElementName.params",
+        "keys": {
+          "elementId": {
+            "type": "string",
+            "help": ""
+          },
+          "name": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "moveElement": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "moveElement",
+        "keysHelp": "actions.moveElement.params",
+        "keys": {
+          "elementId": {
+            "type": "string",
+            "help": ""
+          },
+          "direction": {
+            "type": "'up'|'down'",
+            "help": ""
+          }
+        }
+      },
+      "removeElement": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeElement",
+        "keysHelp": "actions.removeElement.params",
+        "keys": {
+          "elementId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "addFunction": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addFunction",
+        "keysHelp": "actions.addFunction.params",
+        "keys": {
+          "elementId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "setFunctionValue": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setFunctionValue",
+        "keysHelp": "actions.setFunctionValue.params",
+        "keys": {
+          "functionId": {
+            "type": "string",
+            "help": ""
+          },
+          "field": {
+            "type": "'text'|'requirement'",
+            "help": ""
+          },
+          "value": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "removeFunction": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeFunction",
+        "keysHelp": "actions.removeFunction.params",
+        "keys": {
+          "functionId": {
+            "type": "string",
             "help": ""
           }
         }
@@ -15400,7 +15570,7 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "risks": {
-        "type": "Array<{ id: string, step: string, failureMode: string, effect: string, cause: string, prevention: string, control: string, monitoring?: string, systemResponse?: string, specialChar: ''|'CC'|'SC', justification: string, sev: number|null, occ: number|null, det: number|null, freq?: number|null, mon?: number|null, actions: { id: string, text: string, resp: string, date: string, done: boolean, deltaS: number, deltaO: number, deltaD: number, deltaF?: number, deltaM?: number }[] }>",
+        "type": "Array<{ id: string, step: string, failureMode: string, effect: string, cause: string, prevention: string, control: string, monitoring?: string, systemResponse?: string, specialChar: ''|'CC'|'SC', justification: string, sev: number|null, occ: number|null, det: number|null, freq?: number|null, mon?: number|null, functionId?: string, actions: { id: string, text: string, resp: string, date: string, done: boolean, deltaS: number, deltaO: number, deltaD: number, deltaF?: number, deltaM?: number }[] }>",
         "help": "",
         "bulk": true,
         "columns": [
@@ -15420,8 +15590,14 @@ export const API_REGISTRY = {
           "det",
           "freq",
           "mon",
+          "functionId",
           "actions"
         ]
+      },
+      "elements": {
+        "type": "{ id: string, name: string, parentId: string, functions: { id: string, text: string, requirement: string }[] }[]",
+        "help": "",
+        "bulk": false
       },
       "scales": {
         "type": "Record<string, string>",
@@ -15530,6 +15706,27 @@ export const API_REGISTRY = {
           }
         }
       },
+      "functionCoverage": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "FunctionCoverage",
+        "keys": {
+          "functionId": {
+            "type": "string",
+            "help": "id of the function"
+          },
+          "elementId": {
+            "type": "string",
+            "help": "id of its element"
+          },
+          "risks": {
+            "type": "number",
+            "help": "number of risks linked to the function"
+          }
+        }
+      },
       "burndown": {
         "type": "object|null",
         "help": "",
@@ -15595,12 +15792,16 @@ export const API_REGISTRY = {
       "method",
       "fmeaType",
       "risks",
+      "elements",
       "scales",
       "burndownEdits"
     ],
     "invariants": [
       "riskIds",
       "actionIds",
+      "structureIds",
+      "elementTree",
+      "riskFunctions",
       "knownCollapsed",
       "knownScaleKeys"
     ]
