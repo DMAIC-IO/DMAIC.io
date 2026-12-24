@@ -8,7 +8,7 @@ import Alpine from '../../vendor/alpinejs/csp.js';
 import { registerCommandDirectives } from '../../js/core/command-directives.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
 import mod from '../../js/modules/benefit-tracking/viewmodel/viewmodel.js';
-import { COSTS, FULL, withCost, withLine } from './benefit-tracking/fixtures.js';
+import { COSTS, FULL, bookings, withCost, withLine } from './benefit-tracking/fixtures.js';
 
 const ID = 'benefit-tracking';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
@@ -249,6 +249,67 @@ suite('benefit-tracking view — costs and payback', () => {
     await until(() => document.activeElement?.closest('[data-cost]') !== null, 'focus');
     assertEqual(document.activeElement?.getAttribute('data-field'), 'name');
     assertEqual(h.vm().model.costs.length, 1);
+    unmountAll();
+  });
+});
+
+suite('benefit-tracking view — bookings per month', () => {
+  const bookingField = (/** @type {string} */ id, /** @type {string} */ name) => `[data-booking="${id}"] [data-field="${name}"]`;
+  const choose = (/** @type {any} */ el, /** @type {string} */ value) => { el.value = value; el.dispatchEvent(new Event('change', { bubbles: true })); };
+
+  /** @param {HTMLElement} el @returns {boolean} */
+  const shown = (el) => el.style.display !== 'none';
+
+  test('a booked quantity replaces the yearly entry, clearing it brings the entry back', async () => {
+    const h = await mount(FULL);
+    assertEqual(h.$('[data-action="add-booking"]'), null);
+    choose(h.$('[data-ref="booking-benefit"]'), 'scrap');
+    await until(() => h.$('[data-action="add-booking"]') !== null, 'button');
+    assertEqual(h.text('[data-booking-result]'), tr('bookingsNone'));
+    h.$('[data-action="add-booking"]').click();
+    await until(() => document.activeElement?.closest('[data-booking]') !== null, 'focus');
+    assertEqual(document.activeElement?.getAttribute('data-field'), 'quantity');
+    assertTrue(shown(h.$(field('scrap', 'realizedQuantity'))), 'an empty month changes nothing');
+    type(document.activeElement, '300');
+    await until(() => h.text('[data-booked-quantity]') === '3.600', 'projected quantity');
+    await until(() => !shown(h.$(field('scrap', 'realizedQuantity'))), 'the yearly field is gone');
+    assertEqual(plain(h.text(cell('scrap', 'realized'))), '9.000,00 €');
+    assertEqual(plain(h.text('[data-booking] [data-cell="amount"]')), '750,00 €');
+    assertEqual(h.text('[data-message="projected"]'), tr('projected', { n: 1 }));
+    type(h.$('[data-booking] [data-field="quantity"]'), '');
+    await until(() => shown(h.$(field('scrap', 'realizedQuantity'))), 'yearly entry');
+    assertEqual(h.$(field('scrap', 'realizedQuantity')).value, '3200');
+    assertEqual(plain(h.text(cell('scrap', 'realized'))), '8.000,00 €');
+    unmountAll();
+  });
+
+  test('a month booked twice is refused at the field with the reason', async () => {
+    const h = await mount(withLine('scrap', { bookings: bookings([2026, 1, 300], [2026, 2, 200]) }));
+    choose(h.$('[data-ref="booking-benefit"]'), 'scrap');
+    await until(() => h.$(bookingField('m2', 'month'))?.value === '2', 'months');
+    assertEqual(h.$(bookingField('m2', 'month')).selectedOptions[0].textContent, 'Februar');
+    choose(h.$(bookingField('m2', 'month')), '1');
+    assertEqual(h.$(bookingField('m2', 'month')).getAttribute('aria-invalid'), 'true');
+    assertEqual(h.vm().model.benefits[0].bookings[1].month, 2);
+    unmountAll();
+  });
+
+  test('a whole new list from an agent takes bookings away and brings them', async () => {
+    const h = await mount(withLine('scrap', { bookings: bookings([2026, 1, 300]) }));
+    h.vm().model.benefits = structuredClone(FULL.benefits);
+    await until(() => shown(h.$(field('scrap', 'realizedQuantity'))), 'yearly entry');
+    h.vm().model.benefits = withLine('scrap', { bookings: bookings([2026, 1, 200]) }).benefits;
+    await until(() => !shown(h.$(field('scrap', 'realizedQuantity'))) && h.text('[data-booked-quantity]') === '2.400', 'booked');
+    unmountAll();
+  });
+
+  test('the sentence names months, sum and projection; a removed line closes the table', async () => {
+    const h = await mount(withLine('scrap', { bookings: bookings([2026, 1, 300], [2026, 2, 200], [2026, 3, 400]) }));
+    choose(h.$('[data-ref="booking-benefit"]'), 'scrap');
+    await until(() => h.$('[data-booking-result]') !== null, 'sentence');
+    assertEqual(h.text('[data-booking-result]'), tr('bookingsProjected', { n: 3, from: '01/2026', to: '03/2026', booked: '900', perYear: '3.600', unit: 'pcs' }));
+    h.vm().model.removeBenefit({ benefitId: 'scrap' });
+    await until(() => h.$('[data-booking]') === null && h.$('[data-ref="booking-benefit"]').value === '', 'closed');
     unmountAll();
   });
 });

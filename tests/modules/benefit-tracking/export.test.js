@@ -2,8 +2,8 @@
 import { suite, test, assertDeepEqual, assertEqual } from '../../test-utils.js';
 import { checkTableDescriptor } from '../../../js/core/table-export/descriptor.js';
 import { State } from '../../../js/modules/benefit-tracking/domain/model.js';
-import { benefitTable, costTable, toRows, toSheets, toTree } from '../../../js/modules/benefit-tracking/io/export.js';
-import { COSTS, FULL, withCost, withLine } from './fixtures.js';
+import { benefitTable, bookingTable, costTable, toRows, toSheets, toTree } from '../../../js/modules/benefit-tracking/io/export.js';
+import { COSTS, FULL, bookings, withCost, withLine } from './fixtures.js';
 
 const t = (/** @type {string} */ key, /** @type {any} */ p) => (p?.n ? `${key} ${p.n}` : p?.currency ? `${key} ${p.currency}` : key);
 /** @param {any} m @returns {any} */
@@ -56,9 +56,20 @@ suite('Benefit tracking — exports', () => {
     assertEqual(names({ currency: 'EUR', benefits: [], costs: [] }), null);
   });
 
+  test('booked months are a sheet in calendar order; the benefit table shows the quantity in use', () => {
+    const m = model(withLine('scrap', { bookings: bookings([2026, 2, null], [2026, 1, 300]) }));
+    const table = bookingTable(m, t);
+    checkTableDescriptor(table);
+    assertDeepEqual(table?.rows, [['Less scrap', '2026-01', 'pcs', 300, 750], ['Less scrap', '2026-02', 'pcs', null, null]]);
+    assertEqual(bookingTable(m, t, 'rework'), null);
+    assertEqual(bookingTable(model(FULL), t), null);
+    assertDeepEqual(Object.keys(toSheets(m, t) ?? {}), ['tableTitle', 'bookings']);
+    assertDeepEqual(benefitTable(m, t)?.rows[0].slice(5, 8), [3600, 10000, 9000]);
+  });
+
   test('the tree holds content and results', () => {
     const tree = /** @type {any} */ (toTree(model(FULL)));
-    assertDeepEqual(Object.keys(tree), ['currency', 'benefits', 'costs', 'summary', 'payback']);
+    assertDeepEqual(Object.keys(tree), ['currency', 'benefits', 'costs', 'summary', 'payback', 'monthly']);
     assertDeepEqual(tree.benefits, FULL.benefits);
     assertEqual(tree.summary.hard.planned, 23500);
   });

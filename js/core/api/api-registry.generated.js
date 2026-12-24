@@ -8321,6 +8321,62 @@ export const API_REGISTRY = {
           }
         }
       },
+      "addBooking": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addBooking",
+        "keysHelp": "actions.addBooking.params",
+        "keys": {
+          "benefitId": {
+            "type": "string",
+            "help": ""
+          },
+          "year": {
+            "type": "number",
+            "help": "",
+            "optional": true
+          },
+          "month": {
+            "type": "number",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "removeBooking": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeBooking",
+        "keysHelp": "actions.removeBooking.params",
+        "keys": {
+          "benefitId": {
+            "type": "string",
+            "help": ""
+          },
+          "bookingId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
       "addCost": {
         "target": "model",
         "params": [
@@ -8366,7 +8422,7 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "benefits": {
-        "type": "Array<{ id: string, name: string, kind: 'hard'|'soft', unit: string, unitValue: number|null, plannedQuantity: number|null, realizedQuantity: number|null, confirmedBy: string }>",
+        "type": "Array<{ id: string, name: string, kind: 'hard'|'soft', unit: string, unitValue: number|null, plannedQuantity: number|null, realizedQuantity: number|null, confirmedBy: string, bookings?: Array<{ id: string, year: number, month: number, quantity: number|null }> }>",
         "help": "",
         "bulk": false
       },
@@ -8523,6 +8579,39 @@ export const API_REGISTRY = {
             }
           }
         }
+      },
+      "monthly": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "MonthlyResult",
+        "keys": {
+          "id": {
+            "type": "string",
+            "help": "id of the line"
+          },
+          "months": {
+            "type": "number",
+            "help": "booked months in use, 1 to 12"
+          },
+          "from": {
+            "type": "string",
+            "help": "first month in use, YYYY-MM"
+          },
+          "to": {
+            "type": "string",
+            "help": "latest month, YYYY-MM"
+          },
+          "booked": {
+            "type": "number",
+            "help": "sum of the quantities in use"
+          },
+          "perYear": {
+            "type": "number",
+            "help": "the quantity projected to 12 months"
+          }
+        }
       }
     },
     "asyncTasks": [],
@@ -8534,7 +8623,8 @@ export const API_REGISTRY = {
     ],
     "invariants": [
       "uniqueIds",
-      "uniqueCostIds"
+      "uniqueCostIds",
+      "uniqueBookings"
     ]
   },
   "boxplot": {

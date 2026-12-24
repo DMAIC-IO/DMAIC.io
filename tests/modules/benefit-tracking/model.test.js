@@ -2,8 +2,8 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { setFields } from '../../../js/core/model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
-import { MAX_BENEFITS, MAX_COSTS, State } from '../../../js/modules/benefit-tracking/domain/model.js';
-import { COSTS, FULL, withCost, withLine } from './fixtures.js';
+import { MAX_BENEFITS, MAX_BOOKINGS, MAX_COSTS, State } from '../../../js/modules/benefit-tracking/domain/model.js';
+import { COSTS, FULL, bookings, withCost, withLine } from './fixtures.js';
 
 /** @param {() => any} fn @returns {any} the thrown error */
 function errorOf(fn) {
@@ -110,5 +110,53 @@ suite('Benefit tracking model', () => {
 
   test('the summary is derived', () => {
     assertEqual(evaluateDerived(load(FULL), {}).summary.hard.realized, 23300);
+  });
+
+  test('addBooking takes the current month, then the next one, or the month given', () => {
+    const m = load(FULL);
+    const now = new Date();
+    const id = m.addBooking({ benefitId: 'scrap' });
+    assertDeepEqual(stored(m).benefits[0].bookings, [{ id, year: now.getFullYear(), month: now.getMonth() + 1, quantity: null }]);
+    const other = load(withLine('scrap', { bookings: bookings([2025, 12, 5], [2025, 3, 7]) }));
+    other.addBooking({ benefitId: 'scrap' });
+    other.addBooking({ benefitId: 'scrap', year: 2024, month: 2 });
+    assertDeepEqual(other.benefits[0].bookings.slice(2).map((/** @type {any} */ b) => [b.year, b.month]), [[2026, 1], [2024, 2]]);
+  });
+
+  test('addBooking refuses half a month, a booked month and the 121st booking', () => {
+    const m = load(withLine('scrap', { bookings: bookings([2026, 1, 5]) }));
+    assertEqual(errorOf(() => m.addBooking({ benefitId: 'scrap', year: 2026 })).param, 'month');
+    assertEqual(errorOf(() => m.addBooking({ benefitId: 'scrap', year: 2026, month: 1 })).param, 'month');
+    assertEqual(errorOf(() => m.addBooking({ benefitId: 'nope' })).param, 'benefitId');
+    while (m.benefits[0].bookings.length < MAX_BOOKINGS) m.addBooking({ benefitId: 'scrap' });
+    assertEqual(errorOf(() => m.addBooking({ benefitId: 'scrap' })).hintKey, 'maxBookings');
+    assertEqual(/** @type {any} */ (State.schema.fields.benefits).item.shape.bookings.maxCount, MAX_BOOKINGS);
+  });
+
+  test('without its last booking the line is stored as before', () => {
+    const m = load(FULL);
+    const id = m.addBooking({ benefitId: 'scrap' });
+    assertEqual(errorOf(() => m.removeBooking({ benefitId: 'rework', bookingId: id })).param, 'bookingId');
+    m.removeBooking({ benefitId: 'scrap', bookingId: id });
+    assertDeepEqual(stored(m), FULL);
+  });
+
+  test('each month once per line, on writing refused, on loading the first stays', () => {
+    const twice = withLine('scrap', { bookings: bookings([2026, 1, 300], [2026, 1, 50], [2026, 2, 200]) });
+    assertEqual(errorOf(() => setFields(load(FULL), { benefits: structuredClone(twice.benefits) })).invariant, 'uniqueBookings');
+    const m = /** @type {any} */ (State.fromJSON(structuredClone(twice), { repair: true }));
+    assertDeepEqual(m.benefits[0].bookings.map((/** @type {any} */ b) => b.quantity), [300, 200]);
+    const same = withLine('scrap', { bookings: bookings([2026, 1, 300]) });
+    same.benefits[1].bookings = bookings([2026, 1, 9]);
+    assertEqual(load(same).benefits[1].bookings[0].quantity, 9, 'two lines may book the same month');
+  });
+
+  test('the bookings are derived; the yearly entry stays stored', () => {
+    const m = load(withLine('scrap', { bookings: bookings([2026, 1, 300]) }));
+    const { monthly, summary } = evaluateDerived(m, /** @type {any} */ ({}), ['monthly', 'summary']);
+    assertEqual(monthly[0].perYear, 3600);
+    assertEqual(summary.lines[0].realized, 9000);
+    assertEqual(m.benefits[0].realizedQuantity, 3200);
+    assertDeepEqual(evaluateDerived(load(FULL), /** @type {any} */ ({}), ['monthly']).monthly, []);
   });
 });

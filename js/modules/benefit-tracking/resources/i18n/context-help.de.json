@@ -29,6 +29,21 @@
       },
       "confirmedBy": {
         "help": "Wer die realisierte Menge und den Wert geprüft hat, meist das Controlling."
+      },
+      "bookings": {
+        "help": "Die Menge, die in einem Monat nachgewiesen ist. Sobald eine Menge gebucht ist, ersetzen die Buchungen die Menge je Jahr; beides wird nie addiert. Gerechnet wird mit den zwölf Monaten bis zum letzten gebuchten; weniger Monate werden auf ein Jahr hochgerechnet.",
+        "id": {
+          "help": "Die id der Buchung; Wert für bookingId."
+        },
+        "year": {
+          "help": "Das Kalenderjahr der Buchung."
+        },
+        "month": {
+          "help": "Der Kalendermonat, 1 bis 12. Jeder Monat kommt je Nutzen einmal vor."
+        },
+        "quantity": {
+          "help": "Die Menge dieses Monats in der Einheit der Zeile. Leer heißt: noch nicht gebucht, der Monat zählt nicht mit. War nichts eingespart, gehört eine 0 hinein."
+        }
       }
     },
     "costs": {
@@ -54,16 +69,22 @@
     },
     "payback": {
       "help": "Die Projektkosten und die Monate, bis sie wieder eingespart sind."
+    },
+    "monthly": {
+      "help": "Was die Buchungen je Monat ergeben, ein Eintrag je Zeile mit einer gebuchten Menge."
     }
   },
   "state": {
     "charterTexts": {
       "help": "Die Schätzung zu messbaren und weichen Einsparungen aus dem Projektauftrag, nur zum Lesen. Geändert wird sie dort."
+    },
+    "bookingBenefitId": {
+      "help": "Der Nutzen, dessen Monate darunter stehen."
     }
   },
   "actions": {
     "read": {
-      "help": "Liefert Währung, Nutzen, Kosten, die Summen und die Amortisation."
+      "help": "Liefert Währung, Nutzen, Kosten, die Summen, die Amortisation und das Ergebnis der Monatsbuchungen."
     },
     "addBenefit": {
       "help": "Hängt eine leere Zeile für einen harten Nutzen an und gibt ihre id zurück. Höchstens 50 Zeilen.",
@@ -89,6 +110,23 @@
       "params": {
         "costId": "Die id der Kostenzeile. Eine unbekannte id ist ein Fehler.",
         "command": "Das Kommando als ein Objekt mit costId."
+      }
+    },
+    "addBooking": {
+      "help": "Hängt einen Monat ohne Menge an und gibt seine id zurück. Ohne Angabe ist es der Monat nach dem letzten gebuchten, sonst der laufende. Höchstens 120 Monate je Nutzen.",
+      "params": {
+        "benefitId": "Die id der Zeile. Eine unbekannte id ist ein Fehler.",
+        "year": "Das Jahr, nur zusammen mit month.",
+        "month": "Der Monat, 1 bis 12, nur zusammen mit year. Ein schon gebuchter Monat ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit benefitId und wahlweise year und month."
+      }
+    },
+    "removeBooking": {
+      "help": "Entfernt einen gebuchten Monat. Nach dem letzten gilt wieder die Menge je Jahr.",
+      "params": {
+        "benefitId": "Die id der Zeile. Eine unbekannte id ist ein Fehler.",
+        "bookingId": "Die id der Buchung. Eine unbekannte id ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit benefitId und bookingId."
       }
     }
   },
@@ -121,6 +159,14 @@
       "yearly": "Die Summe der laufenden Kosten je Jahr, soweit eingetragen.",
       "months": "Einmalige Kosten geteilt durch harten Nutzen minus laufende Kosten, umgerechnet in Monate. Weicher Nutzen zählt nicht mit, Zinsen auch nicht. Ein Strich, wenn eine Angabe fehlt oder der Nutzen die laufenden Kosten nicht deckt.",
       "status": "ok, oder der Grund, warum es keine Amortisation gibt: noCosts (keine Kosten), costsIncomplete (ein Betrag fehlt), noBenefit (kein harter Nutzen mit Wert), benefitIncomplete (eine Menge fehlt), notCovered (laufende Kosten nicht gedeckt)."
+    },
+    "MonthlyResult": {
+      "id": "Die id der Zeile.",
+      "months": "Die Zahl der gebuchten Monate, die zählen, 1 bis 12.",
+      "from": "Der erste Monat, der zählt, als JJJJ-MM.",
+      "to": "Der letzte gebuchte Monat, als JJJJ-MM.",
+      "booked": "Die Summe der Mengen, die zählen.",
+      "perYear": "Die Menge je Jahr: der Mittelwert der gebuchten Monate mal zwölf."
     }
   },
   "tile": {

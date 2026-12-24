@@ -67,6 +67,24 @@
   "paybackReason_notCovered": "The hard benefit per year does not cover the running costs.",
   "exportActual": "Actual ({currency})",
   "tilePayback": "Payback in months: planned {planned}, actual {actual}",
+  "bookings": "Bookings per month",
+  "bookingBenefit": "Benefit",
+  "chooseBenefit": "Choose a benefit …",
+  "month": "Month",
+  "year": "Year",
+  "quantity": "Quantity",
+  "amount": "Amount",
+  "addBooking": "Add month",
+  "removeBooking": "Remove month",
+  "maxBookings": "At most 120 months per benefit",
+  "bookingsNone": "No quantity booked yet. Until then the quantity per year from the table above applies.",
+  "bookingsProjected": "Booked months: {n} ({from} to {to}), {booked} {unit} in total. Projected to one year: {perYear} {unit}.",
+  "bookingsYear": "Twelve months booked ({from} to {to}): {perYear} {unit} a year.",
+  "unitFallback": "units",
+  "fromBookings": "From the bookings per month, booked months: {n}. The yearly entry does not count.",
+  "projected": "Lines whose realised quantity is projected from fewer than twelve booked months: {n}",
+  "exportAmount": "Amount ({currency})",
+  "tileProjected": "Projected from fewer than twelve months: {n}",
   "tile": {
     "settings": {
       "showSoft": {
@@ -76,6 +94,7 @@
   },
   "invariants": {
     "uniqueIds": "Every line needs an id of its own that is not empty.",
-    "uniqueCostIds": "Every cost line needs an id of its own that is not empty."
+    "uniqueCostIds": "Every cost line needs an id of its own that is not empty.",
+    "uniqueBookings": "Each month may be booked only once per benefit."
   }
 }

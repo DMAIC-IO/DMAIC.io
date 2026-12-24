@@ -3,20 +3,25 @@
  *
  * One line per benefit: quantity per year times value per unit, planned and
  * realised, hard or soft; one line per project cost, one-off or per year.
- * Amounts, totals and the payback are derived. No DOM, no i18n.
+ * A line may hold bookings per month; its realised quantity then comes from
+ * them. Amounts, totals and the payback are derived. No DOM, no i18n.
  *
  * Stored: `{ _schema, currency, benefits, costs }`.
  */
 import { defineModel, command, list, object, text, number, oneOf, idOf } from '../../../core/model.js';
-import { requireForm } from '../../../core/validate.js';
+import { requireForm, requireKnownId } from '../../../core/validate.js';
+import { todayISO } from '../../../core/local-date.js';
 import { uid } from '../../../core/uid.js';
 import { summarize } from './summary.js';
 import { computePayback } from './payback.js';
+import { monthIndex, monthOf, monthlyResults } from './monthly.js';
 
 /** Most lines a table takes. */
 export const MAX_BENEFITS = 50;
 /** Most cost lines. */
 export const MAX_COSTS = 50;
+/** Most booked months per line, ten years. */
+export const MAX_BOOKINGS = 120;
 
 /**
  * Lists the types the derived value uses, so the description shows their shape.
@@ -25,7 +30,11 @@ export const MAX_COSTS = 50;
  * @typedef {import('./summary.js').Totals} Totals
  * @typedef {import('./payback.js').Payback} Payback
  * @typedef {import('./payback.js').PaybackSide} PaybackSide
+ * @typedef {import('./monthly.js').MonthlyResult} MonthlyResult
  */
+
+/** @typedef {import('./monthly.js').Booking} Booking */
+/** @typedef {import('./model.types.js').StateFields['benefits'][number]} Benefit */
 
 /**
  * Reject a line beyond the limit, with the hint for the user interface.
@@ -54,6 +63,19 @@ function repairIds(lines) {
   }
 }
 
+/** The line to an id already checked by `idOf`. @param {any} m @param {string} benefitId @returns {Benefit} */
+const benefitOf = (m, benefitId) => m.benefits.find((/** @type {Benefit} */ b) => b.id === benefitId);
+
+/** The month a new booking takes: after the latest one, else the current one. @param {Booking[]} bookings */
+function nextMonth(bookings) {
+  if (bookings.length > 0) return monthOf(Math.max(...bookings.map(monthIndex)) + 1);
+  const [year, month] = todayISO().split('-').map(Number);
+  return { year, month };
+}
+
+/** Every month of the line occurs once. @param {Booking[]} bookings @returns {boolean} */
+const hasUniqueMonths = (bookings) => new Set(bookings.map(monthIndex)).size === bookings.length;
+
 /** Persisted state of the benefit tracking: the currency, the benefits and the costs. */
 export class State extends defineModel({
   version: '1.0',
@@ -70,6 +92,13 @@ export class State extends defineModel({
       plannedQuantity: number({ min: 0, nullable: true }),
       realizedQuantity: number({ nullable: true }),
       confirmedBy: text(),
+      // Optional: absent without bookings, so calls and projects of 2.13.0 stay as they are.
+      bookings: list(object({
+        id: text(),
+        year: number({ integer: true, min: 1900, max: 2200 }),
+        month: number({ integer: true, min: 1, max: 12 }),
+        quantity: number({ nullable: true }),
+      }), { maxCount: 120, optional: true }),
     }), { maxCount: 50 }),
     /** the project costs in display order; null means not entered yet */
     costs: list(object({
@@ -91,6 +120,21 @@ export class State extends defineModel({
       test(m) { return hasUniqueIds(m.costs); },
       repair(m) { repairIds(m._v.costs); },
     },
+    uniqueBookings: {
+      fields: ['benefits'],
+      test(m) {
+        return m.benefits.every((/** @type {Benefit} */ b) => hasUniqueIds(b.bookings ?? []) && hasUniqueMonths(b.bookings ?? []));
+      },
+      // Of two bookings for one month the first stays: adding them up would count twice.
+      repair(m) {
+        for (const b of m._v.benefits) {
+          if (!b.bookings) continue;
+          const seen = new Set();
+          b.bookings = b.bookings.filter((/** @type {Booking} */ k) => !seen.has(monthIndex(k)) && seen.add(monthIndex(k)));
+          repairIds(b.bookings);
+        }
+      },
+    },
   },
   commands: {
     addBenefit: command({
@@ -107,6 +151,36 @@ export class State extends defineModel({
     removeBenefit: command({
       params: { benefitId: idOf('benefits') },
       run({ benefitId }) { this.benefits = this.benefits.filter((b) => b.id !== benefitId); },
+    }),
+    addBooking: command({
+      params: {
+        benefitId: idOf('benefits'),
+        year: number({ integer: true, min: 1900, max: 2200, optional: true }),
+        month: number({ integer: true, min: 1, max: 12, optional: true }),
+      },
+      returns: text(),
+      run({ benefitId, year, month }) {
+        const benefit = benefitOf(this, benefitId);
+        const bookings = benefit.bookings ?? [];
+        requireRoom('addBooking', bookings.length, MAX_BOOKINGS, 'maxBookings');
+        requireForm('month', month, (year === undefined) === (month === undefined), 'year and month together, or neither');
+        const at = year === undefined ? nextMonth(bookings) : { year, month };
+        requireForm('year', at.year, at.year <= 2200, 'a year up to 2200');
+        requireForm('month', at.month, !bookings.some((k) => monthIndex(k) === monthIndex(at)), 'a month that is not booked yet');
+        const id = uid();
+        benefit.bookings = [...bookings, { id, ...at, quantity: null }];
+        return id;
+      },
+    }),
+    removeBooking: command({
+      params: { benefitId: idOf('benefits'), bookingId: text() },
+      run({ benefitId, bookingId }) {
+        const benefit = benefitOf(this, benefitId);
+        const bookings = benefit.bookings ?? [];
+        requireKnownId('bookingId', bookingId, bookings.map((k) => k.id));
+        const rest = bookings.filter((k) => k.id !== bookingId);
+        if (rest.length > 0) benefit.bookings = rest; else delete benefit.bookings;
+      },
     }),
     addCost: command({
       returns: text(),
@@ -135,5 +209,11 @@ export class State extends defineModel({
      * @returns {Payback}
      */
     payback() { return computePayback(this.benefits, this.costs); },
+    /**
+     * What the bookings per month give, one entry per line with a booked quantity.
+     * @this {import('./model.types.js').StateModel}
+     * @returns {MonthlyResult[]}
+     */
+    monthly() { return monthlyResults(this.benefits); },
   },
 }) {}

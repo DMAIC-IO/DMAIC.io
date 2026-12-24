@@ -2,7 +2,7 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import tile from '../../../js/modules/benefit-tracking/tile/tile.js';
 import { validateSchema, resolveSettings } from '../../../js/pages/dashboard/tile-settings.js';
-import { COSTS, FULL, withLine } from './fixtures.js';
+import { COSTS, FULL, bookings, withLine } from './fixtures.js';
 
 const i18n = { t: (/** @type {string} */ k) => k, getLanguage: () => 'de' };
 /** Intl puts a no-break space before the sign. @param {string} s */
@@ -52,6 +52,15 @@ suite('Benefit tracking — tile', () => {
     const vm = scopeOf({ ...FULL, costs: COSTS }, {}, (/** @type {string} */ k, /** @type {any} */ p) => { calls.push([k, p]); return k; });
     assertTrue(vm.paybackLine.endsWith('tilePayback'), vm.paybackLine);
     assertDeepEqual(calls.at(-1)[1], { planned: '6,6', actual: '7,2' });
+  });
+
+  test('booked months give the realised amount; a projection is named for the kinds shown', () => {
+    const vm = scopeOf(withLine('scrap', { bookings: bookings([2026, 1, 300]) }));
+    assertEqual(plain(vm.hard.realized), '24.300,00 €');
+    assertDeepEqual(vm.notes.map((/** @type {any} */ n) => n.key), ['projected']);
+    const soft = withLine('calls', { unitValue: 1, bookings: bookings([2026, 1, 75]) });
+    assertDeepEqual(scopeOf(soft).notes, []);
+    assertDeepEqual(scopeOf(soft, { showSoft: true }).notes.map((/** @type {any} */ n) => n.key), ['projected']);
   });
 
   test('without lines the tile is empty', () => {

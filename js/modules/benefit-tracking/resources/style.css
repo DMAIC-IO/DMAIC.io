@@ -124,12 +124,20 @@
 }
 
 /* Few columns: as wide as they need, not across the whole module. */
-.benefit-tracking__table.benefit-tracking__table--costs {
+.benefit-tracking__table.benefit-tracking__table--narrow {
   width: auto;
+}
+
+.benefit-tracking__table.benefit-tracking__table--costs {
   min-width: 640px;
 }
 
-.benefit-tracking__costs {
+/* Calculated, so it stands where the field would, without its frame. */
+.benefit-tracking__booked {
+  padding-right: var(--spacing-sm);
+}
+
+.benefit-tracking__section {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-sm);

@@ -67,6 +67,24 @@
   "paybackReason_notCovered": "Der harte Nutzen pro Jahr deckt die laufenden Kosten nicht.",
   "exportActual": "Tatsächlich ({currency})",
   "tilePayback": "Amortisation in Monaten: geplant {planned}, tatsächlich {actual}",
+  "bookings": "Buchungen je Monat",
+  "bookingBenefit": "Nutzen",
+  "chooseBenefit": "Nutzen wählen …",
+  "month": "Monat",
+  "year": "Jahr",
+  "quantity": "Menge",
+  "amount": "Betrag",
+  "addBooking": "Monat hinzufügen",
+  "removeBooking": "Monat entfernen",
+  "maxBookings": "Höchstens 120 Monate je Nutzen",
+  "bookingsNone": "Noch keine Menge gebucht. Bis dahin gilt die Menge je Jahr aus der Tabelle oben.",
+  "bookingsProjected": "Gebuchte Monate: {n} ({from} bis {to}), zusammen {booked} {unit}. Auf ein Jahr hochgerechnet: {perYear} {unit}.",
+  "bookingsYear": "Zwölf Monate gebucht ({from} bis {to}): {perYear} {unit} im Jahr.",
+  "unitFallback": "Einheiten",
+  "fromBookings": "Aus den Buchungen je Monat, gebuchte Monate: {n}. Der eingetragene Jahreswert zählt nicht mit.",
+  "projected": "Zeilen, deren realisierte Menge aus weniger als zwölf gebuchten Monaten hochgerechnet ist: {n}",
+  "exportAmount": "Betrag ({currency})",
+  "tileProjected": "Aus weniger als zwölf Monaten hochgerechnet: {n}",
   "tile": {
     "settings": {
       "showSoft": {
@@ -76,6 +94,7 @@
   },
   "invariants": {
     "uniqueIds": "Jede Zeile braucht eine eigene, nicht leere id.",
-    "uniqueCostIds": "Jede Kostenzeile braucht eine eigene, nicht leere id."
+    "uniqueCostIds": "Jede Kostenzeile braucht eine eigene, nicht leere id.",
+    "uniqueBookings": "Jeder Monat darf je Nutzen nur einmal gebucht sein."
   }
 }

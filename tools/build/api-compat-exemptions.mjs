@@ -7,4 +7,9 @@
  *
  * @type {Array<{ id: string, reason: string }>}
  */
-export const API_COMPAT_EXEMPTIONS = [];
+export const API_COMPAT_EXEMPTIONS = [
+  {
+    id: 'benefit-tracking: new rule uniqueBookings (benefits)',
+    reason: 'checks only the new optional key `bookings` of a line; a line in the form of 2.13.0 has none and always passes',
+  },
+];

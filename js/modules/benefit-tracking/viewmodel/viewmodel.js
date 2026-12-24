@@ -10,6 +10,7 @@ import { formatCurrency, formatNumber, formatPercent } from '../../../core/numbe
 import descriptor from '../module.js';
 import { UiState } from './state.js';
 import { chartersView } from './charters.js';
+import { bookingsView } from './bookings.js';
 import { State, MAX_BENEFITS, MAX_COSTS } from '../domain/model.js';
 import { benefitTable, costTable, toRows, toSheets, toTree } from '../io/export.js';
 
@@ -30,6 +31,7 @@ const NONE = '–';
  * @property {object[]} costs  the project costs in display order
  * @property {import('../domain/model.js').Summary} summary  amounts per line and totals per kind
  * @property {import('../domain/model.js').Payback} payback  costs and months until they are recovered
+ * @property {import('../domain/model.js').MonthlyResult[]} monthly  what the bookings per month give, per line with a booked quantity
  */
 
 export default createModule({
@@ -44,7 +46,7 @@ export default createModule({
     tables() { return toSheets(this.model, this.t); },
     tree() { return toTree(this.model); },
   },
-  view: [chartersView, /** @type {import('./state.types.js').BenefitTrackingViewFn} */ ((ctx) => ({
+  view: [chartersView, bookingsView, /** @type {import('./state.types.js').BenefitTrackingViewFn} */ ((ctx) => ({
     /** @param {number|null} value @returns {string} */
     money(value) { return value === null ? NONE : formatCurrency(value, this.model.currency, ctx.i18n.getLanguage()); },
     /** @param {number|null} share @returns {string} */
@@ -111,15 +113,15 @@ export default createModule({
     get addTitle() { return this.isFull ? this.t('maxBenefits') : ''; },
     get isCostsFull() { return this.model.costs.length >= MAX_COSTS; },
     get addCostTitle() { return this.isCostsFull ? this.t('maxCosts') : ''; },
-    /** Focus the name of a line once it is drawn. @param {string} selector */
-    focusName(selector) {
+    /** Focus a field of a line once it is drawn. @param {string} selector @param {string} field */
+    focusField(selector, field) {
       this.$nextTick(() => {
-        /** @type {HTMLElement|null} */ (this.$root.querySelector(`${selector} [data-field="name"]`))?.focus();
+        /** @type {HTMLElement|null} */ (this.$root.querySelector(`${selector} [data-field="${field}"]`))?.focus();
       });
     },
     /** Append a line and focus its name. */
-    addBenefitAndFocus() { this.focusName(`[data-benefit="${this.model.addBenefit({})}"]`); },
+    addBenefitAndFocus() { this.focusField(`[data-benefit="${this.model.addBenefit({})}"]`, 'name'); },
     /** Append a cost line and focus its name. */
-    addCostAndFocus() { this.focusName(`[data-cost="${this.model.addCost({})}"]`); },
+    addCostAndFocus() { this.focusField(`[data-cost="${this.model.addCost({})}"]`, 'name'); },
   }))],
 });

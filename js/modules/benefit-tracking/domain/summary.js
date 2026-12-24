@@ -3,9 +3,11 @@
  *
  * Amount = quantity per year × value per unit, planned and realised. Hard and
  * soft benefits have totals of their own and are never added together. A
- * missing entry stays missing: it is counted as incomplete, never as 0.
+ * missing entry stays missing: it is counted as incomplete, never as 0. The
+ * realised quantity is the one in use: from the bookings, else the yearly entry.
  * Pure, no DOM, no i18n.
  */
+import { realizedQuantityOf } from './monthly.js';
 
 /** @typedef {import('./model.types.js').StateFields['benefits'][number]} Benefit */
 
@@ -53,15 +55,18 @@ function sum(values) {
 }
 
 /** @param {Benefit} b @returns {boolean} the planned or the realised quantity is missing */
-const isIncomplete = (b) => b.plannedQuantity === null || b.realizedQuantity === null;
+const isIncomplete = (b) => b.plannedQuantity === null || realizedQuantityOf(b) === null;
 
 /** @param {Benefit} b @returns {LineResult} */
-const lineOf = (b) => ({
-  id: b.id,
-  planned: amount(b.plannedQuantity, b.unitValue),
-  realized: amount(b.realizedQuantity, b.unitValue),
-  share: ratio(b.realizedQuantity, b.plannedQuantity),
-});
+const lineOf = (b) => {
+  const realized = realizedQuantityOf(b);
+  return {
+    id: b.id,
+    planned: amount(b.plannedQuantity, b.unitValue),
+    realized: amount(realized, b.unitValue),
+    share: ratio(realized, b.plannedQuantity),
+  };
+};
 
 /** @param {ReadonlyArray<Benefit>} benefits lines of one kind @returns {Totals} */
 function totalsOf(benefits) {

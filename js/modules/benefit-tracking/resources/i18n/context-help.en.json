@@ -29,6 +29,21 @@
       },
       "confirmedBy": {
         "help": "Who checked the realised quantity and the value, usually controlling."
+      },
+      "bookings": {
+        "help": "The quantity proven in one month. Once a quantity is booked, the bookings replace the quantity per year; the two are never added. The twelve months up to the latest booked one count; fewer months are projected to one year.",
+        "id": {
+          "help": "The id of the booking; value for bookingId."
+        },
+        "year": {
+          "help": "The calendar year of the booking."
+        },
+        "month": {
+          "help": "The calendar month, 1 to 12. Each month occurs once per benefit."
+        },
+        "quantity": {
+          "help": "The quantity of this month in the unit of the line. Empty means: not booked yet, the month does not count. If nothing was saved, enter 0."
+        }
       }
     },
     "costs": {
@@ -54,16 +69,22 @@
     },
     "payback": {
       "help": "The project costs and the months until they are recovered."
+    },
+    "monthly": {
+      "help": "What the bookings per month give, one entry per line with a booked quantity."
     }
   },
   "state": {
     "charterTexts": {
       "help": "The estimate of hard and soft savings from the project charter, read-only. It is changed there."
+    },
+    "bookingBenefitId": {
+      "help": "The benefit whose months are listed below."
     }
   },
   "actions": {
     "read": {
-      "help": "Returns currency, benefits, costs, the totals and the payback."
+      "help": "Returns currency, benefits, costs, the totals, the payback and the result of the monthly bookings."
     },
     "addBenefit": {
       "help": "Appends an empty line for a hard benefit and returns its id. At most 50 lines.",
@@ -89,6 +110,23 @@
       "params": {
         "costId": "The id of the cost line. An unknown id is an error.",
         "command": "The command as one object with costId."
+      }
+    },
+    "addBooking": {
+      "help": "Appends a month without a quantity and returns its id. By default the month after the latest booked one, else the current month. At most 120 months per benefit.",
+      "params": {
+        "benefitId": "The id of the line. An unknown id is an error.",
+        "year": "The year, only together with month.",
+        "month": "The month, 1 to 12, only together with year. A month already booked is an error.",
+        "command": "The command as one object with benefitId and optionally year and month."
+      }
+    },
+    "removeBooking": {
+      "help": "Removes a booked month. After the last one the quantity per year applies again.",
+      "params": {
+        "benefitId": "The id of the line. An unknown id is an error.",
+        "bookingId": "The id of the booking. An unknown id is an error.",
+        "command": "The command as one object with benefitId and bookingId."
       }
     }
   },
@@ -121,6 +159,14 @@
       "yearly": "The sum of the running costs per year, as far as entered.",
       "months": "One-off costs divided by hard benefit minus running costs, converted to months. Soft benefits do not count, nor does interest. A dash when an entry is missing or the benefit does not cover the running costs.",
       "status": "ok, or why there is no payback: noCosts (no costs), costsIncomplete (an amount is missing), noBenefit (no hard benefit with a value), benefitIncomplete (a quantity is missing), notCovered (running costs not covered)."
+    },
+    "MonthlyResult": {
+      "id": "The id of the line.",
+      "months": "The number of booked months that count, 1 to 12.",
+      "from": "The first month that counts, as YYYY-MM.",
+      "to": "The latest booked month, as YYYY-MM.",
+      "booked": "The sum of the quantities that count.",
+      "perYear": "The quantity per year: the mean of the booked months times twelve."
     }
   },
   "tile": {

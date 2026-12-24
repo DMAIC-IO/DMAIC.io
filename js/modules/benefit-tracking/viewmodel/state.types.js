@@ -3,6 +3,7 @@
 
 /**
  * @typedef {object} UiState
+ * @property {string} bookingBenefitId
  * @property {{ instanceId: string, title: string, hard: string, soft: string }[]} charterTexts
  */
 

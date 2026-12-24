@@ -11,6 +11,7 @@ import { createTile } from '../../../core/template-tile.js';
 import { formatCurrency, formatNumber, formatPercent } from '../../../core/number-format.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
+import { YEAR } from '../domain/monthly.js';
 import { Settings } from './settings.js';
 
 /** Shown where a value does not exist. */
@@ -53,9 +54,13 @@ export default createTile({
         const shown = this.showsSoft ? [hard, soft] : [hard];
         const incomplete = shown.reduce((n, s) => n + s.incomplete, 0);
         const unvalued = shown.reduce((n, s) => n + s.unvalued, 0);
+        const kinds = this.showsSoft ? ['hard', 'soft'] : ['hard'];
+        const projected = this.monthly.filter((m) => m.months < YEAR
+          && this.model.benefits.some((b) => b.id === m.id && kinds.includes(b.kind))).length;
         return [
           ...(incomplete > 0 ? [{ key: 'incomplete', text: this.t('tileIncomplete', { n: incomplete }) }] : []),
           ...(unvalued > 0 ? [{ key: 'unvalued', text: this.t('tileUnvalued', { n: unvalued }) }] : []),
+          ...(projected > 0 ? [{ key: 'projected', text: this.t('tileProjected', { n: projected }) }] : []),
         ];
       },
     };

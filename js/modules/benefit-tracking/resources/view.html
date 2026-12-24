@@ -80,7 +80,10 @@
                 <td><input type="text" class="field field--sm field--ghost benefit-tracking__unit" x-field="b.unit" data-help-key="" data-field="unit" :placeholder="t('unitPlaceholder')" :aria-label="t('unit')"></td>
                 <td><input type="text" class="field field--sm field--ghost benefit-tracking__input" x-field="b.unitValue" data-help-key="" data-field="unitValue" inputmode="decimal" :aria-label="t('unitValue')"></td>
                 <td><input type="text" class="field field--sm field--ghost benefit-tracking__input" x-field="b.plannedQuantity" data-help-key="" data-field="plannedQuantity" inputmode="decimal" :aria-label="t('plannedQuantity')"></td>
-                <td><input type="text" class="field field--sm field--ghost benefit-tracking__input" x-field="b.realizedQuantity" data-help-key="" data-field="realizedQuantity" inputmode="decimal" :aria-label="t('realizedQuantity')"></td>
+                <td class="benefit-tracking__number">
+                  <input type="text" class="field field--sm field--ghost benefit-tracking__input" x-show="!isBooked(b.id)" x-field="b.realizedQuantity" data-help-key="" data-field="realizedQuantity" inputmode="decimal" :aria-label="t('realizedQuantity')">
+                  <span class="benefit-tracking__booked" data-booked-quantity x-show="isBooked(b.id)" :title="bookedTitle(b.id)" x-text="bookedQuantityText(b.id)"></span>
+                </td>
                 <td class="benefit-tracking__number" data-cell="planned" x-text="plannedText(b.id)"></td>
                 <td class="benefit-tracking__number" data-cell="realized" x-text="realizedText(b.id)"></td>
                 <td class="benefit-tracking__number" data-cell="share" x-text="shareText(b.id)"></td>
@@ -124,14 +127,79 @@
     <p class="benefit-tracking__note" role="status" data-message="incomplete" x-show="incompleteText" x-text="incompleteText"></p>
     <p class="benefit-tracking__note" data-message="unvalued" x-show="unvaluedText" x-text="unvaluedText"></p>
 
-    <section class="benefit-tracking__costs" data-costs>
+    <p class="benefit-tracking__note" data-message="projected" x-show="projectedText" x-text="projectedText"></p>
+
+    <template x-if="hasBenefits">
+      <section class="benefit-tracking__section" data-bookings>
+        <h3 class="benefit-tracking__title"><span data-help-key="modules.benefit-tracking.fields.benefits.bookings.help" x-text="t('bookings')"></span></h3>
+        <label class="benefit-tracking__currency">
+          <span data-help-key="modules.benefit-tracking.state.bookingBenefitId.help" x-text="t('bookingBenefit')"></span>
+          <select class="field field--sm" data-ref="booking-benefit" x-field="state.bookingBenefitId" data-help-key="">
+            <option value="" x-text="t('chooseBenefit')"></option>
+            <template x-for="o in bookingOptions" :key="o.id">
+              <option :value="o.id" x-text="o.label"></option>
+            </template>
+          </select>
+        </label>
+        <template x-for="b in model.benefits" :key="b.id">
+          <div x-show="showsBookings(b.id)">
+            <template x-if="showsBookings(b.id)">
+              <div class="benefit-tracking__scroll" x-table-export="bookingTableExport">
+                <table class="dmike-table benefit-tracking__table benefit-tracking__table--narrow">
+                  <thead>
+                    <tr>
+                      <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.fields.benefits.bookings.month.help" x-text="t('month')"></span></th>
+                      <th class="benefit-tracking__number" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.fields.benefits.bookings.year.help" x-text="t('year')"></span></th>
+                      <th class="benefit-tracking__number" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.fields.benefits.bookings.quantity.help" x-text="t('quantity')"></span></th>
+                      <th class="benefit-tracking__number" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.types.LineResult.realized" x-text="t('amount')"></span></th>
+                      <td class="benefit-tracking__col-delete"></td>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <template x-for="k in b.bookings" :key="k.id">
+                      <tr class="dmike-del-btn-host" :data-booking="k.id">
+                        <td>
+                          <select class="field field--sm field--ghost" x-field="k.month" data-help-key="" data-field="month" :aria-label="t('month')">
+                            <template x-for="o in monthOptions" :key="o.value">
+                              <option :value="o.value" x-text="o.label"></option>
+                            </template>
+                          </select>
+                        </td>
+                        <td class="benefit-tracking__number"><input type="text" class="field field--sm field--ghost benefit-tracking__input" x-field="k.year" data-help-key="" data-field="year" inputmode="numeric" :aria-label="t('year')"></td>
+                        <td class="benefit-tracking__number"><input type="text" class="field field--sm field--ghost benefit-tracking__input" x-field="k.quantity" data-help-key="" data-field="quantity" inputmode="decimal" :aria-label="t('quantity')"></td>
+                        <td class="benefit-tracking__number" data-cell="amount" x-text="bookingAmount(k)"></td>
+                        <td class="benefit-tracking__col-delete">
+                          <button class="dmike-del-btn" type="button" data-action="remove-booking" data-help-key=""
+                                  :title="t('removeBooking')" x-command="removeBooking" :data-arg-benefit-id="state.bookingBenefitId" :data-arg-booking-id="k.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
+                        </td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
+            </template>
+          </div>
+        </template>
+        <template x-if="hasBookingBenefit">
+          <div class="benefit-tracking__section">
+            <p class="benefit-tracking__note" role="status" data-booking-result x-text="bookingResult"></p>
+            <div>
+              <button class="btn btn--secondary btn--sm context-help-anchor--overlay" type="button" data-action="add-booking" data-help-key="modules.benefit-tracking.actions.addBooking.help"
+                      :disabled="isBookingsFull" :title="addBookingTitle" @click="addBookingAndFocus()" x-text="t('addBooking')"></button>
+            </div>
+          </div>
+        </template>
+      </section>
+    </template>
+
+    <section class="benefit-tracking__section" data-costs>
       <h3 class="benefit-tracking__title"><span data-help-key="modules.benefit-tracking.fields.costs.help" x-text="t('costs')"></span></h3>
       <template x-if="!hasCosts">
         <p class="benefit-tracking__note" data-empty-costs x-text="t('emptyCosts')"></p>
       </template>
       <template x-if="hasCosts">
         <div class="benefit-tracking__scroll" x-table-export="costTableExport">
-          <table class="dmike-table benefit-tracking__table benefit-tracking__table--costs">
+          <table class="dmike-table benefit-tracking__table benefit-tracking__table--narrow benefit-tracking__table--costs">
             <thead>
               <tr>
                 <th class="benefit-tracking__col-name" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.fields.costs.name.help" x-text="t('cost')"></span></th>

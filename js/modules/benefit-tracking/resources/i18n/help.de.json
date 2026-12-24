@@ -27,6 +27,11 @@
           "type": "definition",
           "term": "Amortisation",
           "content": "Die Zeit, bis der harte Nutzen die einmaligen Projektkosten wieder eingespielt hat. Laufende Kosten werden vorher vom Nutzen abgezogen: 12.000 € einmalig bei 17.500 € Nutzen und 1.500 € laufenden Kosten je Jahr ergeben 9 Monate."
+        },
+        {
+          "type": "definition",
+          "term": "Buchungen je Monat",
+          "content": "Statt einer Menge je Jahr lässt sich die nachgewiesene Menge Monat für Monat buchen. Die Buchungen ersetzen dann den Jahreswert, addiert wird nie. Aus 300, 200 und 400 Stück in drei Monaten werden 900 ÷ 3 × 12 = 3.600 Stück je Jahr; ab zwölf Monaten zählt ihre Summe."
         }
       ]
     },
@@ -40,6 +45,7 @@
             "Wählen Sie „hart“ nur, wenn das Controlling den Betrag nachvollziehen kann.",
             "Tragen Sie Einheit, Wert je Einheit und geplante Menge je Jahr ein.",
             "Ergänzen Sie in Control die gemessene Menge, auf ein Jahr hochgerechnet.",
+            "Buchen Sie danach die Menge jeden Monat; so zeigt sich, ob der Nutzen bleibt.",
             "Lassen Sie Mengen und Werte prüfen und halten Sie fest, wer sie bestätigt hat.",
             "Erfassen Sie die Projektkosten, einmalige und laufende getrennt, und lesen Sie die Amortisation ab."
           ]

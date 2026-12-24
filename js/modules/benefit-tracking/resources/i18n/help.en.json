@@ -27,6 +27,11 @@
           "type": "definition",
           "term": "Payback",
           "content": "The time until the hard benefit has recovered the one-off project costs. Running costs are deducted from the benefit first: 12,000 € one-off with a benefit of 17,500 € and running costs of 1,500 € per year give 9 months."
+        },
+        {
+          "type": "definition",
+          "term": "Bookings per month",
+          "content": "Instead of a quantity per year, the proven quantity can be booked month by month. The bookings then replace the yearly value, the two are never added. 300, 200 and 400 parts in three months become 900 ÷ 3 × 12 = 3,600 parts per year; from twelve months on their sum counts."
         }
       ]
     },
@@ -40,6 +45,7 @@
             "Choose “hard” only if controlling can trace the amount.",
             "Enter unit, value per unit and planned quantity per year.",
             "In Control, add the measured quantity, projected to one year.",
+            "After that, book the quantity every month; this shows whether the benefit lasts.",
             "Have quantities and values checked and record who confirmed them.",
             "Enter the project costs, one-off and running costs apart, and read off the payback."
           ]

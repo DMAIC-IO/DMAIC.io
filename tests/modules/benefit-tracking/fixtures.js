@@ -26,3 +26,6 @@ export const COSTS = Object.freeze([
 
 /** A copy of COSTS with fields of one line changed. @param {string} id @param {object} changes @returns {any[]} */
 export const withCost = (id, changes) => COSTS.map((c) => (c.id === id ? { ...c, ...changes } : { ...c }));
+
+/** Bookings from `[year, month, quantity]`, with ids `m1`, `m2`, … @param {...[number, number, number|null]} months @returns {any[]} */
+export const bookings = (...months) => months.map(([year, month, quantity], i) => ({ id: `m${i + 1}`, year, month, quantity }));
