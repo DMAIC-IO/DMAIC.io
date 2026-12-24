@@ -75,7 +75,7 @@ assertEqual(lagSentence(cc(2), names, T, 'de'), 'lagShift{"lag":"2","r":"-0,651"
     // Back to zero instead of a gap: the widget turns null into NaN, and one NaN empties the y axis.
     assertDeepEqual(stems.y, [0, 0.1, 0, 0, 0.9, 0]);
     assertTrue(cfg.series.every((s) => s.y.every(Number.isFinite)), 'only finite values');
-    assertDeepEqual([cfg.yMin, cfg.yMax], [-1, 1]);
+    assertDeepEqual([cfg.yMin, cfg.yMax], [-1.05, 1.05], 'room for a marker at r = 1');
     assertDeepEqual(upper.y, [0.6, 0.6]);
     assertDeepEqual(lower.y, [-0.6, -0.6]);
     assertEqual(upper.connectLine.dash, 'dash');

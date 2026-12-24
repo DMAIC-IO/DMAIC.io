@@ -415,7 +415,7 @@ export function ccfConfig(cc, t) {
     connectLine: { show: true, dash: 'dash', width: 1.5, color: 'var(--color-error)' },
   });
   return {
-    xLabel: t('lagAxis'), yLabel: 'r', showLegend: false, xDec: 0, yMin: -1, yMax: 1,
+    xLabel: t('lagAxis'), yLabel: 'r', showLegend: false, xDec: 0, yMin: -1.05, yMax: 1.05,
     series: [
       {
         ...bare, key: 'stems', name: t('lagStems'),
