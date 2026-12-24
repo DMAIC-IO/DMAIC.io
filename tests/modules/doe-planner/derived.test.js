@@ -330,7 +330,10 @@ suite('doe-planner derived — EVOP', () => {
     const sum = read(s).evop.summary;
     assert(sum !== null, 'Zusammenfassung');
     assertEqual(sum.effects.length > 0, true);
-    assertEqual(Number.isFinite(sum.effects[0].errorLimit), true);
+    // Four runs, three effects: nothing is left for the error.
+    assertEqual(sum.residualDf, 0);
+    assertEqual(sum.effects[0].errorLimit, null);
+    assertEqual(sum.effects[0].significant, null);
   });
 
   test('die gelesene Phase liegt immer in den Phasen', () => {

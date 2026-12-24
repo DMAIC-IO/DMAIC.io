@@ -24,7 +24,7 @@ import {
   normalOrderStatistics,
   estimableTerms,
 } from '../../../engines/regression-engine.js';
-import { noncentralFCDF } from '../../../engines/math-utils.js';
+import { noncentralFCDF, tInv } from '../../../engines/math-utils.js';
 import { defaultActiveTerms, termValue, compareTermIds, parseTermId } from '../../../engines/doe-terms.js';
 
 import { decimalOr } from '../../../core/parse-decimal.js';
@@ -239,22 +239,30 @@ export function powerDisplay(power) {
  * @property {Array<{ id: string, with: string[] }>} aliasedTerms - Model terms the design cannot estimate
  */
 
+/** Two-sided significance level of the EVOP error limit, per effect. */
+const EVOP_ALPHA = 0.05;
+
+/** Block id of the phase intercepts in `estimableModel`. */
+const PHASES = 'Phases';
+
 /**
  * Splits model terms into those the design can estimate and those aliased
  * with earlier ones, in hierarchical order (mains, quadratics, interactions).
  *
  * @param {number[][]} codedMatrix - n×k coded design matrix
  * @param {string[]} [terms] - Canonical term ids; default mains + all 2FI
+ * @param {number[][]} [phaseColumns] - indicator columns of the phases after the first; checked before the terms
  * @returns {{ terms: string[], aliased: Array<{ id: string, with: string[] }> }}
  */
-function estimableModel(codedMatrix, terms) {
+function estimableModel(codedMatrix, terms, phaseColumns = []) {
   const requested = [...(terms?.length ? terms : defaultActiveTerms(codedMatrix[0].length))].sort(compareTermIds);
   const blocks = [
     { id: 'Intercept', columns: [codedMatrix.map(() => 1)] },
+    ...(phaseColumns.length ? [{ id: PHASES, columns: phaseColumns }] : []),
     ...requested.map(id => ({ id, columns: [codedMatrix.map(row => termValue(id, row))] })),
   ];
   const { kept, aliased } = estimableTerms(blocks, codedMatrix.length);
-  return { terms: kept.filter(id => id !== 'Intercept'), aliased };
+  return { terms: kept.filter(id => id !== 'Intercept' && id !== PHASES), aliased };
 }
 
 /**
@@ -468,15 +476,16 @@ export { normalOrderStatistics };
  * @typedef {object} EVOPEffectEntry
  * @property {string} term - Effect name (e.g. 'A', 'B', 'A×B')
  * @property {number} cumulativeEffect - Running cumulative effect estimate
- * @property {number} errorLimit - Twice the standard error of the effect
- * @property {boolean} significant - Whether |effect| > errorLimit
+ * @property {number|null} errorLimit - t quantile (two-sided 5 %) times the standard error of the effect; null without a residual degree of freedom
+ * @property {boolean|null} significant - Whether |effect| > errorLimit; null without an error limit
  */
 
 /**
  * @typedef {object} EVOPResult
  * @property {EVOPEffectEntry[]} effects - Cumulative effects of the estimable main effects and interactions
- * @property {Array<{ term: string, with: string[] }>} aliasedTerms - Terms left out because the
- *   pooled runs cannot separate them from the terms in `with`
+ * @property {Array<{ term: string, with: string[], withPhases: boolean }>} aliasedTerms - Terms left out because
+ *   the pooled runs cannot separate them from the terms in `with` or from the differences between the phases
+ * @property {number} residualDf - Degrees of freedom left for the error; 0 gives no error limit and no verdict
  * @property {number} cycleMean - Overall mean of all cycles
  * @property {number} cycleCount - Number of cycles processed
  * @property {number} totalRuns - Total number of runs across all cycles
@@ -487,33 +496,38 @@ export { normalOrderStatistics };
 
 /**
  * Compute cumulative EVOP effect table from multiple cycles.
- * Box's method: all cycles pooled, 2σ error limits. The effects come from one
- * least-squares fit of the terms the pooled runs can separate, by the same rank
- * rule as `analyzeResponse`; aliased terms are reported, never dropped silently.
+ * All cycles pooled. The error limit is the t quantile (two-sided 5 %, residual degrees of
+ * freedom) times the standard error of the effect. Effects and error come from one
+ * least-squares fit with an intercept per phase and the terms the pooled runs
+ * can separate, by the same rank rule as `analyzeResponse`: a level shift between
+ * the phases enters neither. Aliased terms are reported, never dropped silently.
  *
  * @param {EVOPCycleData[]} cycles - Array of completed cycles
  * @returns {EVOPResult}
  */
 export function computeEVOPEffects(cycles) {
   if (!cycles || cycles.length === 0) {
-    return { effects: [], aliasedTerms: [], cycleMean: 0, cycleCount: 0, totalRuns: 0,
+    return { effects: [], aliasedTerms: [], residualDf: 0, cycleMean: 0, cycleCount: 0, totalRuns: 0,
              overallRecommendation: 'repeat', bestPointDescription: '', bestPointCoded: [] };
   }
 
   const allY = [];
   const allCoded = [];
-  for (const cycle of cycles) {
+  /** @type {number[]} index of the phase of each run */
+  const phaseOf = [];
+  for (const [phase, cycle] of cycles.entries()) {
     for (let i = 0; i < cycle.y.length; i++) {
       if (cycle.y[i] != null && !isNaN(cycle.y[i])) {
         allY.push(cycle.y[i]);
         allCoded.push(cycle.codedMatrix[i]);
+        phaseOf.push(phase);
       }
     }
   }
 
   const n = allY.length;
   if (n === 0) {
-    return { effects: [], aliasedTerms: [], cycleMean: 0, cycleCount: cycles.length, totalRuns: 0,
+    return { effects: [], aliasedTerms: [], residualDf: 0, cycleMean: 0, cycleCount: cycles.length, totalRuns: 0,
              overallRecommendation: 'repeat', bestPointDescription: '', bestPointCoded: [] };
   }
 
@@ -523,41 +537,40 @@ export function computeEVOPEffects(cycles) {
   // A phase with fewer factors counts as run at the center of the others.
   const runs = allCoded.map(row => Array.from({ length: k }, (_, i) => row[i] ?? 0));
 
-  // Pooled error estimate (Box method: within-cycle variance)
-  let pooledSS = 0;
-  let dfTotal = 0;
-  for (const cycle of cycles) {
-    const vals = cycle.y.filter(v => v != null && !isNaN(v));
-    if (vals.length < 2) continue;
-    const mean = vals.reduce((s, v) => s + v, 0) / vals.length;
-    pooledSS += vals.reduce((s, v) => s + (v - mean) ** 2, 0);
-    dfTotal += vals.length - 1;
-  }
-  const sigma = dfTotal > 0 ? Math.sqrt(pooledSS / dfTotal) : 0;
-
-  // One least-squares fit of the terms the pooled runs can separate, main effects first.
+  // One least-squares fit with an intercept per phase and the terms that the pooled runs
+  // can separate from the phases and from each other, main effects first.
   const requested = [...new Set(cycles.flatMap(c => c.terms ?? defaultActiveTerms(k)))]
     .filter(id => parseTermId(id)?.factors.every(f => f < k));
-  const { terms, aliased } = estimableModel(runs, requested);
-  const ols = terms.length > 0 ? olsRegression(buildModelMatrix(runs, { terms }).X, allY) : null;
+  const phases = [...new Set(phaseOf)].slice(1);
+  const phaseColumns = phases.map(p => phaseOf.map(q => (q === p ? 1 : 0)));
+  const { terms, aliased } = estimableModel(runs, requested, phaseColumns);
+  const first = 1 + phases.length;
+  const residualDf = n - first - terms.length;
+  const X = buildModelMatrix(runs, { terms }).X.map((row, i) => [row[0], ...phaseColumns.map(c => c[i]), ...row.slice(1)]);
+  const ols = terms.length > 0 ? olsRegression(X, allY) : null;
+  const sigma = ols && residualDf > 0 ? Math.sqrt(ols.SSE / residualDf) : null;
+  const tQuantile = residualDf > 0 ? tInv(1 - EVOP_ALPHA / 2, residualDf) : 0;
+  // Below this an effect is rounding noise of the fit.
+  const noise = 1e-12 * allY.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
   const listed = (/** @type {string} */ id) => parseTermId(id)?.kind !== 'quad';
 
   const effects = [];
   terms.forEach((id, j) => {
     if (!ols || !listed(id)) return;
-    const effect = 2 * ols.beta[j + 1];
-    // 2 × standard error of the effect; 2σ√(2/(n/2)) in a balanced two-level design.
-    const errorLimit = sigma > 0 ? 4 * sigma * Math.sqrt(ols.XtXinv[j + 1][j + 1]) : Infinity;
+    const effect = 2 * ols.beta[first + j];
+    // The standard error of the effect is twice that of its coefficient.
+    const errorLimit = sigma === null ? null : tQuantile * 2 * sigma * Math.sqrt(ols.XtXinv[first + j][first + j]);
     effects.push({
       term: termName(id, factorNames),
       cumulativeEffect: effect,
       errorLimit,
-      significant: sigma > 0 && Math.abs(effect) > errorLimit,
+      significant: errorLimit === null ? null : Math.abs(effect) > Math.max(errorLimit, noise),
     });
   });
   const aliasedTerms = aliased.filter(a => listed(a.id)).map(a => ({
     term: termName(a.id, factorNames),
-    with: a.with.map(id => termName(id, factorNames)),
+    with: a.with.filter(id => id !== PHASES && !(id === 'Intercept' && a.with.includes(PHASES))).map(id => termName(id, factorNames)),
+    withPhases: a.with.includes(PHASES),
   }));
 
   // Find best operating point
@@ -573,17 +586,19 @@ export function computeEVOPEffects(cycles) {
   });
 
   // Overall recommendation
+  // Without an error limit nothing speaks for moving or stopping: repeating gives one.
   const anySignificant = effects.some(e => e.significant);
   let overallRecommendation = 'repeat';
   if (anySignificant) {
     overallRecommendation = 'recenter';
-  } else if (cycles.length >= 3 && !anySignificant) {
+  } else if (cycles.length >= 3 && residualDf > 0) {
     overallRecommendation = 'stop';
   }
 
   return {
     effects,
     aliasedTerms,
+    residualDf,
     cycleMean,
     cycleCount: cycles.length,
     totalRuns: n,

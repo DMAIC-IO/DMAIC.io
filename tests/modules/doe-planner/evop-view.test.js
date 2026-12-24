@@ -161,11 +161,34 @@ suite('doe-planner evop: phases', () => {
     assert(/^.+: \d+,\d{4}$/.test(meta[2]), meta[2]);
     const row = h.$$('.doe__evop-table tbody tr')[0].querySelectorAll('td');
     assert(/^-?\d+,\d{4}$/.test(row[1].textContent), row[1].textContent);
-    assert(/^±(\d+,\d{4}|∞)$/.test(row[2].textContent), row[2].textContent);
+    assert(/^±\d+,\d{4}$/.test(row[2].textContent), row[2].textContent);
     assertEqual(h.$('.doe__evop-recommendation').textContent, de(`evopRec_${summary.overallRecommendation}`));
     // Toggle, name and phase history above the tabs; effect table title and its four column headers on the runs tab.
     assertEqual(inputBadges(h.container).evop, 3);
     assertEqual(h.$$('.doe__tab--runs .doe__evop-summary [data-help-key]').length, 1 + 4);
+  });
+});
+
+suite('doe-planner evop: no judgement possible', () => {
+  test('one phase without a spare run: effects without limit and verdict, and the reason', async () => {
+    const m = State.fromJSON(designed(plan()));
+    m.setProjectMode({ on: true });
+    m.completePhase({ decision: 'repeat', yValues: [[10, 14, 11, 16]] });
+    const h = await mount(m.toJSON());
+    await h.done();
+    const cells = h.$$('.doe__evop-table tbody tr').map((r) => [...r.querySelectorAll('td')].slice(2).map((c) => c.textContent.trim()));
+    assertDeepEqual(cells, [['—', '—'], ['—', '—'], ['—', '—']]);
+    assertEqual(h.$('.doe__evop-no-limit').textContent, de('evopNoLimit'));
+    assertEqual(h.$('.doe__evop-recommendation').textContent, de('evopRec_repeatNoLimit'));
+    assertEqual(h.$$('.doe__evop-sig').length, 0);
+  });
+
+  test('effects aliased with the phases are named; a table without effects is left out', () => {
+    const summary = { effects: [], aliasedTerms: [{ term: 'A', with: [], withPhases: true }, { term: 'B', with: ['C'], withPhases: true }], cycleMean: 1, cycleCount: 2, totalRuns: 2, residualDf: 0, overallRecommendation: 'repeat', bestPointDescription: '', bestPointCoded: [] };
+    const { evopSummaryView } = evopView(Object.assign(partContext(), { context: { language: 'de' } })).computed;
+    const v = evopSummaryView.call({ evop: { summary }, model: { projectPhases: [] }, t: de });
+    assertDeepEqual(v.effects, []);
+    assertEqual(v.aliasedText, de('dispersionAliased', { terms: `A (${de('evopPhaseDifference')}), B (C, ${de('evopPhaseDifference')})` }));
   });
 });
 

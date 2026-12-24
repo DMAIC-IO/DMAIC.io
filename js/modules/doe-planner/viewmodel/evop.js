@@ -28,6 +28,7 @@ const DECISION_ICONS = /** @type {Record<string, string>} */ ({ recenter: 'actio
  * @property {string} meanText
  * @property {Array<{ term: string, effect: string, errorLimit: string, significant: boolean, cls: string }>} effects
  * @property {string} aliasedText terms the phases cannot separate; empty without any
+ * @property {string} noLimitText why error limit and verdict are missing; empty when they are there
  * @property {string} mainEffectsText that only main effects are evaluated; empty unless every phase is Plackett-Burman
  * @property {string} bestPoint empty without one
  * @property {string} recommendationClass
@@ -119,6 +120,8 @@ export const evopView = (ctx) => ({
       if (!e) return null;
       const lang = ctx.context.language;
       const num = (/** @type {number} */ v) => formatNumber(v, lang, { decimals: 4 });
+      // `repeat` is then the only recommendation (computeEVOPEffects).
+      const noLimit = e.residualDf <= 0;
       const evaluated = this.model.projectPhases.filter((/** @type {any} */ ph) => ph.design && ph.yValues?.[0]?.length);
       return {
         cyclesText: this.t('evopCycles', { n: e.cycleCount }),
@@ -127,15 +130,18 @@ export const evopView = (ctx) => ({
         effects: e.effects.map((/** @type {any} */ x) => ({
           term: x.term,
           effect: num(x.cumulativeEffect),
-          errorLimit: `±${x.errorLimit === Infinity ? '∞' : num(x.errorLimit)}`,
+          errorLimit: x.errorLimit === null ? '—' : `±${num(x.errorLimit)}`,
           significant: Boolean(x.significant),
           cls: x.significant ? 'doe__evop-sig' : '',
         })),
-        aliasedText: e.aliasedTerms.length ? this.t('dispersionAliased', { terms: aliasList(e.aliasedTerms) }) : '',
+        aliasedText: e.aliasedTerms.length ? this.t('dispersionAliased', {
+          terms: aliasList(e.aliasedTerms.map((/** @type {any} */ a) => (a.withPhases ? { ...a, with: [...a.with.slice(0, 2), this.t('evopPhaseDifference')] } : a))),
+        }) : '',
+        noLimitText: noLimit ? this.t('evopNoLimit') : '',
         mainEffectsText: evaluated.every((/** @type {any} */ ph) => ph.designType === 'pb') ? this.t('evopMainEffectsOnly') : '',
         bestPoint: e.bestPointDescription || '',
         recommendationClass: `doe__evop-recommendation doe__evop-rec--${e.overallRecommendation}`,
-        recommendationText: this.t(`evopRec_${e.overallRecommendation}`),
+        recommendationText: this.t(noLimit ? 'evopRec_repeatNoLimit' : `evopRec_${e.overallRecommendation}`),
       };
     },
   },

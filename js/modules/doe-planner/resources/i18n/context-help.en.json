@@ -690,7 +690,7 @@
       "projectName": "The project name.",
       "activePhaseIdx": "The phase shown, 0 = phase 1.",
       "phases": "All phases in order.",
-      "summary": "Cumulative EVOP effects, estimated together over all closed phases; they are missing until a phase with values is closed. Terms the designs cannot separate are left out and named in aliasedTerms (with names the partners); Plackett-Burman designs are evaluated for main effects only."
+      "summary": "Cumulative EVOP effects, estimated together over all closed phases with differences in the level of the phases taken out; residualDf gives the degrees of freedom for the error, at 0 error limit and verdict are missing; they are missing until a phase with values is closed. Terms the designs cannot separate are left out and named in aliasedTerms (with names the partners, withPhases the difference between the phases); Plackett-Burman designs are evaluated for main effects only."
     },
     "EvopPhase": {
       "cycleNumber": "Phase number from 1.",
@@ -714,8 +714,8 @@
       "term": "The model term: main effect, interaction (A*B) or quadratic term.",
       "effect": "The effect: change of the response from the low to the high level.",
       "aliasedWith": "The terms whose effect cannot be separated from this term.",
-      "evopErrorLimit": "Error limit: twice the standard error of the effect, from the spread within the phases; an effect beyond it counts as real.",
-      "evopSignificant": "Whether the effect exceeds the error limit.",
+      "evopErrorLimit": "Error limit: the standard error of the effect times the t quantile at 5 % (two-sided). The standard error comes from the residual spread of the model, without the effects and without differences between the phases. An effect beyond the limit counts as real; a term without real influence exceeds it in 5 % of cases. More runs make it narrower. It is missing as long as the effects need all runs.",
+      "evopSignificant": "Whether the effect exceeds the error limit. Without an error limit there is no verdict.",
       "effectSize": "The effect size in multiples of the standard deviation.",
       "power": "The probability of detecting an effect of this size at α = 0.05.",
       "dispersionPoint": "The design point: one factor combination with its replicates.",

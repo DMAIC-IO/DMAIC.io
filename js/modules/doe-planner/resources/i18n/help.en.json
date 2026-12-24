@@ -80,7 +80,7 @@
         {
           "type": "definition",
           "term": "EVOP project",
-          "content": "In project mode the design becomes the first phase. Once its results are in, you decide: recenter (around the best run), repeat or stop. The timeline shows all phases; a click brings a phase back with its design and datasheet."
+          "content": "In project mode the design becomes the first phase. Once its results are in, you decide: recenter (around the best run), repeat or stop. The timeline shows all phases; a click brings a phase back with its design and datasheet. The effect table estimates the effects over all phases together and takes out differences between the phases. An effect is significant when it exceeds the error limit: the standard error of the effect times the t quantile at 5 % (two-sided). If the runs are too few to estimate the spread, there is no verdict yet; then repeat the cycle."
         },
         {
           "type": "paragraph",

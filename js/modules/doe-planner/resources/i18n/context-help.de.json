@@ -690,7 +690,7 @@
       "projectName": "Der Projektname.",
       "activePhaseIdx": "Die gezeigte Phase, 0 = Phase 1.",
       "phases": "Alle Phasen in Reihenfolge.",
-      "summary": "Kumulierte EVOP-Effekte, über alle abgeschlossenen Phasen gemeinsam geschätzt; sie fehlen, bis eine Phase mit Werten abgeschlossen ist. Terme, die sich mit den Plänen nicht trennen lassen, fehlen und stehen in aliasedTerms (with nennt womit); bei Plackett-Burman-Plänen zählen nur Haupteffekte."
+      "summary": "Kumulierte EVOP-Effekte, über alle abgeschlossenen Phasen gemeinsam geschätzt, Unterschiede im Niveau der Phasen sind herausgerechnet; residualDf nennt die Freiheitsgrade für den Fehler, bei 0 fehlen Fehlergrenze und Urteil; sie fehlen, bis eine Phase mit Werten abgeschlossen ist. Terme, die sich mit den Plänen nicht trennen lassen, fehlen und stehen in aliasedTerms (with nennt womit, withPhases den Unterschied zwischen den Phasen); bei Plackett-Burman-Plänen zählen nur Haupteffekte."
     },
     "EvopPhase": {
       "cycleNumber": "Phasennummer ab 1.",
@@ -714,8 +714,8 @@
       "term": "Der Modellterm: Haupteffekt, Wechselwirkung (A*B) oder quadratischer Term.",
       "effect": "Der Effekt: Änderung der Zielgröße von der niedrigen zur hohen Stufe.",
       "aliasedWith": "Die Terme, deren Effekt sich von diesem Term nicht trennen lässt.",
-      "evopErrorLimit": "Fehlergrenze: das Doppelte des Standardfehlers des Effekts, aus der Streuung innerhalb der Phasen; ein Effekt jenseits davon gilt als echt.",
-      "evopSignificant": "Ob der Effekt die Fehlergrenze überschreitet.",
+      "evopErrorLimit": "Fehlergrenze: der Standardfehler des Effekts mal dem t-Quantil zu 5 % (zweiseitig). Der Standardfehler kommt aus der Reststreuung des Modells, ohne Effekte und ohne Unterschiede zwischen den Phasen. Ein Effekt jenseits der Grenze gilt als echt; ein Term ohne wirklichen Einfluss überschreitet sie in 5 % der Fälle. Mit mehr Läufen wird sie enger. Sie fehlt, solange alle Läufe für die Effekte gebraucht werden.",
+      "evopSignificant": "Ob der Effekt die Fehlergrenze überschreitet. Ohne Fehlergrenze gibt es kein Urteil.",
       "effectSize": "Die Effektgröße in Vielfachen der Standardabweichung.",
       "power": "Die Wahrscheinlichkeit, einen Effekt dieser Größe bei α = 0,05 zu erkennen.",
       "dispersionPoint": "Der Versuchspunkt: eine Faktorkombination mit ihren Wiederholungen.",

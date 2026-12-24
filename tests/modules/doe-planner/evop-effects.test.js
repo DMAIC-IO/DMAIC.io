@@ -5,7 +5,7 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, assertClose, assertTrue } from '../../test-utils.js';
 import { computeEVOPEffects } from '../../../js/modules/doe-planner/domain/analysis.js';
-import { evopCycles } from '../../../js/modules/doe-planner/domain/read.js';
+import { evopCycles, evopOf } from '../../../js/modules/doe-planner/domain/read.js';
 
 const fixtures = await (await fetch(new URL('../../fixtures/doe/evop.fixtures.json', import.meta.url))).json();
 
@@ -27,8 +27,15 @@ suite('doe-planner evop effects: reference values', () => {
       assertDeepEqual(terms(r), c.expected.effects.map((e) => e.term));
       c.expected.effects.forEach((e, i) => {
         assertClose(r.effects[i].cumulativeEffect, e.effect, 1e-8, `${e.term} effect`);
-        assertClose(r.effects[i].errorLimit, e.errorLimit, 1e-8, `${e.term} limit`);
+        if (e.errorLimit === null) {
+          assertEqual(r.effects[i].errorLimit, null, `${e.term} limit`);
+          assertEqual(r.effects[i].significant, null, `${e.term} verdict`);
+        } else {
+          assertClose(r.effects[i].errorLimit, e.errorLimit, 1e-8, `${e.term} limit`);
+          assertEqual(r.effects[i].significant, Math.abs(e.effect) > e.errorLimit, `${e.term} verdict`);
+        }
       });
+      assertEqual(r.residualDf, c.expected.residualDf);
       assertEqual(r.aliasedTerms.length, c.expected.dropped);
     });
   }
@@ -40,7 +47,8 @@ suite('doe-planner evop effects: aliased designs', () => {
     assertDeepEqual(terms(r), ABC);
     assertDeepEqual(r.effects.filter((e) => e.significant).map((e) => e.term), ['A']);
     assertDeepEqual(r.aliasedTerms, [
-      { term: 'A×B', with: ['C'] }, { term: 'A×C', with: ['B'] }, { term: 'B×C', with: ['A'] },
+      { term: 'A×B', with: ['C'], withPhases: false }, { term: 'A×C', with: ['B'], withPhases: false },
+      { term: 'B×C', with: ['A'], withPhases: false },
     ]);
   });
 
@@ -51,14 +59,14 @@ suite('doe-planner evop effects: aliased designs', () => {
     r.effects.forEach((e) => assertClose(e.cumulativeEffect, e.term === 'A' ? 10 : 0, 1e-9, e.term));
   });
 
-  test('center points are no runs of a level: the limit is that of the factorial runs', () => {
+  test('a center point is no run of a level: with its curvature in the model the limit is that of the factorial runs', () => {
     const y = [44, 56, 45, 55, 44, 56, 45, 55];
-    const plain = computeEVOPEffects([cycle(FULL, { y })]);
+    const plain = computeEVOPEffects([cycle(FULL, { y, terms: ['M0', 'M1', 'M2'] })]);
     const centered = computeEVOPEffects([cycle([...FULL, [0, 0, 0]], { y: [...y, 50], terms: ['M0', 'M1', 'M2', 'Q0', 'Q1', 'Q2'] })]);
     assertDeepEqual(terms(centered), ABC);
     assertDeepEqual(centered.aliasedTerms, [], 'quadratic terms are not listed');
-    // Same factorial part, one more degree of freedom for sigma.
-    assertClose(centered.effects[0].errorLimit, plain.effects[0].errorLimit * Math.sqrt(7 / 8), 1e-9);
+    assertEqual(centered.residualDf, plain.residualDf);
+    assertClose(centered.effects[0].errorLimit, plain.effects[0].errorLimit, 1e-9);
   });
 
   test('a phase with fewer factors and missing values do not break the fit', () => {
@@ -72,6 +80,58 @@ suite('doe-planner evop effects: aliased designs', () => {
     const r = computeEVOPEffects([cycle(FULL.slice(0, 1))]);
     assertDeepEqual(r.effects, []);
     assertDeepEqual(r.bestPointCoded, FULL[0]);
+  });
+});
+
+suite('doe-planner evop effects: phases and error', () => {
+  const SQUARE = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
+  const sq = (y, rest = {}) => ({ cycleNumber: 1, codedMatrix: SQUARE, y, factorNames: ['A', 'B'], ...rest });
+
+  test('a level shift between the phases enters neither the effects nor the limit', () => {
+    const same = computeEVOPEffects([sq([50, 54, 51, 56]), sq([51, 54, 52, 55])]);
+    const shifted = computeEVOPEffects([sq([50, 54, 51, 56]), sq([151, 154, 152, 155])]);
+    same.effects.forEach((e, i) => {
+      assertClose(shifted.effects[i].cumulativeEffect, e.cumulativeEffect, 1e-9, e.term);
+      assertClose(shifted.effects[i].errorLimit, e.errorLimit, 1e-9, e.term);
+    });
+  });
+
+  test('without a degree of freedom there is no verdict, and the advice is to repeat', () => {
+    const r = computeEVOPEffects([sq([10, 20, 15, 26])]);
+    assertEqual(r.residualDf, 0);
+    assertDeepEqual(r.effects.map((e) => [e.errorLimit, e.significant]), [[null, null], [null, null], [null, null]]);
+    assertEqual(r.overallRecommendation, 'repeat');
+    // Three phases of single runs: still nothing to stop on.
+    const single = [0, 1, 2].map((i) => sq([50 + i], { codedMatrix: [SQUARE[i]] }));
+    assertEqual(computeEVOPEffects(single).residualDf, 0);
+    assertEqual(computeEVOPEffects(single).overallRecommendation, 'repeat');
+  });
+
+  test('a factor that moves only with the phase is named, not dropped silently', () => {
+    const held = (c, y) => ({ ...sq(y), codedMatrix: SQUARE.map((r) => [...r, c]), factorNames: ABC, terms: ['M0', 'M1', 'M2'] });
+    const r = computeEVOPEffects([held(-1, [50, 54, 51, 56]), held(1, [60, 64, 62, 65])]);
+    assertDeepEqual(terms(r), ['A', 'B']);
+    assertDeepEqual(r.aliasedTerms, [{ term: 'C', with: [], withPhases: true }]);
+  });
+
+  test('a phase without any value adds no phase term', () => {
+    const r = computeEVOPEffects([sq([50, 54, 51, 56]), sq([null, null, null, null]), sq([51, 54, 52, 55])]);
+    assertEqual(r.residualDf, 3);
+  });
+
+  test('a response without spread: no effect counts, rounding noise neither', () => {
+    const flat = computeEVOPEffects([sq([10.1, 10.1, 10.1, 10.1]), sq([10.3, 10.3, 10.3, 10.3])]);
+    assertDeepEqual(flat.effects.map((e) => e.significant), [false, false, false]);
+    const exact = computeEVOPEffects([sq([1000000.1, 1000004.1, 1000000.1, 1000004.1]), sq([1000001.7, 1000005.7, 1000001.7, 1000005.7])]);
+    assertDeepEqual(exact.effects.map((e) => e.significant), [true, false, false]);
+  });
+
+  test('the summary stays when every effect is aliased with the phases', () => {
+    const phase = (row, y) => ({ cycleNumber: 1, designType: 'full', options: {}, decision: 'repeat', design: { codedMatrix: [row] }, factors: ['A', 'B'].map((name) => ({ name, kind: 'continuous' })), yValues: [[y]] });
+    const { summary } = evopOf({ projectMode: true, projectName: '', activePhaseIdx: 0, projectPhases: [phase([-1, -1], 5), phase([1, 1], 7)] });
+    assertDeepEqual(summary.effects, []);
+    // A×B is 1 in both runs and so goes with the mean, not with the phases.
+    assertDeepEqual(summary.aliasedTerms.map((a) => [a.term, a.withPhases]), [['A', true], ['B', true], ['A×B', false]]);
   });
 });
 

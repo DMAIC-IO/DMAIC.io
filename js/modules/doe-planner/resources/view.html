@@ -708,6 +708,7 @@
               <span x-text="shownEvop.totalRunsText"></span>
               <span x-text="shownEvop.meanText"></span>
             </div>
+            <template x-if="shownEvop.effects.length > 0">
             <table class="doe__evop-table">
               <thead><tr>
                 <th><span data-help-key="modules.doe-planner.types.DoeColumns.term" x-text="t('term')"></span></th>
@@ -733,6 +734,10 @@
                 </template>
               </tbody>
             </table>
+            </template>
+            <template x-if="shownEvop.noLimitText">
+              <p class="doe__eval-note doe__evop-no-limit" x-text="shownEvop.noLimitText"></p>
+            </template>
             <template x-if="shownEvop.aliasedText">
               <p class="doe__eval-note doe__evop-aliased" x-text="shownEvop.aliasedText"></p>
             </template>

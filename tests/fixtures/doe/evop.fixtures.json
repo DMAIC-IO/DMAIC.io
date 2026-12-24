@@ -3,11 +3,12 @@
  "generated_with": {
   "python": "3.14.4",
   "numpy": "2.5.1",
+  "scipy": "1.18.0",
   "statsmodels": "0.14.6",
-  "method": "statsmodels OLS on the pooled runs; estimable terms by numpy matrix rank"
+  "method": "statsmodels OLS on the pooled runs with an intercept per phase; estimable terms by numpy matrix rank; t quantile from scipy"
  },
  "generator_script": "tools/fixture-generator/evop_reference.py",
- "generator_version": "1.0.0",
+ "generator_version": "2.0.0",
  "tolerances": {
   "default": {
    "relative": 1e-08,
@@ -17,7 +18,6 @@
  "test_cases": [
   {
    "id": "frac-3-1",
-   "evidence": { "kind": "scipy", "source": "statsmodels OLS on the pooled runs (tools/fixture-generator/evop_reference.py): effect", "retrieved_at": "2026-12-24" },
    "tier": "standard",
    "description": "2^(3-1), C = AB, two phases, only A acts",
    "inputs": {
@@ -104,26 +104,26 @@
     "effects": [
      {
       "term": "A",
-      "effect": 9.935000000000006,
-      "errorLimit": 8.138071024511893
+      "effect": 9.934999999999999,
+      "errorLimit": 1.3173559559505905
      },
      {
       "term": "B",
-      "effect": -0.21999999999998465,
-      "errorLimit": 8.138071024511891
+      "effect": -0.21999999999999886,
+      "errorLimit": 1.3173559559505905
      },
      {
       "term": "C",
-      "effect": -0.27500000000000213,
-      "errorLimit": 8.13807102451189
+      "effect": -0.2750000000000057,
+      "errorLimit": 1.3173559559505907
      }
     ],
+    "residualDf": 3,
     "dropped": 3
    }
   },
   {
    "id": "frac-5-2",
-   "evidence": { "kind": "scipy", "source": "statsmodels OLS on the pooled runs (tools/fixture-generator/evop_reference.py): effect", "retrieved_at": "2026-12-24" },
    "tier": "standard",
    "description": "2^(5-2), D = AB, E = AC, two phases",
    "inputs": {
@@ -308,46 +308,46 @@
     "effects": [
      {
       "term": "A",
-      "effect": 6.966249999999998,
-      "errorLimit": 4.233223083959956
+      "effect": 6.9662500000000005,
+      "errorLimit": 0.3484007662476918
      },
      {
       "term": "B",
       "effect": -0.261250000000004,
-      "errorLimit": 4.233223083959954
+      "errorLimit": 0.3484007662476918
      },
      {
       "term": "C",
-      "effect": 0.34874999999998124,
-      "errorLimit": 4.233223083959955
+      "effect": 0.34874999999999545,
+      "errorLimit": 0.3484007662476918
      },
      {
       "term": "D",
-      "effect": -3.6212499999999914,
-      "errorLimit": 4.233223083959955
+      "effect": -3.6212500000000123,
+      "errorLimit": 0.3484007662476916
      },
      {
       "term": "E",
-      "effect": -0.20124999999998883,
-      "errorLimit": 4.233223083959956
+      "effect": -0.20125000000000082,
+      "errorLimit": 0.3484007662476916
      },
      {
       "term": "B\u00d7C",
-      "effect": 0.43625000000001535,
-      "errorLimit": 4.233223083959954
+      "effect": 0.43625000000000114,
+      "errorLimit": 0.3484007662476918
      },
      {
       "term": "B\u00d7E",
-      "effect": 0.7112499999999922,
-      "errorLimit": 4.233223083959954
+      "effect": 0.7112500000000015,
+      "errorLimit": 0.3484007662476917
      }
     ],
+    "residualDf": 7,
     "dropped": 8
    }
   },
   {
    "id": "pb-12",
-   "evidence": { "kind": "scipy", "source": "statsmodels OLS on the pooled runs (tools/fixture-generator/evop_reference.py): effect", "retrieved_at": "2026-12-24" },
    "tier": "standard",
    "description": "Plackett-Burman, 12 runs, 5 factors, main effects only",
    "inputs": {
@@ -577,29 +577,30 @@
      {
       "term": "A",
       "effect": 0.46166666666666245,
-      "errorLimit": 3.656229705115046
+      "errorLimit": 0.6129368300210968
      },
      {
       "term": "B",
-      "effect": 8.470000000000002,
-      "errorLimit": 3.6562297051150456
+      "effect": 8.469999999999997,
+      "errorLimit": 0.6129368300210967
      },
      {
       "term": "C",
-      "effect": -0.2183333333333337,
-      "errorLimit": 3.6562297051150465
+      "effect": -0.21833333333333016,
+      "errorLimit": 0.6129368300210969
      },
      {
       "term": "D",
-      "effect": 0.06666666666666643,
-      "errorLimit": 3.6562297051150456
+      "effect": 0.06666666666666554,
+      "errorLimit": 0.6129368300210966
      },
      {
       "term": "E",
-      "effect": -0.28833333333332867,
-      "errorLimit": 3.656229705115046
+      "effect": -0.28833333333333044,
+      "errorLimit": 0.6129368300210968
      }
     ],
+    "residualDf": 17,
     "dropped": 0
    }
   },
@@ -819,55 +820,56 @@
     "effects": [
      {
       "term": "A",
-      "effect": 0.35208333333332575,
-      "errorLimit": 4.4261861604283705
+      "effect": 0.3520833333333151,
+      "errorLimit": 0.5751916305202366
      },
      {
       "term": "B",
-      "effect": 7.987916666666678,
-      "errorLimit": 4.426186160428377
+      "effect": 7.98791666666669,
+      "errorLimit": 0.5751916305202366
      },
      {
       "term": "C",
-      "effect": -0.020416666666683625,
-      "errorLimit": 4.426186160428374
+      "effect": -0.020416666666660532,
+      "errorLimit": 0.5751916305202369
      },
      {
       "term": "D",
-      "effect": 0.1445833333333324,
-      "errorLimit": 4.426186160428368
+      "effect": 0.14458333333332818,
+      "errorLimit": 0.5751916305202366
      },
      {
       "term": "A\u00d7B",
-      "effect": -0.16958333333333808,
-      "errorLimit": 4.426186160428374
+      "effect": -0.16958333333333275,
+      "errorLimit": 0.5751916305202368
      },
      {
       "term": "A\u00d7C",
-      "effect": -0.4329166666666684,
-      "errorLimit": 4.426186160428377
+      "effect": -0.43291666666666373,
+      "errorLimit": 0.5751916305202364
      },
      {
       "term": "A\u00d7D",
-      "effect": 0.44458333333335465,
-      "errorLimit": 4.426186160428376
+      "effect": 0.44458333333334643,
+      "errorLimit": 0.5751916305202366
      },
      {
       "term": "B\u00d7C",
-      "effect": 0.33041666666667036,
-      "errorLimit": 4.426186160428376
+      "effect": 0.3304166666666597,
+      "errorLimit": 0.5751916305202357
      },
      {
       "term": "B\u00d7D",
-      "effect": 0.19291666666665463,
-      "errorLimit": 4.426186160428377
+      "effect": 0.1929166666666653,
+      "errorLimit": 0.5751916305202361
      },
      {
       "term": "C\u00d7D",
-      "effect": -0.29791666666666394,
-      "errorLimit": 4.426186160428376
+      "effect": -0.29791666666664796,
+      "errorLimit": 0.5751916305202358
      }
     ],
+    "residualDf": 12,
     "dropped": 0
    }
   },
@@ -1121,35 +1123,36 @@
     "effects": [
      {
       "term": "A",
-      "effect": 3.846565093853907,
-      "errorLimit": 2.667698749708197
+      "effect": 3.8465650938539047,
+      "errorLimit": 0.2963093663826748
      },
      {
       "term": "B",
-      "effect": -0.015032674761795818,
-      "errorLimit": 2.667698749708195
+      "effect": -0.015032674761802044,
+      "errorLimit": 0.29630936638267463
      },
      {
       "term": "C",
-      "effect": -0.03193674620639311,
-      "errorLimit": 2.667698749708197
+      "effect": -0.031936746206394355,
+      "errorLimit": 0.2963093663826747
      },
      {
       "term": "A\u00d7B",
-      "effect": 0.1812500000000058,
-      "errorLimit": 3.485694240497194
+      "effect": 0.181249999999992,
+      "errorLimit": 0.3871665988966854
      },
      {
       "term": "A\u00d7C",
-      "effect": 2.213750000000022,
-      "errorLimit": 3.485694240497194
+      "effect": 2.213750000000006,
+      "errorLimit": 0.38716659889668525
      },
      {
       "term": "B\u00d7C",
-      "effect": -0.09374999999999874,
-      "errorLimit": 3.4856942404971933
+      "effect": -0.09374999999997503,
+      "errorLimit": 0.3871665988966852
      }
     ],
+    "residualDf": 23,
     "dropped": 0
    }
   },
@@ -1265,35 +1268,419 @@
     "effects": [
      {
       "term": "A",
-      "effect": 9.927499999999995,
-      "errorLimit": 6.80461102855997
+      "effect": 9.9275,
+      "errorLimit": 0.2474095358645662
      },
      {
       "term": "B",
       "effect": 0.1299999999999919,
-      "errorLimit": 6.804611028559976
+      "errorLimit": 0.2474095358645661
      },
      {
       "term": "C",
-      "effect": 0.1599999999999966,
-      "errorLimit": 6.804611028559973
+      "effect": 0.15999999999998948,
+      "errorLimit": 0.24740953586456624
      },
      {
       "term": "A\u00d7B",
-      "effect": -0.2749999999999968,
-      "errorLimit": 6.804611028559969
+      "effect": -0.274999999999995,
+      "errorLimit": 0.2474095358645662
      },
      {
       "term": "A\u00d7C",
-      "effect": 0.2849999999999824,
-      "errorLimit": 6.804611028559971
+      "effect": 0.2850000000000019,
+      "errorLimit": 0.2474095358645662
      },
      {
       "term": "B\u00d7C",
-      "effect": 0.5725000000000051,
-      "errorLimit": 6.804611028559971
+      "effect": 0.5725000000000016,
+      "errorLimit": 0.2474095358645663
      }
     ],
+    "residualDf": 4,
+    "dropped": 0
+   }
+  },
+  {
+   "id": "unequal-missing-run",
+   "tier": "standard",
+   "description": "2^2, phase 2 lies 10 higher and lacks one run",
+   "inputs": {
+    "phases": [
+     {
+      "codedMatrix": [
+       [
+        -1.0,
+        -1.0
+       ],
+       [
+        -1.0,
+        1.0
+       ],
+       [
+        1.0,
+        -1.0
+       ],
+       [
+        1.0,
+        1.0
+       ]
+      ],
+      "terms": [
+       "M0",
+       "M1",
+       "I0_1"
+      ],
+      "y": [
+       46.42,
+       48.78,
+       50.76,
+       52.66
+      ]
+     },
+     {
+      "codedMatrix": [
+       [
+        -1.0,
+        -1.0
+       ],
+       [
+        -1.0,
+        1.0
+       ],
+       [
+        1.0,
+        -1.0
+       ],
+       [
+        1.0,
+        1.0
+       ]
+      ],
+      "terms": [
+       "M0",
+       "M1",
+       "I0_1"
+      ],
+      "y": [
+       57.09,
+       58.91,
+       60.92,
+       null
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "effects": [
+     {
+      "term": "A",
+      "effect": 4.029999999999978,
+      "errorLimit": 0.7538856609218635
+     },
+     {
+      "term": "B",
+      "effect": 2.0349999999999944,
+      "errorLimit": 0.7538856609218635
+     },
+     {
+      "term": "A\u00d7B",
+      "effect": -0.055000000000026916,
+      "errorLimit": 0.7538856609218635
+     }
+    ],
+    "residualDf": 2,
+    "dropped": 0
+   }
+  },
+  {
+   "id": "unequal-designs",
+   "tier": "standard",
+   "description": "2^2 twice, then five unbalanced runs 8 lower",
+   "inputs": {
+    "phases": [
+     {
+      "codedMatrix": [
+       [
+        -1.0,
+        -1.0
+       ],
+       [
+        -1.0,
+        1.0
+       ],
+       [
+        1.0,
+        -1.0
+       ],
+       [
+        1.0,
+        1.0
+       ]
+      ],
+      "terms": [
+       "M0",
+       "M1",
+       "I0_1"
+      ],
+      "y": [
+       47.38,
+       49.44,
+       50.76,
+       52.93
+      ]
+     },
+     {
+      "codedMatrix": [
+       [
+        -1.0,
+        -1.0
+       ],
+       [
+        -1.0,
+        1.0
+       ],
+       [
+        1.0,
+        -1.0
+       ],
+       [
+        1.0,
+        1.0
+       ]
+      ],
+      "terms": [
+       "M0",
+       "M1",
+       "I0_1"
+      ],
+      "y": [
+       47.0,
+       49.02,
+       50.85,
+       52.9
+      ]
+     },
+     {
+      "codedMatrix": [
+       [
+        -1.0,
+        -1.0
+       ],
+       [
+        -1.0,
+        1.0
+       ],
+       [
+        1.0,
+        1.0
+       ],
+       [
+        1.0,
+        -1.0
+       ],
+       [
+        1.0,
+        1.0
+       ]
+      ],
+      "terms": [
+       "M0",
+       "M1",
+       "I0_1"
+      ],
+      "y": [
+       39.3,
+       40.97,
+       44.99,
+       42.73,
+       45.04
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "effects": [
+     {
+      "term": "A",
+      "effect": 3.688888888888878,
+      "errorLimit": 0.20292303748569945
+     },
+     {
+      "term": "B",
+      "effect": 2.0522222222222295,
+      "errorLimit": 0.20292303748569945
+     },
+     {
+      "term": "A\u00d7B",
+      "effect": 0.13555555555556031,
+      "errorLimit": 0.20292303748569948
+     }
+    ],
+    "residualDf": 7,
+    "dropped": 0
+   }
+  },
+  {
+   "id": "factor-moves-with-phase",
+   "tier": "standard",
+   "description": "C is low in phase 1 and high in phase 2: C cannot be told from the phases",
+   "inputs": {
+    "phases": [
+     {
+      "codedMatrix": [
+       [
+        -1.0,
+        -1.0,
+        -1.0
+       ],
+       [
+        -1.0,
+        1.0,
+        -1.0
+       ],
+       [
+        1.0,
+        -1.0,
+        -1.0
+       ],
+       [
+        1.0,
+        1.0,
+        -1.0
+       ]
+      ],
+      "terms": [
+       "M0",
+       "M1",
+       "M2",
+       "I0_1"
+      ],
+      "y": [
+       48.3,
+       48.13,
+       51.97,
+       52.81
+      ]
+     },
+     {
+      "codedMatrix": [
+       [
+        -1.0,
+        -1.0,
+        1.0
+       ],
+       [
+        -1.0,
+        1.0,
+        1.0
+       ],
+       [
+        1.0,
+        -1.0,
+        1.0
+       ],
+       [
+        1.0,
+        1.0,
+        1.0
+       ]
+      ],
+      "terms": [
+       "M0",
+       "M1",
+       "M2",
+       "I0_1"
+      ],
+      "y": [
+       52.8,
+       52.85,
+       56.38,
+       57.12
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "effects": [
+     {
+      "term": "A",
+      "effect": 4.050000000000001,
+      "errorLimit": 0.2781987214455896
+     },
+     {
+      "term": "B",
+      "effect": 0.365000000000002,
+      "errorLimit": 0.2781987214455896
+     },
+     {
+      "term": "A\u00d7B",
+      "effect": 0.42499999999999005,
+      "errorLimit": 0.27819872144558966
+     }
+    ],
+    "residualDf": 3,
+    "dropped": 1
+   }
+  },
+  {
+   "id": "no-degree-of-freedom",
+   "tier": "standard",
+   "description": "One phase of a 2^2 with its interaction: nothing left for the error",
+   "inputs": {
+    "phases": [
+     {
+      "codedMatrix": [
+       [
+        -1.0,
+        -1.0
+       ],
+       [
+        -1.0,
+        1.0
+       ],
+       [
+        1.0,
+        -1.0
+       ],
+       [
+        1.0,
+        1.0
+       ]
+      ],
+      "terms": [
+       "M0",
+       "M1",
+       "I0_1"
+      ],
+      "y": [
+       48.03,
+       47.57,
+       51.76,
+       52.14
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "effects": [
+     {
+      "term": "A",
+      "effect": 4.150000000000002,
+      "errorLimit": null
+     },
+     {
+      "term": "B",
+      "effect": -0.039999999999984936,
+      "errorLimit": null
+     },
+     {
+      "term": "A\u00d7B",
+      "effect": 0.41999999999999105,
+      "errorLimit": null
+     }
+    ],
+    "residualDf": 0,
     "dropped": 0
    }
   }
