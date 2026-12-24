@@ -235,6 +235,50 @@
    "expected": {
     "nRequired": null
    }
-  }
+  },
+    {
+      "id": "variance_one_minitab_50",
+      "evidence": { "kind": "minitab", "source": "Minitab, Example of Power and Sample Size for 1 Variance, https://support.minitab.com/en-us/minitab/help-and-how-to/statistics/power-and-sample-size/how-to/hypothesis-tests/power-and-sample-size-for-1-variance/before-you-start/example/: nRequired", "retrieved_at": "2026-12-24" },
+      "tier": "standard",
+      "description": "Ratio of the standard deviations 0.8: power 0.539065 needs 50 values",
+      "reference": "Minitab, example of Power and Sample Size for 1 Variance",
+      "inputs": {
+        "testType": "one",
+        "direction": "two-sided",
+        "alpha": 0.05,
+        "power": 0.539065,
+        "effect": {
+          "varianceOne": {
+            "sigma0": 1,
+            "sigmaAlt": 0.8
+          }
+        }
+      },
+      "expected": {
+        "nRequired": 50
+      }
+    },
+    {
+      "id": "variance_one_minitab_100",
+      "evidence": { "kind": "minitab", "source": "Minitab, Example of Power and Sample Size for 1 Variance, https://support.minitab.com/en-us/minitab/help-and-how-to/statistics/power-and-sample-size/how-to/hypothesis-tests/power-and-sample-size-for-1-variance/before-you-start/example/: nRequired", "retrieved_at": "2026-12-24" },
+      "tier": "standard",
+      "description": "Ratio of the standard deviations 0.8: power 0.865153 needs 100 values",
+      "reference": "Minitab, example of Power and Sample Size for 1 Variance",
+      "inputs": {
+        "testType": "one",
+        "direction": "two-sided",
+        "alpha": 0.05,
+        "power": 0.865153,
+        "effect": {
+          "varianceOne": {
+            "sigma0": 1,
+            "sigmaAlt": 0.8
+          }
+        }
+      },
+      "expected": {
+        "nRequired": 100
+      }
+    }
  ]
 }

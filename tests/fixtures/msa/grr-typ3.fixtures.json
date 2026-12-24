@@ -14,6 +14,7 @@
   "test_cases": [
     {
       "id": "grr_typ3_capable_3x4",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package VCA 1.5.1, anovaVCA; stats anova(lm): anova.part.ss, anova.part.ms, anova.part.df, anova.part.f, anova.equip.ms, anova.equip.df, varComp.part.variance, varComp.repeatability.variance, varComp.grr.variance, varComp.total.variance, varComp.grr.pctContribution, varComp.grr.pctStudyVar", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "Typ 3 (kein Prüfer) — 3 Teile × 4 Wiederholungen, deutlich fähig",
       "reference": "hand-computed: one-way random-effects ANOVA",
@@ -60,6 +61,7 @@
     },
     {
       "id": "grr_typ3_borderline_3x2",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package VCA 1.5.1, anovaVCA; stats anova(lm): anova.part.ss, anova.part.ms, anova.part.df, anova.part.f, anova.equip.ms, anova.equip.df, varComp.part.variance, varComp.repeatability.variance, varComp.grr.variance, varComp.total.variance, varComp.grr.pctStudyVar", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "Typ 3 — 3 Teile × 2 Wiederholungen, kleines Design (Warnung erwartet)",
       "reference": "hand-computed: one-way random-effects ANOVA",

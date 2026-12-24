@@ -1,0 +1,147 @@
+{
+  "algorithm_id": "short-run-published",
+  "generated_with": {
+    "source": "McNeese (2015), z-mR Control Charts for Short-Run Production, tables 1 to 3, https://www.spcforexcel.com/knowledge/variable-control-charts/z-mr-control-charts",
+    "note": "The limits of the moving range chart are not compared: the article uses the constants 1.128 and 3.686 (Minitab as well), the app the mean moving range of the z values: 1.1735 and 3.8339 here."
+  },
+  "generated_at": "2026-12-24T00:00:00Z",
+  "generator_script": "tools/fixture-generator/reference_cases.py",
+  "generator_version": "1.0.0",
+  "tolerances": {
+    "default": {
+      "relative": 0,
+      "absolute": 0.05
+    },
+    "overrides": {
+      "rounded_parameters": {
+        "relative": 0,
+        "absolute": 0.075,
+        "reason": "The article computes z from the mean and sigma rounded to one decimal: (0.05 + 0.05 * 1.76) / 2.05 for the largest z, plus 0.005 for its own rounding"
+      }
+    }
+  },
+  "test_cases": [
+    {
+      "id": "zmr_mcneese",
+      "evidence": { "kind": "textbook", "source": "McNeese (2015), z-mR Control Charts for Short-Run Production, tables 1 to 3, https://www.spcforexcel.com/knowledge/variable-control-charts/z-mr-control-charts: mean, sigma, mrBar, z, limits of the z chart. Not the moving range chart: there the article and Minitab use the constants 1.128 and 3.686, the app the mean moving range of z", "retrieved_at": "2026-12-24" },
+      "tier": "standard",
+      "description": "z-mR chart of two products, 30 samples",
+      "reference": "McNeese (2015), z-mR Control Charts for Short-Run Production, tables 1 to 3, https://www.spcforexcel.com/knowledge/variable-control-charts/z-mr-control-charts",
+      "inputs": {
+        "values": [
+          20,
+          5,
+          25,
+          17,
+          21,
+          15,
+          9,
+          8,
+          12,
+          7,
+          19,
+          7,
+          9,
+          18,
+          23,
+          18,
+          7,
+          7,
+          10,
+          15,
+          23,
+          18,
+          9,
+          23,
+          9,
+          16,
+          8,
+          21,
+          12,
+          6
+        ],
+        "groups": [
+          1,
+          2,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          1,
+          2,
+          2,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          2,
+          1,
+          2,
+          1,
+          2,
+          1,
+          2,
+          2
+        ]
+      },
+      "expected": {
+        "mean": [
+          19.5,
+          8.3
+        ],
+        "sigma": [
+          4.5,
+          2.1
+        ],
+        "mrBar": [
+          5.1
+        ],
+        "z": [
+          0.11,
+          -1.57,
+          1.22,
+          -0.56,
+          0.33,
+          -1.0,
+          0.33,
+          -0.14,
+          1.76,
+          -0.62,
+          -0.11,
+          -0.62,
+          0.33,
+          -0.33,
+          0.78,
+          -0.33,
+          -0.62,
+          -0.62,
+          0.81,
+          -1.0,
+          0.78,
+          -0.33,
+          0.33,
+          0.78,
+          0.33,
+          -0.78,
+          -0.14,
+          0.33,
+          1.76,
+          -1.1
+        ],
+        "clZ": 0,
+        "uclZ": 3,
+        "lclZ": -3,
+        "signalsZ": []
+      }
+    }
+  ]
+}

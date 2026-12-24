@@ -20,6 +20,7 @@
   "test_cases": [
     {
       "id": "timr_lambda_0",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package qcc 2.7, qcc(type = xbar.one, R) on car 3.1.3 bcPower: i.cl, i.ucl, i.lcl, i.sigma, mr.cl, mr.ucl, mr.lcl, i.cl_original, signal_count", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "Box-Cox with λ=0 (log transform) on right-skewed data; I-MR limits on transformed scale",
       "reference": "Hand-verified",
@@ -63,6 +64,7 @@
     },
     {
       "id": "tic_edge_min_n",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package qcc 2.7, qcc(type = xbar.one, R) on car 3.1.3 bcPower: i.cl, i.ucl, i.lcl, i.sigma, mr.cl, mr.ucl, mr.lcl, i.cl_original, signal_count", "retrieved_at": "2026-12-24" },
       "tier": "edge",
       "description": "edge tier",
       "inputs": {
@@ -92,6 +94,7 @@
     },
     {
       "id": "tic_stress_n500",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package qcc 2.7, qcc(type = xbar.one, R) on car 3.1.3 bcPower: i.cl, i.ucl, i.lcl, i.sigma, mr.cl, mr.ucl, mr.lcl, i.cl_original, signal_count", "retrieved_at": "2026-12-24" },
       "tier": "stress",
       "description": "stress tier",
       "inputs": {

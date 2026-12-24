@@ -23,6 +23,7 @@
   "test_cases": [
     {
       "id": "hybrid_max_1cont_1cat",
+      "evidence": { "kind": "scipy", "source": "scipy.optimize.milp; scipy 1.18.0: D, xOptByName", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "Maximize y = x1 + 0.5·I(x2=B), bounds x1∈[-1,1], x2∈{A,B}",
       "inputs": {
@@ -199,6 +200,7 @@
     },
     {
       "id": "hybrid_min_1cont_1cat",
+      "evidence": { "kind": "scipy", "source": "scipy.optimize.milp; scipy 1.18.0: D, xOptByName", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "Minimize y",
       "inputs": {
@@ -287,6 +289,7 @@
     },
     {
       "id": "hybrid_edge_single_start",
+      "evidence": { "kind": "scipy", "source": "scipy.optimize.milp; scipy 1.18.0: D, xOptByName", "retrieved_at": "2026-12-24" },
       "tier": "edge",
       "description": "edge tier",
       "inputs": {

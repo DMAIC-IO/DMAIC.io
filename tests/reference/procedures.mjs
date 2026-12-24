@@ -46,7 +46,7 @@ export const PROCEDURES = [
   { id: 'permutation-tests', engine: 'resampling-engine', fixtures: ['resampling/permutation.json', 'resampling/stochastic.json'] },
 
   { id: 'kano-classification', engine: 'kano-engine', fixtures: ['kano/classification.json'] },
-  { id: 'kano-aggregation', engine: 'kano-engine', fixtures: ['kano/aggregation.json'] },
+  { id: 'kano-aggregation', engine: 'kano-engine', fixtures: ['kano/aggregation.json', ...fx('kano/aggregation-published')] },
 
   { id: 'survey-comparison', engine: null, fixtures: fx('survey/comparison') },
 ];
@@ -60,6 +60,8 @@ export const LAB_FIXTURES = {
   cpk: fx('capability/cp'),
   'one-way-anova': fx('nist-strd/one-way-anova'),
   'dixon-q-test': fx('outliers/dixon-critical-values'),
+  'short-run-chart': fx('control-charts/short-run-published'),
+  'random-variates': fx('distributions/random-variates-scipy'),
   'time-weighted-chart': fx('control-charts/time-weighted-nist'),
   'logistic-regression': fx('glm/glm-logistic-solder'),
   'poisson-regression': fx('glm/glm-poisson-defects'),
