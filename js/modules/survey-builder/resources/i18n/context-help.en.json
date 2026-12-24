@@ -438,7 +438,7 @@
       }
     },
     "buildReport": {
-      "help": "Builds the report of the results under the active filter and grouping as an HTML file and returns file name, type and content. The export in the html format produces the same file; the task downloads nothing.",
+      "help": "Builds the report of the results under the active filter and grouping as an HTML file and returns file name, type and content. The export in the html format produces the same file; the task downloads nothing. It changes nothing and also runs in a completed project.",
       "cancel": {
         "help": "Cancels the build."
       }

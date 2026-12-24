@@ -459,6 +459,7 @@ export default createModule({
   },
   asyncTasks: {
     compute: asyncTask({ params: { n: true }, run() {} }),
+    report: asyncTask({ readOnly: true, run() {} }),
     warm: asyncTask({ auto: true, run() {} }),
   },
   view: () => ({ computed: { total() { return 1; }, rows() { return []; } } }),
@@ -473,7 +474,8 @@ test('umgestelltes Modul: Kommandos, computed und Tasks im Eintrag', async () =>
   });
   const { modules } = await collectApiData(root, { converted: ['demo'] });
   const e = modules.demo;
-  assert.deepEqual(Object.keys(e.actions).sort(), ['compute', 'compute.cancel', 'pick', 'read', 'rename', 'reset']);
+  assert.deepEqual(Object.keys(e.actions).sort(), ['compute', 'compute.cancel', 'pick', 'read', 'rename', 'report', 'report.cancel', 'reset']);
+  assert.deepEqual([e.actions.report.readOnly, e.actions.compute.readOnly], [true, undefined]);
   assert.deepEqual([e.available, e.schema], [true, true]);
   assert.equal(e.fields.total, undefined, 'ein computed ist kein Lesefeld');
   assert.equal(e.fields.rows, undefined);
@@ -485,7 +487,7 @@ test('umgestelltes Modul: Kommandos, computed und Tasks im Eintrag', async () =>
   assert.deepEqual(e.actions.pick.keys, { id: { type: 'unknown', help: '' } });
   assert.equal(e.actions.pick.target, 'viewmodel');
   assert.deepEqual(e.actions.compute.keys, { n: { type: 'unknown', help: '' } });
-  assert.deepEqual(e.asyncTasks.map((t) => [t.name, t.auto]), [['compute', false], ['warm', true]]);
+  assert.deepEqual(e.asyncTasks.map((t) => [t.name, t.auto]), [['compute', false], ['report', false], ['warm', true]]);
 });
 
 test('typedefKeys: Vereinigung nennt die Schlüssel aller Glieder, optional wo nicht überall', async () => {

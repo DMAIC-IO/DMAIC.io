@@ -438,7 +438,7 @@
       }
     },
     "buildReport": {
-      "help": "Baut den Bericht der Auswertung unter dem aktiven Filter und der aktiven Gruppierung als HTML-Datei und liefert Dateiname, Typ und Inhalt. Dieselbe Datei erzeugt der Export im Format html; die Aufgabe lädt nichts herunter.",
+      "help": "Baut den Bericht der Auswertung unter dem aktiven Filter und der aktiven Gruppierung als HTML-Datei und liefert Dateiname, Typ und Inhalt. Dieselbe Datei erzeugt der Export im Format html; die Aufgabe lädt nichts herunter. Sie ändert nichts und läuft auch in einem abgeschlossenen Projekt.",
       "cancel": {
         "help": "Bricht das Bauen ab."
       }

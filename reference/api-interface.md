@@ -799,7 +799,7 @@ also nicht halb und scheitert dann am Schreibschutz:
 | Aktion | im abgeschlossenen Projekt |
 |---|---|
 | `module.add`, `module.duplicate`, `module.remove` | abgelehnt (`project_completed`) |
-| `instance.call` mit `method !== 'read'` | abgelehnt (`project_completed`) |
+| `instance.call` mit `method !== 'read'` | abgelehnt (`project_completed`); Ausnahme: ein Ablauf, der nichts schreibt (derzeit `buildReport` des Fragebogen-Baukastens, mit der Instanz-Id als Text statt als Referenz) |
 | `instance.set` | abgelehnt (`project_completed`) |
 | `instance.call` mit `method: 'read'` | **erlaubt** |
 | `project.read`, `catalog.read`, `module.describe`, `instance.open` | erlaubt |

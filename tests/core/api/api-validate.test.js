@@ -449,6 +449,46 @@ suite('api validate — Stufe 6: abgeschlossenes Projekt', () => {
     assertTrue(r.ok, JSON.stringify(r));
   });
 
+  // An async run declared `readOnly` writes nothing (async-task.js); the
+  // catalog names it, not a module id.
+  const surveyWorld = (completed) => makeWorld({
+    completed,
+    modules: new Map([['survey', {
+      available: true, methods: ['read', 'buildReport', 'buildReport.cancel', 'buildFile'], readOnlyMethods: ['buildReport'], allowedPhases: ['define'],
+    }]]),
+    instances: new Map([['s-1', { module: 'survey', phase: 'define' }]]),
+  });
+
+  test('a run declared read-only stays allowed in a completed project', () => {
+    const r = validateBatch([{ op: 'instance.call', instance: 's-1', method: 'buildReport', args: [{}] }], surveyWorld(true));
+    assertTrue(r.ok, JSON.stringify(r));
+  });
+
+  test('every other method, instance.set and a mixed batch are refused beside it', () => {
+    const report = { op: 'instance.call', instance: 's-1', method: 'buildReport', args: [{}] };
+    for (const action of [
+      { op: 'instance.call', instance: 's-1', method: 'buildFile', args: [{}] },
+      { op: 'instance.call', instance: 's-1', method: 'buildReport.cancel' },
+      { op: 'instance.set', instance: 's-1', values: { title: 'x' } },
+      { op: 'module.remove', instance: 's-1' },
+    ]) {
+      const r = validateBatch([report, action], surveyWorld(true));
+      assertEqual(r.ok, false, JSON.stringify(action));
+      assertEqual(r.index, 1);
+      assertEqual(r.cause.error, 'project_completed');
+      assertTrue(validateBatch([report, action], surveyWorld(false)).ok, JSON.stringify(action));
+    }
+  });
+
+  test('a run on an instance known only at run time stays refused in a completed project', () => {
+    const r = validateBatch([
+      { id: 'o', op: 'instance.open', instance: 's-1' },
+      { op: 'instance.call', instance: { $from: 'o', path: 'instanceId' }, method: 'buildReport', args: [{}] },
+    ], surveyWorld(true));
+    assertEqual(r.ok, false);
+    assertEqual(r.cause.error, 'project_completed');
+  });
+
   test('reading ops stay allowed in a completed project', () => {
     const r = validateBatch(
       [{ op: 'project.read' }, { op: 'catalog.read' },

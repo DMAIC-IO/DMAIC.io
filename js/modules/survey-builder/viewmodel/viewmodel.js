@@ -114,6 +114,7 @@ export default createModule({
       },
     }),
     buildReport: asyncTask({
+      readOnly: true,
       /**
        * The report under the active filter and grouping; nothing is downloaded.
        * @returns {Promise<{ fileName: string, mimeType: string, content: string }>}

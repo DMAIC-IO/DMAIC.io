@@ -247,14 +247,16 @@ function commandAction(name, def, target) {
 
 /**
  * Die Aktionen eines manuellen asynchronen Ablaufs: Start (wartet bis zum Ende) und Abbrechen.
- * @param {string} name @param {{ params: Record<string, object> }} def
+ * A run declared `readOnly` carries the mark at its start (allowed in a completed project).
+ * @param {string} name @param {{ params: Record<string, object>, readOnly?: boolean }} def
  * @returns {Record<string, object>}
  */
 function taskActions(name, def) {
   const start = commandAction(name, { params: def.params, returns: null }, 'viewmodel');
   return {
     [name]: { ...start, target: 'asyncTask', task: name, op: 'start', returns: 'any',
-      helpKey: `asyncTasks.${name}.help`, keysHelp: `asyncTasks.${name}.params` },
+      helpKey: `asyncTasks.${name}.help`, keysHelp: `asyncTasks.${name}.params`,
+      ...(def.readOnly === true ? { readOnly: true } : {}) },
     [`${name}.cancel`]: { target: 'asyncTask', task: name, op: 'cancel', params: [], returns: '{ cancelled: boolean }',
       help: '', helpKey: `asyncTasks.${name}.cancel.help` },
   };

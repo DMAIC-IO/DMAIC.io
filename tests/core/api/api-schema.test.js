@@ -308,6 +308,14 @@ suite('schemaApiEntry: asyncTasks', () => {
     assertDeepEqual(entry.actions['compute.cancel'].params, []);
     assertEqual(entry.actions['compute.cancel'].helpKey, 'asyncTasks.compute.cancel.help');
   });
+  test('a run declared read-only carries the mark at its start action only', () => {
+    const { actions } = schemaApiEntry(Doc, {}, { asyncTasks: {
+      ...tasks, report: asyncTask({ readOnly: true, run() { return 'x'; } }),
+    } });
+    assertEqual(actions.report.readOnly, true);
+    assertTrue(!('readOnly' in actions['report.cancel']));
+    assertTrue(!('readOnly' in actions.compute));
+  });
   test('Liste der Tasks und Lesefeld', () => {
     assertDeepEqual(entry.asyncTasks, [{ name: 'compute', auto: false, params: ['n'] }, { name: 'live', auto: true, params: [] }]);
     assertEqual(entry.fields.asyncTasks.derived, true);

@@ -33282,7 +33282,8 @@ export const API_REGISTRY = {
         "keys": {},
         "task": "buildReport",
         "op": "start",
-        "helpKey": "asyncTasks.buildReport.help"
+        "helpKey": "asyncTasks.buildReport.help",
+        "readOnly": true
       },
       "buildReport.cancel": {
         "target": "asyncTask",

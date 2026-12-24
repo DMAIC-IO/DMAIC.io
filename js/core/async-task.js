@@ -18,7 +18,7 @@
 const ASYNC_TASK = Symbol('asyncTask');
 
 /**
- * @typedef {Readonly<{ params: Record<string, object>, auto: boolean,
+ * @typedef {Readonly<{ params: Record<string, object>, auto: boolean, readOnly: boolean,
  *   blocked: ((this: any) => string|null)|null,
  *   run: (this: any, args: any, ctl: { signal: AbortSignal, progress: (p: number) => void }) => any }>} AsyncTaskDef
  * @typedef {{ status: 'done', value: any } | { status: 'cancelled' } | { status: 'failed', error: Error } | { status: 'rejected', reason: string, textKey?: string }} TaskOutcome
@@ -30,7 +30,9 @@ const ASYNC_TASK = Symbol('asyncTask');
  * `this` ist das Viewmodel; ein `AbortError` gilt als Abbruch.
  * `blocked()` (nur manuell) liefert einen Grund, warum nicht gestartet
  * werden kann, sonst `null`.
- * @param {{ params?: Record<string, object>, auto?: boolean, blocked?: (this: any) => string|null,
+ * `readOnly: true` (manual only) declares that the run writes nothing, neither
+ * to the project nor through a stack: API clients may start it in a completed project.
+ * @param {{ params?: Record<string, object>, auto?: boolean, readOnly?: boolean, blocked?: (this: any) => string|null,
  *   run: (this: any, args: any, ctl: { signal: AbortSignal, progress: (p: number) => void }) => any }} def
  * @returns {AsyncTaskDef}
  */
@@ -38,13 +40,16 @@ export function asyncTask(def) {
   if (typeof def?.run !== 'function') throw new Error('asyncTask: run must be a function');
   if (def.auto !== undefined && typeof def.auto !== 'boolean') throw new Error('asyncTask: auto must be a boolean');
   if (def.blocked !== undefined && typeof def.blocked !== 'function') throw new Error('asyncTask: blocked must be a function');
+  if (def.readOnly !== undefined && typeof def.readOnly !== 'boolean') throw new Error('asyncTask: readOnly must be a boolean');
   const auto = def.auto === true;
   if (auto && def.params && Object.keys(def.params).length > 0) throw new Error('asyncTask: auto takes no params');
   if (auto && def.blocked) throw new Error('asyncTask: auto takes no blocked');
+  if (auto && def.readOnly) throw new Error('asyncTask: auto takes no readOnly');
   return Object.freeze({
     [ASYNC_TASK]: true,
     params: Object.freeze({ ...(def.params ?? {}) }),
     auto,
+    readOnly: def.readOnly === true,
     blocked: def.blocked ?? null,
     run: def.run,
   });

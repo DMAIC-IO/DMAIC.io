@@ -94,7 +94,7 @@ export function asyncTaskBlocks(text, file) {
  * ist, bleibt außen vor; einen unauflösbaren Bezeichner meldet `checkAsyncTasksRef`.
  * @param {string} text Inhalt von viewmodel/viewmodel.js
  * @param {string} [file] Pfad der Datei, für Abläufe aus Importen
- * @returns {Record<string, { params: Record<string, true>, auto: boolean }>}
+ * @returns {Record<string, { params: Record<string, true>, auto: boolean, readOnly?: true }>}
  */
 export function readViewmodelAsyncTasks(text, file) {
   const out = {};
@@ -104,8 +104,11 @@ export function readViewmodelAsyncTasks(text, file) {
     const arg = p.initializer.arguments[0];
     const def = arg && ts.isObjectLiteralExpression(arg) ? arg : null;
     const params = def ? propOf(def, 'params') : null;
-    const auto = def ? propOf(def, 'auto') : null;
-    out[name] = { params: {}, auto: Boolean(auto && ts.isPropertyAssignment(auto) && auto.initializer.kind === ts.SyntaxKind.TrueKeyword) };
+    const isTrue = (/** @type {string} */ key) => {
+      const p2 = def ? propOf(def, key) : null;
+      return Boolean(p2 && ts.isPropertyAssignment(p2) && p2.initializer.kind === ts.SyntaxKind.TrueKeyword);
+    };
+    out[name] = { params: {}, auto: isTrue('auto'), ...(isTrue('readOnly') ? { readOnly: true } : {}) };
     if (params && ts.isPropertyAssignment(params) && ts.isObjectLiteralExpression(params.initializer)) {
       for (const q of params.initializer.properties) { const k = ts.isPropertyAssignment(q) || ts.isShorthandPropertyAssignment(q) ? keyOf(q) : null; if (k) out[name].params[k] = true; }
     }

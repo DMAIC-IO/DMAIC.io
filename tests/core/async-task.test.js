@@ -50,6 +50,12 @@ suite('asyncTask: Deklaration', () => {
     assertDeepEqual({ ...t.params }, {});
     assertTrue(Object.isFrozen(t));
   });
+  test('readOnly: boolean, only for a manual run', () => {
+    assertEqual(asyncTask({ run() {} }).readOnly, false);
+    assertEqual(asyncTask({ readOnly: true, run() {} }).readOnly, true);
+    assertThrows(() => asyncTask({ readOnly: 'yes', run() {} }));
+    assertThrows(() => asyncTask({ auto: true, readOnly: true, run() {} }));
+  });
   test('checkAsyncTasks: kein asyncTask(), Kollision', () => {
     assertThrows(() => checkAsyncTasks('m', { x: { run() {} } }, {}), /m: asyncTasks.x is not an asyncTask\(\)/);
     assertThrows(() => checkAsyncTasks('m', { x: asyncTask({ run() {} }) }, { x: 'computed' }), /m: asyncTask x collides with computed/);
