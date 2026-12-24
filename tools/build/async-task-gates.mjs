@@ -56,7 +56,8 @@ function scan(html) {
 /**
  * The object literals behind `asyncTasks` in viewmodel/viewmodel.js: written in
  * place, or behind an identifier (`asyncTasks: runs`, `asyncTasks,`) in the same
- * file or a relative import. A node knows its own file (`getSourceFile()`).
+ * file or a relative import; objects spread into them (`{ ...runs }`) come first,
+ * as blocks of their own. A node knows its own file (`getSourceFile()`).
  * @param {string} text content of viewmodel/viewmodel.js
  * @param {string} [file] its path, to resolve imports
  * @returns {{ blocks: import('typescript').ObjectLiteralExpression[], unresolved: string[] }}
@@ -65,13 +66,21 @@ export function asyncTaskBlocks(text, file) {
   const blocks = [];
   const unresolved = [];
   const sf = parseJs(file ?? 'viewmodel.js', text);
+  /** `from`/`path`: the file that contains `value`; its imports count for the names in it. */
+  const collect = (value, from, path) => {
+    const block = ts.isIdentifier(value) ? resolvePart(from, value.text, path) : value;
+    if (!block || !ts.isObjectLiteralExpression(block)) { unresolved.push(value.getText(from)); return; }
+    const own = block.getSourceFile();
+    for (const p of block.properties) {
+      if (ts.isSpreadAssignment(p)) collect(p.expression, own, own === from ? path : own.fileName);
+    }
+    blocks.push(block);
+  };
   const visit = (n) => {
     const shorthand = ts.isShorthandPropertyAssignment(n);
     if ((shorthand || ts.isPropertyAssignment(n)) && keyOf(n) === 'asyncTasks') {
       const value = shorthand ? n.name : n.initializer;
-      const block = ts.isIdentifier(value) ? resolvePart(sf, value.text, file) : value;
-      if (block && ts.isObjectLiteralExpression(block)) { blocks.push(block); return; }
-      if (ts.isIdentifier(value)) { unresolved.push(value.text); return; }
+      if (ts.isIdentifier(value) || ts.isObjectLiteralExpression(value)) { collect(value, sf, file); return; }
     }
     ts.forEachChild(n, visit);
   };
@@ -105,7 +114,7 @@ export function readViewmodelAsyncTasks(text, file) {
 }
 
 /**
- * Gate: an `asyncTasks` identifier that does not lead to an object literal is
+ * Gate: an `asyncTasks` identifier or spread that does not lead to an object literal is
  * reported; otherwise its runs are silently missing in every gate and in the API registry.
  * @param {{ path: string, text: string }[]} files
  * @param {string} [base] module folder, to read imports
