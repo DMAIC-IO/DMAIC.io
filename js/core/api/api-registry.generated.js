@@ -16725,6 +16725,8 @@ export const API_REGISTRY = {
       "trialsRef",
       "successClass",
       "method",
+      "confLevel",
+      "alpha",
       "cutoff",
       "residualsEdits",
       "qqEdits",

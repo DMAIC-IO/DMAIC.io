@@ -17,10 +17,10 @@
       "help": "The method, section Method: auto-detect, binary logistic, Poisson or negative binomial. Auto-detect picks binomial for exactly two levels of the response, for non-negative integers negative binomial when variance/mean exceeds 2, Poisson otherwise; proportions between 0 and 1 are fitted binomially and need a column with the number of trials."
     },
     "confLevel": {
-      "help": "The confidence level as a fraction between 0 and 1; the input shows it in percent. It sets the confidence limits of the coefficients, the ratios and the prediction. α follows along: it is always 1 minus this value. A change fits again."
+      "help": "The confidence level as a fraction between 0 and 1; the input shows it in percent. It sets the confidence limits of the coefficients, the ratios and the prediction. The default is the project confidence level; it is independent of the significance level, the two are set separately. A change fits again."
     },
     "alpha": {
-      "help": "The significance level α as a fraction between 0 and 1; the input shows it in percent. The confidence level follows along: it is always 1 minus this value. A change fits again."
+      "help": "The significance level α as a fraction between 0 and 1; the input shows it in percent. It changes no number, only the highlighting: p-values below α are coloured in the coefficient table. The stars have fixed limits (0.05, 0.01 and 0.001). The default is 1 − the project confidence level; after that it is independent of the confidence level, the two are set separately."
     },
     "cutoff": {
       "help": "The classification cutoff between 0 and 1, default 0.5, on the slider in the tab ROC / classification: an observation counts as predicted 1 when its estimated probability reaches at least the cutoff. A new value only recounts the confusion table; the model is not refitted. Applies only to a binomial result."
@@ -76,14 +76,14 @@
   },
   "actions": {
     "setConfLevel": {
-      "help": "Sets the confidence level as a fraction; α becomes 1 minus this value. The analysis is then recomputed.",
+      "help": "Sets the confidence level as a fraction; α stays as it is. The analysis is then recomputed.",
       "params": {
         "value": "The confidence level as a fraction strictly between 0 and 1, so 0.95 rather than 95.",
         "command": "The command as an object with value."
       }
     },
     "setAlpha": {
-      "help": "Sets the significance level α as a fraction; the confidence level becomes 1 minus this value. The analysis is then recomputed.",
+      "help": "Sets the significance level α as a fraction; the confidence level stays as it is. It only changes which p-values are highlighted.",
       "params": {
         "value": "α as a fraction strictly between 0 and 1, so 0.05 rather than 5.",
         "command": "The command as an object with value."

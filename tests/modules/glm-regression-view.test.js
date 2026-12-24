@@ -3,7 +3,7 @@
  * echten Modul, der echten Vorlage, einem Arbeitsblatt im Fake-stateManager
  * und einem Fake-chartManager. Prüft die Spaltenwähler (Y schließt die X aus,
  * die Versuchszahl X und Y; Y auf die Versuchszahl leert diese im selben
- * Schritt), Verfahren als Knopfgruppe, automatische Wahl, gekoppelte
+ * Schritt), Verfahren als Knopfgruppe, automatische Wahl, getrennte
  * Prozentfelder samt Ablehnung, Reiter samt wirksamem Reiter, Diagramme,
  * Schwelle am Schieber, `swapSuccess` mit Ablehnung, Prognose samt
  * Viewmodel-Kommando `predict`, den Lauf `saveAsModel`, das Altprojekt ohne
@@ -268,29 +268,29 @@ suite('glm-regression: Viewmodel im Browser', () => {
     assertEqual(h.q('[data-ref="results"]').style.display, 'none');
   });
 
-  test('Prozentfelder gekoppelt: Konfidenz führt α mit, Ablehnung mit Rücksprung', async () => {
+  test('Prozentfelder getrennt: jedes ändert nur seinen Wert, Ablehnung mit Rücksprung', async () => {
     const h = await mount(BINOMIAL);
     const vm = h.vm();
     await until(() => h.q('[data-ref="kpis"]') !== null);
     const conf = h.q('[data-ref="conf-level"]');
     type(conf, '90');
     await settle();
-    assertDeepEqual([vm.model.confLevel, vm.model.alpha], [0.9, 0.1]);
-    assertEqual(h.q('[data-ref="alpha-level"]').value, '10');
+    assertDeepEqual([vm.model.confLevel, vm.model.alpha], [0.9, 0.05]);
+    assertEqual(h.q('[data-ref="alpha-level"]').value, '5');
     type(h.q('[data-ref="alpha-level"]'), '2,5');
     await settle();
-    assertDeepEqual([vm.model.confLevel, vm.model.alpha], [0.975, 0.025]);
-    assertEqual(conf.value, '97,5');
+    assertDeepEqual([vm.model.confLevel, vm.model.alpha], [0.9, 0.025]);
+    assertEqual(conf.value, '90');
     for (const bad of ['0', '100', 'abc']) {
       type(conf, bad);
       await settle();
-      assertEqual(vm.model.confLevel, 0.975, bad);
-      assertEqual(conf.value, '97,5', bad);
+      assertEqual(vm.model.confLevel, 0.9, bad);
+      assertEqual(conf.value, '90', bad);
       assertTrue(conf.classList.contains('field--error'), bad);
     }
     assertTrue(mod.historyStep('undo'));
-    await until(() => vm.model.confLevel === 0.9);
-    assertEqual(vm.model.alpha, 0.1);
+    await until(() => vm.model.alpha === 0.05);
+    assertEqual(vm.model.confLevel, 0.9);
   });
 
   test('Reiter und Diagramme: ROC nur binomial, wirksamer Reiter beim Lesen, Route', async () => {

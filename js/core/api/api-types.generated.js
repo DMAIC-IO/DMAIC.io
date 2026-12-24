@@ -859,7 +859,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'glm-regression', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/glm-regression/domain/model.types.js').StateFields, 'colRefs'|'yRef'|'trialsRef'|'successClass'|'method'|'cutoff'|'residualsEdits'|'qqEdits'|'cooksEdits'|'rocEdits'|'probabilityEdits'>>> }} ModuleSet_glmRegression
+ * @typedef {{ op: 'instance.set', id?: string, module: 'glm-regression', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/glm-regression/domain/model.types.js').StateFields, 'colRefs'|'yRef'|'trialsRef'|'successClass'|'method'|'confLevel'|'alpha'|'cutoff'|'residualsEdits'|'qqEdits'|'cooksEdits'|'rocEdits'|'probabilityEdits'>>> }} ModuleSet_glmRegression
  */
 
 /**

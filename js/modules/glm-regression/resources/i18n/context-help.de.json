@@ -17,10 +17,10 @@
       "help": "Das Verfahren, Abschnitt Verfahren: Auto-Erkennung, binär logistisch, Poisson oder Negativ-Binomial. Die Auto-Erkennung wählt binomial bei genau zwei Ausprägungen der Zielgröße, bei ganzzahligen, nicht negativen Werten negativ-binomial, wenn Varianz/Mittelwert über 2 liegt, sonst Poisson; Anteile zwischen 0 und 1 rechnet sie binomial und braucht dafür eine Spalte mit der Zahl der Versuche."
     },
     "confLevel": {
-      "help": "Das Konfidenzniveau als Anteil zwischen 0 und 1; das Eingabefeld zeigt es in Prozent. Es bestimmt die Konfidenzgrenzen der Koeffizienten, der Verhältnisse und der Vorhersage. α folgt mit: es ist immer 1 minus diesem Wert. Eine Änderung rechnet neu."
+      "help": "Das Konfidenzniveau als Anteil zwischen 0 und 1; das Eingabefeld zeigt es in Prozent. Es bestimmt die Konfidenzgrenzen der Koeffizienten, der Verhältnisse und der Vorhersage. Voreingestellt ist das Konfidenzniveau des Projekts; es ist unabhängig vom Signifikanzniveau, beide werden getrennt gesetzt. Eine Änderung rechnet neu."
     },
     "alpha": {
-      "help": "Das Signifikanzniveau α als Anteil zwischen 0 und 1; das Eingabefeld zeigt es in Prozent. Das Konfidenzniveau folgt mit: es ist immer 1 minus diesem Wert. Eine Änderung rechnet neu."
+      "help": "Das Signifikanzniveau α als Anteil zwischen 0 und 1; das Eingabefeld zeigt es in Prozent. Es ändert keine Zahl, nur die Hervorhebung: In der Koeffiziententabelle sind p-Werte unter α farbig. Die Sterne haben feste Grenzen (0,05, 0,01 und 0,001). Voreingestellt ist 1 − Konfidenzniveau des Projekts; danach ist es unabhängig vom Konfidenzniveau, beide werden getrennt gesetzt."
     },
     "cutoff": {
       "help": "Die Klassifikationsschwelle zwischen 0 und 1, voreingestellt 0,5, im Reiter ROC / Klassifikation am Schieberegler: Eine Beobachtung gilt als vorhergesagt 1, wenn ihre geschätzte Wahrscheinlichkeit mindestens die Schwelle erreicht. Ein neuer Wert zählt nur die Konfusionstafel neu; das Modell wird nicht neu angepasst. Wirkt nur bei binomialem Ergebnis."
@@ -76,14 +76,14 @@
   },
   "actions": {
     "setConfLevel": {
-      "help": "Setzt das Konfidenzniveau als Anteil; α wird 1 minus diesem Wert. Danach wird neu gerechnet.",
+      "help": "Setzt das Konfidenzniveau als Anteil; α bleibt, wie es ist. Danach wird neu gerechnet.",
       "params": {
         "value": "Das Konfidenzniveau als Anteil strikt zwischen 0 und 1, also 0,95 statt 95.",
         "command": "Das Kommando als ein Objekt mit value."
       }
     },
     "setAlpha": {
-      "help": "Setzt das Signifikanzniveau α als Anteil; das Konfidenzniveau wird 1 minus diesem Wert. Danach wird neu gerechnet.",
+      "help": "Setzt das Signifikanzniveau α als Anteil; das Konfidenzniveau bleibt, wie es ist. Es ändert nur, welche p-Werte hervorgehoben sind.",
       "params": {
         "value": "α als Anteil strikt zwischen 0 und 1, also 0,05 statt 5.",
         "command": "Das Kommando als ein Objekt mit value."

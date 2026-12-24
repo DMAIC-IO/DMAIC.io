@@ -6,7 +6,7 @@
  * binden mit `x-field`, Verfahren und Reiter mit `x-set`. Hier bleiben die
  * Anzeige in der App-Sprache (Zusammenfassung, Kennzahlen, Tabellen,
  * Diagrammkonfiguration), die Handler der Prozentfelder (Prozenttext →
- * Anteil über die gekoppelten Kommandos), die Prognose (flüchtig wie in der
+ * Anteil), die Prognose (flüchtig wie in der
  * Altform: UI-State und das Viewmodel-Kommando `predict`), `swapSuccess`
  * (braucht die Stufen des Fits, die ein Model-Kommando nicht kennt), der Lauf
  * `saveAsModel` (Momentaufnahme ins eigene Model) und das Leeren von Y bzw.
@@ -240,7 +240,7 @@ export default createModule({
       /** α in Prozent. */
       get alphaDisplay() { return formatNumber(roundTo(this.model.alpha * 100, 2), lang(), { profile: 'input' }); },
       /**
-       * Ein Prozentfeld über das gekoppelte Kommando übernehmen; außerhalb
+       * Ein Prozentfeld übernehmen; außerhalb
        * von (0; 100) abgewiesen, das Feld springt auf den gespeicherten Wert
        * zurück. Gleicher Wert schreibt nicht.
        * @param {'confLevel'|'alpha'} field @param {Event} event
@@ -255,10 +255,7 @@ export default createModule({
           return;
         }
         clearRejection(el);
-        if (v !== this.model[field]) {
-          if (field === 'confLevel') this.model.setConfLevel({ value: v });
-          else this.model.setAlpha({ value: v });
-        }
+        if (v !== this.model[field]) setFields(this.model, { [field]: v });
         el.value = shown();
       },
       /** @param {Event} event */
@@ -346,7 +343,7 @@ export default createModule({
       /** Die Modellgleichung. */
       get equation() { return this.fit ? equationOf(this.fit, lang()) : ''; },
       /** Die Koeffiziententabelle. */
-      get coefs() { return this.fit ? coefView(this.fit, this.t, lang()) : { ratioHeader: '', rows: [] }; },
+      get coefs() { return this.fit ? coefView(this.fit, this.model.alpha, this.t, lang()) : { ratioHeader: '', rows: [] }; },
       /**
        * The coefficient table for the table menu; `null` without a fit.
        * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
