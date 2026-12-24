@@ -9,6 +9,8 @@
  * @property {number} constantN
  * @property {number|null} baselineCount
  * @property {string} stagesText
+ * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} stageRef
+ * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} labelRef
  * @property {number|null} historicalP
  * @property {number|null} historicalC
  * @property {number|null} historicalU

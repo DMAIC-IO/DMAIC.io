@@ -203,10 +203,10 @@ suite('attribute-control-chart annotation commands with rows', () => {
     assertEqual(shown(m, ws)[5].comment, 'other');
   });
 
-  test('schema 1.2; a 1.1 state loads unchanged', () => {
+  test('a 1.1 state loads unchanged', () => {
     const json = { _schema: { version: '1.1' }, chartTypeId: 'c', defectsRef: ref('d'), annotations: { 3: entry('a') }, annotationPair: { defectsRef: ref('d'), sizeRef: null }, pairAnnotations: [{ defectsRef: ref('d2'), sizeRef: null, annotations: { 1: entry('b') } }] };
     const out = State.fromJSON(json).toJSON();
-    assertEqual(out._schema.version, '1.3');
+    assertEqual(out._schema.version, '1.4');
     assertDeepEqual(out.annotations, json.annotations);
     assertDeepEqual(out.pairAnnotations, json.pairAnnotations);
   });

@@ -51,11 +51,30 @@
         },
         {
           "type": "paragraph",
-          "content": "After a documented process change, stage boundaries split the chart: each stage gets its own center line and limits and is judged by them alone. The key figures describe the last stage."
+          "content": "After a documented process change, stages split the chart: each stage gets its own center line and limits and is judged by them alone. The key figures describe the last stage."
+        },
+        {
+          "type": "paragraph",
+          "content": "The easiest way is to keep the stage in the worksheet: choose a column with the name in every row, e.g. “Baseline” and “Changeover”, in the “Stage column” field. A new stage starts at every change of the value, an empty cell continues the current one. The names stand above the segments. Without a column, enter the number of the last point of each stage in the “Stage boundaries” field, e.g. “12, 25”. The column takes precedence."
         },
         {
           "type": "paragraph",
           "content": "Fixed limits for Phase II: enter a known value for p̄, c̄ or ū (like the historical values in Minitab) or take the current one with \"Freeze limits\". The chart then computes the limits from this value, and new data do not move them. For p and u they still follow the sample size. With stages the value applies to the last one only; the others compute from their data. It stays when the column changes: check then whether it still fits."
+        }
+      ]
+    },
+    "axis": {
+      "title": "Axis and reference lines",
+      "blocks": [
+        {
+          "type": "definition",
+          "term": "Date or shift on the axis",
+          "content": "Choose a column with a date, shift or text under “Label column”. The x-axis shows it instead of the running number. The points keep equal distances even if the time between the measurements differs."
+        },
+        {
+          "type": "definition",
+          "term": "Target as a reference line",
+          "content": "To draw a target, e.g. from the project charter, as a line: open the chart editor, add a line under “Reference Lines”, choose the direction “Y (Horizontal)” and enter the value, plus a label such as “Target”. The line is for comparison only; it does not affect limits and rules."
         }
       ]
     },

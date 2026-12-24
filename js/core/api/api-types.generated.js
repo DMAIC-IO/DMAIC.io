@@ -83,7 +83,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'attribute-control-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/attribute-control-chart/domain/model.types.js').StateFields, 'chartTypeId'|'defectsRef'|'sizeRef'|'constantN'|'baselineCount'|'stagesText'|'historicalP'|'historicalC'|'historicalU'|'enabledRules'|'controlChartEdits'>>> }} ModuleSet_attributeControlChart
+ * @typedef {{ op: 'instance.set', id?: string, module: 'attribute-control-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/attribute-control-chart/domain/model.types.js').StateFields, 'chartTypeId'|'defectsRef'|'sizeRef'|'constantN'|'baselineCount'|'stagesText'|'stageRef'|'labelRef'|'historicalP'|'historicalC'|'historicalU'|'enabledRules'|'controlChartEdits'>>> }} ModuleSet_attributeControlChart
  */
 
 /**

@@ -6,7 +6,7 @@
  */
 
 import { getAttributeChartType, computeStaged, evaluateStagedRules } from '../../../engines/attribute-control-chart-engine.js';
-import { activeStages } from '../../../engines/stage-boundaries.js';
+import { activeStages, stagesOfCells } from '../../../engines/stage-boundaries.js';
 import { finiteOrNull, zipPoints } from '../../../core/api/api-results.js';
 
 /**
@@ -22,12 +22,15 @@ import { finiteOrNull, zipPoints } from '../../../core/api/api-results.js';
  * @property {any} result  result of the engine over all points
  * @property {any} last  result of the last stage; the same as result without stages
  * @property {number[]} stages  stage boundaries in use
+ * @property {string[]} stageNames  one name per stage from the stage column, empty without one or without stages
+ * @property {boolean} stageColumn  the stage column is in use
  * @property {boolean} fixed  a historical value is in use
  * @property {any} ct  definition of the chart type
  * @property {Violation[]} violations  violated rules
  * @property {number[]|number|null} n  sample sizes
  * @property {number} valid  usable points
  * @property {string[]|null} rows  worksheet row id of each point, null without row ids
+ * @property {number[]} positions  worksheet row of each point, counted from 0
  */
 
 /**
@@ -37,6 +40,7 @@ import { finiteOrNull, zipPoints } from '../../../core/api/api-results.js';
  * @property {string} statistic  plotted quantity
  * @property {number} valid  usable points
  * @property {number[]} stages  stage boundaries in use
+ * @property {string[]} stageNames  one name per stage from the stage column, empty without one or without stages
  * @property {boolean} fixed  center line from the historical value
  * @property {number|null} cl  center line
  * @property {number|null} ucl  upper limit, null when it varies per point
@@ -61,7 +65,7 @@ import { finiteOrNull, zipPoints } from '../../../core/api/api-results.js';
 
 /** Raw column → numbers, everything else null (keeps positions for pairing). */
 function numericColumn(readColumn, ref) {
-  return readColumn(ref).map(v => (typeof v === 'number' && !isNaN(v)) ? v : null);
+  return (readColumn(ref) ?? []).map(v => (typeof v === 'number' && !isNaN(v)) ? v : null);
 }
 
 /** The model field with the historical value of each chart type; np shares the fraction with p. */
@@ -69,8 +73,8 @@ export const HISTORICAL_FIELD = Object.freeze({ p: 'historicalP', np: 'historica
 
 /**
  * Run the attribute control chart analysis for a model state.
- * @param {{ chartTypeId: string, defectsRef: object|null, sizeRef: object|null, constantN: number, baselineCount: number|null, enabledRules: readonly number[], stagesText?: string, historicalP?: number|null, historicalC?: number|null, historicalU?: number|null }} state
- * @param {(ref: object) => any[]} readColumn - raw worksheet column values
+ * @param {{ chartTypeId: string, defectsRef: object|null, sizeRef: object|null, constantN: number, baselineCount: number|null, enabledRules: readonly number[], stagesText?: string, stageRef?: object|null, historicalP?: number|null, historicalC?: number|null, historicalU?: number|null }} state
+ * @param {(ref: object) => any[]|null} readColumn - raw worksheet column values, null for a column that cannot be read
  * @param {(ref: object) => string[]|null} [readRowIds] - row ids of the sheet of a column, one per row
  * @returns {Analysis|null}
  *   null without a defects column, without a size column (p, u) or with
@@ -125,10 +129,16 @@ export function analyzeState(state, readColumn, readRowIds = () => null) {
   }
 
   const valid = inputs.defects.length;
-  const stages = activeStages(state.stagesText, valid);
+  // The stage column wins over the typed boundaries while it can be read.
+  const cells = state.stageRef ? readColumn(state.stageRef) : null;
+  const named = cells ? stagesOfCells(kept.map((i) => cells[i]), valid) : null;
+  const stages = named ? named.boundaries : activeStages(state.stagesText, valid);
   const { result, last, parts } = computeStaged(ct, { ...inputs, baselineEnd, given }, stages);
   const violations = evaluateStagedRules(parts, [...state.enabledRules]);
-  return { result, last, stages, fixed: given !== null, ct, violations, n, valid, rows: ids ? kept.map((i) => ids[i]) : null };
+  return {
+    result, last, stages, stageNames: named && stages.length ? named.names : [], stageColumn: Boolean(named),
+    fixed: given !== null, ct, violations, n, valid, rows: ids ? kept.map((i) => ids[i]) : null, positions: kept,
+  };
 }
 
 /**
@@ -195,6 +205,7 @@ export function resultOf(analysis, chartTypeId) {
     statistic: r.statistic,
     valid: analysis.valid,
     stages: [...analysis.stages],
+    stageNames: [...analysis.stageNames],
     fixed: analysis.fixed,
     cl: finiteOrNull(r.cl),
     ucl: scalar(r.ucl),

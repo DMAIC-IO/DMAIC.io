@@ -51,11 +51,30 @@
         },
         {
           "type": "paragraph",
-          "content": "Nach einer belegten Prozessänderung teilen Stage-Grenzen die Karte: Jede Stage bekommt eigene Mittellinie und Grenzen und wird nur an ihnen gemessen. Die Kennzahlen beschreiben die letzte Stage."
+          "content": "Nach einer belegten Prozessänderung teilen Stages die Karte: Jede Stage bekommt eigene Mittellinie und Grenzen und wird nur an ihnen gemessen. Die Kennzahlen beschreiben die letzte Stage."
+        },
+        {
+          "type": "paragraph",
+          "content": "Am einfachsten steht die Stage im Arbeitsblatt: eine Spalte mit dem Namen je Zeile, etwa „Ausgangssituation“ und „Umstellung“, im Feld „Stage-Spalte“ auswählen. Bei jedem Wechsel des Werts beginnt eine neue Stage, eine leere Zelle setzt die laufende fort. Die Namen stehen über den Abschnitten. Ohne Spalte im Feld „Stage-Grenzen“ die Nummer des letzten Punkts jeder Stage eintragen, etwa „12, 25“. Die Spalte hat Vorrang."
         },
         {
           "type": "paragraph",
           "content": "Feste Grenzen für Phase II: Einen bekannten Wert für p̄, c̄ oder ū eintragen (wie die historischen Werte in Minitab) oder den aktuellen mit „Grenzen einfrieren“ übernehmen. Die Karte rechnet die Grenzen dann aus diesem Wert, neue Daten verschieben sie nicht. Bei p und u folgen sie weiter der Stichprobengröße. Mit Stages gilt der Wert nur in der letzten; die übrigen rechnen aus ihren Daten. Beim Wechsel der Spalte bleibt er stehen: dann prüfen, ob er noch passt."
+        }
+      ]
+    },
+    "axis": {
+      "title": "Achse und Referenzlinien",
+      "blocks": [
+        {
+          "type": "definition",
+          "term": "Datum oder Schicht an der Achse",
+          "content": "Unter „Beschriftungs-Spalte“ eine Spalte mit Datum, Schicht oder Text wählen. Die x-Achse zeigt sie statt der laufenden Nummer. Die Punkte behalten gleiche Abstände, auch wenn zwischen den Messungen unterschiedlich viel Zeit liegt."
+        },
+        {
+          "type": "definition",
+          "term": "Zielwert als Referenzlinie",
+          "content": "Einen Zielwert, etwa aus dem Projektauftrag, als Linie einzeichnen: den Diagramm-Editor öffnen, unter „Referenzlinien“ eine Linie hinzufügen, als Richtung „Y (Horizontal)“ wählen und den Wert eintragen, dazu eine Beschriftung wie „Ziel“. Die Linie dient nur zum Vergleich; auf Grenzen und Regeln wirkt sie nicht."
         }
       ]
     },

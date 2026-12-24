@@ -20,13 +20,27 @@ export function meanOf(v) {
   return Array.isArray(v) ? v.reduce((s, x) => s + x, 0) / Math.max(1, v.length) : v;
 }
 
+/** @typedef {NonNullable<ReturnType<typeof import('../../../core/point-labels.js').pointLabels>>} PointLabels */
+
+/**
+ * The stage names as shown: dates in the app language, `''` for a stage without a name.
+ * @param {{ stageNames: string[] }} analysis @param {string} lang @returns {string[]}
+ */
+const stageNamesOf = (analysis, lang) => analysis.stageNames.map((name) => dateLabel(name, lang));
+
+/**
+ * The name of the last stage, which the figures describe; `''` without a name.
+ * @param {{ stageNames: string[] }} analysis @param {string} lang @returns {string}
+ */
+export const lastStageName = (analysis, lang) => stageNamesOf(analysis, lang).at(-1) ?? '';
+
 /**
  * Kennzahlenleiste (mit Stufen: der letzten Stufe): Mittellinie, gemittelte Grenzen, verletzende Punkte, verwertete Punkte.
  * @param {any} analysis Ergebnis von analyzeState, oder null
  * @param {string} lang Sprache der Zahlen
  * @returns {{ cl: string, uclMean: string, lclMean: string, limitsLabel: string, variableLimits: boolean,
- *   violationCount: number, valid: number, stage: number, fixed: boolean }|null} `stage`: Nummer der
- *   beschriebenen Stufe, 0 ohne Stufen; `fixed`: Mittellinie aus dem historischen Wert
+ *   violationCount: number, valid: number, stage: number, stageName: string, fixed: boolean }|null} `stage`: Nummer der
+ *   beschriebenen Stufe, 0 ohne Stufen; `stageName`: ihr Name aus der Stage-Spalte, sonst leer; `fixed`: Mittellinie aus dem historischen Wert
  */
 export function kpisOf(analysis, lang) {
   if (!analysis?.result) return null;
@@ -40,6 +54,7 @@ export function kpisOf(analysis, lang) {
     violationCount: signalIndices(analysis.violations).length,
     valid: analysis.valid,
     stage: analysis.stages.length ? analysis.stages.length + 1 : 0,
+    stageName: lastStageName(analysis, lang),
     fixed: analysis.fixed,
   };
 }
@@ -102,15 +117,17 @@ export function violationRowsOf(analysis, gt, annotations = {}, lang = 'de') {
  * @param {any} analysis
  * @param {{ chartTypeId: string, baselineCount: number|null }} model
  * @param {(key: string, params?: object) => string} t
+ * @param {string} [lang] app language, for dates as stage names
+ * @param {PointLabels|null} [axis] labels of the points for the x axis; without them it counts the samples
  * @returns {object|null}
  */
-export function controlChartOf(analysis, model, t) {
+export function controlChartOf(analysis, model, t, lang = 'de', axis = null) {
   if (!analysis?.result) return null;
   const r = analysis.result;
   const staged = analysis.stages.length > 0;
   return {
     title: '',
-    xLabel: t('xLabelSample'),
+    xLabel: axis ? axis.name : t('xLabelSample'),
     yLabel: t(`yLabel_${model.chartTypeId}`),
     showLegend: false,
     showTitle: false,
@@ -119,7 +136,11 @@ export function controlChartOf(analysis, model, t) {
     violationIndices: [...new Set(signalIndices(analysis.violations))],
     // The baseline counts neither with stages nor with a historical value.
     baselineEnd: staged || analysis.fixed ? null : baselineEndOf(model.baselineCount, r.values.length),
-    ...(staged ? { stageBoundaries: [...analysis.stages] } : {}),
+    // Always named, empty without stages or label column: `chart.update` merges, a
+    // missing key would keep the lines and texts of a cleared input.
+    stageBoundaries: [...analysis.stages],
+    stageNames: stageNamesOf(analysis, lang),
+    labels: axis ? [...axis.labels] : [],
     usl: null, lsl: null,
     showZones: !r.variableLimits,
   };

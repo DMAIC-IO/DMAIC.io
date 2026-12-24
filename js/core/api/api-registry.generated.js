@@ -7356,6 +7356,24 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "stageRef": {
+        "type": "{ instanceId: string, sheetId?: string, columnId: string }|null",
+        "help": "",
+        "bulk": false,
+        "rules": [
+          "columnRef",
+          "types:text,numeric,date,time"
+        ]
+      },
+      "labelRef": {
+        "type": "{ instanceId: string, sheetId?: string, columnId: string }|null",
+        "help": "",
+        "bulk": false,
+        "rules": [
+          "columnRef",
+          "types:text,numeric,date,time"
+        ]
+      },
       "historicalP": {
         "type": "number|null",
         "help": "",
@@ -7424,6 +7442,14 @@ export const API_REGISTRY = {
             "type": "number[]",
             "help": "stage boundaries in use"
           },
+          "stageNames": {
+            "type": "string[]",
+            "help": "one name per stage from the stage column, empty without one or without stages"
+          },
+          "stageColumn": {
+            "type": "boolean",
+            "help": "the stage column is in use"
+          },
           "fixed": {
             "type": "boolean",
             "help": "a historical value is in use"
@@ -7458,6 +7484,10 @@ export const API_REGISTRY = {
           "rows": {
             "type": "string[]|null",
             "help": "worksheet row id of each point, null without row ids"
+          },
+          "positions": {
+            "type": "number[]",
+            "help": "worksheet row of each point, counted from 0"
           }
         }
       },
@@ -7483,6 +7513,10 @@ export const API_REGISTRY = {
           "stages": {
             "type": "number[]",
             "help": "stage boundaries in use"
+          },
+          "stageNames": {
+            "type": "string[]",
+            "help": "one name per stage from the stage column, empty without one or without stages"
           },
           "fixed": {
             "type": "boolean",
@@ -7597,6 +7631,8 @@ export const API_REGISTRY = {
       "constantN",
       "baselineCount",
       "stagesText",
+      "stageRef",
+      "labelRef",
       "historicalP",
       "historicalC",
       "historicalU",

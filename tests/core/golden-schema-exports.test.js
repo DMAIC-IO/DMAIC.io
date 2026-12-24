@@ -233,8 +233,8 @@ const CONTENT_BUMPS = {
   'time-weighted-chart': { from: ['1.0'], expected: withAnnotationSets },
   'transformed-imr-chart': { from: ['1.0'], expected: (/** @type {any} */ saved) => withAnnotationSets({ mrChart: {}, ...saved }) },
   'attribute-control-chart': {
-    from: ['1.0', '1.1', '1.2'],
-    expected: (/** @type {any} */ saved) => ({ annotations: {}, annotationPair: null, pairAnnotations: [], ...saved, stagesText: '', historicalP: null, historicalC: null, historicalU: null }),
+    from: ['1.0', '1.1', '1.2', '1.3'],
+    expected: (/** @type {any} */ saved) => ({ annotations: {}, annotationPair: null, pairAnnotations: [], stagesText: '', historicalP: null, historicalC: null, historicalU: null, ...saved, stageRef: null, labelRef: null }),
   },
   'process-capability': {
     from: ['1.0'],

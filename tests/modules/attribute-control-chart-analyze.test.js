@@ -155,3 +155,28 @@ suite('attribute-control-chart: stages and historical value', () => {
     assertEqual(historicalOf(p, 'p'), 0.3333333333);
   });
 });
+
+suite('attribute-control-chart: stage column', () => {
+  const S_REF = { instanceId: 'w', sheetId: 's', columnId: 's' };
+  const d = [8, 12, 10, 10, 3, 5, 4, 4];
+  const s = ['before', 'before', null, 'before', 'after', 'after', 'after', 'after'];
+
+  test('same limits as the typed boundaries, plus the names; the column wins', () => {
+    const typed = resultOf(analyzeState({ ...base, stagesText: '4' }, reader({ d })), 'c');
+    const a = analyzeState({ ...base, stagesText: '2', stageRef: S_REF }, reader({ d, s }));
+    assertDeepEqual(resultOf(a, 'c'), { ...typed, stageNames: ['before', 'after'] });
+    assertDeepEqual(typed.stageNames, []);
+    assertEqual(a.stageColumn, true);
+  });
+
+  test('p: names follow the plotted rows; a missing defect or size drops the stage cell too', () => {
+    const cols = { d: [4, 5, null, 6, 7, 2, 1], n: [50, 0, 50, 50, 50, 50, 50], s: ['a', 'x', 'y', 'a', 'b', 'b', 'b'] };
+    const a = analyzeState({ ...base, chartTypeId: 'p', sizeRef: N_REF, stageRef: S_REF }, reader(cols));
+    assertDeepEqual([a.stages, a.stageNames, a.positions], [[2], ['a', 'b'], [0, 3, 4, 5, 6]]);
+  });
+
+  test('one value only: no stages, no names', () => {
+    const a = analyzeState({ ...base, stagesText: '4', stageRef: S_REF }, reader({ d, s: d.map(() => 'same') }));
+    assertDeepEqual([a.stages, a.stageNames, a.stageColumn], [[], [], true]);
+  });
+});

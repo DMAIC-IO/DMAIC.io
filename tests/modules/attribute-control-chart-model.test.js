@@ -21,8 +21,8 @@ suite('attribute-control-chart Model', () => {
   test('Vorgaben und JSON-Form', () => {
     const m = new State();
     const { _schema, ...rest } = m.toJSON();
-    assertEqual(_schema.version, '1.3');
-    assertDeepEqual(rest, { chartTypeId: 'p', defectsRef: null, sizeRef: null, constantN: 50, baselineCount: null, stagesText: '', historicalP: null, historicalC: null, historicalU: null, enabledRules: [1], annotations: {}, annotationPair: null, pairAnnotations: [], exampleWorksheetId: null, controlChartEdits: {} });
+    assertEqual(_schema.version, '1.4');
+    assertDeepEqual(rest, { chartTypeId: 'p', defectsRef: null, sizeRef: null, constantN: 50, baselineCount: null, stagesText: '', stageRef: null, labelRef: null, historicalP: null, historicalC: null, historicalU: null, enabledRules: [1], annotations: {}, annotationPair: null, pairAnnotations: [], exampleWorksheetId: null, controlChartEdits: {} });
     assertEqual(m.hasContent(), false);
   });
 
@@ -78,7 +78,7 @@ suite('attribute-control-chart Model', () => {
     assertEqual(m.chartTypeId, 'u');
     assertDeepEqual(m.sizeRef, ref('n'));
     assertEqual(m.exampleWorksheetId, 'ws-9');
-    assertEqual(m.toJSON()._schema.version, '1.3');
+    assertEqual(m.toJSON()._schema.version, '1.4');
   });
 
   test('a 1.2 state gets no stages and no historical values', () => {
@@ -88,6 +88,21 @@ suite('attribute-control-chart Model', () => {
     assertEqual(m.stagesText, '');
     assertDeepEqual([m.historicalP, m.historicalC, m.historicalU], [null, null, null]);
     assertEqual(m.baselineCount, 3);
+  });
+
+  test('a 1.3 state gets no stage and no label column, its typed boundaries stay', () => {
+    const old = State.fromJSON({ _schema: { version: '1.4' }, chartTypeId: 'c', stagesText: '4', historicalC: 3 }).toJSON();
+    for (const key of ['stageRef', 'labelRef']) delete old[key];
+    const m = State.fromJSON({ ...old, _schema: { ...old._schema, version: '1.3' } });
+    assertDeepEqual([m.stageRef, m.labelRef, m.stagesText, m.historicalC], [null, null, '4', 3]);
+  });
+
+  test('stage column in the derived result; an unreadable one falls back to the typed boundaries', () => {
+    const src = sheetSource({ d: [8, 12, 10, 3, 5, 4], s: ['before', 'before', null, 'after', 'after', 'after'] }, { types: { s: 'text' } });
+    const of = (stageRef) => evaluateDerived(State.fromJSON({ _schema: { version: '1.4' }, chartTypeId: 'c', defectsRef: ref('d'), stagesText: '2', stageRef }), src);
+    assertDeepEqual([of(ref('s')).result.stages, of(ref('s')).result.stageNames], [[3], ['before', 'after']]);
+    assertDeepEqual([of(ref('gone')).result.stages, of(ref('gone')).result.stageNames], [[2], []]);
+    assertEqual(of(ref('gone')).analysis.stageColumn, false);
   });
 
   test('historical values: p between 0 and 1, c and u not negative', () => {
@@ -161,10 +176,10 @@ suite('attribute-control-chart Model — derived', () => {
 
   test('Spaltenfelder und Einstellungen folgen dem Kartentyp', () => {
     const p = evaluateDerived(State.fromJSON({ chartTypeId: 'p' }), data);
-    assertDeepEqual(p.activeColumnSlots, ['defectsRef', 'sizeRef']);
+    assertDeepEqual(p.activeColumnSlots, ['defectsRef', 'sizeRef', 'stageRef', 'labelRef']);
     assertDeepEqual(p.activeParams, ['chartTypeId', 'baselineCount', 'stagesText', 'historicalP', 'enabledRules']);
     const np = evaluateDerived(State.fromJSON({ chartTypeId: 'np' }), data);
-    assertDeepEqual(np.activeColumnSlots, ['defectsRef']);
+    assertDeepEqual(np.activeColumnSlots, ['defectsRef', 'stageRef', 'labelRef']);
     assertDeepEqual(np.activeParams, ['chartTypeId', 'constantN', 'baselineCount', 'stagesText', 'historicalP', 'enabledRules']);
   });
 

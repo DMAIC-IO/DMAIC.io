@@ -17,7 +17,13 @@
       "help": "How many of the first usable points form the baseline (Phase I), a whole number of at least 1; center line and limits are computed from it, the rules then check all points. Empty means all points; if the number exceeds the point count, all points count as well. The screen and instance.set accept whole numbers from 1. With stages or a historical value it does not apply."
     },
     "stagesText": {
-      "help": "Stage boundaries: the number of the last point of each stage, separated by comma, semicolon or space, e.g. 12, 25. Plotted points are counted from 1. Only whole numbers greater than 0 and less than the point count apply; if none is left, the chart computes without stages. Each stage gets its own center line and limits from its points and is judged by them alone, no pattern runs across a boundary. The key figures describe the last stage. With stages the baseline count does not apply."
+      "help": "Stage boundaries: the number of the last point of each stage, separated by comma, semicolon or space, e.g. 12, 25. Plotted points are counted from 1. Only whole numbers greater than 0 and less than the point count apply; if none is left, the chart computes without stages. Each stage gets its own center line and limits from its points and is judged by them alone, no pattern runs across a boundary. The key figures describe the last stage. With stages the baseline count does not apply. While a stage column is chosen and can be read, it applies instead of these boundaries."
+    },
+    "stageRef": {
+      "help": "The stage column: a column with the name of the stage in every row, e.g. Baseline and Changeover, from the same row as the count. A new stage starts at every change of the value, also when a name returns. An empty cell continues the current stage; empty cells before the first name form a stage without a name. Rows that are not plotted do not count. The names stand above the segments of the chart, the name of the last stage also at the key figures. The column takes precedence over the stage boundaries; these stay stored and apply again as soon as the column is cleared or cannot be read. With a single value the chart computes without stages. Empty for none."
+    },
+    "labelRef": {
+      "help": "The label column: a column with a date, time, shift or other text, from the same row as the count. The x-axis shows its entries instead of the running number and carries the name of the column; entries that would overlap are left out. The points keep equal distances, so the axis is not a time scale. Pointing at a point shows the entry next to the number. It does not change the result. Empty for none; if the column is empty or cannot be read, the axis keeps counting the numbers."
     },
     "historicalP": {
       "help": "The historical fraction of defective units for the p and the np chart, a number from 0 to 1, e.g. 0.0257. Center line and limits then come from this value instead of the data (for np the center line is n · p), and new data do not move them. With stages it applies to the last stage only. The baseline count does not apply then. It also stays when the column changes. Empty means: from the data."
@@ -32,13 +38,13 @@
       "help": "The checked rules, a list from 1 (one point beyond UCL or LCL), 2 (9 points in a row on the same side of the center line), 3 (6 rises or 6 falls in a row, i.e. 7 points), 5 (2 of 3 points beyond 2σ, same side) and 6 (4 of 5 points beyond 1σ, same side). Only the point that completes the pattern is a violation, and every further one that continues it, not the points before. Only rule 1 is preselected. Rules 4, 7 and 8 do not exist for attribute charts: counted data often has equal neighbours, so rule 4 (alternating up and down) would be unreliable; 7 and 8 are not provided. Rules 5 and 6 are checked only when σ stays the same, so not for p and u with varying sample sizes (the limits differ per point there), and not when σ = 0; they are then silently skipped even if checked."
     },
     "activeColumnSlots": {
-      "help": "The column fields that apply to the current chart type: defectsRef always, sizeRef only for p and u."
+      "help": "The column fields that apply to the current chart type: defectsRef, stageRef and labelRef always, sizeRef only for p and u."
     },
     "activeParams": {
       "help": "The settings that apply to the current chart type: chartTypeId, baselineCount, stagesText, enabledRules, plus constantN for np only and the historical value of the chart type (historicalP for p and np, historicalC for c, historicalU for u)."
     },
     "pickableColumns": {
-      "help": "Per column field (defectsRef, sizeRef) the columns it accepts, each { key, name }; the key is instanceId|sheetId|columnId."
+      "help": "Per column field (defectsRef, sizeRef, stageRef, labelRef) the columns it accepts, each { key, name }; the key is instanceId|sheetId|columnId."
     },
     "result": {
       "help": "The computed result, each figure described individually under keys; null without the required columns or with fewer than 2 usable points."
@@ -125,6 +131,7 @@
       "statistic": "The plotted quantity: proportion (p chart), count (np and c chart) or rate (defects per unit, u chart).",
       "valid": "The number of usable points. For np and c these are the numbers in the defects column (empty and non-numeric cells are dropped); for p and u the rows where the defect count and the sample size are numbers and the size is greater than 0. The Violations tile shows it as the total.",
       "stages": "The stage boundaries used, as numbers of the last point of each stage, ascending and without duplicates; boundaries outside the points are dropped. Empty without stages. Center line, limits and σ of the result describe the last stage.",
+      "stageNames": "The names of the stages from the stage column in their order, empty text for a stage without a name. Empty without a stage column or without stages.",
       "fixed": "True when the center line comes from the historical value of the chart type instead of the data (with stages: that of the last one).",
       "cl": "The center line, computed from the baseline: for p the fraction p̄ = sum of defects / sum of sizes, for np n · p̄, for c the mean c̄ of the counts, for u ū = sum of defects / sum of sizes. The CL (Center Line) tile shows it with four decimals. If a historical value is set, it takes the place of p̄, c̄ or ū.",
       "ucl": "The upper control limit UCL = center line + 3σ, with σ = √(p̄ · (1 − p̄) / n) for p, √(n · p̄ · (1 − p̄)) for np, √c̄ for c and √(ū / n) for u. It applies to all points alike and is a number only then. If the limits vary per point (p and u with unequal sample sizes) it is empty, as are LCL and σ; the limits per point are given with the individual points. The UCL / LCL tile then shows, under the label UCL̄ / LCL̄, the mean of the per-point limits, not this empty value.",
@@ -142,12 +149,15 @@
       "result": "The unrounded result of the chart type: the plotted values, center line, limits and σ; limits and σ are a list with one entry per point when they vary.",
       "last": "The result of the last stage; without stages the same as result.",
       "stages": "The stage boundaries used, empty without stages.",
+      "stageNames": "The names of the stages from the stage column in their order, empty text for a stage without a name. Empty without a stage column or without stages.",
+      "stageColumn": "True when the stage column applies; false without one or when it cannot be read.",
       "fixed": "True when the historical value applies.",
       "ct": "The description of the chart type used.",
       "violations": "The rule violations under the checked rules. A pair of point and rule can occur more than once; the result lists them without duplicates.",
       "n": "The sample sizes: for p and u one per point, for np the one for all points, empty for c.",
       "valid": "The number of usable points.",
-      "rows": "Per point the row id of its worksheet row in the defects column; null while the worksheet has no row ids yet."
+      "rows": "Per point the row id of its worksheet row in the defects column; null while the worksheet has no row ids yet.",
+      "positions": "The worksheet row of each point, counted from 0; rows that are not plotted are missing."
     },
     "Point": {
       "value": "The plotted value of the point: fraction (p), count (np, c) or defects per unit (u).",

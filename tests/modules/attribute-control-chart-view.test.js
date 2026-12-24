@@ -140,7 +140,7 @@ suite('attribute-control-chart: Viewmodel im Browser', () => {
     const { vm } = await mount(cState, { ws1: sheetWith([2, 2, 2, 2, 2, 2, 2, 2, 2, 30]) });
     const out = vm().read();
     assertEqual(out.chartTypeId, 'c');
-    assertDeepEqual(out.activeColumnSlots, ['defectsRef']);
+    assertDeepEqual(out.activeColumnSlots, ['defectsRef', 'stageRef', 'labelRef']);
     assertDeepEqual(out.activeParams, ['chartTypeId', 'baselineCount', 'stagesText', 'historicalC', 'enabledRules']);
     assertEqual('pickableColumns' in out, false);
     assertEqual(out.result.valid, 10);
@@ -150,8 +150,8 @@ suite('attribute-control-chart: Viewmodel im Browser', () => {
 
   test('p: Spaltenrollen defectsRef und sizeRef', async () => {
     const { vm } = await mount({ chartTypeId: 'p', defectsRef: D }, { ws1: sheetWith([3, 4, 2, 5]) });
-    assertDeepEqual(vm().activeColumnSlots, ['defectsRef', 'sizeRef']);
-    assertDeepEqual(Object.keys(vm().pickableColumns), ['defectsRef', 'sizeRef']);
+    assertDeepEqual(vm().activeColumnSlots, ['defectsRef', 'sizeRef', 'stageRef', 'labelRef']);
+    assertDeepEqual(Object.keys(vm().pickableColumns), ['defectsRef', 'sizeRef', 'stageRef', 'labelRef']);
   });
 
   test('pickableColumns: ein später angelegtes Arbeitsblatt erscheint ohne Neuladen', async () => {

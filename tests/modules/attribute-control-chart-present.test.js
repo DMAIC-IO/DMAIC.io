@@ -91,6 +91,17 @@ suite('attribute-control-chart: Anzeige', () => {
     const c = controlChartOf(a, m, t);
     assertEqual(c.baselineEnd, null);
     assertEqual(c.showZones, true);
-    assertEqual('stageBoundaries' in c, false);
+    assertDeepEqual([c.stageBoundaries, c.stageNames, c.labels], [[], [], []], 'always named: chart.update merges');
+  });
+
+  test('stage names and axis labels reach the chart, the key figures name the last stage', () => {
+    const m = { ...model, stageRef: { ...D, columnId: 's' } };
+    const cols = { d: [8, 12, 3, 5], s: ['2026-01-05', '2026-01-05', '2026-02-01', '2026-02-01'] };
+    const a = analyzeState(m, (ref) => cols[ref.columnId]);
+    assertEqual(kpisOf(a, 'de').stageName, '01.02.2026');
+    const c = controlChartOf(a, m, t, 'de', { name: 'Day', labels: ['a', 'b', 'c', 'd'] });
+    assertDeepEqual([c.stageBoundaries, c.stageNames], [[2], ['05.01.2026', '01.02.2026']]);
+    assertDeepEqual([c.xLabel, c.labels], ['Day', ['a', 'b', 'c', 'd']]);
+    checkValue(controlChart.props.config, 'controlChart', c);
   });
 });

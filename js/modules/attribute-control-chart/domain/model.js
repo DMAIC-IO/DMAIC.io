@@ -14,7 +14,7 @@ import { requireKnownId } from '../../../core/validate.js';
 import { analyzeState, resultOf, pointsOf, uniqueViolations, pointCount, HISTORICAL_FIELD } from './analyze.js';
 import { annotationsOf, storedAnnotationsOf, rowOfPoint, withAnnotation } from './annotations.js';
 import { mergeAnnotation, signalLogOf, isPositionKey, storedKeyAt, requireRowKey } from '../../../core/point-annotations.js';
-import { from0, from10, from11, from12 } from './migrations.js';
+import { from0, from10, from11, from12, from13 } from './migrations.js';
 import { readColumn, columnRowIds } from '../../../core/source-columns.js';
 import controlChart from '../../../widgets/control-chart/schema.js';
 
@@ -28,7 +28,7 @@ import controlChart from '../../../widgets/control-chart/schema.js';
  * @param {import('../../../core/source-reader.js').Source} src
  * @returns {Analysis|null}
  */
-const analysisOf = (m, src) => analyzeState(m, (ref) => readColumn(src, /** @type {any} */ (ref))?.values ?? [],
+const analysisOf = (m, src) => analyzeState(m, (ref) => readColumn(src, /** @type {any} */ (ref))?.values ?? null,
   (ref) => columnRowIds(src, /** @type {any} */ (ref)));
 
 /**
@@ -49,8 +49,8 @@ function rowKeyOf(m, index, row, src) {
 }
 
 export const State = defineModel({
-  version: '1.3',
-  migrations: { '0→1.0': from0, '1.0→1.1': from10, '1.1→1.2': from11, '1.2→1.3': from12 },
+  version: '1.4',
+  migrations: { '0→1.0': from0, '1.0→1.1': from10, '1.1→1.2': from11, '1.2→1.3': from12, '1.3→1.4': from13 },
   fields: {
     chartTypeId: oneOf(['p', 'np', 'c', 'u']),
     defectsRef: columnRef({ types: ['numeric'], minCount: 2 }),
@@ -58,6 +58,8 @@ export const State = defineModel({
     constantN: number({ integer: true, min: 1, default: 50 }),
     baselineCount: number({ integer: true, min: 1, nullable: true }),
     stagesText: text(),
+    stageRef: columnRef({ types: ['text', 'numeric', 'date', 'time'], nullable: true }),
+    labelRef: columnRef({ types: ['text', 'numeric', 'date', 'time'], nullable: true }),
     // One historical value per plotted quantity (p and np share the fraction).
     historicalP: number({ min: 0, max: 1, nullable: true }),
     historicalC: number({ min: 0, nullable: true }),
@@ -121,9 +123,12 @@ export const State = defineModel({
      * Die Spaltenfelder des Kartentyps.
      *
      * @this {import('./model.types.js').StateModel}
-     * @returns {('defectsRef'|'sizeRef')[]}
+     * @returns {('defectsRef'|'sizeRef'|'stageRef'|'labelRef')[]}
      */
-    activeColumnSlots() { return getAttributeChartType(this.chartTypeId)?.requiresSampleSize ? ['defectsRef', 'sizeRef'] : ['defectsRef']; },
+    activeColumnSlots() {
+      const sized = Boolean(getAttributeChartType(this.chartTypeId)?.requiresSampleSize);
+      return ['defectsRef', ...(sized ? /** @type {const} */ (['sizeRef']) : []), 'stageRef', 'labelRef'];
+    },
     /**
      * Die Einstellungen des Kartentyps.
      *

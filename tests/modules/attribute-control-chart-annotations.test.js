@@ -36,9 +36,9 @@ suite('attribute-control-chart annotations', () => {
     assertEqual('excluded' in State.schema.commands.annotate.params, false);
   });
 
-  test('defaults and version 1.3', () => {
+  test('defaults and version 1.4', () => {
     const m = new State();
-    assertEqual(m.toJSON()._schema.version, '1.3');
+    assertEqual(m.toJSON()._schema.version, '1.4');
     assertDeepEqual(plain(m.annotations), {});
     assertEqual(m.annotationPair, null);
     assertDeepEqual(plain(m.pairAnnotations), []);

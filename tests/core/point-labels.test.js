@@ -21,6 +21,9 @@ suite('point labels', () => {
     const s = sheetSource({ v: [1, 2], x: [1.5, 2.25] });
     assertDeepEqual(pointLabels(s, ref('v'), ref('x'), 'de')?.labels, ['1,5', '2,25']);
   });
+  test('with the rows of the points given, exactly these rows', () => {
+    assertDeepEqual(pointLabels(src, ref('v'), ref('shift'), 'de', [2, 3]), { name: 'Shift', labels: ['night', ''] });
+  });
   test('no column, an unreadable or an empty one: null', () => {
     for (const r of [null, ref('gone'), ref('none')]) assertEqual(pointLabels(src, ref('v'), r, 'de'), null);
   });

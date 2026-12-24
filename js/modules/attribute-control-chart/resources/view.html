@@ -32,9 +32,22 @@
     </div>
 
     <div class="field-group">
+      <label data-help-key="modules.attribute-control-chart.fields.labelRef.help" x-text="t('labelColumn')"></label>
+      <div class="attr-cc__picker" data-help-key="" data-ref="label-picker" x-field="model.labelRef"></div>
+      <span class="field-hint field-hint--warn" data-ref="label-note" x-show="labelColumnNote" x-text="labelColumnNote"></span>
+    </div>
+
+    <div class="field-group">
       <label data-help-key="modules.attribute-control-chart.fields.baselineCount.help" x-text="t('baselineCount')"></label>
       <input class="field field--num" data-ref="baseline-count" :placeholder="t('baselineAll')" x-field="model.baselineCount">
       <span class="field-hint" x-text="t('baselineHint')"></span>
+    </div>
+
+    <div class="field-group">
+      <label data-help-key="modules.attribute-control-chart.fields.stageRef.help" x-text="t('stageColumn')"></label>
+      <div class="attr-cc__picker" data-help-key="" data-ref="stage-picker" x-field="model.stageRef"></div>
+      <span class="field-hint" x-text="t('stageColumnHint')"></span>
+      <span class="field-hint field-hint--warn" data-ref="stage-column-note" x-show="stageColumnNote" x-text="stageColumnNote"></span>
     </div>
 
     <div class="field-group">

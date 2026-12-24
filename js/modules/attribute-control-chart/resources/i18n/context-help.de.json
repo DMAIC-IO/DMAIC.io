@@ -17,7 +17,13 @@
       "help": "Wie viele der ersten verwertbaren Punkte die Baseline (Phase I) bilden, eine ganze Zahl ab 1; aus ihr werden Mittellinie und Grenzen gerechnet, die Regeln prüfen dann alle Punkte. Leer heißt alle Punkte; ist die Zahl größer als die Punktzahl, zählen ebenfalls alle. Oberfläche und instance.set nehmen ganze Zahlen ab 1. Mit Stages oder einem historischen Wert gilt sie nicht."
     },
     "stagesText": {
-      "help": "Stage-Grenzen: die Nummer des letzten Punkts jeder Stage, getrennt durch Komma, Semikolon oder Leerzeichen, etwa 12, 25. Gezählt wird über die gezeichneten Punkte ab 1. Es zählen nur ganze Zahlen größer als 0 und kleiner als die Punktzahl; bleibt keine übrig, rechnet die Karte ohne Stages. Jede Stage bekommt eigene Mittellinie und Grenzen aus ihren Punkten und wird nur an ihnen gemessen, Muster laufen nicht über eine Grenze. Die Kennzahlen beschreiben die letzte Stage. Mit Stages gilt die Baseline-Anzahl nicht."
+      "help": "Stage-Grenzen: die Nummer des letzten Punkts jeder Stage, getrennt durch Komma, Semikolon oder Leerzeichen, etwa 12, 25. Gezählt wird über die gezeichneten Punkte ab 1. Es zählen nur ganze Zahlen größer als 0 und kleiner als die Punktzahl; bleibt keine übrig, rechnet die Karte ohne Stages. Jede Stage bekommt eigene Mittellinie und Grenzen aus ihren Punkten und wird nur an ihnen gemessen, Muster laufen nicht über eine Grenze. Die Kennzahlen beschreiben die letzte Stage. Mit Stages gilt die Baseline-Anzahl nicht. Ist eine Stage-Spalte gewählt und lesbar, gilt sie statt dieser Grenzen."
+    },
+    "stageRef": {
+      "help": "Die Stage-Spalte: eine Spalte mit dem Namen der Stage je Zeile, etwa Ausgangssituation und Umstellung, aus derselben Zeile wie die Fehlerzahl. Bei jedem Wechsel des Werts beginnt eine neue Stage, auch wenn ein Name wiederkehrt. Eine leere Zelle setzt die laufende Stage fort; leere Zellen vor dem ersten Namen bilden eine Stage ohne Namen. Zeilen, die nicht gezeichnet werden, zählen nicht. Die Namen stehen über den Abschnitten der Karte, der Name der letzten Stage auch an den Kennzahlen. Die Spalte hat Vorrang vor den Stage-Grenzen; diese bleiben gespeichert und gelten wieder, sobald die Spalte abgewählt oder nicht lesbar ist. Enthält sie nur einen Wert, rechnet die Karte ohne Stages. Leer für keine."
+    },
+    "labelRef": {
+      "help": "Die Beschriftungs-Spalte: eine Spalte mit Datum, Uhrzeit, Schicht oder anderem Text, aus derselben Zeile wie die Fehlerzahl. Die x-Achse zeigt ihre Einträge statt der laufenden Nummer und trägt den Namen der Spalte; Einträge, die sich überdecken würden, entfallen. Die Punkte behalten gleiche Abstände, die Achse ist also keine Zeitskala. Beim Zeigen auf einen Punkt steht der Eintrag neben der Nummer. Am Ergebnis ändert sie nichts. Leer für keine; ist die Spalte leer oder nicht lesbar, zählt die Achse weiter die Nummern."
     },
     "historicalP": {
       "help": "Der historische Anteil fehlerhafter Einheiten für die p- und die np-Karte, eine Zahl von 0 bis 1, etwa 0,0257. Mittellinie und Grenzen kommen dann aus diesem Wert statt aus den Daten (bei np ist die Mittellinie n · p), und neue Daten verschieben sie nicht. Mit Stages gilt er nur in der letzten Stage. Die Baseline-Anzahl gilt dann nicht. Er bleibt auch nach einem Wechsel der Spalte stehen. Leer heißt: aus den Daten."
@@ -32,13 +38,13 @@
       "help": "Die angehakten Regeln, eine Liste aus 1 (ein Punkt jenseits UCL oder LCL), 2 (9 Punkte in Folge auf derselben Seite der Mittellinie), 3 (6 Anstiege oder 6 Abfälle in Folge, also 7 Punkte), 5 (2 von 3 Punkten jenseits 2σ, gleiche Seite) und 6 (4 von 5 Punkten jenseits 1σ, gleiche Seite). Eine Verletzung ist nur der Punkt, der das Muster vollendet, und jeder weitere, der es fortsetzt, nicht die Punkte davor. Vorbelegt ist nur Regel 1. Die Regeln 4, 7 und 8 gibt es bei Attributkarten nicht: bei gezählten Daten sind gleiche Nachbarwerte häufig, Regel 4 (abwechselnd steigend und fallend) wäre damit unzuverlässig; 7 und 8 sind nicht vorgesehen. Die Regeln 5 und 6 werden nur bei gleichbleibendem σ geprüft, also nicht bei p und u mit wechselnder Stichprobengröße (dort sind die Grenzen je Punkt verschieden), und nicht bei σ = 0; sie werden dann still übersprungen, auch wenn sie angehakt sind."
     },
     "activeColumnSlots": {
-      "help": "Die Spaltenfelder, die für den aktuellen Kartentyp gelten: defectsRef immer, sizeRef nur bei p und u."
+      "help": "Die Spaltenfelder, die für den aktuellen Kartentyp gelten: defectsRef, stageRef und labelRef immer, sizeRef nur bei p und u."
     },
     "activeParams": {
       "help": "Die Einstellungen, die für den aktuellen Kartentyp gelten: chartTypeId, baselineCount, stagesText, enabledRules, dazu constantN nur bei np und der historische Wert des Kartentyps (historicalP bei p und np, historicalC bei c, historicalU bei u)."
     },
     "pickableColumns": {
-      "help": "Je Spaltenfeld (defectsRef, sizeRef) die Spalten, die es annimmt, jeweils { key, name }; der Schlüssel ist instanceId|sheetId|columnId."
+      "help": "Je Spaltenfeld (defectsRef, sizeRef, stageRef, labelRef) die Spalten, die es annimmt, jeweils { key, name }; der Schlüssel ist instanceId|sheetId|columnId."
     },
     "result": {
       "help": "Das gerechnete Ergebnis, jede Kennzahl unter keys einzeln beschrieben; null ohne die nötigen Spalten oder mit weniger als 2 verwertbaren Punkten."
@@ -125,6 +131,7 @@
       "statistic": "Die gezeichnete Größe: proportion (Anteil, p-Karte), count (Anzahl, np- und c-Karte) oder rate (Fehler je Einheit, u-Karte).",
       "valid": "Die Zahl der verwerteten Punkte. Bei np und c sind es die Zahlen der Fehlerspalte (leere und nicht numerische Zellen sind aussortiert), bei p und u die Zeilen, in denen Fehlerzahl und Stichprobenumfang Zahlen sind und der Umfang größer als 0 ist. Die Kachel Verletzungen nennt sie als Gesamtzahl.",
       "stages": "Die verwendeten Stage-Grenzen als Nummern des letzten Punkts jeder Stage, aufsteigend und ohne Doppelte; Grenzen außerhalb der Punkte sind weggelassen. Leer ohne Stages. Mittellinie, Grenzen und σ des Ergebnisses beschreiben die letzte Stage.",
+      "stageNames": "Die Namen der Stages aus der Stage-Spalte in ihrer Reihenfolge, leerer Text für eine Stage ohne Namen. Leer ohne Stage-Spalte oder ohne Stages.",
       "fixed": "Wahr, wenn die Mittellinie aus dem historischen Wert des Kartentyps kommt statt aus den Daten (mit Stages: die der letzten).",
       "cl": "Die Mittellinie, aus der Baseline gerechnet: bei p der Anteil p̄ = Summe der Fehler / Summe der Umfänge, bei np n · p̄, bei c der Mittelwert c̄ der Fehlerzahlen, bei u ū = Summe der Fehler / Summe der Umfänge. Die Kachel CL (Mittellinie) zeigt sie mit vier Nachkommastellen. Ist ein historischer Wert gesetzt, tritt er an die Stelle von p̄, c̄ oder ū.",
       "ucl": "Die obere Eingriffsgrenze UCL = Mittellinie + 3σ, mit σ = √(p̄ · (1 − p̄) / n) bei p, √(n · p̄ · (1 − p̄)) bei np, √c̄ bei c und √(ū / n) bei u. Sie gilt für alle Punkte gleich und ist nur dann eine Zahl. Wechseln die Grenzen je Punkt (p und u mit ungleichen Stichprobenumfängen), ist sie leer, ebenso LCL und σ; die Grenzen je Punkt stehen bei den einzelnen Punkten. Die Kachel UCL / LCL zeigt dann unter der Beschriftung UCL̄ / LCL̄ das Mittel der Grenzen je Punkt, nicht diesen leeren Wert.",
@@ -142,12 +149,15 @@
       "result": "Das ungerundete Ergebnis des Kartentyps: die gezeichneten Werte, Mittellinie, Grenzen und σ; Grenzen und σ stehen als Liste je Punkt, wenn sie wechseln.",
       "last": "Das Ergebnis der letzten Stage; ohne Stages dasselbe wie result.",
       "stages": "Die verwendeten Stage-Grenzen, leer ohne Stages.",
+      "stageNames": "Die Namen der Stages aus der Stage-Spalte in ihrer Reihenfolge, leerer Text für eine Stage ohne Namen. Leer ohne Stage-Spalte oder ohne Stages.",
+      "stageColumn": "Wahr, wenn die Stage-Spalte gilt; falsch ohne sie oder wenn sie nicht lesbar ist.",
       "fixed": "Wahr, wenn der historische Wert gilt.",
       "ct": "Die Beschreibung des Kartentyps, mit dem gerechnet wurde.",
       "violations": "Die Regelverletzungen nach den angehakten Regeln. Ein Paar aus Punkt und Regel kann mehrfach vorkommen; ohne Doppelte stehen sie im Ergebnis.",
       "n": "Die Stichprobenumfänge: bei p und u einer je Punkt, bei np der eine für alle Punkte, bei c leer.",
       "valid": "Die Zahl der verwerteten Punkte.",
-      "rows": "Je Punkt die Zeilen-ID seiner Arbeitsblatt-Zeile in der Defektspalte; null, solange das Arbeitsblatt noch keine Zeilen-IDs hat."
+      "rows": "Je Punkt die Zeilen-ID seiner Arbeitsblatt-Zeile in der Defektspalte; null, solange das Arbeitsblatt noch keine Zeilen-IDs hat.",
+      "positions": "Je Punkt die Zeile im Arbeitsblatt, gezählt ab 0; nicht gezeichnete Zeilen fehlen."
     },
     "Point": {
       "value": "Der gezeichnete Wert des Punkts: Anteil (p), Anzahl (np, c) oder Fehler je Einheit (u).",

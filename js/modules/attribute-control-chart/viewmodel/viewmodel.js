@@ -12,6 +12,7 @@ import { todayISO } from '../../../core/local-date.js';
 import { requireIndex } from '../../../core/validate.js';
 import { getAttributeChartType, ATTRIBUTE_CHART_TYPES, ATTRIBUTE_NELSON_RULES } from '../../../engines/attribute-control-chart-engine.js';
 import { columnOptions, columnName } from '../../../core/source-columns.js';
+import { pointLabels } from '../../../core/point-labels.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { annotationsOf, storedAnnotationsOf, rowOfPoint, withAnnotation } from '../domain/annotations.js';
@@ -20,7 +21,7 @@ import { UiState } from './state.js';
 import { kpisOf, badgeOf, violationRowsOf, controlChartOf } from './present.js';
 
 /** Filter eines Spaltenfeldes aus dem Schema (eine Quelle für Picker und Lesefläche). */
-const filterOf = (spec) => ({ types: [...spec.types], minCount: spec.minCount });
+const filterOf = (spec) => ({ types: [...spec.types], ...(spec.minCount == null ? {} : { minCount: spec.minCount }) });
 
 /** Name der gelesenen Spalte, `null` ohne Bezug oder Spalte. */
 const nameOf = (src, ref) => columnName(src, ref);
@@ -87,12 +88,14 @@ export default createModule({
   view(ctx) {
     /** Globale Texte (Regeln, Punkt- und Regelbeschriftung). */
     const gt = (key, params) => ctx.i18n.t(key, params);
+    /** Labels of the plotted points from the label column; null without one or without text. */
+    const axisOf = (scope) => pointLabels(ctx.source, scope.model.defectsRef, scope.model.labelRef, ctx.i18n.getLanguage(), scope.analysis?.positions);
     return {
       computed: {
         /** Je Spaltenfeld die wählbaren Spalten `{ key, name }`. */
         pickableColumns() {
           const f = State.schema.fields;
-          return { defectsRef: columnOptions(ctx.source, filterOf(f.defectsRef)), sizeRef: columnOptions(ctx.source, filterOf(f.sizeRef)) };
+          return Object.fromEntries(['defectsRef', 'sizeRef', 'stageRef', 'labelRef'].map((slot) => [slot, columnOptions(ctx.source, filterOf(f[slot]))]));
         },
       },
       /** Optionen der Kartentyp-Auswahl, eine Quelle mit der Engine. */
@@ -111,8 +114,19 @@ export default createModule({
       get freezeTarget() { return this.frozen ? 'false' : 'true'; },
       get freezeText() { return this.t(this.frozen ? 'unfreeze' : 'freeze'); },
       get centerFor() { return this.t(this.kpis?.fixed ? 'statCenterFixed' : `statCenterFor_${this.model.chartTypeId}`); },
-      /** " (Stage n)" behind the labels of the center line and the limits, empty without stages. */
-      get stageHint() { return this.kpis?.stage ? ` (${this.t('stageN', { n: this.kpis.stage })})` : ''; },
+      /** Note on the stage column: it wins over typed boundaries, or it cannot be read; empty otherwise. */
+      get stageColumnNote() {
+        if (!this.model.stageRef || !this.kpis) return '';
+        if (!this.analysis.stageColumn) return this.t('stageColumnUnreadable');
+        return this.model.stagesText.trim() ? this.t('stageColumnWins') : '';
+      },
+      /** Note that the label column gives no label; empty otherwise. */
+      get labelColumnNote() {
+        if (!this.model.labelRef || !this.kpis) return '';
+        return axisOf(this) ? '' : this.t('labelColumnUnreadable');
+      },
+      /** " (Stage n)" or the stage name behind the labels of the center line and the limits, empty without stages. */
+      get stageHint() { return this.kpis?.stage ? ` (${this.kpis.stageName || this.t('stageN', { n: this.kpis.stage })})` : ''; },
       get kpis() { return kpisOf(this.analysis, ctx.i18n.getLanguage()); },
       get validText() { return this.t('statOf', { total: this.kpis?.valid ?? 0 }); },
       get violationKpiClass() { return this.kpis?.violationCount === 0 ? 'dmike-kpi--good' : 'dmike-kpi--bad'; },
@@ -120,7 +134,7 @@ export default createModule({
       get chartTitle() { return this.t(`subchart_${this.model.chartTypeId}`, { col: nameOf(ctx.source, this.model.defectsRef) ?? '' }); },
       /** Alter Schlüssel, unter dem die Regelkarte früher gespeichert wurde. */
       legacyEditKeys: { control: 'control-chart' },
-      get controlChart() { return controlChartOf(this.analysis, this.model, this.t); },
+      get controlChart() { return controlChartOf(this.analysis, this.model, this.t, ctx.i18n.getLanguage(), this.kpis ? axisOf(this) : null); },
       get violationRows() { return violationRowsOf(this.analysis, gt, annotationsOf(this.model, this.analysis?.rows ?? null), ctx.i18n.getLanguage()); },
       get violationsHeader() { return `⚑ ${this.t('violationsTitle', { count: this.violationRows.length })}`; },
       get showViolations() { return Boolean(this.kpis) && this.violationRows.length > 0; },
