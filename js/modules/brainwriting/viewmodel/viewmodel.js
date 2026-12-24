@@ -11,6 +11,7 @@ import { IDEAS_PER_ROUND, MAX_PARTICIPANTS, MIN_PARTICIPANTS, State } from '../d
 import { isWritten } from '../domain/rotation.js';
 import { pointsOf } from '../domain/votes.js';
 import { handoverTasks, handoverView } from './handover.js';
+import { printView } from './print.js';
 import { UiState } from './state.js';
 import { timerView } from './timer.js';
 import { votesView } from './votes.js';
@@ -46,7 +47,7 @@ export default createModule({
     table() { return toRows(this.model, this.t); },
     tree() { return toTree(this.model); },
   },
-  view: [handoverView, votesView, timerView, /** @type {import('../../../core/template-module.js').ViewFn<BrainwritingModel, {}>} */ ((ctx) => ({
+  view: [handoverView, votesView, timerView, printView, /** @type {import('../../../core/template-module.js').ViewFn<BrainwritingModel, {}>} */ ((ctx) => ({
     tabs: ['collect', 'select'],
     /** @param {string} name @returns {string} a DOM id of this instance */
     fieldId(name) { return `brainwriting-${name}-${ctx.instanceId}`; },

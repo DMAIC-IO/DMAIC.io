@@ -335,6 +335,29 @@ suite('brainwriting view — timer', () => {
   });
 });
 
+suite('brainwriting view — blank sheets', () => {
+  test('prints a page per person without ideas, named by the rotation, and clears up', async () => {
+    const h = await mount({ ...FULL, question: '<b>Pizza?</b>' });
+    const real = window.print;
+    let printed = 0;
+    window.print = () => { printed++; };
+    try {
+      h.$('[data-action="print-sheets"]').click();
+      h.$('[data-action="print-sheets"]').click();
+      const pages = [...document.querySelectorAll('.brainwriting-print__sheet')];
+      assertDeepEqual([printed, pages.length], [2, 3]);
+      const cells = [...pages[1].querySelectorAll('tbody tr')].map((r) => [...r.cells].map((c) => c.textContent));
+      assertDeepEqual(cells, [['1', 'Ben', '', '', ''], ['2', 'Person 3', '', '', ''], ['3', 'Anna', '', '', '']]);
+      assertDeepEqual([pages[1].querySelector('h1').textContent, pages[1].querySelector('p').textContent], ['<b>Pizza?</b>', tr('sheetOf', { name: 'Ben' })]);
+      window.dispatchEvent(new Event('afterprint'));
+      assertEqual(document.querySelector('.brainwriting-print'), null);
+      h.$('[data-action="print-sheets"]').click();
+      unmountAll();
+      assertEqual(document.querySelector('.brainwriting-print'), null);
+    } finally { window.print = real; unmountAll(); }
+  });
+});
+
 suite('brainwriting view — hand-over', () => {
   /** A project with other instances: `list`, `read` and the stacks sent. @param {Record<string, any>} others @param {any} answer */
   const project = (others, answer) => {

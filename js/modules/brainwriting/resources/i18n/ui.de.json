@@ -66,6 +66,9 @@
   "timerPause": "Anhalten",
   "timerReset": "Zurücksetzen",
   "timeUp": "Die fünf Minuten sind um. Geben Sie die Blätter weiter.",
+  "printSheets": "Leere Blätter drucken",
+  "printSheetsHint": "Ein Blatt im Querformat je Person, mit einer Zeile je Runde",
+  "printIdea": "Idee {n}",
   "invariants": {
     "uniqueIds": "Jede Person und jede Idee braucht eine eigene, nicht leere id.",
     "knownPlaces": "Jede Idee gehört auf ein vorhandenes Blatt und in eine vorhandene Runde, höchstens 3 je Blatt und Runde.",

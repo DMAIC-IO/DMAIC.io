@@ -50,6 +50,7 @@
           <span class="brainwriting__timer" role="timer" data-timer :class="{ 'brainwriting__timer--over': isTimeUp }" :aria-label="t('timer')" x-text="timerText"></span>
           <button class="btn btn--secondary btn--sm" type="button" data-action="toggle-timer" @click="toggleTimer()" x-text="timerAction"></button>
           <button class="btn btn--secondary btn--sm" type="button" data-action="reset-timer" @click="resetTimer()" x-text="t('timerReset')"></button>
+          <button class="btn btn--secondary btn--sm" type="button" data-action="print-sheets" :title="t('printSheetsHint')" @click="printBlankSheets()" x-text="t('printSheets')"></button>
           <span class="brainwriting__note" x-text="t('roundRule')"></span>
         </div>
         <div class="brainwriting__sheets">

@@ -167,3 +167,91 @@
 .brainwriting__row--selected {
   background: var(--color-accent-light);
 }
+
+/* ── Blank sheets on paper ────────────────────────────────── */
+
+.brainwriting-print {
+  display: none;
+}
+
+@page brainwriting-sheet {
+  size: a4 landscape;
+  margin: 10mm;
+}
+
+@media print {
+  /* Only the sheets, on as many pages as there are people. */
+  html:has(.brainwriting-print),
+  body:has(> .brainwriting-print) {
+    display: block;
+    height: auto;
+    overflow: visible;
+    background: none;
+  }
+
+  body:has(> .brainwriting-print) > :not(.brainwriting-print) {
+    display: none !important;
+  }
+
+  /* Black on white, also in the dark theme. */
+  .brainwriting-print {
+    display: block;
+    color: CanvasText;
+    color-scheme: light;
+  }
+
+  .brainwriting-print__sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 3mm;
+    height: 188mm;
+    overflow: hidden;
+    page: brainwriting-sheet;
+    break-inside: avoid;
+  }
+
+  .brainwriting-print__sheet:not(:last-child) {
+    break-after: page;
+  }
+
+  .brainwriting-print__question,
+  .brainwriting-print__owner,
+  .brainwriting-print__rule {
+    margin: 0;
+    font-size: 11pt;
+    overflow-wrap: anywhere;
+  }
+
+  .brainwriting-print__question {
+    font-size: 16pt;
+  }
+
+  .brainwriting-print__table {
+    flex: 1;
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 11pt;
+  }
+
+  .brainwriting-print__table th,
+  .brainwriting-print__table td {
+    padding: 1mm 2mm;
+    border: 1px solid CanvasText;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  .brainwriting-print__table thead {
+    height: 8mm;
+  }
+
+  .brainwriting-print__round {
+    width: 20mm;
+  }
+
+  .brainwriting-print__writer {
+    width: 36mm;
+  }
+}
