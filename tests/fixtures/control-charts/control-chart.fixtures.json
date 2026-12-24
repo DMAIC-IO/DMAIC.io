@@ -192,6 +192,7 @@
     },
     {
       "id": "cc_standard_xbar_s_n10",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package qcc 2.7, qcc(type = xbar, S): xbar.cl, xbar.ucl, xbar.lcl, s.cl, s.ucl, s.lcl", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "X̄-S chart, subgroup size 10, 6 subgroups",
       "reference": "Montgomery, Statistical Quality Control",
@@ -444,6 +445,7 @@
     },
     {
       "id": "cc_edge_xbar_s_max_n25",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package qcc 2.7, qcc(type = xbar, S): xbar.cl, xbar.ucl, xbar.lcl, s.cl, s.ucl, s.lcl", "retrieved_at": "2026-12-24" },
       "tier": "edge",
       "description": "X̄-S with maximum allowed subgroup size n=25",
       "inputs": {
@@ -1639,6 +1641,34 @@
         "mr.ucl": 0,
         "mr.lcl": 0,
         "mr.sigma": 0
+      }
+    },
+    {
+      "id": "cc_nist_flowrate",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc322.htm: i.cl, i.ucl, i.lcl, mr.cl", "retrieved_at": "2026-12-24" },
+      "tier": "standard",
+      "description": "I-MR chart of the NIST handbook: flow rate, 10 batches",
+      "reference": "https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc322.htm",
+      "inputs": {
+        "mode": "i-mr",
+        "values": [
+          49.6,
+          47.6,
+          49.9,
+          51.3,
+          47.8,
+          51.2,
+          52.6,
+          52.4,
+          53.6,
+          52.1
+        ]
+      },
+      "expected": {
+        "i.cl": 50.81,
+        "i.ucl": 55.80408983451537,
+        "i.lcl": 45.81591016548463,
+        "mr.cl": 1.8777777777777784
       }
     }
   ]

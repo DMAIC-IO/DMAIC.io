@@ -24,6 +24,7 @@
   "test_cases": [
     {
       "id": "chi2var_standard_equal",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package EnvStats 3.0.0, varTest: statistic, pValue, df, sampleVariance, ci", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "Sample variance close to hypothesized σ₀² — should not reject",
       "reference": "SciPy scipy.stats.chi2",
@@ -58,6 +59,7 @@
     },
     {
       "id": "chi2var_standard_variance_too_large",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package EnvStats 3.0.0, varTest: statistic, pValue, df, sampleVariance, ci", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "Sample variance clearly greater than σ₀² — should reject",
       "reference": "SciPy scipy.stats.chi2",
@@ -92,6 +94,7 @@
     },
     {
       "id": "chi2var_standard_variance_too_small",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package EnvStats 3.0.0, varTest: statistic, pValue, df, sampleVariance, ci", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "Sample variance clearly smaller than σ₀² — should reject",
       "reference": "SciPy scipy.stats.chi2",

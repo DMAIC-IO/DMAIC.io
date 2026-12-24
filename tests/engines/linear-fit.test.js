@@ -1,18 +1,24 @@
 /**
- * Least-squares line of one x: against NumPy (`polyfit`), with a large offset,
+ * Least-squares line of one x: against SciPy (`linregress`), with a large offset,
  * and the cases without a line.
  */
-import { suite, test, assertEqual, assertClose, assertDeepEqual } from '../test-utils.js';
+import { suite, test, assertAlmostEqual, assertEqual, assertClose, assertDeepEqual } from '../test-utils.js';
 import { linearFit, fitValue } from '../../js/engines/linear-fit.js';
 
+const data = await (await fetch(new URL('../fixtures/regression/least-squares-line.fixtures.json', import.meta.url))).json();
+
 suite('linear-fit', () => {
-  test('intercept, slope and R² as NumPy gives them', () => {
+  for (const tc of data.test_cases) {
+    test(`${tc.id}: ${tc.description}`, () => {
+      const f = linearFit(tc.inputs.x, tc.inputs.y);
+      for (const [key, value] of Object.entries(tc.expected)) assertAlmostEqual(f[key], value, data.tolerances.default, key);
+    });
+  }
+
+  test('number of points and range of x', () => {
     const f = linearFit([1, 2, 3, 4, 5], [2.1, 3.9, 6.2, 7.8, 10.1]);
     assertEqual(f.problem, null);
     assertEqual(f.n, 5);
-    assertClose(f.intercept, 0.05, 1e-12);
-    assertClose(f.slope, 1.99, 1e-12);
-    assertClose(f.r2, 0.997305328900977, 1e-12);
     assertDeepEqual([f.xMin, f.xMax], [1, 5]);
   });
 

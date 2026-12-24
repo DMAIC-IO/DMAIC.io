@@ -20,6 +20,7 @@
   "test_cases": [
     {
       "id": "acc_p_constant_n",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package qcc 2.7, qcc(type = p, np, c, u): p.cl, p.ucl_mean, p.lcl_mean", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "p-chart, constant n=50, hand-verified CL/UCL/LCL",
       "reference": "Hand-verified",
@@ -51,6 +52,7 @@
     },
     {
       "id": "acc_p_variable_n",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package qcc 2.7, qcc(type = p, np, c, u): p.cl, p.ucl_mean, p.lcl_mean", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "p-chart with varying subgroup sizes — variable limits, mean reported",
       "reference": "Hand-verified",
@@ -746,6 +748,48 @@
         "p.lcl_mean": 0,
         "p.sigma_mean": 0,
         "p.variableLimits": true
+      }
+    },
+    {
+      "id": "acc_c_nist_wafers",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc331.htm: c.cl, c.ucl_mean, c.lcl_mean", "retrieved_at": "2026-12-24" },
+      "tier": "standard",
+      "description": "c chart of the NIST handbook: defects on 25 wafers",
+      "reference": "https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc331.htm",
+      "inputs": {
+        "mode": "c",
+        "defects": [
+          16,
+          14,
+          28,
+          16,
+          12,
+          20,
+          10,
+          12,
+          10,
+          17,
+          19,
+          17,
+          14,
+          16,
+          15,
+          13,
+          14,
+          16,
+          11,
+          20,
+          11,
+          19,
+          16,
+          31,
+          13
+        ]
+      },
+      "expected": {
+        "c.cl": 16,
+        "c.ucl_mean": 28,
+        "c.lcl_mean": 4
       }
     }
   ],

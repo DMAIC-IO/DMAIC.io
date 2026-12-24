@@ -16,6 +16,7 @@
   "test_cases": [
     {
       "id": "pareto_4dominated_1front",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package emoa 0.5.3, is_dominated: 0, 1, 2, 3, length", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "Classic 5-point textbook front (4 non-dominated, 1 dominated)",
       "inputs": {
@@ -52,6 +53,7 @@
     },
     {
       "id": "pareto_3points_all_front",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package emoa 0.5.3, is_dominated: 0, 1, 2, length", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "Three mutually non-dominated points",
       "inputs": {
@@ -233,6 +235,7 @@
     },
     {
       "id": "pareto_stress_n200",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package emoa 0.5.3, is_dominated: 0, 1, 2, 3, 4, 5, length", "retrieved_at": "2026-12-24" },
       "tier": "stress",
       "description": "stress tier",
       "inputs": {

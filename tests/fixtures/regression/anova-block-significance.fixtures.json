@@ -939,6 +939,62 @@
         "type": "TypeError",
         "message_contains": ""
       }
+    },
+    {
+      "id": "abs_statsmodels_covariate",
+      "evidence": { "kind": "scipy", "source": "statsmodels anova_lm(without, with the factor); statsmodels 0.14.6: ss, df, ms, fStat, pValue", "retrieved_at": "2026-12-24" },
+      "tier": "standard",
+      "description": "Three-level factor beside a covariate, unbalanced",
+      "reference": "statsmodels anova_lm(without, with the factor)",
+      "inputs": {
+        "ols": {
+          "beta": [
+            4.339989576353219,
+            0.9590350681259747,
+            -0.057456630183900625,
+            1.3351946988310637
+          ],
+          "MSE": 0.04685782890328348,
+          "dfError": 8,
+          "XtXinv": [
+            [
+              0.4932618568982211,
+              -0.14756905665996597,
+              -0.02255974983247687,
+              0.060382696746333266
+            ],
+            [
+              -0.14756905665996597,
+              0.05360732633459915,
+              0.006849825031643166,
+              -0.029335120244211206
+            ],
+            [
+              -0.02255974983247687,
+              0.006849825031643166,
+              0.1712456257910805,
+              -0.06671133943861221
+            ],
+            [
+              0.060382696746333266,
+              -0.029335120244211206,
+              -0.06671133943861221,
+              0.16975653339289704
+            ]
+          ]
+        },
+        "columnIndices": [
+          2,
+          3
+        ]
+      },
+      "expected": {
+        "ss": 12.007153497805986,
+        "df": 2,
+        "ms": 6.003576748902993,
+        "fStat": 128.12323766204847,
+        "pValue": 8.400848164264198e-07
+      }
     }
   ]
 }

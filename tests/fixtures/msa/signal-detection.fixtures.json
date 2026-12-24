@@ -17,6 +17,7 @@
   "test_cases": [
     {
       "id": "hautus-log-linear",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package psycho 0.6.1, dprime: dPrime, criterion", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "SDT baseline (hits=25/30, fas=3/30) - no edge, no correction",
       "inputs": {

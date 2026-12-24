@@ -1276,6 +1276,36 @@
         "overdispersed": false,
         "severe": false
       }
+    },
+    {
+      "id": "od_statsmodels_poisson",
+      "evidence": { "kind": "scipy", "source": "statsmodels GLM(family=Poisson()).fit(scale=\"X2\"); statsmodels 0.14.6: pearsonChi2, df, ratio", "retrieved_at": "2026-12-24" },
+      "tier": "standard",
+      "description": "Poisson regression of scattered counts",
+      "reference": "statsmodels GLM(Poisson), scale=\"X2\"",
+      "inputs": {
+        "pearsonResid": [
+          0.01414941927684015,
+          -1.4071565485073148,
+          -1.2381906382588552,
+          1.546976893585416,
+          -0.9804492520432837,
+          1.6392793714957257,
+          -1.5529856649440008,
+          1.869398757038994,
+          -1.849950643786895,
+          2.17391790653958,
+          -2.232567828191724,
+          1.7625524825323478
+        ],
+        "n": 12,
+        "p": 2
+      },
+      "expected": {
+        "pearsonChi2": 31.700663915994728,
+        "df": 10,
+        "ratio": 3.1700663915994762
+      }
     }
   ]
 }

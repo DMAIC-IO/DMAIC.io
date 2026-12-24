@@ -15,9 +15,9 @@ export const PROCEDURES = [
   { id: 'model-from-specification', engine: 'regression-engine', fixtures: fx('nist-strd/linear-regression') },
   { id: 'regression-centered-tests', engine: 'regression-engine', fixtures: fx('regression/centered-tests') },
   { id: 'regression-standardized-residuals', engine: 'regression-engine', fixtures: fx('regression/standardized-residuals') },
-  { id: 'least-squares-line', engine: 'linear-fit', fixtures: [] },
+  { id: 'least-squares-line', engine: 'linear-fit', fixtures: fx('regression/least-squares-line') },
   { id: 'split-plot', engine: 'split-plot-engine', fixtures: fx('doe/split-plot') },
-  { id: 'lenth-limit', engine: 'lenth-engine', fixtures: [] },
+  { id: 'lenth-limit', engine: 'lenth-engine', fixtures: fx('doe/lenth') },
 
   { id: 'one-way-model-summary', engine: 'anova-engine', fixtures: fx('hypothesis/one-way-anova') },
   { id: 'studentized-range', engine: 'math-utils', fixtures: fx('hypothesis/studentized-range') },
@@ -27,14 +27,14 @@ export const PROCEDURES = [
   { id: 'sample-size-attribute', engine: 'attribute-power-engine', fixtures: fx('attribute/sample-size-attribute') },
   { id: 'power-of-a-finished-test', engine: 'hypothesis-test-engine', fixtures: fx('hypothesis/test-power') },
 
-  { id: 'normal-distribution-precise', engine: 'normal-precise', fixtures: [] },
+  { id: 'normal-distribution-precise', engine: 'normal-precise', fixtures: fx('distributions/normal-precise') },
   { id: 'distribution-fit', engine: 'distribution-fit-engine', fixtures: fx('distributions/distribution-fit') },
   { id: 'box-cox', engine: 'box-cox-engine', fixtures: fx('distributions/data-transformation') },
   { id: 'johnson-fit', engine: null, fixtures: fx('distributions/johnson-fit') },
 
   { id: 'nonnormal-capability', engine: 'nonnormal-capability-engine', fixtures: fx('capability/nonnormal') },
   { id: 'sigma-within', engine: 'sigma-within-engine', fixtures: fx('capability/cp') },
-  { id: 'unbiasing-constants', engine: 'spc-unbiasing-constants', fixtures: [] },
+  { id: 'unbiasing-constants', engine: 'spc-unbiasing-constants', fixtures: fx('control-charts/unbiasing-constants') },
 
   { id: 'gauge-rr-without-operator', engine: 'msa-typ2-engine', fixtures: fx('msa/grr-typ3') },
 
@@ -54,6 +54,7 @@ export const LAB_FIXTURES = {
   // Cp and Cpk come from the same analysis; the qcc example of the cp file states both.
   cpk: fx('capability/cp'),
   'one-way-anova': fx('nist-strd/one-way-anova'),
+  'time-weighted-chart': fx('control-charts/time-weighted-nist'),
   'logistic-regression': fx('glm/glm-logistic-solder'),
   'poisson-regression': fx('glm/glm-poisson-defects'),
 };

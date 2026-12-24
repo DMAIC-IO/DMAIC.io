@@ -6,7 +6,16 @@
 import { suite, test, assert, assertEqual } from '../test-utils.js';
 import { D2, D3, D4, C4_PRIME } from '../../js/engines/spc-unbiasing-constants.js';
 
+const data = await (await fetch(new URL('../fixtures/control-charts/unbiasing-constants.fixtures.json', import.meta.url))).json();
+const TABLES = { d2: D2, d3: D3, d4: D4, c4prime: C4_PRIME };
+
 suite('SPC unbiasing constants — Minitab table values', () => {
+  for (const tc of data.test_cases) {
+    test(tc.description, () => {
+      tc.inputs.n.forEach((n, k) => assertEqual(TABLES[tc.inputs.constant][n], tc.expected.values[k], `n = ${n}`));
+    });
+  }
+
   test('table sizes: n = 2 … 100, N = 2 … 500', () => {
     assertEqual(D2.length, 101);
     assertEqual(D3.length, 101);
@@ -14,18 +23,6 @@ suite('SPC unbiasing constants — Minitab table values', () => {
     assertEqual(C4_PRIME.length, 501);
     assertEqual(D2[1], null);
     assertEqual(C4_PRIME[1], null);
-  });
-
-  test('printed d2/d3/d4 are used as printed', () => {
-    assertEqual(D2[2], 1.128);
-    assertEqual(D2[5], 2.326);
-    assertEqual(D2[25], 3.931);
-    assertEqual(D2[50], 4.498);
-    assertEqual(D3[2], 0.8525);
-    assertEqual(D3[5], 0.8641);
-    assertEqual(D4[2], 0.954);
-    assertEqual(D4[21], 3.73);
-    assertEqual(D4[25], 3.883);
   });
 
   test("c4′ spot values", () => {

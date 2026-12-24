@@ -14,6 +14,7 @@
   "test_cases": [
     {
       "id": "hampel_single_outlier",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.median_abs_deviation(scale=\"normal\"); scipy 1.18.0: median, mad, madScaled, threshold", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "Sample with a single very large value (100). MAD = 2.5; scaled MAD ≈ 3.7065; threshold k=3 → 11.1195.",
       "reference": "Hampel (1974), JASA 69(346), 383–393",
@@ -42,6 +43,7 @@
     },
     {
       "id": "hampel_clean_uniform",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.median_abs_deviation(scale=\"normal\"); scipy 1.18.0: median, mad, madScaled, threshold", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "Symmetric integer sequence — no values exceed the threshold",
       "reference": "Synthetic",
@@ -70,6 +72,7 @@
     },
     {
       "id": "hampel_degenerate_mad",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.median_abs_deviation(scale=\"normal\"); scipy 1.18.0: median, mad, madScaled, threshold", "retrieved_at": "2026-12-24" },
       "tier": "edge",
       "description": "More than half the values are identical → MAD = 0; method reports `degenerate: true`",
       "reference": "Synthetic",

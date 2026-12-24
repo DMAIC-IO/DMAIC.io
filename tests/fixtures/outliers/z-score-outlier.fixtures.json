@@ -14,6 +14,7 @@
   "test_cases": [
     {
       "id": "zscore_threshold_3_masked",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.zscore(ddof=1), tstd; scipy 1.18.0: mean, sd", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "Single extreme value 100 — at default threshold 3 the masking effect hides it (s is inflated).",
       "reference": "Synthetic — illustrates the masking pitfall",
@@ -40,6 +41,7 @@
     },
     {
       "id": "zscore_threshold_2",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.zscore(ddof=1), tstd; scipy 1.18.0: mean, sd", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "Lower threshold 2 — flags the extreme value 100 (Z = 2.836)",
       "reference": "Synthetic",
@@ -122,6 +124,7 @@
     },
     {
       "id": "zscore_stress_n1000",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.zscore(ddof=1), tstd; scipy 1.18.0: mean, sd, outliers", "retrieved_at": "2026-12-24" },
       "tier": "stress",
       "description": "stress tier",
       "inputs": {

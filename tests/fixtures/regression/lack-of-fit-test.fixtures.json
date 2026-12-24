@@ -1061,6 +1061,79 @@
       "expected": {
         "value": null
       }
+    },
+    {
+      "id": "lof_statsmodels_curved",
+      "evidence": { "kind": "scipy", "source": "statsmodels anova_lm(line, one mean per x); statsmodels 0.14.6: fStat, dfLoF, dfPE, ssLoF, ssPE, pValue", "retrieved_at": "2026-12-24" },
+      "tier": "standard",
+      "description": "Straight line through curved data, 2 to 3 replicates",
+      "reference": "statsmodels anova_lm(line, one mean per x)",
+      "inputs": {
+        "y": [
+          12.1,
+          11.6,
+          12.4,
+          19.8,
+          20.6,
+          26.1,
+          25.4,
+          25.9,
+          29.7,
+          30.3,
+          31.8,
+          32.5,
+          31.6
+        ],
+        "predicted": [
+          13.88791208791209,
+          13.88791208791209,
+          13.88791208791209,
+          18.85934065934066,
+          18.85934065934066,
+          23.830769230769228,
+          23.830769230769228,
+          23.830769230769228,
+          28.8021978021978,
+          28.8021978021978,
+          33.77362637362637,
+          33.77362637362637,
+          33.77362637362637
+        ],
+        "replicateGroups": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            5,
+            6,
+            7
+          ],
+          [
+            8,
+            9
+          ],
+          [
+            10,
+            11,
+            12
+          ]
+        ],
+        "dfError": 11
+      },
+      "expected": {
+        "fStat": 66.45478579391617,
+        "dfLoF": 3,
+        "dfPE": 8,
+        "ssLoF": 38.211501831501856,
+        "ssPE": 1.5333333333333357,
+        "pValue": 5.366785889615728e-06
+      }
     }
   ]
 }

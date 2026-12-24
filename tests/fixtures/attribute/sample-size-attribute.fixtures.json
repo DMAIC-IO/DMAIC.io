@@ -548,6 +548,7 @@
   },
   {
    "id": "proportionTwo_two-sided_0.032_0.0066_0.05_n500",
+   "evidence": { "kind": "r", "source": "R 4.4.1 package EnvStats 3.0.0, propTestPower: powerAtN", "retrieved_at": "2026-12-24" },
    "tier": "edge",
    "inputs": {
     "variant": "proportionTwo",
@@ -567,6 +568,7 @@
   },
   {
    "id": "proportionTwo_greater_0.032_0.0066_0.05_n500",
+   "evidence": { "kind": "r", "source": "R 4.4.1 package EnvStats 3.0.0, propTestPower: powerAtN", "retrieved_at": "2026-12-24" },
    "tier": "edge",
    "inputs": {
     "variant": "proportionTwo",
@@ -586,6 +588,7 @@
   },
   {
    "id": "proportionTwo_less_0.032_0.0066_0.05_n500",
+   "evidence": { "kind": "r", "source": "R 4.4.1 package EnvStats 3.0.0, propTestPower: powerAtN", "retrieved_at": "2026-12-24" },
    "tier": "edge",
    "inputs": {
     "variant": "proportionTwo",

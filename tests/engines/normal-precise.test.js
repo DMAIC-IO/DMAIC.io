@@ -1,12 +1,26 @@
 /**
  * D.Mike — High-precision normal distribution (normal-precise.js)
- * Reference values: R 4.x pnorm / qnorm.
+ * Reference values: SciPy (fixture file), R 4.x pnorm / qnorm, mpmath.
  */
 
 import { suite, test, assertAlmostEqual, assertEqual, assertTrue } from '../test-utils.js';
 import {
   lnNormalUpperTail, normalCdfPrecise, normalQuantilePrecise, normalUpperQuantileFromLn, normalUpperTailPrecise,
 } from '../../js/engines/normal-precise.js';
+
+const data = await (await fetch(new URL('../fixtures/distributions/normal-precise.fixtures.json', import.meta.url))).json();
+const FUNCTIONS = { cdf: normalCdfPrecise, upperTail: normalUpperTailPrecise, quantile: normalQuantilePrecise, lnUpperTail: lnNormalUpperTail };
+
+suite('normal-precise — as scipy.stats.norm', () => {
+  for (const tc of data.test_cases) {
+    const tolerance = data.tolerances.overrides[tc.tolerance_override] ?? data.tolerances.default;
+    test(`${tc.id}: ${tc.description}`, () => {
+      tc.inputs.x.forEach((x, k) => {
+        assertAlmostEqual(FUNCTIONS[tc.inputs.function](x), tc.expected.values[k], tolerance, `x = ${x}`);
+      });
+    });
+  }
+});
 
 suite('normal-precise — normalQuantilePrecise (AS241, as R qnorm)', () => {
   const cases = [
@@ -55,22 +69,7 @@ suite('normal-precise — normalCdfPrecise (Marsaglia 2004, as R pnorm)', () => 
   });
 });
 
-suite('normal-precise — normalUpperTailPrecise (reference: scipy.stats.norm.sf)', () => {
-  const cases = [
-    [0, 0.5],
-    [1, 0.15865525393145707],
-    [2.9999, 0.001350341282954925],
-    [3.0001, 0.0013494549132607172],
-    [5, 2.866515718791933e-07],
-    [10, 7.61985302416047e-24],
-    [30, 4.906713927147908e-198],
-    [-2, 0.9772498680518208],
-  ];
-  for (const [x, expected] of cases) {
-    test(`sf(${x})`, () => {
-      assertAlmostEqual(normalUpperTailPrecise(x), expected, { relative: 1e-12 });
-    });
-  }
+suite('normal-precise — normalUpperTailPrecise at the ends', () => {
   test('sf(-Infinity) = 1', () => {
     assertEqual(normalUpperTailPrecise(-Infinity), 1);
   });

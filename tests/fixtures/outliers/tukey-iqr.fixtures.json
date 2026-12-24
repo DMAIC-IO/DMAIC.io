@@ -14,6 +14,7 @@
   "test_cases": [
     {
       "id": "tukey_basic_single_high",
+      "evidence": { "kind": "scipy", "source": "numpy.quantile, scipy.stats.iqr; scipy 1.18.0: q1, median, q3, iqr", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "Single high outlier at 100, default factor k=1.5",
       "reference": "Tukey (1977), Exploratory Data Analysis",
@@ -44,6 +45,7 @@
     },
     {
       "id": "tukey_two_sided",
+      "evidence": { "kind": "scipy", "source": "numpy.quantile, scipy.stats.iqr; scipy 1.18.0: q1, median, q3, iqr", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "Both a low (-50) and a high (50) outlier",
       "reference": "Synthetic",
@@ -76,6 +78,7 @@
     },
     {
       "id": "tukey_extreme_factor3",
+      "evidence": { "kind": "scipy", "source": "numpy.quantile, scipy.stats.iqr; scipy 1.18.0: q1, median, q3, iqr", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "Stricter factor k=3 (Tukey 'extreme outlier' fence) on the same sample",
       "reference": "Tukey (1977)",

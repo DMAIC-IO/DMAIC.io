@@ -29,6 +29,7 @@
   "test_cases": [
     {
       "id": "ppk_standard_centered",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package SixSigma 0.11.1, ss.ca.cp, ss.ca.cpk: ppk, pp", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "Centered process — Pp ≈ Ppk (overall sample SD, n − 1)",
       "inputs": {
@@ -58,6 +59,7 @@
     },
     {
       "id": "ppk_standard_shifted",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package SixSigma 0.11.1, ss.ca.cp, ss.ca.cpk: ppk, pp", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "Off-center process — Ppk penalized",
       "inputs": {
@@ -87,6 +89,7 @@
     },
     {
       "id": "ppk_standard_cp_vs_pp_divergence",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package SixSigma 0.11.1, ss.ca.cp, ss.ca.cpk: ppk, pp", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "Same data as the Cp test — Cp/Cpk use σ within (MR̄/d2), Pp/Ppk the overall SD",
       "inputs": {
