@@ -30,9 +30,15 @@ suite('chart from table', () => {
     assertDeepEqual(chartChoices(null), []);
   });
 
+  test('the only column with numbers is no label: it would leave no value', () => {
+    const d = { title: 'T', columns: [col('a', 'text'), col('b', 'text'), col('v', 'numeric')], rows: [['x', 'y', 1]] };
+    for (const offer of chartChoices(d)) assertDeepEqual(keys(offer.x), ['a', 'b'], offer.module);
+    assertTrue(!isChartOf(d, { module: 'bar', x: 'v', y: 'v' }));
+  });
+
   test('yes/no columns are labels, not values', () => {
     const d = { title: 'T', columns: [col('flag', 'text'), col('v', 'numeric')], rows: [[true, 1], [false, 2]] };
-    assertDeepEqual(keys(chartChoices(d)[0].x), ['flag', 'v']);
+    assertDeepEqual(keys(chartChoices(d)[0].x), ['flag']);
     assertDeepEqual(keys(chartChoices(d)[0].y), ['v']);
   });
 

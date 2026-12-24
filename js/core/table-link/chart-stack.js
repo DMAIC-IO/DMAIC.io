@@ -35,8 +35,13 @@ export function chartChoices(descriptor) {
     return c.type !== 'text' && rows.every((r) => (r[i] ?? null) === null || typeof r[i] === 'number');
   });
   return CHARTS
-    .map(({ module, numericX }) => ({ module, x: numericX ? numeric : filled, y: numeric }))
-    .filter(({ x, y }) => y.length > 0 && x.length > 1);
+    .map(({ module, numericX }) => ({
+      module,
+      // A label column has to leave another column for the values.
+      x: (numericX ? numeric : filled).filter((c) => numeric.some((other) => other !== c)),
+      y: numeric,
+    }))
+    .filter(({ x }) => x.length > 0);
 }
 
 /**
