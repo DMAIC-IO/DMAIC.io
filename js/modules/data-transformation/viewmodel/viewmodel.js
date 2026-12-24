@@ -26,7 +26,7 @@ import { analyze } from '../domain/analyze.js';
 import { analyzeShift } from '../domain/shift.js';
 import { toRows, exportText, FILE_NAME } from '../io/export.js';
 import { UiState } from './state.js';
-import { RERUN_DELAY, SETTLE_MS, NEW_WORKSHEET, pause, failureText, statRows, statExportRows, normRow, alphaLine, shiftView } from './present.js';
+import { RERUN_DELAY, SETTLE_MS, NEW_WORKSHEET, pause, failureText, statRows, statExportRows, normRow, alphaLine, shiftView, shiftExportRows } from './present.js';
 
 /** @typedef {import('../domain/analyze.js').Result} Result */
 
@@ -190,6 +190,23 @@ export default createModule({
             { label: this.t('transformed'), type: 'numeric' },
           ],
           rows,
+        };
+      },
+
+      /**
+       * Table export of a shifted column with all its rows; null for the other transformations.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      shiftTableExport() {
+        if (!this.series || !this.isShifted) return null;
+        return {
+          title: this.t('shifted'),
+          columns: [
+            { label: this.t('shiftRow'), type: 'numeric' },
+            { label: this.t('original'), type: 'numeric' },
+            { label: this.t('shifted'), type: 'numeric' },
+          ],
+          rows: shiftExportRows(this.series),
         };
       },
 

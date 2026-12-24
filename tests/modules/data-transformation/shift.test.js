@@ -6,7 +6,7 @@ import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../tes
 import { State, sourceCells } from '../../../js/modules/data-transformation/domain/model.js';
 import { shiftValues, analyzeShift } from '../../../js/modules/data-transformation/domain/shift.js';
 import { toRows, exportText } from '../../../js/modules/data-transformation/io/export.js';
-import { shiftView } from '../../../js/modules/data-transformation/viewmodel/present.js';
+import { shiftView, shiftExportRows } from '../../../js/modules/data-transformation/viewmodel/present.js';
 import { setModelName, setFields } from '../../../js/core/model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
 import { storedSource } from '../../helpers/stored-source.js';
@@ -63,6 +63,10 @@ suite('data-transformation shift — calculation', () => {
   test('export and clipboard keep the empty rows', () => {
     assertDeepEqual(toRows([1, 2, 3], [null, 1, 2], ['a', 'b']), [['a', 'b'], [1, null], [2, 1], [3, 2]]);
     assertEqual(exportText([null, 1, null, 3]), '\n1\n\n3');
+  });
+
+  test('table export has every row', () => {
+    assertDeepEqual(shiftExportRows({ original: [1, null, 3], transformed: [null, 1, null] }), [[1, 1, null], [2, null, 1], [3, 3, null]]);
   });
 
   test('preview: sentence with the dropped values and the first ten rows', () => {

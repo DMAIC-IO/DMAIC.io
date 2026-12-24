@@ -143,3 +143,12 @@ export function shiftView(series, rows, lang, t) {
     rows: series.original.slice(0, PREVIEW_ROWS).map((v, i) => ({ row: i + 1, orig: cell(v), shifted: cell(series.transformed[i]) })),
   };
 }
+
+/**
+ * Raw rows of a shifted column for the table export: every row, not only the preview.
+ * @param {{ original: ReadonlyArray<number|null>, transformed: ReadonlyArray<number|null> }} series
+ * @returns {(number|null)[][]}
+ */
+export function shiftExportRows(series) {
+  return series.original.map((v, i) => [i + 1, v, series.transformed[i]]);
+}

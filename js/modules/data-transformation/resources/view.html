@@ -145,14 +145,14 @@
     <template x-if="!errorText && hasResults">
       <div>
         <template x-if="shiftPreview">
-          <div data-ref="shift-preview">
+          <div data-ref="shift-preview" x-table-export="shiftTableExport">
             <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('shiftPreview')"></span></div>
             <p data-ref="shift-text" x-text="shiftPreview.text"></p>
             <table class="dmike-table dt-stats-table">
               <thead><tr>
-                <th x-text="t('shiftRow')"></th>
-                <th x-text="t('original')"></th>
-                <th x-text="t('shifted')"></th>
+                <th><span data-help-key="modules.data-transformation.fields.shiftPreview.help" x-text="t('shiftRow')"></span></th>
+                <th><span data-help-key="modules.data-transformation.fields.shiftPreview.help" x-text="t('original')"></span></th>
+                <th><span data-help-key="modules.data-transformation.fields.shiftPreview.help" x-text="t('shifted')"></span></th>
               </tr></thead>
               <tbody data-ref="shift-rows">
                 <template x-for="row in shiftPreview.rows" :key="row.row">
