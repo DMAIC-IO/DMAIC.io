@@ -9,6 +9,7 @@ import { createModule } from '../../../core/template-module.js';
 import descriptor from '../module.js';
 import { IDEAS_PER_ROUND, MAX_PARTICIPANTS, MIN_PARTICIPANTS, State } from '../domain/model.js';
 import { isWritten } from '../domain/rotation.js';
+import { handoverTasks, handoverView } from './handover.js';
 import { ideaTable, participantName, toRows, toTree, writerName } from '../io/export.js';
 
 /** @typedef {import('../domain/model.types.js').StateModel} BrainwritingModel */
@@ -30,14 +31,14 @@ export default createModule({
   descriptor,
   Model: State,
   history: true,
+  asyncTasks: handoverTasks,
   /** @type {import('../../../core/template-module.js').ExportsDef<BrainwritingModel, {}>} */
   exports: {
     fileName: 'brainwriting',
     table() { return toRows(this.model, this.t); },
     tree() { return toTree(this.model); },
   },
-  /** @type {import('../../../core/template-module.js').ViewFn<BrainwritingModel, {}>} */
-  view: (ctx) => ({
+  view: [handoverView, /** @type {import('../../../core/template-module.js').ViewFn<BrainwritingModel, {}>} */ ((ctx) => ({
     tabs: ['collect', 'select'],
     /** @param {string} name @returns {string} a DOM id of this instance */
     fieldId(name) { return `brainwriting-${name}-${ctx.instanceId}`; },
@@ -118,5 +119,5 @@ export default createModule({
     isSelected(id) { return this.model.ideas.some((/** @type {Idea} */ i) => i.id === id && i.selected); },
     /** The ideas for the table menu. */
     ideaTableExport() { return ideaTable(this.model, this.t); },
-  }),
+  }))],
 });

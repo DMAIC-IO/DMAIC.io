@@ -5,6 +5,7 @@ export default {
   icon: 'module.brainwriting',
   phase: 'improve',
   group: 'solutions',
+  uses: ['solution-selection', 'morphological-box'],
   cycles: {
     dmaic: { phase: 'improve' },
     dmadv: { phase: 'design' },

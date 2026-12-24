@@ -19792,6 +19792,35 @@ export const API_REGISTRY = {
           }
         }
       },
+      "importOptions": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "importOptions",
+        "keysHelp": "actions.importOptions.params",
+        "keys": {
+          "parameterId": {
+            "type": "string|null",
+            "help": ""
+          },
+          "name": {
+            "type": "string",
+            "help": ""
+          },
+          "options": {
+            "type": "{ label: string, origin: { instanceId: string, ideaId: string } }[]",
+            "help": ""
+          }
+        }
+      },
       "setOptionLabel": {
         "target": "model",
         "params": [
@@ -19961,7 +19990,7 @@ export const API_REGISTRY = {
     },
     "fields": {
       "parameters": {
-        "type": "{ id: string, name: string, options: { id: string, label: string }[] }[]",
+        "type": "{ id: string, name: string, options: { id: string, label: string, origin?: { instanceId: string, ideaId: string } }[] }[]",
         "help": "",
         "bulk": false
       },

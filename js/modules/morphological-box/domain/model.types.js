@@ -3,7 +3,7 @@
 
 /**
  * @typedef {object} StateFields
- * @property {{ id: string, name: string, options: { id: string, label: string }[] }[]} parameters
+ * @property {{ id: string, name: string, options: { id: string, label: string, origin?: { instanceId: string, ideaId: string } }[] }[]} parameters
  * @property {string[][]} conflicts
  * @property {{ id: string, name: string, picks: Record<string, string> }[]} concepts
  */
@@ -32,6 +32,13 @@
 /**
  * @typedef {object} AddOptionCommand
  * @property {string} parameterId
+ */
+
+/**
+ * @typedef {object} ImportOptionsCommand
+ * @property {string|null} parameterId
+ * @property {string} name
+ * @property {{ label: string, origin: { instanceId: string, ideaId: string } }[]} options
  */
 
 /**
@@ -80,6 +87,7 @@
  *   setParameterName(cmd: SetParameterNameCommand): void,
  *   removeParameter(cmd: RemoveParameterCommand): void,
  *   addOption(cmd: AddOptionCommand): string,
+ *   importOptions(cmd: ImportOptionsCommand): string,
  *   setOptionLabel(cmd: SetOptionLabelCommand): void,
  *   removeOption(cmd: RemoveOptionCommand): void,
  *   setConflict(cmd: SetConflictCommand): void,
@@ -87,7 +95,7 @@
  *   setConceptName(cmd: SetConceptNameCommand): void,
  *   removeConcept(cmd: RemoveConceptCommand): void,
  *   setConceptPick(cmd: SetConceptPickCommand): void,
- *   execute(cmd: ({ type: 'addParameter' } & AddParameterCommand) | ({ type: 'setParameterName' } & SetParameterNameCommand) | ({ type: 'removeParameter' } & RemoveParameterCommand) | ({ type: 'addOption' } & AddOptionCommand) | ({ type: 'setOptionLabel' } & SetOptionLabelCommand) | ({ type: 'removeOption' } & RemoveOptionCommand) | ({ type: 'setConflict' } & SetConflictCommand) | ({ type: 'addConcept' } & AddConceptCommand) | ({ type: 'setConceptName' } & SetConceptNameCommand) | ({ type: 'removeConcept' } & RemoveConceptCommand) | ({ type: 'setConceptPick' } & SetConceptPickCommand)): unknown,
+ *   execute(cmd: ({ type: 'addParameter' } & AddParameterCommand) | ({ type: 'setParameterName' } & SetParameterNameCommand) | ({ type: 'removeParameter' } & RemoveParameterCommand) | ({ type: 'addOption' } & AddOptionCommand) | ({ type: 'importOptions' } & ImportOptionsCommand) | ({ type: 'setOptionLabel' } & SetOptionLabelCommand) | ({ type: 'removeOption' } & RemoveOptionCommand) | ({ type: 'setConflict' } & SetConflictCommand) | ({ type: 'addConcept' } & AddConceptCommand) | ({ type: 'setConceptName' } & SetConceptNameCommand) | ({ type: 'removeConcept' } & RemoveConceptCommand) | ({ type: 'setConceptPick' } & SetConceptPickCommand)): unknown,
  *   toJSON(): object,
  *   hasContent(): boolean,
  *   readonly context: import('../../../core/model.js').ModelContext,

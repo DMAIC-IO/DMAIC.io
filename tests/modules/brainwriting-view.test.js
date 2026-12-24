@@ -251,3 +251,74 @@ suite('brainwriting view — selection', () => {
     unmountAll();
   });
 });
+
+suite('brainwriting view — hand-over', () => {
+  /** A project with other instances: `list`, `read` and the stacks sent. @param {Record<string, any>} others @param {any} answer */
+  const project = (others, answer) => {
+    /** @type {any[][]} */
+    const calls = [];
+    return {
+      calls,
+      instances: {
+        list: (/** @type {any} */ { modules }) => Object.entries(others).filter(([, o]) => modules.includes(o.module)).map(([instanceId]) => ({ instanceId })),
+        read: async (/** @type {string} */ id) => structuredClone(others[id].read),
+        interact: async (/** @type {any} */ stack) => { calls.push(JSON.parse(JSON.stringify(stack))); return answer; },
+      },
+    };
+  };
+  const SELECT = { ...FULL, tab: 'select' };
+  /** @param {any} h @returns {any[]} the opened instances */
+  const watchOpened = (h) => { /** @type {any[]} */ const opened = []; h.eventBus.on('module:activated', (/** @type {any} */ x) => opened.push(x.instanceId)); return opened; };
+
+  test('without a selected idea both buttons say what to do', async () => {
+    const h = await mount({ ...SELECT, ideas: FULL.ideas.map((i) => ({ ...i, selected: i.id === 'i3' })) });
+    for (const name of ['to-solution-selection', 'to-morphological-box']) {
+      const b = h.$(`[data-action="${name}"]`);
+      assertDeepEqual([b.disabled, b.title], [true, tr('handoverNeedsSelection')]);
+    }
+    unmountAll();
+  });
+
+  test('a new target is created, filled and opened, with the number of ideas', async () => {
+    for (const [name, module] of [['to-solution-selection', 'solution-selection'], ['to-morphological-box', 'morphological-box']]) {
+      const p = project({}, { ok: true, results: [{ result: { instanceId: 'new' } }, {}] });
+      const h = await mount(SELECT, { instances: p.instances });
+      const opened = watchOpened(h);
+      h.$(`[data-action="${name}"]`).click();
+      await until(() => opened.length === 1, 'opened');
+      assertDeepEqual([opened[0], ...p.calls[0].map((a) => a.module)], ['new', module, module]);
+      assertDeepEqual(h.notes, [[tr('handoverDone', { n: 2 }), 'success']]);
+    }
+    unmountAll();
+  });
+
+  test('with nothing new the target opens without a write', async () => {
+    const alternatives = ['i1', 'i4'].map((conceptId) => ({ origin: { instanceId: 'bw-1', conceptId } }));
+    const p = project({ s: { module: 'solution-selection', read: { alternatives } } }, { ok: true, results: [] });
+    const h = await mount(SELECT, { instances: p.instances });
+    const opened = watchOpened(h);
+    h.$('[data-action="to-solution-selection"]').click();
+    await until(() => opened.length === 1, 'opened');
+    assertDeepEqual([opened, p.calls, h.notes], [['s'], [], [[tr('handoverNothingNew'), 'info']]]);
+    unmountAll();
+  });
+
+  test('too many ideas and a failed stack are reported and open nothing', async () => {
+    const full = { s: { module: 'solution-selection', read: { alternatives: Array.from({ length: 11 }, () => ({ origin: null })) } } };
+    const { warn, error } = console;
+    console.warn = () => {};
+    console.error = () => {};
+    try {
+      for (const [others, text, calls] of /** @type {[any, string, number][]} */ ([[full, tr('handoverTooMany', { n: 2, free: 1 }), 0], [{}, tr('handoverFailed'), 1]])) {
+        const p = project(others, { ok: false, results: [] });
+        const h = await mount(SELECT, { instances: p.instances });
+        const opened = watchOpened(h);
+        h.$('[data-action="to-solution-selection"]').click();
+        await until(() => h.notes.length === 1, 'message');
+        assertTrue(h.notes[0][0].includes(text), h.notes[0][0]);
+        assertDeepEqual([h.notes[0][1], opened.length, p.calls.length], ['error', 0, calls]);
+      }
+    } finally { Object.assign(console, { warn, error }); }
+    unmountAll();
+  });
+});

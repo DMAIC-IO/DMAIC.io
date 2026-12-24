@@ -78,6 +78,20 @@
       }
     }
   },
+  "asyncTasks": {
+    "toSolutionSelection": {
+      "help": "Copies the selected ideas as solutions into the first solution selection of the project and opens it; without one, it is created. The first line of an idea becomes the name, further lines the note. Ideas handed over before are not added twice, later changes here do not reach the copy. If the new ideas do not all fit (at most 12 solutions), nothing is handed over.",
+      "cancel": {
+        "help": "Cancels the hand-over. What is already written stays."
+      }
+    },
+    "toMorphologicalBox": {
+      "help": "Copies the selected ideas into the first morphological box of the project and opens it; without one, it is created. All ideas become options of one parameter named after the question. Ideas handed over before are not added twice, later changes here do not reach the copy.",
+      "cancel": {
+        "help": "Cancels the hand-over. What is already written stays."
+      }
+    }
+  },
   "types": {
     "Board": {
       "ideas": "The number of ideas and how many fit on all sheets: people times rounds times 3. That is the space, not a target.",

@@ -36,7 +36,7 @@
           "help": "Die id der Instanz, aus der die Lösung stammt."
         },
         "conceptId": {
-          "help": "Die id des Konzepts in dieser Instanz."
+          "help": "Die id des Konzepts oder der Idee in dieser Instanz."
         }
       }
     },
@@ -152,9 +152,9 @@
       }
     },
     "importConcepts": {
-      "help": "Übernimmt Konzepte aus einem Morphologischen Kasten als Lösungen, mit ihrer Auswahl als Notiz. Es ist eine Kopie; bereits übernommene Konzepte sind gesperrt.",
+      "help": "Übernimmt Konzepte aus einem Morphologischen Kasten, mit ihrer Auswahl als Notiz, oder Ideen aus einem Brainwriting als Lösungen. Es ist eine Kopie; bereits übernommene sind gesperrt.",
       "params": {
-        "concepts": "Die Konzepte mit name, note und origin { instanceId, conceptId }. Ein bekannter oder doppelter Ursprung ist ein Fehler, ebenso mehr als 12 Lösungen insgesamt; dann wird nichts übernommen.",
+        "concepts": "Die Konzepte mit name, note und origin { instanceId, conceptId }; bei einer Idee ist conceptId deren id. Ein bekannter oder doppelter Ursprung ist ein Fehler, ebenso mehr als 12 Lösungen insgesamt; dann wird nichts übernommen.",
         "command": "Das Kommando als ein Objekt mit concepts."
       }
     },

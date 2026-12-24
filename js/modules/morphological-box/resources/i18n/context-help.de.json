@@ -16,6 +16,15 @@
         },
         "label": {
           "help": "Die Bezeichnung der Ausprägung; leer ist erlaubt."
+        },
+        "origin": {
+          "help": "Die Idee aus einem Brainwriting, aus der die Ausprägung übernommen wurde; fehlt bei selbst angelegten.",
+          "instanceId": {
+            "help": "Das Brainwriting, aus dem die Idee stammt."
+          },
+          "ideaId": {
+            "help": "Die id der Idee."
+          }
         }
       }
     },
@@ -86,6 +95,15 @@
       "params": {
         "parameterId": "Die id des Parameters. Eine unbekannte id ist ein Fehler.",
         "command": "Das Kommando als ein Objekt mit parameterId."
+      }
+    },
+    "importOptions": {
+      "help": "Übernimmt Ideen aus einem Brainwriting als Ausprägungen eines Parameters und gibt dessen id zurück. Es ist eine Kopie; bereits übernommene Ideen sind ein Fehler.",
+      "params": {
+        "parameterId": "Die id des Parameters, der die Ausprägungen bekommt, oder null für einen neuen. Eine unbekannte id ist ein Fehler.",
+        "name": "Der Name des neuen Parameters; ohne Wirkung, wenn parameterId einen vorhandenen nennt.",
+        "options": "Die Ausprägungen mit label und origin { instanceId, ideaId }, mindestens eine. Ein bekannter oder doppelter Ursprung ist ein Fehler; dann wird nichts übernommen.",
+        "command": "Das Kommando als ein Objekt mit parameterId, name und options."
       }
     },
     "setOptionLabel": {

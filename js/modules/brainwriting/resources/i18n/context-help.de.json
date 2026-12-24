@@ -78,6 +78,20 @@
       }
     }
   },
+  "asyncTasks": {
+    "toSolutionSelection": {
+      "help": "Kopiert die ausgewählten Ideen als Lösungen in die erste Lösungsauswahl des Projekts und öffnet sie; gibt es keine, entsteht eine. Die erste Zeile einer Idee wird der Name, weitere Zeilen die Notiz. Schon übergebene Ideen kommen nicht doppelt, spätere Änderungen hier wirken dort nicht. Passen nicht alle neuen Ideen hinein (höchstens 12 Lösungen), wird nichts übergeben.",
+      "cancel": {
+        "help": "Bricht die Übergabe ab. Was schon geschrieben ist, bleibt."
+      }
+    },
+    "toMorphologicalBox": {
+      "help": "Kopiert die ausgewählten Ideen in den ersten Morphologischen Kasten des Projekts und öffnet ihn; gibt es keinen, entsteht einer. Alle Ideen werden Ausprägungen eines Parameters, der wie die Fragestellung heißt. Schon übergebene Ideen kommen nicht doppelt, spätere Änderungen hier wirken dort nicht.",
+      "cancel": {
+        "help": "Bricht die Übergabe ab. Was schon geschrieben ist, bleibt."
+      }
+    }
+  },
   "types": {
     "Board": {
       "ideas": "Die Zahl der Ideen und wie viele auf alle Blätter passen: Personen mal Runden mal 3. Das ist der Platz, kein Ziel.",

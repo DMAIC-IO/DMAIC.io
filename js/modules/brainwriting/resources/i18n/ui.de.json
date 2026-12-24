@@ -35,6 +35,14 @@
   "sheet": "Blatt",
   "writer": "Geschrieben von",
   "yes": "ja",
+  "toSolutionSelection": "An Lösungsauswahl übergeben",
+  "toMorphologicalBox": "An Morphologischen Kasten übergeben",
+  "handoverNeedsSelection": "Markieren Sie zuerst mindestens eine Idee.",
+  "handoverDone": "Übergebene Ideen: {n}",
+  "handoverNothingNew": "Alle ausgewählten Ideen sind dort schon vorhanden.",
+  "handoverTooMany": "Die Lösungsauswahl fasst höchstens 12 Lösungen. Neue Ideen: {n}, freie Plätze: {free}. Markieren Sie weniger Ideen; es wurde nichts übergeben.",
+  "handoverFailed": "Die Übergabe ist fehlgeschlagen. Es wurde nichts übergeben.",
+  "handoverNotSaved": "Die Ideen sind übergeben, das Projekt ließ sich aber nicht speichern.",
   "invariants": {
     "uniqueIds": "Jede Person und jede Idee braucht eine eigene, nicht leere id.",
     "knownPlaces": "Jede Idee gehört auf ein vorhandenes Blatt und in eine vorhandene Runde, höchstens 3 je Blatt und Runde."

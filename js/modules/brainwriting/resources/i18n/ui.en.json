@@ -35,6 +35,14 @@
   "sheet": "Sheet",
   "writer": "Written by",
   "yes": "yes",
+  "toSolutionSelection": "Hand over to solution selection",
+  "toMorphologicalBox": "Hand over to morphological box",
+  "handoverNeedsSelection": "Mark at least one idea first.",
+  "handoverDone": "Ideas handed over: {n}",
+  "handoverNothingNew": "All selected ideas are already there.",
+  "handoverTooMany": "The solution selection holds at most 12 solutions. New ideas: {n}, free places: {free}. Mark fewer ideas; nothing was handed over.",
+  "handoverFailed": "The hand-over failed. Nothing was handed over.",
+  "handoverNotSaved": "The ideas were handed over, but the project could not be saved.",
   "invariants": {
     "uniqueIds": "Every person and every idea needs an id of its own that is not empty.",
     "knownPlaces": "Every idea belongs on an existing sheet and in an existing round, at most 3 per sheet and round."

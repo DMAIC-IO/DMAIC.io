@@ -82,6 +82,12 @@
     <template x-if="isSelecting">
       <section class="brainwriting__section" data-view="select">
         <p class="brainwriting__note" data-empty x-show="isEmptySelection" x-text="t('emptySelection')"></p>
+        <div class="brainwriting__bar" x-show="hasWritten">
+          <button class="btn btn--secondary btn--sm context-help-anchor--overlay" type="button" data-action="to-solution-selection" data-help-key="modules.brainwriting.asyncTasks.toSolutionSelection.help"
+                  :disabled="isHandoverLocked" :title="handoverBlocked" @click="startHandover('toSolutionSelection')" x-text="t('toSolutionSelection')"></button>
+          <button class="btn btn--secondary btn--sm context-help-anchor--overlay" type="button" data-action="to-morphological-box" data-help-key="modules.brainwriting.asyncTasks.toMorphologicalBox.help"
+                  :disabled="isHandoverLocked" :title="handoverBlocked" @click="startHandover('toMorphologicalBox')" x-text="t('toMorphologicalBox')"></button>
+        </div>
         <template x-if="hasWritten">
           <div class="brainwriting__scroll" x-table-export="ideaTableExport">
             <table class="dmike-table">

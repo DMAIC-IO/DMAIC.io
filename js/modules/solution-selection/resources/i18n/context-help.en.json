@@ -36,7 +36,7 @@
           "help": "The id of the instance the solution comes from."
         },
         "conceptId": {
-          "help": "The id of the concept in that instance."
+          "help": "The id of the concept or idea in that instance."
         }
       }
     },
@@ -152,9 +152,9 @@
       }
     },
     "importConcepts": {
-      "help": "Takes over concepts from a morphological box as solutions, with their picks as a note. It is a copy; concepts taken over before are disabled.",
+      "help": "Takes over concepts from a morphological box, with their picks as a note, or ideas from a brainwriting as solutions. It is a copy; those taken over before are disabled.",
       "params": {
-        "concepts": "The concepts with name, note and origin { instanceId, conceptId }. A known or repeated origin is an error, and so are more than 12 solutions in total; nothing is taken over then.",
+        "concepts": "The concepts with name, note and origin { instanceId, conceptId }; for an idea conceptId is its id. A known or repeated origin is an error, and so are more than 12 solutions in total; nothing is taken over then.",
         "command": "The command as one object with concepts."
       }
     },
