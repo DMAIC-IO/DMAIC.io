@@ -51,15 +51,6 @@ export function fmtP(p, lang) {
 }
 
 /**
- * Das Ergebnis, oder null bei fehlenden oder abgelehnten Eingaben.
- * @param {any} analysis
- * @returns {any}
- */
-export function resultOf(analysis) {
-  return analysis && !analysis.invalid && !analysis.error ? analysis : null;
-}
-
-/**
  * Statusklasse eines Urteils.
  * @param {string|null|undefined} s
  * @returns {string}
@@ -124,37 +115,6 @@ export function statCols(r, unit, t, lang) {
     { label: t('statResolution'), help: `${HELP}Result.resolution`, value: res },
     { label: 'k₁ / k₂', help: null, value: `${formatNumber(r.params.k1, lang)} / ${formatNumber(r.params.k2, lang)}` },
   ];
-}
-
-/** @param {unknown} v @returns {number|null} endliche Zahl oder null */
-const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
-
-/**
- * Exportbeschreibung der Statistiktabelle: eine Zeile mit denselben Kennzahlen
- * wie die Tabelle, Rohwerte ohne Einheit (die steht in der letzten Spalte),
- * die Auflösung in Prozent der Toleranz und k₁/k₂ je als eigene Spalte; null
- * ohne Ergebnis.
- * @param {any} r @param {string} unit @param {(k: string) => string} t
- * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
- */
-export function statsTableDescriptor(r, unit, t) {
-  if (!r) return null;
-  /** @param {string} label @returns {{ label: string, type: 'numeric' }} */
-  const numeric = (label) => ({ label, type: 'numeric' });
-  const res = r.resolution > 0 ? num(r.resolution) : null;
-  return {
-    title: t('statsTitle'),
-    columns: [
-      numeric(t('statN')), numeric(t('statMean')), numeric(t('statStddev')), numeric(t('statMin')),
-      numeric(t('statMax')), numeric(t('statRange')), numeric(t('statRef')), numeric(t('statTol')),
-      numeric(t('statResolution')), numeric(t('statResolutionPct')), numeric('k₁'), numeric('k₂'),
-      { label: t('unit'), type: 'text' },
-    ],
-    rows: [[
-      num(r.n), num(r.xbar), num(r.sg), num(r.xmin), num(r.xmax), num(r.range), num(r.params.ref), num(r.T),
-      res, res == null ? null : num(r.resPercent), num(r.params.k1), num(r.params.k2), unit || null,
-    ]],
-  };
 }
 
 /**

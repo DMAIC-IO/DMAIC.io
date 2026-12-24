@@ -39,15 +39,6 @@ export function fmtP(p, lang) {
 }
 
 /**
- * Das Ergebnis, oder null bei fehlenden oder abgelehnten Eingaben.
- * @param {any} derived Wert der Ableitung `result`
- * @returns {any}
- */
-export function resultOf(derived) {
-  return derived && !derived.invalid && !derived.error ? derived : null;
-}
-
-/**
  * Der Fehlertext einer abgelehnten Rechnung samt Werten, sonst leer; Zahlwerte
  * im Format der App-Sprache.
  * @param {any} derived Wert der Ableitung `result`
@@ -173,27 +164,6 @@ export function tableRows(r, lang) {
     tStat: fmt(p.tStat, 2, lang),
     pValue: fmtP(p.pValue, lang),
   }));
-}
-
-/** @param {unknown} v @returns {number|null} endliche Zahl oder null */
-const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
-
-/**
- * Exportbeschreibung der Tabelle je Referenz: Rohwerte, %Bias in Prozent wie
- * in der Tabelle; null ohne Ergebnis.
- * @param {any} r @param {Translate} t
- * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
- */
-export function tableDescriptor(r, t) {
-  if (!r) return null;
-  const keys = ['reference', 'n', 'mean', 'bias', 'percentBias', 'tStat', 'pValue'];
-  return {
-    title: t('sections.results'),
-    columns: keys.map((k) => ({ label: t(`table.${k}`), type: /** @type {'numeric'} */ ('numeric') })),
-    rows: r.perReference.map((/** @type {any} */ p) => [
-      num(p.xRef), num(p.n), num(p.mean), num(p.bias), num(p.percentBias), num(p.tStat), num(p.pValue),
-    ]),
-  };
 }
 
 /**

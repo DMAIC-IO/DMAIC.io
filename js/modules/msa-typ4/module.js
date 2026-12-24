@@ -12,4 +12,5 @@ export default {
   },
   uses: ['worksheet'],
   load: () => import('./viewmodel/viewmodel.js'),
+  tables: () => import('./domain/tables.js'),
 };

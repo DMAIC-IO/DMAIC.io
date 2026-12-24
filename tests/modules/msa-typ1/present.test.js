@@ -4,9 +4,10 @@
  */
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
 import {
-  fmt, fmtOpt, fmtP, resultOf, kpiClass, statusLabel, badgeLabel, biasTestText, statCols, statsTableDescriptor,
+  fmt, fmtOpt, fmtP, kpiClass, statusLabel, badgeLabel, biasTestText, statCols,
   runChart, histChart, ZONE_FILL,
 } from '../../../js/modules/msa-typ1/viewmodel/present.js';
+import { resultOf, statsTable } from '../../../js/modules/msa-typ1/domain/tables.js';
 import { analyze } from '../../../js/engines/msa-typ1-engine.js';
 
 const t = (k, p) => (p ? `${k}${JSON.stringify(p)}` : k);
@@ -86,7 +87,7 @@ suite('MSA Typ 1 present — Diagramme', () => {
 
 suite('MSA Typ 1 present — Tabellenexport', () => {
   test('Statistiktabelle: eine Zeile Rohwerte, Einheit als eigene Spalte, k₁ und k₂ getrennt', () => {
-    const d = statsTableDescriptor(R, 'mm', t);
+    const d = statsTable(R, 'mm', t);
     assertEqual(d.title, 'statsTitle');
     assertDeepEqual(d.columns.map((c) => c.label), [
       'statN', 'statMean', 'statStddev', 'statMin', 'statMax', 'statRange', 'statRef', 'statTol',
@@ -100,11 +101,11 @@ suite('MSA Typ 1 present — Tabellenexport', () => {
   });
   test('Statistiktabelle einseitig: fehlende Toleranz und %T als null, ohne Einheit null; ohne Ergebnis null', () => {
     const one = analyze({ ref: 10, lsl: NaN, usl: 10.1, k1: 0.2, k2: 3 }, VALUES);
-    const row = statsTableDescriptor(one, '', t).rows[0];
+    const row = statsTable(one, '', t).rows[0];
     assertEqual(row[7], null);
     assertEqual(row[9], null);
     assertEqual(row[12], null);
-    assertEqual(statsTableDescriptor(null, 'mm', t), null);
+    assertEqual(statsTable(null, 'mm', t), null);
   });
 });
 

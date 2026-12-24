@@ -12,4 +12,5 @@ export default {
     eightd: { phase: 'problem' },
   },
   load: () => import('./viewmodel/viewmodel.js'),
+  tables: () => import('./domain/tables.js'),
 };

@@ -14,9 +14,9 @@ import { fromExample } from '../../../js/modules/msa-typ5/io/example.js';
 import {
   readLevels, readAnalysis, ratingRowsOf, resultOf, analysisMessage,
   kappaChart, effectivenessChart, sdtChart, runStrips, heatmaps, swapPositive,
-  criteriaTableDescriptor, perAppraiserTableDescriptor, pairTableDescriptor, vsRefTableDescriptor,
-  perPartTableDescriptor, disagreementTableDescriptor, perPartRows, disagreementRows,
+  perPartRows, disagreementRows,
 } from '../../../js/modules/msa-typ5/viewmodel/present.js';
+import { appraisersTable, criteriaTable, disagreementsTable, pairsTable, partsTable, vsReferenceTable } from '../../../js/modules/msa-typ5/domain/tables.js';
 
 /** Übersetzer, der Schlüssel und Parameter sichtbar zurückgibt. */
 const t = (key, params) => (params ? `${key}${JSON.stringify(params)}` : key);
@@ -183,7 +183,7 @@ suite('MSA Typ 5 Viewmodel — Tabellenexport', () => {
   test('Kriterien: Wert und Grenzen roh, Richtung als eigene Spalte', async () => {
     const h = await host('msa-typ5-binary-good');
     const r = resultOf(h.vm.analysis);
-    const d = criteriaTableDescriptor(r, t);
+    const d = criteriaTable(r, t);
     assertEqual(d.title, 'criteria.title');
     assertDeepEqual(d.columns.map((c) => c.label), [
       'criteria.criterion', 'criteria.value', 'criteria.appraiser', 'criteria.direction',
@@ -204,7 +204,7 @@ suite('MSA Typ 5 Viewmodel — Tabellenexport', () => {
   test('Prüfer: Raten als Anteil 0…1, κ und p roh', async () => {
     const h = await host('msa-typ5-binary-good');
     const r = resultOf(h.vm.analysis);
-    const d = perAppraiserTableDescriptor(r, t);
+    const d = appraisersTable(r, t);
     assertEqual(d.title, 'table.appraiser');
     assertDeepEqual(d.columns.map((c) => c.label), [
       'table.appraiser', 'table.repeatability', 'table.effectiveness', 'table.missRate',
@@ -223,7 +223,7 @@ suite('MSA Typ 5 Viewmodel — Tabellenexport', () => {
   test('Paare und gegen die Referenz: Intervall als zwei Spalten, Ampel als Text', async () => {
     const h = await host('msa-typ5-binary-good');
     const r = resultOf(h.vm.analysis);
-    const pairs = pairTableDescriptor(r, t);
+    const pairs = pairsTable(r, t);
     assertEqual(pairs.title, 'table.pair — table.cohenKappa');
     assertDeepEqual(pairs.columns.map((c) => c.label), [
       'table.pair', 'table.cohenKappa', 'table.ci95Lower', 'table.ci95Upper', 'table.z', 'table.p', 'table.verdict',
@@ -231,7 +231,7 @@ suite('MSA Typ 5 Viewmodel — Tabellenexport', () => {
     const [pair, k] = Object.entries(r.betweenAppraisers.pairwiseCohenKappa)[0];
     assertDeepEqual(pairs.rows[0].slice(0, 4), [pair.replace('|', ' | '), k.kappa, k.ci95[0], k.ci95[1]]);
     assertTrue(/^verdict/.test(pairs.rows[0][6]), String(pairs.rows[0][6]));
-    const vs = vsRefTableDescriptor(r, t);
+    const vs = vsReferenceTable(r, t);
     assertEqual(vs.title, 'table.vsReference');
     assertEqual(vs.columns[1].label, r.verdict.ruleSet === 'bosch' ? 'table.fleissKappa' : 'table.cohenKappa');
     assertEqual(vs.rows.length, Object.keys(r.perAppraiser).length);
@@ -242,17 +242,17 @@ suite('MSA Typ 5 Viewmodel — Tabellenexport', () => {
     const h = await host('msa-typ5-binary-good');
     const r = resultOf(h.vm.analysis);
     const appraisers = Object.keys(r.perAppraiser);
-    const all = perPartTableDescriptor(r, t, false);
+    const all = partsTable(r, t, false);
     assertEqual(all.title, 'table.perPart');
     assertDeepEqual(all.columns.map((c) => c.label), ['table.part', 'table.reference', ...appraisers, 'table.vsRefErrors', 'table.mixedAppraisers']);
     assertEqual(all.rows.length, perPartRows(r, false).length);
     const disputed = perPartRows(r, true).length;
-    const only = perPartTableDescriptor(r, t, true);
+    const only = partsTable(r, t, true);
     assertEqual(only === null ? 0 : only.rows.length, disputed);
     const first = r.perPart[0];
     assertEqual(all.rows[0][appraisers.length + 3], first.mixedAppraisers);
     assertEqual(all.rows[0][2], (first.byAppraiser[appraisers[0]] || []).join(', ') || null);
-    const dis = disagreementTableDescriptor(r, t);
+    const dis = disagreementsTable(r, t);
     const rows = disagreementRows(r, t);
     if (rows.length) {
       assertEqual(dis.title, 'table.disagreement');
@@ -265,10 +265,10 @@ suite('MSA Typ 5 Viewmodel — Tabellenexport', () => {
   });
 
   test('ohne Ergebnis: alle Exporte null', () => {
-    for (const fn of [criteriaTableDescriptor, perAppraiserTableDescriptor, pairTableDescriptor, vsRefTableDescriptor, disagreementTableDescriptor]) {
+    for (const fn of [criteriaTable, appraisersTable, pairsTable, vsReferenceTable, disagreementsTable]) {
       assertEqual(fn(null, t), null);
     }
-    assertEqual(perPartTableDescriptor(null, t, false), null);
+    assertEqual(partsTable(null, t, false), null);
   });
 });
 

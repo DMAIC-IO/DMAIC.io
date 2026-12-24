@@ -7,14 +7,18 @@
  */
 import { setFields } from '../../../core/model.js';
 import { requireForm } from '../../../core/validate.js';
-import { ratedShare, kappaLevel } from '../../../engines/msa-typ5-engine.js';
+import { ratedShare } from '../../../engines/msa-typ5-engine.js';
 import { computeGageRunChart, splitPanelRows } from '../../../engines/gage-run-chart-engine.js';
 import { readLevels, readAnalysis, ratingRowsOf } from '../domain/read.js';
 import { gageRunEncoding } from '../domain/gage-run.js';
+import { criterionLabel, disagreements, kappaVsRef, resultOf, verdictLabel } from '../domain/tables.js';
 import { fmt, fmtP, fmtPct, fmtCI, fmtCriterion, levelClass, kappaClass } from '../domain/format.js';
 
 /** Die Ableitungen aus Model und Arbeitsblatt liegen in `domain/read.js`; hier nur durchgereicht. */
 export { readLevels, readAnalysis, ratingRowsOf };
+
+/** Shared with the tables in `domain/tables.js`. */
+export { resultOf, verdictLabel };
 
 /**
  * @typedef {(key: string, params?: object) => string} T
@@ -37,14 +41,6 @@ const orNull = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // ── Ergebnis und Meldungen ─────────────────────────────────────
-
-/**
- * Das Ergebnis, wenn die Analyse eines hat.
- * @param {any} a Wert von `analysis` @returns {any|null}
- */
-export function resultOf(a) {
-  return a && !a.invalid && a.error == null ? a : null;
-}
 
 /**
  * Engine-Code (`E_TOO_FEW_PARTS`) in seinen Text (`errTooFewParts`).
@@ -111,15 +107,6 @@ function driverCriterion(r) {
 }
 
 /**
- * Beschriftung eines Kriteriums; unter Bosch mit der Herkunft des κ.
- * @param {any} c @param {T} t @returns {string}
- */
-function criterionLabel(c, t) {
-  const label = t(`criteria.${c.id}`);
-  return c.source ? `${label} (${t(`criteria.source_${c.source}`)})` : label;
-}
-
-/**
  * „Ausschlaggebend: <Kriterium> (<Prüfer>) <Wert>“.
  * @param {any} c @param {T} t @param {string} lang @returns {string}
  */
@@ -129,14 +116,6 @@ function driverText(c, t, lang) {
     appraiser: c.appraiser ? ` (${c.appraiser})` : '',
     value: fmtCriterion(c.id, c.value, lang),
   });
-}
-
-/**
- * Urteil als Text.
- * @param {string} level @param {T} t @returns {string}
- */
-export function verdictLabel(level, t) {
-  return level ? t(`verdict${cap(level)}`) : '';
 }
 
 /**
@@ -235,15 +214,6 @@ export function fleissKappaClass(r) {
 function mean(arr) {
   const clean = arr.filter(Number.isFinite);
   return clean.length ? clean.reduce((s, v) => s + v, 0) / clean.length : null;
-}
-
-/**
- * κ eines Prüfers gegen die Referenz: unter Bosch Fleiss κ mit der Referenz als
- * weiterem Prüfer, sonst Cohen κ.
- * @param {any} r Ergebnis @param {any} v Werte des Prüfers @returns {any}
- */
-function kappaVsRef(r, v) {
-  return r?.verdict?.ruleSet === 'bosch' ? v.vsReference?.fleissKappa : v.vsReference?.kappa;
 }
 
 /**
@@ -366,184 +336,10 @@ export function perPartRows(r, onlyDisputed) {
  * @returns {Array<Record<string, string>>}
  */
 export function disagreementRows(r, t) {
-  const out = [];
-  for (const [appraiser, entry] of Object.entries(r?.disagreement || {})) {
-    for (const p of entry.confusionPairs || []) {
-      out.push({
-        key: `${appraiser}|${p.from}|${p.to}`,
-        appraiser,
-        kind: `${p.from} → ${p.to}`,
-        count: String(p.count),
-        parts: (p.parts || []).map(String).join(', '),
-        rowClass: '',
-      });
-    }
-    if (entry.mixed > 0) {
-      out.push({
-        key: `${appraiser}|mixed`,
-        appraiser,
-        kind: t('table.mixedKind'),
-        count: String(entry.mixed),
-        parts: (entry.mixedParts || []).map(String).join(', '),
-        rowClass: 'msa-typ5__row--mixed',
-      });
-    }
-  }
-  return out;
-}
-
-// ── Tabellenexport ─────────────────────────────────────────────
-
-/** @typedef {import('../../../core/table-export/descriptor.js').TableDescriptor} TableDescriptor */
-
-/** @param {string} label @returns {{ label: string, type: 'text' }} Textspalte */
-const textCol = (label) => ({ label, type: 'text' });
-/** @param {string} label @returns {{ label: string, type: 'numeric' }} numerische Spalte */
-const numCol = (label) => ({ label, type: 'numeric' });
-/** @param {unknown} v @returns {number|string|null} Zahl bleibt Zahl (nicht endlich: null), sonst Text */
-const raw = (v) => (v == null ? null : (typeof v === 'number' ? orNull(v) : String(v)));
-/**
- * Spalte, numerisch, wenn jeder Wert eine Zahl oder leer ist, sonst Text.
- * @param {string} label @param {Array<unknown>} values
- * @returns {{ label: string, type: 'text'|'numeric' }}
- */
-const inferredCol = (label, values) => (values.every((v) => v === null || typeof v === 'number') ? numCol(label) : textCol(label));
-
-/**
- * Exportbeschreibung der Kriterientabelle: Wert und Grenzen roh (κ als Zahl,
- * Raten als Anteil 0…1), die Richtung der Grenzen als eigene Spalte (≥/≤).
- * @param {any} r Ergebnis @param {T} t @returns {TableDescriptor|null} null ohne Kriterien
- */
-export function criteriaTableDescriptor(r, t) {
-  const list = r?.verdict?.criteria || [];
-  if (!list.length) return null;
-  return {
-    title: t('criteria.title'),
-    columns: [
-      textCol(t('criteria.criterion')), numCol(t('criteria.value')), textCol(t('criteria.appraiser')),
-      textCol(t('criteria.direction')), numCol(t('criteria.limitGood')), numCol(t('criteria.limitMarginal')),
-      textCol(t('criteria.status')),
-    ],
-    rows: list.map((/** @type {any} */ c) => [
-      criterionLabel(c, t), orNull(c.value), c.appraiser ?? null, c.direction === 'max' ? '≤' : '≥',
-      orNull(c.limits?.good), orNull(c.limits?.marginal), verdictLabel(c.level, t) || null,
-    ]),
-  };
-}
-
-/**
- * Exportbeschreibung der Prüfertabelle: Raten als Anteil 0…1, κ und p roh;
- * null, wo die Tabelle einen Strich zeigt.
- * @param {any} r Ergebnis @param {T} t @returns {TableDescriptor|null} null ohne Prüfer
- */
-export function perAppraiserTableDescriptor(r, t) {
-  const entries = Object.entries(r?.perAppraiser || {});
-  if (!entries.length) return null;
-  return {
-    title: t('table.appraiser'),
-    columns: [
-      textCol(t('table.appraiser')), numCol(t('table.repeatability')), numCol(t('table.effectiveness')),
-      numCol(t('table.missRate')), numCol(t('table.falseAlarmRate')), numCol(t('table.biasRate')),
-      numCol(t('table.withinKappa')), numCol(t('table.p')),
-    ],
-    rows: entries.map(([id, v]) => [
-      id,
-      orNull(v.repeatability?.rate),
-      orNull(v.vsReference?.effectiveness?.rate),
-      orNull(ratedShare(v.vsReference?.missRate)),
-      orNull(ratedShare(v.vsReference?.falseAlarmRate)),
-      orNull(v.vsReference?.biasRate?.value),
-      orNull(v.withinKappa?.kappa),
-      orNull(v.withinKappa?.p),
-    ]),
-  };
-}
-
-/**
- * Spalten und Zeile eines κ mit Intervall (untere und obere Grenze getrennt),
- * z, p und dem Urteil der Ampel als Text.
- * @param {any} k @param {'aiag'|'bosch'} ruleSet @param {T} t @returns {Array<number|string|null>}
- */
-function kappaCells(k, ruleSet, t) {
-  const ci = Array.isArray(k.ci95) ? k.ci95 : [];
-  return [orNull(k.kappa), orNull(ci[0]), orNull(ci[1]), orNull(k.z), orNull(k.p), verdictLabel(kappaLevel(k.kappa, ruleSet), t) || null];
-}
-
-/** @param {string} kappaLabel @param {T} t @returns {Array<{ label: string, type: 'text'|'numeric' }>} */
-const kappaColumns = (kappaLabel, t) => [
-  numCol(kappaLabel), numCol(t('table.ci95Lower')), numCol(t('table.ci95Upper')),
-  numCol(t('table.z')), numCol(t('table.p')), textCol(t('table.verdict')),
-];
-
-/**
- * Exportbeschreibung der Tabelle der Prüferpaare (Cohen κ).
- * @param {any} r Ergebnis @param {T} t @returns {TableDescriptor|null} null ohne Paar
- */
-export function pairTableDescriptor(r, t) {
-  const entries = Object.entries(r?.betweenAppraisers?.pairwiseCohenKappa || {});
-  if (!entries.length) return null;
-  const ruleSet = r.verdict?.ruleSet;
-  return {
-    title: `${t('table.pair')} — ${t('table.cohenKappa')}`,
-    columns: [textCol(t('table.pair')), ...kappaColumns(t('table.cohenKappa'), t)],
-    rows: entries.map(([pair, k]) => [pair.replace('|', ' | '), ...kappaCells(k, ruleSet, t)]),
-  };
-}
-
-/**
- * Exportbeschreibung der Tabelle gegen die Referenz: unter Bosch Fleiss κ,
- * sonst Cohen κ.
- * @param {any} r Ergebnis @param {T} t @returns {TableDescriptor|null} null ohne Referenzvergleich
- */
-export function vsRefTableDescriptor(r, t) {
-  const entries = Object.entries(r?.perAppraiser || {}).filter(([, v]) => kappaVsRef(r, v));
-  if (!entries.length) return null;
-  const ruleSet = r.verdict?.ruleSet;
-  const kappaLabel = t(ruleSet === 'bosch' ? 'table.fleissKappa' : 'table.cohenKappa');
-  return {
-    title: t('table.vsReference'),
-    columns: [textCol(t('table.appraiser')), ...kappaColumns(kappaLabel, t)],
-    rows: entries.map(([id, v]) => [id, ...kappaCells(kappaVsRef(r, v), ruleSet, t)]),
-  };
-}
-
-/**
- * Exportbeschreibung der Teile-Tabelle mit demselben Filter wie die Tabelle:
- * Teil und Referenz roh, die Bewertungen eines Prüfers als Text „a, b“.
- * @param {any} r Ergebnis @param {T} t @param {boolean} onlyDisputed
- * @returns {TableDescriptor|null} null ohne Teile
- */
-export function perPartTableDescriptor(r, t, onlyDisputed) {
-  const appraisers = Object.keys(r?.perAppraiser || {});
-  const list = (r?.perPart || []).filter((/** @type {any} */ row) => !onlyDisputed || row.isDisputed);
-  if (!list.length) return null;
-  const rows = list.map((/** @type {any} */ row) => [
-    raw(row.part), raw(row.reference),
-    ...appraisers.map((a) => (row.byAppraiser[a] || []).join(', ') || null),
-    orNull(row.vsRefErrors), orNull(row.mixedAppraisers),
-  ]);
-  return {
-    title: t('table.perPart'),
-    columns: [
-      inferredCol(t('table.part'), rows.map((r) => r[0])), inferredCol(t('table.reference'), rows.map((r) => r[1])),
-      ...appraisers.map(textCol), numCol(t('table.vsRefErrors')), numCol(t('table.mixedAppraisers')),
-    ],
-    rows,
-  };
-}
-
-/**
- * Exportbeschreibung der Verwechslungstabelle: Anzahl als Zahl, Teile als Text.
- * @param {any} r Ergebnis @param {T} t @returns {TableDescriptor|null} null ohne Befund
- */
-export function disagreementTableDescriptor(r, t) {
-  const rows = disagreementRows(r, t);
-  if (!rows.length) return null;
-  return {
-    title: t('table.disagreement'),
-    columns: [textCol(t('table.appraiser')), textCol(t('table.kind')), numCol(t('table.count')), textCol(t('table.parts'))],
-    rows: rows.map((row) => [row.appraiser, row.kind, orNull(Number(row.count)), row.parts || null]),
-  };
+  return disagreements(r, t).map((d) => ({
+    key: d.key, appraiser: d.appraiser, kind: d.kind, count: String(d.count), parts: d.parts,
+    rowClass: d.mixed ? 'msa-typ5__row--mixed' : '',
+  }));
 }
 
 // ── Diagramme ──────────────────────────────────────────────────

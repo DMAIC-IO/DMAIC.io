@@ -4,9 +4,10 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import {
-  fmt, fmtP, resultOf, errorText, colorClass, verdictClass, kpiAiag, kpiVda, maxBiasText, interpretationText,
-  tableRows, tableDescriptor, linearityChart, pctBiasChart, perRefChart, residualChart,
+  fmt, fmtP, errorText, colorClass, verdictClass, kpiAiag, kpiVda, maxBiasText, interpretationText,
+  tableRows, linearityChart, pctBiasChart, perRefChart, residualChart,
 } from '../../../js/modules/msa-typ4/viewmodel/present.js';
+import { resultOf, resultsTable } from '../../../js/modules/msa-typ4/domain/tables.js';
 import { runEngine, toResult, bandPoints } from '../../../js/modules/msa-typ4/domain/analyze.js';
 
 /** Fake-Übersetzer: Schlüssel samt Werten. */
@@ -145,7 +146,7 @@ suite('MSA Typ 4 present — Diagramme', () => {
 
 suite('MSA Typ 4 present — Tabellenexport', () => {
   test('Tabelle je Referenz: Rohwerte, Spalten wie die Tabelle', () => {
-    const d = tableDescriptor(R, t);
+    const d = resultsTable(R, t);
     assertEqual(d.title, 'sections.results');
     assertDeepEqual(d.columns.map((c) => c.label), [
       'table.reference', 'table.n', 'table.mean', 'table.bias', 'table.percentBias', 'table.tStat', 'table.pValue',
@@ -157,8 +158,8 @@ suite('MSA Typ 4 present — Tabellenexport', () => {
   });
   test('nicht endliche Werte als null; ohne Ergebnis null', () => {
     const r = { perReference: [{ xRef: 2, n: 1, mean: 2, bias: 0, percentBias: 0, tStat: NaN, pValue: Infinity }] };
-    assertDeepEqual(tableDescriptor(r, t).rows[0], [2, 1, 2, 0, 0, null, null]);
-    assertEqual(tableDescriptor(null, t), null);
+    assertDeepEqual(resultsTable(r, t).rows[0], [2, 1, 2, 0, 0, null, null]);
+    assertEqual(resultsTable(null, t), null);
   });
 });
 

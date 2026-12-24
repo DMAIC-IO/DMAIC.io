@@ -6,12 +6,14 @@
  * Konfiguration der Diagramm-Widgets, das Messverlaufsdiagramm als Streifen.
  */
 import { createModule } from '../../../core/template-module.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
+import { anovaTable, resultOf, varCompTable } from '../domain/tables.js';
 import { fmt, fmtP } from '../domain/format.js';
 import { fromExample } from '../io/example.js';
 import {
-  resultOf, analysisMessage, statusDetail, anovaRows, varCompRows, anovaTableDescriptor, varCompTableDescriptor,
+  analysisMessage, statusDetail, anovaRows, varCompRows,
   componentsChart, byPartChart, byOperatorChart, interactionChart, xbarChart, rChart, runStrips,
 } from './present.js';
 
@@ -100,12 +102,12 @@ export default createModule({
        * Exportbeschreibung der ANOVA-Tabelle; null ohne Ergebnis.
        * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
        */
-      anovaTableExport() { return anovaTableDescriptor(this.result, this.t); },
+      anovaTableExport() { return linkable(anovaTable(this.result, this.t), { table: 'anova', params: {} }); },
       /**
        * Exportbeschreibung der Varianzkomponenten; null ohne Ergebnis.
        * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
        */
-      varCompTableExport() { return varCompTableDescriptor(this.result, this.t); },
+      varCompTableExport() { return linkable(varCompTable(this.result, this.t), { table: 'varComp', params: {} }); },
       /** @param {number} v @returns {string} */
       fmt(v) { return fmt(v, 4, ctx.context.language); },
       /** @param {number} p @returns {string} */

@@ -12,4 +12,5 @@ export default {
   },
   uses: ['worksheet', 'msa-typ1'],
   load: () => import('./viewmodel/viewmodel.js'),
+  tables: () => import('./domain/tables.js'),
 };

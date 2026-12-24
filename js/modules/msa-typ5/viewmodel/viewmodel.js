@@ -7,19 +7,19 @@
  * Konfusions-Heatmaps als Liste je Streifen bzw. je Vergleich.
  */
 import { createModule } from '../../../core/template-module.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import { command } from '../../../core/model.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
+import { appraisersTable, criteriaTable, disagreementsTable, pairsTable, partsTable, resultOf, vsReferenceTable } from '../domain/tables.js';
 import { fmt, fmtPct, verdictClass } from '../domain/format.js';
 import { fromExample } from '../io/example.js';
 import { UiState } from './state.js';
 import {
-  ratingRowsOf, resultOf, analysisMessage, warningEntries, swapPositive,
+  ratingRowsOf, analysisMessage, warningEntries, swapPositive,
   verdictLabel, verdictSubline, interpretationText, referenceSourceLabel, criteriaRows, referenceNoteText,
   fleissKappaClass, kpiMeans, perAppraiserRows, pairRows, vsRefRows, perPartRows, disagreementRows,
-  criteriaTableDescriptor, perAppraiserTableDescriptor, pairTableDescriptor, vsRefTableDescriptor,
-  perPartTableDescriptor, disagreementTableDescriptor,
-  kappaChart, effectivenessChart, sdtChart, runStrips, heatmaps,
+      kappaChart, effectivenessChart, sdtChart, runStrips, heatmaps,
 } from './present.js';
 
 export default createModule({
@@ -141,17 +141,22 @@ export default createModule({
 
       // ── Tabellenexport ──
       /** Exportbeschreibung der Kriterientabelle. @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null} */
-      criteriaTableExport() { return criteriaTableDescriptor(this.result, this.t); },
+      criteriaTableExport() { return linkable(criteriaTable(this.result, this.t), { table: 'criteria', params: {} }); },
       /** Exportbeschreibung der Prüfertabelle. @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null} */
-      perAppraiserTableExport() { return perAppraiserTableDescriptor(this.result, this.t); },
+      perAppraiserTableExport() { return linkable(appraisersTable(this.result, this.t), { table: 'appraisers', params: {} }); },
       /** Exportbeschreibung der Paartabelle. @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null} */
-      pairTableExport() { return pairTableDescriptor(this.result, this.t); },
+      pairTableExport() { return linkable(pairsTable(this.result, this.t), { table: 'pairs', params: {} }); },
       /** Exportbeschreibung der Tabelle gegen die Referenz. @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null} */
-      vsRefTableExport() { return vsRefTableDescriptor(this.result, this.t); },
+      vsRefTableExport() { return linkable(vsReferenceTable(this.result, this.t), { table: 'vsReference', params: {} }); },
       /** Exportbeschreibung der Teile-Tabelle, gefiltert wie die Tabelle. @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null} */
-      perPartTableExport() { return perPartTableDescriptor(this.result, this.t, this.state.onlyDisputed); },
+      perPartTableExport() {
+        const { onlyDisputed } = this.state;
+        return linkable(partsTable(this.result, this.t, onlyDisputed), {
+          table: 'parts', params: { onlyDisputed }, ...(onlyDisputed ? { suffix: this.t('table.onlyDisputed') } : {}),
+        });
+      },
       /** Exportbeschreibung der Verwechslungstabelle. @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null} */
-      disagreementTableExport() { return disagreementTableDescriptor(this.result, this.t); },
+      disagreementTableExport() { return linkable(disagreementsTable(this.result, this.t), { table: 'disagreements', params: {} }); },
 
       // ── Diagramme ──
       /** Cohen κ je Prüferpaar mit Intervall. */
