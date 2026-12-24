@@ -2,11 +2,11 @@
 /** @typedef {import('../../../widgets/widget-props.types.js').WidgetProps} WidgetProps */
 /** @type {NonNullable<typeof import('./viewmodel.js').default['__view']>} */ const vm = /** @type {any} */ (null);
 /** @type {NonNullable<typeof import('./viewmodel.js').default['__asyncTasks']>} */ const tasks = /** @type {any} */ (null);
-/** @type {WidgetProps['datagrid']['table']} */ export const b0 = vm.computed.previewTable().table; // resources/view.html:835 x-widget-table
-/** @type {WidgetProps['datagrid']['columns']} */ export const b1 = vm.computed.previewTable().columns; // resources/view.html:835 x-widget-columns
-/** @type {WidgetProps['datagrid']['rev']} */ export const b2 = vm.computed.previewTable().rev; // resources/view.html:836 x-widget-rev
-/** @type {WidgetProps['datagrid']['config']} */ export const b3 = vm.previewConfig; // resources/view.html:836 x-widget-config
-/** @type {import('../../../core/async-task.js').AsyncTaskDef} */ export const b4 = tasks.createDatasheet; // resources/view.html:754 x-async-task
-/** @type {import('../../../core/async-task.js').AsyncTaskDef} */ export const b5 = tasks.transferToRegression; // resources/view.html:786 x-async-task
-/** @type {import('../../../core/async-task.js').AsyncTaskDef} */ export const b6 = tasks.augment; // resources/view.html:805 x-async-task
-/** @type {import('../../../core/async-task.js').AsyncTaskDef} */ export const b7 = tasks.createDatasheet; // resources/view.html:820 x-async-task
+/** @type {WidgetProps['datagrid']['table']} */ export const b0 = vm.computed.previewTable().table; // resources/view.html:841 x-widget-table
+/** @type {WidgetProps['datagrid']['columns']} */ export const b1 = vm.computed.previewTable().columns; // resources/view.html:841 x-widget-columns
+/** @type {WidgetProps['datagrid']['rev']} */ export const b2 = vm.computed.previewTable().rev; // resources/view.html:842 x-widget-rev
+/** @type {WidgetProps['datagrid']['config']} */ export const b3 = vm.previewConfig; // resources/view.html:842 x-widget-config
+/** @type {import('../../../core/async-task.js').AsyncTaskDef} */ export const b4 = tasks.createDatasheet; // resources/view.html:760 x-async-task
+/** @type {import('../../../core/async-task.js').AsyncTaskDef} */ export const b5 = tasks.transferToRegression; // resources/view.html:792 x-async-task
+/** @type {import('../../../core/async-task.js').AsyncTaskDef} */ export const b6 = tasks.augment; // resources/view.html:811 x-async-task
+/** @type {import('../../../core/async-task.js').AsyncTaskDef} */ export const b7 = tasks.createDatasheet; // resources/view.html:826 x-async-task
