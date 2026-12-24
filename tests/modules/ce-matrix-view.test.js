@@ -467,7 +467,7 @@ suite('ce-matrix: Viewmodel im Browser', () => {
     unmountAll();
   });
 
-  test('Pareto: Konfiguration folgt Bewertung, Gewicht, Name, Anlegen und Löschen; ohne Legende, mit Sammelposten', async () => {
+  test('Pareto: Konfiguration folgt Bewertung, Gewicht, Name, Anlegen und Löschen; ohne Legende und Summenlinie, mit Sammelposten', async () => {
     const h = await mount('ce-1', plain(LEGACY));
     const cfg = () => h.vm().paretoChart;
     assertDeepEqual(cfg().items, [
@@ -475,6 +475,7 @@ suite('ce-matrix: Viewmodel im Browser', () => {
     ]);
     assertEqual(cfg().otherBucket, true);
     assertEqual(cfg().showLegend, false);
+    assertEqual(cfg().showCumulative, false);
     assertEqual(cfg().title, tr('paretoTitle'));
     assertEqual(cfg().yLabel, tr('paretoYLabel'));
     h.vm().model.setScore({ inputId: 'i3', outputId: 'o1', value: 9 });

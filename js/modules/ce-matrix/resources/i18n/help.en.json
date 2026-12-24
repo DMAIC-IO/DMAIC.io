@@ -31,7 +31,7 @@
         {
           "type": "definition",
           "term": "Pareto of X",
-          "content": "The chart sorts the inputs by score. Unlike defect data, this {{term:pareto|Pareto}} is usually flat: every score is a sum over several outputs, so the values even out. That is normal and not a rating mistake. Cut at a natural gap in the profile and use a pairwise comparison for near-ties. With more than 20 inputs the last bar combines the rest as \"Other\"; the cumulative line always refers to all inputs."
+          "content": "The chart sorts the inputs by score. Unlike defect data, this {{term:pareto|Pareto}} is usually flat: every score is a sum over several outputs, so the values even out. That is normal and not a rating mistake. Cut at a natural gap in the profile and use a pairwise comparison for near-ties. With more than 20 inputs the last bar combines the rest as \"Other\". There is no cumulative line: ratings are not frequencies."
         }
       ]
     },

@@ -222,6 +222,53 @@ suite('Pareto type — right axis title', () => {
   });
 });
 
+suite('Pareto type — bars only (showCumulative: false)', () => {
+  const bars = { items: [{ name: 'a', value: 3 }, { name: 'b', value: 5 }, { name: 'c', value: 0.5 }], yLabel: 'Y' };
+  // What the chart editor may have stored while the line was still drawn.
+  const stored = {
+    refLineValue: 90, cumDotSymbol: 'square', cumDotSize: 6, cumDotFill: '#112233', cumDotStroke: '#445566', cumDotStrokeWidth: 3,
+  };
+  const bodies = (m) => [...m.host.querySelectorAll('svg rect[fill-opacity]')]
+    .map((r) => ['x', 'y', 'width', 'height', 'fill'].map((a) => r.getAttribute(a)).join());
+
+  test('no line, no dots, no threshold and no right axis; bars, order and values as with the line', () => {
+    const on = mount({ ...bars });
+    const off = mount({ ...bars, ...stored, showCumulative: false });
+    assertEqual(on.host.querySelectorAll('svg polyline').length, 1, 'the default keeps the line');
+    assertEqual(off.host.querySelectorAll('svg polyline').length, 0);
+    const texts = [...off.host.querySelectorAll('svg text')].map((t) => t.textContent);
+    assertEqual(texts.some((t) => t.includes('%') || t.includes('cumulative')), false, texts.join(' | '));
+    const colours = off.host.querySelector('svg').innerHTML;
+    for (const c of ['#ef4444', '#112233', '#445566', '239, 68, 68']) assertEqual(colours.includes(c), false, c);
+    assertEqual(bodies(off).length, 3);
+    assertEqual(bodies(off).join(' | '), bodies(on).join(' | '));
+    const values = (m) => [...m.host.querySelectorAll('.dmike-pareto__value')].map((t) => t.textContent).join();
+    assertEqual(values(off), values(on));
+    unmount(on);
+    unmount(off);
+  });
+
+  test('the tooltip shows no cumulative share', () => {
+    const m = mount({ ...bars, showCumulative: false }, { language: 'en' });
+    const [hit] = m.chart._findNearby(0, 1, 5);
+    assertEqual(hit.node.textContent, 'b5');
+    unmount(m);
+  });
+
+  test('the editor offers neither threshold nor marker, but still the categories', () => {
+    const editor = (cfg) => {
+      const m = mount({ ...bars, ...cfg });
+      const box = document.createElement('div');
+      m.chart._buildTypeEditor(box, (k) => k, () => {}, () => {});
+      const out = [m.chart._getSeriesDescriptors().length, box.querySelectorAll('input[type="range"]').length, box.children.length];
+      unmount(m);
+      return out.join();
+    };
+    assertEqual(editor({}), '1,1,2');
+    assertEqual(editor({ showCumulative: false }), '0,0,1');
+  });
+});
+
 suite('Pareto type — colours', () => {
   test('a bar colour set only on an ancestor of the host (module container) resolves', () => {
     const scope = document.createElement('div');

@@ -14,6 +14,11 @@
  *   valueDecimals: number — fixed decimals of bar labels and tooltip, when the
  *     table of the module has them (default null: automatic)
  *
+ *   showCumulative: boolean (default true) — false draws the bars only: no
+ *     cumulative line, no threshold line, no right axis, no share in the tooltip.
+ *     For values that are no parts of a whole (ratings, scores). The settings
+ *     below then have no effect.
+ *
  *   Threshold reference line (the "80 % line"):
  *     refLineValue: number (default 80) — percentage value, 0 = hidden
  *     refLineColor: string
@@ -45,7 +50,7 @@ import {
 /** Default cumulative line color */
 const CUM_COLOR = '#ef4444';
 
-/** Margins — extra right for %-axis label, extra bottom for rotated labels */
+/** Margins — extra right for %-axis label (without the axis: for the rotated label of the last bar), extra bottom for rotated labels */
 const PARETO_MARGIN = { top: 48, right: 72, bottom: 90, left: 72 };
 
 /** Gap chart-base.js leaves between plot area and legend */
@@ -104,6 +109,8 @@ export default class ParetoChart extends ChartBase {
       // the base rendering — Pareto draws its own x-label below the rotated labels.
       showXLabel: false,
       categoricalX: true,  // suppress the "X-Achse Skala" toggle in the editor
+
+      showCumulative: true,
 
       // Threshold reference line
       refLineValue: 80,
@@ -369,7 +376,7 @@ export default class ParetoChart extends ChartBase {
     });
 
     // ── Cumulative % line (secondary Y axis: 0–105%) ────────────
-    if (totalValue > 0) {
+    if (cfg.showCumulative !== false && totalValue > 0) {
       // Scale goes to 105% so the 100% point is not clipped at the top edge
       const cumScale = (pct) => plotArea.y + plotArea.h - (pct / 105) * plotArea.h;
 
@@ -529,14 +536,16 @@ export default class ParetoChart extends ChartBase {
     };
 
     // ── Threshold (80 % line) ──
-    const thrSec = edSection(tp('threshold'));
-    thrSec.appendChild(edRangeRow(edCaption(tp('thresholdValue'), 'pareto', 'thresholdValue'), cfg.refLineValue ?? 80, (v) => {
-      cfg.refLineValue = Math.max(0, Math.min(100, Math.round(v)));
-      // onChange (render + notify) — not onUpdate() — so we don't rebuild the
-      // editor (and tear down the live slider element) on every drag step.
-      onChange();
-    }, 0, 100, 1));
-    inner.appendChild(thrSec);
+    if (cfg.showCumulative !== false) {
+      const thrSec = edSection(tp('threshold'));
+      thrSec.appendChild(edRangeRow(edCaption(tp('thresholdValue'), 'pareto', 'thresholdValue'), cfg.refLineValue ?? 80, (v) => {
+        cfg.refLineValue = Math.max(0, Math.min(100, Math.round(v)));
+        // onChange (render + notify) — not onUpdate() — so we don't rebuild the
+        // editor (and tear down the live slider element) on every drag step.
+        onChange();
+      }, 0, 100, 1));
+      inner.appendChild(thrSec);
+    }
 
     // ── Categories (top-N + other bucket) ──
     const catSec = edSection(tp('categories'));
@@ -556,6 +565,7 @@ export default class ParetoChart extends ChartBase {
   /** @override */
   _getSeriesDescriptors() {
     const cfg = this.config;
+    if (cfg.showCumulative === false) return [];
     return [{
       index: 0,
       getName: () => 'Cumulative',
@@ -588,7 +598,8 @@ export default class ParetoChart extends ChartBase {
     const d = items[idx];
     if (dataY < 0 || dataY > d.value * 1.15) return [];
 
-    const cumPct = formatPct(this._cumulativePercents(items)[idx] / 100, 1, this.locale);
+    const cumPct = this.config.showCumulative === false
+      ? null : formatPct(this._cumulativePercents(items)[idx] / 100, 1, this.locale);
 
     // Stacked: which segment is the cursor's data-y inside?
     let hitSegment = null;
@@ -620,8 +631,9 @@ export default class ParetoChart extends ChartBase {
         hasBucket ? h('br') : null,
         hitSegment ? `${hitSegment.name}: ${formatNum(hitSegment.value, this.config.valueDecimals, this.locale)}` : null,
         hitSegment ? h('br') : null,
-        `${formatNum(d.value, this.config.valueDecimals, this.locale)}`, h('br'),
-        `Σ ${cumPct}`,
+        `${formatNum(d.value, this.config.valueDecimals, this.locale)}`,
+        cumPct === null ? null : h('br'),
+        cumPct === null ? null : `Σ ${cumPct}`,
       ),
       px, py,
       color: hitSegment?.color || d.color || 'var(--color-chart-1)',

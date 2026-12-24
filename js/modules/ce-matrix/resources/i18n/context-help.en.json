@@ -38,7 +38,7 @@
       "help": "The sum per input: each rating multiplied by the weight of its output and added up, in the order of inputs. The “Σ Row” column shows it; the higher, the more strongly the input acts on the weighted outputs."
     },
     "paretoChart": {
-      "help": "The Pareto chart next to the matrix: one bar per input with its row sum (rowSums), sorted descending, plus the cumulative sum in percent. With more than 20 inputs, one bucket gathers the rest."
+      "help": "The Pareto chart next to the matrix: one bar per input with its row sum (rowSums), sorted descending, without a cumulative line. With more than 20 inputs, one bucket gathers the rest."
     }
   },
   "actions": {

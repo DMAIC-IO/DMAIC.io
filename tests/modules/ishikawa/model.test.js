@@ -104,6 +104,12 @@ suite('ishikawa Model — Vorgaben', () => {
   test('Editor-Einstellungen des Pareto-Widgets sind Inhalt', () => {
     assertEqual(State.schema.fields.paretoEdits, paretoChart.edits());
   });
+
+  test('stored settings of the removed cumulative line and 80 % line load without an error and stay', () => {
+    const paretoEdits = { title: 'T', refLineValue: 90, cumDotSymbol: 'square', cumDotSize: 5, cumDotFill: '#112233', cumDotStroke: '#445566', cumDotStrokeWidth: 2 };
+    const m = State.fromJSON(saved({ paretoEdits }));
+    assertDeepEqual(JSON.parse(JSON.stringify(m.toJSON().paretoEdits)), paretoEdits);
+  });
 });
 
 suite('ishikawa Model — Invarianten', () => {

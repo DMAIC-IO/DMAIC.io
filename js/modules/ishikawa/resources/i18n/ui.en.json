@@ -74,7 +74,6 @@
   },
   "paretoTitle": "Pareto Diagram",
   "paretoYAxisLabel": "Ø Rating",
-  "paretoCumLabel": "Cumulative %",
   "paretoCurrent": "Current state",
   "paretoNoData": "No hypotheses with ratings available.",
   "tabProblem": "Problem",

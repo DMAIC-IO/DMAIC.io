@@ -434,6 +434,11 @@ suite('Diagramm-Widgets: Schemas', () => {
     assertThrows(() => checkValue(paretoChart.props.config, 'c', { rightYLabel: 5 }), /rightYLabel/);
     assertTrue(!paretoChart.editable.base.includes('rightYLabel'));
   });
+  test('Pareto: showCumulative is set by the module, never by the stored editor settings', () => {
+    assertDeepEqual(checkValue(paretoChart.props.config, 'c', { showCumulative: false }), { showCumulative: false });
+    assertTrue(!paretoChart.editable.base.includes('showCumulative'));
+    for (const key of ['refLineValue', 'cumDotSymbol', 'cumDotFill']) assertTrue(paretoChart.editable.base.includes(key), key);
+  });
   test('Knotenlinien: Name, Typ, volle Überlagerungs-Konfiguration, Knoten abgelehnt', () => {
     assertDeepEqual([nodeLinks.name, nodeLinks.chartType], ['node-links', 'node-diagram']);
     const cfg = {

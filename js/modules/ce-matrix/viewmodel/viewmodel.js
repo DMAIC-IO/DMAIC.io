@@ -152,12 +152,13 @@ export default createModule({
       colSumStyle(out) { return heatOf(this.colSumOf(out), this.colSumList).style; },
 
       computed: {
-        /** Pareto der Zeilensummen: Sammelposten, ohne Legende. */
+        /** Pareto der Zeilensummen: Sammelposten, ohne Legende und Summenlinie (Bewertungen sind keine Anteile). */
         paretoChart() {
           return {
             items: paretoItems(this.model),
             otherBucket: true,
             showLegend: false,
+            showCumulative: false,
             title: this.t('paretoTitle'),
             yLabel: this.t('paretoYLabel'),
           };

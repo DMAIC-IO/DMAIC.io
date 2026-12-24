@@ -107,6 +107,13 @@ suite('ce-matrix Model — Schema und Vorgaben', () => {
   });
 });
 
+suite('ce-matrix Model — settings of the removed Pareto lines', () => {
+  test('stored settings of the cumulative line and the 80 % line load without an error and stay', () => {
+    const paretoEdits = { title: 'T', refLineValue: 90, cumDotSymbol: 'square', cumDotSize: 5, cumDotFill: '#112233', cumDotStroke: '#445566', cumDotStrokeWidth: 2 };
+    assertDeepEqual(fieldsOf(State.fromJSON(legacyWith({ paretoEdits }))).paretoEdits, paretoEdits);
+  });
+});
+
 suite('ce-matrix Model — gespeicherter Stand 1.0', () => {
   test('lädt streng und ohne Reparatur, toJSON zeichengleich', () => {
     assertEqual(thrown(() => State.fromJSON(plain(LEGACY))), null);

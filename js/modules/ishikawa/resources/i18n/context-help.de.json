@@ -143,7 +143,7 @@
       }
     },
     "paretoChart": {
-      "help": "Das Pareto-Diagramm der bewerteten Ursachen, aktuell oder aus einem Snapshot: Balken je Ursache absteigend nach Score in der Farbe ihrer Kategorie, dazu die kumulierte Summe in Prozent aller Mittelwerte. Sie ist nicht der Anteil am Problem."
+      "help": "Das Pareto-Diagramm der bewerteten Ursachen, aktuell oder aus einem Snapshot: Balken je Ursache absteigend nach Score in der Farbe ihrer Kategorie. Eine Summenlinie gibt es nicht: Mittelwerte sind Einschätzungen, keine Anteile am Problem."
     },
     "diff": {
       "help": "Der Vergleich des aktuellen Stands mit dem gewählten Snapshot: neue und entfernte Ursachen und jede Ursache, deren Score sich geändert hat; „nicht bewertet“ ist nicht 0. Ohne Vergleich leer."

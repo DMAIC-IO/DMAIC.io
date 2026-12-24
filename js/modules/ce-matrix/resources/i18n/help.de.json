@@ -31,7 +31,7 @@
         {
           "type": "definition",
           "term": "Pareto der X",
-          "content": "Das Diagramm sortiert die Inputs nach Score. Anders als bei Fehlerdaten ist dieser {{term:pareto|Pareto}} meist flach: Jeder Score ist eine Summe über mehrere Outputs, dadurch gleichen sich die Werte an. Das ist normal und kein Fehler der Bewertung. Schneiden Sie an einer natürlichen Lücke im Verlauf ab und entscheiden Sie bei nahezu gleichen Scores per Paarvergleich. Hat die Matrix mehr als 20 Inputs, fasst der letzte Balken den Rest als „Sonstige“ zusammen; die Summenlinie bezieht sich immer auf alle Inputs."
+          "content": "Das Diagramm sortiert die Inputs nach Score. Anders als bei Fehlerdaten ist dieser {{term:pareto|Pareto}} meist flach: Jeder Score ist eine Summe über mehrere Outputs, dadurch gleichen sich die Werte an. Das ist normal und kein Fehler der Bewertung. Schneiden Sie an einer natürlichen Lücke im Verlauf ab und entscheiden Sie bei nahezu gleichen Scores per Paarvergleich. Hat die Matrix mehr als 20 Inputs, fasst der letzte Balken den Rest als „Sonstige“ zusammen. Eine Summenlinie gibt es nicht: Bewertungen sind keine Häufigkeiten."
         }
       ]
     },
