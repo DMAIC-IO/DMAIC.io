@@ -76,6 +76,16 @@
         "participantId": "Die id der Person. Eine unbekannte id ist ein Fehler.",
         "command": "Das Kommando als ein Objekt mit participantId."
       }
+    },
+    "toSolutionSelection": {
+      "params": {
+        "command": "Ein leeres Objekt; der Ablauf nimmt keine Angaben."
+      }
+    },
+    "toMorphologicalBox": {
+      "params": {
+        "command": "Ein leeres Objekt; der Ablauf nimmt keine Angaben."
+      }
     }
   },
   "asyncTasks": {

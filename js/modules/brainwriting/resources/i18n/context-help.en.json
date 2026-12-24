@@ -76,6 +76,16 @@
         "participantId": "The id of the person. An unknown id is an error.",
         "command": "The command as one object with participantId."
       }
+    },
+    "toSolutionSelection": {
+      "params": {
+        "command": "An empty object; the run takes no input."
+      }
+    },
+    "toMorphologicalBox": {
+      "params": {
+        "command": "An empty object; the run takes no input."
+      }
     }
   },
   "asyncTasks": {

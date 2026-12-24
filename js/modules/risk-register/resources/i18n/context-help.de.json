@@ -88,16 +88,32 @@
         "text": "Der übergebene Text.",
         "command": "Das Kommando als ein Objekt mit riskId, target, instanceId, entryId und text."
       }
+    },
+    "handOverMeasures": {
+      "params": {
+        "command": "Ein leeres Objekt; der Ablauf nimmt keine Angaben."
+      }
+    },
+    "deepenRisk": {
+      "params": {
+        "command": "Die Angaben als ein Objekt mit riskId."
+      }
     }
   },
   "asyncTasks": {
     "handOverMeasures": {
-      "help": "Legt für jedes offene Risiko mit einer Maßnahme eine Aufgabe mit der verantwortlichen Person an und öffnet die Aufgabenliste; fehlt sie, entsteht sie. Beim nächsten Mal gibt es keine Dubletten: Eine geänderte Maßnahme ändert ihre Aufgabe, solange die Aufgabe dort weder bearbeitet noch erledigt ist."
+      "help": "Legt für jedes offene Risiko mit einer Maßnahme eine Aufgabe mit der verantwortlichen Person an und öffnet die Aufgabenliste; fehlt sie, entsteht sie. Beim nächsten Mal gibt es keine Dubletten: Eine geänderte Maßnahme ändert ihre Aufgabe, solange die Aufgabe dort weder bearbeitet noch erledigt ist.",
+      "cancel": {
+        "help": "Wartet nicht länger auf die Übergabe und öffnet die Aufgabenliste nicht. Die Übergabe selbst hält das nicht auf: Die Aufgaben können trotzdem noch entstehen oder sich ändern, dann alle zusammen. Eine erneute Übergabe legt sie nicht doppelt an."
+      }
     },
     "deepenRisk": {
       "help": "Öffnet zu einem offenen Risiko ab der Stufe hoch den Eintrag in der FMEA oder, bei Akzeptanz, in der Stakeholder-Analyse. Fehlt er, wird er mit Name und Maßnahme angelegt; Bewertungen werden nicht übernommen, weil die Skalen verschieden sind. Ein vorhandener Eintrag bleibt unverändert.",
       "params": {
         "riskId": "Die id des Risikos. Eine unbekannte id ist ein Fehler."
+      },
+      "cancel": {
+        "help": "Wartet nicht länger auf den Eintrag und öffnet das andere Modul nicht. Fehlte der Eintrag dort, kann er trotzdem noch entstehen; ein erneuter Aufruf findet ihn dann und legt keinen zweiten an."
       }
     }
   },

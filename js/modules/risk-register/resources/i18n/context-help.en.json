@@ -88,16 +88,32 @@
         "text": "The text handed over.",
         "command": "The command as one object with riskId, target, instanceId, entryId and text."
       }
+    },
+    "handOverMeasures": {
+      "params": {
+        "command": "An empty object; the run takes no details."
+      }
+    },
+    "deepenRisk": {
+      "params": {
+        "command": "The details as one object with riskId."
+      }
     }
   },
   "asyncTasks": {
     "handOverMeasures": {
-      "help": "Adds a task with the responsible person for every open risk with a measure and opens the to-do list; if there is none, it is created. The next time there are no duplicates: a changed measure changes its task as long as the task was neither edited nor done there."
+      "help": "Adds a task with the responsible person for every open risk with a measure and opens the to-do list; if there is none, it is created. The next time there are no duplicates: a changed measure changes its task as long as the task was neither edited nor done there.",
+      "cancel": {
+        "help": "No longer waits for the hand-over and does not open the to-do list. This does not stop the hand-over itself: the tasks may still be added or changed, then all of them together. Handing over again does not add them twice."
+      }
     },
     "deepenRisk": {
       "help": "Opens the entry of an open risk from level high on in the FMEA or, for acceptance, in the stakeholder analysis. If it is missing, it is added with name and measure; ratings are not taken over, because the scales differ. An existing entry stays unchanged.",
       "params": {
         "riskId": "The id of the risk. An unknown id is an error."
+      },
+      "cancel": {
+        "help": "No longer waits for the entry and does not open the other module. If the entry was missing there, it may still be added; calling again then finds it and does not add a second one."
       }
     }
   },
