@@ -10614,6 +10614,27 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "lagAnalysis": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
+      "maxLag": {
+        "type": "number|null",
+        "help": "",
+        "bulk": false
+      },
+      "ccfEdits": {
+        "type": SETTINGS_TYPE_2,
+        "help": "",
+        "bulk": false,
+        "helpKey": "chartSettings.help",
+        "helpLabel": "sectionLag",
+        "keysOf": "chartSettings",
+        "keysHelp": "chartSettings.keys",
+        "keysHelpSuffix": "help",
+        "keys": SETTINGS_KEYS_2
+      },
       "pairEdits": {
         "type": SETTINGS_TYPE_2,
         "help": "",
@@ -10958,6 +10979,54 @@ export const API_REGISTRY = {
           }
         }
       },
+      "crossCorrelation": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "CrossCorrelation",
+        "keys": {
+          "n": {
+            "type": "number",
+            "help": "rows with both values"
+          },
+          "maxLag": {
+            "type": "number",
+            "help": "largest lag calculated"
+          },
+          "limit": {
+            "type": "number",
+            "help": "limit for |r|"
+          },
+          "lags": {
+            "type": "number[]",
+            "help": "the lags"
+          },
+          "r": {
+            "type": "Array<number|null>",
+            "help": "correlation per lag"
+          },
+          "strongest": {
+            "type": "StrongestLag",
+            "help": "lag with the largest |r|",
+            "keysOf": "StrongestLag",
+            "keys": {
+              "lag": {
+                "type": "number",
+                "help": "the lag"
+              },
+              "r": {
+                "type": "number",
+                "help": "its correlation"
+              },
+              "beyondLimit": {
+                "type": "boolean",
+                "help": "|r| is beyond the limit"
+              }
+            }
+          }
+        }
+      },
       "pairs": {
         "type": "object[]",
         "help": "",
@@ -11017,6 +11086,9 @@ export const API_REGISTRY = {
       "colRefs",
       "confidenceLevel",
       "matrixMethod",
+      "lagAnalysis",
+      "maxLag",
+      "ccfEdits",
       "pairEdits",
       "matrixEdits"
     ],

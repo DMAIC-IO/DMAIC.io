@@ -76,7 +76,8 @@ suite('correlation: Migration 0→1.0', () => {
       assertEqual(m.confidenceLevel, old.confidenceLevel, `${id} Konfidenz`);
       assertEqual(m.matrixMethod, old.matrixMethod, `${id} Methode`);
       assertEqual(d.mode, old.mode, `${id} mode`);
-      assertDeepEqual(d.activeParams, old.activeParams, `${id} activeParams`);
+      // The switch for the time lag came after the old form.
+      assertDeepEqual(d.activeParams.filter((p) => p !== 'lagAnalysis'), old.activeParams, `${id} activeParams`);
       assertDeepEqual(d.error?.message ?? '', old.errorMsg, `${id} Fehler`);
       compareResults(id, d, old);
     }

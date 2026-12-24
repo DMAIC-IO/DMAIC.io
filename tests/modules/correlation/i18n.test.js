@@ -44,7 +44,7 @@ suite('correlation Texte in ui.<lang>.json', () => {
 suite('correlation Kontexthilfe in context-help.<lang>.json', () => {
   test('jedes Feld und jede Ableitung hat einen Hilfetext', async () => {
     const top = [...fieldsWithOwnHelp(State), ...Object.keys(State.schema.view),
-      'matrixEdits', 'activeParams', 'activeMultiSlots', 'mode', 'result', 'matrixResult', 'error', 'pairs'];
+      'matrixEdits', 'activeParams', 'activeMultiSlots', 'mode', 'result', 'matrixResult', 'crossCorrelation', 'error', 'pairs'];
     for (const lang of LANGS) {
       const { fields } = await contextHelp(lang);
       assertDeepEqual(Object.keys(fields).sort(), [...top].sort(), lang);
@@ -60,7 +60,7 @@ suite('correlation Kontexthilfe in context-help.<lang>.json', () => {
       assertTrue(!Object.hasOwn(types.MatrixResult, 'pairs'), lang);
       for (const k of ['reason', 'n', 'message']) assertTrue(nonEmpty(types.CorrError[k]), `${lang} CorrError.${k}`);
       for (const t of ['PairResult', 'LinearStat', 'KendallStat', 'Descriptive', 'Diagnostics', 'Normality',
-        'Recommendation', 'Reason', 'MethodScores', 'MatrixResult', 'MatrixByMethod', 'MatrixPair']) assertTrue(!!types[t], `${lang} ${t}`);
+        'Recommendation', 'Reason', 'MethodScores', 'MatrixResult', 'MatrixByMethod', 'MatrixPair', 'CrossCorrelation', 'StrongestLag']) assertTrue(!!types[t], `${lang} ${t}`);
     }
   });
 

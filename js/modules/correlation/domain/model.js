@@ -8,16 +8,18 @@
  * Fehlergrund liefern die Ableitungen aus Model und Arbeitsblatt; die Engine
  * läuft je Änderung einmal (Merker in `analyze.js`).
  */
-import { defineModel, text, number, oneOf, list, map, columnRef, hasChartSettings } from '../../../core/model.js';
+import { defineModel, text, number, boolean, oneOf, list, map, columnRef, hasChartSettings } from '../../../core/model.js';
 import scatterChart from '../../../widgets/scatter-chart/schema.js';
 import { analyze, errorMessage } from './analyze.js';
 import { confFromSetting } from './confidence.js';
+import { lagResult } from './lag.js';
 import { from0 } from './migrations.js';
 
 /** @typedef {import('./analyze.js').PairResult} PairResult */
 /** @typedef {import('./analyze.js').MatrixResult} MatrixResult */
 /** @typedef {import('./analyze.js').MatrixPair} MatrixPair */
 /** @typedef {import('./analyze.js').CorrError} CorrError */
+/** @typedef {import('./lag.js').CrossCorrelation} CrossCorrelation */
 
 /**
  * Schlüssel eines Spaltenbezugs zum Vergleich.
@@ -34,6 +36,11 @@ export class State extends defineModel({
     colRefs: list(columnRef({ nullable: false, types: ['numeric', 'currency', 'percent', 'date', 'time'], minCount: 5 }), { default: [] }),
     confidenceLevel: number({ min: 0.5, max: 0.9999, default: (c) => confFromSetting(c.confidenceLevel) }),
     matrixMethod: oneOf(['pearson', 'spearman', 'kendall'], { default: 'pearson' }),
+    /** calculate the time lag of two columns; the rows must be in time order */
+    lagAnalysis: boolean({ default: false }),
+    /** largest lag; empty: a rule of the engine */
+    maxLag: number({ nullable: true, default: null, integer: true, min: 1 }),
+    ccfEdits: scatterChart.edits({ label: 'sectionLag' }),
     pairEdits: scatterChart.edits({ label: 'sectionScatter' }),
     matrixEdits: map(text(), scatterChart.edits({ label: 'sectionScatterMatrix' })),
   },
@@ -63,14 +70,18 @@ export class State extends defineModel({
   derived: {
     /**
      * Die Parameterfelder, die im aktuellen Stand wirken: das
-     * Konfidenzniveau, in der Matrix dazu der Koeffizient.
+     * Konfidenzniveau, in der Matrix dazu der Koeffizient, bei zwei Spalten
+     * der Schalter für den Zeitversatz und, wenn er an ist, der größte Versatz.
      *
      * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
      * @this {import('./model.types.js').StateModel}
      * @returns {string[]}
      */
     activeParams(src) {
-      return analyze(this, src).mode === 'matrix' ? ['confidenceLevel', 'matrixMethod'] : ['confidenceLevel'];
+      const { mode } = analyze(this, src);
+      if (mode === 'matrix') return ['confidenceLevel', 'matrixMethod'];
+      if (mode === 'pairwise') return ['confidenceLevel', 'lagAnalysis', ...(this.lagAnalysis ? ['maxLag'] : [])];
+      return ['confidenceLevel'];
     },
     /**
      * Die Spaltenfelder mit mehreren Bezügen, die im aktuellen Stand wirken.
@@ -108,6 +119,17 @@ export class State extends defineModel({
      */
     matrixResult(src) {
       return analyze(this, src).matrixResult;
+    },
+    /**
+     * The correlation per time lag of two columns; `null` unless switched on,
+     * and without a pairwise result.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
+     * @this {import('./model.types.js').StateModel}
+     * @returns {CrossCorrelation|null}
+     */
+    crossCorrelation(src) {
+      return this.lagAnalysis && analyze(this, src).mode === 'pairwise' ? lagResult(this, src) : null;
     },
     /**
      * Die gepaarten Rohwerte je Spaltenpaar mit Ergebnis.

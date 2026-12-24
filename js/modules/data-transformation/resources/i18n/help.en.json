@@ -130,7 +130,7 @@
         {
           "type": "definition",
           "term": "Shift (lag)",
-          "content": "Moves the column by whole rows without changing the values. This has nothing to do with normality; it removes a time lag: if a setting takes effect one row later, shift its column down by 1, and cause and effect are in the same row. The rows must be in time order."
+          "content": "Moves the column by whole rows without changing the values. This has nothing to do with normality; it removes a time lag: if a setting takes effect one row later, shift its column down by 1, and cause and effect are in the same row. The rows must be in time order. The correlation analysis shows the right lag with “Check time lag”."
         }
       ]
     },

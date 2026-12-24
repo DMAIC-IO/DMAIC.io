@@ -15,6 +15,7 @@ export const PROCEDURES = [
   { id: 'model-from-specification', engine: 'regression-engine', fixtures: fx('nist-strd/linear-regression') },
   { id: 'regression-centered-tests', engine: 'regression-engine', fixtures: fx('regression/centered-tests') },
   { id: 'regression-standardized-residuals', engine: 'regression-engine', fixtures: fx('regression/standardized-residuals') },
+  { id: 'cross-correlation', engine: 'cross-correlation-engine', fixtures: fx('regression/cross-correlation') },
   { id: 'least-squares-line', engine: 'linear-fit', fixtures: fx('regression/least-squares-line') },
   { id: 'split-plot', engine: 'split-plot-engine', fixtures: fx('doe/split-plot') },
   { id: 'lenth-limit', engine: 'lenth-engine', fixtures: fx('doe/lenth') },

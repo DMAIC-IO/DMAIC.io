@@ -5,10 +5,16 @@
       "help": "Die gewählten Spalten in der Reihenfolge der Wahl, Beschriftung Spalten auswählen: die erste ist X, die zweite Y. Wählbar sind Spalten vom Typ Zahl, Währung, Prozent, Datum oder Zeit mit mindestens 5 Werten; Datum zählt in Millisekunden, Zeit in Sekunden. Zwei Spalten ergeben die paarweise Auswertung, ab drei die Korrelationsmatrix. Gepaart wird zeilenweise; eine Zeile zählt nur, wenn beide Spalten dort einen Wert haben. Jede Spalte darf nur einmal gewählt sein; eine leere Liste hebt die Wahl auf. Ist eine gewählte Spalte gelöscht, bleibt sie gewählt, und es wird nicht gerechnet. Nach einer Änderung wird neu gerechnet."
     },
     "confidenceLevel": {
-      "help": "Das Konfidenzniveau als Anteil zwischen 0,5 und 0,9999, also 0,95 statt 95; das Eingabefeld Konfidenz (%) zeigt und nimmt Prozent („95“, „97,5 %“ oder „0,95“), ein Wert außerhalb wird abgelehnt. Vorbelegt aus den Einstellungen. Es bestimmt mit α = 1 − Niveau alle Konfidenzintervalle von Pearson, Spearman und Kendall, paarweise wie in der Matrix. Eine Änderung rechnet neu."
+      "help": "Das Konfidenzniveau als Anteil zwischen 0,5 und 0,9999, also 0,95 statt 95; das Eingabefeld Konfidenz (%) zeigt und nimmt Prozent („95“, „97,5 %“ oder „0,95“), ein Wert außerhalb wird abgelehnt. Vorbelegt aus den Einstellungen. Es bestimmt mit α = 1 − Niveau alle Konfidenzintervalle von Pearson, Spearman und Kendall, paarweise wie in der Matrix, und die Grenzen der Kreuzkorrelation. Eine Änderung rechnet neu."
     },
     "matrixMethod": {
       "help": "Welcher Koeffizient in der Korrelationsmatrix steht: Pearson, Spearman oder Kendall, gewählt über die Knöpfe über der Matrix. Wirkt erst ab drei Spalten. Die Wahl ändert nur die Anzeige; gerechnet wird die Matrix immer für alle drei Koeffizienten."
+    },
+    "lagAnalysis": {
+      "help": "Schalter Zeitversatz prüfen, Vorgabe aus: berechnet bei genau zwei Spalten die Korrelation für jeden Versatz und zeigt sie im Abschnitt Kreuzkorrelation. Nur sinnvoll, wenn die Zeilen zeitlich geordnet sind und gleiche Abstände haben."
+    },
+    "maxLag": {
+      "help": "Größter Versatz in Zeilen, nach oben und unten: eine ganze Zahl ab 1. Leer: ⌊10 · log₁₀(n/2)⌋ wie in R, das Feld zeigt den Wert grau. Mehr als die Zeilenzahl minus 1 wird nicht gerechnet; der eingetragene Wert bleibt stehen. Wirkt nur mit Zeitversatz prüfen."
     },
     "filterMinR": {
       "help": "Filter |r| ≥: die Matrix blendet Zellen und Streudiagramme aus, deren Koeffizient dem Betrag nach unter diesem Wert liegt; erlaubt sind 0 bis 1, leer heißt kein Filter. Ist ein Filter aktiv, fallen nicht berechenbare Zellen immer heraus. Wirkt nur auf die Anzeige der Matrix, nicht auf das Ergebnis."
@@ -23,7 +29,7 @@
       "help": "Die Einstellungen aus dem Diagramm-Editor je Streudiagramm der Matrix, je Spaltenpaar unter „i-j“ (Positionen der beiden Spalten in der Wahl, ab 0); leer, solange nichts geändert ist. Sie hängen an der Position, nicht an der Spalte."
     },
     "activeParams": {
-      "help": "Die Parameterfelder, die im aktuellen Stand wirken: das Konfidenzniveau, ab drei Spalten mit Matrix dazu der Koeffizient der Matrix."
+      "help": "Die Parameterfelder, die im aktuellen Stand wirken: das Konfidenzniveau, ab drei Spalten mit Matrix dazu der Koeffizient der Matrix, bei zwei Spalten der Schalter Zeitversatz prüfen und, wenn er an ist, der größte Versatz."
     },
     "activeMultiSlots": {
       "help": "Die Spaltenfelder mit mehreren Bezügen, die im aktuellen Stand wirken."
@@ -36,6 +42,9 @@
     },
     "matrixResult": {
       "help": "Die Korrelationsmatrix ab drei Spalten mit Koeffizienten, Konfidenzintervallen, p-Werten und Paarzahlen; leer bei weniger als drei Spalten oder einer gelöschten Spalte. Nicht berechenbare Zellen bleiben leer."
+    },
+    "crossCorrelation": {
+      "help": "Die Korrelation der beiden Spalten je Zeitversatz, Abschnitt Kreuzkorrelation (Zeitversatz). Bei Versatz k gehört X in Zeile t zu Y in Zeile t + k; ein positiver Versatz heißt, X läuft voraus. Der Satz darüber nennt den stärksten Versatz und die Spalte, die zu verschieben ist. Trends und Werte, die ihren Vorgängern ähneln, erzeugen scheinbare Treffer. Leer, wenn der Schalter aus ist oder es kein Ergebnis für genau zwei Spalten gibt."
     },
     "error": {
       "help": "Warum es kein Ergebnis gibt: Grund, bei zu wenigen Paaren deren Zahl, und der Text wie im Fehlerkasten; leer mit Ergebnis oder unter zwei Spalten."
@@ -132,6 +141,19 @@
       "reason": "Der Grund als Schlüssel: zu wenige Paare (unter 4), keine Streuung in einer Spalte oder eine gelöschte Spalte.",
       "n": "Die Zahl der gepaarten Werte, nur bei zu wenigen Paaren.",
       "message": "Der Grund als Text in der App-Sprache, wie ihn der Fehlerkasten zeigt."
+    },
+    "CrossCorrelation": {
+      "n": "Zahl der Zeilen, in denen beide Spalten einen Wert haben.",
+      "maxLag": "Der größte gerechnete Versatz in Zeilen.",
+      "limit": "Grenze für |r| ohne Zusammenhang, z(1 − α/2)/√n zum Konfidenzniveau; bei 95 % 1,96/√n, die gestrichelten Linien. Bei vielen Versätzen liegt im Mittel einer von zwanzig zufällig außerhalb.",
+      "lags": "Die Versätze von −maxLag bis maxLag.",
+      "r": "Die Korrelation je Versatz: Σ(x_t − x̄)(y_{t+k} − ȳ) / √(Σ(x − x̄)² · Σ(y − ȳ)²), Mittelwerte und Quadratsummen über die ganze Spalte. Eine Lücke entfernt nur ihre Produkte. Leer, wenn für einen Versatz kein Paar bleibt.",
+      "strongest": "Der Versatz mit dem größten |r|, bei Gleichstand der kleinere."
+    },
+    "StrongestLag": {
+      "lag": "Der stärkste Versatz in Zeilen; positiv: X läuft voraus und ist nach unten zu verschieben, negativ: Y.",
+      "r": "Die Korrelation bei diesem Versatz. Nach dem Verschieben weicht Pearson r etwas ab, weil dann nur die verbleibenden Zeilen zählen.",
+      "beyondLimit": "Ja, wenn |r| über der Grenze liegt; sonst ist kein Zeitversatz erkennbar."
     }
   }
 }

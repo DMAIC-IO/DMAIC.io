@@ -382,3 +382,51 @@ export function scatterConfig(x, y, o) {
     ],
   };
 }
+
+/**
+ * What the strongest lag means: which column to shift down by how many rows.
+ * @param {import('../domain/lag.js').CrossCorrelation} cc
+ * @param {{ x: string, y: string }} names @param {T} t @param {string} lang
+ * @returns {string}
+ */
+export function lagSentence(cc, names, t, lang) {
+  const { lag, r, beyondLimit } = cc.strongest;
+  if (!beyondLimit) return t('lagNothing');
+  const value = fmt(r, lang, 3);
+  if (lag === 0) return t('lagNone', { r: value });
+  // The column that runs ahead is shifted down to meet the other one.
+  const [first, second] = lag > 0 ? [names.x, names.y] : [names.y, names.x];
+  return t('lagShift', { lag: formatNumber(lag, lang), r: value, first, second, rows: formatNumber(Math.abs(lag), lang) });
+}
+
+/**
+ * Stem chart of the correlation per lag with both limits.
+ * @param {import('../domain/lag.js').CrossCorrelation} cc @param {T} t
+ * @returns {any}
+ */
+export function ccfConfig(cc, t) {
+  const points = cc.lags.flatMap((lag, i) => (cc.r[i] === null ? [] : [{ lag, r: /** @type {number} */ (cc.r[i]) }]));
+  const ends = [-cc.maxLag - 0.5, cc.maxLag + 0.5];
+  const bare = { color: 'transparent', stroke: 'transparent', markerSize: 0 };
+  /** @param {string} key @param {string} name @param {number} y */
+  const limit = (key, name, y) => ({
+    ...bare, key, name, x: ends, y: [y, y],
+    connectLine: { show: true, dash: 'dash', width: 1.5, color: 'var(--color-error)' },
+  });
+  return {
+    xLabel: t('lagAxis'), yLabel: 'r', showLegend: false, xDec: 0,
+    series: [
+      {
+        ...bare, key: 'stems', name: t('lagStems'),
+        x: points.flatMap((p) => [p.lag, p.lag, p.lag]), y: points.flatMap((p) => [0, p.r, null]),
+        connectLine: { show: true, dash: 'solid', width: 2, color: 'var(--color-chart-1)' },
+      },
+      limit('upper', t('lagLimitUpper'), cc.limit),
+      limit('lower', t('lagLimitLower'), -cc.limit),
+      {
+        key: 'values', name: t('lagValues'), color: 'var(--color-chart-1)', symbol: 'circle', markerSize: 5, strokeWidth: 0.75,
+        x: points.map((p) => p.lag), y: points.map((p) => p.r),
+      },
+    ],
+  };
+}

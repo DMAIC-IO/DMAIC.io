@@ -383,7 +383,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'correlation', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/correlation/domain/model.types.js').StateFields, 'colRefs'|'confidenceLevel'|'matrixMethod'|'pairEdits'|'matrixEdits'>>> }} ModuleSet_correlation
+ * @typedef {{ op: 'instance.set', id?: string, module: 'correlation', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/correlation/domain/model.types.js').StateFields, 'colRefs'|'confidenceLevel'|'matrixMethod'|'lagAnalysis'|'maxLag'|'ccfEdits'|'pairEdits'|'matrixEdits'>>> }} ModuleSet_correlation
  */
 
 /**

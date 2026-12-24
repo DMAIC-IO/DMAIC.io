@@ -106,7 +106,7 @@ suite('correlation: Ableitungen', () => {
   test('zwei Spalten: Ergebnis der Engine mit Namen, Rohpaare im Massenfeld', () => {
     const d = derived(make(['x', 'y'], { confidenceLevel: 0.9 }));
     assertEqual(d.mode, 'pairwise');
-    assertDeepEqual(d.activeParams, ['confidenceLevel']);
+    assertDeepEqual(d.activeParams, ['confidenceLevel', 'lagAnalysis']);
     const engine = JSON.parse(JSON.stringify(runCorrelationAnalysis(X, Y, 0.9)));
     assertDeepEqual(plain(d.result), { ...engine, _nameX: 'X', _nameY: 'Y' });
     assertEqual('_x' in d.result, false);

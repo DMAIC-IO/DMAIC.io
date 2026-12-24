@@ -106,6 +106,16 @@
           "type": "definition",
           "term": "Sub-Gruppen ignoriert",
           "content": "Ein einzelner {{term:korrelation|Korrelationskoeffizient}} kann zwei gegensätzliche Untergruppen verschmelzen (Simpson-Paradoxon). Bei strukturierten Daten gruppiert plotten und gruppiert berechnen."
+        },
+        {
+          "type": "definition",
+          "term": "Zeitversatz übersehen",
+          "content": "In Prozessdaten wirkt eine Änderung oft erst einige Zeilen später; zeilenweise gepaart ist r dann fast 0, obwohl der Zusammenhang stark ist. „Zeitversatz prüfen“ zeigt die Korrelation je Versatz. Danach die vorauslaufende Spalte in der Datentransformation verschieben und neu auswerten."
+        },
+        {
+          "type": "definition",
+          "term": "Zeitversatz falsch gelesen",
+          "content": "Die Zeilen müssen zeitlich geordnet sein. Haben beide Spalten einen Trend oder ähnelt jeder Wert seinem Vorgänger, liegen viele Versätze außerhalb der Grenzen, ohne dass ein Zusammenhang besteht. Ein gefundener Versatz muss fachlich erklärbar sein, etwa durch eine Durchlaufzeit."
         }
       ]
     }

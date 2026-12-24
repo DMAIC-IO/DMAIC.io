@@ -106,6 +106,16 @@
           "type": "definition",
           "term": "Subgroups ignored",
           "content": "A single coefficient can merge two opposing subgroups (Simpson's paradox). For structured data, plot and compute by group."
+        },
+        {
+          "type": "definition",
+          "term": "Time lag overlooked",
+          "content": "In process data a change often takes effect some rows later; paired row by row, r is then almost 0 although the relation is strong. “Check time lag” shows the correlation per lag. Then shift the column that runs ahead in the data transformation and analyze again."
+        },
+        {
+          "type": "definition",
+          "term": "Time lag misread",
+          "content": "The rows must be in time order. If both columns have a trend, or each value resembles its predecessor, many lags are beyond the limits without any relation. A lag you find needs a technical explanation, such as a throughput time."
         }
       ]
     }

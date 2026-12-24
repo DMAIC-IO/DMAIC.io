@@ -27,6 +27,23 @@
         </div>
       </div>
 
+      <template x-if="mode === 'pairwise'">
+        <div data-ref="lag-controls">
+          <div class="field-checks">
+            <label class="field-check">
+              <input type="checkbox" data-ref="lag-toggle" data-help-key="" x-field="model.lagAnalysis">
+              <span data-help-key="modules.correlation.fields.lagAnalysis.help" x-text="t('lagAnalysis')"></span>
+            </label>
+          </div>
+          <template x-if="model.lagAnalysis">
+            <div class="field-group">
+              <label data-help-key="modules.correlation.fields.maxLag.help" x-text="t('maxLag')"></label>
+              <input class="field field--num" data-ref="max-lag" data-help-key="" x-field="model.maxLag" :placeholder="maxLagPlaceholder">
+            </div>
+          </template>
+        </div>
+      </template>
+
       <div class="field-error" data-ref="error-box" x-show="hasError" x-text="errorText"></div>
     </div>
 
@@ -79,6 +96,16 @@
             <div class="corr__plot-wrap" data-ref="scatter-plot"
                  x-widget="scatter-chart" x-widget-config="pairChart"
                  x-widget-value="model.pairEdits" x-widget-legacy-edit-key="'single'"></div>
+
+            <template x-if="crossCorrelation">
+              <div data-ref="lag-section">
+                <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span data-help-key="modules.correlation.fields.crossCorrelation.help" x-text="t('sectionLag')"></span></div>
+                <p data-ref="lag-text" x-text="lagText"></p>
+                <div class="corr__plot-wrap" data-ref="lag-plot"
+                     x-widget="scatter-chart" x-widget-config="lagChart"
+                     x-widget-value="model.ccfEdits"></div>
+              </div>
+            </template>
 
             <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('sectionStats')"></span></div>
             <div class="corr__stats-grid">

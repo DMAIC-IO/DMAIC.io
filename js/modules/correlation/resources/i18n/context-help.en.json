@@ -5,10 +5,16 @@
       "help": "The chosen columns in the order they were chosen, label Select columns: the first is X, the second Y. Columns of a numeric, currency, percent, date or time type with at least 5 values can be chosen; a date counts in milliseconds, a time in seconds. Two columns give the pairwise analysis, three or more the correlation matrix. Pairing is row by row; a row counts only when both columns have a value there. Each column may be chosen only once; an empty list clears the choice. If a chosen column is deleted it stays chosen and nothing is computed. A change recomputes."
     },
     "confidenceLevel": {
-      "help": "The confidence level as a fraction between 0.5 and 0.9999, so 0.95 rather than 95; the Confidence (%) input shows and takes percent (“95”, “97.5 %” or “0.95”), a value outside is rejected. Preset from the settings. With α = 1 − level it sets every confidence interval of Pearson, Spearman and Kendall, pairwise as well as in the matrix. A change recomputes."
+      "help": "The confidence level as a fraction between 0.5 and 0.9999, so 0.95 rather than 95; the Confidence (%) input shows and takes percent (“95”, “97.5 %” or “0.95”), a value outside is rejected. Preset from the settings. With α = 1 − level it sets every confidence interval of Pearson, Spearman and Kendall, pairwise as well as in the matrix, and the limits of the cross-correlation. A change recomputes."
     },
     "matrixMethod": {
       "help": "Which coefficient the correlation matrix shows: Pearson, Spearman or Kendall, chosen with the buttons above the matrix. Takes effect only with three or more columns. The choice changes the display only; the matrix is always computed for all three coefficients."
+    },
+    "lagAnalysis": {
+      "help": "Switch Check time lag, off by default: with exactly two columns it calculates the correlation for every lag and shows it in the section Cross-correlation. Only useful when the rows are in time order at equal intervals."
+    },
+    "maxLag": {
+      "help": "Largest lag in rows, in both directions: an integer from 1. Empty: ⌊10 · log₁₀(n/2)⌋ as in R, the field shows the value in grey. Never more than the number of rows minus 1; the entered value stays. Only has an effect with Check time lag."
     },
     "filterMinR": {
       "help": "Filter |r| ≥: the matrix hides cells and scatter plots whose coefficient is below this value in absolute terms; 0 to 1 is allowed, empty means no filter. While a filter is active, cells that cannot be computed are always hidden. Affects only the matrix display, not the result."
@@ -23,7 +29,7 @@
       "help": "The settings from the chart editor per scatter plot of the matrix, per column pair under “i-j” (positions of the two columns in the choice, from 0); empty while nothing has been changed. They follow the position, not the column."
     },
     "activeParams": {
-      "help": "The parameter fields that take effect in the current state: the confidence level, plus the matrix coefficient with three or more columns and a matrix."
+      "help": "The parameter fields that take effect in the current state: the confidence level, plus the matrix coefficient with three or more columns and a matrix; with two columns the switch Check time lag and, when it is on, the largest lag."
     },
     "activeMultiSlots": {
       "help": "The column fields with several references that take effect in the current state."
@@ -36,6 +42,9 @@
     },
     "matrixResult": {
       "help": "The correlation matrix from three columns with coefficients, confidence intervals, p-values and pair counts; empty with fewer than three columns or a deleted column. Cells that cannot be computed stay empty."
+    },
+    "crossCorrelation": {
+      "help": "The correlation of the two columns per time lag, section Cross-correlation (time lag). At lag k, X in row t belongs to Y in row t + k; a positive lag means that X runs ahead. The sentence above the chart names the strongest lag and the column to shift. Trends and values that resemble their predecessors produce apparent hits. Empty when the switch is off or there is no result for exactly two columns."
     },
     "error": {
       "help": "Why there is no result: the reason, the number of pairs when there are too few, and the text shown in the error box; empty with a result or below two columns."
@@ -132,6 +141,19 @@
       "reason": "The reason as a key: too few pairs (below 4), no spread in a column, or a deleted column.",
       "n": "The number of paired values, only when there are too few pairs.",
       "message": "The reason as text in the app language, as the error box shows it."
+    },
+    "CrossCorrelation": {
+      "n": "Number of rows in which both columns have a value.",
+      "maxLag": "The largest lag calculated, in rows.",
+      "limit": "Limit for |r| without a relation, z(1 − α/2)/√n at the confidence level; 1.96/√n at 95 %, the dashed lines. With many lags, one in twenty is outside by chance on average.",
+      "lags": "The lags from −maxLag to maxLag.",
+      "r": "The correlation per lag: Σ(x_t − x̄)(y_{t+k} − ȳ) / √(Σ(x − x̄)² · Σ(y − ȳ)²), with means and sums of squares of the whole column. A gap only removes its own products. Empty when no pair is left for a lag.",
+      "strongest": "The lag with the largest |r|, on a tie the smaller one."
+    },
+    "StrongestLag": {
+      "lag": "The strongest lag in rows; positive: X runs ahead and is to be shifted down, negative: Y.",
+      "r": "The correlation at this lag. After the shift Pearson r differs a little, because only the remaining rows count.",
+      "beyondLimit": "Yes when |r| is beyond the limit; otherwise no time lag is visible."
     }
   }
 }
