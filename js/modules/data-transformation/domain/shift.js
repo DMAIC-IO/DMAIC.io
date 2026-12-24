@@ -1,11 +1,10 @@
 /**
  * D.Mike — Data transformation: shift a column by rows.
  *
- * Unlike the other transformations this one works on rows, not on a list of
- * numbers: an empty cell keeps its row, so the shifted column still lines up
- * with the other columns of the sheet.
+ * Unlike the other transformations this one moves rows and leaves the values
+ * as they are; an empty cell moves with its row.
  */
-import { describe, MIN_VALUES } from './analyze.js';
+import { describe, numbersOf, MIN_VALUES } from './analyze.js';
 
 /** @typedef {import('./analyze.js').Result} Result */
 
@@ -18,9 +17,6 @@ import { describe, MIN_VALUES } from './analyze.js';
 export function shiftValues(cells, rows) {
   return cells.map((_, i) => cells[i - rows] ?? null);
 }
-
-/** @param {ReadonlyArray<number|null>} cells @returns {number[]} */
-const numbersOf = (cells) => /** @type {number[]} */ (cells.filter((v) => v !== null));
 
 /**
  * The result of a shift. `null` below three values; an error whose message is

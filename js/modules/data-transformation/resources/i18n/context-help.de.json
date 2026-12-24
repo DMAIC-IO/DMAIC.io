@@ -5,7 +5,7 @@
       "help": "Die gewählte Transformation, eine der zehn Kacheln: Box-Cox, Yeo-Johnson, Johnson SU, Johnson SB, Logarithmus, Log₁₀, Quadratwurzel, Inverse, Quadrat oder Verschieben. Die Rechnung folgt jeder Wahl sofort. Box-Cox bleibt gewählt, wenn die Spalte Werte ≤ 0 enthält; gerechnet wird dann mit Yeo-Johnson, dessen Kachel die Markierung „wirksam“ trägt."
     },
     "columnRef": {
-      "help": "Die Datenspalte, die transformiert wird: eine numerische Spalte einer Datensammlung mit mindestens 3 Werten. Gezählt werden die Zahlen der Spalte, auch Text wie 2,5; leere und nicht numerische Zellen zählen nicht. Wird die Spalte gelöscht, bleibt die Wahl stehen und es wird nichts gerechnet."
+      "help": "Die Datenspalte, die transformiert wird: eine numerische Spalte einer Datensammlung mit mindestens 3 Werten. Gezählt werden die Zahlen der Spalte, auch Text wie 2,5; leere und nicht numerische Zellen zählen nicht, behalten im Ergebnis aber als leere Zellen ihre Zeile. Wird die Spalte gelöscht, bleibt die Wahl stehen und es wird nichts gerechnet."
     },
     "params": {
       "help": "Die Parameter je Transformation mit Parametern (Box-Cox, Yeo-Johnson, Johnson SU, Johnson SB); jede behält ihre eigenen Werte, auch beim Wechsel der Transformation.",
@@ -117,7 +117,7 @@
       }
     },
     "copyExport": {
-      "help": "Kopiert die transformierten Werte in die Zwischenablage, je Wert eine Zeile mit Dezimalpunkt und voller Genauigkeit, wie der Kasten sie zeigt. Ohne Werte oder wenn der Browser keine Zwischenablage-Schnittstelle bietet, wird abgelehnt. Verweigert der Browser das Schreiben, meldet die API dennoch Erfolg, und es erscheint ein Fehler-Toast.",
+      "help": "Kopiert die transformierten Werte in die Zwischenablage, je Zeile der Spalte eine Zeile mit Dezimalpunkt und voller Genauigkeit, wie der Kasten sie zeigt; eine Zelle ohne Zahl ergibt eine leere Zeile. Ohne Werte oder wenn der Browser keine Zwischenablage-Schnittstelle bietet, wird abgelehnt. Verweigert der Browser das Schreiben, meldet die API dennoch Erfolg, und es erscheint ein Fehler-Toast.",
       "params": {
         "command": "Das Kommando als ein leeres Objekt; es nimmt keine Angaben."
       }
@@ -131,7 +131,7 @@
       }
     },
     "toWorksheet": {
-      "help": "Sendet die transformierte Reihe an ein neues Arbeitsblatt, in eine bestehende Spalte (überschreibt deren Werte; die Quellspalte und die Spalten, aus denen sie berechnet wird, sind als Ziel ausgeschlossen) oder als neue Spalte an ein bestehendes Blatt und liefert das empfangende Arbeitsblatt. Zuerst wartet er, bis die Rechnung fertig ist, und sendet deren Ergebnis; ein Start direkt nach einer Parameteränderung sendet also schon die neuen Werte. Der Spaltenname ist „<Quellspalte> (<wirksame Transformation>)“. Ohne Ergebnis wird nichts gesendet und nichts geliefert.",
+      "help": "Sendet die transformierte Reihe an ein neues Arbeitsblatt, in eine bestehende Spalte (überschreibt deren Werte; die Quellspalte und die Spalten, aus denen sie berechnet wird, sind als Ziel ausgeschlossen) oder als neue Spalte an ein bestehendes Blatt und liefert das empfangende Arbeitsblatt. Zuerst wartet er, bis die Rechnung fertig ist, und sendet deren Ergebnis; ein Start direkt nach einer Parameteränderung sendet also schon die neuen Werte. Leere und nicht numerische Zellen der Quellspalte bleiben als leere Zellen in ihrer Zeile. Der Spaltenname ist „<Quellspalte> (<wirksame Transformation>)“. Ohne Ergebnis wird nichts gesendet und nichts geliefert.",
       "params": {
         "target": "Das Ziel: ein neues Arbeitsblatt, eine Spalte eines Blatts (ihre Werte werden überschrieben) oder eine neue Spalte an einem Blatt; der Zielwähler bietet je Blatt alle Spalten an außer der Quellspalte und denen, aus denen sie berechnet wird."
       },

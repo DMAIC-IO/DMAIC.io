@@ -22,7 +22,7 @@ import { targetGroups, requireTarget, parseTarget, NEW_COLUMN_ID } from '../../.
 import descriptor from '../module.js';
 import { State, TARGET_FILTER, sourceValues, sourceCells, sourceKeys, sendTargets } from '../domain/model.js';
 import { TRANSFORMS, transformOf } from '../domain/transforms.js';
-import { analyze } from '../domain/analyze.js';
+import { analyze, numbersOf } from '../domain/analyze.js';
 import { analyzeShift } from '../domain/shift.js';
 import { toRows, exportText, FILE_NAME } from '../io/export.js';
 import { UiState } from './state.js';
@@ -64,16 +64,15 @@ export default createModule({
     analysis: asyncTask({
       auto: true,
       async run(_args, { signal }) {
-        // Stand vor dem ersten await: Zahlen der Quellspalte, Transformation, Parameter.
+        // Stand vor dem ersten await: Zellen der Quellspalte, Transformation, Parameter.
         const shift = this.model.currentTF === 'shift' ? this.model.shiftRows : null;
-        const values = this.sourceNumbers();
-        const cells = shift === null ? values : this.sourceRows();
+        const cells = this.sourceRows();
         const m = { currentTF: this.model.currentTF, params: JSON.parse(JSON.stringify(this.model.params)) };
         await pause(RERUN_DELAY, signal);
         signal.throwIfAborted();
         let out;
         try {
-          out = shift === null ? analyze(values, m) : analyzeShift(cells, shift);
+          out = shift === null ? analyze(cells, m) : analyzeShift(cells, shift);
         } catch (err) {
           this.keepSeries(null);
           throw userError(failureText(/** @type {Error} */ (err), this._ui.services.i18n.getLanguage(), this.t), { cause: err });
@@ -121,9 +120,9 @@ export default createModule({
     let kept = null;
     const lang = () => ctx.i18n.getLanguage();
     return {
-      /** Die Zahlen der Quellspalte (für den Lauf). @returns {number[]} */
+      /** Die Zahlen der Quellspalte (für die Schieber). @returns {number[]} */
       sourceNumbers() { return sourceValues(ctx.source, this.model.columnRef); },
-      /** The source column by row, empty cells as `null` (for the shift). @returns {(number|null)[]} */
+      /** The source column by row, cells without a number as `null` (for the run). @returns {(number|null)[]} */
       sourceRows() { return sourceCells(ctx.source, this.model.columnRef); },
       /** Der Name der Quellspalte, leer ohne lesbare Spalte. @returns {string} */
       sourceName() { return this.model.columnRef ? (columnName(ctx.source, /** @type {any} */ (this.model.columnRef)) ?? '') : ''; },
@@ -250,13 +249,13 @@ export default createModule({
           }));
         },
         /** Histogramm der Originalwerte. */
-        histOrigChart() { return this.series && !this.isShifted ? { data: this.series.original } : null; },
+        histOrigChart() { return this.series && !this.isShifted ? { data: numbersOf(this.series.original) } : null; },
         /** Histogramm der transformierten Werte. */
-        histTransChart() { return this.series && !this.isShifted ? { data: this.series.transformed } : null; },
+        histTransChart() { return this.series && !this.isShifted ? { data: numbersOf(this.series.transformed) } : null; },
         /** Normalverteilungsplot der Originalwerte. */
-        ppOrigChart() { return this.series && !this.isShifted ? { data: this.series.original } : null; },
+        ppOrigChart() { return this.series && !this.isShifted ? { data: numbersOf(this.series.original) } : null; },
         /** Normalverteilungsplot der transformierten Werte. */
-        ppTransChart() { return this.series && !this.isShifted ? { data: this.series.transformed } : null; },
+        ppTransChart() { return this.series && !this.isShifted ? { data: numbersOf(this.series.transformed) } : null; },
       },
 
       /** The result is a shifted column: a preview instead of charts and statistics. */

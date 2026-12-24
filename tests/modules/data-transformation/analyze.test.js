@@ -206,3 +206,27 @@ suite('data-transformation analyze — Grenzen und Fehler', () => {
     assertEqual(d.adStatAdj, null);
   });
 });
+
+suite('data-transformation analyze — rows of the column', () => {
+  const GAPS = [null, 2, null, 4, 9, null, 16];
+  const NUMBERS = [2, 4, 9, 16];
+
+  test('every transformation leaves a cell without a number in its row and calculates with the numbers only', () => {
+    const p = model().params;
+    p.johnson_su = { gamma: 0, delta: 1, xi: 0, lambdaJ: 1 };
+    p.johnson_sb = { gamma: 0, delta: 1, xi: 0, lambdaJ: 20 };
+    for (const currentTF of ['boxcox', 'yeojohnson', 'johnson_su', 'johnson_sb', 'log', 'log10', 'sqrt', 'inverse', 'square']) {
+      const m = model({ currentTF, params: p });
+      const gaps = /** @type {any} */ (analyze(GAPS, m));
+      const dense = /** @type {any} */ (analyze(NUMBERS, m));
+      const [a, b, c, d] = dense.transformed;
+      assertDeepEqual(gaps.transformed, [null, a, null, b, c, null, d], currentTF);
+      assertDeepEqual(gaps.result, dense.result, currentTF);
+    }
+  });
+
+  test('the fallback and the minimum count look at the numbers, not at empty cells', () => {
+    assertEqual(/** @type {any} */ (analyze([1, null, 2, 3], model())).result.transform, 'boxcox');
+    assertEqual(analyze([1, null, null, 2], model()), null);
+  });
+});

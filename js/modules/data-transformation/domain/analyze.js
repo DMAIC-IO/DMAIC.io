@@ -7,6 +7,8 @@
  * Werte geschätzt. `analyze` liefert das Ergebnis samt transformierter Reihe;
  * Daten außerhalb des Definitionsbereichs, Überlauf und Verlust der
  * Genauigkeit werfen einen Fehler mit einem Textschlüssel als Meldung.
+ * The transformed series has one entry per row: a cell without a number stays
+ * empty in its row, and only the numbers enter the calculation.
  */
 import { mean, std, median, skewness, kurtosis } from '../../../engines/distribution-fit-engine.js';
 import { andersonDarling } from '../../../engines/normality-test-engine.js';
@@ -99,6 +101,12 @@ export function effectiveParams(params, tf, values) {
   return 'lambda' in own ? { lambda: effectiveLambda(tf, own.lambda, values) } : effectiveJohnson(tf, own, values);
 }
 
+/**
+ * The numbers of a column, without its empty rows.
+ * @param {ReadonlyArray<number|null>} cells one entry per row @returns {number[]}
+ */
+export const numbersOf = (cells) => /** @type {number[]} */ (cells.filter((v) => v !== null));
+
 /** @param {number} v @returns {number|null} */
 const finite = (v) => (Number.isFinite(v) ? v : null);
 
@@ -130,19 +138,21 @@ export function describe(arr) {
  * Die Rechnung: wirksame Transformation und Parameter, transformierte Reihe
  * und Kennwerte beider Reihen. `null` unter drei Werten. Wirft einen Fehler
  * mit einem Textschlüssel als Meldung, wenn die Daten nicht passen.
- * @param {ReadonlyArray<number>} values die Zahlen der Quellspalte
+ * @param {ReadonlyArray<number|null>} cells one entry per row of the source column, `null` without a number
  * @param {{ currentTF: string, params: Record<string, Record<string, number|null>> }} m
- * @returns {{ result: Result, transformed: number[] }|null}
+ * @returns {{ result: Result, transformed: (number|null)[] }|null} `transformed` with one entry per row
  */
-export function analyze(values, m) {
+export function analyze(cells, m) {
+  const values = numbersOf(cells);
   if (values.length < MIN_VALUES) return null;
   const transform = effectiveTransform(m.currentTF, values);
   const params = effectiveParams(m.params, transform, values);
   const transformed = applyTransform(values, transform, (k) => params[k] ?? 0);
   const problem = numericProblem(values, transformed, transform);
   if (problem) throw new Error(problem);
+  let next = 0;
   return {
     result: { n: values.length, transform, params, original: describe(values), transformed: describe(transformed) },
-    transformed,
+    transformed: cells.map((v) => (v === null ? null : transformed[next++])),
   };
 }

@@ -454,6 +454,21 @@ suite('data-transformation: Viewmodel im Browser', () => {
     assertTrue(JSON.stringify(h.stacks[0]).includes('1.2999999999999998') || JSON.stringify(h.stacks[0]).includes('1.3'), JSON.stringify(h.stacks[0]).slice(0, 400));
   });
 
+  test('empty and non-numeric cells keep their row when sent, copied and exported; charts and n use the numbers', async () => {
+    const sheet = SHEET();
+    sheet.sheets[0].state.columns[0].values = /** @type {any[]} */ ([null, 4, 'x', 9, '', 16, null]);
+    const h = await mount('dt-1', { ...plain(LEGACY_A), currentTF: 'sqrt' }, { sheet });
+    await until(() => h.hasResults());
+    assertEqual(h.vm().analysis.n, 3);
+    assertDeepEqual(plain(h.vm().histOrigChart.data), [4, 9, 16]);
+    assertDeepEqual(plain(h.vm().ppTransChart.data), [2, 3, 4]);
+    assertEqual(h.vm().exportText, '\n2\n\n3\n\n4');
+    assertDeepEqual(plain(h.vm().series), { original: [null, 4, null, 9, null, 16], transformed: [null, 2, null, 3, null, 4] });
+    const out = await h.vm()._asyncTaskHost.start('toWorksheet', { target: null });
+    assertEqual(out.status, 'done');
+    assertTrue(JSON.stringify(h.stacks[0]).includes('[null,2,null,3,null,4]'), JSON.stringify(h.stacks[0]).slice(0, 400));
+  });
+
   test('Kopieren: Text des Kastens in die Zwischenablage; ohne Werte abgelehnt', async () => {
     clipboard.length = 0;
     const h = await mount('dt-1', plain(LEGACY_A));
