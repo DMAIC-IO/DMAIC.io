@@ -168,6 +168,57 @@
   background: var(--color-accent-light);
 }
 
+/* ── Dashboard tile ───────────────────────────────────────── */
+
+.brainwriting-tile {
+  font-size: var(--font-size-sm);
+}
+
+.brainwriting-tile__figures {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--spacing-xs) var(--spacing-sm);
+  margin: 0;
+}
+
+.brainwriting-tile__figures dt,
+.brainwriting-tile__title {
+  color: var(--color-text-secondary);
+}
+
+.brainwriting-tile__figures dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.brainwriting-tile__title {
+  margin: var(--spacing-sm) 0 var(--spacing-xs);
+}
+
+.brainwriting-tile__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.brainwriting-tile__item {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-2xs) 0;
+}
+
+.brainwriting-tile__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.brainwriting-tile__points {
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
 /* ── Blank sheets on paper ────────────────────────────────── */
 
 .brainwriting-print {

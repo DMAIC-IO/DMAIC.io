@@ -69,6 +69,16 @@
   "printSheets": "Print blank sheets",
   "printSheetsHint": "One landscape sheet per person, with a row per round",
   "printIdea": "Idea {n}",
+  "tileEmpty": "No idea collected yet.",
+  "tileTop": "Best ideas by points",
+  "tileSelected": "Selected ideas",
+  "tile": {
+    "settings": {
+      "topN": {
+        "label": "Ideas shown"
+      }
+    }
+  },
   "invariants": {
     "uniqueIds": "Every person and every idea needs an id of its own that is not empty.",
     "knownPlaces": "Every idea belongs on an existing sheet and in an existing round, at most 3 per sheet and round.",

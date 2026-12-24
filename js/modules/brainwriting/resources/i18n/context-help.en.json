@@ -200,5 +200,12 @@
     "timerLeft": {
       "help": "Five minutes for the round. The timer keeps running in other tabs and phases and reports the end only while this module is open. You move on to the next round yourself. Reloading the page starts it over; it is not stored in the project."
     }
+  },
+  "tile": {
+    "settings": {
+      "topN": {
+        "help": "The tile shows at most this many ideas: the best ones by points or, as long as there are no points, the selected ones."
+      }
+    }
   }
 }

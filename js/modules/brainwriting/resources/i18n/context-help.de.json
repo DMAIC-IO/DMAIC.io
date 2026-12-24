@@ -200,5 +200,12 @@
     "timerLeft": {
       "help": "Fünf Minuten für die Runde. Die Uhr läuft auch in anderen Reitern und Phasen weiter und meldet das Ende nur, solange dieses Modul offen ist. Die Runde schalten Sie selbst weiter. Beim Neuladen der Seite beginnt sie von vorn; im Projekt wird sie nicht gespeichert."
     }
+  },
+  "tile": {
+    "settings": {
+      "topN": {
+        "help": "So viele Ideen zeigt die Kachel höchstens: die besten nach Punkten oder, solange es keine Punkte gibt, die ausgewählten."
+      }
+    }
   }
 }

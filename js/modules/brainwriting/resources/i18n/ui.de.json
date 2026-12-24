@@ -69,6 +69,16 @@
   "printSheets": "Leere Blätter drucken",
   "printSheetsHint": "Ein Blatt im Querformat je Person, mit einer Zeile je Runde",
   "printIdea": "Idee {n}",
+  "tileEmpty": "Noch keine Idee gesammelt.",
+  "tileTop": "Beste Ideen nach Punkten",
+  "tileSelected": "Ausgewählte Ideen",
+  "tile": {
+    "settings": {
+      "topN": {
+        "label": "Gezeigte Ideen"
+      }
+    }
+  },
   "invariants": {
     "uniqueIds": "Jede Person und jede Idee braucht eine eigene, nicht leere id.",
     "knownPlaces": "Jede Idee gehört auf ein vorhandenes Blatt und in eine vorhandene Runde, höchstens 3 je Blatt und Runde.",
