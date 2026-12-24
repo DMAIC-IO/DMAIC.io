@@ -5,7 +5,7 @@
  * @typedef {object} StateFields
  * @property {string} question
  * @property {{ id: string, name: string }[]} participants
- * @property {{ id: string, sheetId: string, round: number, text: string, selected: boolean }[]} ideas
+ * @property {{ id: string, sheetId: string, round: number, text: string, selected: boolean, writerId?: string }[]} ideas
  */
 
 /**

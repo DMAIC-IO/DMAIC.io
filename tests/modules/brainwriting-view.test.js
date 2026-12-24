@@ -7,6 +7,7 @@ import { suite, test, assertEqual, assertDeepEqual, assertTrue, fakeChartManager
 import Alpine from '../../vendor/alpinejs/csp.js';
 import { registerCommandDirectives } from '../../js/core/command-directives.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
+import { setFields } from '../../js/core/model.js';
 import mod from '../../js/modules/brainwriting/viewmodel/viewmodel.js';
 import { FULL } from './brainwriting/fixtures.js';
 
@@ -228,6 +229,18 @@ suite('brainwriting view — selection', () => {
     h.$('[data-choice="i2"] [data-field="selected"]').click();
     await until(() => h.text('[data-kpi="selected"]') === '3', 'counted');
     assertDeepEqual(shown(h, 'idea'), ['Second oven', 'Prepare dough at noon', 'Oven with two belts']);
+    unmountAll();
+  });
+
+  test('after a change of the people the names stay; one who left is named as such', async () => {
+    const h = await mount({ ...FULL, tab: 'select' });
+    const [anna, ben, kim] = FULL.participants;
+    setFields(h.vm().model, { ideas: [FULL.ideas[3]] });
+    setFields(h.vm().model, { participants: [kim, ben, anna] });
+    await settle();
+    assertDeepEqual(shown(h, 'writer'), ['Ben']);
+    setFields(h.vm().model, { participants: [anna, kim] });
+    await until(() => shown(h, 'writer')[0] === tr('formerParticipant'), 'former');
     unmountAll();
   });
 

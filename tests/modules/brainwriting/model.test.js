@@ -3,6 +3,7 @@ import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../tes
 import { setFields } from '../../../js/core/model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
 import { IDEAS_PER_ROUND, MAX_PARTICIPANTS, MIN_PARTICIPANTS, State } from '../../../js/modules/brainwriting/domain/model.js';
+import { writerIdOf } from '../../../js/modules/brainwriting/domain/rotation.js';
 import { FULL, people } from './fixtures.js';
 
 /** @param {() => any} fn @returns {any} the thrown error */
@@ -20,6 +21,9 @@ function stored(m) {
   return { question, participants, ideas };
 }
 
+/** @param {any} m @returns {string[]} the writer of every idea */
+const writers = (m) => m.ideas.map((/** @type {any} */ i) => writerIdOf(m.participants, i));
+
 suite('Brainwriting model', () => {
   test('a fresh state has six unnamed people and no idea', () => {
     const m = new State();
@@ -31,7 +35,7 @@ suite('Brainwriting model', () => {
   test('addIdea puts an unselected idea on a sheet and returns its id', () => {
     const m = load({ ...FULL, ideas: [] });
     const id = m.addIdea({ sheetId: 'ben', round: 2, text: 'Größerer Ofen' });
-    assertDeepEqual(stored(m).ideas, [{ id, sheetId: 'ben', round: 2, text: 'Größerer Ofen', selected: false }]);
+    assertDeepEqual(stored(m).ideas, [{ id, sheetId: 'ben', round: 2, text: 'Größerer Ofen', selected: false, writerId: 'kim' }]);
   });
 
   test('a round takes three ideas per sheet; empty ones are allowed and rounds may stay incomplete', () => {
@@ -114,6 +118,56 @@ suite('Brainwriting model', () => {
 
   test('the board is derived', () => {
     assertEqual(evaluateDerived(load(FULL), {}).board.selected, 2);
+  });
+
+  test('loading an idea without a writer writes nothing', () => {
+    assertDeepEqual(stored(load(FULL)), FULL);
+  });
+
+  test('a person who joins, leaves or moves through instance.set changes no writer', () => {
+    const [anna, ben, kim] = FULL.participants;
+    const before = ['anna', 'anna', 'ben', 'ben'];
+    for (const participants of [[anna, ben, kim, { id: 'zoe', name: 'Zoe' }], [kim, ben, anna], [anna, ben]]) {
+      const m = load(FULL);
+      setFields(m, { participants });
+      assertDeepEqual(writers(m), before);
+      assertDeepEqual(m.ideas.map((/** @type {any} */ i) => i.writerId), before);
+    }
+  });
+
+  test('a person who wrote on other sheets may be removed; the idea keeps the id', () => {
+    const [anna, ben, kim] = FULL.participants;
+    const m = load(FULL);
+    setFields(m, { ideas: [FULL.ideas[3]] });
+    setFields(m, { participants: [anna, kim] });
+    assertDeepEqual(writers(m), ['ben']);
+    setFields(m, { participants: [anna, ben, kim] });
+    assertDeepEqual(writers(m), ['ben']);
+  });
+
+  test('people and ideas in one call: ideas without a writer follow the new circle', () => {
+    const m = load(FULL);
+    setFields(m, { participants: people(2), ideas: [{ ...FULL.ideas[0], sheetId: 'p1', round: 2 }] });
+    assertDeepEqual(writers(m), ['p2']);
+    assertEqual('writerId' in m.ideas[0], false);
+  });
+
+  test('a refused change of the people writes no writer down', () => {
+    const m = load(FULL);
+    const [anna, ben, kim] = FULL.participants;
+    for (const participants of [[ben, kim], [anna, ben, { ...kim, id: 'anna' }], [anna]]) {
+      errorOf(() => setFields(m, { participants }));
+      errorOf(() => { m.participants = participants; });
+    }
+    assertDeepEqual(stored(m), FULL);
+  });
+
+  test('an idea added after the change comes from the person who wrote there', () => {
+    const m = load(FULL);
+    setFields(m, { participants: [FULL.participants[1], FULL.participants[0], FULL.participants[2]] });
+    m.addIdea({ sheetId: 'anna', round: 2, text: 'x' });
+    m.addIdea({ sheetId: 'anna', round: 3, text: 'y' });
+    assertDeepEqual(writers(m).slice(-2), ['ben', 'ben']);
   });
 
   test('literals of the schema match the constants', () => {

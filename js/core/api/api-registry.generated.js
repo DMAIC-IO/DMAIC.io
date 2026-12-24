@@ -8826,7 +8826,7 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "ideas": {
-        "type": "{ id: string, sheetId: string, round: number, text: string, selected: boolean }[]",
+        "type": "{ id: string, sheetId: string, round: number, text: string, selected: boolean, writerId?: string }[]",
         "help": "",
         "bulk": false
       },
@@ -8873,7 +8873,7 @@ export const API_REGISTRY = {
                   },
                   "writerId": {
                     "type": "string",
-                    "help": "id of the person who writes on it in this round"
+                    "help": "id of the person who writes or wrote on it in this round"
                   },
                   "count": {
                     "type": "number",

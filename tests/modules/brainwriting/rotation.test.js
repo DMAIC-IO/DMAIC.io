@@ -1,6 +1,6 @@
 /** Brainwriting: who writes on which sheet, and the numbers of the board. */
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
-import { boardOf, writerIndex } from '../../../js/modules/brainwriting/domain/rotation.js';
+import { boardOf, writerIdOf, writerIndex } from '../../../js/modules/brainwriting/domain/rotation.js';
 import { FULL, people } from './fixtures.js';
 
 suite('Brainwriting — rotation', () => {
@@ -19,6 +19,19 @@ suite('Brainwriting — rotation', () => {
 
   test('six people reach 108 ideas', () => {
     assertEqual(boardOf(people(6), []).capacity, 108);
+  });
+
+  test('without a writer the rotation decides, an empty one counts as none', () => {
+    const idea = { ...FULL.ideas[3] };
+    assertEqual(writerIdOf(FULL.participants, idea), 'ben');
+    assertEqual(writerIdOf(FULL.participants, { ...idea, writerId: '' }), 'ben');
+    assertEqual(writerIdOf(FULL.participants, { ...idea, writerId: 'kim' }), 'kim');
+  });
+
+  test('a sheet names who wrote on it, and the rotation once that person is gone', () => {
+    const turn = (/** @type {string} */ writerId) => boardOf(FULL.participants, [{ ...FULL.ideas[3], writerId }]).rounds[1].sheets[0].writerId;
+    assertEqual(turn('kim'), 'kim');
+    assertEqual(turn('gone'), 'ben');
   });
 
   test('an emptied idea is in no number, not even when selected', () => {

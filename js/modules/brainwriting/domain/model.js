@@ -2,15 +2,17 @@
  * D.Mike — Brainwriting: model.
  *
  * The question, the people in the order in which the sheets travel, and the
- * ideas with their sheet and round. Who wrote an idea is derived from the
- * rotation, so the circle is locked while there are ideas. No DOM, no i18n.
+ * ideas with their sheet, round and writer. The commands keep the circle as it
+ * is while there are ideas, because every sheet visits everyone once; a write of
+ * `participants` may change it and leaves every idea with its writer. No DOM,
+ * no i18n.
  *
  * Stored: `{ _schema, question, participants, ideas, tab, activeRound }`.
  */
 import { defineModel, command, list, object, text, number, boolean, oneOf, idOf } from '../../../core/model.js';
 import { requireForm } from '../../../core/validate.js';
 import { uid } from '../../../core/uid.js';
-import { boardOf, IDEAS_PER_ROUND } from './rotation.js';
+import { boardOf, IDEAS_PER_ROUND, writerIdAt, writerIdOf } from './rotation.js';
 
 export { IDEAS_PER_ROUND };
 /** Fewest people: a sheet has to go to somebody. */
@@ -23,6 +25,7 @@ export const MAX_PARTICIPANTS = 8;
  * @typedef {import('./rotation.js').Board} Board
  * @typedef {import('./rotation.js').Round} Round
  * @typedef {import('./rotation.js').SheetTurn} SheetTurn
+ * @typedef {import('./rotation.js').Idea} Idea
  */
 
 /**
@@ -84,13 +87,17 @@ export class State extends defineModel({
         { id: 'p4', name: '' }, { id: 'p5', name: '' }, { id: 'p6', name: '' },
       ],
     }),
-    /** the ideas in the order of entry; `sheetId` is the id of the person who started the sheet */
+    /**
+     * the ideas in the order of entry; `sheetId` is the id of the person who started the sheet,
+     * `writerId` of the one who wrote the idea. Without it the rotation decides (`writerIdOf`).
+     */
     ideas: list(object({
       id: text(),
       sheetId: text(),
       round: number({ integer: true, min: 1, max: 8, default: 1 }),
       text: text(),
       selected: boolean(),
+      writerId: text({ optional: true }),
     }), { maxCount: 192 }),
   },
   view: {
@@ -124,7 +131,7 @@ export class State extends defineModel({
         const there = this.ideas.filter((i) => i.sheetId === sheetId && i.round === round).length;
         requireHinted('text', words, there < IDEAS_PER_ROUND, `at most ${IDEAS_PER_ROUND} ideas per sheet and round`, 'maxIdeas');
         const id = uid();
-        this.ideas.push({ id, sheetId, round, text: words, selected: false });
+        this.ideas.push({ id, sheetId, round, text: words, selected: false, writerId: writerIdAt(this.participants, this.ideas, sheetId, round) });
         return id;
       },
     }),
@@ -161,6 +168,23 @@ export class State extends defineModel({
     board() { return boardOf(this.participants, this.ideas); },
   },
 }) {
+  /** @returns {{ id: string, name: string }[]} the people in the order in which the sheets travel */
+  get participants() { return super.participants; }
+
+  /**
+   * Every write of the people passes here, loading and undo do not. Ideas
+   * without a writer first get the one of the circle so far; a circle that will
+   * be refused writes nothing down.
+   */
+  set participants(next) {
+    const before = this.participants;
+    super.participants = next;
+    const { participants, ideas } = this;
+    if (ideas.every((/** @type {Idea} */ i) => i.writerId)) return;
+    if (!distinctIds(participants) || placedIdeas(participants, ideas).length < ideas.length) return;
+    this.ideas = ideas.map((/** @type {Idea} */ i) => ({ ...i, writerId: writerIdOf(before, i) }));
+  }
+
   /** Reject a change of the circle while ideas depend on its order. @param {string} name the command */
   requireOpenCircle(name) {
     requireHinted('command', name, this.ideas.length === 0, 'only without ideas; remove all ideas first', 'circleLocked');

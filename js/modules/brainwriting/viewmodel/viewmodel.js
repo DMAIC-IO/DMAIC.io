@@ -9,7 +9,7 @@ import { createModule } from '../../../core/template-module.js';
 import descriptor from '../module.js';
 import { IDEAS_PER_ROUND, MAX_PARTICIPANTS, MIN_PARTICIPANTS, State } from '../domain/model.js';
 import { isWritten } from '../domain/rotation.js';
-import { ideaTable, participantName, toRows, toTree } from '../io/export.js';
+import { ideaTable, participantName, toRows, toTree, writerName } from '../io/export.js';
 
 /** @typedef {import('../domain/model.types.js').StateModel} BrainwritingModel */
 /** @typedef {import('../domain/rotation.js').Idea} Idea */
@@ -109,10 +109,10 @@ export default createModule({
     /** An emptied idea has nothing to select. Read by id, like the names. @param {string} id @returns {boolean} */
     isShown(id) { return this.model.ideas.some((/** @type {Idea} */ i) => i.id === id && isWritten(i)); },
     get isEmptySelection() { return !this.hasWritten; },
-    /** @param {string} sheetId @param {number} round @returns {string} */
-    writerOf(sheetId, round) {
-      const turn = this.board.rounds[round - 1]?.sheets.find((/** @type {SheetTurn} */ s) => s.sheetId === sheetId);
-      return turn ? this.nameOf(turn.writerId) : '';
+    /** Read by id, like the names. @param {string} id @returns {string} */
+    writerOf(id) {
+      const idea = this.model.ideas.find((/** @type {Idea} */ i) => i.id === id);
+      return idea ? writerName(this.model.participants, idea, this.t) : '';
     },
     /** Read by id, like the names. @param {string} id @returns {boolean} */
     isSelected(id) { return this.model.ideas.some((/** @type {Idea} */ i) => i.id === id && i.selected); },

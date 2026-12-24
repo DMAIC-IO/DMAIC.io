@@ -4,7 +4,7 @@
  * The written ideas with sheet, round and writer as a table, the content with
  * its board as a tree. Pure; `t` is the translator of the module.
  */
-import { boardOf, isWritten, writerIndex } from '../domain/rotation.js';
+import { boardOf, isWritten, writerIdOf } from '../domain/rotation.js';
 
 /**
  * @typedef {import('../domain/model.types.js').StateModel} Model
@@ -18,6 +18,17 @@ import { boardOf, isWritten, writerIndex } from '../domain/rotation.js';
  */
 export function participantName(participants, index, t) {
   return participants[index]?.name.trim() || t('unnamedParticipant', { n: index + 1 });
+}
+
+/**
+ * The name of the person who wrote an idea; somebody who has left has none.
+ * @param {ReadonlyArray<{ id: string, name: string }>} participants
+ * @param {import('../domain/rotation.js').Idea} idea @param {Translate} t @returns {string}
+ */
+export function writerName(participants, idea, t) {
+  const id = writerIdOf(participants, idea);
+  const index = participants.findIndex((p) => p.id === id);
+  return index < 0 ? t('formerParticipant') : participantName(participants, index, t);
 }
 
 /**
@@ -41,7 +52,7 @@ export function ideaTable(m, t) {
       const sheet = participants.findIndex((p) => p.id === idea.sheetId);
       return [
         idea.selected ? t('yes') : '', idea.text, participantName(participants, sheet, t), idea.round,
-        participantName(participants, writerIndex(sheet, idea.round, participants.length), t),
+        writerName(participants, idea, t),
       ];
     }),
   };

@@ -29,6 +29,9 @@
       },
       "selected": {
         "help": "Marks the ideas the team wants to pursue."
+      },
+      "writerId": {
+        "help": "The person who wrote the idea. It stays even if the group changes later. If it is missing, it follows from the sheet, the round and the order of the participants."
       }
     },
     "tab": {
@@ -89,7 +92,7 @@
     },
     "SheetTurn": {
       "sheetId": "The id of the person who started the sheet.",
-      "writerId": "The person who had the sheet in this round. It follows from the order of the participants.",
+      "writerId": "The person who has the sheet in this round: whoever wrote on it, otherwise whoever's turn it is by the order of the participants.",
       "count": "The number of ideas on this sheet in this round."
     }
   }

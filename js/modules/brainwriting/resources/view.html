@@ -91,7 +91,7 @@
                   <th class="brainwriting__col-idea" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.brainwriting.fields.ideas.text.help" x-text="t('idea')"></span></th>
                   <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.brainwriting.fields.ideas.sheetId.help" x-text="t('sheet')"></span></th>
                   <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.brainwriting.fields.ideas.round.help" x-text="t('round')"></span></th>
-                  <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.brainwriting.types.SheetTurn.writerId" x-text="t('writer')"></span></th>
+                  <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.brainwriting.fields.ideas.writerId.help" x-text="t('writer')"></span></th>
                 </tr>
               </thead>
               <tbody>
@@ -101,7 +101,7 @@
                     <td class="brainwriting__cell-idea" data-cell="idea" x-text="i.text"></td>
                     <td x-text="nameOf(i.sheetId)"></td>
                     <td x-text="i.round"></td>
-                    <td data-cell="writer" x-text="writerOf(i.sheetId, i.round)"></td>
+                    <td data-cell="writer" x-text="writerOf(i.id)"></td>
                   </tr>
                 </template>
               </tbody>

@@ -3,7 +3,8 @@
  *
  * Every person starts one sheet. After each round it goes to the next person,
  * so there are as many rounds as people and every sheet is with everyone once.
- * Only ideas with a text count. Pure, no DOM, no i18n.
+ * Only ideas with a text count. An idea keeps its writer when the people
+ * change; without a stored writer the rotation decides. Pure, no DOM, no i18n.
  */
 
 /** @typedef {import('./model.types.js').StateFields['participants'][number]} Participant */
@@ -17,7 +18,7 @@ export const IDEAS_PER_ROUND = 3;
  *
  * @typedef {object} SheetTurn
  * @property {string} sheetId  id of the person who started the sheet
- * @property {string} writerId  id of the person who writes on it in this round
+ * @property {string} writerId  id of the person who writes or wrote on it in this round
  * @property {number} count  ideas written on it in this round
  */
 
@@ -48,6 +49,35 @@ export function writerIndex(sheet, round, people) {
   return (sheet + round - 1) % people;
 }
 
+/**
+ * The person who writes on a sheet in a round by the rotation.
+ * @param {ReadonlyArray<{ id: string }>} participants @param {string} sheetId @param {number} round
+ * @returns {string} empty for an unknown sheet
+ */
+function rotationWriter(participants, sheetId, round) {
+  const sheet = participants.findIndex((p) => p.id === sheetId);
+  return sheet < 0 ? '' : participants[writerIndex(sheet, round, participants.length)].id;
+}
+
+/**
+ * Id of the person who wrote an idea; possibly of somebody who has left.
+ * @param {ReadonlyArray<{ id: string }>} participants @param {Pick<Idea, 'sheetId'|'round'|'writerId'>} idea @returns {string}
+ */
+export function writerIdOf(participants, idea) {
+  return idea.writerId || rotationWriter(participants, idea.sheetId, idea.round);
+}
+
+/**
+ * Id of the person who has a sheet in a round: who wrote on it, as long as
+ * that person is still there, otherwise the one the rotation gives.
+ * @param {ReadonlyArray<{ id: string }>} participants @param {ReadonlyArray<Idea>} ideas
+ * @param {string} sheetId @param {number} round @returns {string}
+ */
+export function writerIdAt(participants, ideas, sheetId, round) {
+  const wrote = ideas.find((i) => i.sheetId === sheetId && i.round === round && participants.some((p) => p.id === i.writerId));
+  return wrote?.writerId ?? rotationWriter(participants, sheetId, round);
+}
+
 /** @param {{ text: string }} idea @returns {boolean} the idea has a text */
 export const isWritten = (idea) => idea.text.trim() !== '';
 
@@ -64,9 +94,9 @@ export function boardOf(participants, ideas) {
     return {
       round,
       count: inRound.length,
-      sheets: participants.map((p, sheet) => ({
+      sheets: participants.map((p) => ({
         sheetId: p.id,
-        writerId: participants[writerIndex(sheet, round, people)].id,
+        writerId: writerIdAt(participants, ideas, p.id, round),
         count: inRound.filter((idea) => idea.sheetId === p.id).length,
       })),
     };

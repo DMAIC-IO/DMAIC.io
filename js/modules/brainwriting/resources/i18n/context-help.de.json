@@ -29,6 +29,9 @@
       },
       "selected": {
         "help": "Kennzeichnet die Ideen, die das Team weiterverfolgt."
+      },
+      "writerId": {
+        "help": "Die Person, die die Idee geschrieben hat. Sie bleibt, auch wenn sich der Personenkreis später ändert. Fehlt die Angabe, ergibt sie sich aus Blatt, Runde und Reihenfolge der Teilnehmenden."
       }
     },
     "tab": {
@@ -89,7 +92,7 @@
     },
     "SheetTurn": {
       "sheetId": "Die id der Person, die das Blatt begonnen hat.",
-      "writerId": "Die Person, bei der das Blatt in dieser Runde lag. Sie ergibt sich aus der Reihenfolge der Teilnehmenden.",
+      "writerId": "Die Person, bei der das Blatt in dieser Runde liegt: wer darauf geschrieben hat, sonst wer nach der Reihenfolge der Teilnehmenden an der Reihe ist.",
       "count": "Die Zahl der Ideen auf diesem Blatt in dieser Runde."
     }
   }

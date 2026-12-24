@@ -25,6 +25,12 @@ suite('Brainwriting — exports', () => {
     assertEqual(table?.rows[0][2], 'unnamedParticipant 3');
   });
 
+  test('the stored writer counts; one who left is named as such', () => {
+    const rows = (/** @type {string} */ writerId) => ideaTable(model({ ...FULL, ideas: [{ ...FULL.ideas[0], writerId }] }), t)?.rows[0][4];
+    assertEqual(rows('ben'), 'Ben');
+    assertEqual(rows('gone'), 'formerParticipant');
+  });
+
   test('without a written idea there is no table', () => {
     const m = model({ ...FULL, ideas: [FULL.ideas[2]] });
     assertEqual(ideaTable(m, t), null);
