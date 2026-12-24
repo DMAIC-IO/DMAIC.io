@@ -50,3 +50,21 @@ export function getColor(t, scheme) {
 export function rgbLuminance([r, g, b]) {
   return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
 }
+
+/**
+ * WCAG contrast ratio (1..21) of two opaque colours.
+ * @param {number[]} a - RGB triplet, 0-255 per channel
+ * @param {number[]} b
+ * @returns {number}
+ */
+export function contrastRatio(a, b) {
+  const luminance = (/** @type {number[]} */ rgb) => {
+    const [r, g, bl] = rgb.map((v) => {
+      const x = v / 255;
+      return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}

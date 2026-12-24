@@ -20,8 +20,10 @@
 import ChartBase from '../chart-base.js';
 import { h } from '../../dom.js';
 import {
-  svgEl, svgText, formatNum, formatPct, parseRGBA,
+  svgEl, svgText, formatNum, formatPct,
 } from '../chart-core.js';
+import { contrastRatio } from '../color-schemes.js';
+import { toRGBA } from '../../color-picker.js';
 import { CHART_COLORS } from '../chart-colors.js';
 import {
   edSection, edCheckboxRow, edRangeRow, edSelectRow,
@@ -58,8 +60,33 @@ function arcPath(cx, cy, outerR, innerR, startAngle, endAngle) {
   return `M ${cx} ${cy} L ${ox1} ${oy1} A ${outerR} ${outerR} 0 ${large} 1 ${ox2} ${oy2} Z`;
 }
 
-function darken(rgbaString, amount) {
-  const c = parseRGBA(rgbaString);
+/** Text colours of a slice label. */
+const LABEL_DARK = '#1a1a2e';
+const LABEL_LIGHT = '#ffffff';
+
+/**
+ * The label colour with the higher contrast against a slice. A translucent
+ * slice counts as it is seen: mixed with what is below it.
+ * @param {string} color - colour of the slice, any CSS notation
+ * @param {string[]} grounds - colours below the slice, bottom first
+ * @returns {string}
+ */
+function labelColorOn(color, grounds) {
+  const seen = [...grounds, color].map(toRGBA).reduce((under, c) => ({
+    r: c.r * c.a + under.r * (1 - c.a),
+    g: c.g * c.a + under.g * (1 - c.a),
+    b: c.b * c.a + under.b * (1 - c.a),
+    a: 1,
+  }), { r: 255, g: 255, b: 255, a: 1 });
+  const contrast = (/** @type {string} */ text) => {
+    const t = toRGBA(text);
+    return contrastRatio([t.r, t.g, t.b], [seen.r, seen.g, seen.b]);
+  };
+  return contrast(LABEL_DARK) >= contrast(LABEL_LIGHT) ? LABEL_DARK : LABEL_LIGHT;
+}
+
+function darken(color, amount) {
+  const c = toRGBA(color);
   c.r = Math.max(0, Math.round(c.r * (1 - amount)));
   c.g = Math.max(0, Math.round(c.g * (1 - amount)));
   c.b = Math.max(0, Math.round(c.b * (1 - amount)));
@@ -238,6 +265,7 @@ export default class PieChart extends ChartBase {
 
     // Labels
     if (cfg.showLabels !== false && total > 0) {
+      const grounds = ['var(--color-bg-primary)', ...(cfg.bgColor ? [cfg.bgColor] : [])];
       for (const arc of arcs) {
         if (arc.frac < 0.02) continue;
 
@@ -259,9 +287,7 @@ export default class PieChart extends ChartBase {
           default: text = pct;
         }
 
-        const col = parseRGBA(arc.color);
-        const lum = col.r * 0.299 + col.g * 0.587 + col.b * 0.114;
-        const labelColor = lum > 140 ? '#1a1a2e' : '#ffffff';
+        const labelColor = labelColorOn(arc.color, grounds);
 
         svgText(text, {
           x: lx, y: ly + 1,
