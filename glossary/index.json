@@ -111,6 +111,11 @@
       "file": "terms/median.json"
     },
     {
+      "id": "quartil",
+      "category": "descriptive",
+      "file": "terms/quartil.json"
+    },
+    {
       "id": "spannweite",
       "category": "descriptive",
       "file": "terms/spannweite.json"

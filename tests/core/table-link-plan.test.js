@@ -6,6 +6,8 @@ import { suite, test, assertEqual, assertDeepEqual } from '../test-utils.js';
 import { WorksheetModel } from '../../js/modules/worksheet/domain/model.js';
 import { linkMeta, readLink } from '../../js/core/table-link/link-meta.js';
 import { planLinkUpdate } from '../../js/core/table-link/link-plan.js';
+import { seriesStatsTable } from '../../js/core/table-export/stats-descriptor.js';
+import { computeSeriesStats } from '../../js/core/stats-panel.js';
 
 const REF = { id: 'l1', source: 'pc1', table: 'stats', params: { group: 'a' }, lang: 'de' };
 const SHEET = 's1';
@@ -101,6 +103,23 @@ suite('table-link: update plan', () => {
     assertDeepEqual(valuesOf(model), { a: [1, 2], b: ['x', 'y'], c: [5, 6] });
     assertEqual(read(model)[2].name, 'a (2)');
     assertEqual(read(model)[2].meta.lock, 'hard');
+  });
+
+  test('a statistics table linked before it had SE, Q1 and Q3 keeps every column in place; the three are appended', () => {
+    const now = seriesStatsTable(computeSeriesStats([{ name: 'A', values: [1, 2, 3, 4] }, { name: 'B', values: [5, 7, 9] }]), (k) => k);
+    const added = ['seMean', 'q1', 'q3'];
+    const keep = now.columns.map((c, i) => (added.includes(c.key) ? -1 : i)).filter((i) => i >= 0);
+    const before = table(keep.map((i) => now.columns[i]), now.rows.map((r) => keep.map((i) => r[i])));
+    assertEqual(before.columns.length, now.columns.length - 3);
+
+    const model = sheetWith(before);
+    const old = read(model);
+    run(model, plan(model, now));
+    const after = read(model);
+    assertDeepEqual(after.slice(0, old.length), old);
+    assertDeepEqual(after.slice(old.length).map((c) => readLink(c).key), added);
+    assertDeepEqual(after.slice(old.length).map((c) => c.values[0]), added.map((k) => now.rows[0][now.columns.findIndex((c) => c.key === k)]));
+    assertDeepEqual(plan(model, now), [], 'the second update changes nothing');
   });
 
   test('a column the source no longer delivers stays and becomes empty', () => {

@@ -26,6 +26,24 @@ suite('Stats panel — ein Wert', () => {
   });
 });
 
+suite('Stats panel — quartiles and standard error', () => {
+  // R 4: quantile(x, c(.25, .75)) — type 7, linear interpolation with n − 1.
+  // Minitab (type 6, n + 1) gives 1.25 / 3.75 and 2 / 6 for the first two.
+  for (const [x, q1, q3] of [
+    [[1, 2, 3, 4], 1.75, 3.25], [[7, 1, 4, 2, 5, 3, 6], 2.5, 5.5], [[10, 20], 12.5, 17.5], [[5], 5, 5],
+  ]) {
+    test(`quartiles of ${x} as in R type 7`, () => {
+      const st = computeStats(x);
+      assertAlmostEqual(st.q1, q1, 1e-12);
+      assertAlmostEqual(st.q3, q3, 1e-12);
+    });
+  }
+
+  test('standard error of the mean: s / √n', () => {
+    assertAlmostEqual(computeStats([1, 2, 3, 4, 5]).seMean, Math.sqrt(2.5) / Math.sqrt(5), 1e-12);
+  });
+});
+
 suite('Stats panel — variance/SD CI', () => {
   test('df = 9 matches qchisq(0.025/0.975, 9)', () => {
     const ci = computeCI({ n: 10, mean: 0, stddev: 2, variance: 4 }, 0.95);

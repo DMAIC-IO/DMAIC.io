@@ -47,8 +47,8 @@ suite('Stats table descriptor', () => {
 
   test('one row per stats column in screen order', () => {
     const d = statsTableDescriptor(twoSeries(), { t, confLevel: 95 });
-    assertDeepEqual(d.rows.map((r) => r[0]), ['N', 'Mittelwert', 'common.statsPanel.stddev', 'common.statsPanel.min',
-      'common.statsPanel.max', 'common.statsPanel.median', 'common.statsPanel.variance', 'common.statsPanel.range',
+    assertDeepEqual(d.rows.map((r) => r[0]), ['N', 'Mittelwert', 'common.statsPanel.seMean', 'common.statsPanel.stddev', 'common.statsPanel.min',
+      'common.statsPanel.max', 'common.statsPanel.q1', 'common.statsPanel.median', 'common.statsPanel.q3', 'common.statsPanel.variance', 'common.statsPanel.range',
       'common.statsPanel.skewness', 'common.statsPanel.kurtosis']);
   });
 
@@ -72,8 +72,8 @@ suite('Stats table descriptor', () => {
 });
 
 suite('Linkable stats table', () => {
-  const KEYS = ['series', 'n', 'mean', 'meanLow', 'meanHigh', 'stddev', 'stddevLow', 'stddevHigh', 'min', 'max', 'median',
-    'variance', 'varianceLow', 'varianceHigh', 'range', 'skewness', 'kurtosis'];
+  const KEYS = ['series', 'n', 'mean', 'meanLow', 'meanHigh', 'seMean', 'stddev', 'stddevLow', 'stddevHigh',
+    'min', 'max', 'q1', 'median', 'q3', 'variance', 'varianceLow', 'varianceHigh', 'range', 'skewness', 'kurtosis'];
 
   test('one row per series with raw values; the keys never depend on the data', () => {
     const rows = twoSeries();

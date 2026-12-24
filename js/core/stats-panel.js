@@ -2,8 +2,8 @@
  * D.Mike — Shared Statistics Panel (stats-panel.js)
  *
  * Reusable statistics table component for chart modules.
- * Renders a table with descriptive statistics (N, Mean, StdDev, Min, Max,
- * Median, Variance, Range, Skewness, Kurtosis) plus optional confidence
+ * Renders a table with descriptive statistics (N, Mean, SE of the mean,
+ * StdDev, Min, Max, Q1, Median, Q3, Variance, Range, Skewness, Kurtosis) plus optional confidence
  * intervals for Mean, StdDev, and Variance.
  *
  * Usage:
@@ -29,7 +29,8 @@ import { formatNumber } from './number-format.js';
 // ─── Helpers ────────────────────────────────────────────────
 
 /**
- * Interpolated percentile on a pre-sorted array.
+ * Interpolated percentile on a pre-sorted array: position p · (n − 1), as in
+ * R type 7 and Excel QUARTILE.INC. Minitab counts with n + 1.
  * @param {number[]} sorted - Ascending sorted numbers
  * @param {number} p - Percentile (0–100)
  * @returns {number}
@@ -184,10 +185,13 @@ const SERIES_COLUMN = { help: 'modules.shared.types.SeriesStats.name' };
 export const DEFAULT_COLUMNS = [
   { key: 'n',        i18nKey: 'n',        ci: false, help: 'modules.shared.types.Stats.n' },
   { key: 'mean',     i18nKey: 'mean',     ci: true,  glossaryTerm: 'mittelwert', help: 'modules.shared.types.Stats.mean' },
+  { key: 'seMean',   i18nKey: 'seMean',   ci: false, glossaryTerm: 'standardfehler', help: 'modules.shared.types.Stats.seMean' },
   { key: 'stddev',   i18nKey: 'stddev',   ci: true,  glossaryTerm: 'standardabweichung', help: 'modules.shared.types.Stats.stddev' },
   { key: 'min',      i18nKey: 'min',      ci: false, help: 'modules.shared.types.Stats.min' },
   { key: 'max',      i18nKey: 'max',      ci: false, help: 'modules.shared.types.Stats.max' },
+  { key: 'q1',       i18nKey: 'q1',       ci: false, glossaryTerm: 'quartil', help: 'modules.shared.types.Stats.q1' },
   { key: 'median',   i18nKey: 'median',   ci: false, glossaryTerm: 'median', help: 'modules.shared.types.Stats.median' },
+  { key: 'q3',       i18nKey: 'q3',       ci: false, glossaryTerm: 'quartil', help: 'modules.shared.types.Stats.q3' },
   { key: 'variance', i18nKey: 'variance', ci: true,  glossaryTerm: 'varianz', help: 'modules.shared.types.Stats.variance' },
   { key: 'range',    i18nKey: 'range',    ci: false, glossaryTerm: 'spannweite', help: 'modules.shared.types.Stats.range' },
   { key: 'skewness', i18nKey: 'skewness', ci: false, glossaryTerm: 'schiefe', help: 'modules.shared.types.Stats.skewness' },
@@ -204,7 +208,7 @@ export const DEFAULT_COLUMNS = [
  * @param {Object} options
  * @param {Object} options.i18n - i18n instance with .t() method
  * @param {number} [options.confLevel=95] - Confidence level as percentage (for label)
- * @param {Array}  [options.columns] - Column subset (default: all 10 columns)
+ * @param {Array}  [options.columns] - Column subset (default: all of DEFAULT_COLUMNS)
  * @param {string} [options.cssPrefix='dmike'] - CSS class prefix for BEM overrides
  * @param {string} [options.lang] - Sprache für das Dezimalzeichen (z. B. 'de' → Komma); ohne: `i18n.getLanguage()`, sonst Punkt
  */

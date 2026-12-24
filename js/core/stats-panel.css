@@ -49,9 +49,16 @@ table.dmike-stats-table td:not(:first-child) {
 }
 
 .dmike-stats-table td:first-child {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-s);
+  white-space: nowrap;
+}
+
+/* The table is wider than the panel on small screens: the series name stays
+   in view while the values scroll. */
+.dmike-stats-table :is(th, td):first-child {
+  position: sticky;
+  left: 0;
+  z-index: var(--z-raised);
+  background: var(--color-bg-primary);
 }
 
 /* Color swatch next to series name */
@@ -60,7 +67,7 @@ table.dmike-stats-table td:not(:first-child) {
   width: 8px;
   height: 8px;
   border-radius: 2px;
-  flex-shrink: 0;
+  margin-inline-end: var(--spacing-s);
 }
 
 /* CI bounds — inline next to the value, smaller and secondary color */

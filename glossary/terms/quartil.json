@@ -1,0 +1,93 @@
+{
+  "id": "quartil",
+  "category": "descriptive",
+  "title": {
+    "de": "Quartil",
+    "en": "Quartile"
+  },
+  "short": {
+    "de": "Q1 und Q3 begrenzen die mittleren 50 % einer sortierten Datenreihe.",
+    "en": "Q1 and Q3 enclose the middle 50 % of a sorted dataset."
+  },
+  "definition": {
+    "de": [
+      {
+        "type": "paragraph",
+        "text": "**Quartile** teilen eine sortierte Datenreihe in vier gleich große Teile. Unter dem ersten Quartil $Q_1$ liegen 25 % der Werte, unter dem dritten $Q_3$ 75 %; das zweite ist der {{term:median|Median}}."
+      },
+      {
+        "type": "paragraph",
+        "text": "Fällt die Grenze zwischen zwei Werte, wird linear interpoliert. Qprovement rechnet mit $n - 1$ (wie Excel QUARTIL.INKL und R, Typ 7), an der Stelle:"
+      },
+      {
+        "type": "formula",
+        "latex": "k = 1 + p\\,(n - 1), \\quad p = 0{,}25 \\text{ oder } 0{,}75"
+      },
+      {
+        "type": "note",
+        "text": "Minitab nimmt die Stelle $p\\,(n + 1)$. Für 1, 2, 3, 4 ergibt das $Q_1 = 1{,}25$ statt $1{,}75$; mit wachsendem $n$ verschwindet der Unterschied."
+      },
+      {
+        "type": "paragraph",
+        "text": "Der Abstand $IQR = Q_3 - Q_1$ ist ein Streuungsmaß, das einzelne Extremwerte nicht verändern. Er ist die Länge der Box im {{term:boxplot|Boxplot}}."
+      }
+    ],
+    "en": [
+      {
+        "type": "paragraph",
+        "text": "**Quartiles** split a sorted dataset into four equal parts. 25 % of the values lie below the first quartile $Q_1$, 75 % below the third $Q_3$; the second is the {{term:median|median}}."
+      },
+      {
+        "type": "paragraph",
+        "text": "If the limit falls between two values, it is interpolated linearly. Qprovement computes with $n - 1$ (like Excel QUARTILE.INC and R, type 7), at position:"
+      },
+      {
+        "type": "formula",
+        "latex": "k = 1 + p\\,(n - 1), \\quad p = 0.25 \\text{ or } 0.75"
+      },
+      {
+        "type": "note",
+        "text": "Minitab uses position $p\\,(n + 1)$. For 1, 2, 3, 4 this gives $Q_1 = 1.25$ instead of $1.75$; the difference vanishes as $n$ grows."
+      },
+      {
+        "type": "paragraph",
+        "text": "The distance $IQR = Q_3 - Q_1$ is a measure of spread that single extreme values do not change. It is the length of the box in a {{term:boxplot|box plot}}."
+      }
+    ]
+  },
+  "aliases": {
+    "de": [
+      "Q1",
+      "Q3",
+      "25-%-Quantil",
+      "75-%-Quantil"
+    ],
+    "en": [
+      "Q1",
+      "Q3",
+      "25th percentile",
+      "75th percentile"
+    ]
+  },
+  "seeAlso": [
+    "median",
+    "boxplot",
+    "spannweite"
+  ],
+  "modules": [
+    "histogram",
+    "boxplot",
+    "dot-plot",
+    "individual-value-plot",
+    "probability-plot",
+    "xy-plot",
+    "calculator",
+    "outlier-test"
+  ],
+  "sources": [
+    {
+      "label": "Hyndman, R.J.; Fan, Y.: Sample Quantiles in Statistical Packages. The American Statistician 50 (1996), S. 361–365",
+      "url": null
+    }
+  ]
+}

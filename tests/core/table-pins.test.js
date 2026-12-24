@@ -2,9 +2,11 @@
  * Pinned tables (core/table-pin/pins.js): what identifies a row, which values
  * can be pinned, and finding a pinned value again without ever taking another one.
  */
-import { suite, test, assertEqual, assertDeepEqual, assertThrows } from '../test-utils.js';
+import { suite, test, assertEqual, assertDeepEqual, assertThrows, assertTrue } from '../test-utils.js';
 import { checkTableDescriptor } from '../../js/core/table-export/descriptor.js';
 import { createPin, findValue, rowKeys, samePin, valueChoices } from '../../js/core/table-pin/pins.js';
+import { seriesStatsTable } from '../../js/core/table-export/stats-descriptor.js';
+import { computeSeriesStats } from '../../js/core/stats-panel.js';
 
 const col = (key, type = 'numeric', label = key.toUpperCase()) => ({ key, label, type });
 const table = (columns, rows, extra = {}) => checkTableDescriptor({ title: 'T', columns, rows, ...extra });
@@ -121,5 +123,23 @@ suite('table pins: the stored form', () => {
     assertEqual(samePin(a, { ...a, value: null }), false);
     assertEqual(samePin(a, { ...a, value: { ...CPK, row: { index: 'Cp' } } }), false);
     assertEqual(samePin(a, { ...a, source: 'j' }), false);
+  });
+});
+
+suite('table pins: statistics table', () => {
+  test('a value pinned before the table had SE, Q1 and Q3 still points at the same cell', () => {
+    const now = seriesStatsTable(computeSeriesStats([{ name: 'A', values: [1, 2, 3, 4] }, { name: 'B', values: [5, 7, 9] }]), (k) => k);
+    const added = ['seMean', 'q1', 'q3'];
+    const keep = now.columns.map((c, i) => (added.includes(c.key) ? -1 : i)).filter((i) => i >= 0);
+    const before = { ...now, columns: keep.map((i) => now.columns[i]), rows: now.rows.map((r) => keep.map((i) => r[i])) };
+    for (const { key, type } of before.columns) {
+      if (type === 'text') continue;
+      const pin = createPin({ source: 's', link: { table: 'stats', params: {} }, lang: 'de', title: 'T', descriptor: before, choice: { row: { series: 'B' }, column: key } });
+      const was = findValue(before, pin.value);
+      const is = findValue(now, pin.value);
+      assertEqual(now.columns[is.column].key, key);
+      assertEqual(now.rows[is.row][is.column], before.rows[was.row][was.column], key);
+    }
+    for (const key of added) assertTrue(valueChoices(now).columns.some((c) => c.key === key), key);
   });
 });
