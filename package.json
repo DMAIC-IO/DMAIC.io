@@ -19,7 +19,8 @@
     "icons:vendor": "node tools/vendor-icons.mjs",
     "icons": "node tools/build-icons.mjs",
     "icons:check": "node tools/build-icons.mjs --check",
-    "api:report": "node tools/build/api-report.mjs"
+    "api:report": "node tools/build/api-report.mjs",
+    "api:baseline": "node tools/build/api-baseline.mjs"
   },
   "dependencies": {
     "@alpinejs/csp": "^3.14.0",
