@@ -31,6 +31,7 @@ suite('chart-suggestion domain — buildChartConfig', () => {
       histogram: [[num(ramp(10))], 'histogram-chart'],
       boxplot: [[num(ramp(10))], 'boxplot-chart'],
       'individual-value-plot': [[num(ramp(10))], 'individual-value-plot-chart'],
+      'dot-plot': [[num(ramp(10))], 'dot-plot-chart'],
       'run-chart': [[num(ramp(10))], 'run-chart'],
       scatter: [[num(ramp(10), 'x'), num(ramp(10), 'y')], 'scatter-chart'],
       bubble: [[num([1, 2, 3], 'x'), num([4, 5, 6], 'y'), num([1, 4, 9], 's')], 'scatter-chart'],
@@ -50,6 +51,15 @@ suite('chart-suggestion domain — buildChartConfig', () => {
       assertEqual('chartType' in r.config, false, `${type} chartType`);
       assertEqual('legendTitle' in r.config, false, `${type} legendTitle`);
     }
+  });
+
+  test('dot plot: values on x, one row per group, no legend', () => {
+    const one = built('dot-plot', [num([1, 2, 2], 'w')]).config;
+    assertDeepEqual([one.xLabel, one.yLabel, one.showLegend, one.groups.map((g) => g.values)], ['w', '', false, [[1, 2, 2]]]);
+    const by = built('dot-plot', [num([1, 2, 3], 'w'), cat(['a', 'b', 'a'], 'g')]).config;
+    assertDeepEqual([by.xLabel, by.groups.map((g) => [g.name, g.values])], ['w', [['a', [1, 3]], ['b', [2]]]]);
+    const many = built('dot-plot', [num([1], 'u'), num([2], 'v'), num([3], 'w')]).config;
+    assertDeepEqual([many.xLabel, many.groups.map((g) => g.name)], ['Wert', ['u', 'v', 'w']]);
   });
 
   test('zu wenig Spalten und unbekannter Typ ergeben null', () => {

@@ -178,12 +178,29 @@ suite('chart-suggestions — getSuggestionsFor: single continuous', () => {
 
   test('n=15 → histogram and I-MR filtered out (minN 20), probability-plot still in', () => {
     const out = chartTypes(getSuggestionsFor([cont(15)]));
-    assertArrayEqual(out, ['boxplot', 'individual-value-plot', 'run-chart', 'probability-plot']);
+    assertArrayEqual(out, ['dot-plot', 'boxplot', 'individual-value-plot', 'run-chart', 'probability-plot']);
   });
 
   test('n=8 → histogram and probability-plot both filtered out', () => {
     const out = chartTypes(getSuggestionsFor([cont(8)]));
-    assertArrayEqual(out, ['boxplot', 'individual-value-plot', 'run-chart']);
+    assertArrayEqual(out, ['dot-plot', 'boxplot', 'individual-value-plot', 'run-chart']);
+  });
+
+  test('dot plot below 50 values: first below 20, behind the histogram from 20 on, gone at 50', () => {
+    assertEqual(chartTypes(getSuggestionsFor([cont(19)]))[0], 'dot-plot');
+    assertArrayEqual(chartTypes(getSuggestionsFor([cont(20)])).slice(0, 3), ['histogram', 'dot-plot', 'boxplot']);
+    assertEqual(chartTypes(getSuggestionsFor([cont(49)])).includes('dot-plot'), true);
+    assertEqual(chartTypes(getSuggestionsFor([cont(50)])).includes('dot-plot'), false);
+  });
+
+  test('dot plot joins the other suggestions, none of them goes', () => {
+    const cases = [[cont(12)], [cont(30)], [cont(12), cat()], [cont(12), ordinal(['low', 'high'], 12)], [cont(12), cont(12), cont(12)]];
+    for (const cols of cases) {
+      const without = { rules: RULES.rules.map((r) => ({ ...r, charts: r.charts.filter((c) => c.type !== 'dot-plot') })) };
+      const all = chartTypes(getSuggestionsFor(cols));
+      assertEqual(all.includes('dot-plot'), true);
+      assertArrayEqual(all.filter((x) => x !== 'dot-plot'), chartTypes(getSuggestionsFor(cols, { rules: without })));
+    }
   });
 
   test('n=300 → IVP filtered out (maxN 200), rest in', () => {

@@ -87,6 +87,20 @@ export const MODULE_PREFILL = {
       },
     };
   },
+  dotPlot(cols, srcId, sheetId) {
+    const cont = cols.filter(c => c.role === 'continuous');
+    const grp = cols.find(c => c.role === 'categorical' || c.role === 'ordinal');
+    if (cont.length === 0) return null;
+    const group = grp ? _ref(srcId, sheetId, grp) : null;
+    return {
+      target: 'dot-plot',
+      state: {
+        // The module has no older form to migrate from, so the state names its version.
+        _schema: { version: '1.0' },
+        datasets: withRowIds(cont.map(c => ({ value: _ref(srcId, sheetId, c), group, group2: null, group3: null }))),
+      },
+    };
+  },
   probability(cols, srcId, sheetId) {
     const cont = cols.filter(c => c.role === 'continuous');
     if (cont.length === 0) return null;
@@ -176,6 +190,7 @@ export const CHART_TYPE_TO_PREFILL = {
   'transformed-imr-chart': MODULE_PREFILL.transformedImr,
   'boxplot':               MODULE_PREFILL.boxplot,
   'individual-value-plot': MODULE_PREFILL.ivp,
+  'dot-plot':              MODULE_PREFILL.dotPlot,
   'probability-plot':      MODULE_PREFILL.probability,
   'bar':                   MODULE_PREFILL.bar,
   'pareto':                MODULE_PREFILL.pareto,

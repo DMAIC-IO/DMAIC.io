@@ -203,6 +203,7 @@
   "chart.bubble": "own:chart-thumb-bubble",
   "chart.control-chart": "own:chart-thumb-control-chart",
   "chart.cusum": "own:chart-thumb-cusum",
+  "chart.dot-plot": "own:chart-thumb-dot-plot",
   "chart.ewma": "own:chart-thumb-ewma",
   "chart.generic": "own:chart-thumb-generic",
   "chart.heatmap": "own:chart-thumb-heatmap",

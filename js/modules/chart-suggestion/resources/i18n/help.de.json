@@ -25,12 +25,12 @@
         {
           "type": "definition",
           "term": "Einfluss der Stichprobengröße",
-          "content": "Manche Diagramme sind nur sinnvoll ab einer Mindestgröße. Bei n < 20 z.B. wird das Histogramm ausgeblendet, weil Boxplot und Einzelwertdiagramm dort aussagekräftiger sind. Eine Regelkarte braucht mindestens 25 Punkte."
+          "content": "Manche Diagramme sind nur sinnvoll ab einer Mindestgröße. Bei n < 20 z.B. wird das Histogramm ausgeblendet, weil Punktdiagramm und Einzelwertdiagramm dort aussagekräftiger sind. Das Punktdiagramm erscheint bei weniger als 50 Werten; darüber zeigen Histogramm und Boxplot die Verteilung besser. Eine Regelkarte braucht mindestens 25 Punkte."
         },
         {
           "type": "definition",
           "term": "Im eigenen Modul öffnen",
-          "content": "Über der Vorschau gibt es bei vielen Diagrammen den Button „Im eigenen Modul öffnen“. Er legt eine neue Instanz des entsprechenden Vollmoduls ({{term:histogramm|Histogramm}}, {{term:boxplot|Boxplot}}, Einzelwertdiagramm, Verlaufsdiagramm, I-MR-Regelkarte (nur ohne Datumsspalte, weil das Modul in Zeilenreihenfolge zeichnet), Box-Cox-I-MR-Regelkarte, Balkendiagramm, {{term:pareto|Pareto}}-Diagramm, Mosaikplot, Wärmekarte, {{term:wahrscheinlichkeitsnetz|Wahrscheinlichkeitsnetz}} oder {{term:streudiagramm|XY-Diagramm}}) im gleichen Phasenbereich an — mit den ausgewählten Spalten bereits vorverknüpft, sodass Du direkt mit Anmerkungen, Referenzlinien, Achsen-Tuning oder Export weiterarbeiten kannst. Für Torte, Streudiagramm-Matrix und die reinen Vorschau-Kombinationen (Haupteffekte, Wechselwirkung, Randverteilungen, CUSUM) gibt es kein Zielmodul — der Button ist dort ausgeblendet."
+          "content": "Über der Vorschau gibt es bei vielen Diagrammen den Button „Im eigenen Modul öffnen“. Er legt eine neue Instanz des entsprechenden Vollmoduls ({{term:histogramm|Histogramm}}, {{term:boxplot|Boxplot}}, Einzelwertdiagramm, Punktdiagramm, Verlaufsdiagramm, I-MR-Regelkarte (nur ohne Datumsspalte, weil das Modul in Zeilenreihenfolge zeichnet), Box-Cox-I-MR-Regelkarte, Balkendiagramm, {{term:pareto|Pareto}}-Diagramm, Mosaikplot, Wärmekarte, {{term:wahrscheinlichkeitsnetz|Wahrscheinlichkeitsnetz}} oder {{term:streudiagramm|XY-Diagramm}}) im gleichen Phasenbereich an — mit den ausgewählten Spalten bereits vorverknüpft, sodass Du direkt mit Anmerkungen, Referenzlinien, Achsen-Tuning oder Export weiterarbeiten kannst. Für Torte, Streudiagramm-Matrix und die reinen Vorschau-Kombinationen (Haupteffekte, Wechselwirkung, Randverteilungen, CUSUM) gibt es kein Zielmodul — der Button ist dort ausgeblendet."
         },
         {
           "type": "definition",

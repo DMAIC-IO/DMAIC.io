@@ -6,6 +6,7 @@ import { buildPrefill, MODULE_PREFILL } from '../../js/modules/chart-suggestion/
 import { State as XyState } from '../../js/modules/xy-plot/domain/model.js';
 import { State as HistogramState } from '../../js/modules/histogram/domain/model.js';
 import { State as IvpState } from '../../js/modules/individual-value-plot/domain/model.js';
+import { State as DotPlotState } from '../../js/modules/dot-plot/domain/model.js';
 import { State as MosaicState } from '../../js/modules/mosaic/domain/model.js';
 import { State as ParetoState } from '../../js/modules/pareto/domain/model.js';
 import { State as BarState } from '../../js/modules/bar/domain/model.js';
@@ -36,6 +37,20 @@ suite('chart-suggestion domain — buildPrefill', () => {
     assertEqual(buildPrefill('pie', [cat(['a', 'b'], 'g')], 'ws', 's'), null);
     assertEqual(buildPrefill('nope', [cont(3)], 'ws', 's'), null);
     assertEqual(buildPrefill(null, [cont(3)], 'ws', 's'), null);
+  });
+
+  test('dot-plot: one row per value column with the group, loads as the current form', () => {
+    const p = buildPrefill('dot-plot', [cont(10, 'a'), cat(['x', 'y'], 'g')], 'ws', 's');
+    assertEqual(p.target, 'dot-plot');
+    const m = DotPlotState.fromJSON(p.state);
+    assertDeepEqual(JSON.parse(JSON.stringify(m.datasets)), [{
+      value: { instanceId: 'ws', sheetId: 's', columnId: 'a' },
+      group: { instanceId: 'ws', sheetId: 's', columnId: 'g' },
+      group2: null, group3: null, id: p.state.datasets[0].id,
+    }]);
+    assertEqual(typeof p.state.datasets[0].id, 'string');
+    assertEqual(buildPrefill('dot-plot', [cont(5, 'a'), cont(5, 'b')], 'ws', 's').state.datasets.length, 2);
+    assertEqual(buildPrefill('dot-plot', [cat(['x'], 'g')], 'ws', 's'), null);
   });
 
   test('scatter → xy-plot mit zwei Bezügen', () => {

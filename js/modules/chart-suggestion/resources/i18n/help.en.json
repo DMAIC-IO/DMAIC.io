@@ -25,12 +25,12 @@
         {
           "type": "definition",
           "term": "Effect of sample size",
-          "content": "Some charts only make sense above a minimum n. With n < 20, the histogram is hidden in favor of boxplot and individual-value-plot. A control chart needs at least 25 data points."
+          "content": "Some charts only make sense above a minimum n. With n < 20, the histogram is hidden in favor of dot plot and individual value plot. The dot plot appears with fewer than 50 values; above that, histogram and boxplot show the distribution better. A control chart needs at least 25 data points."
         },
         {
           "type": "definition",
           "term": "Open in module",
-          "content": "Most previews carry an \"Open in module\" button above the chart. It spawns a new instance of the full module (histogram, boxplot, individual-value plot, run chart, I-MR control chart (only without a date column, because that module plots in row order), Box-Cox I-MR control chart, bar chart, Pareto chart, mosaic plot, heatmap, probability plot, or XY plot) in the same phase area, with the selected columns already wired up — so you can carry on with annotations, reference lines, axis tuning, or export. For pie, the scatter matrix and the preview-only combinations (main effects, interaction, marginal distributions, CUSUM) there is no target module — the button is hidden there."
+          "content": "Most previews carry an \"Open in module\" button above the chart. It spawns a new instance of the full module (histogram, boxplot, individual-value plot, dot plot, run chart, I-MR control chart (only without a date column, because that module plots in row order), Box-Cox I-MR control chart, bar chart, Pareto chart, mosaic plot, heatmap, probability plot, or XY plot) in the same phase area, with the selected columns already wired up — so you can carry on with annotations, reference lines, axis tuning, or export. For pie, the scatter matrix and the preview-only combinations (main effects, interaction, marginal distributions, CUSUM) there is no target module — the button is hidden there."
         },
         {
           "type": "definition",
