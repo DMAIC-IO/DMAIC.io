@@ -4,6 +4,8 @@
   "description": "Normales Wahrscheinlichkeitsnetz zur Prüfung auf Normalverteilung, mit optionaler Gruppierung",
   "whenToUse": "Prüfen, ob eine oder mehrere numerische Spalten einer Verteilung folgen: Punkte auf der Geraden bedeuten eine gute Anpassung.",
   "sectionData": "Datenquelle",
+  "sectionOptions": "Optionen",
+  "showStats": "Statistiktabelle",
   "placeholderText": "Wählen Sie mindestens eine numerische Spalte aus, um das Wahrscheinlichkeitsnetz zu erstellen. Optional eine Gruppierungs-Spalte hinzufügen, um mehrere Gruppen im selben Plot zu vergleichen.",
   "chartTitle": "Wahrscheinlichkeitsnetz – {col}",
   "xLabel": "Messwert",

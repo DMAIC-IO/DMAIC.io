@@ -279,6 +279,18 @@ suite('probability-plot: Viewmodel im Browser', () => {
     assertEqual(h2.container.querySelector('[data-ref="stats-panel"]').style.display, 'none');
   });
 
+  test('switch for the statistics table', async () => {
+    const h = await mount(stored());
+    const panel = () => h.container.querySelector('[data-ref="stats-panel"]');
+    const box = h.container.querySelector('[data-ref="show-stats"]');
+    assertEqual(box.checked, true);
+    assertTrue(panel().style.display !== 'none');
+    box.click();
+    await settle();
+    assertEqual(h.vm().model.showStats, false);
+    assertEqual(panel().style.display, 'none');
+  });
+
   test('legacySeries liegt nach Index über der Reihe, auch Name und Farbe; andere Datensätze leeren sie, Rückgängig holt beides', async () => {
     const h = await mount(stored({ legacySeries: [{ name: 'Alt', color: '#aa3355' }] }));
     const vm = h.vm();

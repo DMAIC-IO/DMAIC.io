@@ -5,6 +5,7 @@
   "whenToUse": "Den Zusammenhang zweier numerischer Spalten als Streudiagramm zeigen, optional gruppiert oder als Blasen, deren Größe eine dritte Spalte bestimmt.",
   "sectionData": "Datenquelle",
   "sectionOptions": "Optionen",
+  "showStats": "Statistiktabelle",
   "fitLine": "Regressionsgerade",
   "fitTitle": "Regressionsgerade",
   "fitColSeries": "Reihe",

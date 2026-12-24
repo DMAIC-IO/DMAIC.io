@@ -259,6 +259,18 @@ suite('xy-plot: Viewmodel im Browser', () => {
     assertEqual(vm.stats[0].stats.n, 4);
   });
 
+  test('switch for the statistics table', async () => {
+    const h = await mount(stored());
+    const panel = () => h.container.querySelector('[data-ref="stats-panel"]');
+    const box = h.container.querySelector('[data-ref="show-stats"]');
+    assertEqual(box.checked, true);
+    assertTrue(panel().style.display !== 'none');
+    box.click();
+    await settle();
+    assertEqual(h.vm().model.showStats, false);
+    assertEqual(panel().style.display, 'none');
+  });
+
   test('Kennzahlentabelle trägt die Farbe der Reihe, auch nach dem Editor', async () => {
     const h = await mount(stored());
     const vm = h.vm();

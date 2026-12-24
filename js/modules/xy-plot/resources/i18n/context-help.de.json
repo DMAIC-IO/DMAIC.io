@@ -112,6 +112,9 @@
     "visibleSeries": {
       "help": "Die sichtbaren Reihen nach den Einstellungen des Diagramm-Editors, in der Reihenfolge der Kennzahlentabelle; leer, solange es keine Reihen gibt."
     },
+    "showStats": {
+      "help": "Kennzahlen je Reihe unter dem Diagramm ein- oder ausblenden."
+    },
     "fitLine": {
       "help": "Zeichnet je sichtbarer Reihe eine Regressionsgerade (kleinste Quadrate, y über x) und zeigt darunter Gleichung, R² und n. Die Gerade reicht vom kleinsten bis zum größten x-Wert der Reihe. Unter 3 Punkten oder bei lauter gleichen x-Werten gibt es keine; die Tabelle nennt den Grund. Voreingestellt aus."
     },

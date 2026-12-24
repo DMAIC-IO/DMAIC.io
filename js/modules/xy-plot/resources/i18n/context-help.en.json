@@ -112,6 +112,9 @@
     "visibleSeries": {
       "help": "The visible series after the settings of the chart editor, in the order of the statistics table; empty while there are no series."
     },
+    "showStats": {
+      "help": "Show or hide the statistics per series below the chart."
+    },
     "fitLine": {
       "help": "Draws a fitted line (least squares, y on x) for each visible series and shows its equation, R² and n below. The line reaches from the smallest to the largest x value of the series. With fewer than 3 points or only one x value there is none; the table states the reason. Off by default."
     },

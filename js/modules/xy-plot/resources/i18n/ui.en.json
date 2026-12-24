@@ -5,6 +5,7 @@
   "whenToUse": "Show the relationship between two numeric columns as a scatter plot, optionally grouped or as bubbles sized by a third column.",
   "sectionData": "Data Source",
   "sectionOptions": "Options",
+  "showStats": "Statistics table",
   "fitLine": "Fitted line",
   "fitTitle": "Fitted line",
   "fitColSeries": "Series",
