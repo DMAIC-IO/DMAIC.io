@@ -733,6 +733,12 @@
                 </template>
               </tbody>
             </table>
+            <template x-if="shownEvop.aliasedText">
+              <p class="doe__eval-note doe__evop-aliased" x-text="shownEvop.aliasedText"></p>
+            </template>
+            <template x-if="shownEvop.mainEffectsText">
+              <p class="doe__eval-note doe__evop-main-only" x-text="shownEvop.mainEffectsText"></p>
+            </template>
             <template x-if="shownEvop.bestPoint">
               <div class="doe__evop-best">
                 <span class="doe__evop-best-label" x-text="bestPointLabel"></span>

@@ -210,6 +210,7 @@
   "evopMean": "Overall mean",
   "evopErrorLimit": "Error limit",
   "evopSignificant": "Significant?",
+  "evopMainEffectsOnly": "Plackett-Burman designs are meant for main effects: interactions are not evaluated here.",
   "evopBestPoint": "Best operating point",
   "evopRec_repeat": "Recommendation: Repeat cycle — no significant effects detected yet.",
   "evopRec_recenter": "Recommendation: Re-center — significant effects detected. Use the best point as the new center.",

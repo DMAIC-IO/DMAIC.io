@@ -210,6 +210,7 @@
   "evopMean": "Gesamtmittel",
   "evopErrorLimit": "Fehlergrenze",
   "evopSignificant": "Signifikant?",
+  "evopMainEffectsOnly": "Plackett-Burman-Pläne sind für Haupteffekte gedacht: Wechselwirkungen werden hier nicht ausgewertet.",
   "evopBestPoint": "Bester Betriebspunkt",
   "evopRec_repeat": "Empfehlung: Zyklus wiederholen — noch keine signifikanten Effekte erkannt.",
   "evopRec_recenter": "Empfehlung: Re-zentrieren — signifikante Effekte erkannt. Den besten Punkt als neuen Mittelpunkt übernehmen.",

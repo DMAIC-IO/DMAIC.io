@@ -460,19 +460,23 @@ export { normalOrderStatistics };
  * @property {number[][]} codedMatrix - Coded design matrix for this cycle
  * @property {number[]} y - Response values for this cycle
  * @property {string[]} factorNames - Factor names
+ * @property {string[]} [terms] - Canonical model terms of the cycle's design (modelTerms);
+ *   default mains + all 2FI
  */
 
 /**
  * @typedef {object} EVOPEffectEntry
  * @property {string} term - Effect name (e.g. 'A', 'B', 'A×B')
  * @property {number} cumulativeEffect - Running cumulative effect estimate
- * @property {number} errorLimit - 2σ error limit (Box method)
+ * @property {number} errorLimit - Twice the standard error of the effect
  * @property {boolean} significant - Whether |effect| > errorLimit
  */
 
 /**
  * @typedef {object} EVOPResult
- * @property {EVOPEffectEntry[]} effects - Per-term cumulative effects
+ * @property {EVOPEffectEntry[]} effects - Cumulative effects of the estimable main effects and interactions
+ * @property {Array<{ term: string, with: string[] }>} aliasedTerms - Terms left out because the
+ *   pooled runs cannot separate them from the terms in `with`
  * @property {number} cycleMean - Overall mean of all cycles
  * @property {number} cycleCount - Number of cycles processed
  * @property {number} totalRuns - Total number of runs across all cycles
@@ -483,14 +487,16 @@ export { normalOrderStatistics };
 
 /**
  * Compute cumulative EVOP effect table from multiple cycles.
- * Uses Box's method: running averages and 2σ error limits.
+ * Box's method: all cycles pooled, 2σ error limits. The effects come from one
+ * least-squares fit of the terms the pooled runs can separate, by the same rank
+ * rule as `analyzeResponse`; aliased terms are reported, never dropped silently.
  *
  * @param {EVOPCycleData[]} cycles - Array of completed cycles
  * @returns {EVOPResult}
  */
 export function computeEVOPEffects(cycles) {
   if (!cycles || cycles.length === 0) {
-    return { effects: [], cycleMean: 0, cycleCount: 0, totalRuns: 0,
+    return { effects: [], aliasedTerms: [], cycleMean: 0, cycleCount: 0, totalRuns: 0,
              overallRecommendation: 'repeat', bestPointDescription: '', bestPointCoded: [] };
   }
 
@@ -507,46 +513,15 @@ export function computeEVOPEffects(cycles) {
 
   const n = allY.length;
   if (n === 0) {
-    return { effects: [], cycleMean: 0, cycleCount: cycles.length, totalRuns: 0,
+    return { effects: [], aliasedTerms: [], cycleMean: 0, cycleCount: cycles.length, totalRuns: 0,
              overallRecommendation: 'repeat', bestPointDescription: '', bestPointCoded: [] };
   }
 
   const cycleMean = allY.reduce((s, v) => s + v, 0) / n;
   const factorNames = cycles[0].factorNames;
   const k = allCoded[0].length;
-
-  // Compute main effects (average at +1 minus average at -1)
-  const rawEffects = [];
-  for (let fi = 0; fi < k; fi++) {
-    const hiVals = [];
-    const loVals = [];
-    for (let i = 0; i < n; i++) {
-      if (allCoded[i][fi] >= 0.5) hiVals.push(allY[i]);
-      else if (allCoded[i][fi] <= -0.5) loVals.push(allY[i]);
-    }
-    const hiMean = hiVals.length > 0 ? hiVals.reduce((s, v) => s + v, 0) / hiVals.length : 0;
-    const loMean = loVals.length > 0 ? loVals.reduce((s, v) => s + v, 0) / loVals.length : 0;
-    rawEffects.push({ term: factorNames[fi] || String.fromCharCode(65 + fi), effect: hiMean - loMean });
-  }
-
-  // Compute 2-factor interactions
-  for (let a = 0; a < k; a++) {
-    for (let b = a + 1; b < k; b++) {
-      const groups = { pp: [], pm: [], mp: [], mm: [] };
-      for (let i = 0; i < n; i++) {
-        const va = allCoded[i][a] >= 0.5 ? '+' : allCoded[i][a] <= -0.5 ? '-' : '0';
-        const vb = allCoded[i][b] >= 0.5 ? '+' : allCoded[i][b] <= -0.5 ? '-' : '0';
-        if (va === '0' || vb === '0') continue;
-        const key = (va === '+' ? 'p' : 'm') + (vb === '+' ? 'p' : 'm');
-        groups[key].push(allY[i]);
-      }
-      const avg = (arr) => arr.length > 0 ? arr.reduce((s, v) => s + v, 0) / arr.length : 0;
-      const effect = (avg(groups.pp) + avg(groups.mm)) / 2 - (avg(groups.pm) + avg(groups.mp)) / 2;
-      const nameA = factorNames[a] || String.fromCharCode(65 + a);
-      const nameB = factorNames[b] || String.fromCharCode(65 + b);
-      rawEffects.push({ term: `${nameA}\u00d7${nameB}`, effect });
-    }
-  }
+  // A phase with fewer factors counts as run at the center of the others.
+  const runs = allCoded.map(row => Array.from({ length: k }, (_, i) => row[i] ?? 0));
 
   // Pooled error estimate (Box method: within-cycle variance)
   let pooledSS = 0;
@@ -560,15 +535,29 @@ export function computeEVOPEffects(cycles) {
   }
   const sigma = dfTotal > 0 ? Math.sqrt(pooledSS / dfTotal) : 0;
 
-  // Error limit: 2σ√(2/n_per_level)
-  const nPerLevel = Math.max(1, Math.floor(n / 2));
-  const errorLimit = sigma > 0 ? 2 * sigma * Math.sqrt(2 / nPerLevel) : Infinity;
+  // One least-squares fit of the terms the pooled runs can separate, main effects first.
+  const requested = [...new Set(cycles.flatMap(c => c.terms ?? defaultActiveTerms(k)))]
+    .filter(id => parseTermId(id)?.factors.every(f => f < k));
+  const { terms, aliased } = estimableModel(runs, requested);
+  const ols = terms.length > 0 ? olsRegression(buildModelMatrix(runs, { terms }).X, allY) : null;
+  const listed = (/** @type {string} */ id) => parseTermId(id)?.kind !== 'quad';
 
-  const effects = rawEffects.map(e => ({
-    term: e.term,
-    cumulativeEffect: e.effect,
-    errorLimit,
-    significant: sigma > 0 && Math.abs(e.effect) > errorLimit,
+  const effects = [];
+  terms.forEach((id, j) => {
+    if (!ols || !listed(id)) return;
+    const effect = 2 * ols.beta[j + 1];
+    // 2 × standard error of the effect; 2σ√(2/(n/2)) in a balanced two-level design.
+    const errorLimit = sigma > 0 ? 4 * sigma * Math.sqrt(ols.XtXinv[j + 1][j + 1]) : Infinity;
+    effects.push({
+      term: termName(id, factorNames),
+      cumulativeEffect: effect,
+      errorLimit,
+      significant: sigma > 0 && Math.abs(effect) > errorLimit,
+    });
+  });
+  const aliasedTerms = aliased.filter(a => listed(a.id)).map(a => ({
+    term: termName(a.id, factorNames),
+    with: a.with.map(id => termName(id, factorNames)),
   }));
 
   // Find best operating point
@@ -594,6 +583,7 @@ export function computeEVOPEffects(cycles) {
 
   return {
     effects,
+    aliasedTerms,
     cycleMean,
     cycleCount: cycles.length,
     totalRuns: n,

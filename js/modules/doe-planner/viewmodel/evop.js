@@ -11,6 +11,7 @@
 import { formatNumber } from '../../../core/number-format.js';
 import { runUiCommand, commandErrorText } from '../../../core/command-directives.js';
 import { responseValues } from '../domain/read.js';
+import { aliasList } from './analysis.js';
 
 /** Icon of a phase's decision. */
 const DECISION_ICONS = /** @type {Record<string, string>} */ ({ recenter: 'action.loop', repeat: 'action.reset', stop: 'status.ok' });
@@ -26,6 +27,8 @@ const DECISION_ICONS = /** @type {Record<string, string>} */ ({ recenter: 'actio
  * @property {string} totalRunsText
  * @property {string} meanText
  * @property {Array<{ term: string, effect: string, errorLimit: string, significant: boolean, cls: string }>} effects
+ * @property {string} aliasedText terms the phases cannot separate; empty without any
+ * @property {string} mainEffectsText that only main effects are evaluated; empty unless every phase is Plackett-Burman
  * @property {string} bestPoint empty without one
  * @property {string} recommendationClass
  * @property {string} recommendationText
@@ -116,6 +119,7 @@ export const evopView = (ctx) => ({
       if (!e) return null;
       const lang = ctx.context.language;
       const num = (/** @type {number} */ v) => formatNumber(v, lang, { decimals: 4 });
+      const evaluated = this.model.projectPhases.filter((/** @type {any} */ ph) => ph.design && ph.yValues?.[0]?.length);
       return {
         cyclesText: this.t('evopCycles', { n: e.cycleCount }),
         totalRunsText: this.t('evopTotalRuns', { n: e.totalRuns }),
@@ -127,6 +131,8 @@ export const evopView = (ctx) => ({
           significant: Boolean(x.significant),
           cls: x.significant ? 'doe__evop-sig' : '',
         })),
+        aliasedText: e.aliasedTerms.length ? this.t('dispersionAliased', { terms: aliasList(e.aliasedTerms) }) : '',
+        mainEffectsText: evaluated.every((/** @type {any} */ ph) => ph.designType === 'pb') ? this.t('evopMainEffectsOnly') : '',
         bestPoint: e.bestPointDescription || '',
         recommendationClass: `doe__evop-recommendation doe__evop-rec--${e.overallRecommendation}`,
         recommendationText: this.t(`evopRec_${e.overallRecommendation}`),

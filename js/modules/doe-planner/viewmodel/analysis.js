@@ -36,7 +36,7 @@ import { formatNumber } from '../../../core/number-format.js';
  * @param {Array<{ term: string, with: string[] }>} aliased
  * @returns {string} 'B×C (A×D), B×D (A×C)'
  */
-function aliasList(aliased) {
+export function aliasList(aliased) {
   /** @type {(list: string[], max: number) => string} */
   const cut = (list, max) => (list.length > max ? [...list.slice(0, max), '…'] : list).join(', ');
   return cut(aliased.map((a) => `${a.term} (${cut(a.with, 3)})`), 12);

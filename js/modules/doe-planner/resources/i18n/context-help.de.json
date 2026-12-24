@@ -690,7 +690,7 @@
       "projectName": "Der Projektname.",
       "activePhaseIdx": "Die gezeigte Phase, 0 = Phase 1.",
       "phases": "Alle Phasen in Reihenfolge.",
-      "summary": "Kumulierte EVOP-Effekte; sie fehlen, bis eine Phase mit Werten abgeschlossen ist."
+      "summary": "Kumulierte EVOP-Effekte, über alle abgeschlossenen Phasen gemeinsam geschätzt; sie fehlen, bis eine Phase mit Werten abgeschlossen ist. Terme, die sich mit den Plänen nicht trennen lassen, fehlen und stehen in aliasedTerms (with nennt womit); bei Plackett-Burman-Plänen zählen nur Haupteffekte."
     },
     "EvopPhase": {
       "cycleNumber": "Phasennummer ab 1.",
@@ -714,7 +714,7 @@
       "term": "Der Modellterm: Haupteffekt, Wechselwirkung (A*B) oder quadratischer Term.",
       "effect": "Der Effekt: Änderung der Zielgröße von der niedrigen zur hohen Stufe.",
       "aliasedWith": "Die Terme, deren Effekt sich von diesem Term nicht trennen lässt.",
-      "evopErrorLimit": "Fehlergrenze aus der Streuung der Phasen; ein Effekt jenseits davon gilt als echt.",
+      "evopErrorLimit": "Fehlergrenze: das Doppelte des Standardfehlers des Effekts, aus der Streuung innerhalb der Phasen; ein Effekt jenseits davon gilt als echt.",
       "evopSignificant": "Ob der Effekt die Fehlergrenze überschreitet.",
       "effectSize": "Die Effektgröße in Vielfachen der Standardabweichung.",
       "power": "Die Wahrscheinlichkeit, einen Effekt dieser Größe bei α = 0,05 zu erkennen.",

@@ -219,7 +219,7 @@ export function dispersionOf(m, src, staleness, progress) {
 /**
  * The closed phases with a design and values of the first response, as cycles of the EVOP effects.
  * @param {any} m planner model
- * @returns {Array<{ cycleNumber: number, codedMatrix: number[][], y: Array<number|null>, factorNames: string[] }>}
+ * @returns {Array<{ cycleNumber: number, codedMatrix: number[][], y: Array<number|null>, factorNames: string[], terms: string[] }>}
  */
 export function evopCycles(m) {
   return m.projectPhases
@@ -229,6 +229,7 @@ export function evopCycles(m) {
       codedMatrix: ph.design.codedMatrix,
       y: ph.yValues[0] || [],
       factorNames: (ph.factors || []).map((f, i) => f.name || letter(i)),
+      terms: modelTerms(ph, ph.design),
     }))
     .filter((c) => c.y.length > 0);
 }

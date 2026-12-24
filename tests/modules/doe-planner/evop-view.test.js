@@ -169,6 +169,39 @@ suite('doe-planner evop: phases', () => {
   });
 });
 
+suite('doe-planner evop: terms the phases cannot separate', () => {
+  /** Two closed phases of a design with four runs, only the first factor acts. */
+  async function closed(rest) {
+    const m = State.fromJSON(designed(plan({ factors: threeFactors(), ...rest })));
+    m.setProjectMode({ on: true });
+    for (let i = 0; i < 2; i++) {
+      if (!m.design) m.regenerate({ source: null });
+      m.completePhase({ decision: 'repeat', yValues: [m.design.codedMatrix.map((r) => 50 + 5 * r[0])] });
+    }
+    const h = await mount(m.toJSON());
+    await h.done();
+    return h;
+  }
+  const rows = (h) => h.$$('.doe__evop-table tbody tr').length;
+
+  test('a fraction lists its main effects and names the aliased interactions below', async () => {
+    const h = await closed({ designType: 'frac', selectedRes: { k: 3, runs: 4, res: 'III', p: 1 } });
+    assertEqual(rows(h), 3);
+    assertEqual(h.$$('.doe__evop-sig').length, 1, 'one significant effect');
+    const [a, b, c] = threeFactors().map((f) => f.name);
+    assertEqual(h.$('.doe__evop-aliased').textContent,
+      de('dispersionAliased', { terms: `${a}×${b} (${c}), ${a}×${c} (${b}), ${b}×${c} (${a})` }));
+    assertEqual(h.$$('.doe__evop-main-only').length, 0);
+  });
+
+  test('a Plackett-Burman design says that only main effects are evaluated', async () => {
+    const h = await closed({ designType: 'pb', selectedPBIdx: 0 });
+    assertEqual(rows(h), 3);
+    assertEqual(h.$('.doe__evop-main-only').textContent, de('evopMainEffectsOnly'));
+    assertEqual(h.$$('.doe__evop-aliased').length, 0);
+  });
+});
+
 suite('doe-planner evop: reads the worksheets through ctx.source', () => {
   test('decide takes the values of every response without ctx.data', async () => {
     const b = bound(plan({ responses: [{ name: 'Yield', unit: '%' }, { name: 'Kosten', unit: '' }] }), [[1, 2, 3, 4], [5, '6,5', 7, 8]]);
