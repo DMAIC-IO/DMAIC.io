@@ -17,6 +17,9 @@
  */
 
 import { wholePlotOrder } from './split-plot-engine.js';
+
+/** Design types that can have hard-to-change factors. */
+export const SPLIT_PLOT_TYPES = Object.freeze(['full', 'frac', 'ccd', 'bb']);
 import { parseDecimalInput, decimalOr } from '../core/parse-decimal.js';
 import { GENERATORS, PB_SEEDS, BOX_BEHNKEN, TAGUCHI } from '../modules/doe-planner/domain/tables.js';
 import {
@@ -1266,10 +1269,9 @@ export function generateDesign(factors, opts) {
   const k = factors.length;
   const hard = opts.hardToChange ?? [];
   if (hard.length > 0) {
-    if (!['full', 'frac'].includes(opts.designType)) {
-      throw new Error('Split-plot designs need a full or fractional factorial');
+    if (!SPLIT_PLOT_TYPES.includes(opts.designType)) {
+      throw new Error('Split-plot designs need a full or fractional factorial, a central composite or a Box-Behnken design');
     }
-    if (opts.centerPoints) throw new Error('Split-plot designs do not support center points');
   }
   let coded;
   let resLabel;
@@ -1444,7 +1446,10 @@ export function generateDesign(factors, opts) {
 
   // Randomize
   if (hard.length > 0) {
-    const plan = wholePlotOrder(coded, hard, replicateIds, opts.randomize ? createRng(seed) : null);
+    // Center runs are a whole plot of their own; axial runs of a hard factor stand alone.
+    const factorialSizes = opts.centerPoints ? 'atLeastTwo' : 'equal';
+    const sizes = ['full', 'frac'].includes(opts.designType) ? factorialSizes : 'any';
+    const plan = wholePlotOrder(coded, hard, replicateIds, opts.randomize ? createRng(seed) : null, sizes);
     const pick = (list) => plan.order.map((i) => list[i]);
     coded = pick(coded);
     stdOrder.splice(0, stdOrder.length, ...pick(stdOrder));

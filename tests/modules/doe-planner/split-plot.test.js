@@ -37,11 +37,17 @@ suite('doe-planner split-plot — rules', () => {
 
   test('a full factorial with one hard factor is valid', () => assertEqual(reason(), null));
   test('all factors hard to change', () => assertEqual(reason({ hard: [0, 1, 2] }), 'allFactorsHard'));
-  test('another design type', () => assertEqual(reason({ designType: 'ccd' }), 'splitPlotDesignType'));
-  test('center points', () => assertEqual(reason({ options: { centerPoints: true } }), 'splitPlotCenterPoints'));
+  test('another design type', () => assertEqual(reason({ designType: 'taguchi' }), 'splitPlotDesignType'));
+  test('center points, central composite and Box-Behnken designs are valid', () => {
+    assertEqual(reason({ options: { centerPoints: true } }), null);
+    assertEqual(reason({ designType: 'ccd' }), null);
+    assertEqual(reason({ designType: 'ccd', k: 2 }), null);
+    assertEqual(reason({ designType: 'bb', hard: [0, 1] }), null);
+  });
   test('a fraction that leaves one run per whole plot', () => {
     const half = { designType: 'frac', selectedRes: { k: 3, runs: 4, res: 'III', p: 1 } };
     assertEqual(reason({ ...half, hard: [0, 1] }), 'splitPlotSmallPlots');
+    assertEqual(reason({ ...half, hard: [0, 1], options: { centerPoints: true } }), 'splitPlotSmallPlots');
     assertEqual(reason({ ...half, hard: [0] }), null);
   });
   test('the reason of the design type itself comes first', () =>
@@ -79,9 +85,20 @@ suite('doe-planner split-plot — design', () => {
 
 suite('doe-planner split-plot — what the plan says', () => {
   test('one replicate leaves no whole plot error', () =>
-    assertDeepEqual(read(made()).splitPlot, { wholePlots: 2, runsPerPlot: 4, errorDf: 0 }));
+    assertDeepEqual(read(made()).splitPlot, { wholePlots: 2, runsPerPlot: 4, minRuns: 4, maxRuns: 4, errorDf: 0 }));
   test('two replicates give 4 whole plots and 2 degrees of freedom', () =>
-    assertDeepEqual(read(made({ options: { replicates: 2 } })).splitPlot, { wholePlots: 4, runsPerPlot: 4, errorDf: 2 }));
+    assertDeepEqual(read(made({ options: { replicates: 2 } })).splitPlot, { wholePlots: 4, runsPerPlot: 4, minRuns: 4, maxRuns: 4, errorDf: 2 }));
+  test('center runs are a whole plot of their own; the curvature term takes its degree of freedom', () => {
+    const plots = (/** @type {number} */ replicates) => read(made({ options: { centerPoints: true, replicates } })).splitPlot;
+    assertDeepEqual(plots(1), { wholePlots: 3, runsPerPlot: 11 / 3, minRuns: 3, maxRuns: 4, errorDf: 0 });
+    assertDeepEqual(plots(2), { wholePlots: 6, runsPerPlot: 11 / 3, minRuns: 3, maxRuns: 4, errorDf: 3 });
+  });
+  test('a central composite design has whole plots of different size', () => {
+    // A at ±1 with 4 runs, at ±α with one, at 0 with 4 axial and 3 center runs; A and A² leave 5 − 3 plots.
+    const m = made({ designType: 'ccd' });
+    assertDeepEqual(read(m).splitPlot, { wholePlots: 5, runsPerPlot: 17 / 5, minRuns: 1, maxRuns: 7, errorDf: 2 });
+    assertEqual(read(m).summary.generatedRuns, 17);
+  });
   test('null without a hard factor and while pending', () => {
     assertEqual(read(made({ hard: [] })).splitPlot, null);
     assertEqual(read(plan()).splitPlot, null);

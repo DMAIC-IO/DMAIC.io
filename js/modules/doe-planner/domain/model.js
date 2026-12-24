@@ -313,7 +313,9 @@ function startPhase(m, recenter) {
  * The whole plots of a split-plot design.
  * @typedef {object} SplitPlot
  * @property {number} wholePlots whole plots
- * @property {number} runsPerPlot runs in each whole plot
+ * @property {number} runsPerPlot runs per whole plot, the average when they differ
+ * @property {number} minRuns runs of the smallest whole plot
+ * @property {number} maxRuns runs of the largest whole plot
  * @property {number} errorDf degrees of freedom of the whole plot error; 0 leaves the hard factors without a test
  */
 
@@ -892,7 +894,7 @@ export class State extends defineModel({
      * Why the configuration yields no design: 'tooFewFactors', 'duplicateFactorNames', 'incompleteFactor',
      * 'noResponse', 'unnamedResponse', 'noDesignType', 'twoLevelOnly', 'noResolution', 'noPBDesign',
      * 'pbUnavailable', 'bbUnavailable', 'noTaguchiArray', 'tooFewOptimalRuns' or 'source-not-found'; for a split-plot design
-     * 'allFactorsHard', 'splitPlotDesignType', 'splitPlotCenterPoints' or 'splitPlotSmallPlots'; null while valid.
+     * 'allFactorsHard', 'splitPlotDesignType' or 'splitPlotSmallPlots'; null while valid.
      * @param {import('../../../core/source-reader.js').Source} src reader of the worksheets
      * @this {import('./model.types.js').StateModel}
      * @returns {string|null}

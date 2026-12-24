@@ -25,7 +25,7 @@
         "help": "Die Stufen wie eingegeben, die niedrigste zuerst."
       },
       "hardToChange": {
-        "help": "Der Faktor ist teuer oder langsam umzustellen, z.B. eine Ofentemperatur. Er bleibt dann über mehrere Läufe eingestellt (ein Whole Plot), die übrigen Faktoren wechseln darin: ein Split-Plot-Plan. Nur für voll- und teilfaktorielle Pläne ohne Zentrumspunkte, und mindestens ein Faktor muss leicht änderbar bleiben. Um schwer änderbare Faktoren zu testen, braucht es meist 2 oder mehr Replikate. Ohne Angabe gilt false."
+        "help": "Der Faktor ist teuer oder langsam umzustellen, z.B. eine Ofentemperatur. Er bleibt dann über mehrere Läufe eingestellt (ein Whole Plot), die übrigen Faktoren wechseln darin: ein Split-Plot-Plan. Für voll- und teilfaktorielle Pläne, CCD und Box-Behnken; mindestens ein Faktor muss leicht änderbar bleiben. Zentrumspunkte bilden einen eigenen Whole Plot oder gehören zu dem mit den schwer änderbaren Faktoren in der Mitte. Um schwer änderbare Faktoren zu testen, braucht es meist 2 oder mehr Replikate. Ohne Angabe gilt false."
       }
     },
     "responses": {
@@ -251,7 +251,7 @@
       "help": "Ob die Konfiguration einen Plan ergibt. Ein gültiger Plan entsteht nach etwa einer Sekunde von selbst."
     },
     "invalidReason": {
-      "help": "Warum noch kein Plan entsteht: zu wenige Faktoren, doppelte Faktornamen, ein unvollständiger Faktor, keine oder eine unbenannte Zielgröße, kein Plantyp, mehrstufige Faktoren bei einem zweistufigen Plantyp, eine fehlende typeigene Auswahl oder zu wenige Läufe im optimalen Plan. Bei einem gültigen Plan gibt es keinen Grund. Bei schwer änderbaren Faktoren außerdem: alle Faktoren schwer änderbar, ein anderer Plantyp als voll- oder teilfaktoriell, Zentrumspunkte oder nur ein Lauf je Whole Plot."
+      "help": "Warum noch kein Plan entsteht: zu wenige Faktoren, doppelte Faktornamen, ein unvollständiger Faktor, keine oder eine unbenannte Zielgröße, kein Plantyp, mehrstufige Faktoren bei einem zweistufigen Plantyp, eine fehlende typeigene Auswahl oder zu wenige Läufe im optimalen Plan. Bei einem gültigen Plan gibt es keinen Grund. Bei schwer änderbaren Faktoren außerdem: alle Faktoren schwer änderbar, ein anderer Plantyp als voll- oder teilfaktoriell, CCD oder Box-Behnken, oder nur ein Lauf je Whole Plot."
     },
     "summary": {
       "help": "Geplante Läufe mit Wiederholungen, Auflösung und Läufe des erzeugten Plans."
@@ -653,7 +653,9 @@
     },
     "SplitPlot": {
       "wholePlots": "Die Zahl der Whole Plots.",
-      "runsPerPlot": "Die Läufe je Whole Plot.",
+      "runsPerPlot": "Die Läufe je Whole Plot; sind sie verschieden groß, der Durchschnitt.",
+      "minRuns": "Die Läufe des kleinsten Whole Plots.",
+      "maxRuns": "Die Läufe des größten Whole Plots.",
       "errorDf": "Die Freiheitsgrade des Whole-Plot-Fehlers; bei 0 lassen sich die schwer änderbaren Faktoren nicht testen."
     },
     "Summary": {

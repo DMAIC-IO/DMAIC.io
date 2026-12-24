@@ -6,14 +6,11 @@
  * Here are the rules for such a plan and what it says about its whole plots;
  * the run order comes from the engine.
  */
-import { fractionalFactorial } from '../../../engines/doe-planner-engine.js';
+import { fractionalFactorial, SPLIT_PLOT_TYPES } from '../../../engines/doe-planner-engine.js';
 import { wholePlotErrorDf, MIN_PLOT_SIZE } from '../../../engines/split-plot-engine.js';
 import { termValue } from '../../../engines/doe-terms.js';
 import { OK, fail } from './designs/check.js';
 import { modelTerms } from './design.js';
-
-/** Design types that can be split-plot designs. */
-const TYPES = Object.freeze(['full', 'frac']);
 
 /**
  * Positions of the hard-to-change factors.
@@ -46,8 +43,7 @@ export function splitPlotCheck(m) {
   const hard = hardFactors(m);
   if (hard.length === 0) return OK;
   if (hard.length === m.factors.length) return fail('allFactorsHard');
-  if (!TYPES.includes(m.designType)) return fail('splitPlotDesignType');
-  if (m.options.centerPoints) return fail('splitPlotCenterPoints');
+  if (!SPLIT_PLOT_TYPES.includes(m.designType)) return fail('splitPlotDesignType');
   if (m.designType === 'frac' && m.selectedRes.k === m.factors.length && fractionPlotSize(m, hard) < MIN_PLOT_SIZE) {
     return fail('splitPlotSmallPlots');
   }
@@ -58,13 +54,19 @@ export function splitPlotCheck(m) {
  * The whole plots of the current design.
  * @param {any} m planner model
  * @param {boolean} pending the design does not belong to the configuration
- * @returns {{ wholePlots: number, runsPerPlot: number, errorDf: number }|null} null without a current split-plot design
+ * @returns {{ wholePlots: number, runsPerPlot: number, minRuns: number, maxRuns: number, errorDf: number }|null}
+ *   null without a current split-plot design
  */
 export function splitPlotOf(m, pending) {
   const ids = m.design?.wholePlotIds;
   if (pending || !ids) return null;
   const terms = modelTerms(m, m.design);
   const X = m.design.codedMatrix.map((/** @type {number[]} */ row) => [1, ...terms.map((id) => termValue(id, row))]);
-  const wholePlots = new Set(ids).size;
-  return { wholePlots, runsPerPlot: ids.length / wholePlots, errorDf: wholePlotErrorDf(X, ids) };
+  /** @type {Map<number, number>} */
+  const sizes = new Map();
+  for (const id of ids) sizes.set(id, (sizes.get(id) ?? 0) + 1);
+  const wholePlots = sizes.size;
+  const minRuns = Math.min(...sizes.values());
+  const maxRuns = Math.max(...sizes.values());
+  return { wholePlots, runsPerPlot: ids.length / wholePlots, minRuns, maxRuns, errorDf: wholePlotErrorDf(X, ids) };
 }

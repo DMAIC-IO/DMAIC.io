@@ -28,7 +28,6 @@ export const REASON_TABS = Object.freeze({
   tooFewOptimalRuns: 'design',
   'source-not-found': 'design',
   splitPlotDesignType: 'design',
-  splitPlotCenterPoints: 'design',
   splitPlotSmallPlots: 'design',
 });
 
@@ -49,7 +48,6 @@ const REASON_TEXTS = Object.freeze({
   tooFewOptimalRuns: 'missing_tooFewOptimalRuns',
   'source-not-found': 'missing_sourceNotFound',
   splitPlotDesignType: 'splitPlotReason_splitPlotDesignType',
-  splitPlotCenterPoints: 'splitPlotReason_splitPlotCenterPoints',
   splitPlotSmallPlots: 'splitPlotReason_splitPlotSmallPlots',
 });
 

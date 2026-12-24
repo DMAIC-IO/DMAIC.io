@@ -25,7 +25,7 @@
         "help": "The levels as typed, lowest first."
       },
       "hardToChange": {
-        "help": "The factor is expensive or slow to change, e.g. an oven temperature. It then stays set over several runs (a whole plot) while the other factors change within: a split-plot design. Only for full and fractional factorials without center points, and at least one factor must stay easy to change. Testing hard-to-change factors usually takes 2 or more replicates. Left out, it counts as false."
+        "help": "The factor is expensive or slow to change, e.g. an oven temperature. It then stays set over several runs (a whole plot) while the other factors change within: a split-plot design. For full and fractional factorials, CCD and Box-Behnken; at least one factor must stay easy to change. Center points form a whole plot of their own or join the one with the hard-to-change factors in the middle. Testing hard-to-change factors usually takes 2 or more replicates. Left out, it counts as false."
       }
     },
     "responses": {
@@ -251,7 +251,7 @@
       "help": "Whether the configuration yields a design. A valid design is built by itself after about a second."
     },
     "invalidReason": {
-      "help": "Why no design is built yet: too few factors, duplicate factor names, an incomplete factor, no or an unnamed response, no design type, multi-level factors with a two-level design type, a missing selection of the design type or too few runs in the optimal design. A valid plan has no reason. With hard-to-change factors also: all factors hard to change, a design type other than full or fractional factorial, center points, or only one run per whole plot."
+      "help": "Why no design is built yet: too few factors, duplicate factor names, an incomplete factor, no or an unnamed response, no design type, multi-level factors with a two-level design type, a missing selection of the design type or too few runs in the optimal design. A valid plan has no reason. With hard-to-change factors also: all factors hard to change, a design type other than full or fractional factorial, CCD or Box-Behnken, or only one run per whole plot."
     },
     "summary": {
       "help": "Planned runs including replicates, resolution and runs of the generated design."
@@ -653,7 +653,9 @@
     },
     "SplitPlot": {
       "wholePlots": "The number of whole plots.",
-      "runsPerPlot": "The runs per whole plot.",
+      "runsPerPlot": "The runs per whole plot; the average if they differ in size.",
+      "minRuns": "The runs of the smallest whole plot.",
+      "maxRuns": "The runs of the largest whole plot.",
       "errorDf": "The degrees of freedom of the whole plot error; at 0 the hard-to-change factors cannot be tested."
     },
     "Summary": {

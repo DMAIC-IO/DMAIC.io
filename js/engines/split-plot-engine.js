@@ -48,12 +48,14 @@ function shuffle(list, rng) {
  * @param {number[]} hard - indices of the hard-to-change factors
  * @param {number[]} replicateIds - replicate of each run
  * @param {(() => number)|null} [rng] - random numbers in [0, 1]
+ * @param {'equal'|'atLeastTwo'|'any'} [sizes] - allowed sizes of the whole plots: all
+ *   equal with at least two runs, different ones with at least two, or any as long
+ *   as one of them has two
  * @returns {{ order: number[], wholePlotIds: number[] }} row indices in run
  *   order, and the whole plot (1, 2, …) of each run in that order
- * @throws {Error} without an easy factor, with fewer than two runs in a whole
- *   plot, or with whole plots of different size
+ * @throws {Error} without an easy factor, or with whole plots of a size that is not allowed
  */
-export function wholePlotOrder(coded, hard, replicateIds, rng = null) {
+export function wholePlotOrder(coded, hard, replicateIds, rng = null, sizes = 'equal') {
   if (hard.length === 0 || hard.length >= coded[0].length) {
     throw new Error('A split-plot design needs a hard-to-change factor and one that is easy to change');
   }
@@ -65,8 +67,9 @@ export function wholePlotOrder(coded, hard, replicateIds, rng = null) {
     if (rows) rows.push(i); else plots.set(key, [i]);
   });
   const list = [...plots.values()];
-  if (list.some((rows) => rows.length < MIN_PLOT_SIZE)) throw new Error('A whole plot needs at least two runs');
-  if (list.some((rows) => rows.length !== list[0].length)) throw new Error('Whole plots must have the same number of runs');
+  const single = (/** @type {number[]} */ rows) => rows.length < MIN_PLOT_SIZE;
+  if (sizes === 'any' ? list.every(single) : list.some(single)) throw new Error('A whole plot needs at least two runs');
+  if (sizes === 'equal' && list.some((rows) => rows.length !== list[0].length)) throw new Error('Whole plots must have the same number of runs');
   if (rng) {
     shuffle(list, rng);
     for (const rows of list) shuffle(rows, rng);
@@ -162,16 +165,22 @@ function groupPlots(wholePlots) {
 const rankOf = (means, columns) => appendBlock([], /** @type {any} */ (significant(means, columns)), PURE_TOL);
 
 /**
- * Degrees of freedom a model leaves for the whole plot error of a balanced
- * design. Needs no response, so a plan can be judged before its runs.
+ * Degrees of freedom a model leaves for the whole plot error, with whole plots
+ * of any size: what their indicators add to the space of the model. Needs no
+ * response, so a plan can be judged before its runs.
  * @param {number[][]} X - model matrix with the intercept; dependent columns do not matter
  * @param {Array<string|number>} wholePlots - whole plot of each run
  * @returns {number}
  */
 export function wholePlotErrorDf(X, wholePlots) {
-  const plots = groupPlots(wholePlots);
-  const columns = X[0].map((_, j) => X.map((row) => row[j]));
-  return plots.length - rankOf(columns.map((c) => plotMeans(c, plots)), columns);
+  /** @type {Float64Array[]} */
+  const basis = [];
+  appendBlock(basis, X[0].map((_, j) => Float64Array.from(X, (row) => row[j])), PURE_TOL);
+  return appendBlock(basis, groupPlots(wholePlots).map((rows) => {
+    const column = new Float64Array(X.length);
+    for (const i of rows) column[i] = 1;
+    return column;
+  }), PURE_TOL);
 }
 
 /** @param {number[]} v @returns {number} sum of squares */

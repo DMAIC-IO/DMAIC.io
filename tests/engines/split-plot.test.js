@@ -6,7 +6,8 @@
  */
 
 import { suite, test, assertEqual, assertDeepEqual, assertClose, assertThrows, assertTrue } from '../test-utils.js';
-import { analyzeSplitPlot, wholePlotOrder } from '../../js/engines/split-plot-engine.js';
+import { analyzeSplitPlot, wholePlotErrorDf, wholePlotOrder } from '../../js/engines/split-plot-engine.js';
+import { analyzeSplitPlotReml } from '../../js/engines/split-plot-reml-engine.js';
 import { generateDesign } from '../../js/engines/doe-planner-engine.js';
 
 const fixtures = await (await fetch(new URL('../fixtures/doe/split-plot.fixtures.json', import.meta.url))).json();
@@ -154,6 +155,38 @@ suite('Split-plot — run order', () => {
     assertEqual('wholePlotIds' in gen({ hardToChange: undefined }), false);
   });
 
+  /** Whole plots of a design, checked for constant hard factors, as sorted sizes. */
+  const sizesOf = (d, hard) => {
+    const plots = new Map();
+    d.wholePlotIds.forEach((w, i) => plots.set(w, [...(plots.get(w) ?? []), d.codedMatrix[i]]));
+    for (const rows of plots.values()) assertEqual(new Set(rows.map((r) => hard.map((f) => r[f]).join())).size, 1);
+    return [...plots.values()].map((rows) => rows.length).sort((a, b) => a - b);
+  };
+
+  test('center points, central composite and Box-Behnken: whole plots of different size, all runs kept', () => {
+    const sorted = (d) => d.codedMatrix.map((r) => r.join()).sort();
+    for (const [opts, hard, sizes] of [
+      [{ centerPoints: true }, [0], [3, 3, 4, 4, 4, 4]],
+      [{ designType: 'ccd', ccdCenterPoints: 3 }, [0], [1, 1, 1, 1, 4, 4, 4, 4, 7, 7]],
+      [{ designType: 'ccd', ccdCenterPoints: 3, replicates: 1 }, [0, 1], [1, 1, 1, 1, 2, 2, 2, 2, 5]],
+      [{ designType: 'bb', bbCenterPoints: 3, replicates: 1 }, [0], [4, 4, 7]],
+    ]) {
+      const d = gen({ ...opts, hardToChange: hard });
+      assertDeepEqual(sizesOf(d, hard), sizes, JSON.stringify(opts));
+      assertDeepEqual(sorted(d), sorted(gen({ ...opts, hardToChange: [] })));
+    }
+  });
+
+  test('a central composite split-plot can be analysed', () => {
+    const d = gen({ designType: 'ccd', ccdCenterPoints: 3 });
+    const X = d.codedMatrix.map(([a, b, c]) => [1, a, b, c, a * a, b * b, c * c, a * b, a * c, b * c]);
+    const r = analyzeSplitPlotReml({ X, y: X.map((_, i) => Math.sin(i * 7) + 2 * Math.cos(d.wholePlotIds[i] * 5)),
+      wholePlots: d.wholePlotIds, blocks: blocksOf(['A', 'B', 'C', 'AA', 'BB', 'CC', 'AB', 'AC', 'BC']) });
+    assertTrue(r.ok, r.reason);
+    assertTrue(r.terms.every((t) => t.p >= 0 && t.p <= 1));
+    assertEqual(wholePlotErrorDf(X, d.wholePlotIds), r.wholePlotErrorDf);
+  });
+
   test('a generated design can be analysed', () => {
     const d = gen({ replicates: 3 });
     const X = d.codedMatrix.map((r) => [1, ...r, r[0] * r[1]]);
@@ -162,12 +195,14 @@ suite('Split-plot — run order', () => {
     assertDeepEqual(r.terms.map((t) => t.stratum), ['wp', 'sp', 'sp', 'sp']);
   });
 
-  test('refuses what stage 1 does not cover', () => {
+  test('refuses what cannot be a split-plot design', () => {
     assertThrows(() => gen({ hardToChange: [0, 1, 2] }), /easy to change/i);
-    assertThrows(() => gen({ centerPoints: true }), /center points/i);
-    assertThrows(() => gen({ designType: 'ccd' }), /full or fractional/i);
+    assertThrows(() => gen({ designType: 'pb' }), /full or fractional/i);
     // 2^(3-1) with two hard factors: C = AB, one run per whole plot.
     assertThrows(() => gen({ designType: 'frac', selectedRes: { k: 3, runs: 4, res: 'III', p: 1 }, hardToChange: [0, 1] }),
       /two runs/i);
+    assertThrows(() => gen({ designType: 'frac', selectedRes: { k: 3, runs: 4, res: 'III', p: 1 }, hardToChange: [0, 1], centerPoints: true }),
+      /two runs/i);
+    assertThrows(() => wholePlotOrder([[-1, -1], [1, -1]], [0], [1, 1], null, 'any'), /two runs/i);
   });
 });
