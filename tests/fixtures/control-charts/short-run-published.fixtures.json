@@ -1,8 +1,7 @@
 {
   "algorithm_id": "short-run-published",
   "generated_with": {
-    "source": "McNeese (2015), z-mR Control Charts for Short-Run Production, tables 1 to 3, https://www.spcforexcel.com/knowledge/variable-control-charts/z-mr-control-charts",
-    "note": "The limits of the moving range chart are not compared: the article uses the constants 1.128 and 3.686 (Minitab as well), the app the mean moving range of the z values: 1.1735 and 3.8339 here."
+    "source": "McNeese (2015), z-mR Control Charts for Short-Run Production, tables 1 to 3, https://www.spcforexcel.com/knowledge/variable-control-charts/z-mr-control-charts"
   },
   "generated_at": "2026-12-24T00:00:00Z",
   "generator_script": "tools/fixture-generator/reference_cases.py",
@@ -23,7 +22,7 @@
   "test_cases": [
     {
       "id": "zmr_mcneese",
-      "evidence": { "kind": "textbook", "source": "McNeese (2015), z-mR Control Charts for Short-Run Production, tables 1 to 3, https://www.spcforexcel.com/knowledge/variable-control-charts/z-mr-control-charts: mean, sigma, mrBar, z, limits of the z chart. Not the moving range chart: there the article and Minitab use the constants 1.128 and 3.686, the app the mean moving range of z", "retrieved_at": "2026-12-24" },
+      "evidence": { "kind": "textbook", "source": "McNeese (2015), z-mR Control Charts for Short-Run Production, tables 1 to 3, https://www.spcforexcel.com/knowledge/variable-control-charts/z-mr-control-charts: mean, sigma, mrBar, z, limits of the z chart and of the moving range chart (Minitab gives the same constants 1.128 and 3.686 for the Z-MR chart)", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "z-mR chart of two products, 30 samples",
       "reference": "McNeese (2015), z-mR Control Charts for Short-Run Production, tables 1 to 3, https://www.spcforexcel.com/knowledge/variable-control-charts/z-mr-control-charts",
@@ -140,7 +139,10 @@
         "clZ": 0,
         "uclZ": 3,
         "lclZ": -3,
-        "signalsZ": []
+        "signalsZ": [],
+        "clMR": 1.128,
+        "uclMR": 3.686,
+        "lclMR": 0
       }
     }
   ]

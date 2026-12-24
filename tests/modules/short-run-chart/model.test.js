@@ -181,7 +181,7 @@ suite('short-run-chart: Model — Ableitungen', () => {
     assertDeepEqual(Object.keys(p[0]), ['z', 'mr', 'signalZ', 'signalMR']);
     assertEqual(p[0].mr, null);
     assertDeepEqual(p.flatMap((r, i) => (r.signalZ ? [i] : [])), [16]);
-    assertDeepEqual(p.flatMap((r, i) => (r.signalMR ? [i] : [])), [16, 17]);
+    assertDeepEqual(p.flatMap((r, i) => (r.signalMR ? [i] : [])), [16]);
     assertDeepEqual(derived(new State(), ['points']).points, []);
     assertDeepEqual([...State.schema.derivedBulk], ['points']);
   });

@@ -233,16 +233,16 @@ suite('short-run-chart: Viewmodel im Browser', () => {
     assertEqual(text(h.q('[data-ref="warning-area"] .src__warning')), tr('warningSkipped', { count: 1 }));
     // KPI-Leiste mit festen Ankern.
     assertDeepEqual(plain(vm.kpi), {
-      groups: 3, totalText: '20 Messwerte', mrBarText: '1,080', uclMrText: 'UCL_MR 3,528', signals: 3,
+      groups: 3, totalText: '20 Messwerte', mrBarText: '1,080', uclMrText: 'UCL_MR 3,686', signals: 2,
       ofText: 'von 20 Datenpunkten', signalsClass: 'dmike-kpi--bad',
     });
     assertEqual(vm.kpi, vm.kpi, 'KPI-Leiste bei gleicher Rechnung neu gebaut');
     assertEqual(h.qa('[data-ref="stats-bar"] .dmike-kpi').length, 3);
-    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['3', '1,080', '3']);
+    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['3', '1,080', '2']);
     assertDeepEqual(h.qa('.dmike-kpi-label').map(text), [tr('statGroups'), 'MR̄ (z)', tr('statSignals')]);
-    assertDeepEqual(h.qa('.dmike-kpi-sub').map(text), ['20 Messwerte', 'UCL_MR 3,528', 'von 20 Datenpunkten']);
+    assertDeepEqual(h.qa('.dmike-kpi-sub').map(text), ['20 Messwerte', 'UCL_MR 3,686', 'von 20 Datenpunkten']);
     assertDeepEqual(h.qa('.dmike-kpi-label').map((el) => el.getAttribute('data-help-key')), [
-      `modules.${ID}.types.Result.groups`, `modules.${ID}.types.Result.mr`, `modules.${ID}.types.Result.signalsZ`,
+      `modules.${ID}.types.Result.groups`, `modules.${ID}.types.Result.mrBarZ`, `modules.${ID}.types.Result.signalsZ`,
     ]);
     assertTrue(h.qa('.dmike-kpi')[2].classList.contains('dmike-kpi--bad'), 'Klasse der dritten Kachel');
     // Teiletabelle: Köpfe mit Ankern, Zeilen auf drei Stellen.
@@ -273,7 +273,7 @@ suite('short-run-chart: Viewmodel im Browser', () => {
     assertDeepClose(plain(out.result), LEGACY_RESULT);
     assertEqual(out.points.length, 20);
     assertEqual(out.points[0].mr, null);
-    assertTrue(out.points[16].signalZ && out.points[16].signalMR && out.points[17].signalMR, 'Signale in den Punkten');
+    assertTrue(out.points[16].signalZ && out.points[16].signalMR && !out.points[17].signalMR, 'Signale in den Punkten');
     assertEqual(out.warningMsg, tr('warningSkipped', { count: 1 }));
     assertDeepEqual(plain(out.activeColumnSlots), ['valuesRef', 'groupsRef']);
     // Teilkarten: { z, mr } in Zeichenreihenfolge, je eine Zeichenfläche mit einem Diagramm.
@@ -310,7 +310,7 @@ suite('short-run-chart: Viewmodel im Browser', () => {
     assertDeepClose(mr.cl, LEGACY_RESULT.mr.cl);
     assertDeepClose(mr.ucl, LEGACY_RESULT.mr.ucl);
     assertEqual(mr.lcl, 0);
-    assertDeepEqual([...mr.violationIndices], [16, 17]);
+    assertDeepEqual([...mr.violationIndices], [16]);
     assertEqual(mr.showZones, false);
     assertDeepEqual([...mr.stageBoundaries], [9, 19]);
     assertEqual(mr.yLabel, tr('yLabel_mrZ'));
@@ -324,16 +324,16 @@ suite('short-run-chart: Viewmodel im Browser', () => {
     assertDeepEqual(h.qa('.src__input .field-hint').map(text), [tr('groupsHint')]);
   });
 
-  test('Beispiel (Setup/Messwert): Ergebnis wie die Altform, MR-Karte stabil, kein Hinweis', async () => {
+  test('Beispiel (Setup/Messwert): Ergebnis wie die Altform, je ein Signal, kein Hinweis', async () => {
     const h = await mount(stored({ valuesRef: ref('messwert'), groupsRef: ref('setup') }));
     const vm = h.vm();
     assertDeepClose(plain(vm.read({ fields: ['result'] }).result), EXAMPLE_RESULT);
     assertEqual(vm.warningText, '');
     assertEqual(vm.read({ fields: ['warningMsg'] }).warningMsg, null);
     assertEqual(h.q('.src__warning'), null);
-    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['3', '1,216', '1']);
-    assertDeepEqual(plain(vm.chartViews.mr.badge), { text: tr('stable'), cls: 'src__badge--stable', icon: 'status.ok' });
-    assertDeepEqual(h.qa('.src__badge .icon').map((el) => el.getAttribute('data-icon')), ['status.warning', 'status.ok']);
+    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['3', '1,216', '2']);
+    assertDeepEqual(plain(vm.chartViews.mr.badge), { text: tr('unstable', { count: 1 }), cls: 'src__badge--unstable', icon: 'status.warning' });
+    assertDeepEqual(h.qa('.src__badge .icon').map((el) => el.getAttribute('data-icon')), ['status.warning', 'status.warning']);
     assertDeepEqual([...h.in('z')[0].config.stageBoundaries], [8, 16]);
     assertEqual(h.qa('.src__groups-table tbody tr').length, 3);
     assertEqual(h.live().length, 2);
@@ -496,7 +496,7 @@ suite('short-run-chart: Viewmodel im Browser', () => {
     assertEqual(mr.bgColor, undefined);
     assertEqual(mr.yLabel, tr('yLabel_mrZ'));
     assertEqual(mr.values.filter((v) => v !== null).length, 18);
-    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['3', '1,080', '3']);
+    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['3', '1,080', '2']);
     assertEqual(text(h.q('.src__warning')), tr('warningSkipped', { count: 1 }));
     assertEqual(h.live().length, 2);
     // Erneutes Öffnen des gespeicherten Stands: eine Zeichnung je Teilkarte, Einstellungen aus dem Model.

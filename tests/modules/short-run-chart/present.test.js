@@ -44,11 +44,11 @@ suite('short-run-chart: Presenter', () => {
     const en = await translator('en');
     const de = await translator('de');
     assertDeepEqual(plain(kpiOf(LEGACY, en, 'en')), {
-      groups: 3, totalText: '20 values', mrBarText: '1.080', uclMrText: 'UCL_MR 3.528', signals: 3,
+      groups: 3, totalText: '20 values', mrBarText: '1.080', uclMrText: 'UCL_MR 3.686', signals: 2,
       ofText: 'of 20 data points', signalsClass: 'dmike-kpi--bad',
     });
     assertDeepEqual(plain(kpiOf(EXAMPLE, de, 'de')), {
-      groups: 3, totalText: '24 Messwerte', mrBarText: '1,216', uclMrText: 'UCL_MR 3,974', signals: 1,
+      groups: 3, totalText: '24 Messwerte', mrBarText: '1,216', uclMrText: 'UCL_MR 3,686', signals: 2,
       ofText: 'von 24 Datenpunkten', signalsClass: 'dmike-kpi--bad',
     });
   });
@@ -112,7 +112,7 @@ suite('short-run-chart: Presenter', () => {
     assertTrue(c.values !== LEGACY.fit.z, 'Werteliste der Engine weitergegeben statt kopiert');
   });
 
-  test('chartConfig mr: führende Lücke, MR̄/UCL/LCL einelementig, σ aus dem Abstand, ohne Zonen', async () => {
+  test('chartConfig mr: führende Lücke, feste CL/UCL/LCL einelementig, σ aus dem Abstand, ohne Zonen', async () => {
     const en = await translator('en');
     const c = /** @type {any} */ (chartConfig(LEGACY, 'mr', en));
     assertEqual(c.yLabel, 'MR (z)');
@@ -124,7 +124,7 @@ suite('short-run-chart: Presenter', () => {
     assertDeepEqual(c.ucl, [LEGACY_RESULT.mr.ucl]);
     assertDeepEqual(c.lcl, [0]);
     assertDeepEqual(c.sigma, [(LEGACY_RESULT.mr.ucl - LEGACY_RESULT.mr.cl) / 3]);
-    assertDeepEqual(c.violationIndices, [16, 17]);
+    assertDeepEqual(c.violationIndices, [16]);
     assertEqual(c.showZones, false);
     assertDeepEqual(c.stageBoundaries, [9, 19]);
     // Signale unsortiert und doppelt: sortiert, ohne Doppel.
@@ -145,7 +145,7 @@ suite('short-run-chart: Presenter', () => {
     assertEqual(views.z.title, 'Z chart — Mass');
     assertEqual(views.mr.title, 'MR chart (z) — Mass');
     assertDeepEqual(views.z.badge, { text: '1 signals', cls: 'src__badge--unstable', icon: 'status.warning' });
-    assertDeepEqual(views.mr.badge, { text: '2 signals', cls: 'src__badge--unstable', icon: 'status.warning' });
+    assertDeepEqual(views.mr.badge, { text: '1 signals', cls: 'src__badge--unstable', icon: 'status.warning' });
     assertEqual(views.z.legacyEditKey, 'z');
     assertEqual(views.mr.legacyEditKey, 'mr');
     assertEqual(views.z.config.showZones, true);
@@ -154,7 +154,9 @@ suite('short-run-chart: Presenter', () => {
     assertEqual(ex.z.title, 'Z-Karte — ?');
     assertEqual(ex.mr.title, 'MR-Karte (z) — ?');
     assertEqual(ex.z.badge.text, '1 Signale');
-    assertDeepEqual(ex.mr.badge, { text: 'STABIL', cls: 'src__badge--stable', icon: 'status.ok' });
+    assertDeepEqual(ex.mr.badge, { text: '1 Signale', cls: 'src__badge--unstable', icon: 'status.warning' });
+    const clean = run([10, 10.2, 10.1, 20, 20.3, 20.1], ['A', 'A', 'A', 'B', 'B', 'B']);
+    assertDeepEqual(/** @type {any} */ (chartViewsOf(clean, '?', de)).mr.badge, { text: 'STABIL', cls: 'src__badge--stable', icon: 'status.ok' });
   });
 
   test('Schlüssel der Teilkarten gleich CHART_KEYS des Models', () => {

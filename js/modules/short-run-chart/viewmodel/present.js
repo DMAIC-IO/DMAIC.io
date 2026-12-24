@@ -96,8 +96,8 @@ export function badgeOf(count, t) {
 /**
  * Konfiguration des Regelkarten-Widgets für eine Teilkarte. z-Karte: die
  * z-Werte, CL 0, UCL 3, LCL −3, σ 1, mit Zonen. MR-Karte: die gleitenden
- * Spannweiten der z-Werte (ohne Wert in der ersten Zeile und an Teilen ohne Streuung), MR̄, UCL und LCL
- * der MR-Karte, σ als ein Drittel des Abstands UCL − MR̄, ohne Zonen. Grenzen
+ * Spannweiten der z-Werte (ohne Wert in der ersten Zeile und an Teilen ohne Streuung), feste CL, UCL und LCL
+ * der MR-Karte, σ als ein Drittel des Abstands UCL − CL, ohne Zonen. Grenzen
  * als einelementige Listen, die Signale sortiert, Trennlinien zwischen den
  * Teilen in beiden Karten gleich. Farben sind Vorgaben des Typs.
  * @param {Ok} a @param {string} key Teilkarte (`z` oder `mr`) @param {Translate} t
@@ -113,10 +113,10 @@ export function chartConfig(a, key, t) {
     xLabel: t('xLabelSample'),
     yLabel: t(Y_LABEL_KEYS[key]),
     values: [...(z ? fit.z : fit.mr)],
-    cl: [z ? fit.clZ : fit.mrBarZ],
+    cl: [z ? fit.clZ : fit.clMR],
     ucl: [z ? fit.uclZ : fit.uclMR],
     lcl: [z ? fit.lclZ : fit.lclMR],
-    sigma: [z ? 1 : (fit.uclMR - fit.mrBarZ) / 3],
+    sigma: [z ? 1 : (fit.uclMR - fit.clMR) / 3],
     violationIndices: [...new Set(signalsOf(a, key))].sort((x, y) => x - y),
     usl: null,
     lsl: null,

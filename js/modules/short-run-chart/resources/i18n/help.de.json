@@ -16,7 +16,7 @@
         {
           "type": "definition",
           "term": "Eingriffsgrenzen",
-          "content": "Z-Karte: CL = 0, UCL = +3, LCL = −3. MR-Karte der z-Werte, mit MR_i = |z_i − z_(i−1)|: CL = MR̄_z, UCL = D₄·MR̄_z = 3,267·MR̄_z, LCL = 0. Ein Punkt strikt außerhalb der {{term:regelgrenze|Grenzen}} ist ein Signal; die Kachel Signale zählt die Signale beider Karten zusammen. Lauf- und Trendregeln prüft das Modul nicht."
+          "content": "Z-Karte: CL = 0, UCL = +3, LCL = −3. MR-Karte der z-Werte, mit MR_i = |z_i − z_(i−1)|: CL = 1,128, UCL = 3,686, LCL = 0. Diese Werte sind fest wie in Minitab, weil z die Streuung 1 hat. Ein Punkt strikt außerhalb der {{term:regelgrenze|Grenzen}} ist ein Signal; die Kachel Signale zählt die Signale beider Karten zusammen. Lauf- und Trendregeln prüft das Modul nicht."
         },
         {
           "type": "paragraph",
@@ -35,7 +35,7 @@
         {
           "type": "definition",
           "term": "Teile ohne Streuung in der MR-Karte",
-          "content": "Ohne Streuung gibt es keinen z-Wert und damit keine gleitende Spannweite. Die MR-Karte behandelt diese Werte wie fehlende: Sie und der Wert direkt danach haben dort keinen Punkt, und MR̄_z und die Grenzen entstehen nur aus den übrigen Werten."
+          "content": "Ohne Streuung gibt es keinen z-Wert und damit keine gleitende Spannweite. Die MR-Karte behandelt diese Werte wie fehlende: Sie und der Wert direkt danach haben dort keinen Punkt, und MR̄_z entsteht nur aus den übrigen Werten."
         },
         {
           "type": "definition",

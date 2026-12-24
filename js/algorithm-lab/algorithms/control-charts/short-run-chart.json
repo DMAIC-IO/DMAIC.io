@@ -7,15 +7,15 @@
   "category": "control-charts",
   "subcategory": null,
   "status": "validated",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": {
     "short": {
       "de": "Standardisierte I-MR über mehrere Teile mit unterschiedlichen Targets/Spreizungen.",
       "en": "Standardised I-MR across multiple parts with different targets/spreads."
     },
     "long": {
-      "de": "Berechnet pro Teil j den Mittelwert x̄_j und die Streuung σ̂_j aus MR̄_j/d₂. Die Werte werden zu z_ij = (x_ij − x̄_j)/σ̂_j transformiert; die z-Karte hat feste Grenzen ±3. Auf der MR-Karte gilt UCL = D₄·MR̄_z, LCL = D₃·MR̄_z.",
-      "en": "Computes mean x̄_j and σ̂_j (= MR̄_j/d₂) per part j. Values are transformed to z_ij = (x_ij − x̄_j)/σ̂_j; the z chart has fixed limits ±3. The MR chart uses UCL = D₄·MR̄_z, LCL = D₃·MR̄_z."
+      "de": "Berechnet pro Teil j den Mittelwert x̄_j und die Streuung σ̂_j aus MR̄_j/d₂. Die Werte werden zu z_ij = (x_ij − x̄_j)/σ̂_j transformiert; die z-Karte hat feste Grenzen ±3. Die MR-Karte hat ebenfalls feste Grenzen wie in Minitab: CL = 1,128, UCL = 3,686, LCL = 0.",
+      "en": "Computes mean x̄_j and σ̂_j (= MR̄_j/d₂) per part j. Values are transformed to z_ij = (x_ij − x̄_j)/σ̂_j; the z chart has fixed limits ±3. The MR chart has fixed limits as well, as in Minitab: CL = 1.128, UCL = 3.686, LCL = 0."
     }
   },
   "documentation": {
@@ -50,5 +50,9 @@
         }
       }
     }
-  }
+  },
+  "changelog": [
+    { "version": "1.1.0", "date": "2026-12-24", "type": "fix",
+      "description": { "de": "MR-Karte mit festen Grenzen 1,128 und 3,686 wie in Minitab statt MR̄_z und D₄·MR̄_z", "en": "MR chart with the fixed limits 1.128 and 3.686, as in Minitab, instead of MR̄_z and D₄·MR̄_z" }, "breaking": false }
+  ]
 }

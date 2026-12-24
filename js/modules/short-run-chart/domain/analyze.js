@@ -26,7 +26,8 @@ export const MIN_PAIRS = 4;
  * @property {number} skipped  Werte aus Teilen ohne Streuung
  * @property {GroupStats[]} groups  je Teil, in Reihenfolge des Auftretens
  * @property {Limits} z  Grenzen der z-Karte
- * @property {Limits} mr  Grenzen der MR-Karte der z-Werte
+ * @property {Limits} mr  Grenzen der MR-Karte der z-Werte (fest)
+ * @property {number|null} mrBarZ  beobachtetes Mittel der gleitenden Spannweiten der z-Werte
  * @property {number[]} signalsZ  Signale der z-Karte
  * @property {number[]} signalsMR  Signale der MR-Karte
  */
@@ -253,7 +254,8 @@ export function resultOf(analysis) {
       mrBar: finiteOrNull(g.mrBar),
     })),
     z: { cl: finiteOrNull(r.clZ), ucl: finiteOrNull(r.uclZ), lcl: finiteOrNull(r.lclZ) },
-    mr: { cl: finiteOrNull(r.mrBarZ), ucl: finiteOrNull(r.uclMR), lcl: finiteOrNull(r.lclMR) },
+    mr: { cl: finiteOrNull(r.clMR), ucl: finiteOrNull(r.uclMR), lcl: finiteOrNull(r.lclMR) },
+    mrBarZ: finiteOrNull(r.mrBarZ),
     signalsZ: [...r.signalsZ],
     signalsMR: [...r.signalsMR],
   };
