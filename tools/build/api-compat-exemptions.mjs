@@ -7,4 +7,6 @@
  *
  * @type {Array<{ id: string, reason: string }>}
  */
-export const API_COMPAT_EXEMPTIONS = [];
+export const API_COMPAT_EXEMPTIONS = [
+  { id: 'control-plan: new rule stepTargets (rows)', reason: 'tests only noTo, a key that is new since 2.12.0' },
+];
