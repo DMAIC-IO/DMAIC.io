@@ -5,7 +5,7 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import tables, { varianceTable } from '../../../js/modules/multi-vari/domain/tables.js';
 import { State } from '../../../js/modules/multi-vari/domain/model.js';
-import { checkTableDescriptor } from '../../../js/core/table-export/descriptor.js';
+import { checkLinkable } from '../../helpers/row-names.js';
 import { derivedReader } from '../../../js/core/derived.js';
 import { sheetSource } from '../../helpers/sheet-source.js';
 
@@ -25,7 +25,7 @@ const make = (measurement, factors, rest = {}) => State.fromJSON({
 });
 const build = (m) => {
   const d = tables.varianceComponents({ model: m, d: derivedReader(m, SRC, t), src: SRC, t, params: {} });
-  return d && checkTableDescriptor(d);
+  return d && checkLinkable('multi-vari', 'varianceComponents', d);
 };
 
 suite('multi-vari linkable tables', () => {

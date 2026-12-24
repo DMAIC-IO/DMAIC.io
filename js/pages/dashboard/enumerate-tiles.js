@@ -5,7 +5,7 @@
  * and the host tile files, into a flat list of tile descriptors the host maps
  * to DashboardGrid tile defs:
  *   { id, instanceId|null, baseInstanceId|null, title, i18nTitle, defaultW,
- *     defaultH, minW, minH, moduleId|null, tile, kind|null, isCopy }
+ *     defaultH, minW, minH, moduleId|null, tile, kind|null, isCopy, isPin }
  * `instanceId` is the effective instance (re-bound via `_source`), so the
  * host renders it unchanged. Copies have ids "<kind>~<uid>".
  * Tile contract: the lifecycle in js/pages/dashboard/tile-render.js.
@@ -192,6 +192,8 @@ function descriptor(id, tm, bound) {
     tile: tm.tile,
     kind: tm.kind ?? null,
     isCopy: bound.isCopy,
+    // Made by the user from a table menu (tiles/pinned-table.tile.js): gone for good when removed.
+    isPin: tm.tile.isPin === true,
   };
 }
 

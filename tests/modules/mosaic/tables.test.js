@@ -5,7 +5,7 @@
 import { suite, test, assertDeepEqual, assertEqual } from '../../test-utils.js';
 import tables from '../../../js/modules/mosaic/domain/tables.js';
 import { State } from '../../../js/modules/mosaic/domain/model.js';
-import { checkTableDescriptor } from '../../../js/core/table-export/descriptor.js';
+import { checkLinkable } from '../../helpers/row-names.js';
 import { derivedReader } from '../../../js/core/derived.js';
 import { sheetSource } from '../../helpers/sheet-source.js';
 
@@ -20,7 +20,7 @@ const t = (key) => key;
 const build = (row, over = {}, src = SRC) => {
   const model = State.fromJSON({ ...new State().toJSON(), datasets: [row], ...over });
   const table = tables.stats({ model, d: derivedReader(model, src, t), src, t, params: {} });
-  return table && checkTableDescriptor(table);
+  return table && checkLinkable('mosaic', 'stats', table);
 };
 const keys = (table) => table.columns.map((c) => c.key);
 

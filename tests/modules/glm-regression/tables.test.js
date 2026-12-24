@@ -6,7 +6,7 @@ import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../tes
 import tables from '../../../js/modules/glm-regression/domain/tables.js';
 import { State } from '../../../js/modules/glm-regression/domain/model.js';
 import { analyze } from '../../../js/modules/glm-regression/domain/analyze.js';
-import { checkTableDescriptor } from '../../../js/core/table-export/descriptor.js';
+import { checkLinkable } from '../../helpers/row-names.js';
 import { derivedReader } from '../../../js/core/derived.js';
 import { sheetSource } from '../../helpers/sheet-source.js';
 
@@ -27,7 +27,7 @@ const make = (xs, y, method = 'auto') => State.fromJSON(
 );
 const build = (m, name) => {
   const d = tables[name]({ model: m, d: derivedReader(m, SRC, t), src: SRC, t, params: {} });
-  return d && checkTableDescriptor(d);
+  return d && checkLinkable('glm-regression', name, d);
 };
 const keys = (d) => d.columns.map((c) => c.key);
 

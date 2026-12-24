@@ -3,7 +3,7 @@
  * (domain/tables.js of each module, core/table-export/stats-descriptor.js).
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-utils.js';
-import { checkTableDescriptor } from '../../js/core/table-export/descriptor.js';
+import { checkLinkable } from '../helpers/row-names.js';
 import { derivedReader } from '../../js/core/derived.js';
 import { storedSource } from '../helpers/stored-source.js';
 
@@ -19,7 +19,7 @@ suite('Linkable statistics table of the chart modules', () => {
     test(`${id}: names the table and builds it from the derived stats`, async () => {
       const { default: descriptor } = await import(`../../js/modules/${id}/module.js`);
       const { default: tables } = await descriptor.tables();
-      const d = checkTableDescriptor(tables.stats({ d: (name) => (name === 'stats' ? STATS : null), t }));
+      const d = checkLinkable(id, 'stats', tables.stats({ d: (name) => (name === 'stats' ? STATS : null), t }));
       assertEqual(d.columns[0].key, 'series');
       assertDeepEqual(d.rows[0].slice(0, 5), ['A', 3, 2, 1.5, 2.5]);
     });

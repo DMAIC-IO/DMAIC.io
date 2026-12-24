@@ -202,6 +202,7 @@ export function partsTable(r, t, onlyDisputed) {
     rows.some((/** @type {unknown[]} */ row) => typeof row[i] === 'string') ? text(key, label) : numeric(key, label));
   return {
     title: t('table.perPart'),
+    rowId: ['part'],
     columns: [
       inferred(0, 'part', t('table.part')), inferred(1, 'reference', t('table.reference')),
       ...appraisers.map((a) => text(`appraiser:${a}`, a)),

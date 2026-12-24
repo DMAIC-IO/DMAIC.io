@@ -1228,6 +1228,17 @@
       "edit": "Daten bearbeiten",
       "lockConflict": "Das Blatt „Zielerreichungsgrad“ ist nicht aktuell: Eine gesperrte Spalte hat einen Eintrag an einem Tag, der im Verlauf nicht mehr vorkommt."
     },
+    "pinned": {
+      "deleted": "Die Quelle dieser Kachel wurde gelöscht.",
+      "noResult": "Noch kein Ergebnis.",
+      "row": "Die Zeile ‚{name}‘ gibt es in der Tabelle nicht mehr. Entferne die Kachel und hefte den Wert neu an.",
+      "ambiguous": "Die Zeile ‚{name}‘ kommt in der Tabelle mehrfach vor. Entferne die Kachel und hefte den Wert neu an.",
+      "onlyRow": "Die Tabelle hat jetzt mehrere Zeilen. Entferne die Kachel und hefte den Wert neu an.",
+      "column": "Die Spalte ‚{name}‘ gibt es in der Tabelle nicht mehr. Entferne die Kachel und hefte den Wert neu an.",
+      "more": "… {n} weitere Zeilen",
+      "moreOne": "… 1 weitere Zeile",
+      "maxRows": { "label": "Zeilen höchstens", "help": "So viele Zeilen der Tabelle zeigt die Kachel. Darunter steht, wie viele noch folgen." }
+    },
     "fmeaEmpty": "Keine Risiken erfasst.",
     "fmeaRisks": "Risiken",
     "fmeaMaxRPN": "Max. RPN",
@@ -1407,7 +1418,8 @@
   "common": {
     "coreTasks": {
       "tableToWorksheet": { "label": "Tabelle ins Arbeitsblatt" },
-      "linkTable": { "label": "Tabelle verknüpfen" }
+      "linkTable": { "label": "Tabelle verknüpfen" },
+      "pinTable": { "label": "Tabelle anheften" }
     },
     "tableExport": {
       "button": "Tabellenfunktionen",
@@ -1428,6 +1440,19 @@
         "type": { "label": "Diagramm", "help": "Säulendiagramm und Pareto-Diagramm zeigen je Zeile der Tabelle eine Säule, das XY-Diagramm je Zeile einen Punkt. Alles Weitere lässt sich danach im Diagramm einstellen." },
         "x": { "label": "Beschriftung (X)", "help": "Die Spalte für die X-Achse. Beim XY-Diagramm muss sie Zahlen enthalten." },
         "y": { "label": "Werte (Y)", "help": "Die Spalte mit den Zahlen, die das Diagramm zeigt." }
+      },
+      "pin": {
+        "item": "Aufs Dashboard …",
+        "help": "Zeigt diese Tabelle oder einen einzelnen Wert daraus als Kachel auf dem Dashboard. Die Kachel rechnet bei jedem Öffnen neu und ist immer aktuell. Filter und Auswahl gelten so, wie sie jetzt eingestellt sind.",
+        "title": "Aufs Dashboard",
+        "confirm": "Anheften",
+        "done": "‚{name}‘ steht jetzt auf dem Dashboard.",
+        "exists": "‚{name}‘ steht schon auf dem Dashboard.",
+        "gone": "Den gewählten Wert gibt es in der Tabelle nicht mehr.",
+        "whole": { "label": "Ganze Tabelle", "help": "Zeigt die Tabelle mit allen Spalten. Wie viele Zeilen zu sehen sind, stellst du an der Kachel ein." },
+        "value": { "label": "Einzelner Wert", "help": "Zeigt eine Zahl aus der Tabelle groß auf einer Kachel, zum Beispiel den Cpk." },
+        "row": { "label": "Zeile", "help": "Die Kachel findet die Zeile an ihrem Namen wieder. Zeilen mit gleichem Namen stehen deshalb nicht zur Wahl. Wird die Zeile später umbenannt, sagt die Kachel das, statt einen anderen Wert zu zeigen." },
+        "column": { "label": "Spalte", "help": "Die Spalte, aus der die Zahl kommt. Zur Wahl stehen nur Spalten mit Zahlen." }
       },
       "xlsx": "Excel (.xlsx)",
       "csv": "CSV",

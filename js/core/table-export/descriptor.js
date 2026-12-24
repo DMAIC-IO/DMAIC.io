@@ -10,7 +10,9 @@ import { sheetName } from '../exporter.js';
 /**
  * @typedef {number|string|boolean|null} TableCell
  * @typedef {{ label: string, type: 'numeric'|'text', key?: string, role?: string }} TableColumn
- * @typedef {{ title: string, columns: TableColumn[], rows: TableCell[][] }} TableDescriptor
+ * @typedef {{ title: string, columns: TableColumn[], rows: TableCell[][], rowId?: string[] }} TableDescriptor
+ *   `rowId`: keys of the columns that name a row, `[]` for a table that always has one row; for a
+ *   single value on the dashboard, only needed where the default is wrong (table-pin/pins.js `rowKeys`)
  */
 
 /** @param {string} reason @returns {never} */
@@ -56,7 +58,11 @@ export function checkTableDescriptor(d) {
     ...(c.key === undefined ? {} : { key: c.key }),
     ...(c.role === undefined ? {} : { role: c.role }),
   }));
-  return { title: d.title, columns, rows };
+  if (d.rowId === undefined) return { title: d.title, columns, rows };
+  if (!Array.isArray(d.rowId)) fail('rowId must be an array');
+  const unknown = d.rowId.find((k) => !keys.includes(k));
+  if (unknown !== undefined) fail(`rowId names the unknown column ${unknown}`);
+  return { title: d.title, columns, rows, rowId: [...d.rowId] };
 }
 
 /**

@@ -50,6 +50,7 @@ export function optimumTable(r, reason, t) {
   const values = (r.factorNames ?? []).map((/** @type {string} */ _, /** @type {number} */ i) => settingCell(r.xOpt[i]));
   return {
     title: t('optimumPoint'),
+    rowId: ['factor'],
     columns: [
       { key: 'factor', label: t('factor'), type: 'text' },
       { key: 'value', label: t('value'), type: values.some((/** @type {unknown} */ v) => typeof v === 'string') ? 'text' : 'numeric' },

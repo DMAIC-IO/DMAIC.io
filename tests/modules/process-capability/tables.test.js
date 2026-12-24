@@ -4,7 +4,7 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import tables from '../../../js/modules/process-capability/domain/tables.js';
 import { State } from '../../../js/modules/process-capability/domain/model.js';
-import { checkTableDescriptor } from '../../../js/core/table-export/descriptor.js';
+import { checkLinkable } from '../../helpers/row-names.js';
 import { derivedReader } from '../../../js/core/derived.js';
 import { storedSource } from '../../helpers/stored-source.js';
 
@@ -19,7 +19,7 @@ const make = (params) => {
 };
 const build = (m, name) => {
   const d = tables[name]({ model: m, d: derivedReader(m, SRC, t), src: SRC, t, params: {} });
-  return d && checkTableDescriptor(d);
+  return d && checkLinkable('process-capability', name, d);
 };
 
 suite('process-capability linkable tables', () => {

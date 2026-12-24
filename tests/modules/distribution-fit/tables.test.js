@@ -5,7 +5,7 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import tables from '../../../js/modules/distribution-fit/domain/tables.js';
 import { State } from '../../../js/modules/distribution-fit/domain/model.js';
-import { checkTableDescriptor } from '../../../js/core/table-export/descriptor.js';
+import { checkLinkable } from '../../helpers/row-names.js';
 import { derivedReader } from '../../../js/core/derived.js';
 import { sheetSource } from '../../helpers/sheet-source.js';
 
@@ -21,7 +21,7 @@ const make = (column, dataType = 'auto') => State.fromJSON({ _schema: { version:
 const reader = (m) => derivedReader(m, SRC, t);
 const build = (m) => {
   const d = tables.ranking({ model: m, d: reader(m), src: SRC, t, params: {} });
-  return d && checkTableDescriptor(d);
+  return d && checkLinkable('distribution-fit', 'ranking', d);
 };
 
 suite('distribution-fit linkable tables', () => {

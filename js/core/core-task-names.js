@@ -5,4 +5,4 @@
  */
 
 /** @type {readonly string[]} */
-export const CORE_TASK_NAMES = Object.freeze(['tableToWorksheet', 'linkTable']);
+export const CORE_TASK_NAMES = Object.freeze(['tableToWorksheet', 'linkTable', 'pinTable']);

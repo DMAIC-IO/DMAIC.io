@@ -4,7 +4,7 @@
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
 import { analyze } from '../../../js/modules/outlier-test/domain/analyze.js';
 import { flaggedTable, esdStepsTable } from '../../../js/modules/outlier-test/domain/tables.js';
-import { checkTableDescriptor } from '../../../js/core/table-export/descriptor.js';
+import { checkLinkable } from '../../helpers/row-names.js';
 
 const t = (key) => key;
 const PARAMS = {
@@ -15,7 +15,7 @@ const run = (enabled, values = VALUES) => analyze(values, { ...PARAMS, enabled }
 
 suite('outlier-test linkable tables', () => {
   test('flagged: a column per method, keyed by its id', () => {
-    const d = checkTableDescriptor(flaggedTable(VALUES, run(['grubbs', 'tukey-iqr']), t));
+    const d = checkLinkable('outlier-test', 'flagged', flaggedTable(VALUES, run(['grubbs', 'tukey-iqr']), t));
     assertDeepEqual(d.columns.map((c) => c.key), ['point', 'value', 'grubbs', 'tukey-iqr', 'count']);
     assertDeepEqual(d.rows, [[12, 10.45, true, true, 2]]);
   });
@@ -27,7 +27,7 @@ suite('outlier-test linkable tables', () => {
 
   test('esdSteps: raw values per step', () => {
     const analysis = run(['generalized-esd']);
-    const d = checkTableDescriptor(esdStepsTable(analysis, t));
+    const d = checkLinkable('outlier-test', 'esdSteps', esdStepsTable(analysis, t));
     assertDeepEqual(d.columns.map((c) => c.key), ['step', 'value', 'r', 'lambda', 'reject']);
     const [first] = analysis.results['generalized-esd'].steps;
     assertDeepEqual(d.rows[0], [first.i, first.value, first.R, first.lambda, first.R > first.lambda]);

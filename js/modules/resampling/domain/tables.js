@@ -54,7 +54,7 @@ export function resultTable({ result: summary, ciMethod, target }, stale, t) {
     numeric('permutations', t('permutations'), test.permutations);
   }
   text('note', t('common.tableExport.note'), stale ? t('stale') : null);
-  return { title: t('sectionResult'), columns: cells.map(([c]) => c), rows: [cells.map(([, v]) => v)] };
+  return { title: t('sectionResult'), rowId: [], columns: cells.map(([c]) => c), rows: [cells.map(([, v]) => v)] };
 }
 
 /** The linkable tables. They hold the last run; a new run updates them. */

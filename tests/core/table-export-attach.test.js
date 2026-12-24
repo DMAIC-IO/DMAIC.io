@@ -28,6 +28,7 @@ const TEXTS = {
   'common.tableExport.toWorksheet': 'Ins Arbeitsblatt …',
   'common.tableExport.toLinked': 'Verknüpft ins Arbeitsblatt …',
   'common.tableExport.chart.item': 'Diagramm aus Tabelle …',
+  'common.tableExport.pin.item': 'Aufs Dashboard …',
   'common.tableExport.chart.done': '{chart}: {table}, {worksheet}, {sheet}',
   'modules.bar.name': 'Säulendiagramm',
   'common.tableExport.xlsx': 'Excel (.xlsx)',
@@ -164,9 +165,9 @@ suite('table-export-attach', () => {
       assertEqual(f.host.querySelector('[data-help-key="common.tableExport.toLinkedHelp"]'), null, 'no help for a missing item');
       f.state.table = LINKABLE();
       await tick();
-      assertDeepEqual(f.items().map((b) => b.getAttribute('data-export')), ['copy', 'worksheet', 'link', 'xlsx', 'csv', 'json']);
+      assertDeepEqual(f.items().map((b) => b.getAttribute('data-export')), ['copy', 'worksheet', 'link', 'pin', 'xlsx', 'csv', 'json']);
       assertDeepEqual(f.items().map((b) => b.textContent.trim()),
-        ['Kopieren', 'Ins Arbeitsblatt …', 'Verknüpft ins Arbeitsblatt …', 'Excel (.xlsx)', 'CSV', 'JSON']);
+        ['Kopieren', 'Ins Arbeitsblatt …', 'Verknüpft ins Arbeitsblatt …', 'Aufs Dashboard …', 'Excel (.xlsx)', 'CSV', 'JSON']);
       assertTrue(f.item('link').checkVisibility(), 'shown with a link');
       f.button.click();
       assertTrue(f.menu().hidden, 'second click closes');
@@ -247,6 +248,38 @@ suite('table-export-attach', () => {
     } finally { f.cleanup(); }
   });
 
+  test('to the dashboard: for linkable tables only, disabled in a read-only project', async () => {
+    await ensureTemplate();
+    const plain = setup();
+    try {
+      plain.button.click();
+      assertEqual(plain.item('pin'), undefined);
+    } finally { plain.cleanup(); }
+    const f = setup({ readOnly: true, data: LINKABLE() });
+    try {
+      f.button.click();
+      assertTrue(f.item('pin').disabled);
+      assertEqual(f.item('pin').title, 'Das Projekt ist abgeschlossen.');
+    } finally { f.cleanup(); }
+  });
+
+  test('to the dashboard: the pin of the task is stored', async () => {
+    await ensureTemplate();
+    const pin = { source: 'src1', table: 'stats', params: { q: 1 }, suffix: 'Nord', lang: 'de', title: 'Stichprobe', value: null };
+    const f = setup({ data: { ...LINKABLE(), columns: [{ key: 'k', label: 'Kennzahl' }, { key: 'l', label: 'Text' }], rows: [['a', 'b']] }, outcome: { status: 'done', value: pin } });
+    const stored = [];
+    f.ui.services.stateManager = { get: () => undefined, set: (path, value) => stored.push([path, value]) };
+    try {
+      f.button.click();
+      f.item('pin').click();
+      await tick();
+      await tick();
+      assertDeepEqual(f.calls.start.map((c) => c.name), ['pinTable']);
+      assertEqual(stored[0][0], 'dashboard.tables');
+      assertDeepEqual(Object.values(stored[0][1]), [pin]);
+    } finally { f.cleanup(); }
+  });
+
   test('link item disabled in a read-only project and while a task runs', async () => {
     await ensureTemplate();
     const f = setup({ readOnly: true, data: LINKABLE() });
@@ -289,7 +322,7 @@ suite('table-export-attach', () => {
       assertEqual(f.item('chart'), undefined, 'columns without a key');
       f.state.table = CHARTABLE();
       await tick();
-      assertDeepEqual(f.items().map((b) => b.getAttribute('data-export')), ['copy', 'worksheet', 'link', 'chart', 'xlsx', 'csv', 'json']);
+      assertDeepEqual(f.items().map((b) => b.getAttribute('data-export')), ['copy', 'worksheet', 'link', 'chart', 'pin', 'xlsx', 'csv', 'json']);
       f.state.table = { ...CHARTABLE(), link: undefined };
       await tick();
       assertEqual(f.item('chart'), undefined, 'not linkable');

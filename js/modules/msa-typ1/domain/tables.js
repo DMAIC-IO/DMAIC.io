@@ -46,6 +46,7 @@ export function statsTable(r, unit, t) {
   ]);
   return {
     title: t('statsTitle'),
+    rowId: [],
     columns: [
       ...cols.map(([key, label]) => ({ key, label, type: /** @type {'numeric'} */ ('numeric') })),
       { key: 'unit', label: t('unit'), type: 'text' },

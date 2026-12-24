@@ -386,6 +386,7 @@ suite('response-optimization: Viewmodel im Browser', () => {
       title: tr('outdatedTitle', { title: tr('optimumPoint') }),
       columns: [{ key: 'factor', label: tr('factor'), type: 'text' }, { key: 'value', label: tr('value'), type: 'text' }, { key: 'note', label: tr('common.tableExport.note'), type: 'text' }],
       rows: [['A', 1.23456789, note], ['B', 'hoch', note]],
+      rowId: ['factor'],
       link: { table: 'optimum', params: {} },
     });
     assertDeepEqual(plain(vm.predictionTableExport()), {

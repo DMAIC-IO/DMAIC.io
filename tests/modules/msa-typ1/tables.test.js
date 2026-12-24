@@ -6,7 +6,7 @@ import tables from '../../../js/modules/msa-typ1/domain/tables.js';
 import descriptor from '../../../js/modules/msa-typ1/module.js';
 import { analyzeTyp1 } from '../../../js/modules/msa-typ1/domain/analyze.js';
 import { State } from '../../../js/modules/msa-typ1/domain/model.js';
-import { checkTableDescriptor } from '../../../js/core/table-export/descriptor.js';
+import { checkLinkable } from '../../helpers/row-names.js';
 import { derivedReader } from '../../../js/core/derived.js';
 import { storedSource } from '../../helpers/stored-source.js';
 
@@ -15,7 +15,7 @@ const EMPTY = storedSource({});
 /** Evaluates a table like the core does, on a stand-in for the analysis. */
 const build = (name, result, params = {}) => {
   const d = tables[name]({ model: new State(), d: () => result, src: EMPTY, t, params });
-  return d && checkTableDescriptor(d);
+  return d && checkLinkable('msa-typ1', name, d);
 };
 /** Keys of a table, all of them set. */
 const keys = (d) => d.columns.map((c) => c.key);
@@ -37,7 +37,7 @@ suite('msa-typ1 linkable tables', () => {
     const r = analyzeTyp1({ ref: 10, lsl: 9.9, usl: 10.1, k1: 0.2, k2: 3 }, VALUES);
     const m = new State();
     m.params = { ...m.params, unit: 'mm' };
-    const d = checkTableDescriptor(tables.stats({ model: m, d: () => r, src: EMPTY, t, params: {} }));
+    const d = checkLinkable('msa-typ1', 'stats', tables.stats({ model: m, d: () => r, src: EMPTY, t, params: {} }));
     assertDeepEqual(keys(d), ['n', 'mean', 's', 'min', 'max', 'range', 'reference', 'tolerance', 'resolution', 'resolutionPct', 'k1', 'k2', 'unit']);
     assertDeepEqual([d.rows[0][0], d.rows[0][1], d.rows[0][6], d.rows[0][12]], [30, r.xbar, 10, 'mm']);
   });

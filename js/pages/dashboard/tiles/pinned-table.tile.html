@@ -1,0 +1,38 @@
+<template x-if="vm.empty">
+  <p class="dashboard-area__empty" x-text="vm.empty"></p>
+</template>
+<template x-if="vm.table">
+  <div class="dashboard-pinned">
+    <p class="dashboard-pinned__caption" x-text="vm.caption"></p>
+    <div class="dashboard-pinned__scroll" tabindex="0" role="region" :aria-label="vm.caption">
+      <table class="dmike-table">
+        <thead>
+          <tr>
+            <template x-for="column in vm.table.columns" :key="column.id">
+              <th scope="col" :class="column.modifier" x-text="column.text"></th>
+            </template>
+          </tr>
+        </thead>
+        <tbody>
+          <template x-for="row in vm.table.rows" :key="row.id">
+            <tr>
+              <template x-for="cell in row.cells" :key="cell.id">
+                <td :class="cell.modifier" x-text="cell.text"></td>
+              </template>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+    <template x-if="vm.table.more">
+      <p class="dashboard-pinned__more" x-text="vm.table.more"></p>
+    </template>
+  </div>
+</template>
+<template x-if="vm.single">
+  <div class="dashboard-pinned__single">
+    <p class="dashboard-pinned__caption" x-text="vm.caption"></p>
+    <span class="dashboard-pinned__value" x-text="vm.single.value"></span>
+    <span class="dashboard-pinned__name" x-text="vm.single.name"></span>
+  </div>
+</template>

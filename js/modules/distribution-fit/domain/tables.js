@@ -37,6 +37,7 @@ export function rankingTable(results, t) {
   if (!results?.length) return null;
   return {
     title: t('sectionRanking'),
+    rowId: ['distribution', 'test'],
     columns: [
       { key: 'rank', label: t('colNum'), type: 'numeric' },
       { key: 'distribution', label: t('colDist'), type: 'text' },

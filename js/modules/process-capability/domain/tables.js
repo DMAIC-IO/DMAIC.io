@@ -68,6 +68,7 @@ export function statsTable(r, t, withinLabel = t('statStddevWithin')) {
   ].filter(Boolean));
   return {
     title: t('statsTitle'),
+    rowId: [],
     columns: cols.map(([key, label]) => ({ key, label, type: 'numeric' })),
     rows: [cols.map(([, , value]) => finiteOrNull(value))],
   };

@@ -5,7 +5,7 @@
 import { suite, test, assertDeepEqual, assertEqual } from '../../test-utils.js';
 import tables from '../../../js/modules/solution-selection/domain/tables.js';
 import { State } from '../../../js/modules/solution-selection/domain/model.js';
-import { checkTableDescriptor } from '../../../js/core/table-export/descriptor.js';
+import { checkLinkable } from '../../helpers/row-names.js';
 import { derivedReader } from '../../../js/core/derived.js';
 import { sheetSource } from '../../helpers/sheet-source.js';
 import { W, P } from './fixtures.js';
@@ -16,7 +16,7 @@ const t = (key) => key;
 /** @param {any} model @param {any} [src] */
 const build = (model, src = SRC) => {
   const table = tables.sensitivity({ model, d: derivedReader(model, src, t), src, t, params: {} });
-  return table && checkTableDescriptor(table);
+  return table && checkLinkable('solution-selection', 'sensitivity', table);
 };
 const keys = (table) => table.columns.map((c) => c.key);
 const model = (/** @type {any} */ m) => State.fromJSON(structuredClone(m));

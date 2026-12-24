@@ -151,6 +151,7 @@ const SKIP = new Set([
   'core/table-export-clipboard.test.js',
   'core/table-export-target-dialog.test.js',
   'core/table-link-chart-fields.test.js',
+  'core/table-pin-fields.test.js',
   'core/table-to-svg.test.js',
   'core/field-directive.test.js',
   'core/field-errors.test.js',
@@ -202,6 +203,7 @@ const SKIP = new Set([
   'modules/attribute-control-chart-view.test.js',
   // Module views: mount the viewmodel with Alpine CSP and the real template.
   'modules/contour-plot/viewmodel.test.js',
+  'modules/dashboard-pinned-tiles.test.js',
   'modules/dashboard-tiles.test.js',
   'modules/dmaic-calendar-todos-view.test.js',
   'modules/histogram-view.test.js',

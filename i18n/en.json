@@ -1228,6 +1228,17 @@
       "edit": "Edit data",
       "lockConflict": "The goal achievement sheet is not up to date: a locked column has an entry on a day that is no longer in the history."
     },
+    "pinned": {
+      "deleted": "The source of this tile was deleted.",
+      "noResult": "No result yet.",
+      "row": "The table no longer has the row ‘{name}’. Remove the tile and pin the value again.",
+      "ambiguous": "The table has the row ‘{name}’ more than once. Remove the tile and pin the value again.",
+      "onlyRow": "The table has several rows now. Remove the tile and pin the value again.",
+      "column": "The table no longer has the column ‘{name}’. Remove the tile and pin the value again.",
+      "more": "… {n} more rows",
+      "moreOne": "… 1 more row",
+      "maxRows": { "label": "Rows at most", "help": "The tile shows this many rows of the table. Below them it says how many more there are." }
+    },
     "fmeaEmpty": "No risks recorded.",
     "fmeaRisks": "Risks",
     "fmeaMaxRPN": "Max RPN",
@@ -1407,7 +1418,8 @@
   "common": {
     "coreTasks": {
       "tableToWorksheet": { "label": "Table to worksheet" },
-      "linkTable": { "label": "Link table" }
+      "linkTable": { "label": "Link table" },
+      "pinTable": { "label": "Pin table" }
     },
     "tableExport": {
       "button": "Table functions",
@@ -1428,6 +1440,19 @@
         "type": { "label": "Chart", "help": "Bar chart and Pareto chart show one bar per row of the table, the XY plot one point per row. Everything else is set in the chart afterwards." },
         "x": { "label": "Labels (X)", "help": "The column for the X axis. For the XY plot it has to hold numbers." },
         "y": { "label": "Values (Y)", "help": "The column with the numbers the chart shows." }
+      },
+      "pin": {
+        "item": "To dashboard …",
+        "help": "Shows this table or a single value of it as a tile on the dashboard. The tile calculates anew each time it opens and is always current. Filters and selections apply as they are set now.",
+        "title": "To dashboard",
+        "confirm": "Pin",
+        "done": "‘{name}’ is now on the dashboard.",
+        "exists": "‘{name}’ is already on the dashboard.",
+        "gone": "The table no longer has the chosen value.",
+        "whole": { "label": "Whole table", "help": "Shows the table with all its columns. Set on the tile how many rows are visible." },
+        "value": { "label": "Single value", "help": "Shows one number of the table in large type on a tile, for example Cpk." },
+        "row": { "label": "Row", "help": "The tile finds the row again by its name. Rows with the same name are therefore not offered. If the row is renamed later, the tile says so instead of showing another value." },
+        "column": { "label": "Column", "help": "The column the number comes from. Only columns with numbers are offered." }
       },
       "xlsx": "Excel (.xlsx)",
       "csv": "CSV",

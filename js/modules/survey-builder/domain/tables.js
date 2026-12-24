@@ -97,6 +97,7 @@ export const surveyTables = {
     if (!all.length) return null;
     return {
       title: t('report.kanoTitle'),
+      rowId: ['item'],
       columns: [
         text('item', t('report.colItem')), text('category', t('report.colCategory')),
         numeric('better', t('report.colBetter')), numeric('worse', t('report.colWorse')),
@@ -152,6 +153,7 @@ export const surveyTables = {
     if (raw.type === 'kano') {
       return {
         title,
+        rowId: ['item'],
         columns: [text('item', t('report.colItem')), ...groups(text), ...testColumns(e)],
         rows: raw.rows.map((/** @type {any} */ row) => [
           row.text, ...row.categories.map((/** @type {string|null} */ c) => (c ? category(e, c) : null)),
@@ -218,6 +220,7 @@ export const surveyTables = {
     const importance = Boolean(b.question.importance);
     return {
       title: b.title,
+      rowId: ['item'],
       columns: [
         text('item', t('report.colItem')), text('category', t('report.colCategory')), numeric('better', t('report.colBetter')),
         numeric('worse', t('report.colWorse')), numeric('n', t('report.colN')),

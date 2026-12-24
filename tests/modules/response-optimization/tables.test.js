@@ -7,7 +7,7 @@ import tables from '../../../js/modules/response-optimization/domain/tables.js';
 import { State } from '../../../js/modules/response-optimization/domain/model.js';
 import { optimize } from '../../../js/modules/response-optimization/domain/optimize.js';
 import { readOwners } from '../../../js/modules/response-optimization/domain/models.js';
-import { checkTableDescriptor } from '../../../js/core/table-export/descriptor.js';
+import { checkLinkable } from '../../helpers/row-names.js';
 import { derivedReader } from '../../../js/core/derived.js';
 import { setFields } from '../../../js/core/model.js';
 import { ownersSource, docWithModels } from './owners.js';
@@ -34,7 +34,7 @@ const run = (m, src = SRC) => {
 };
 const build = (m, name, src = SRC) => {
   const d = tables[name]({ model: m, d: derivedReader(m, src, t), src, t, params: {} });
-  return d && checkTableDescriptor(d);
+  return d && checkLinkable('response-optimization', name, d);
 };
 const notes = (m, src) => NAMES.map((name) => [...new Set(build(m, name, src).rows.map((r) => r.at(-1)))]);
 

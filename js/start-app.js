@@ -41,6 +41,7 @@ import { installWorksheetRevisions, registerReader, createSource } from './core/
 import { createInstances } from './core/instances.js';
 import { createTableToWorksheetTask } from './core/table-export/to-worksheet.js';
 import { createLinkTableTask } from './core/table-link/link-table-task.js';
+import { createPinTableTask } from './core/table-pin/pin-table-task.js';
 import { createCoreTasks } from './core/core-tasks.js';
 import { CORE_TASK_NAMES } from './core/core-task-names.js';
 import { provideAlpine } from './core/alpine-instance.js';
@@ -115,6 +116,7 @@ export async function startApp({ createExtensions, registerOfflineWorker = true 
     defs: {
       tableToWorksheet: createTableToWorksheetTask({ instances: taskInstances, stateManager, i18n }),
       linkTable: createLinkTableTask({ instances: taskInstances, stateManager, i18n, moduleRegistry, moduleResources }),
+      pinTable: createPinTableTask({ instances: taskInstances, stateManager, i18n, moduleRegistry, moduleResources }),
     },
     names: CORE_TASK_NAMES,
     reactive: Alpine.reactive,
@@ -196,7 +198,7 @@ export async function startApp({ createExtensions, registerOfflineWorker = true 
   const actionVerbs = createAppActionVerbs(kernel, { dmaicTiles, workspace, instances, notify }, routerBox);
 
   buildFrame(kernel, { dialog, dmaicTiles, helpPanel, workspace, notify, progress }, extensions);
-  const pages = await initPages(kernel, { dialog, actionVerbs, notify });
+  const pages = await initPages(kernel, { dialog, actionVerbs, notify, instances });
 
   const router = initRouter(
     kernel,

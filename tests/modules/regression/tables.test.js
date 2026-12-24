@@ -5,7 +5,7 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import tables from '../../../js/modules/regression/domain/tables.js';
 import { State } from '../../../js/modules/regression/domain/model.js';
-import { checkTableDescriptor } from '../../../js/core/table-export/descriptor.js';
+import { checkLinkable } from '../../helpers/row-names.js';
 import { derivedReader } from '../../../js/core/derived.js';
 import { sheetSource } from '../../helpers/sheet-source.js';
 
@@ -20,7 +20,7 @@ const t = (key) => key;
 const make = (rest = {}) => State.fromJSON({ _schema: { version: '1.0' }, colRefs: [ref('x1'), ref('x2')], yRef: ref('y'), ...rest });
 const build = (m, name, xKey = null) => {
   const d = tables[name]({ model: m, d: derivedReader(m, SRC, t), src: SRC, t, params: { xKey } });
-  return d && checkTableDescriptor(d);
+  return d && checkLinkable('regression', name, d);
 };
 
 suite('regression linkable tables: scale in the title', () => {

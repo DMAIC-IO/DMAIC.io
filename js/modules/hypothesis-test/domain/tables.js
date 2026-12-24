@@ -159,6 +159,7 @@ const shownTables = {
     const ci = t('equivCiLabel', { level });
     return {
       title: t('sectionEquivalence'),
+      rowId: [],
       columns: [
         numCol('diff', 'D'), numCol('se', 'SE'), numCol('df', t('common.sym.df')),
         numCol('ciLow', `${ci} ${t('ciLower')}`), numCol('ciHigh', `${ci} ${t('ciUpper')}`),

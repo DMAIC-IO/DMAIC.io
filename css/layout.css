@@ -356,6 +356,10 @@ html.is-nightly body {
   margin-bottom: var(--spacing-md);
 }
 
+.table-chart-fields > .table-export-target {
+  margin-bottom: var(--spacing-md);
+}
+
 /* Target dialog of the table export (js/core/table-export/target-dialog.html). */
 .table-export-target {
   display: flex;
@@ -1744,6 +1748,42 @@ body.dev-area-open .dmaic-tiles {
   text-align: center;
   padding: var(--spacing-xl);
   margin: 0;
+}
+
+/* Pinned table and pinned single value (tiles/pinned-table.tile.js). */
+.dashboard-pinned__caption,
+.dashboard-pinned__more {
+  margin: 0;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.dashboard-pinned__scroll {
+  flex: none;
+  overflow-x: auto;
+}
+
+.dmike-table th.dashboard-pinned__num,
+.dashboard-pinned__num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.dashboard-pinned__single {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  text-align: center;
+}
+
+.dashboard-pinned__value {
+  font-size: 2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 /* "Daten bearbeiten" below the ZEG timeline (link to the ZEG worksheet). */

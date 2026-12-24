@@ -5,7 +5,7 @@
 import { suite, test, assertDeepEqual, assertEqual } from '../../test-utils.js';
 import tables, { fitTable } from '../../../js/modules/xy-plot/domain/tables.js';
 import { State } from '../../../js/modules/xy-plot/domain/model.js';
-import { checkTableDescriptor } from '../../../js/core/table-export/descriptor.js';
+import { checkLinkable } from '../../helpers/row-names.js';
 import { derivedReader } from '../../../js/core/derived.js';
 import { sheetSource } from '../../helpers/sheet-source.js';
 
@@ -14,7 +14,7 @@ const fit = (over) => ({ name: 'S', intercept: 1.23456789, slope: 2, r2: 0.5, n:
 
 suite('xy-plot linkable tables', () => {
   test('one row per line, unrounded; without a line only name and count', () => {
-    const table = checkTableDescriptor(fitTable([fit(), fit({ name: 'T', intercept: null, slope: null, r2: null, n: 1 })], t));
+    const table = checkLinkable('xy-plot', 'fit', fitTable([fit(), fit({ name: 'T', intercept: null, slope: null, r2: null, n: 1 })], t));
     assertDeepEqual(table.columns.map((c) => c.key), ['series', 'intercept', 'slope', 'r2', 'n']);
     assertDeepEqual(table.rows, [['S', 1.23456789, 2, 0.5, 4], ['T', null, null, null, 1]]);
   });

@@ -5,7 +5,7 @@ import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
 import tables from '../../../js/modules/msa-typ2/domain/tables.js';
 import descriptor from '../../../js/modules/msa-typ2/module.js';
 import { State } from '../../../js/modules/msa-typ2/domain/model.js';
-import { checkTableDescriptor } from '../../../js/core/table-export/descriptor.js';
+import { checkLinkable } from '../../helpers/row-names.js';
 import { derivedReader } from '../../../js/core/derived.js';
 import { storedSource } from '../../helpers/stored-source.js';
 
@@ -14,7 +14,7 @@ const EMPTY = storedSource({});
 /** Evaluates a table like the core does, on a stand-in for the analysis. */
 const build = (name, result, params = {}) => {
   const d = tables[name]({ model: new State(), d: () => result, src: EMPTY, t, params });
-  return d && checkTableDescriptor(d);
+  return d && checkLinkable('msa-typ2', name, d);
 };
 /** Keys of a table, all of them set. */
 const keys = (d) => d.columns.map((c) => c.key);

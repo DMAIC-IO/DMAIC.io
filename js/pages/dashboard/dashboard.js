@@ -15,6 +15,8 @@ import { renderTileSafely, disposeTile, tileSource } from './tile-render.js';
 import { schemaOf, resolveSettings, toStored, withTileSettings, settingsToStoreOnLayoutSave, layoutToStoreOnSave, titlesToStoreOnLayoutSave, chartEditsToStoreOnLayoutSave, withCopiedChartEdits, SOURCE_KEY, sourceField, coerceValue } from './tile-settings.js';
 import { buildSettingsForm } from './tile-settings-form.js';
 import { deferredSource } from '../../core/source.js';
+import { PINS_PATH, pinsOf } from '../../core/table-pin/pins.js';
+import { neededHostTiles } from './tiles/index.js';
 
 const page = createPage({
   id: 'dashboard',
@@ -39,6 +41,9 @@ const page = createPage({
     const gridAnchor = containerEl.querySelector('[data-ref="grid"]');
     // Der Leser fremder Instanzen für die Kacheln (ctx.source, derived).
     const source = deferredSource(stateManager);
+    const tableServices = {
+      stateManager, moduleRegistry, i18n, moduleResources: ctx.moduleResources, instances: ctx.instances,
+    };
 
     const handle = { grid: null, addMenuEl: null, _onDocClick: null, _unsubs: [], render: null, _renderGen: 0, _toolbarWired: false, _allTilesLoaded: false, _refreshUnsubs: [], _lastLayout: [], tileModules: [] };
 
@@ -58,6 +63,8 @@ const page = createPage({
 
     let descriptors = [];
     const descriptorFor = (tileId) => descriptors.find(d => d.id === tileId);
+    /** Tiles the user made: removing them drops everything stored for them. */
+    const goneWhenRemoved = (d) => !!(d?.isCopy || d?.isPin);
     /** Tiles whose source can be chosen and that can be duplicated. */
     const isSourceCapable = (d) => !!(d?.kind && d.moduleId && d.instanceId);
 
@@ -87,6 +94,8 @@ const page = createPage({
         i18n, theme: theme(), chartManager: chartManager?.forTile?.(descriptor.id) ?? chartManager, stateManager,
         // Nachgeladenes Fremdmodul: dieselbe Kachel neu zeichnen, wie bei einem refreshOn-Ereignis.
         source: tileSource(source, () => { if (page.isOpen()) void renderTile(tileId); }),
+        // Only a host tile may evaluate the table of a module (ADR architecture/tile-contract).
+        ...(descriptor.moduleId ? {} : { tableServices }),
       }, i18n);
     };
 
@@ -192,7 +201,7 @@ const page = createPage({
     // so a transient chunk error never deletes settings. Likewise the layout
     // entries of tiles that are unknown due to a load error are kept.
     const saveLayout = () => {
-      if (!handle.grid) return;
+      if (!handle.grid || stateManager.isCompleted?.() === true) return;
       const ids = descriptors.map(d => d.id);
       stateManager.set('dashboard.layout', layoutToStoreOnSave(
         handle.grid.getLayout(), stateManager.get('dashboard.layout'), ids, handle._allTilesLoaded));
@@ -222,8 +231,8 @@ const page = createPage({
       closeAddMenu();
       const placed = new Set(handle.grid.getPlacedTileIds());
       const allDefs = buildTileDefs();
-      // Copies are never offered: a removed copy is gone for good.
-      const available = allDefs.filter(t => !placed.has(t.id) && !descriptorFor(t.id)?.isCopy);
+      // Copies and pins are never offered: a removed one is gone for good.
+      const available = allDefs.filter(t => !placed.has(t.id) && !goneWhenRemoved(descriptorFor(t.id)));
 
       const menu = h('div', { class: 'dashboard-area__add-menu' });
       if (available.length === 0) {
@@ -292,7 +301,8 @@ const page = createPage({
       closeAddMenu();
 
       // Load the tile files of the modules used in this project.
-      const { tileModules, allLoaded } = await loadTileModules(moduleRegistry, stateManager.get('phases'));
+      const { tileModules, allLoaded } = await loadTileModules(
+        moduleRegistry, stateManager.get('phases'), neededHostTiles(stateManager));
       if (handle._renderGen !== gen) return;
       handle._allTilesLoaded = allLoaded;
       handle.tileModules = tileModules;
@@ -334,16 +344,23 @@ const page = createPage({
         if (Object.hasOwn(allSettings, tileId)) {
           stateManager.set('dashboard.tileSettings', withTileSettings(allSettings, tileId, {}));
         }
-        // A removed copy is gone for good, so are its user title and chart edits.
+        // A removed copy or pin is gone for good, so are its user title and chart edits.
         // A base tile keeps both for when it is added back.
+        const pins = pinsOf(stateManager);
+        if (Object.hasOwn(pins, tileId)) {
+          const rest = { ...pins };
+          delete rest[tileId];
+          stateManager.set(PINS_PATH, rest);
+          descriptors = descriptors.filter(x => x.id !== tileId);
+        }
         const titles = stateManager.get('dashboard.titles') || {};
-        if (d?.isCopy && Object.hasOwn(titles, tileId)) {
+        if (goneWhenRemoved(d) && Object.hasOwn(titles, tileId)) {
           const rest = { ...titles };
           delete rest[tileId];
           stateManager.set('dashboard.titles', rest);
         }
         const chartEdits = stateManager.get('dashboard.chartEdits') || {};
-        if (d?.isCopy && Object.hasOwn(chartEdits, tileId)) {
+        if (goneWhenRemoved(d) && Object.hasOwn(chartEdits, tileId)) {
           const rest = { ...chartEdits };
           delete rest[tileId];
           stateManager.set('dashboard.chartEdits', rest);
@@ -366,6 +383,9 @@ const page = createPage({
       const tileDefs = buildTileDefs();
       const layout = loadLayout().filter(l => tileDefs.some(d => d.id === l.tileId));
       handle.grid.setTiles(tileDefs, layout);
+      // The table menu only stores a pin; its tile gets a place here.
+      const placed = new Set(handle.grid.getPlacedTileIds());
+      for (const d of descriptors) if (d.isPin && !placed.has(d.id)) handle.grid.addTile(tileDefs.find(x => x.id === d.id));
       handle._lastLayout = handle.grid.getLayout().map(x => ({ ...x }));
 
       for (const item of handle.grid.getLayout()) {

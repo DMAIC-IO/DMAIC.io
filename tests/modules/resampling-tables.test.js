@@ -7,7 +7,7 @@ import tables from '../../js/modules/resampling/domain/tables.js';
 import { State } from '../../js/modules/resampling/domain/model.js';
 import { buildJobs, computeInputsHash, readInputs, summarize } from '../../js/modules/resampling/domain/analyze.js';
 import { runJobSync } from '../../js/engines/resampling-engine.js';
-import { checkTableDescriptor } from '../../js/core/table-export/descriptor.js';
+import { checkLinkable } from '../helpers/row-names.js';
 import { columnValues } from '../../js/core/source-columns.js';
 import { derivedReader } from '../../js/core/derived.js';
 import { setFields } from '../../js/core/model.js';
@@ -36,7 +36,7 @@ const run = (m, src) => {
 };
 const build = (m, src) => {
   const d = tables.result({ model: m, d: derivedReader(m, src, t), src, t, params: {} });
-  return d && checkTableDescriptor(d);
+  return d && checkLinkable('resampling', 'result', d);
 };
 const keys = (d) => d.columns.map((c) => c.key);
 const cell = (d, key) => d.rows[0][keys(d).indexOf(key)];

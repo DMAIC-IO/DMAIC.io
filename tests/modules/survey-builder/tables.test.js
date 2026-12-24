@@ -4,7 +4,7 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import tables from '../../../js/modules/survey-builder/domain/tables.js';
-import { checkTableDescriptor } from '../../../js/core/table-export/descriptor.js';
+import { checkLinkable } from '../../helpers/row-names.js';
 import { EXAMPLE, copy, load } from './cases.js';
 
 const t = (key, params) => (params ? `${key}${JSON.stringify(params)}` : key);
@@ -18,7 +18,7 @@ function model(change = () => {}) {
 
 const build = (m, name, params) => {
   const d = tables[name]({ model: m, t, params, d: () => { throw new Error('reads no derived value'); }, src: null });
-  return d && checkTableDescriptor(d);
+  return d && checkLinkable('survey-builder', name, d);
 };
 
 const TRADE = { questionId: 'q-group', optionId: 'o-handel' };

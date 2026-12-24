@@ -5,7 +5,7 @@
 import { suite, test, assertDeepEqual, assertEqual } from '../../test-utils.js';
 import tables from '../../../js/modules/transformed-imr-chart/domain/tables.js';
 import { State } from '../../../js/modules/transformed-imr-chart/domain/model.js';
-import { checkTableDescriptor } from '../../../js/core/table-export/descriptor.js';
+import { checkLinkable } from '../../helpers/row-names.js';
 import { derivedReader } from '../../../js/core/derived.js';
 import { sheetSource } from '../../helpers/sheet-source.js';
 import { setFields } from '../../../js/core/model.js';
@@ -17,7 +17,7 @@ const t = (key) => key;
 /** @param {any} model @param {any} [src] */
 const build = (model, src = SRC) => {
   const table = tables.limits({ model, d: derivedReader(model, src, t), src, t, params: {} });
-  return table && checkTableDescriptor(table);
+  return table && checkLinkable('transformed-imr-chart', 'limits', table);
 };
 const keys = (table) => table.columns.map((c) => c.key);
 const model = (column, over = {}) => { const m = new State(); setFields(m, { columnRef: column && ref(column), ...over }); return m; };
