@@ -204,10 +204,10 @@
       }
     },
     "addRows": {
-      "help": "Adds empty rows to the sheet — at the end without a position, ten without a count.",
+      "help": "Adds empty rows to the sheet — at the end without a position, ten without a count. If the sheet would exceed 500,000 rows, the call is refused and no row is added.",
       "params": {
         "sheetId": "The id of the sheet, listed under sheets in the read state. An inactive sheet is written without bringing it into view.",
-        "count": "Number of rows, a whole number of at least 1; ten without a value, like the toolbar button.",
+        "count": "Number of rows, a whole number of at least 1, at most as many as take the sheet to 500,000 rows; ten without a value, like the toolbar button.",
         "position": "Zero-based row where the first new row goes: 0 puts them on top, the row count or no value appends them.",
         "command": "The command as one object with sheetId, optionally count and position."
       }

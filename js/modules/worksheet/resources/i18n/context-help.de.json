@@ -204,10 +204,10 @@
       }
     },
     "addRows": {
-      "help": "Fügt dem Blatt leere Zeilen hinzu — ohne Position am Ende, ohne Anzahl zehn.",
+      "help": "Fügt dem Blatt leere Zeilen hinzu — ohne Position am Ende, ohne Anzahl zehn. Käme das Blatt über 500.000 Zeilen, wird der Aufruf abgelehnt und keine Zeile hinzugefügt.",
       "params": {
         "sheetId": "Die id des Blatts; die Liste steht im Lesezustand unter sheets. Ein inaktives Blatt wird beschrieben, ohne es sichtbar zu machen.",
-        "count": "Zahl der Zeilen, ganzzahlig ab 1; ohne Angabe zehn, wie der Knopf in der Werkzeugleiste.",
+        "count": "Zahl der Zeilen, ganzzahlig ab 1, höchstens so viele, dass das Blatt auf 500.000 Zeilen kommt; ohne Angabe zehn, wie der Knopf in der Werkzeugleiste.",
         "position": "Zeile, ab 0 gezählt, an der die erste neue Zeile steht: 0 setzt sie nach oben, die Zeilenzahl oder keine Angabe hängt sie an.",
         "command": "Das Kommando als ein Objekt mit sheetId, wahlweise count und position."
       }
