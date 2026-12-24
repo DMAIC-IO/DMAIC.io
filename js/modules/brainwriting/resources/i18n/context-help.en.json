@@ -1,0 +1,96 @@
+{
+  "$schema": "../../../../../schemas/module-context-help.schema.json",
+  "fields": {
+    "question": {
+      "help": "The question all ideas answer. Phrase it as an open question that does not anticipate a solution."
+    },
+    "participants": {
+      "help": "The people in the order in which the sheets travel, 2 to 8. Everyone starts one sheet, and there are as many rounds as people. Names may stay empty.",
+      "id": {
+        "help": "The id of the person; also the id of the sheet this person starts."
+      },
+      "name": {
+        "help": "The name of the person; may be empty."
+      }
+    },
+    "ideas": {
+      "help": "All ideas in the order of entry, at most 3 per sheet and round.",
+      "id": {
+        "help": "The id of the idea; value for ideaId."
+      },
+      "sheetId": {
+        "help": "The sheet the idea is on, named after the person who started it."
+      },
+      "round": {
+        "help": "The round in which the idea was written."
+      },
+      "text": {
+        "help": "The idea in keywords or one sentence. An emptied idea does not count."
+      },
+      "selected": {
+        "help": "Marks the ideas the team wants to pursue."
+      }
+    },
+    "tab": {
+      "help": "Nothing is judged while collecting. The team selects the best ideas afterwards."
+    },
+    "activeRound": {
+      "help": "The shown round. There are as many rounds as people, so that every sheet has been with everyone once. Incomplete rounds are allowed."
+    },
+    "board": {
+      "help": "Who writes on which sheet in which round, and how many ideas there are."
+    }
+  },
+  "actions": {
+    "read": {
+      "help": "Returns the question, people, ideas and the distribution of the sheets."
+    },
+    "addIdea": {
+      "help": "Writes an idea on a sheet and returns its id. At most 3 per sheet and round.",
+      "params": {
+        "sheetId": "The id of the person who started the sheet.",
+        "round": "The round from 1; at most as many as there are people.",
+        "text": "The idea; may be empty, but then it does not count.",
+        "command": "The command as one object with sheetId, round and text."
+      }
+    },
+    "removeIdea": {
+      "help": "Removes an idea.",
+      "params": {
+        "ideaId": "The id of the idea. An unknown id is an error.",
+        "command": "The command as one object with ideaId."
+      }
+    },
+    "addParticipant": {
+      "help": "Adds a person with a sheet of their own at the end, at most 8. Only possible while there are no ideas.",
+      "params": {
+        "command": "An empty object; the command takes no input."
+      }
+    },
+    "removeParticipant": {
+      "help": "Removes a person and their sheet, at least 2 remain. Only possible while there are no ideas.",
+      "params": {
+        "participantId": "The id of the person. An unknown id is an error.",
+        "command": "The command as one object with participantId."
+      }
+    }
+  },
+  "types": {
+    "Board": {
+      "ideas": "The number of ideas and how many fit on all sheets: people times rounds times 3. That is the space, not a target.",
+      "selected": "The number of selected ideas.",
+      "capacity": "This many ideas fit on all sheets: people times rounds times 3.",
+      "rounds": "One entry per round."
+    },
+    "Round": {
+      "round": "The number of the round, from 1.",
+      "count": "The number of ideas in this round.",
+      "sheets": "The sheets in the order of the people."
+    },
+    "SheetTurn": {
+      "sheetId": "The id of the person who started the sheet.",
+      "writerId": "The person who had the sheet in this round. It follows from the order of the participants.",
+      "count": "The number of ideas on this sheet in this round."
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "brainwriting",
+  "category": "methodology",
+  "title": {
+    "de": "Brainwriting (6-3-5)",
+    "en": "Brainwriting (6-3-5)"
+  },
+  "short": {
+    "de": "Ideenfindung im Schreiben: Blätter wandern durch die Gruppe, jede Person ergänzt eigene Ideen.",
+    "en": "Generating ideas in writing: sheets travel through the group and everyone adds ideas of their own."
+  },
+  "definition": {
+    "de": [
+      {
+        "type": "paragraph",
+        "text": "Beim **Brainwriting** schreibt jede Person ihre Ideen still auf ein Blatt und gibt es dann weiter. In der Form **6-3-5** notieren sechs Personen je drei Ideen in fünf Minuten; nach sechs Runden war jedes Blatt bei jeder Person."
+      },
+      {
+        "type": "note",
+        "text": "Anders als im Gespräch muss niemand warten, bis andere ausgeredet haben, und niemand bewertet währenddessen. Ausgewählt wird erst danach."
+      }
+    ],
+    "en": [
+      {
+        "type": "paragraph",
+        "text": "In **brainwriting**, everyone silently writes ideas on a sheet and then passes it on. In the form **6-3-5**, six people note three ideas each in five minutes; after six rounds every sheet has been with every person."
+      },
+      {
+        "type": "note",
+        "text": "Unlike in a conversation, nobody has to wait for others to finish, and nobody judges in the meantime. Selecting comes afterwards."
+      }
+    ]
+  },
+  "aliases": {
+    "de": [
+      "6-3-5-Methode"
+    ],
+    "en": [
+      "6-3-5 method"
+    ]
+  },
+  "seeAlso": [
+    "triz"
+  ],
+  "modules": [
+    "brainwriting"
+  ],
+  "algoLab": [],
+  "sources": [
+    {
+      "label": "Melzer, A. — Six Sigma – kompakt und praxisnah, Springer Gabler, 2019, Kap. 10.1",
+      "url": null
+    },
+    {
+      "label": "Diehl, M.; Stroebe, W. — Productivity Loss in Brainstorming Groups, Journal of Personality and Social Psychology 53(3), 1987",
+      "url": null
+    }
+  ]
+}

@@ -8710,6 +8710,197 @@ export const API_REGISTRY = {
     ],
     "invariants": []
   },
+  "brainwriting": {
+    "available": true,
+    "schema": true,
+    "actions": {
+      "read": {
+        "params": [
+          {
+            "name": "options",
+            "type": "object",
+            "optional": true,
+            "help": "`{ fields?: string[], rows?: { from: number, to: number } }`"
+          }
+        ],
+        "returns": "ApiRead",
+        "help": "Den vollständigen Lesezustand dieser Instanz liefern."
+      },
+      "addIdea": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addIdea",
+        "keysHelp": "actions.addIdea.params",
+        "keys": {
+          "sheetId": {
+            "type": "string",
+            "help": ""
+          },
+          "round": {
+            "type": "number",
+            "help": ""
+          },
+          "text": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "removeIdea": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeIdea",
+        "keysHelp": "actions.removeIdea.params",
+        "keys": {
+          "ideaId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "addParticipant": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addParticipant",
+        "keysHelp": "actions.addParticipant.params",
+        "keys": {}
+      },
+      "removeParticipant": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeParticipant",
+        "keysHelp": "actions.removeParticipant.params",
+        "keys": {
+          "participantId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      }
+    },
+    "fields": {
+      "question": {
+        "type": "string",
+        "help": "",
+        "bulk": false
+      },
+      "participants": {
+        "type": "{ id: string, name: string }[]",
+        "help": "",
+        "bulk": false
+      },
+      "ideas": {
+        "type": "{ id: string, sheetId: string, round: number, text: string, selected: boolean }[]",
+        "help": "",
+        "bulk": false
+      },
+      "board": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "Board",
+        "keys": {
+          "ideas": {
+            "type": "number",
+            "help": "ideas with a text"
+          },
+          "selected": {
+            "type": "number",
+            "help": "selected ideas with a text"
+          },
+          "capacity": {
+            "type": "number",
+            "help": "ideas that fit on all sheets"
+          },
+          "rounds": {
+            "type": "Round[]",
+            "help": "one entry per round",
+            "keysOf": "Round",
+            "keys": {
+              "round": {
+                "type": "number",
+                "help": "number of the round, from 1"
+              },
+              "count": {
+                "type": "number",
+                "help": "ideas written in this round"
+              },
+              "sheets": {
+                "type": "SheetTurn[]",
+                "help": "the sheets in the order of the people",
+                "keysOf": "SheetTurn",
+                "keys": {
+                  "sheetId": {
+                    "type": "string",
+                    "help": "id of the person who started the sheet"
+                  },
+                  "writerId": {
+                    "type": "string",
+                    "help": "id of the person who writes on it in this round"
+                  },
+                  "count": {
+                    "type": "number",
+                    "help": "ideas written on it in this round"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "asyncTasks": [],
+    "viewFields": [
+      "tab",
+      "activeRound"
+    ],
+    "settable": [
+      "question",
+      "participants",
+      "ideas"
+    ],
+    "invariants": [
+      "uniqueIds",
+      "knownPlaces"
+    ]
+  },
   "calculator": {
     "available": true,
     "schema": true,
@@ -37290,4 +37481,4 @@ export const API_REGISTRY = {
 };
 
 /** Abdeckung als Zahl: n von m Modulen über die API verfügbar. */
-export const API_COVERAGE = {"total":84,"available":84};
+export const API_COVERAGE = {"total":85,"available":85};

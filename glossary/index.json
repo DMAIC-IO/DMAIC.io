@@ -1096,6 +1096,11 @@
       "file": "terms/kano-fragebogen.json"
     },
     {
+      "id": "brainwriting",
+      "category": "methodology",
+      "file": "terms/brainwriting.json"
+    },
+    {
       "id": "customer-survey",
       "category": "methodology",
       "file": "terms/customer-survey.json"

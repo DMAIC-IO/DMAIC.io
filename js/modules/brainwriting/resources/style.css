@@ -1,0 +1,139 @@
+/* D.Mike — Brainwriting Module */
+
+.brainwriting__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+/* The body scrolls as a whole; a scrolling child would otherwise be squeezed. */
+.brainwriting__body > * {
+  flex-shrink: 0;
+}
+
+.brainwriting__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.brainwriting__title {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.brainwriting__note {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.brainwriting textarea.brainwriting__text {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 28px;
+  max-height: 160px;
+  overflow-y: auto;
+  resize: none;
+  field-sizing: content;
+}
+
+.brainwriting__people,
+.brainwriting__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.brainwriting__person {
+  display: flex;
+  align-items: center;
+  width: 160px;
+}
+
+.brainwriting__person .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.brainwriting__tabs {
+  margin-bottom: 0;
+}
+
+.brainwriting__bar .btn--segment {
+  min-width: 36px;
+}
+
+/* ── Sheets ───────────────────────────────────────────────── */
+
+.brainwriting__sheets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--spacing-md);
+}
+
+.brainwriting__sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  min-width: 0;
+  padding: var(--spacing-md);
+  border: var(--border-width) solid var(--color-border-secondary);
+  border-radius: var(--border-radius);
+  background: var(--color-bg-secondary);
+}
+
+.brainwriting__sheet-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2xs);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.brainwriting__earlier {
+  max-height: 160px;
+  margin: 0;
+  padding-left: var(--spacing-md);
+  overflow-y: auto;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.brainwriting__idea,
+.brainwriting__add {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.brainwriting__add .field {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Selection ────────────────────────────────────────────── */
+
+.brainwriting__scroll {
+  overflow-x: auto;
+
+  /* Room for the help buttons on the headings, which the scroller would clip. */
+  padding-top: var(--spacing-sm);
+}
+
+.brainwriting__col-idea {
+  min-width: 280px;
+}
+
+.brainwriting__cell-idea {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.brainwriting__row--selected {
+  background: var(--color-accent-light);
+}

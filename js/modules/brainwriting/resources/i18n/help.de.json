@@ -1,0 +1,66 @@
+{
+  "$schema": "../../../../../schemas/module-help.schema.json",
+  "sections": {
+    "methodology": {
+      "title": "Methodik",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "Beim {{term:brainwriting}} schreibt jede Person still auf ein eigenes Blatt. Nach jeder Runde wandert es zur nächsten Person, die die bisherigen Ideen liest und darauf aufbaut."
+        },
+        {
+          "type": "definition",
+          "term": "6-3-5",
+          "content": "Sechs Personen, je drei Ideen, fünf Minuten je Runde. Nach sechs Runden ist auf den Blättern Platz für 108 Ideen."
+        },
+        {
+          "type": "definition",
+          "term": "Andere Gruppengrößen",
+          "content": "Das Modul nimmt 2 bis 8 Personen. Es gibt immer so viele Runden wie Personen, damit jedes Blatt einmal bei jeder Person war; drei Ideen je Runde bleiben."
+        },
+        {
+          "type": "definition",
+          "term": "Warum schreiben statt reden?",
+          "content": "Im Gespräch redet immer nur eine Person, und manche halten Ideen aus Sorge vor Kritik zurück. Getrennt gesammelt kommen mehr Ideen zusammen (Diehl & Stroebe, 1987)."
+        }
+      ]
+    },
+    "example": {
+      "title": "Vorgehen",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Formulieren Sie die Fragestellung offen und für alle sichtbar.",
+            "Tragen Sie die Teilnehmenden ein. Mit der ersten Idee steht der Kreis fest; umbenennen geht weiterhin.",
+            "Jede Person schreibt in fünf Minuten bis zu drei Ideen auf das Blatt, das gerade bei ihr liegt. Die Zeit messen Sie selbst.",
+            "Schalten Sie eine Runde weiter. Die bisherigen Ideen des Blattes stehen als Anregung darüber.",
+            "Wechseln Sie nach der letzten Runde zu „Auswählen“ und markieren Sie gemeinsam die besten Ideen.",
+            "Arbeiten Sie die ausgewählten Ideen aus und vergleichen Sie sie in der Lösungsauswahl."
+          ]
+        }
+      ]
+    },
+    "pitfalls": {
+      "title": "Grenzen und Fallstricke",
+      "blocks": [
+        {
+          "type": "pitfall",
+          "content": "Bewerten Sie nicht während des Sammelns, auch nicht mit Bemerkungen oder Blicken."
+        },
+        {
+          "type": "pitfall",
+          "content": "Der Platz auf den Blättern ist kein Ziel. Unvollständige Runden sind in Ordnung."
+        },
+        {
+          "type": "pitfall",
+          "content": "Viele Ideen ähneln sich. Fassen Sie gleiche Ideen bei der Auswahl zusammen."
+        },
+        {
+          "type": "pitfall",
+          "content": "Eine Markierung ist noch keine Entscheidung. Ob eine Idee Kosten, Aufwand und Muss-Kriterien standhält, prüft erst die Lösungsauswahl."
+        }
+      ]
+    }
+  }
+}

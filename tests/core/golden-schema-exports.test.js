@@ -119,6 +119,7 @@ const ADDED_WITHOUT_BUMP = {
  */
 const ADDED_SINCE_GOLDEN = {
   'benefit-tracking': '2.13.0',
+  brainwriting: '2.13.0',
   'dot-plot': '2.13.0',
   'risk-register': '2.13.0',
 };

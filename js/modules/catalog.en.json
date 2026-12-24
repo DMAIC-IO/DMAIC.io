@@ -35,6 +35,11 @@
     "description": "Horizontal boxplots for comparing distributions",
     "whenToUse": "Compare the spread, median and outliers of one or more numeric columns, optionally split by a group."
   },
+  "brainwriting": {
+    "name": "Brainwriting 6-3-5",
+    "description": "Write ideas down silently, pass the sheets around and select the best ideas afterwards",
+    "whenToUse": "When a team needs many ideas for a solution and everyone should contribute equally — not for combining partial solutions, which the morphological box does, and not for rating worked-out solutions, which the solution selection does."
+  },
   "calculator": {
     "name": "Calculator",
     "description": "Scientific calculator with statistics and 6σ mode",

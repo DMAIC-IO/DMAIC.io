@@ -254,6 +254,7 @@ const SKIP = new Set([
   'modules/data-collection-plan-view.test.js',
   'modules/solution-selection-view.test.js',
   'modules/risk-register-view.test.js',
+  'modules/brainwriting-view.test.js',
   'modules/todo-view.test.js',
   'modules/pairwise-comparison-view.test.js',
   'modules/random-generator-view.test.js',

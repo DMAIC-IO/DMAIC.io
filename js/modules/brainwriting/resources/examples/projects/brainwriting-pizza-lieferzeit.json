@@ -1,0 +1,208 @@
+{
+  "question": "Wie kommt die Pizza in 30 Minuten zum Kunden?",
+  "participants": [
+    {
+      "id": "p-anna",
+      "name": "Anna"
+    },
+    {
+      "id": "p-ben",
+      "name": "Ben"
+    },
+    {
+      "id": "p-kim",
+      "name": "Kim"
+    }
+  ],
+  "ideas": [
+    {
+      "id": "i-1",
+      "sheetId": "p-anna",
+      "round": 1,
+      "text": "Zweiten Ofen aufstellen",
+      "selected": false
+    },
+    {
+      "id": "i-2",
+      "sheetId": "p-anna",
+      "round": 1,
+      "text": "Teig schon mittags portionieren",
+      "selected": false
+    },
+    {
+      "id": "i-3",
+      "sheetId": "p-anna",
+      "round": 1,
+      "text": "Belag vorab abwiegen",
+      "selected": false
+    },
+    {
+      "id": "i-4",
+      "sheetId": "p-ben",
+      "round": 1,
+      "text": "Routen für die Fahrer planen",
+      "selected": false
+    },
+    {
+      "id": "i-5",
+      "sheetId": "p-ben",
+      "round": 1,
+      "text": "Zwei Bestellungen je Fahrt bündeln",
+      "selected": false
+    },
+    {
+      "id": "i-6",
+      "sheetId": "p-ben",
+      "round": 1,
+      "text": "E-Bikes für kurze Wege",
+      "selected": false
+    },
+    {
+      "id": "i-7",
+      "sheetId": "p-kim",
+      "round": 1,
+      "text": "Lieferzeit bei der Bestellung nennen",
+      "selected": false
+    },
+    {
+      "id": "i-8",
+      "sheetId": "p-kim",
+      "round": 1,
+      "text": "Vorbestellung mit Wunschzeit",
+      "selected": false
+    },
+    {
+      "id": "i-9",
+      "sheetId": "p-kim",
+      "round": 1,
+      "text": "Weniger Pizzen am Freitagabend anbieten",
+      "selected": false
+    },
+    {
+      "id": "i-10",
+      "sheetId": "p-anna",
+      "round": 2,
+      "text": "Durchlaufofen statt zweitem Ofen",
+      "selected": true
+    },
+    {
+      "id": "i-11",
+      "sheetId": "p-anna",
+      "round": 2,
+      "text": "Teiglinge vom Lieferanten beziehen",
+      "selected": false
+    },
+    {
+      "id": "i-12",
+      "sheetId": "p-anna",
+      "round": 2,
+      "text": "Beläge in der Reihenfolge der Karte anordnen",
+      "selected": false
+    },
+    {
+      "id": "i-13",
+      "sheetId": "p-ben",
+      "round": 2,
+      "text": "Routenplanung zeigt die nächste freie Fahrerin",
+      "selected": true
+    },
+    {
+      "id": "i-14",
+      "sheetId": "p-ben",
+      "round": 2,
+      "text": "Bestellungen nach Stadtteil sammeln",
+      "selected": false
+    },
+    {
+      "id": "i-15",
+      "sheetId": "p-ben",
+      "round": 2,
+      "text": "Wärmetaschen für jedes Rad",
+      "selected": false
+    },
+    {
+      "id": "i-16",
+      "sheetId": "p-kim",
+      "round": 2,
+      "text": "Kunde sieht den Stand der Bestellung",
+      "selected": false
+    },
+    {
+      "id": "i-17",
+      "sheetId": "p-kim",
+      "round": 2,
+      "text": "Rabatt für Bestellungen vor 18 Uhr",
+      "selected": false
+    },
+    {
+      "id": "i-18",
+      "sheetId": "p-kim",
+      "round": 2,
+      "text": "Kurze Karte für Stoßzeiten",
+      "selected": true
+    },
+    {
+      "id": "i-19",
+      "sheetId": "p-anna",
+      "round": 3,
+      "text": "Ofen im Lieferwagen",
+      "selected": false
+    },
+    {
+      "id": "i-20",
+      "sheetId": "p-anna",
+      "round": 3,
+      "text": "Teigvorrat nach Wochentag planen",
+      "selected": false
+    },
+    {
+      "id": "i-21",
+      "sheetId": "p-anna",
+      "round": 3,
+      "text": "Zwei Personen belegen im Wechsel",
+      "selected": false
+    },
+    {
+      "id": "i-22",
+      "sheetId": "p-ben",
+      "round": 3,
+      "text": "Fahrer meldet die Rückkehr per Knopfdruck",
+      "selected": false
+    },
+    {
+      "id": "i-23",
+      "sheetId": "p-ben",
+      "round": 3,
+      "text": "Abholstation am Stadtrand",
+      "selected": false
+    },
+    {
+      "id": "i-24",
+      "sheetId": "p-ben",
+      "round": 3,
+      "text": "Feste Lieferzone je Fahrer",
+      "selected": false
+    },
+    {
+      "id": "i-25",
+      "sheetId": "p-kim",
+      "round": 3,
+      "text": "Küche sieht die Wunschzeit am Bildschirm",
+      "selected": false
+    },
+    {
+      "id": "i-26",
+      "sheetId": "p-kim",
+      "round": 3,
+      "text": "Stammkunden bestellen mit einem Klick",
+      "selected": false
+    },
+    {
+      "id": "i-27",
+      "sheetId": "p-kim",
+      "round": 3,
+      "text": "Lieblingspizza als Vorschlag zur Stoßzeit",
+      "selected": false
+    }
+  ]
+}

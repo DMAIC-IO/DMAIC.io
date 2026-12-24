@@ -1,0 +1,66 @@
+{
+  "$schema": "../../../../../schemas/module-help.schema.json",
+  "sections": {
+    "methodology": {
+      "title": "Method",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "In {{term:brainwriting}}, everyone writes silently on a sheet of their own. After each round it goes to the next person, who reads the earlier ideas and builds on them."
+        },
+        {
+          "type": "definition",
+          "term": "6-3-5",
+          "content": "Six people, three ideas each, five minutes per round. After six rounds the sheets have room for 108 ideas."
+        },
+        {
+          "type": "definition",
+          "term": "Other group sizes",
+          "content": "The module takes 2 to 8 people. There are always as many rounds as people, so that every sheet has been with everyone once; three ideas per round remain."
+        },
+        {
+          "type": "definition",
+          "term": "Why write instead of talk?",
+          "content": "In a conversation only one person talks at a time, and some hold ideas back for fear of criticism. Collected separately, more ideas come together (Diehl & Stroebe, 1987)."
+        }
+      ]
+    },
+    "example": {
+      "title": "Procedure",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Phrase the question openly and visibly for everyone.",
+            "Enter the participants. The first idea fixes the circle; renaming is still possible.",
+            "Within five minutes, everyone writes up to three ideas on the sheet they have at the moment. Keep the time yourself.",
+            "Move on to the next round. The earlier ideas of the sheet are shown above as a stimulus.",
+            "After the last round, switch to “Select” and mark the best ideas together.",
+            "Work out the selected ideas and compare them in the solution selection."
+          ]
+        }
+      ]
+    },
+    "pitfalls": {
+      "title": "Limits and pitfalls",
+      "blocks": [
+        {
+          "type": "pitfall",
+          "content": "Do not judge while collecting, not even with remarks or looks."
+        },
+        {
+          "type": "pitfall",
+          "content": "The space on the sheets is not a target. Incomplete rounds are fine."
+        },
+        {
+          "type": "pitfall",
+          "content": "Many ideas resemble each other. Merge identical ideas when selecting."
+        },
+        {
+          "type": "pitfall",
+          "content": "A mark is not a decision yet. Whether an idea stands up to cost, effort and must criteria is checked in the solution selection."
+        }
+      ]
+    }
+  }
+}

@@ -35,6 +35,11 @@
     "description": "Horizontale Boxplots zum Vergleich von Verteilungen",
     "whenToUse": "Streuung, Median und Ausreißer einer oder mehrerer numerischer Spalten vergleichen, optional nach einer Gruppe aufgeteilt."
   },
+  "brainwriting": {
+    "name": "Brainwriting 6-3-5",
+    "description": "Ideen still aufschreiben, Blätter reihum weitergeben und danach die besten Ideen auswählen",
+    "whenToUse": "Wenn ein Team viele Lösungsideen braucht und alle gleich viel beitragen sollen — nicht zum Kombinieren von Teillösungen, dafür ist der Morphologische Kasten da, und nicht zum Bewerten ausgearbeiteter Lösungen, das leistet die Lösungsauswahl."
+  },
   "calculator": {
     "name": "Taschenrechner",
     "description": "Wissenschaftlicher Taschenrechner mit Statistik- und 6σ-Modus",

@@ -1,0 +1,96 @@
+{
+  "$schema": "../../../../../schemas/module-context-help.schema.json",
+  "fields": {
+    "question": {
+      "help": "Die Frage, auf die alle Ideen antworten. Als offene Frage formuliert, ohne eine Lösung vorwegzunehmen."
+    },
+    "participants": {
+      "help": "Die Personen in der Reihenfolge, in der die Blätter wandern, 2 bis 8. Jede beginnt ein Blatt, und es gibt so viele Runden wie Personen. Namen dürfen leer bleiben.",
+      "id": {
+        "help": "Die id der Person; zugleich die id des Blattes, das sie beginnt."
+      },
+      "name": {
+        "help": "Der Name der Person; leer ist erlaubt."
+      }
+    },
+    "ideas": {
+      "help": "Alle Ideen in der Reihenfolge der Eingabe, höchstens 3 je Blatt und Runde.",
+      "id": {
+        "help": "Die id der Idee; Wert für ideaId."
+      },
+      "sheetId": {
+        "help": "Das Blatt, auf dem die Idee steht, benannt nach der Person, die es begonnen hat."
+      },
+      "round": {
+        "help": "Die Runde, in der die Idee entstanden ist."
+      },
+      "text": {
+        "help": "Die Idee in Stichworten oder einem Satz. Eine geleerte Idee zählt nicht mit."
+      },
+      "selected": {
+        "help": "Kennzeichnet die Ideen, die das Team weiterverfolgt."
+      }
+    },
+    "tab": {
+      "help": "Beim Sammeln wird nichts bewertet. Die besten Ideen wählt das Team erst danach aus."
+    },
+    "activeRound": {
+      "help": "Die gezeigte Runde. Es gibt so viele Runden wie Personen, damit jedes Blatt einmal bei jeder Person war. Unvollständige Runden sind erlaubt."
+    },
+    "board": {
+      "help": "Wer in welcher Runde auf welchem Blatt schreibt, und wie viele Ideen es gibt."
+    }
+  },
+  "actions": {
+    "read": {
+      "help": "Liefert Fragestellung, Personen, Ideen und die Verteilung der Blätter."
+    },
+    "addIdea": {
+      "help": "Schreibt eine Idee auf ein Blatt und gibt ihre id zurück. Höchstens 3 je Blatt und Runde.",
+      "params": {
+        "sheetId": "Die id der Person, die das Blatt begonnen hat.",
+        "round": "Die Runde ab 1; höchstens so viele wie Personen.",
+        "text": "Die Idee; leer ist erlaubt, zählt aber nicht mit.",
+        "command": "Das Kommando als ein Objekt mit sheetId, round und text."
+      }
+    },
+    "removeIdea": {
+      "help": "Entfernt eine Idee.",
+      "params": {
+        "ideaId": "Die id der Idee. Eine unbekannte id ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit ideaId."
+      }
+    },
+    "addParticipant": {
+      "help": "Fügt am Ende eine Person mit einem eigenen Blatt hinzu, höchstens 8. Nur möglich, solange es keine Ideen gibt.",
+      "params": {
+        "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
+      }
+    },
+    "removeParticipant": {
+      "help": "Entfernt eine Person und ihr Blatt, mindestens 2 bleiben. Nur möglich, solange es keine Ideen gibt.",
+      "params": {
+        "participantId": "Die id der Person. Eine unbekannte id ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit participantId."
+      }
+    }
+  },
+  "types": {
+    "Board": {
+      "ideas": "Die Zahl der Ideen und wie viele auf alle Blätter passen: Personen mal Runden mal 3. Das ist der Platz, kein Ziel.",
+      "selected": "Die Zahl der ausgewählten Ideen.",
+      "capacity": "So viele Ideen passen auf alle Blätter: Personen mal Runden mal 3.",
+      "rounds": "Ein Eintrag je Runde."
+    },
+    "Round": {
+      "round": "Die Nummer der Runde, ab 1.",
+      "count": "Die Zahl der Ideen in dieser Runde.",
+      "sheets": "Die Blätter in der Reihenfolge der Personen."
+    },
+    "SheetTurn": {
+      "sheetId": "Die id der Person, die das Blatt begonnen hat.",
+      "writerId": "Die Person, bei der das Blatt in dieser Runde lag. Sie ergibt sich aus der Reihenfolge der Teilnehmenden.",
+      "count": "Die Zahl der Ideen auf diesem Blatt in dieser Runde."
+    }
+  }
+}

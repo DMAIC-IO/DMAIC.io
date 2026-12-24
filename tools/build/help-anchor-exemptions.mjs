@@ -278,6 +278,11 @@ export const HELP_ANCHOR_EXEMPTIONS = {
     { name: 'actions.removeCost', reason: 'delete button per row; a question mark per row would be noise' },
     { name: 'fields.benefits', reason: 'the table itself; every column heading is anchored' },
   ],
+  brainwriting: [
+    { name: 'actions.removeIdea', reason: 'delete button per idea; a question mark per idea would be noise' },
+    { name: 'actions.removeParticipant', reason: 'delete button per person; a question mark per person would be noise' },
+    { name: 'fields.ideas', reason: 'the ideas themselves; the parts of each idea are anchored' },
+  ],
   'risk-register': [
     { name: 'actions.removeRisk', reason: 'delete button per row; a question mark per row would be noise' },
     { name: 'fields.risks', reason: 'the table itself; every column heading is anchored' },
