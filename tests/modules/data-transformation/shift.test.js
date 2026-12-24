@@ -105,4 +105,23 @@ suite('data-transformation shift — model', () => {
     } });
     assertEqual(m.params.boxcox.lambda, 1);
   });
+
+  test('all fields in the form of 2.12.0: accepted, the shift keeps its default and survives a reload', () => {
+    const params = {
+      boxcox: { lambda: 0.5 }, yeojohnson: { lambda: null },
+      johnson_su: { gamma: null, delta: null, xi: null, lambdaJ: null },
+      johnson_sb: { gamma: null, delta: null, xi: null, lambdaJ: null },
+    };
+    const call = {
+      currentTF: 'yeojohnson', columnRef: { instanceId: 'w1', sheetId: 's1', columnId: 'c1' }, params,
+      histOrigEdits: {}, histTransEdits: {}, ppOrigEdits: {}, ppTransEdits: {},
+    };
+    const m = new State();
+    setFields(m, call);
+    const saved = plain(m.toJSON());
+    assertDeepEqual(saved.params, params);
+    assertEqual(saved.currentTF, 'yeojohnson');
+    assertEqual(m.shiftRows, 1);
+    assertDeepEqual(plain(State.fromJSON(saved).toJSON()), saved);
+  });
 });

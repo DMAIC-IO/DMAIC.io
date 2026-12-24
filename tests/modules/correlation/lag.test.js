@@ -37,6 +37,18 @@ suite('correlation: time lag', () => {
     assertEqual(derived(make(['y', 'x'], { lagAnalysis: true })).crossCorrelation.strongest.lag, -1);
   });
 
+  test('all fields in the form of 2.12.0: accepted, the time lag keeps its defaults and survives a reload', () => {
+    const ref = (c) => ({ instanceId: 'ws1', sheetId: 's1', columnId: c });
+    const m = new State();
+    setFields(m, { colRefs: [ref('x'), ref('y')], confidenceLevel: 0.9, matrixMethod: 'kendall', pairEdits: {}, matrixEdits: {} });
+    assertDeepEqual([m.lagAnalysis, m.maxLag], [false, null]);
+    assertEqual(derived(m).mode, 'pairwise');
+    assertEqual(derived(m).crossCorrelation, null);
+    const saved = JSON.parse(JSON.stringify(m.toJSON()));
+    assertDeepEqual(JSON.parse(JSON.stringify(State.fromJSON(saved).toJSON())), saved);
+    assertEqual(saved.confidenceLevel, 0.9);
+  });
+
   test('exactly two usable columns only', () => {
     for (const cols of [[], ['x'], ['x', 'y', 'z'], ['x', 'konst'], ['x', 'gone']]) {
       assertEqual(derived(make(cols, { lagAnalysis: true })).crossCorrelation, null, cols.join());
