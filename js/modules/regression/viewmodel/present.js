@@ -99,7 +99,8 @@ export function tabsOf(r, t) {
       { id: 'qq', label: t('tabQQ') },
       { id: 'histogram', label: t('tabHistogram') },
     ]),
-    { id: 'ss-pie', label: t('tabSSPie') },
+    // A mixed model has no sums of squares per term.
+    ...(r.splitPlot?.mixed ? [] : [{ id: 'ss-pie', label: t('tabSSPie') }]),
   ];
   if (multi) tabs.push({ id: 'main-effects', label: t('tabMainEffects') }, { id: 'interaction', label: t('tabInteraction') });
   return tabs;
@@ -126,7 +127,8 @@ export function anovaView(r, alpha, lang, t) {
   const int = (/** @type {number|null|undefined} */ v) => (v == null ? '' : formatNumber(v, lang));
   const wp = a.wholePlotError;
   return {
-    splitPlot: Boolean(wp),
+    splitPlot: Boolean(wp), mixed: Boolean(r.splitPlot?.mixed),
+    varWp: wp ? fmt(wp.variance, lang) : '', varSp: fmt(a.error.variance, lang),
     errorLabel: t(wp ? 'sourceSubplotError' : 'sourceResiduals'),
     ssWp: wp ? fmt(wp.ss, lang) : '', dfWp: wp ? int(wp.df) : '', msWp: wp ? fmt(wp.ms, lang) : '',
     regRowClass: reg.trClass, pSig: reg.pSig,
@@ -141,6 +143,7 @@ export function anovaView(r, alpha, lang, t) {
         ss: fmt(row.ss, lang), df: int(row.df), ms: fmt(row.ms, lang), f: fmt(row.f, lang),
         p: Number.isFinite(row.p) ? fmtP(row.p, lang) : EN_DASH,
         pSig: c.pSig, trClass: `${c.trClass} reg__tr--term`.trim(),
+        dfError: fmt(row.dfError, lang, 2),
         testedAgainst: row.testedAgainst ? t(ERROR_NAMES[row.testedAgainst]) : '',
       };
     }),
@@ -240,8 +243,9 @@ export function splitPlotLines(r, t) {
   const sp = r?.splitPlot;
   if (!sp) return [];
   if (sp.reason) return [t(`splitPlotReason_${sp.reason}`, { terms: sp.missing.join(', ') })];
-  const lines = [t('splitPlotInfo')];
-  if (sp.anova.wholePlotError.df < 1) lines.push(t('splitPlotNoWholePlotError'));
+  const lines = [t(sp.mixed ? 'splitPlotInfoReml' : 'splitPlotInfo')];
+  if ((sp.mixed ? sp.mixed.wholePlotErrorDf : sp.anova.wholePlotError.df) < 1) lines.push(t('splitPlotNoWholePlotError'));
+  if (sp.mixed?.variances.wholePlot < 0) lines.push(t('splitPlotNegativeVariance'));
   return lines;
 }
 
@@ -277,7 +281,7 @@ export function hierarchyLines(r, t) {
 }
 
 /** Reasons of the effects with a text of their own; the others are those of the split-plot analysis. */
-const EFFECTS_REASONS = ['hierarchy'];
+const EFFECTS_REASONS = ['hierarchy', 'unbalanced'];
 /** Error degrees of freedom up to which the t limit is too high to be of much use. */
 const FEW_DF = 2;
 

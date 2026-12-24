@@ -97,7 +97,7 @@ suite('regression: texts beside the effects', () => {
     const e = { reason: null, missing: [], omitted: [], groups: [] };
     assertDeepEqual(effectsLines(null, t), []);
     assertDeepEqual(effectsLines(/** @type {any} */ ({ ...e, reason: 'hierarchy', missing: ['B'] }), t), ['effectsReason_hierarchy:{"terms":"B"}']);
-    assertDeepEqual(effectsLines(/** @type {any} */ ({ ...e, reason: 'unbalanced' }), t), ['splitPlotReason_unbalanced:{"terms":""}']);
+    assertDeepEqual(effectsLines(/** @type {any} */ ({ ...e, reason: 'unbalanced' }), t), ['effectsReason_unbalanced:{"terms":""}']);
     assertDeepEqual(effectsLines(/** @type {any} */ ({ ...e, omitted: ['G'] }), t), ['effectsOmitted:{"terms":"G"}', 'effectsCenteredOnly']);
   });
 

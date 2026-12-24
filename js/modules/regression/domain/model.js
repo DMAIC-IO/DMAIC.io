@@ -69,8 +69,9 @@ const clampFraction = (v) => Math.min(0.9999, Math.max(0.0001, v));
 
 /**
  * @typedef {object} SplitPlotState
- * @property {'missingWholePlot'|'singleRunPlots'|'unbalanced'|'singular'|'hierarchy'|null} reason  warum es keine Tests gibt; leer mit Auswertung
+ * @property {'missingWholePlot'|'singleRunPlots'|'singular'|'noSubplotError'|'notEstimable'|'hierarchy'|null} reason  warum es keine Tests gibt; leer mit Auswertung
  * @property {string[]} missing  Terme, die dem Modell für die Varianzanalyse fehlen
+ * @property {'reml'} [method]  gemischtes Modell bei nicht balancierten Daten; fehlt bei exakter Auswertung und ohne Auswertung
  */
 
 /**
@@ -102,12 +103,14 @@ const clampFraction = (v) => Math.min(0.9999, Math.max(0.0001, v));
  * @property {number|null} [ms]  mittlere Quadratsumme, fehlt in Gesamt
  * @property {number|null} [f]  F-Wert, nur Regression und Terme
  * @property {number|null} [p]  p-Wert, nur Regression und Terme
- * @property {'wholePlot'|'subplot'|'both'} [testedAgainst]  Fehler, gegen den der Term getestet ist, nur Split-Plot
+ * @property {'wholePlot'|'subplot'|'both'} [testedAgainst]  Fehler, gegen den der Term getestet ist, nur exakter Split-Plot
+ * @property {number|null} [dfError]  Freiheitsgrade des Fehlers, nur Termzeilen des gemischten Modells
+ * @property {number|null} [variance]  geschätzte Varianz, nur Fehlerzeilen des gemischten Modells
  */
 
 /**
  * @typedef {object} Effects
- * @property {'hierarchy'|'missingWholePlot'|'singleRunPlots'|'unbalanced'|'singular'|null} reason  warum es keine Auswertung gibt; leer mit Auswertung
+ * @property {'hierarchy'|'missingWholePlot'|'singleRunPlots'|'unbalanced'|'singular'|'noSubplotError'|'notEstimable'|null} reason  warum es keine Auswertung gibt; leer mit Auswertung
  * @property {string[]} missing  Terme, die dem Modell dafür fehlen
  * @property {string[]} omitted  Terme, die kein einzelner Effekt eines Fehlers sind
  * @property {EffectGroup[]} groups  Effekte je Fehler

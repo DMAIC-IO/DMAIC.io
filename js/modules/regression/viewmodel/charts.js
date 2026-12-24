@@ -49,13 +49,14 @@ const pct = (conf, lang) => formatNumber(conf * 100, lang, { decimals: 0 });
  * With several X the interval width depends on the point's position in
  * X space (leverage), not on ŷ, so "actual vs. fitted" has no continuous band.
  * @param {any} r full result
- * @returns {'multiX'|'categorical'|'saturated'|null} `null` when bands can be drawn
+ * @returns {'multiX'|'categorical'|'saturated'|'mixed'|null} `null` when bands can be drawn
  */
 export function bandsUnavailable(r) {
   if (!r || !r.multiX) return null;
   if (r.saturated && r.xCount === 1) return 'saturated';
   if (r.xCount > 1) return 'multiX';
   if (typeof r.reg?.predict !== 'function') return 'categorical';
+  if (r.splitPlot?.mixed) return 'mixed';
   return null;
 }
 
@@ -282,12 +283,13 @@ const colored = (items) => items.map((it, i) => ({ ...it, color: `var(--color-ch
 /**
  * Die Einträge des SS-Kreises: je Term ohne Achsenabschnitt der Beitrag
  * t²·MSE, zuletzt die Residuen (Altform). A split-plot model shows the rows of
- * its ANOVA instead: the terms and both errors.
+ * its ANOVA instead: the terms and both errors. A mixed model has none.
  * @param {any} r @param {T} t
  * @returns {Array<{ label: string, ss: number, color: string }>}
  */
 export function ssItemsOf(r, t) {
   const items = [];
+  if (r.splitPlot?.mixed) return [];
   if (r.splitPlot) {
     const a = /** @type {any} */ (anovaOf(r));
     const terms = a.wholePlotError

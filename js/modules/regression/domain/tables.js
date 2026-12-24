@@ -151,7 +151,8 @@ export const ERROR_NAMES = Object.freeze({ wholePlot: 'sourceWholePlotError', su
 
 /**
  * The ANOVA table: regression, its terms, residuals and total. A split-plot
- * model has two error rows and a column with the error of each term.
+ * model has two error rows and a column with the error of each term; a mixed
+ * model has its own table.
  * @param {any} r result of the fit, `null` without one
  * @param {T} t
  * @returns {TableDescriptor|null}
@@ -161,6 +162,7 @@ export function anovaTable(r, t) {
   if (!a) return null;
   const wp = a.wholePlotError;
   const points = a.terms.length > 0 ? centeringPoints(r, t) : '';
+  if (r.splitPlot?.mixed) return mixedTable(r, a, points, t);
   const row = (/** @type {string} */ label, /** @type {any} */ x) => [
     label, ...[x.ss, x.df, x.ms].map(finiteOrNull),
     ...(wp ? [x.testedAgainst ? t(ERROR_NAMES[x.testedAgainst]) : null] : []),
@@ -182,6 +184,31 @@ export function anovaTable(r, t) {
       ...(wp ? [row(t('sourceWholePlotError'), wp)] : []),
       row(t(wp ? 'sourceSubplotError' : 'sourceResiduals'), { ss: a.error.ss, df: a.error.df, ms: a.error.ms }),
       row(t('sourceTotal'), { ss: a.total.ss, df: a.total.df }),
+    ],
+  };
+}
+
+/**
+ * The table of a mixed model: the tests of the terms, then both variances.
+ * @param {any} r @param {any} a its `anovaOf` @param {string} points @param {T} t
+ * @returns {TableDescriptor}
+ */
+function mixedTable(r, a, points, t) {
+  const row = (/** @type {string} */ label, /** @type {any} */ x) => [
+    label, ...[x.variance, x.df, x.dfError, x.f, x.p].map(finiteOrNull), ...(points ? [x.term ? points : null] : []),
+  ];
+  return {
+    title: scaledTitle(r, t('anovaTable')),
+    columns: [
+      { key: 'source', label: t('source'), type: 'text' },
+      numeric('variance', t('varianceColumn')), numeric('df', 'DF'), numeric('dfError', t('dfErrorColumn')),
+      numeric('f', 'F'), numeric('p', t('pValue')),
+      ...(points ? [centeredColumn(t)] : []),
+    ],
+    rows: [
+      ...a.terms.map((/** @type {any} */ x) => row(x.term, x)),
+      row(t('sourceWholePlotError'), a.wholePlotError),
+      row(t('sourceSubplotError'), a.error),
     ],
   };
 }

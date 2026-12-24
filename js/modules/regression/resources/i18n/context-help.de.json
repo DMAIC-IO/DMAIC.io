@@ -233,7 +233,9 @@
       "ms": "Mittlere Quadratsumme der Zeile, Spalte MS = SS/DF. Fehlt in der Zeile Gesamt.",
       "f": "F-Wert der Zeile, Spalte F: MS der Zeile geteilt durch MS der Residuen. Nur in der Zeile Regression und in den Termzeilen. Bei Split-Plot steht im Nenner der Fehler, gegen den der Term getestet ist, und die Zeile Regression hat keinen F-Wert.",
       "p": "p-Wert des F-Tests der Zeile, aus der F-Verteilung mit DF der Zeile und DF der Residuen; unter α wird die Zeile als signifikant hervorgehoben. Nur in der Zeile Regression und in den Termzeilen; leer, wo sich kein p-Wert berechnen lässt. Steht über der Koeffiziententabelle „Zentriert bei“, gilt der Test für die Bezugspunkte der anderen Faktoren.",
-      "testedAgainst": "Der Fehler, gegen den der Term getestet ist: Whole-Plot-Fehler, Subplot-Fehler oder beide, wenn der Term teils zwischen und teils in den Whole Plots liegt. Nur in den Termzeilen und nur bei Split-Plot."
+      "testedAgainst": "Der Fehler, gegen den der Term getestet ist: Whole-Plot-Fehler, Subplot-Fehler oder beide, wenn der Term teils zwischen und teils in den Whole Plots liegt. Nur in den Termzeilen und nur bei Split-Plot.",
+      "dfError": "Freiheitsgrade des Fehlers, gegen den der Term getestet ist, nach Kenward und Roger; sie müssen nicht ganzzahlig sein. Nur in den Termzeilen eines Split-Plot-Modells mit nicht balancierten Daten.",
+      "variance": "Geschätzte Varianz: zwischen den Whole Plots (Zeile Whole-Plot-Fehler) und innerhalb (Zeile Subplot-Fehler). Die erste kann negativ sein, wenn die Whole Plots weniger streuen als erwartet. Nur bei Split-Plot mit nicht balancierten Daten; Quadratsummen gibt es dort nicht."
     },
     "DesignNotice": {
       "aliased": "Die Terme, die der Versuchsplan nicht von anderen trennen kann und die deshalb ausgeschlossen wurden, je mit den Termen, mit denen sie vermengt sind.",
@@ -311,8 +313,9 @@
       "updatedAt": "Zeitpunkt des letzten Speicherns."
     },
     "SplitPlotState": {
-      "reason": "Warum es keine Tests gibt: missingWholePlot (Werte in der Spalte Whole Plot fehlen), singleRunPlots (nur ein Lauf je Whole Plot), unbalanced (nicht balanciert), singular (Terme nicht trennbar) oder hierarchy (Terme niedrigerer Ordnung fehlen im Modell). Leer, wenn die Auswertung vorliegt.",
-      "missing": "Die Terme, die für die Varianzanalyse wieder ins Modell müssen, weil eine Wechselwirkung oder Potenz auf ihnen aufbaut; sonst eine leere Liste."
+      "reason": "Warum es keine Tests gibt: missingWholePlot (Werte in der Spalte Whole Plot fehlen), singleRunPlots (nur ein Lauf je Whole Plot), singular (Terme nicht trennbar), noSubplotError (kein Freiheitsgrad für den Subplot-Fehler), notEstimable (Varianzen nicht schätzbar) oder hierarchy (Terme niedrigerer Ordnung fehlen im Modell). Leer, wenn die Auswertung vorliegt.",
+      "missing": "Die Terme, die für die Varianzanalyse wieder ins Modell müssen, weil eine Wechselwirkung oder Potenz auf ihnen aufbaut; sonst eine leere Liste.",
+      "method": "„reml“: Die Daten sind nicht balanciert, deshalb rechnet ein gemischtes Modell mit REML und Freiheitsgraden nach Kenward und Roger; auch Koeffizienten, Gleichung und Vorhersage stammen daraus. Fehlt bei balancierten Daten, die exakt ausgewertet werden, und ohne Auswertung."
     },
     "Centering": {
       "reference": "Die Art der Bezugspunkte: middle ist die Mitte des Bereichs, mean der Mittelwert.",

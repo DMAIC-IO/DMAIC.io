@@ -1,22 +1,24 @@
 /**
  * Regression: split-plot models — ANOVA in centered units against the
  * reference values of the coded design, coefficients in the same units,
- * reasons without tests, tables, chart entries, saved model and hand-over.
+ * unbalanced data against lme4, reasons without tests, tables, chart entries, saved model and hand-over.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertClose, assertThrows, assertTrue } from '../../test-utils.js';
 import { State } from '../../../js/modules/regression/domain/model.js';
-import { analyze } from '../../../js/modules/regression/domain/analyze.js';
+import { analyze, predictAt } from '../../../js/modules/regression/domain/analyze.js';
 import { anovaTable, coefficientTable } from '../../../js/modules/regression/domain/tables.js';
 import { experimentOptions, importArgsOf } from '../../../js/modules/regression/domain/design-preset.js';
+import { effectsOf } from '../../../js/modules/regression/domain/effects.js';
 import { buildRecord } from '../../../js/modules/regression/domain/record.js';
-import { anovaView, coefView, kpisOf, splitPlotLines } from '../../../js/modules/regression/viewmodel/present.js';
-import { ssItemsOf } from '../../../js/modules/regression/viewmodel/charts.js';
+import { anovaView, coefView, effectsLines, kpisOf, splitPlotLines, tabsOf } from '../../../js/modules/regression/viewmodel/present.js';
+import { bandsUnavailable, scatterConfig, ssItemsOf } from '../../../js/modules/regression/viewmodel/charts.js';
 import { regressionHandoverStack } from '../../../js/modules/doe-planner/domain/stacks.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
 import { checkTableDescriptor } from '../../../js/core/table-export/descriptor.js';
 import { sheetSource } from '../../helpers/sheet-source.js';
 
 const fixtures = await (await fetch(new URL('../../fixtures/doe/split-plot.fixtures.json', import.meta.url))).json();
+const REML = (await (await fetch(new URL('../../fixtures/doe/split-plot-reml.fixtures.json', import.meta.url))).json()).test_cases;
 const CASE = fixtures.test_cases.find((/** @type {any} */ c) => c.id === 'full-2x2x2-one-hard');
 const LEVELS = [[180, 220], [10, 20], [3, 5]];
 /** Runs of the coded reference design in original units. */
@@ -96,6 +98,102 @@ suite('regression split-plot: analysis', () => {
   });
 });
 
+/** The runs with response 4 missing: the reference case `factorial-one-missing`. */
+const missingRun = () => {
+  const sheet = /** @type {any} */ (sheetOf());
+  sheet.y[3] = null;
+  return sheet;
+};
+
+suite('regression split-plot: mixed model of unbalanced data', () => {
+  const { expected } = REML.find((/** @type {any} */ c) => c.id === 'factorial-one-missing');
+  const close = (/** @type {number} */ a, /** @type {number} */ e, /** @type {string} */ m) => assertClose(a, e, Math.max(1e-7, Math.abs(e) * 1e-5), m);
+  const half = [20, 5, 1];
+
+  test('ANOVA and coefficients against lme4 and pbkrtest', () => {
+    const r = resultOf({}, missingRun());
+    assertDeepEqual(r.splitPlot, { reason: null, missing: [], method: 'reml' });
+    close(r.anova.wholePlotError.variance, expected.variances.wholePlot, 'whole plot variance');
+    close(r.anova.error.variance, expected.variances.subplot, 'subplot variance');
+    for (const e of expected.terms) {
+      const row = r.anova.terms.find((/** @type {any} */ x) => x.term.replace('·', '') === e.id);
+      for (const key of ['df', 'dfError', 'f', 'p']) close(row[key], e[key], `${e.id} ${key}`);
+      assertDeepEqual([row.ss, row.ms, 'testedAgainst' in row], [null, null, false], e.id);
+    }
+    r.coefficients.slice(0, 4).forEach((/** @type {any} */ c, /** @type {number} */ j) => {
+      const e = expected.coefficients[j];
+      const scale = j === 0 ? 1 : half[j - 1];
+      close(c.coeff * scale, e.coeff, `${c.term} coefficient`);
+      close(c.se * scale, e.se, `${c.term} standard error`);
+      close(c.pval, e.p, `${c.term} p`);
+      assertTrue(c.ciLow < c.coeff && c.coeff < c.ciHigh, `${c.term} interval`);
+    });
+  });
+
+  test('equation, prediction, residuals and R² come from the same model', () => {
+    const fit = fitOf({}, missingRun());
+    const b = expected.coefficients.map((/** @type {any} */ c) => c.coeff);
+    // At the middle only the intercept of the coded design is left; one step up in A adds its coefficient.
+    close(predictAt(fit, { A: 200, B: 15, C: 4 })?.yHat ?? NaN, b[0], 'middle');
+    close(predictAt(fit, { A: 220, B: 15, C: 4 })?.yHat ?? NaN, b[0] + b[1], 'A high');
+    close(fit.reg.predict([220, 15, 4]), b[0] + b[1], 'charts');
+    fit.yHat.forEach((/** @type {number} */ v, /** @type {number} */ i) => near(v + fit.residuals[i], fit.ys[i], `row ${i}`));
+    const sse = fit.residuals.reduce((/** @type {number} */ s, /** @type {number} */ e) => s + e * e, 0);
+    near(fit.R2, 1 - sse / fit.SST, 'R²');
+    assertDeepEqual([fit.Se, fit.adjR2, fit.R2pred, fit.dw, fit.Fstat], [null, null, null, null, null]);
+    assertTrue(fit.equation.startsWith(`ŷ = ${fit._coefficients[0].toFixed(4)}`), fit.equation);
+  });
+
+  test('the saved model carries the coefficients of the mixed model', () => {
+    const m = make();
+    const src = sheetSource(missingRun());
+    const { poly } = analyze(/** @type {any} */ (m), src);
+    const rec = /** @type {any} */ (buildRecord(/** @type {any} */ (m), src, poly, [], '2026-12-24T00:00:00Z'));
+    assertDeepEqual(rec.coef, poly._coefficients);
+    assertDeepEqual([rec.sigma2, rec.df, rec.rSqAdj, rec.lofPValue], [null, null, null, null]);
+  });
+
+  test('table, view, notices and tabs', () => {
+    const fit = fitOf({}, missingRun());
+    const d = /** @type {any} */ (anovaTable(fit, t));
+    checkTableDescriptor(d);
+    checkTableDescriptor(/** @type {any} */ (coefficientTable(fit, t)));
+    assertDeepEqual(d.columns.map((/** @type {any} */ c) => c.key), ['source', 'variance', 'df', 'dfError', 'f', 'p', 'centeredAt']);
+    assertDeepEqual(d.rows.slice(-2).map((/** @type {any[]} */ r) => r[0]), ['sourceWholePlotError', 'sourceSubplotError']);
+    const v = /** @type {any} */ (anovaView(fit, 0.05, 'en', t));
+    assertDeepEqual([v.mixed, v.varWp, v.varSp, v.termRows[0].dfError], [true, '8.9614', '0.8824', '4.00']);
+    assertDeepEqual(splitPlotLines(fit, t), ['splitPlotInfoReml']);
+    assertTrue(!tabsOf(fit, t).some((x) => x.id === 'ss-pie'), 'no sums of squares');
+    assertDeepEqual(ssItemsOf(fit, t), []);
+    assertDeepEqual(effectsOf(fit, 0.05)?.reason, 'unbalanced');
+    assertDeepEqual(effectsLines(effectsOf(fit, 0.05), t, fit), ['effectsReason_unbalanced:{"terms":""}']);
+  });
+
+  test('a negative whole plot variance is named', () => {
+    const c = REML.find((/** @type {any} */ x) => x.id === 'negative-whole-plot-variance');
+    const sheet = missingRun();
+    let k = 0;
+    sheet.y = sheet.y.map((/** @type {any} */ v) => (v === null ? null : c.inputs.y[k++]));
+    const fit = fitOf({}, sheet);
+    close(fit.splitPlot.mixed.variances.wholePlot, c.expected.variances.wholePlot, 'variance');
+    assertDeepEqual(splitPlotLines(fit, t), ['splitPlotInfoReml', 'splitPlotNegativeVariance']);
+  });
+
+  test('one X: the curve follows the mixed model, there is no band', () => {
+    const fit = fitOf({ colRefs: [ref('B')], polyDegree: 1, excludedTerms: [] }, missingRun());
+    assertEqual(fit.splitPlot.reason, null);
+    assertEqual(bandsUnavailable(fit), 'mixed');
+    const { series } = /** @type {any} */ (scatterConfig(fit, { showCI: true, showPI: true, t, lang: 'en' }));
+    assertDeepEqual(series.map((/** @type {any} */ s) => s.key), ['values', 'fit']);
+  });
+
+  test('missing lower-order terms: ordinary coefficients without tests, as for balanced data', () => {
+    const r = resultOf({ excludedTerms: [...SQUARES, 'A'] }, missingRun());
+    assertEqual(r.splitPlot.reason, 'hierarchy');
+    assertEqual(r.splitPlot.method, undefined);
+  });
+});
+
 suite('regression split-plot: reasons without tests', () => {
   const without = (/** @type {any} */ r, /** @type {string} */ reason) => {
     assertEqual(r.splitPlot.reason, reason);
@@ -103,10 +201,12 @@ suite('regression split-plot: reasons without tests', () => {
     assertEqual(r.anova.wholePlotError, undefined);
     assertTrue(r.coefficients.every((/** @type {any} */ c) => c.pval === null && c.se === null), 'no p values');
   };
-  test('a missing response makes the data unbalanced', () => {
-    const sheet = sheetOf();
-    sheet.y[3] = null;
-    without(resultOf({}, sheet), 'unbalanced');
+  test('no degree of freedom or no scatter within whole plots', () => {
+    const cut = Object.fromEntries(Object.entries(sheetOf()).map(([k, v]) => [k, v.slice(0, 7)]));
+    without(resultOf({}, /** @type {any} */ (cut)), 'noSubplotError');
+    const flat = missingRun();
+    flat.y = flat.y.map((v) => (v === null ? null : 7));
+    without(resultOf({}, flat), 'notEstimable');
   });
   test('a missing whole plot', () => {
     const sheet = sheetOf();
@@ -171,7 +271,7 @@ suite('regression split-plot: display, tables, saved model', () => {
     assertDeepEqual(items.slice(-2).map((i) => i.label), ['sourceWholePlotError', 'sourceSubplotError']);
     near(items[0].ss, CASE.expected.terms[0].ss, 'A');
     const sheet = sheetOf();
-    sheet.y[3] = null;
+    sheet.wp[3] = null;
     assertDeepEqual(ssItemsOf(fitOf({}, sheet), t).map((i) => i.label), ['sourceRegression', 'sourceResiduals']);
   });
 

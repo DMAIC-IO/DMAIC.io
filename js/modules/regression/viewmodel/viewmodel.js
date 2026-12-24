@@ -288,7 +288,7 @@ export default createModule({
       get bandsDisabled() { return this.bandsReason !== null; },
       /** Hover text of the disabled band checkboxes; empty when they work. */
       get bandsTitle() {
-        const key = { multiX: 'bandsUnavailableMultiX', categorical: 'bandsUnavailableCategorical', saturated: 'bandsUnavailableSaturated' }[/** @type {string} */ (this.bandsReason)];
+        const key = { multiX: 'bandsUnavailableMultiX', categorical: 'bandsUnavailableCategorical', saturated: 'bandsUnavailableSaturated', mixed: 'bandsUnavailableMixed' }[/** @type {string} */ (this.bandsReason)];
         return key ? this.t(key) : '';
       },
       /** Note that the statistics are on the ln scale; empty when not transformed. */

@@ -28721,12 +28721,17 @@ export const API_REGISTRY = {
             "keysOf": "SplitPlotState",
             "keys": {
               "reason": {
-                "type": "'missingWholePlot'|'singleRunPlots'|'unbalanced'|'singular'|'hierarchy'|null",
+                "type": "'missingWholePlot'|'singleRunPlots'|'singular'|'noSubplotError'|'notEstimable'|'hierarchy'|null",
                 "help": "warum es keine Tests gibt; leer mit Auswertung"
               },
               "missing": {
                 "type": "string[]",
                 "help": "Terme, die dem Modell für die Varianzanalyse fehlen"
+              },
+              "method": {
+                "type": "'reml'",
+                "help": "gemischtes Modell bei nicht balancierten Daten; fehlt bei exakter Auswertung und ohne Auswertung",
+                "optional": true
               }
             }
           },
@@ -28801,7 +28806,17 @@ export const API_REGISTRY = {
                   },
                   "testedAgainst": {
                     "type": "'wholePlot'|'subplot'|'both'",
-                    "help": "Fehler, gegen den der Term getestet ist, nur Split-Plot",
+                    "help": "Fehler, gegen den der Term getestet ist, nur exakter Split-Plot",
+                    "optional": true
+                  },
+                  "dfError": {
+                    "type": "number|null",
+                    "help": "Freiheitsgrade des Fehlers, nur Termzeilen des gemischten Modells",
+                    "optional": true
+                  },
+                  "variance": {
+                    "type": "number|null",
+                    "help": "geschätzte Varianz, nur Fehlerzeilen des gemischten Modells",
                     "optional": true
                   }
                 }
@@ -28841,7 +28856,17 @@ export const API_REGISTRY = {
                   },
                   "testedAgainst": {
                     "type": "'wholePlot'|'subplot'|'both'",
-                    "help": "Fehler, gegen den der Term getestet ist, nur Split-Plot",
+                    "help": "Fehler, gegen den der Term getestet ist, nur exakter Split-Plot",
+                    "optional": true
+                  },
+                  "dfError": {
+                    "type": "number|null",
+                    "help": "Freiheitsgrade des Fehlers, nur Termzeilen des gemischten Modells",
+                    "optional": true
+                  },
+                  "variance": {
+                    "type": "number|null",
+                    "help": "geschätzte Varianz, nur Fehlerzeilen des gemischten Modells",
                     "optional": true
                   }
                 }
@@ -28882,7 +28907,17 @@ export const API_REGISTRY = {
                   },
                   "testedAgainst": {
                     "type": "'wholePlot'|'subplot'|'both'",
-                    "help": "Fehler, gegen den der Term getestet ist, nur Split-Plot",
+                    "help": "Fehler, gegen den der Term getestet ist, nur exakter Split-Plot",
+                    "optional": true
+                  },
+                  "dfError": {
+                    "type": "number|null",
+                    "help": "Freiheitsgrade des Fehlers, nur Termzeilen des gemischten Modells",
+                    "optional": true
+                  },
+                  "variance": {
+                    "type": "number|null",
+                    "help": "geschätzte Varianz, nur Fehlerzeilen des gemischten Modells",
                     "optional": true
                   }
                 }
@@ -28922,7 +28957,17 @@ export const API_REGISTRY = {
                   },
                   "testedAgainst": {
                     "type": "'wholePlot'|'subplot'|'both'",
-                    "help": "Fehler, gegen den der Term getestet ist, nur Split-Plot",
+                    "help": "Fehler, gegen den der Term getestet ist, nur exakter Split-Plot",
+                    "optional": true
+                  },
+                  "dfError": {
+                    "type": "number|null",
+                    "help": "Freiheitsgrade des Fehlers, nur Termzeilen des gemischten Modells",
+                    "optional": true
+                  },
+                  "variance": {
+                    "type": "number|null",
+                    "help": "geschätzte Varianz, nur Fehlerzeilen des gemischten Modells",
                     "optional": true
                   }
                 }
@@ -28962,7 +29007,17 @@ export const API_REGISTRY = {
                   },
                   "testedAgainst": {
                     "type": "'wholePlot'|'subplot'|'both'",
-                    "help": "Fehler, gegen den der Term getestet ist, nur Split-Plot",
+                    "help": "Fehler, gegen den der Term getestet ist, nur exakter Split-Plot",
+                    "optional": true
+                  },
+                  "dfError": {
+                    "type": "number|null",
+                    "help": "Freiheitsgrade des Fehlers, nur Termzeilen des gemischten Modells",
+                    "optional": true
+                  },
+                  "variance": {
+                    "type": "number|null",
+                    "help": "geschätzte Varianz, nur Fehlerzeilen des gemischten Modells",
                     "optional": true
                   }
                 }
@@ -28979,7 +29034,7 @@ export const API_REGISTRY = {
         "keysOf": "Effects",
         "keys": {
           "reason": {
-            "type": "'hierarchy'|'missingWholePlot'|'singleRunPlots'|'unbalanced'|'singular'|null",
+            "type": "'hierarchy'|'missingWholePlot'|'singleRunPlots'|'unbalanced'|'singular'|'noSubplotError'|'notEstimable'|null",
             "help": "warum es keine Auswertung gibt; leer mit Auswertung"
           },
           "missing": {

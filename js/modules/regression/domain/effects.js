@@ -42,7 +42,7 @@ const ORTHOGONAL = 1e-8;
 
 /**
  * @typedef {object} Effects
- * @property {'hierarchy'|'missingWholePlot'|'singleRunPlots'|'unbalanced'|'singular'|null} reason  why there are no groups
+ * @property {'hierarchy'|'missingWholePlot'|'singleRunPlots'|'unbalanced'|'singular'|'noSubplotError'|'notEstimable'|null} reason  why there are no groups
  * @property {string[]} missing  terms the model needs, only with `hierarchy`
  * @property {string[]} omitted  terms that are not one single effect of one error
  * @property {EffectGroup[]} groups
@@ -113,6 +113,8 @@ export function effectsOf(r, alpha) {
   /** @param {any} reason @param {string[]} [missing] @returns {Effects} */
   const none = (reason, missing = []) => ({ reason, missing: [...missing], omitted: [], groups: [] });
   if (splitPlot?.reason) return none(splitPlot.reason, splitPlot.missing);
+  // In a mixed model every term has degrees of freedom of its own: no common limit.
+  if (splitPlot?.mixed) return none('unbalanced');
   const missing = missingLowerTerms(spec.terms, r.generatedTerms, spec.predictors);
   if (missing.length > 0) return none('hierarchy', missing);
 

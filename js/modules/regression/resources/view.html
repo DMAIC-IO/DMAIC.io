@@ -357,54 +357,85 @@
           <!-- ANOVA-Tabelle -->
           <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('anovaTable')"></span></div>
           <div class="reg__table-wrap" x-table-export="anovaTableExport">
-            <table class="dmike-table reg__table" data-ref="anova-table">
-              <thead><tr>
-                <th><span data-help-key="modules.regression.types.Result.anova" x-text="t('source')"></span></th>
-                <th><span data-help-key="modules.regression.types.AnovaRow.ss">SS</span> <span x-widget="algo-lab-link" x-widget-algo-id="'regression-anova'"></span></th>
-                <th><span data-help-key="modules.regression.types.AnovaRow.df">DF</span> <span x-widget="algo-lab-link" x-widget-algo-id="'regression-anova'"></span></th>
-                <th><span data-help-key="modules.regression.types.AnovaRow.ms">MS</span> <span x-widget="algo-lab-link" x-widget-algo-id="'regression-anova'"></span></th>
-                <template x-if="anova.splitPlot">
-                  <th><span data-help-key="modules.regression.types.AnovaRow.testedAgainst" x-text="t('testedAgainst')"></span></th>
-                </template>
-                <th><span data-help-key="modules.regression.types.AnovaRow.f">F</span> <span x-widget="algo-lab-link" x-widget-algo-id="'regression-anova'"></span></th>
-                <th><span data-help-key="modules.regression.types.AnovaRow.p" x-text="t('pValue')"></span> <span x-widget="algo-lab-link" x-widget-algo-id="'regression-anova'"></span></th>
-              </tr></thead>
-              <tbody>
-                <tr :class="anova.regRowClass">
-                  <td x-text="t('sourceRegression')"></td>
-                  <td x-text="anova.ssr"></td><td x-text="anova.dfReg"></td><td x-text="anova.msr"></td>
-                  <template x-if="anova.splitPlot"><td></td></template>
-                  <td x-text="anova.fstat"></td><td :class="anova.pSig" x-text="anova.fp"></td>
-                </tr>
-                <template x-for="row in anova.termRows" :key="row.id">
-                  <tr :class="row.trClass">
-                    <td class="reg__td--term-indent" x-text="row.label"></td>
-                    <td x-text="row.ss"></td><td x-text="row.df"></td><td x-text="row.ms"></td>
-                    <template x-if="anova.splitPlot"><td x-text="row.testedAgainst"></td></template>
-                    <td x-text="row.f"></td><td :class="row.pSig" x-text="row.p"></td>
+            <template x-if="!anova.mixed">
+              <table class="dmike-table reg__table" data-ref="anova-table">
+                <thead><tr>
+                  <th><span data-help-key="modules.regression.types.Result.anova" x-text="t('source')"></span></th>
+                  <th><span data-help-key="modules.regression.types.AnovaRow.ss">SS</span> <span x-widget="algo-lab-link" x-widget-algo-id="'regression-anova'"></span></th>
+                  <th><span data-help-key="modules.regression.types.AnovaRow.df">DF</span> <span x-widget="algo-lab-link" x-widget-algo-id="'regression-anova'"></span></th>
+                  <th><span data-help-key="modules.regression.types.AnovaRow.ms">MS</span> <span x-widget="algo-lab-link" x-widget-algo-id="'regression-anova'"></span></th>
+                  <template x-if="anova.splitPlot">
+                    <th><span data-help-key="modules.regression.types.AnovaRow.testedAgainst" x-text="t('testedAgainst')"></span></th>
+                  </template>
+                  <th><span data-help-key="modules.regression.types.AnovaRow.f">F</span> <span x-widget="algo-lab-link" x-widget-algo-id="'regression-anova'"></span></th>
+                  <th><span data-help-key="modules.regression.types.AnovaRow.p" x-text="t('pValue')"></span> <span x-widget="algo-lab-link" x-widget-algo-id="'regression-anova'"></span></th>
+                </tr></thead>
+                <tbody>
+                  <tr :class="anova.regRowClass">
+                    <td x-text="t('sourceRegression')"></td>
+                    <td x-text="anova.ssr"></td><td x-text="anova.dfReg"></td><td x-text="anova.msr"></td>
+                    <template x-if="anova.splitPlot"><td></td></template>
+                    <td x-text="anova.fstat"></td><td :class="anova.pSig" x-text="anova.fp"></td>
                   </tr>
-                </template>
-                <template x-if="anova.splitPlot">
-                  <tr class="reg__tr--error" data-ref="whole-plot-error">
-                    <td x-text="t('sourceWholePlotError')"></td>
-                    <td x-text="anova.ssWp"></td><td x-text="anova.dfWp"></td><td x-text="anova.msWp"></td>
+                  <template x-for="row in anova.termRows" :key="row.id">
+                    <tr :class="row.trClass">
+                      <td class="reg__td--term-indent" x-text="row.label"></td>
+                      <td x-text="row.ss"></td><td x-text="row.df"></td><td x-text="row.ms"></td>
+                      <template x-if="anova.splitPlot"><td x-text="row.testedAgainst"></td></template>
+                      <td x-text="row.f"></td><td :class="row.pSig" x-text="row.p"></td>
+                    </tr>
+                  </template>
+                  <template x-if="anova.splitPlot">
+                    <tr class="reg__tr--error" data-ref="whole-plot-error">
+                      <td x-text="t('sourceWholePlotError')"></td>
+                      <td x-text="anova.ssWp"></td><td x-text="anova.dfWp"></td><td x-text="anova.msWp"></td>
+                      <td></td><td></td><td></td>
+                    </tr>
+                  </template>
+                  <tr class="reg__tr--error">
+                    <td x-text="anova.errorLabel"></td>
+                    <td x-text="anova.sse"></td><td x-text="anova.dfRes"></td><td x-text="anova.mse"></td>
+                    <template x-if="anova.splitPlot"><td></td></template>
+                    <td></td><td></td>
+                  </tr>
+                  <tr class="reg__tr--total">
+                    <td x-text="t('sourceTotal')"></td>
+                    <td x-text="anova.sst"></td><td x-text="anova.dfTot"></td>
+                    <template x-if="anova.splitPlot"><td></td></template>
                     <td></td><td></td><td></td>
                   </tr>
-                </template>
-                <tr class="reg__tr--error">
-                  <td x-text="anova.errorLabel"></td>
-                  <td x-text="anova.sse"></td><td x-text="anova.dfRes"></td><td x-text="anova.mse"></td>
-                  <template x-if="anova.splitPlot"><td></td></template>
-                  <td></td><td></td>
-                </tr>
-                <tr class="reg__tr--total">
-                  <td x-text="t('sourceTotal')"></td>
-                  <td x-text="anova.sst"></td><td x-text="anova.dfTot"></td>
-                  <template x-if="anova.splitPlot"><td></td></template>
-                  <td></td><td></td><td></td>
-                </tr>
-              </tbody>
-            </table>
+                </tbody>
+              </table>
+            </template>
+            <template x-if="anova.mixed">
+              <table class="dmike-table reg__table" data-ref="anova-table">
+                <thead><tr>
+                  <th><span data-help-key="modules.regression.types.Result.anova" x-text="t('source')"></span></th>
+                  <th><span data-help-key="modules.regression.types.AnovaRow.variance" x-text="t('varianceColumn')"></span></th>
+                  <th><span data-help-key="modules.regression.types.AnovaRow.df">DF</span></th>
+                  <th><span data-help-key="modules.regression.types.AnovaRow.dfError" x-text="t('dfErrorColumn')"></span></th>
+                  <th><span data-help-key="modules.regression.types.AnovaRow.f">F</span></th>
+                  <th><span data-help-key="modules.regression.types.AnovaRow.p" x-text="t('pValue')"></span></th>
+                </tr></thead>
+                <tbody>
+                  <template x-for="row in anova.termRows" :key="row.id">
+                    <tr :class="row.trClass">
+                      <td class="reg__td--term-indent" x-text="row.label"></td>
+                      <td></td><td x-text="row.df"></td><td x-text="row.dfError"></td>
+                      <td x-text="row.f"></td><td :class="row.pSig" x-text="row.p"></td>
+                    </tr>
+                  </template>
+                  <tr class="reg__tr--error" data-ref="whole-plot-error">
+                    <td x-text="t('sourceWholePlotError')"></td><td x-text="anova.varWp"></td>
+                    <td></td><td></td><td></td><td></td>
+                  </tr>
+                  <tr class="reg__tr--error">
+                    <td x-text="anova.errorLabel"></td><td x-text="anova.varSp"></td>
+                    <td></td><td></td><td></td><td></td>
+                  </tr>
+                </tbody>
+              </table>
+            </template>
           </div>
 
           <!-- Notices of a split-plot model -->

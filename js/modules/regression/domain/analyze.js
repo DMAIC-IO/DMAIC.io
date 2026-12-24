@@ -427,12 +427,31 @@ export function activeResultOf(a, stored) {
 }
 
 /**
+ * The tests of a mixed model: no sums of squares, but the degrees of freedom of
+ * the error of each term and both variances.
+ * @param {any} r
+ * @returns {{ regression: any, terms: any[], wholePlotError: any, error: any, total: any }}
+ */
+function mixedAnova(r) {
+  const { terms, variances } = r.splitPlot.mixed;
+  const empty = { ss: null, df: null, ms: null };
+  return {
+    regression: { ss: null, df: r.dfReg, ms: null, f: null, p: null },
+    terms: terms.map((/** @type {any} */ t) => ({ term: t.id, ss: null, df: t.df, ms: null, f: t.f, p: t.p, dfError: t.dfError })),
+    wholePlotError: { ...empty, variance: variances.wholePlot },
+    error: { ...empty, variance: variances.subplot },
+    total: { ss: r.SST, df: r.dfTot },
+  };
+}
+
+/**
  * The ANOVA of a split-plot model: two error rows and the error of each term.
  * Without an analysis only the sums of squares of the fit, no tests.
  * @param {any} r
  * @returns {{ regression: any, terms: any[], wholePlotError?: any, error: any, total: any }}
  */
 function splitPlotAnova(r) {
+  if (r.splitPlot.mixed) return mixedAnova(r);
   const own = r.splitPlot.anova;
   const regression = { ss: r.SSR, df: r.dfReg, ms: r.MSR, f: null, p: null };
   const total = { ss: r.SST, df: r.dfTot };
@@ -516,7 +535,7 @@ export function apiResult(r, regType) {
     ...(r.saturated ? { saturated: true } : {}),
     ...(r.missingLowerTerms?.length > 0 ? { missingLowerTerms: [...r.missingLowerTerms] } : {}),
     ...(r.centering ? { centering: { reference: r.centering.reference, points: r.centering.points.map((/** @type {any} */ p) => ({ ...p })), missing: [...r.centering.missing] } } : {}),
-    ...(r.splitPlot ? { splitPlot: { reason: r.splitPlot.reason, missing: [...r.splitPlot.missing] } } : {}),
+    ...(r.splitPlot ? { splitPlot: { reason: r.splitPlot.reason, missing: [...r.splitPlot.missing], ...(r.splitPlot.mixed ? { method: /** @type {const} */ ('reml') } : {}) } } : {}),
     anova: a ? /** @type {any} */ ({ regression: finRow(a.regression), terms: a.terms.map(finRow), ...(a.wholePlotError ? { wholePlotError: finRow(a.wholePlotError) } : {}), error: finRow(a.error), total: finRow(a.total) }) : null,
   };
 }

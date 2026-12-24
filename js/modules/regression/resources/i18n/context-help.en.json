@@ -233,7 +233,9 @@
       "ms": "Mean square of the row, column MS = SS/DF. Missing in the Total row.",
       "f": "F value of the row, column F: MS of the row divided by MS of the residuals. Only in the Regression row and the term rows. For split-plot the denominator is the error the term is tested against, and the Regression row has no F value.",
       "p": "p-value of the F test of the row, from the F distribution with the DF of the row and the DF of the residuals; below α the row is highlighted as significant. Only in the Regression row and the term rows; empty where no p-value can be computed. If the line “Centered at” stands above the coefficient table, the test holds for the reference points of the other factors.",
-      "testedAgainst": "The error the term is tested against: whole plot error, subplot error, or both when the term lies partly between and partly within whole plots. Only in the term rows and only for split-plot."
+      "testedAgainst": "The error the term is tested against: whole plot error, subplot error, or both when the term lies partly between and partly within whole plots. Only in the term rows and only for split-plot.",
+      "dfError": "Degrees of freedom of the error the term is tested against, after Kenward and Roger; they need not be whole numbers. Only in the term rows of a split-plot model of unbalanced data.",
+      "variance": "Estimated variance: between the whole plots (row whole plot error) and within them (row subplot error). The first can be negative if the whole plots scatter less than expected. Only for split-plot with unbalanced data; there are no sums of squares then."
     },
     "DesignNotice": {
       "aliased": "The terms the experimental design cannot separate from others and that were therefore excluded, each with the terms it is aliased with.",
@@ -311,8 +313,9 @@
       "updatedAt": "Time of the last save."
     },
     "SplitPlotState": {
-      "reason": "Why there are no tests: missingWholePlot (values are missing in the Whole Plot column), singleRunPlots (only one run per whole plot), unbalanced (not balanced), singular (terms cannot be separated) or hierarchy (lower-order terms are missing in the model). Empty when the analysis exists.",
-      "missing": "The terms that have to be in the model again for the analysis of variance because an interaction or power builds on them; otherwise an empty list."
+      "reason": "Why there are no tests: missingWholePlot (values are missing in the Whole Plot column), singleRunPlots (only one run per whole plot), singular (terms cannot be separated), noSubplotError (no degree of freedom for the subplot error), notEstimable (variances cannot be estimated) or hierarchy (lower-order terms are missing in the model). Empty when the analysis exists.",
+      "missing": "The terms that have to be in the model again for the analysis of variance because an interaction or power builds on them; otherwise an empty list.",
+      "method": "“reml”: the data are not balanced, so a mixed model with REML and degrees of freedom after Kenward and Roger is used; coefficients, equation and prediction come from it too. Missing for balanced data, which is analysed exactly, and without an analysis."
     },
     "Centering": {
       "reference": "What the reference points are: middle is the middle of the range, mean the mean.",
