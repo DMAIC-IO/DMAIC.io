@@ -45,11 +45,11 @@ function makeTiles({ cycleId = 'dmaic', phases = {}, completed = false, modules 
 
 suite('DmaicTiles._canAdd', () => {
   test('ein Modul ohne Zyklus-Zuordnung darf nicht in eine Methodik-Phase', () => {
-    // `triz-ifr` trägt `phase: 'improve'`, hat aber keine `cycles.dmaic`-
+    // Das Modul trägt `phase: 'improve'`, hat aber keine `cycles.dmaic`-
     // Zuordnung: das Anlegemenü führt es nur unter `extras`. Die alte Fassung
     // ließ ohne `allowedPhases` jede Phase durch und sagte hier `ok`.
     const { tiles } = makeTiles();
-    const def = { id: 'triz-ifr', phase: 'improve', cycles: { eightd: { phase: 'corrective' } } };
+    const def = { id: 'only-eightd', phase: 'improve', cycles: { eightd: { phase: 'corrective' } } };
 
     const check = tiles._canAdd(def, 'improve');
 
@@ -60,7 +60,7 @@ suite('DmaicTiles._canAdd', () => {
 
   test('dasselbe Modul darf in die Extras-Kachel', () => {
     const { tiles } = makeTiles();
-    const def = { id: 'triz-ifr', phase: 'improve', cycles: { eightd: { phase: 'corrective' } } };
+    const def = { id: 'only-eightd', phase: 'improve', cycles: { eightd: { phase: 'corrective' } } };
 
     assertEqual(tiles._canAdd(def, 'extras').ok, true);
   });

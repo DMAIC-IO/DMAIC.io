@@ -61,11 +61,11 @@ suite('canAddInstance — eine Quelle für die Phasenregel', () => {
   });
 
   test('ein Modul ohne Zyklus-Zuordnung gehört nach extras, nicht in seine Heimatphase', () => {
-    // `triz-ifr` trägt `phase: 'improve'` und eine Zuordnung NUR für `eightd`
-    // — für `dmaic` keine. Die alte Ableitung in `createInstance` sagte
+    // Ein Modul mit `phase: 'improve'` und einer Zuordnung NUR für `eightd`
+    // hat für `dmaic` keine. Die alte Ableitung in `createInstance` sagte
     // `improve`, das Anlegemenü bietet es nur unter `extras` an. Das ist der
-    // Kern des Befunds. Die Zuordnung ist die echte aus dem Manifest.
-    const def = { id: 'triz-ifr', phase: 'improve', cycles: { eightd: { phase: 'corrective' } } };
+    // Kern des Befunds.
+    const def = { id: 'only-eightd', phase: 'improve', cycles: { eightd: { phase: 'corrective' } } };
     assertEqual(defaultPhaseFor(def, 'dmaic'), 'extras');
     assertEqual(canAddInstance(def, 'improve', emptyWorld('dmaic')).ok, false);
     assertEqual(canAddInstance(def, 'extras', emptyWorld('dmaic')).ok, true);
