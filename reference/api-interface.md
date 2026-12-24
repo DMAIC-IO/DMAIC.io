@@ -105,7 +105,8 @@ seines Arguments, bei einem Objektfeld wie `params` (`msa-typ1`) je Eingabe,
 bei einem Ergebnisfeld wie `result` je Kennzahl, verschachtelt in `keys` der nächsten Ebene. Eine
 Ebene tiefer ist die Ergebnisform `any` (die Grammatik kennt keine
 Rekursion). `optional: true` heißt, der Schlüssel fehlt in manchen
-Zuständen (je Kartentyp, bei einseitiger Toleranz). Ein `type` der Form
+Zuständen (je Kartentyp, bei einseitiger Toleranz) oder darf beim Schreiben
+fehlen; dann gilt seine Vorgabe. Ein `type` der Form
 `Object<string, T>` ist eine Map mit Schlüsseln aus den Daten (je Prüfer);
 `keys` beschreibt dann **einen** Eintrag. Derselbe `help`-Text erscheint in
 der Oberfläche an der Beschriftung, wenn der Mensch Alt hält.

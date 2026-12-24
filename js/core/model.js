@@ -111,11 +111,17 @@ export const map = (key, value, opts) => {
  * `check`: a rule over the keys of this one object, `{ test(value) → boolean,
  * allowed }`; a value that fails is rejected with `allowed` (same form as any
  * other field rule), and dropped like an invalid entry when loading with repair.
+ * `fill: true` on a key: a missing key gets the default of its spec on writing
+ * and loading, so the value is always complete. For a key added after a release:
+ * API calls written before stay valid. Not together with `optional`.
  * @param {Record<string, object>} shape
  * @param {{ variantKey?: string, check?: { test: (value: any) => boolean, allowed: string } } & object} [opts]
  * @returns {Readonly<object>}
  */
 export const object = (shape, opts) => {
+  for (const [k, v] of Object.entries(shape)) {
+    if (v?.fill === true && v.optional === true) throw new Error(`invalid object key ${k} with fill and optional; allowed: one of them`);
+  }
   const chk = opts?.check;
   if (chk !== undefined && (typeof chk?.test !== 'function' || typeof chk.allowed !== 'string' || chk.allowed === '')) {
     throw new Error('invalid object check; allowed: { test: function, allowed: non-empty text }');
@@ -131,6 +137,31 @@ export const object = (shape, opts) => {
   }
   return spec('object', { shape: Object.freeze({ ...shape }) }, opts);
 };
+
+/**
+ * `fill` works on the keys of an object only: elsewhere a missing value has no owner to fill it.
+ * @param {string} owner @param {Record<string, any>} specs @returns {void}
+ * @throws {Error} when an entry carries `fill`
+ */
+function rejectFill(owner, specs) {
+  for (const [k, v] of Object.entries(specs)) {
+    if (v?.fill === true) throw new Error(`${owner}: ${k} has fill; allowed only on a key of object()`);
+  }
+}
+
+/**
+ * `value` with the default of every missing key that carries `fill`; `value` itself when none is missing.
+ * @param {any} s object spec @param {string} name @param {Record<string, any>} value @param {any} ctx
+ * @returns {Record<string, any>}
+ */
+function withFilledKeys(s, name, value, ctx) {
+  const missing = Object.keys(s.shape).filter((k) => s.shape[k].fill === true && !Object.hasOwn(value, k));
+  if (missing.length === 0) return value;
+  return { ...value, ...Object.fromEntries(missing.map((k) => [k, defaultOf(s.shape[k], ctx.context, `${name}.${k}`, ctx.root)])) };
+}
+
+/** @param {any} s spec of a key or parameter @returns {boolean} a caller may leave it out */
+export const mayBeMissing = (s) => s.optional === true || s.fill === true;
 
 /**
  * Die Varianten eines `object` mit `variantKey`: Werte des `oneOf`, zu denen
@@ -416,6 +447,7 @@ export function command(def) {
   for (const flag of ['historyStep', 'api', 'reads']) {
     if (def[flag] !== undefined && typeof def[flag] !== 'boolean') throw new Error(`command: ${flag} must be a boolean`);
   }
+  rejectFill('command', def.params ?? {});
   return Object.freeze({
     params: Object.freeze({ ...(def.params ?? {}) }),
     returns: def.returns ?? null,
@@ -808,7 +840,8 @@ export function checkValue(s, name, value, ctx = {}) {
       const keys = Object.keys(s.shape);
       requireForm(name, value, isPlainObject(value), `an object with keys ${keys.join(', ')}`);
       for (const k of Object.keys(value)) requireKnownId(`${name} key`, k, keys);
-      requireKeys(name, value, keys.map(k => ({ name: k, optional: s.shape[k].optional === true })), 'key');
+      requireKeys(name, value, keys.map(k => ({ name: k, optional: mayBeMissing(s.shape[k]) })), 'key');
+      value = withFilledKeys(s, name, value, ctx);
       const out = {};
       if (s.variantKey !== undefined) {
         checkValue(s.shape[s.variantKey], `${name}.${s.variantKey}`, value[s.variantKey], ctx);
@@ -951,7 +984,8 @@ function repairValue(s, name, value, ctx, dropped, keyWise = false) {
         if (!byKey) requireKnownId(`${name} key`, k, keys);
         try { requireKnownId(`${name} key`, k, keys); } catch (err) { dropped(err); }
       }
-      requireKeys(name, value, keys.map(k => ({ name: k, optional: s.shape[k].optional === true })), 'key');
+      requireKeys(name, value, keys.map(k => ({ name: k, optional: mayBeMissing(s.shape[k]) })), 'key');
+      value = withFilledKeys(s, name, value, ctx);
       if (s.variantKey !== undefined) {
         checkValue(s.shape[s.variantKey], `${name}.${s.variantKey}`, value[s.variantKey], ctx);
         checkVariant(s, name, value);
@@ -1936,6 +1970,7 @@ export function defineModel(schema) {
     if (!Object.hasOwn(derived, name)) throw new Error(`defineModel: derivedBulk ${name} names no derived entry`);
   }
   const all = { ...fields, ...view };
+  rejectFill('defineModel', all);
   const invariants = Object.freeze(Object.fromEntries(Object.entries(schema.invariants ?? {}).map(([name, inv]) => {
     if (typeof inv?.test !== 'function') throw new Error(`defineModel: invariant ${name} needs a test function`);
     const names = Array.isArray(inv.fields) ? inv.fields : [];

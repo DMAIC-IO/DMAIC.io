@@ -13,7 +13,7 @@
  *
  * Rein: kein DOM. Importiert die generierte Registry nicht (zöge sie ins Bundle).
  */
-import { describeType, schemaOf } from '../model.js';
+import { describeType, mayBeMissing, schemaOf } from '../model.js';
 import { projectReadState } from './api-read.js';
 
 /** Die `read`-Aktion jedes Schema-Moduls, wortgleich zum geteilten `read()`. */
@@ -221,7 +221,7 @@ function describedKeys(shape) {
     return [name, {
       type: describeType(spec),
       help: '',
-      ...(spec.optional === true ? { optional: true } : {}),
+      ...(mayBeMissing(spec) ? { optional: true } : {}),
       ...(rules.length ? { rules } : {}),
       ...objectKeys(spec),
     }];
