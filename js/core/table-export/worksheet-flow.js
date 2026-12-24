@@ -18,12 +18,14 @@ export function worksheetBlocked({ ui, readOnly, tasks }) {
 }
 
 /**
- * @param {{ ui: any, task: string, title: string, args: object,
+ * @param {{ ui: any, task: string, title: string, args: object | (() => object),
  *   choose: (opts: object) => Promise<object|null>, accepts?: (instanceId: string) => boolean,
- *   refocus: () => void, isGone: () => boolean }} opts
+ *   refocus: () => void, isGone: () => boolean, reveal?: boolean,
+ *   doneText?: (names: { table: string, worksheet: string, sheet: string }) => string }} opts
+ *   `args` as a function is read after the dialog; `reveal: false` does not bring the worksheet to the front
  * @returns {Promise<void>}
  */
-export async function tableToWorksheet({ ui, task, title, args, choose, accepts, refocus, isGone }) {
+export async function tableToWorksheet({ ui, task, title, args, choose, accepts, refocus, isGone, reveal = true, doneText }) {
   const t = (key, params) => ui.i18n.t(key, params);
   const { instances, coreTasks, eventBus } = ui.services ?? {};
   let target;
@@ -33,14 +35,15 @@ export async function tableToWorksheet({ ui, task, title, args, choose, accepts,
     if (!isGone()) refocus();
   }
   if (!target || isGone()) return;
-  const out = await coreTasks.start(task, { sourceInstanceId: ui.instanceId, ...args, target });
+  const out = await coreTasks.start(task, { sourceInstanceId: ui.instanceId, ...(typeof args === 'function' ? args() : args), target });
   if (out.status === 'done') {
     const id = out.value.instanceId;
     // A new worksheet is shown as soon as it is added. Showing it again after the
     // writing would pull back a user who has moved on.
-    if (!out.value.created) eventBus?.emit('module:activated', { instanceId: id });
+    if (reveal && !out.value.created) eventBus?.emit('module:activated', { instanceId: id });
     const worksheet = instances?.list?.().find((e) => e.instanceId === id)?.title || t('modules.worksheet.name');
-    ui.notify(t('common.tableExport.toWorksheetDone', { table: title, worksheet, sheet: out.value.sheetName ?? title }), 'success');
+    const names = { table: title, worksheet, sheet: out.value.sheetName ?? title };
+    ui.notify(doneText ? doneText(names) : t('common.tableExport.toWorksheetDone', names), 'success');
   } else if (out.status === 'rejected') {
     ui.notify(rejectedText(ui.i18n, out), 'error');
   }

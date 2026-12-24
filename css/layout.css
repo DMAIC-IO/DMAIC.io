@@ -351,6 +351,11 @@ html.is-nightly body {
   margin: 0 0 var(--spacing-md);
 }
 
+/* Chart fields above the target (js/core/table-link/chart-fields.html). */
+.table-chart-fields {
+  margin-bottom: var(--spacing-md);
+}
+
 /* Target dialog of the table export (js/core/table-export/target-dialog.html). */
 .table-export-target {
   display: flex;

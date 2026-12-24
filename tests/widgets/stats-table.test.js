@@ -3,7 +3,7 @@
  * Konfidenzniveau im Kopf, Reihen ohne Farbschlüssel.
  */
 import Alpine from '../../vendor/alpinejs/csp.js';
-import { suite, test, assertEqual, assertTrue } from '../test-utils.js';
+import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-utils.js';
 import { registerWidgetDirective } from '../../js/core/widget-directive.js';
 import { WIDGETS } from '../../js/widgets/registry.js';
 import { computeSeriesStats } from '../../js/core/stats-panel.js';
@@ -38,19 +38,19 @@ async function host(extra = {}) {
 }
 
 suite('Widget stats-table', () => {
-  test('offers the link only when the module names its table', () => {
+  test('offers link and chart only when the module names its table', () => {
     const linkRow = (props) => {
       const root = document.createElement('div');
       const handle = mountStatsTable(root, {
         props: { rows: computeSeriesStats([{ name: 'A', values: [1, 2, 3] }]), confLevel: 95, ...props },
         services: { i18n }, effect: (fn) => fn(),
       });
-      const found = root.querySelector('[data-export="link"]') !== null;
+      const found = ['link', 'chart'].map((item) => root.querySelector(`[data-export="${item}"]`) !== null);
       handle.destroy();
       return found;
     };
-    assertEqual(linkRow({}), false);
-    assertEqual(linkRow({ table: 'stats' }), true);
+    assertDeepEqual(linkRow({}), [false, false]);
+    assertDeepEqual(linkRow({ table: 'stats' }), [true, true]);
   });
 
   test('zeichnet die Tabelle mit Dezimalkomma', async () => {

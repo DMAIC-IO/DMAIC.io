@@ -1418,6 +1418,17 @@
       "toWorksheet": "To worksheet …",
       "toLinked": "Linked to worksheet …",
       "toLinkedHelp": "The worksheet takes over new values automatically. Filter and selection stay as they are set now. Values you type beside it belong to their row number and do not move.",
+      "chart": {
+        "item": "Chart from table …",
+        "help": "Links the table to a worksheet and adds a chart on it right away. When the result changes, so does the chart.",
+        "title": "Chart from table",
+        "confirm": "Create",
+        "gone": "One of the selected columns no longer has any values.",
+        "done": "{chart} created. The table '{table}' is linked in worksheet '{worksheet}', sheet '{sheet}'.",
+        "type": { "label": "Chart", "help": "Bar chart and Pareto chart show one bar per row of the table, the XY plot one point per row. Everything else is set in the chart afterwards." },
+        "x": { "label": "Labels (X)", "help": "The column for the X axis. For the XY plot it has to hold numbers." },
+        "y": { "label": "Values (Y)", "help": "The column with the numbers the chart shows." }
+      },
       "xlsx": "Excel (.xlsx)",
       "csv": "CSV",
       "json": "JSON",

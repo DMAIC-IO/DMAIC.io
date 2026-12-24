@@ -4,6 +4,7 @@
  * Writes a linkable table into a new worksheet or a new sheet, as one stack.
  * Its columns are locked and carry the link, so link-sync.js keeps them
  * current from then on. The table is evaluated like every later update.
+ * With `chart` the same stack also adds a chart on the new columns.
  */
 import { asyncTask } from '../async-task.js';
 import { uid } from '../uid.js';
@@ -12,10 +13,12 @@ import { commitWorksheetWrite, worksheetWrite } from '../worksheet-write.js';
 import { uniqueName, worksheetCells } from '../table-export/to-worksheet.js';
 import { evaluateTable } from './evaluate.js';
 import { linkMeta } from './link-meta.js';
+import { chartActions, isChartOf } from './chart-stack.js';
 
 /**
  * @typedef {{ sourceInstanceId: string, link: import('./linkable.js').TableLink, lang: string,
- *   target: import('../table-export/to-worksheet.js').WorksheetTarget }} LinkTableArgs
+ *   target: import('../table-export/to-worksheet.js').WorksheetTarget,
+ *   chart?: import('./chart-stack.js').ChartChoice }} LinkTableArgs
  */
 
 /**
@@ -30,10 +33,11 @@ export function createLinkTableTask(services) {
      * @param {LinkTableArgs} args
      * @returns {Promise<{ instanceId: string, sheetId: string, sheetName: string|null, created: boolean }>}
      */
-    async run({ sourceInstanceId, link, lang, target }) {
+    async run({ sourceInstanceId, link, lang, target, chart }) {
       const ref = { id: uid(), source: sourceInstanceId, table: link.table, params: link.params ?? {}, lang };
       const { descriptor, sourceTitle, yesNo } = await evaluateTable(services, ref);
       if (!descriptor) throw userError(i18n.t('common.tableExport.empty'));
+      if (chart && !isChartOf(descriptor, chart)) throw userError(i18n.t('common.tableExport.chart.gone'));
       const name = link.suffix ? `${descriptor.title} – ${link.suffix}` : descriptor.title;
       const builder = target?.kind === 'sheet'
         ? worksheetWrite().worksheet(target.instanceId).newSheet({ name })
@@ -56,7 +60,14 @@ export function createLinkTableTask(services) {
         instanceId: sourceInstanceId,
         i18n,
       };
-      const out = await commitWorksheetWrite(ctx, builder.build());
+      const plan = builder.build();
+      if (chart) {
+        const at = target?.kind === 'sheet'
+          ? { instanceId: target.instanceId, sheetId: { $from: 'sheet', path: 'value' } }
+          : { instanceId: { $from: 'ws', path: 'instanceId' }, sheetId: String(plan.sheetId) };
+        plan.stack = [...plan.stack, ...chartActions(descriptor, chart, at)];
+      }
+      const out = await commitWorksheetWrite(ctx, plan);
       return { instanceId: out.instanceId, sheetId: out.sheetId, sheetName: out.sheetName, created: out.created };
     },
   });

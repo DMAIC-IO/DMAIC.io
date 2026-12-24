@@ -85,6 +85,29 @@ suite('table-link task', () => {
     assertTrue(!metasOf(stacks[0])[0].managedRef.includes('Nord'));
   });
 
+  test('a chart is part of the same stack, after the link', async () => {
+    const { start, stacks } = setup();
+    const chart = { module: 'bar', x: 'name', y: 'x' };
+    assertEqual((await start({ chart })).status, 'done');
+    await start({ chart, target: { kind: 'sheet', instanceId: 'ws1' } });
+    assertEqual(stacks.length, 2);
+    const refOf = (stack) => stack.at(-1).values.datasets[0].y;
+    assertEqual(stacks[0].at(-2).module, 'bar');
+    assertDeepEqual(refOf(stacks[0]), {
+      instanceId: { $from: 'ws', path: 'instanceId' }, sheetId: 'sheet_1', columnId: { $from: 'write', path: 'value.1' },
+    });
+    assertDeepEqual(refOf(stacks[1]), {
+      instanceId: 'ws1', sheetId: { $from: 'sheet', path: 'value' }, columnId: { $from: 'write', path: 'value.1' },
+    });
+  });
+
+  test('a chart on a column that is gone writes nothing', async () => {
+    const { start, stacks } = setup();
+    const out = await start({ chart: { module: 'bar', x: 'name', y: 'gone' } });
+    assertEqual(out.status, 'failed');
+    assertEqual(stacks.length, 0);
+  });
+
   test('without a result nothing is written', async () => {
     const { start, stacks } = setup(null);
     const out = await start();

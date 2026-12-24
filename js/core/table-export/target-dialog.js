@@ -16,14 +16,16 @@ const RADIO = 'input[type="radio"][name="table-export-target"]';
  * @param {{ dialog: { form: (opts: object) => Promise<true|false|'deleted'> },
  *   instances: { list: (filter: { modules: string[] }) => { instanceId: string, title?: string }[] },
  *   i18n: { t: (key: string, params?: object) => string },
- *   tableTitle: string, accepts?: (instanceId: string) => boolean }} args
- *   `accepts`: which worksheets are offered, by default all
+ *   tableTitle: string, accepts?: (instanceId: string) => boolean,
+ *   fields?: HTMLElement, title?: string, confirmLabel?: string }} args
+ *   `accepts`: which worksheets are offered, by default all; `fields`: further fields of the caller, above the target
  * @returns {Promise<{ kind: 'new' } | { kind: 'sheet', instanceId: string } | null>}
  *   `null` when cancelled.
  */
-export async function chooseWorksheetTarget({ dialog, instances, i18n, tableTitle, accepts = () => true }) {
+export async function chooseWorksheetTarget({ dialog, instances, i18n, tableTitle, accepts = () => true, fields, title, confirmLabel }) {
   const content = document.createElement('div');
   content.append(...cloneTemplate(TARGET_DIALOG_TEMPLATE));
+  if (fields) content.prepend(fields);
   const fieldset = /** @type {HTMLFieldSetElement} */ (content.querySelector('fieldset'));
   /** @type {HTMLElement} */ (fieldset.querySelector('legend')).textContent = tableTitle;
   const first = /** @type {HTMLLabelElement} */ (fieldset.querySelector('label'));
@@ -45,9 +47,9 @@ export async function chooseWorksheetTarget({ dialog, instances, i18n, tableTitl
   /** @type {{ kind: 'new' } | { kind: 'sheet', instanceId: string } | null} */
   let target = null;
   const ok = await dialog.form({
-    title: i18n.t('common.tableExport.target.title'),
+    title: title ?? i18n.t('common.tableExport.target.title'),
     content,
-    confirmLabel: i18n.t('common.tableExport.target.confirm'),
+    confirmLabel: confirmLabel ?? i18n.t('common.tableExport.target.confirm'),
     onConfirm(/** @type {HTMLElement} */ body) {
       const checked = /** @type {HTMLInputElement|null} */ (body.querySelector(`${RADIO}:checked`));
       const value = checked?.value ?? 'new';

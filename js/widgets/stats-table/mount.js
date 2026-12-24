@@ -4,7 +4,7 @@
  */
 import { renderStatsTable } from '../../core/stats-panel.js';
 import { attachTableExport } from '../../core/table-export/attach.js';
-import { statsTableDescriptor } from '../../core/table-export/stats-descriptor.js';
+import { seriesStatsTable, statsTableDescriptor } from '../../core/table-export/stats-descriptor.js';
 
 /**
  * @param {HTMLElement} root
@@ -24,8 +24,11 @@ export function mount(root, { props, services, effect }) {
   });
   const exporter = attachTableExport(root, {
     read: () => {
-      const d = statsTableDescriptor(props.rows, { t: (k, p) => i18n.t(k, p), confLevel: props.confLevel });
-      return d && props.table ? { ...d, link: { table: props.table, params: {} } } : d;
+      /** @type {(key: string, params?: object) => string} */
+      const t = (k, p) => i18n.t(k, p);
+      const d = statsTableDescriptor(props.rows, { t, confLevel: props.confLevel });
+      if (!d || !props.table) return d;
+      return { ...d, linked: seriesStatsTable(props.rows, t), link: { table: props.table, params: {} } };
     },
     ui: { ...services, services },
     effect: (fn) => effect(fn),

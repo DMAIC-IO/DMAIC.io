@@ -6,6 +6,7 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-utils.js';
 import { attachTableExport, MENU_TEMPLATE } from '../../js/core/table-export/attach.js';
 import { registerTableExportDirective } from '../../js/core/table-export/directive.js';
+import { CHART_FIELDS_TEMPLATE } from '../../js/core/table-link/chart-fields.js';
 import { registerTableLinkDirective } from '../../js/core/table-link/link-directive.js';
 import { createReactivity } from './fake-reactivity.js';
 
@@ -26,6 +27,9 @@ const TEXTS = {
   'common.tableExport.copyFailed': 'Kopieren nicht möglich.',
   'common.tableExport.toWorksheet': 'Ins Arbeitsblatt …',
   'common.tableExport.toLinked': 'Verknüpft ins Arbeitsblatt …',
+  'common.tableExport.chart.item': 'Diagramm aus Tabelle …',
+  'common.tableExport.chart.done': '{chart}: {table}, {worksheet}, {sheet}',
+  'modules.bar.name': 'Säulendiagramm',
   'common.tableExport.xlsx': 'Excel (.xlsx)',
   'common.tableExport.csv': 'CSV',
   'common.tableExport.json': 'JSON',
@@ -104,6 +108,21 @@ function setup(o = {}) {
   const menu = () => /** @type {HTMLElement} */ (host.querySelector('[role="menu"]'));
   const cleanup = () => { handle.destroy(); root.remove(); };
   return { rx, state, status, root, host, table, button, items, item, menu, calls, handle, cleanup, ui, io };
+}
+
+/** A linkable table with columns for a chart. */
+const CHARTABLE = () => ({
+  title: 'Statistik', columns: [{ key: 'k', label: 'Kennzahl' }, { key: 'a', label: 'A' }], rows: [['Mittelwert', 1.5]],
+  link: { table: 'stats', params: {} },
+});
+
+/** Inline the template of the chart fields once. */
+async function ensureChartTemplate() {
+  if (document.querySelector(`template[data-tpl="${CHART_FIELDS_TEMPLATE}"]`)) return;
+  const tpl = document.createElement('template');
+  tpl.setAttribute('data-tpl', CHART_FIELDS_TEMPLATE);
+  tpl.innerHTML = await (await fetch(new URL(`../../${CHART_FIELDS_TEMPLATE}`, import.meta.url), { cache: 'no-cache' })).text();
+  document.body.append(tpl);
 }
 
 /** A table that can be linked. */
@@ -260,6 +279,44 @@ suite('table-export-attach', () => {
       });
       assertDeepEqual(f.calls.emit, [], 'a new worksheet is shown when it is added');
       assertEqual(f.calls.notify[0].type, 'success');
+    } finally { f.cleanup(); }
+  });
+
+  test('chart item only for a linkable table with columns for a chart', async () => {
+    await ensureTemplate();
+    const f = setup({ data: LINKABLE() });
+    try {
+      assertEqual(f.item('chart'), undefined, 'columns without a key');
+      f.state.table = CHARTABLE();
+      await tick();
+      assertDeepEqual(f.items().map((b) => b.getAttribute('data-export')), ['copy', 'worksheet', 'link', 'chart', 'xlsx', 'csv', 'json']);
+      f.state.table = { ...CHARTABLE(), link: undefined };
+      await tick();
+      assertEqual(f.item('chart'), undefined, 'not linkable');
+    } finally { f.cleanup(); }
+    const g = setup({ readOnly: true, data: CHARTABLE() });
+    try {
+      g.button.click();
+      assertTrue(g.item('chart').disabled, 'read-only project');
+    } finally { g.cleanup(); }
+  });
+
+  test('chart flow links the table together with the chosen chart', async () => {
+    await ensureTemplate();
+    await ensureChartTemplate();
+    const f = setup({ data: CHARTABLE(), outcome: { status: 'done', value: { instanceId: 'ws9', sheetId: 's1', sheetName: 'S', created: false } } });
+    try {
+      f.button.click();
+      f.item('chart').click();
+      await tick(); await tick();
+      const asked = f.calls.choose[0];
+      assertEqual(typeof asked.accepts, 'function', 'only worksheets with links');
+      assertEqual(asked.fields.querySelectorAll('select').length, 3);
+      const { name, args } = f.calls.start[0];
+      assertEqual(name, 'linkTable');
+      assertDeepEqual(args.chart, { module: 'bar', x: 'k', y: 'a' });
+      assertDeepEqual(f.calls.emit, [], 'the new chart stays in front');
+      assertEqual(f.calls.notify[0].message, 'Säulendiagramm: Statistik, Rohdaten, S');
     } finally { f.cleanup(); }
   });
 
