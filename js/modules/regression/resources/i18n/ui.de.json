@@ -41,7 +41,7 @@
   "bandsUnavailableMultiX": "Bei mehreren X gibt es kein Band: Die Breite des Intervalls hängt von der Lage des Punkts im X-Raum ab, nicht von ŷ – im Diagramm „Ist vs. Soll“ ergibt das keine durchgehende Linie. Bänder gibt es bei einem numerischen X.",
   "bandsUnavailableCategorical": "Bei einem kategorialen X gibt es keine Kurve und damit kein Band. Bänder gibt es bei einem numerischen X.",
   "bandsUnavailableSaturated": "Das Modell ist gesättigt. Ohne Fehlerschätzung gibt es kein Band.",
-  "bandsUnavailableMixed": "Bei einem Split-Plot-Modell mit nicht balancierten Daten gibt es kein Band, weil es zwei Fehler hat.",
+  "bandsUnavailableSplitPlot": "Bei einem Split-Plot-Modell gibt es kein Band: Es hat zwei Fehler, das Band setzt einen einzigen voraus.",
   "scaleNoteY": "Kennzahlen auf der ln-Skala (ln y)",
   "scaleNoteX": "Modell mit ln x gerechnet, Kennzahlen auf y",
   "scaleNoteXY": "Kennzahlen auf der ln-Skala (ln y, ln x)",

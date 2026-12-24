@@ -282,13 +282,13 @@ export default createModule({
       get fit() { return activeResultOf(this.analysis, this.model.activeXKey); },
       /** Es gibt ein gezeigtes Ergebnis. */
       get hasFit() { return this.fit != null; },
-      /** Why the shown result has no bands (`multiX`, `categorical`, `saturated`), else `null`. */
+      /** Why the shown result has no bands (`multiX`, `categorical`, `saturated`, `splitPlot`), else `null`. */
       get bandsReason() { return bandsUnavailable(this.fit); },
       /** The band checkboxes have no effect on the shown plot. */
       get bandsDisabled() { return this.bandsReason !== null; },
       /** Hover text of the disabled band checkboxes; empty when they work. */
       get bandsTitle() {
-        const key = { multiX: 'bandsUnavailableMultiX', categorical: 'bandsUnavailableCategorical', saturated: 'bandsUnavailableSaturated', mixed: 'bandsUnavailableMixed' }[/** @type {string} */ (this.bandsReason)];
+        const key = { multiX: 'bandsUnavailableMultiX', categorical: 'bandsUnavailableCategorical', saturated: 'bandsUnavailableSaturated', splitPlot: 'bandsUnavailableSplitPlot' }[/** @type {string} */ (this.bandsReason)];
         return key ? this.t(key) : '';
       },
       /** Note that the statistics are on the ln scale; empty when not transformed. */

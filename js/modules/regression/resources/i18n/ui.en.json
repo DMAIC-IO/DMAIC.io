@@ -41,7 +41,7 @@
   "bandsUnavailableMultiX": "With several X there is no band: the interval width depends on the point's position in X space, not on ŷ, so the actual-vs-predicted plot has no continuous line. Bands are available with one numeric X.",
   "bandsUnavailableCategorical": "A categorical X has no curve and therefore no band. Bands are available with one numeric X.",
   "bandsUnavailableSaturated": "The model is saturated. Without an error estimate there is no band.",
-  "bandsUnavailableMixed": "A split-plot model of unbalanced data has no band because it has two errors.",
+  "bandsUnavailableSplitPlot": "A split-plot model has no band: it has two errors, and the band assumes a single one.",
   "scaleNoteY": "Statistics on the ln scale (ln y)",
   "scaleNoteX": "Model fitted on ln x, statistics on y",
   "scaleNoteXY": "Statistics on the ln scale (ln y, ln x)",

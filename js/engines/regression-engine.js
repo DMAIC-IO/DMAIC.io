@@ -1768,13 +1768,14 @@ function modelRow(result, xVals) {
 
 /**
  * Predict Y for given X values (multi-X polynomial), with prediction interval.
+ * Without a single standard error (saturated or split-plot model) there is no interval.
  * @param {Object} result — runMultiRegression result
  * @param {number[]} xVals — one value per X variable
  * @returns {{ yHat: number, piLow: number|null, piHigh: number|null }}
  */
 export function predictMulti(result, xVals) {
   const yVal = result.reg.predict(xVals);
-  if (!result.invXtX) return { yHat: yVal, piLow: null, piHigh: null };
+  if (!result.invXtX || result.Se === null) return { yHat: yVal, piLow: null, piHigh: null };
 
   const x0 = modelRow(result, xVals);
 
@@ -1854,7 +1855,7 @@ function _transformedBand(result, xVal, isPrediction) {
 }
 
 function _polyBand(result, xVal, isPrediction) {
-  if (!result.multiX || result.xCount !== 1 || !result.invXtX) return null;
+  if (!result.multiX || result.xCount !== 1 || !result.invXtX || result.Se === null) return null;
 
   const x0 = modelRow(result, [xVal]);
 

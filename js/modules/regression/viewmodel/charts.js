@@ -48,15 +48,16 @@ const pct = (conf, lang) => formatNumber(conf * 100, lang, { decimals: 0 });
  * a single exponential/logarithmic/power model, back-transformed).
  * With several X the interval width depends on the point's position in
  * X space (leverage), not on ŷ, so "actual vs. fitted" has no continuous band.
+ * A band assumes a single error, a split-plot model has two.
  * @param {any} r full result
- * @returns {'multiX'|'categorical'|'saturated'|'mixed'|null} `null` when bands can be drawn
+ * @returns {'multiX'|'categorical'|'saturated'|'splitPlot'|null} `null` when bands can be drawn
  */
 export function bandsUnavailable(r) {
   if (!r || !r.multiX) return null;
   if (r.saturated && r.xCount === 1) return 'saturated';
   if (r.xCount > 1) return 'multiX';
   if (typeof r.reg?.predict !== 'function') return 'categorical';
-  if (r.splitPlot?.mixed) return 'mixed';
+  if (r.splitPlot) return 'splitPlot';
   return null;
 }
 

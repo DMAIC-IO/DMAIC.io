@@ -12,6 +12,7 @@ import { effectsOf } from '../../../js/modules/regression/domain/effects.js';
 import { buildRecord } from '../../../js/modules/regression/domain/record.js';
 import { anovaView, coefView, effectsLines, kpisOf, splitPlotLines, tabsOf } from '../../../js/modules/regression/viewmodel/present.js';
 import { bandsUnavailable, scatterConfig, ssItemsOf } from '../../../js/modules/regression/viewmodel/charts.js';
+import { confidenceBand, predictionBand, predictMulti } from '../../../js/engines/regression-engine.js';
 import { regressionHandoverStack } from '../../../js/modules/doe-planner/domain/stacks.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
 import { checkTableDescriptor } from '../../../js/core/table-export/descriptor.js';
@@ -182,7 +183,7 @@ suite('regression split-plot: mixed model of unbalanced data', () => {
   test('one X: the curve follows the mixed model, there is no band', () => {
     const fit = fitOf({ colRefs: [ref('B')], polyDegree: 1, excludedTerms: [] }, missingRun());
     assertEqual(fit.splitPlot.reason, null);
-    assertEqual(bandsUnavailable(fit), 'mixed');
+    assertEqual(bandsUnavailable(fit), 'splitPlot');
     const { series } = /** @type {any} */ (scatterConfig(fit, { showCI: true, showPI: true, t, lang: 'en' }));
     assertDeepEqual(series.map((/** @type {any} */ s) => s.key), ['values', 'fit']);
   });
@@ -191,6 +192,41 @@ suite('regression split-plot: mixed model of unbalanced data', () => {
     const r = resultOf({ excludedTerms: [...SQUARES, 'A'] }, missingRun());
     assertEqual(r.splitPlot.reason, 'hierarchy');
     assertEqual(r.splitPlot.method, undefined);
+  });
+});
+
+suite('regression split-plot: no band with one X', () => {
+  /** Four whole plots, each with both levels of X. */
+  const ONE_X = { A: [10, 20, 10, 20, 10, 20, 10, 20], y: [50, 56, 53, 60, 47, 52, 51, 58], wp: [1, 1, 2, 2, 3, 3, 4, 4] };
+  const rest = { colRefs: [ref('A')], polyDegree: 1, excludedTerms: [] };
+  const keys = (/** @type {any} */ fit) => /** @type {any} */ (scatterConfig(fit, { showCI: true, showPI: true, t, lang: 'en' })).series.map((/** @type {any} */ s) => s.key);
+
+  test('balanced data: tests as before, but neither band', () => {
+    const fit = fitOf(rest, /** @type {any} */ (ONE_X));
+    assertEqual(fit.splitPlot.reason, null);
+    assertClose(fit.reg.predict([15]), 53.375, 1e-9);
+    assertClose(fit.coefDetails[1].se, 0.04787135538781692, 1e-9);
+    assertEqual(bandsUnavailable(fit), 'splitPlot');
+    assertDeepEqual(keys(fit), ['values', 'fit']);
+    assertDeepEqual([confidenceBand(fit, 15), predictionBand(fit, 15)], [null, null]);
+    assertDeepEqual(predictMulti(fit, [15]), { yHat: fit.reg.predict([15]), piLow: null, piHigh: null });
+    assertDeepEqual(predictAt(fit, { A: 15 }).piLow, null);
+  });
+
+  test('a split-plot model without tests has no band either', () => {
+    const fit = fitOf(rest, /** @type {any} */ ({ ...ONE_X, wp: [1, 2, 3, 4, 5, 6, 7, 8] }));
+    assertEqual(fit.splitPlot.reason, 'singleRunPlots');
+    assertEqual(bandsUnavailable(fit), 'splitPlot');
+    assertDeepEqual(keys(fit), ['values', 'fit']);
+  });
+
+  test('the same data without a whole plot column keep their bands', () => {
+    const fit = fitOf({ ...rest, wholePlotRef: null }, /** @type {any} */ (ONE_X));
+    assertEqual(bandsUnavailable(fit), null);
+    assertDeepEqual(keys(fit), ['values', 'fit', 'ci', 'ci#2', 'pi', 'pi#2']);
+    const { lower, upper } = /** @type {any} */ (confidenceBand(fit, 15));
+    assertClose(lower, 50.785672761157564, 1e-9);
+    assertClose(upper, 55.96432723884255, 1e-9);
   });
 });
 
