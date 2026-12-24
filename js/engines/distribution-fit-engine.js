@@ -579,6 +579,19 @@ export function distributionFunctions(id, params) {
 // ─── Main Analysis Function ──────────────────────────────────
 
 /**
+ * Puts a binomial distribution with an estimated n directly behind the last
+ * continuous distribution that fits (p >= 0.05). With its free n it fits any
+ * integers with little scatter, so its p-value does not tell counts from
+ * rounded measurements. Only the order changes.
+ * @param {{ name: string, type: string, score: number|null }[]} results sorted, changed in place
+ */
+function binomialBehindContinuous(results) {
+  const from = results.findIndex(r => r.name === 'Binomial');
+  const last = results.map(r => r.type === 'cont' && r.score !== null && r.score >= 0.05).lastIndexOf(true);
+  if (from >= 0 && from < last) results.splice(last, 0, ...results.splice(from, 1));
+}
+
+/**
  * Fit multiple distributions to data and rank by GOF test p-value. `score` is
  * that p-value, or null when the fit cannot be tested.
  * @param {number[]} data - Array of numeric values (at least 5)
@@ -633,6 +646,7 @@ export function runDistributionFit(data, dataType = 'auto', trials = null) {
   // Without a p-value a fit is not testable and ranks behind all tested ones.
   for (const r of results) if (!Number.isFinite(r.score)) r.score = null;
   results.sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
+  if (both && trials === null) binomialBehindContinuous(results);
 
   const normalityTests = [shapiroWilk(data), andersonDarling(data), jarqueBera(data), dagostinoPearson(data)].filter(Boolean);
 

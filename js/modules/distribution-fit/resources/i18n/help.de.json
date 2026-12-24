@@ -18,7 +18,7 @@
             "Datentyp erkennen: Auto-Erkennung (ganzzahlig → diskret, sonst stetig) oder manuelle Wahl",
             "Parameterschätzung: Maximum-Likelihood / Momentenmethode für jede Verteilung",
             "Goodness-of-Fit: Kolmogorov-Smirnov (stetige) bzw. Chi²-Anpassungstest (diskrete)",
-            "Ranking nach p-Wert: höchster p-Wert = beste Anpassung, sofern p ≥ 0.05",
+            "Ranking nach p-Wert: höchster p-Wert = beste Anpassung, sofern p ≥ 0.05; Ausnahme: Binomialverteilung mit geschätztem n bei Auto (siehe Häufige Fehler)",
             "Normalitäts-Tiefenanalyse: Shapiro-Wilk, Anderson-Darling, Jarque-Bera, D'Agostino-Pearson"
           ]
         },
@@ -159,7 +159,7 @@
             "Zu kleine Stichprobe: GOF-Tests haben geringe Power bei n < 30. Ein nicht-signifikantes Ergebnis bedeutet nicht, dass die Verteilung passt.",
             "Mehrfachtests: 7 Verteilungen werden parallel getestet — der Best Fit kann zufällig gut aussehen. Immer die fachliche Plausibilität prüfen.",
             "Datentyp ignorieren: Poisson/Binomial nur für ganzzahlige Zähldaten sinnvoll. Stetige Daten nicht als diskret testen.",
-            "Bekanntes n nicht eintragen: Bei fehlerhaften Teilen je Stichprobe ist n bekannt. Ohne Eintrag schätzt das Modul n, und die Binomialverteilung kann auch bei gerundeten Messwerten vorn stehen.",
+            "Bekanntes n nicht eintragen: Bei fehlerhaften Teilen je Stichprobe ist n bekannt. Ohne Eintrag schätzt das Modul n, und die Binomialverteilung passt dann auch zu gerundeten Messwerten. Bei Auto steht sie deshalb hinter jeder stetigen Verteilung mit p ≥ 0,05, auch wenn ihr p-Wert größer ist.",
             "p > 0.05 ≠ Beweis: Ein hoher p-Wert beweist nicht, dass die Verteilung korrekt ist — er sagt nur, dass die Daten nicht dagegen sprechen.",
             "Ausreißer: Einzelne Extremwerte können die Parameterschätzung stark verzerren. Daten vorher auf Ausreißer prüfen."
           ]
