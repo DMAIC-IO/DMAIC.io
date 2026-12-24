@@ -35,6 +35,7 @@ const SCHEMA_GOLDENS = [
   'v2.10.0_schema_project.json',
   'v2.11.0_schema_project.json',
   'v2.12.0_schema_project.json',
+  'v2.13.0_schema_project.json',
 ];
 const CURRENT = SCHEMA_GOLDENS[SCHEMA_GOLDENS.length - 1];
 
@@ -117,12 +118,7 @@ const ADDED_WITHOUT_BUMP = {
  * tests fail until its golden is generated and registered.
  * @type {Record<string, string>}
  */
-const ADDED_SINCE_GOLDEN = {
-  'benefit-tracking': '2.13.0',
-  brainwriting: '2.13.0',
-  'dot-plot': '2.13.0',
-  'risk-register': '2.13.0',
-};
+const ADDED_SINCE_GOLDEN = {};
 
 /** The modules the newest golden has to carry. @returns {string[]} */
 const expectedInNewest = () => [...CONVERTED]

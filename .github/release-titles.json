@@ -218,5 +218,9 @@
   "2.12.0": {
     "de": "Lösungsauswahl, Datenerhebungsplan, attributive Prozessfähigkeit",
     "en": "Solution selection, data collection plan, attribute capability"
+  },
+  "2.13.0": {
+    "de": "Risikoregister, Nutzenverfolgung, Punktdiagramm",
+    "en": "Risk register, benefit tracking, dot plot"
   }
 }
