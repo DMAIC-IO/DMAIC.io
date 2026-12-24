@@ -3,7 +3,7 @@
  * (domain/posthoc.js). Reine Rechnung auf den Engines.
  */
 import {
-  fTest, leveneTest, mannWhitneyU, hodgesLehmann, tukeyHSD, gamesHowell,
+  fTest, mannWhitneyU, hodgesLehmann, tukeyHSD, gamesHowell,
 } from '../../../engines/hypothesis-test-engine.js';
 
 /**
@@ -24,25 +24,35 @@ export function simultaneousPairwise(groups, alpha, meanTest) {
 }
 
 /**
- * Bonferroni-Paarvergleiche: Varianzfragen und der Rangweg.
+ * Pairwise comparisons of k variances from the multiple comparisons of
+ * Banga & Fox. The p-values already account for the number of pairs.
+ * @param {ReturnType<typeof import('../../../engines/hypothesis-test-engine.js').bonettMultipleComparisons>} spread
+ */
+export function spreadPairwise(spread) {
+  const comparisons = spread.comparisons.map(c => ({
+    i: c.i, j: c.j, p: null, pAdj: c.pAdj, ci: null, equal: c.pAdj >= spread.alpha,
+  }));
+  const letters = compactLetterDisplay(spread.k, comparisons);
+  return { comparisons, letters, m: comparisons.length, methodName: spread.testName, isRank: false, simultaneous: true };
+}
+
+/**
+ * Bonferroni-Paarvergleiche: Varianzen normalverteilter Gruppen und der Rangweg.
  * @param {number[][]} groups
  * @param {number} alpha
  * @param {boolean} isVariance
- * @param {boolean} isNormal
  */
-export function bonferroniPairwise(groups, alpha, isVariance, isNormal) {
+export function bonferroniPairwise(groups, alpha, isVariance) {
   const k = groups.length;
   const m = k * (k - 1) / 2;
-  const methodName = isVariance
-    ? (isNormal ? 'F-Test' : 'Levene Test (Brown-Forsythe)')
-    : 'Mann-Whitney U Test';
+  const methodName = isVariance ? 'F-Test' : 'Mann-Whitney U Test';
 
   const comparisons = [];
   for (let i = 0; i < k; i++) {
     for (let j = i + 1; j < k; j++) {
       let r;
       if (isVariance) {
-        r = isNormal ? fTest(groups[i], groups[j], 'two-sided', alpha) : leveneTest(groups[i], groups[j], alpha);
+        r = fTest(groups[i], groups[j], 'two-sided', alpha);
       } else {
         r = mannWhitneyU(groups[i], groups[j], 'two-sided', alpha);
       }

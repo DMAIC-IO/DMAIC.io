@@ -156,6 +156,7 @@
   "ciLower": "lower",
   "ciUpper": "upper",
   "tipGroupCi": "Confidence interval of the group mean: from the pooled standard deviation (Fisher) or the group's own standard deviation (Welch)",
+  "pairwiseAdjustedHint": "p-values already corrected for all {m} pairs",
   "pairwiseSimultaneousHint": "Simultaneous CIs, family confidence {level} %",
   "sectionResiduals": "Residual Plots",
   "residuals": "Residual",

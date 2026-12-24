@@ -501,6 +501,7 @@ suite('present: multiple comparisons of k variances', () => {
     const t = await loadRealT();
     const a = run(SKEWED_GROUPS);
     const r = presentResult(a, t, model);
+    assertEqual(r.pairwise.hint, t('pairwiseAdjustedHint', { m: 3 }), 'adjusted p-values, no intervals');
     assertEqual(r.main.sdIntervalHeader, t('sdIntervalHeader'));
     assertTrue(/^\[\d+\.\d{4}; \d+\.\d{4}\]$/.test(r.main.groupRows[0].sdInterval), r.main.groupRows[0].sdInterval);
     assertEqual(r.secondary.title, t('sectionSecondarySpread'));

@@ -166,7 +166,7 @@
       "sdInterval": "Comparison interval for the standard deviation by Banga & Fox, only for variances with at least three groups that are not normal. If the intervals of two groups do not overlap, their spread differs significantly. Not a confidence interval for σ; “–” when the group is too small or the group sizes are too different. Column “Comparison interval σ”."
     },
     "PairwiseCell": {
-      "text": "The Bonferroni-corrected p-value of the pair: p · m, at most 1, with m = k(k − 1)/2 pairs. From α upwards the pair counts as not significantly different, below as significant. “—” in empty cells."
+      "text": "The p-value of the pair, corrected for the number of pairs. The line above names the method: Tukey or Games-Howell for means, Banga & Fox for variances of non-normal groups, otherwise Bonferroni (p · m, at most 1, with m = k(k − 1)/2 pairs). From α upwards the pair counts as not significantly different, below as significant. “—” in empty cells."
     },
     "PowerInfo": {
       "requiredLine": "The line “Required n”, “per group” for two samples (equally sized groups): the smallest n between 4 and 5000 at which the power reaches the goal. If the goal is not reached by 5000, it reads “> 5,000” (German “> 5.000”). If the effect in the data does not lie in the chosen test direction, the line says that no sample size is enough instead of giving a number. The number is followed by “Achieved” or “Not achieved” for the current power."

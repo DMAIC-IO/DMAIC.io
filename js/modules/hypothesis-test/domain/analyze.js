@@ -18,7 +18,7 @@ import { shapiroWilk, andersonDarling, descriptiveStats } from '../../../engines
 import { tInv, chi2Inv } from '../../../engines/math-utils.js';
 import { isNormalByAD, meanRoute, kMeanRoute, varianceRoute, isConstant, ciContains } from './routing.js';
 import { computePower } from './power.js';
-import { simultaneousPairwise, bonferroniPairwise } from './posthoc.js';
+import { simultaneousPairwise, bonferroniPairwise, spreadPairwise } from './posthoc.js';
 import { analyzeEquivalence } from './equivalence.js';
 
 /**
@@ -545,13 +545,12 @@ function analyzeK(input, deps) {
   // Welch-ANOVA bei einer Gruppe ohne Streuung oder n_i < 2 — „nicht
   // berechenbar“, wie bei einer und zwei Stichproben.
   let sws, ads, groupNormal, allNormal;
-  let algo, r, varEquality = null, secondary = null, parametric, meanTest = null, spread = null;
+  let algo, r, varEquality = null, secondary = null, meanTest = null, spread = null;
   try {
     sws = groups.map(g => shapiroWilk(g));
     ads = groups.map(g => andersonDarling(g));
     groupNormal = ads.map(ad => isNormalByAD(ad, alpha));
     allNormal = groupNormal.every(Boolean);
-    parametric = allNormal;
 
     if (isVariance) {
       if (allNormal) { algo = { name: "Bartlett's Test" }; r = bartlettTest(groups, alpha); }
@@ -573,7 +572,6 @@ function analyzeK(input, deps) {
       varEquality = { varsEqual: !lev.reject, test: outcome(lev), trailLabelKey: 'varEqualLabel', trailYes: equalVariances };
       const sizes = groups.map(g => g.length);
       meanTest = kMeanRoute(allNormal, sizes, equalVariances);
-      parametric = meanTest !== 'kruskal';
       if (meanTest === 'fisher') { algo = { name: 'One-Way ANOVA' }; r = oneWayANOVA(groups, alpha); }
       else if (meanTest === 'welch') { algo = { name: 'Welch ANOVA' }; r = welchANOVA(groups, alpha); }
       else { algo = { name: 'Kruskal-Wallis Test' }; r = kruskalWallis(groups, alpha); }
@@ -596,8 +594,11 @@ function analyzeK(input, deps) {
         console.error('[hypothesis-test] pairwise comparisons failed:', err);
         pairwise = null;
       }
+    } else if (isVariance && !allNormal) {
+      // Same method as the intervals for σ; without them there is no pairwise section
+      pairwise = spread ? spreadPairwise(spread) : null;
     } else {
-      pairwise = bonferroniPairwise(groups, alpha, isVariance, parametric);
+      pairwise = bonferroniPairwise(groups, alpha, isVariance);
     }
   }
   if (pairwise) pairwise = { ...pairwise, algoId: algoIdOf(pairwise.methodName) };

@@ -1,6 +1,6 @@
 import { suite, test, assertEqual, assertDeepEqual, assertClose, assertTrue, assertThrows } from '../test-utils.js';
-import { fTest, leveneTest, mannWhitneyU } from '../../js/engines/hypothesis-test-engine.js';
-import { simultaneousPairwise, bonferroniPairwise, compactLetterDisplay } from '../../js/modules/hypothesis-test/domain/posthoc.js';
+import { fTest, bonettMultipleComparisons, mannWhitneyU } from '../../js/engines/hypothesis-test-engine.js';
+import { simultaneousPairwise, bonferroniPairwise, spreadPairwise, compactLetterDisplay } from '../../js/modules/hypothesis-test/domain/posthoc.js';
 
 async function loadFixture(path) {
   const resp = await fetch(new URL(path, import.meta.url));
@@ -28,7 +28,7 @@ suite('posthoc', () => {
   });
   test('Bonferroni Rangweg hat Hodges-Lehmann-Intervalle', () => {
     const g = [[1, 2, 3, 4], [2, 3, 4, 5], [6, 7, 8, 9]];
-    const r = bonferroniPairwise(g, 0.05, false, false);
+    const r = bonferroniPairwise(g, 0.05, false);
     assertEqual(r.m, 3);
     assertEqual(r.isRank, true);
     assertEqual(r.comparisons.every((x) => Array.isArray(x.ci)), true);
@@ -98,7 +98,7 @@ suite('posthoc — Bonferroni-Pfade', () => {
   const G = [[10.1, 10.4, 9.8, 10.2, 10.0], [10.9, 11.2, 10.7, 11.0, 10.8], [10.0, 10.5, 9.9, 10.3, 10.1]];
 
   test('Rangweg: pAdj = min(1, p · m) aus Mann-Whitney, Gleichwertigkeit gegen α', () => {
-    const r = bonferroniPairwise(G, 0.05, false, false);
+    const r = bonferroniPairwise(G, 0.05, false);
     assertEqual(r.methodName, 'Mann-Whitney U Test');
     assertEqual(r.simultaneous, false);
     assertEqual(r.m, 3);
@@ -113,7 +113,7 @@ suite('posthoc — Bonferroni-Pfade', () => {
   });
 
   test('Varianzfrage, normal: F-Test je Paar, kein Intervall, kein Rangweg', () => {
-    const r = bonferroniPairwise(G, 0.05, true, true);
+    const r = bonferroniPairwise(G, 0.05, true);
     assertEqual(r.methodName, 'F-Test');
     assertEqual(r.isRank, false);
     for (const c of r.comparisons) {
@@ -124,18 +124,21 @@ suite('posthoc — Bonferroni-Pfade', () => {
     assertLettersMatch(r);
   });
 
-  test('Varianzfrage, nicht normal: Levene (Brown-Forsythe) je Paar', () => {
-    const r = bonferroniPairwise(G, 0.05, true, false);
-    assertEqual(r.methodName, 'Levene Test (Brown-Forsythe)');
-    for (const c of r.comparisons) {
-      const p = leveneTest(G[c.i], G[c.j], 0.05).pValue;
-      assertClose(c.pAdj, Math.min(1, p * 3), 1e-12);
-    }
+  test('variances, not normal: adjusted p-values and letters of the multiple comparisons', () => {
+    const mc = bonettMultipleComparisons([G[0], G[1], G[2].map((v) => 10 + (v - 10) * 40)], 0.05);
+    const r = spreadPairwise(mc);
+    assertEqual(r.methodName, 'Bonett Multiple Comparisons');
+    assertEqual(r.simultaneous, true);
+    assertEqual(r.m, 3);
+    assertDeepEqual(r.comparisons.map((c) => c.pAdj), mc.comparisons.map((c) => c.pAdj));
+    assertTrue(r.comparisons.every((c) => c.p === null && c.ci === null), 'adjusted p-values only');
+    assertDeepEqual(r.letters, ['a', 'a', 'b']);
+    assertLettersMatch(r);
   });
 
   test('pAdj wird bei 1 gekappt', () => {
     const same = [[1, 2, 3, 4], [1, 2, 3, 4.01], [1, 2, 3, 3.99]];
-    const r = bonferroniPairwise(same, 0.05, true, true);
+    const r = bonferroniPairwise(same, 0.05, true);
     assertTrue(r.comparisons.every((c) => c.pAdj <= 1), 'alle ≤ 1');
     assertDeepEqual(r.letters, ['a', 'a', 'a']);
   });

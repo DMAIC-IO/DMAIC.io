@@ -166,7 +166,7 @@
       "sdInterval": "Vergleichsintervall der Standardabweichung nach Banga & Fox, nur bei Varianzen mit mindestens drei Gruppen ohne Normalverteilung. Überschneiden sich die Intervalle zweier Gruppen nicht, streuen sie signifikant verschieden. Kein Konfidenzintervall für σ; „–“, wenn die Gruppe zu klein ist oder die Gruppengrößen zu verschieden sind. Spalte „Vergleichsintervall σ“."
     },
     "PairwiseCell": {
-      "text": "Der Bonferroni-korrigierte p-Wert der Paarung: p · m, höchstens 1, mit m = k(k − 1)/2 Paaren. Ab α gilt das Paar als nicht signifikant unterschiedlich, darunter als signifikant. „—“ in leeren Zellen."
+      "text": "Der p-Wert der Paarung, korrigiert für die Zahl der Paare. Die Zeile darüber nennt das Verfahren: Tukey oder Games-Howell bei Mittelwerten, Banga & Fox bei Varianzen ohne Normalverteilung, sonst Bonferroni (p · m, höchstens 1, mit m = k(k − 1)/2 Paaren). Ab α gilt das Paar als nicht signifikant unterschiedlich, darunter als signifikant. „—“ in leeren Zellen."
     },
     "PowerInfo": {
       "requiredLine": "Die Zeile „Benötigtes n“, bei zwei Stichproben „je Gruppe“ (gleich große Gruppen): das kleinste n zwischen 4 und 5000, bei dem die Power das Ziel erreicht. Wird das Ziel bis 5000 nicht erreicht, steht „> 5.000“ (englisch „> 5,000“). Liegt der Effekt in den Daten nicht in der gewählten Testrichtung, steht statt der Zahl, dass kein Stichprobenumfang ausreicht. Hinter der Zahl steht „Erreicht“ oder „Nicht erreicht“ für die aktuelle Power."

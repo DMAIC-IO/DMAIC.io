@@ -156,6 +156,7 @@
   "ciLower": "untere Grenze",
   "ciUpper": "obere Grenze",
   "tipGroupCi": "Konfidenzintervall des Gruppenmittelwerts: mit gepoolter Standardabweichung (Fisher) bzw. der eigenen Standardabweichung der Gruppe (Welch)",
+  "pairwiseAdjustedHint": "p-Werte bereits für alle {m} Paare korrigiert",
   "pairwiseSimultaneousHint": "Simultane KI, Familien-Konfidenz {level} %",
   "sectionResiduals": "Residuenplots",
   "residuals": "Residuum",

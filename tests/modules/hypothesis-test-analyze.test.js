@@ -276,12 +276,16 @@ suite('analyze — Varianzwege', () => {
     assertEqual(r.anova.rows, null);
   });
 
-  test('k Gruppen, nicht normal: Levene (Brown-Forsythe) mit Levene-Paarvergleichen', () => {
+  test('k Gruppen, nicht normal: Levene (Brown-Forsythe) mit Paarvergleichen nach Banga & Fox', () => {
     const r = analyze({ ...VAR, testType: 'k', samples: smp(...SKEWED_GROUPS) });
     const e = leveneTestK(SKEWED_GROUPS, 0.05);
     assertEqual(r.route.name, 'Levene Test (Brown-Forsythe)');
     assertClose(r.main.p, e.pValue, 1e-12);
-    assertEqual(r.pairwise.methodName, 'Levene Test (Brown-Forsythe)');
+    const mc = bonettMultipleComparisons(SKEWED_GROUPS, 0.05);
+    assertEqual(r.pairwise.methodName, 'Bonett Multiple Comparisons');
+    assertEqual(r.pairwise.algoId, 'bonett-multiple-comparisons');
+    assertDeepEqual(r.pairwise.comparisons.map((c) => c.pAdj), mc.comparisons.map((c) => c.pAdj));
+    assertEqual(r.pairwise.comparisons.every((c) => c.p === null && c.equal === (c.pAdj >= 0.05)), true);
     assertEqual(r.pairwise.isRank, false);
     assertEqual(r.pairwise.comparisons.every((c) => c.ci === null), true);
   });

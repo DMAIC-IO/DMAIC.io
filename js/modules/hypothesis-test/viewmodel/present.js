@@ -635,13 +635,14 @@ function pairwiseSection(a, t, lang) {
     }
     rows.push({ head: names[i], cells });
   }
-  const methodHint = simultaneous
+  const hasCi = comparisons.some(c => c.ci);
+  const methodHint = simultaneous && !hasCi ? t('pairwiseAdjustedHint', { m }) : simultaneous
     ? t('pairwiseSimultaneousHint', { level: Math.round((1 - a.alpha) * 100) })
     : t('pairwiseHint', { m });
   return {
     methodName,
     methodAlgoId: labId(methodName),
-    hint: comparisons.some(c => c.ci)
+    hint: hasCi
       ? `${methodHint}; ${t(isRank ? 'pairwiseShiftCiHint' : 'pairwiseCiHint')}`
       : methodHint,
     headers: names.slice(),
