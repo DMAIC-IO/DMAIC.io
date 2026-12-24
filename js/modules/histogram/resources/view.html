@@ -41,7 +41,7 @@
     <template x-if="hasSeries">
       <div class="histogram__chart-area" data-ref="chart-area">
         <div class="histogram__chart" data-ref="chart" x-widget="histogram-chart" x-widget-config="histogram" x-widget-value="model.histogramChart"></div>
-        <div data-ref="stats-panel" x-show="model.showStats" x-widget="stats-table" x-widget-rows="stats" x-widget-conf-level="model.confLevel"></div>
+        <div data-ref="stats-panel" x-show="model.showStats" x-widget="stats-table" x-widget-rows="stats" x-widget-conf-level="model.confLevel" x-widget-table="'stats'"></div>
       </div>
     </template>
   </div>

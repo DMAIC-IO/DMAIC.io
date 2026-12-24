@@ -344,6 +344,10 @@ suite('process-capability: Viewmodel im Browser', () => {
     assertDeepEqual([stats.link, ppm.link], [{ table: 'stats', params: {} }, { table: 'ppm', params: {} }]);
     assertTrue(h.container.querySelector('[x-table-export="statsTableExport"] table.pc__stats-table') !== null, 'Kenngrößen ohne x-table-export');
     assertTrue(h.container.querySelector('[x-table-export="ppmTableExport"] table.pc__ppm-table') !== null, 'PPM ohne x-table-export');
+    const indices = plain(vm.indicesTableExport());
+    assertEqual(indices.link.table, 'indices');
+    assertDeepEqual(indices.rows.map((r) => r[1]), ['Cp', 'Cpk', 'Pp', 'Ppk'].map((k) => vm.result[k]));
+    assertTrue(h.container.querySelector('[x-table-export="indicesTableExport"] [data-ref="kpi-main"]') !== null, 'index cards without a table menu');
 
     const h2 = await mount(stored({}, { usl: null }));
     const ppm2 = plain(h2.vm().ppmTableExport());

@@ -15,5 +15,7 @@ export default defineWidget({
       ci: object({ mean: interval, variance: interval, stddev: interval }),
     })),
     confLevel: number({ exclusiveMin: 0, exclusiveMax: 100 }),
+    /** name of the linkable table in the module's `tables`; without it the table menu offers no link */
+    table: text({ optional: true }),
   },
 });

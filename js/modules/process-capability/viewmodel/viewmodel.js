@@ -20,7 +20,7 @@ import { DISTRIBUTIONS, MIN_CHECK, isDistribution } from '../domain/evaluate.js'
 import { densityCurve, probabilityValues } from '../domain/charts.js';
 import { subgroupAllowed } from '../domain/columns.js';
 import { fmt as fmtIn, fmtZ as fmtZIn, fmtFraction as fmtFractionIn, fmtDec as fmtDecIn, fmtLambda as fmtLambdaIn } from '../domain/format.js';
-import { evaluationCells, ppmTable, statsTable } from '../domain/tables.js';
+import { evaluationCells, ppmTable, statsTable, indicesTable } from '../domain/tables.js';
 import { getChartType } from '../../../engines/control-chart-engine.js';
 import { fromExample } from '../io/example.js';
 
@@ -451,6 +451,12 @@ export default createModule({
       statsTableExport() {
         return linkable(statsTable(this.result, this.t, this.withinLabel), { table: 'stats', params: {} });
       },
+
+      /**
+       * The capability indices for the table menu of the cards; `null` without a result.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      indicesTableExport() { return linkable(indicesTable(this.result, this.t), { table: 'indices', params: {} }); },
 
       /**
        * The PPM table for the table menu; `null` without a result.

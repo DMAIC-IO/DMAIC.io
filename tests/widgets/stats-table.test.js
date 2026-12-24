@@ -38,6 +38,21 @@ async function host(extra = {}) {
 }
 
 suite('Widget stats-table', () => {
+  test('offers the link only when the module names its table', () => {
+    const linkRow = (props) => {
+      const root = document.createElement('div');
+      const handle = mountStatsTable(root, {
+        props: { rows: computeSeriesStats([{ name: 'A', values: [1, 2, 3] }]), confLevel: 95, ...props },
+        services: { i18n }, effect: (fn) => fn(),
+      });
+      const found = root.querySelector('[data-export="link"]') !== null;
+      handle.destroy();
+      return found;
+    };
+    assertEqual(linkRow({}), false);
+    assertEqual(linkRow({ table: 'stats' }), true);
+  });
+
   test('zeichnet die Tabelle mit Dezimalkomma', async () => {
     const { root } = await host();
     assertEqual(root.querySelector('td[data-stat="mean"]').textContent.startsWith('2,5000'), true);

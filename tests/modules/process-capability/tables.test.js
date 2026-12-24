@@ -44,8 +44,21 @@ suite('process-capability linkable tables', () => {
     assertTrue(names.includes('statStddevWithin'), names.join());
   });
 
+  test('indices: always four rows, values and bounds of the result', () => {
+    const both = make({ lsl: 9.5, usl: 10.5 });
+    const { result } = derivedReader(both, SRC, t)('analysis');
+    const d = build(both, 'indices');
+    assertDeepEqual(d.columns.map((c) => c.key), ['index', 'value', 'lower', 'upper']);
+    assertDeepEqual(d.rows, ['Cp', 'Cpk', 'Pp', 'Ppk'].map((k) => [k, result[k], ...result[`${k}CI`]]));
+    const lower = build(make({ lsl: 9.5 }), 'indices');
+    assertDeepEqual(lower.rows.map((r) => r[0]), ['Cp', 'Cpk', 'Pp', 'Ppk']);
+    assertDeepEqual(lower.rows[0], ['Cp', null, null, null], 'Cp needs both limits');
+    assertEqual(typeof lower.rows[1][1], 'number');
+  });
+
   test('no result without data', () => {
     const m = new State();
+    assertEqual(build(m, 'indices'), null);
     assertEqual(build(m, 'stats'), null);
     assertEqual(build(m, 'ppm'), null);
   });

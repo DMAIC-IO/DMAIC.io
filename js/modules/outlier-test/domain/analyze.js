@@ -226,6 +226,22 @@ export function flaggedOf(analysis, id) {
 }
 
 /**
+ * Je markiertem Punkt die Verfahren, die ihn markiert haben.
+ * @param {Analysis} analysis @returns {Map<number, Set<string>>}
+ */
+export function flagsByIndex(analysis) {
+  /** @type {Map<number, Set<string>>} */
+  const map = new Map();
+  for (const id of ALL_METHODS) {
+    for (const i of flaggedOf(analysis, id)) {
+      if (!map.has(i)) map.set(i, new Set());
+      /** @type {Set<string>} */ (map.get(i)).add(id);
+    }
+  }
+  return map;
+}
+
+/**
  * Das Ergebnis für den API-Client (ohne Diagrammdaten), je gerechnetem
  * Verfahren in der Reihenfolge von `ALL_METHODS`.
  * @param {number[]} values die verwerteten Zahlen

@@ -205,7 +205,8 @@ suite('outlier-test: Viewmodel im Browser', () => {
     const flagged = plain(vm.flaggedTableExport());
     assertEqual(flagged.title, tr('sectionFlagged'));
     const shorts = vm.flaggedHeaders.map((x) => x.short);
-    assertDeepEqual(flagged.columns, [
+    assertDeepEqual(flagged.link, { table: 'flagged', params: {} });
+    assertDeepEqual(flagged.columns.map(({ label, type }) => ({ label, type })), [
       { label: '#', type: 'numeric' },
       { label: tr('value'), type: 'numeric' },
       ...shorts.map((label) => ({ label, type: 'text' })),
@@ -222,7 +223,8 @@ suite('outlier-test: Viewmodel im Browser', () => {
 
     const steps = plain(vm.esdStepsTableExport());
     assertEqual(steps.title, tr('mESD'));
-    assertDeepEqual(steps.columns, [
+    assertDeepEqual(steps.link, { table: 'esdSteps', params: {} });
+    assertDeepEqual(steps.columns.map(({ label, type }) => ({ label, type })), [
       { label: tr('symStep'), type: 'numeric' },
       { label: tr('value'), type: 'numeric' },
       { label: tr('symR'), type: 'numeric' },

@@ -14,9 +14,11 @@ import { State } from '../domain/model.js';
 import {
   ALL_METHODS, VALID_SIDES, inputValues, analyze, chartMethodOptions, effectiveChartMethod,
 } from '../domain/analyze.js';
+import { methodLabel } from '../domain/labels.js';
+import { flaggedTable as flaggedPoints, esdStepsTable } from '../domain/tables.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import {
-  SIDE_LABEL_KEYS, methodLabel, summaryKpis, chartSegs, methodCards, flaggedTable, chartConfig,
-  flaggedTableDescriptor, esdStepsTableDescriptor,
+  SIDE_LABEL_KEYS, summaryKpis, chartSegs, methodCards, flaggedTable, chartConfig,
 } from './present.js';
 
 /** @typedef {import('../domain/model.types.js').ToggleMethodCommand['method']} MethodId */
@@ -86,7 +88,7 @@ export default createModule({
        * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
        */
       flaggedTableExport() {
-        return this.hasResult ? flaggedTableDescriptor(this.values, this.analysis, this.t) : null;
+        return this.hasResult ? linkable(flaggedPoints(this.values, this.analysis, this.t), { table: 'flagged', params: {} }) : null;
       },
       /**
        * Export descriptor of the generalized-ESD step table, raw values; null
@@ -94,7 +96,7 @@ export default createModule({
        * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
        */
       esdStepsTableExport() {
-        return this.hasResult ? esdStepsTableDescriptor(this.analysis, this.t) : null;
+        return this.hasResult ? linkable(esdStepsTable(this.analysis, this.t), { table: 'esdSteps', params: {} }) : null;
       },
       /** Konfiguration des Diagramms; `null` ohne Rechnung. */
       get ivp() {

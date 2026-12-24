@@ -98,11 +98,38 @@ export function ppmTable(r, t) {
   };
 }
 
+/** The indices, by the names of the result. */
+const INDICES = Object.freeze(['Cp', 'Cpk', 'Pp', 'Ppk']);
+
+/**
+ * The capability indices with their confidence bounds, as the cards show them.
+ * Always four rows: an index that does not exist is empty.
+ * @param {any} r result of the analysis, `null` without one
+ * @param {T} t
+ * @returns {TableDescriptor|null}
+ */
+export function indicesTable(r, t) {
+  if (!r) return null;
+  return {
+    title: t('indicesTitle'),
+    columns: [
+      { key: 'index', label: t('indicesColIndex'), type: 'text' },
+      { key: 'value', label: t('indicesColValue'), type: 'numeric' },
+      { key: 'lower', label: t('common.tableExport.ciLow'), type: 'numeric' },
+      { key: 'upper', label: t('common.tableExport.ciHigh'), type: 'numeric' },
+    ],
+    rows: INDICES.map((name) => [name, r[name], r[`${name}CI`]?.[0], r[`${name}CI`]?.[1]]
+      .map((v, i) => (i === 0 ? v : finiteOrNull(v)))),
+  };
+}
+
 /** @param {TableContext} c @returns {any} */
 const resultOf = ({ d }) => d('analysis')?.result ?? null;
 
 /** The linkable tables. */
 export default {
+  /** @param {TableContext} c */
+  indices: (c) => indicesTable(resultOf(c), c.t),
   /** @param {TableContext} c */
   stats: (c) => statsTable(resultOf(c), c.t),
   /** @param {TableContext} c */

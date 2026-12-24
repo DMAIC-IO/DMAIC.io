@@ -1,10 +1,11 @@
 /**
- * D.Mike — XY plot: the result table (domain/tables.js)
+ * D.Mike — XY plot: the result tables (domain/tables.js)
  *
  * Table descriptor with raw values, for the table menu and for linked tables.
  * An update of a linked table matches columns by `key`: keys never change.
  */
 import { finiteOrNull } from '../../../core/api/api-results.js';
+import { seriesStatsTable } from '../../../core/table-export/stats-descriptor.js';
 
 /**
  * @typedef {import('../../../core/table-export/descriptor.js').TableDescriptor} TableDescriptor
@@ -39,4 +40,6 @@ export function fitTable(fits, t) {
 export default {
   /** @param {TableContext} c */
   fit: ({ d, t }) => fitTable(d('fits'), t),
+  /** @param {TableContext} c */
+  stats: ({ d, t }) => seriesStatsTable(d('stats'), t),
 };

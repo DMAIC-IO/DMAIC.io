@@ -3,7 +3,7 @@
  * descriptive statistics of the stats-table widget as a table descriptor.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-utils.js';
-import { statsTableDescriptor } from '../../js/core/table-export/stats-descriptor.js';
+import { statsTableDescriptor, seriesStatsTable } from '../../js/core/table-export/stats-descriptor.js';
 import { computeSeriesStats } from '../../js/core/stats-panel.js';
 import { checkTableDescriptor } from '../../js/core/table-export/descriptor.js';
 
@@ -68,5 +68,32 @@ suite('Stats table descriptor', () => {
   test('empty rows gives null', () => {
     assertEqual(statsTableDescriptor([], { t, confLevel: 95 }), null);
     assertEqual(statsTableDescriptor(undefined, { t, confLevel: 95 }), null);
+  });
+});
+
+suite('Linkable stats table', () => {
+  const KEYS = ['series', 'n', 'mean', 'meanLow', 'meanHigh', 'stddev', 'stddevLow', 'stddevHigh', 'min', 'max', 'median',
+    'variance', 'varianceLow', 'varianceHigh', 'range', 'skewness', 'kurtosis'];
+
+  test('one row per series with raw values; the keys never depend on the data', () => {
+    const rows = twoSeries();
+    const d = checkTableDescriptor(seriesStatsTable(rows, t));
+    assertDeepEqual(d.columns.map((c) => c.key), KEYS);
+    assertDeepEqual(d.rows.map((r) => r[0]), ['A', 'B']);
+    assertDeepEqual(d.rows[0].slice(1, 5), [5, rows[0].stats.mean, rows[0].ci.mean[0], rows[0].ci.mean[1]]);
+    const single = checkTableDescriptor(seriesStatsTable(computeSeriesStats([{ name: 'C', values: [7] }], 0.95), t));
+    assertDeepEqual(single.columns.map((c) => c.key), KEYS);
+    assertDeepEqual(single.rows[0].slice(0, 6), ['C', 1, 7, null, null, null]);
+  });
+
+  test('headings name the statistic and the bound', () => {
+    const labels = seriesStatsTable(twoSeries(), t).columns.map((c) => c.label);
+    assertDeepEqual(labels.slice(1, 5), ['N', 'Mittelwert', 'Mittelwert – KI unten', 'Mittelwert – KI oben']);
+  });
+
+  test('a series without statistics keeps its row; no series gives null', () => {
+    assertTrue(seriesStatsTable([{ name: 'B', stats: null, ci: {} }], t).rows[0].slice(1).every((v) => v === null), 'all empty');
+    assertEqual(seriesStatsTable([], t), null);
+    assertEqual(seriesStatsTable(null, t), null);
   });
 });

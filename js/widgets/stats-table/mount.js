@@ -23,7 +23,10 @@ export function mount(root, { props, services, effect }) {
     root.hidden = !props.rows?.length;
   });
   const exporter = attachTableExport(root, {
-    read: () => statsTableDescriptor(props.rows, { t: (k, p) => i18n.t(k, p), confLevel: props.confLevel }),
+    read: () => {
+      const d = statsTableDescriptor(props.rows, { t: (k, p) => i18n.t(k, p), confLevel: props.confLevel });
+      return d && props.table ? { ...d, link: { table: props.table, params: {} } } : d;
+    },
     ui: { ...services, services },
     effect: (fn) => effect(fn),
   });
