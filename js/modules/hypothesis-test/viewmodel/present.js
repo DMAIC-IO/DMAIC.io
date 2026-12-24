@@ -108,6 +108,7 @@ import { algoIdOf } from '../domain/analyze.js';
  * @property {boolean} [showCi]  Konfidenzintervalle je Gruppe zeigen, nur k
  * @property {string} [ciHeader]  Spaltenkopf der Konfidenzintervalle, nur k
  * @property {boolean} [showCld]  Buchstaben zeigen, nur k
+ * @property {string} [sdIntervalHeader]  Spaltenkopf der Vergleichsintervalle für σ, leer ohne diese Spalte, nur k
  */
 
 /**
@@ -130,6 +131,7 @@ import { algoIdOf } from '../domain/analyze.js';
  * @property {string} variance  Varianz
  * @property {string} ci  Konfidenzintervall des Mittelwerts
  * @property {string} letters  Gruppierungsbuchstaben
+ * @property {string} [sdInterval]  Vergleichsintervall der Standardabweichung, „–“ ohne Intervall
  */
 
 /**
@@ -137,6 +139,7 @@ import { algoIdOf } from '../domain/analyze.js';
  * @property {Metric[]} metrics  Testmethode, Statistik, p
  * @property {string} title  Abschnittstitel
  * @property {string} note  Hinweis zum Vergleichstest
+ * @property {string} [missingNote]  Gruppen ohne Vergleichsintervall, sonst leer
  */
 
 /**
@@ -466,9 +469,11 @@ function kMainResult(a, model, t, tip, lang) {
 
   const showCld = a.pairwise != null && a.pairwise.letters.length > 0;
   const showCi = anova.groups.some(g => g.ci);
+  const showSd = anova.groups.some(g => g.sdInterval !== undefined);
   const groupRows = anova.groups.map(g => ({
     name: g.name, n: String(g.n), mean: f(g.mean), variance: f(g.variance),
     ci: g.ci ? fCi(g.ci) : '', letters: g.letters,
+    ...(showSd ? { sdInterval: g.sdInterval ? fCi(g.sdInterval) : '–' } : {}),
   }));
 
   return {
@@ -483,6 +488,7 @@ function kMainResult(a, model, t, tip, lang) {
     showCi,
     ciHeader: t('groupCi', { level: Math.round((1 - alpha) * 100) }),
     showCld,
+    sdIntervalHeader: showSd ? t('sdIntervalHeader') : '',
   };
 }
 
@@ -502,6 +508,41 @@ function secondaryResult(sec, alpha, t, tip, lang) {
     ],
     title: t(sec.titleKey),
     note: t(sec.noteKey),
+  };
+}
+
+/**
+ * Names the groups without a comparison interval for σ; empty when every group has one.
+ * @param {AnalysisOk} a
+ * @param {Translate} t
+ * @returns {string}
+ */
+function missingIntervalNote(a, t) {
+  const names = (a.anova?.groups ?? []).filter(g => g.sdInterval === null).map(g => g.name);
+  return names.length ? t('spreadMissingNote', { groups: names.join(', ') }) : '';
+}
+
+/**
+ * Config of the comparison intervals for σ (`interval-stack`): one labelled row
+ * per group, a row without an interval stays empty. The domain never goes below 0.
+ * @param {{ anova?: AnalysisOk['anova'] }|null|undefined} a  Ergebnis von `analyze()`
+ * @param {Translate} t
+ * @returns {object|null}  null unless the groups carry comparison intervals
+ */
+export function spreadChart(a, t) {
+  const groups = a?.anova?.groups ?? [];
+  const intervals = groups.flatMap(g => (g.sdInterval ? [g.sdInterval] : []));
+  if (intervals.length === 0) return null;
+  const lo = Math.min(...intervals.map(iv => iv[0]));
+  const hi = Math.max(...intervals.map(iv => iv[1]));
+  const pad = (hi - lo) * 0.08;
+  return {
+    xDomain: [Math.max(0, lo - pad), hi + pad],
+    xLabel: t('spreadChartXLabel'),
+    rows: groups.map(g => ({
+      label: g.name,
+      segments: g.sdInterval ? [{ lo: g.sdInterval[0], hi: g.sdInterval[1], hit: true }] : [],
+    })),
   };
 }
 
@@ -645,7 +686,7 @@ export function presentResult(analysis, t, model, lang = 'en') {
     varEquality: withAlgoIds(varEqualityOf(a, t, tip, lang)),
     main: withAlgoIds(a.isK ? kMainResult(a, model, t, tip, lang) : mainResult(a, model, t, tip, lang)),
     numeric: a.numeric,
-    secondary: a.secondary ? withAlgoIds(secondaryResult(a.secondary, a.alpha, t, tip, lang)) : null,
+    secondary: a.secondary ? withAlgoIds({ ...secondaryResult(a.secondary, a.alpha, t, tip, lang), missingNote: missingIntervalNote(a, t) }) : null,
     power: a.power ? powerInfo(a.power, a.alpha, t, tip, lang) : null,
     pairwise: a.pairwise ? pairwiseSection(a, t, lang) : null,
     residualPlot: a.residualPlot,

@@ -16285,6 +16285,17 @@ export const API_REGISTRY = {
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_12
       },
+      "spreadChart": {
+        "type": SETTINGS_TYPE_14,
+        "help": "",
+        "bulk": false,
+        "helpKey": "chartSettings.help",
+        "helpLabel": "spreadChartTitle",
+        "keysOf": "chartSettings",
+        "keysHelp": "chartSettings.keys",
+        "keysHelpSuffix": "help",
+        "keys": SETTINGS_KEYS_12
+      },
       "result": {
         "type": "object|null",
         "help": "",
@@ -16380,8 +16391,8 @@ export const API_REGISTRY = {
             "optional": true
           },
           "anova": {
-            "type": "{ rows: { source: 'factor'|'error'|'total', ss: number, df: number, ms: number|null, f: number|null, p: number|null }[]|null, summary: { s: number, r2: number, r2adj: number, r2pred: number|null }|null, groups: { name: string, n: number, mean: number, variance: number, ci: [number, number]|null, letters: string }[] }|null",
-            "help": "nur k; `rows` nur bei der einfaktoriellen ANOVA (Fisher), `summary` nur Fisher- und Welch-Weg",
+            "type": "{ rows: { source: 'factor'|'error'|'total', ss: number, df: number, ms: number|null, f: number|null, p: number|null }[]|null, summary: { s: number, r2: number, r2adj: number, r2pred: number|null }|null, groups: { name: string, n: number, mean: number, variance: number, ci: [number, number]|null, letters: string, sdInterval?: [number, number]|null }[] }|null",
+            "help": "nur k; `sdInterval` nur bei Varianzen mit k ≥ 3 ohne Normalverteilung: Vergleichsintervall der Standardabweichung (null, wenn es für die Gruppe keines gibt); `rows` nur bei der einfaktoriellen ANOVA (Fisher), `summary` nur Fisher- und Welch-Weg",
             "optional": true
           },
           "numeric": {
@@ -16608,7 +16619,8 @@ export const API_REGISTRY = {
       "residProbChart",
       "residHistChart",
       "residOrderChart",
-      "equivChart"
+      "equivChart",
+      "spreadChart"
     ],
     "invariants": [
       "pairedMeansOnly",

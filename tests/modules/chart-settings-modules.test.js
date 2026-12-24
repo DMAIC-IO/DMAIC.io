@@ -23,7 +23,7 @@ const FIELDS = {
   'glm-regression': { residualsEdits: null, qqEdits: null, cooksEdits: null, rocEdits: null, probabilityEdits: 'ws|s1|c1' },
   'heatmap': { chart: null },
   'histogram': { histogramChart: null },
-  'hypothesis-test': { residFittedChart: null, residProbChart: null, residHistChart: null, residOrderChart: null, equivChart: null },
+  'hypothesis-test': { residFittedChart: null, residProbChart: null, residHistChart: null, residOrderChart: null, equivChart: null, spreadChart: null },
   'individual-value-plot': { chart: null },
   'ishikawa': { paretoEdits: null },
   'kano': { scatterEdits: null },

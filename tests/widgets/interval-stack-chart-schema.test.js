@@ -15,7 +15,7 @@ suite('interval-stack-chart: schema', () => {
   test('config accepts rows, band, reference and mark; rejects unknown keys', () => {
     const cfg = {
       xDomain: [-3, 3], reference: { value: 0, label: '0' }, band: { lo: -1, hi: null },
-      rows: [{ segments: [{ lo: -0.5, hi: 0.5, hit: true, mark: 0.1, kind: 't' }] }],
+      rows: [{ label: 'Oven 1', segments: [{ lo: -0.5, hi: 0.5, hit: true, mark: 0.1, kind: 't' }] }],
       legend: [{ kind: 't', label: 'CI' }], xLabel: 'Δ',
     };
     assertDeepEqual(checkValue(intervalStackChart.props.config, 'c', cfg), cfg);

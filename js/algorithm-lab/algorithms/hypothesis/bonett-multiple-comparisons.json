@@ -1,0 +1,290 @@
+{
+  "id": "bonett-multiple-comparisons",
+  "name": {
+    "de": "Mehrfachvergleiche von Varianzen (Banga & Fox)",
+    "en": "Multiple comparisons of variances (Banga & Fox)"
+  },
+  "category": "hypothesis",
+  "subcategory": "variance",
+  "status": "validated",
+  "version": "1.0.0",
+  "description": {
+    "short": {
+      "de": "Vergleicht die Streuung von mindestens drei Gruppen, auch bei nicht-normalverteilten Daten, mit einem Vergleichsintervall je Gruppe.",
+      "en": "Compares the spread of three or more groups, also for non-normal data, with one comparison interval per group."
+    },
+    "long": {
+      "de": "Das Verfahren von Banga und Fox (2013) vergleicht jedes Paar von Gruppen mit dem Bonett-Test und berücksichtigt über die Spannweite von k Standardnormalverteilungen, dass viele Paare geprüft werden. Der Standardfehler jedes Paares wird auf die beiden Gruppen aufgeteilt. So entsteht je Gruppe ein Intervall für σ: Überschneiden sich zwei Intervalle nicht, unterscheiden sich die Streuungen signifikant. Es sind keine Konfidenzintervalle. Der Gesamt-p-Wert ist der kleinste Paar-p-Wert. Minitab zeigt das Verfahren unter „Test auf gleiche Varianzen“ neben Levene. Qprovement nutzt es ab drei Gruppen, wenn Anderson-Darling die Normalverteilung ablehnt; die Entscheidung kommt weiter von Levene.",
+      "en": "The procedure by Banga and Fox (2013) compares every pair of groups with Bonett's test and uses the range of k standard normals to account for the number of pairs. The standard error of each pair is split between its two groups. This gives one interval for σ per group: if two intervals do not overlap, the spreads differ significantly. They are not confidence intervals. The overall p-value is the smallest p-value of a pair. Minitab shows the procedure next to Levene under \"Test for Equal Variances\". Qprovement uses it from three groups on when Anderson-Darling rejects normality; the decision still comes from Levene."
+    }
+  },
+  "documentation": {
+    "formulas": [
+      {
+        "label": "γ̂_ij",
+        "latex": "\\hat\\gamma_{ij} = (n_i+n_j)\\,\\frac{\\sum_l (Y_{il}-m_i)^4 + \\sum_l (Y_{jl}-m_j)^4}{\\left[(n_i-1)S_i^2 + (n_j-1)S_j^2\\right]^2}",
+        "description": {
+          "de": "Gepoolte Kurtosis des Paares (i, j) mit getrimmten Mittelwerten m (Trimmanteil 1/(2√(n−4)), bei n ≤ 5 arithmetisches Mittel)",
+          "en": "Pooled kurtosis of the pair (i, j) with trimmed means m (trim proportion 1/(2√(n−4)), arithmetic mean for n ≤ 5)"
+        }
+      },
+      {
+        "label": "b_ij",
+        "latex": "b_{ij} = \\sqrt{\\frac{\\hat\\gamma_{ij}-g_i}{n_i-1} + \\frac{\\hat\\gamma_{ij}-g_j}{n_j-1}},\\quad g_i = \\frac{n_i-3}{n_i}",
+        "description": {
+          "de": "Standardfehler von ln S_i² − ln S_j²",
+          "en": "Standard error of ln S_i² − ln S_j²"
+        }
+      },
+      {
+        "label": "V_i",
+        "latex": "V_i = \\frac{(k-1)\\sum_{j\\neq i} b_{ij} - \\sum_{j<l} b_{jl}}{(k-1)(k-2)}",
+        "description": {
+          "de": "Anteil der Gruppe i am Standardfehler: V_i + V_j liegt möglichst nah an b_ij",
+          "en": "Share of group i in the standard error: V_i + V_j is as close to b_ij as possible"
+        }
+      },
+      {
+        "label": "q",
+        "latex": "P\\left(\\max_{i<j}|Z_i - Z_j| \\le q_{\\alpha,k}\\right) = 1-\\alpha,\\quad z = q_{\\alpha,k}/\\sqrt{2}",
+        "description": {
+          "de": "Quantil der Spannweite von k Standardnormalverteilungen",
+          "en": "Quantile of the range of k standard normals"
+        }
+      },
+      {
+        "label": "σ_i",
+        "latex": "S_i\\sqrt{c_i\\,e^{\\pm z V_i}},\\quad c_i = \\frac{n_i}{n_i - z}",
+        "description": {
+          "de": "Vergleichsintervall der Gruppe i",
+          "en": "Comparison interval of group i"
+        }
+      },
+      {
+        "label": "p_ij",
+        "latex": "p_{ij} = P\\left(Q > \\sqrt{2}\\,\\frac{|\\ln S_i^2 - \\ln S_j^2|}{V_i+V_j}\\right)",
+        "description": {
+          "de": "Paar-p-Wert bei gleichen Gruppengrößen; Q ist die Spannweite. Bei ungleichen Größen hängt c_i vom gesuchten z ab, z ist dann eine Nullstelle",
+          "en": "p-value of a pair for equal group sizes; Q is the range. For unequal sizes c_i depends on the z that is sought, which is then a root"
+        }
+      },
+      {
+        "label": "p",
+        "latex": "p = \\min_{i<j} p_{ij}",
+        "description": {
+          "de": "Gesamt-p-Wert",
+          "en": "Overall p-value"
+        }
+      }
+    ],
+    "assumptions": [
+      {
+        "de": "Stetige Daten, unabhängige Beobachtungen und Gruppen",
+        "en": "Continuous data, independent observations and groups"
+      },
+      {
+        "de": "Beliebige Verteilung mit gemeinsamer Kurtosis in allen Gruppen",
+        "en": "Any distribution with a kurtosis common to all groups"
+      }
+    ],
+    "limitations": [
+      {
+        "de": "Bei kleinen, sehr schiefen Stichproben zu viele Fehlalarme: laut Papier 8,4 bis 11,8 % statt 5 % (χ² mit 1 Freiheitsgrad, n = 10)",
+        "en": "Too many false alarms for small, very skewed samples: 8.4 to 11.8 % instead of 5 % according to the paper (χ² with 1 degree of freedom, n = 10)"
+      },
+      {
+        "de": "Für ungleiche Gruppengrößen gibt es kein veröffentlichtes Rechenbeispiel. Diese Fälle sind mit einer unabhängigen Nachrechnung geprüft, nicht mit Minitab",
+        "en": "There is no published worked example for unequal group sizes. These cases are checked against an independent recalculation, not against Minitab"
+      },
+      {
+        "de": "Eine eigene Simulation trifft die Tabellen des Papiers meist; sie weicht bei der Laplace-Verteilung mit n = 10 (k = 6: rund 6 statt 7,1 %) und bei der kontaminierten Normalverteilung ab (rund 3,5 statt 2 % und weniger). Dort weicht auch der Levene-Test vom Papier ab",
+        "en": "Our own simulation mostly matches the tables of the paper; it differs for the Laplace distribution with n = 10 (k = 6: about 6 instead of 7.1 %) and for the contaminated normal distribution (about 3.5 instead of 2 % or less), where the Levene test differs from the paper as well"
+      },
+      {
+        "de": "Eine Gruppe hat kein Intervall, wenn ihr Anteil V_i nicht positiv ist (sehr ungleiche Gruppengrößen) oder n_i ≤ z gilt. Die p-Werte bleiben gültig",
+        "en": "A group has no interval when its share V_i is not positive (very unequal group sizes) or n_i ≤ z. The p-values remain valid"
+      },
+      {
+        "de": "Bei Gruppen mit n = 3 können Intervalle und p-Wert sich vereinzelt widersprechen; dann gilt der p-Wert",
+        "en": "For groups with n = 3 intervals and p-value can occasionally disagree; the p-value takes precedence then"
+      },
+      {
+        "de": "Benötigt mindestens drei Gruppen, je mit Streuung größer als 0",
+        "en": "Needs at least three groups, each with a spread greater than 0"
+      }
+    ],
+    "references": [
+      {
+        "source": "Banga, S. J. & Fox, G. D. (2013), Multiple Comparisons Method: A graphical multiple comparisons procedure for several standard deviations, Minitab white paper"
+      },
+      {
+        "source": "Bonett, D. G. (2006), Robust confidence interval for a ratio of standard deviations, Applied Psychological Measurement, 30, 432–439"
+      },
+      {
+        "source": "Hochberg, Y., Weiss, G. & Hart, S. (1982), On graphical procedures for multiple comparisons, Journal of the American Statistical Association, 77, 767–772"
+      },
+      {
+        "source": "Nakayama, M. K. (2009), Asymptotically valid single-stage multiple-comparison procedures, Journal of Statistical Planning and Inference, 139, 1348–1356"
+      }
+    ],
+    "minitab_equivalent": "Stat > ANOVA > Test for Equal Variances (Multiple comparisons)"
+  },
+  "source": {
+    "function_name": "bonettMultipleComparisons",
+    "file_path": "js/engines/bonett-engine.js",
+    "signature": {
+      "parameters": [
+        {
+          "name": "groups",
+          "type": "number[][]",
+          "required": true,
+          "description": {
+            "de": "Mindestens drei Gruppen",
+            "en": "At least three groups"
+          }
+        },
+        {
+          "name": "alpha",
+          "type": "number",
+          "required": false,
+          "description": {
+            "de": "Signifikanzniveau (Standard: 0.05)",
+            "en": "Significance level (default: 0.05)"
+          }
+        }
+      ],
+      "returns": {
+        "type": "object",
+        "properties": {
+          "pValue": {
+            "type": "number",
+            "description": {
+              "de": "Gesamt-p-Wert",
+              "en": "Overall p-value"
+            }
+          },
+          "qCrit": {
+            "type": "number",
+            "description": {
+              "de": "Quantil der Spannweite q(α, k)",
+              "en": "Quantile of the range q(α, k)"
+            }
+          },
+          "intervals": {
+            "type": "object[]",
+            "description": {
+              "de": "Vergleichsintervall [unten, oben] für σ je Gruppe, null ohne Intervall",
+              "en": "Comparison interval [lower, upper] for σ per group, null without an interval"
+            }
+          },
+          "comparisons": {
+            "type": "object[]",
+            "description": {
+              "de": "Paarvergleiche (i, j, pAdj) in der Reihenfolge (0,1), (0,2), …",
+              "en": "Pairwise comparisons (i, j, pAdj) in the order (0,1), (0,2), …"
+            }
+          },
+          "reject": {
+            "type": "boolean",
+            "description": {
+              "de": "Gleiche Varianzen verworfen (p < α)",
+              "en": "Equal variances rejected (p < α)"
+            }
+          }
+        }
+      }
+    },
+    "code_snippet": null
+  },
+  "try_it": {
+    "input_schema": {
+      "fields": [
+        {
+          "name": "groups",
+          "label": {
+            "de": "Gruppen (eine Zeile pro Gruppe)",
+            "en": "Groups (one line per group)"
+          },
+          "type": "textarea",
+          "placeholder": {
+            "de": "z.B.\n1.2, 1.5, 1.4\n2.1, 2.3, 2.0\n1.8, 1.9, 2.0",
+            "en": "e.g.\n1.2, 1.5, 1.4\n2.1, 2.3, 2.0\n1.8, 1.9, 2.0"
+          },
+          "parse_as": "number_array_2d",
+          "required": true
+        },
+        {
+          "name": "alpha",
+          "label": {
+            "de": "Signifikanzniveau α",
+            "en": "Significance Level α"
+          },
+          "type": "number",
+          "placeholder": {
+            "de": "0.05",
+            "en": "0.05"
+          },
+          "parse_as": "number",
+          "required": false
+        }
+      ]
+    },
+    "output_schema": {
+      "display_fields": [
+        "pValue",
+        "qCrit",
+        "reject",
+        "intervals.0.0",
+        "intervals.0.1",
+        "comparisons.0.pAdj"
+      ],
+      "primary_field": "pValue",
+      "format": {
+        "pValue": {
+          "decimals": 6,
+          "label": "p"
+        },
+        "qCrit": {
+          "decimals": 6,
+          "label": "q crit"
+        },
+        "reject": {
+          "label": {
+            "de": "H₀ verworfen",
+            "en": "H₀ rejected"
+          }
+        },
+        "intervals.0.0": {
+          "decimals": 6,
+          "label": {
+            "de": "σ-Intervall Gruppe 0, unten",
+            "en": "σ interval of group 0, lower"
+          }
+        },
+        "intervals.0.1": {
+          "decimals": 6,
+          "label": {
+            "de": "σ-Intervall Gruppe 0, oben",
+            "en": "σ interval of group 0, upper"
+          }
+        },
+        "comparisons.0.pAdj": {
+          "decimals": 6,
+          "label": "p adj. (0,1)"
+        }
+      }
+    }
+  },
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-24",
+      "type": "initial",
+      "description": {
+        "de": "Erstimplementierung; Rechenbeispiel aus Banga & Fox (2013) getroffen, sieben weitere Fälle gegen eine unabhängige Python-Nachrechnung",
+        "en": "Initial implementation; matches the worked example in Banga & Fox (2013), seven further cases against an independent Python recalculation"
+      },
+      "breaking": false
+    }
+  ]
+}

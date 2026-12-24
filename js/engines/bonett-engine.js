@@ -3,6 +3,7 @@
  *
  *   - bonettVarianceTest — one-sample σ² (Bonett 2006; Minitab "1 Variance")
  *   - bonettRatioTest    — two-sample σ₁²/σ₂² (Banga & Fox 2013; Minitab "2 Variances")
+ *   - bonettMultipleComparisons — k samples (Banga & Fox 2013; Minitab "Test for Equal Variances")
  *
  * Robust to non-normal data through a kurtosis estimate built on a trimmed
  * mean. Reference values: Python (tools/fixture-generator/generators/bonett.py),
@@ -11,6 +12,7 @@
 
 import { mean, variance } from './stats-utils.js';
 import { normalUpperTailPrecise, normalQuantilePrecise } from './normal-precise.js';
+import { ptukey, qtukey } from './math-utils.js';
 
 /** Bisection steps; 200 halvings reach double precision on any bracket used here. */
 const BISECT_STEPS = 200;
@@ -204,13 +206,40 @@ function solveBracket(f, a, b) {
 }
 
 /**
+ * The z* at which ρ = 1 enters the confidence set of an unbalanced design
+ * through its lower and its upper end: the smallest roots of
+ * ln(c(z)·ρ̂²) ∓ z·se = 0 with c(z) = (n₁/(n₁ − z))·((n₂ − z)/n₂). z runs over
+ * negative values too. A second root near z → min(n₁, n₂) is an artefact of
+ * c(z) → 0 and is ignored.
+ * @param {number} n1
+ * @param {number} n2
+ * @param {number} logRatio ln(s₁²/s₂²)
+ * @param {number} se standard error of logRatio
+ * @returns {[number, number]} [z_L, z_U]; −Infinity when ρ = 1 lies inside even
+ *   at the widest bound, Infinity when it never enters
+ */
+function unbalancedRoots(n1, n2, logRatio, se) {
+  const cap = Math.min(n1, n2) * (1 - 1e-9);
+  const logCRatio = (z) => Math.log((n1 / (n1 - z)) * ((n2 - z) / n2)) + logRatio;
+  const root = (f) => {
+    const steps = 1600, lo = -Z_CAP;
+    let a = lo, fa = f(a);
+    if (fa <= 0) return -Infinity;
+    for (let i = 1; i <= steps; i++) {
+      const b = lo + (cap - lo) * i / steps, fb = f(b);
+      if (fa * fb <= 0) return solveBracket(f, a, b);
+      a = b; fa = fb;
+    }
+    return Infinity;
+  };
+  return [root((z) => logCRatio(z) - z * se), root((z) => -(logCRatio(z) + z * se))];
+}
+
+/**
  * One-sided p-values of the unbalanced ratio test (Minitab 22.5.1): the tail
- * Q(z*) at the smallest z* for which ρ = 1 enters the confidence set through
- * its lower (α_L) or upper (α_U) end. At x = 1/(c·ρ̂²), the point that maps to
- * ρ = 1, c·x = 1/ρ̂² does not depend on z, so se(c·x) is a constant s and the
- * boundary is ln(c(z)·ρ̂²) ∓ z·s = 0. z runs over negative values too, so
- * α_L + α_U need not be 1. A second root near z → min(n₁, n₂) is an artefact
- * of c(z) → 0 and is ignored.
+ * Q(z*) at the roots of `unbalancedRoots`. At x = 1/(c·ρ̂²), the point that maps
+ * to ρ = 1, c·x = 1/ρ̂² does not depend on z, so se(c·x) is a constant s.
+ * α_L + α_U need not be 1.
  * @returns {[number, number]} [α_L, α_U]
  */
 function ratioAlphasUnbalanced({ n1, n2, kurt1, kurt2 }, ratio) {
@@ -219,23 +248,9 @@ function ratioAlphasUnbalanced({ n1, n2, kurt1, kurt2 }, ratio) {
   const K = (n1 - 1) / (n2 - 1);
   const y = 1 / ratio;
   const s = Math.sqrt(Math.max(0, A * (kurt1 * K * K / n1 + kurt2 * y * y / n2) / ((K + y) ** 2) - B));
-  const cap = Math.min(n1, n2) * (1 - 1e-9);
-  const logCRatio = (z) => Math.log((n1 / (n1 - z)) * ((n2 - z) / n2) * ratio);
-  const tail = (f) => {
-    const steps = 1600, lo = -Z_CAP;
-    let a = lo, fa = f(a);
-    if (fa <= 0) return 1; // ρ = 1 lies inside the set even at the widest bound
-    for (let i = 1; i <= steps; i++) {
-      const b = lo + (cap - lo) * i / steps, fb = f(b);
-      if (fa * fb <= 0) return normalUpperTailPrecise(solveBracket(f, a, b));
-      a = b; fa = fb;
-    }
-    return 0;
-  };
-  return [
-    tail((z) => logCRatio(z) - z * s),
-    tail((z) => -(logCRatio(z) + z * s)),
-  ];
+  const tail = (z) => (z === -Infinity ? 1 : z === Infinity ? 0 : normalUpperTailPrecise(z));
+  const [zL, zU] = unbalancedRoots(n1, n2, Math.log(ratio), s);
+  return [tail(zL), tail(zU)];
 }
 
 /**
@@ -342,5 +357,82 @@ export function bonettVarianceTest(data, sigma0Sq, direction = 'two-sided', alph
     n,
     alpha,
     direction,
+  };
+}
+
+/**
+ * Multiple comparisons of k ≥ 3 variances (Banga & Fox 2013, "Multiple
+ * Comparisons Method"; Minitab "Test for Equal Variances"). Every pair is
+ * compared with Bonett's test, adjusted by the range of k standard normals;
+ * the standard error of a pair is split into one share V_i per group, so each
+ * group gets an interval for σ. The variances differ when two intervals do not
+ * overlap. The intervals are no confidence intervals of σ.
+ *
+ * c_i uses z = q/√2. The paper names z_(α/2) in section 2, but its p-value
+ * algorithm and its printed example need the adjusted quantile.
+ *
+ * @param {number[][]} groups - k ≥ 3 samples
+ * @param {number} [alpha=0.05] - Family-wise significance level
+ * @returns {object} Test results; `comparisons` holds the adjusted p-value of
+ *   each pair (i < j), `pValue` is the smallest of them, `intervals[i]` is
+ *   [lower, upper] for σ_i or null where V_i ≤ 0 or n_i ≤ q/√2 (very unequal
+ *   or very small groups); the p-values remain valid then
+ */
+export function bonettMultipleComparisons(groups, alpha = 0.05) {
+  const k = groups.length;
+  if (k < 3) throw new Error('At least 3 groups required');
+  if (groups.some(g => g.length < 2)) throw new Error('At least 2 data points required');
+  const n = groups.map(g => g.length);
+  const vars = groups.map(variance);
+  if (vars.some(v => !(v > 0))) throw new Error('Sample has zero variance');
+
+  const g = n.map(ni => (ni - 3) / ni);
+  const ss = groups.map(sumSquares);
+  const m4 = groups.map(fourthMoment);
+  const pairs = [];
+  const rowSum = new Array(k).fill(0);
+  let total = 0;
+  for (let i = 0; i < k; i++) {
+    for (let j = i + 1; j < k; j++) {
+      const kurt = (n[i] + n[j]) * (m4[i] + m4[j]) / ((ss[i] + ss[j]) ** 2);
+      const b = Math.sqrt(Math.max(0, (kurt - g[i]) / (n[i] - 1) + (kurt - g[j]) / (n[j] - 1)));
+      rowSum[i] += b;
+      rowSum[j] += b;
+      total += b;
+      pairs.push([i, j]);
+    }
+  }
+  const v = rowSum.map(r => ((k - 1) * r - total) / ((k - 1) * (k - 2)));
+
+  const rangeTail = (z) => (z <= 0 ? 1 : 1 - ptukey(z * Math.SQRT2, k, Infinity));
+  const comparisons = pairs.map(([i, j]) => {
+    const se = v[i] + v[j];
+    if (!(se > 0)) throw new Error('Multiple comparisons: no positive standard error for a pair');
+    const logRatio = Math.log(vars[i] / vars[j]);
+    // The larger root has the smaller tail; the paper takes min(α_L, α_U).
+    const z = n[i] === n[j] ? Math.abs(logRatio) / se : Math.max(...unbalancedRoots(n[i], n[j], logRatio, se));
+    return { i, j, pAdj: rangeTail(z) };
+  });
+  const pValue = Math.min(...comparisons.map(c => c.pAdj));
+
+  const qCrit = qtukey(1 - alpha, k, Infinity);
+  const z = qCrit / Math.SQRT2;
+  const intervals = v.map((vi, i) => {
+    if (!(vi > 0) || n[i] <= z) return null;
+    const center = n[i] / (n[i] - z) * vars[i];
+    return [Math.sqrt(center * Math.exp(-z * vi)), Math.sqrt(center * Math.exp(z * vi))];
+  });
+
+  return {
+    testName: 'Bonett Multiple Comparisons',
+    statistic: null,
+    pValue,
+    qCrit,
+    intervals,
+    comparisons,
+    reject: pValue < alpha,
+    k,
+    N: n.reduce((a, b) => a + b, 0),
+    alpha,
   };
 }

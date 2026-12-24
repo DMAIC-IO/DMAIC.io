@@ -91,11 +91,13 @@ const shownTables = {
     if (!a.isK || !groups || groups.length === 0) return null;
     const showCi = groups.some((/** @type {any} */ g) => g.ci);
     const showCld = a.pairwise != null && a.pairwise.letters.length > 0;
+    const showSd = groups.some((/** @type {any} */ g) => g.sdInterval !== undefined);
     const ciHeader = t('groupCi', { level: Math.round((1 - a.alpha) * 100) });
     const columns = [
       textCol('group', t('group')), numCol('n', t('common.sym.n')), numCol('mean', t('common.sym.xbar')), numCol('variance', t('common.sym.s2')),
     ];
     if (showCi) columns.push(numCol('ciLow', `${ciHeader} ${t('ciLower')}`), numCol('ciHigh', `${ciHeader} ${t('ciUpper')}`));
+    if (showSd) columns.push(numCol('sdLow', `${t('sdIntervalHeader')} ${t('ciLower')}`), numCol('sdHigh', `${t('sdIntervalHeader')} ${t('ciUpper')}`));
     if (showCld) columns.push(textCol('letters', t('groupingLabel')));
     return {
       title: t('sectionResult'),
@@ -104,6 +106,7 @@ const shownTables = {
         /** @type {TableCell[]} */
         const row = [String(g.name), finiteOrNull(g.n), finiteOrNull(g.mean), finiteOrNull(g.variance)];
         if (showCi) row.push(finiteOrNull(g.ci?.[0]), finiteOrNull(g.ci?.[1]));
+        if (showSd) row.push(finiteOrNull(g.sdInterval?.[0]), finiteOrNull(g.sdInterval?.[1]));
         if (showCld) row.push(g.letters);
         return row;
       }),

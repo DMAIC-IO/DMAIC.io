@@ -7,6 +7,7 @@
  *   - Levene Test (Brown-Forsythe) — robust two-sample variance equality
  *   - Bonett Variance Test (bonett-engine.js) — robust one-sample σ²
  *   - Bonett Ratio Test (bonett-engine.js) — robust two-sample σ₁²/σ₂²
+ *   - Bonett Multiple Comparisons (bonett-engine.js) — robust, k variances
  *
  * Mean tests:
  *   - One-Sample t-Test          — μ against target value
@@ -34,7 +35,7 @@ import {
 import { mean, variance, stddev } from './stats-utils.js';
 import { oneWayModelSummary } from './anova-engine.js';
 
-export { bonettVarianceTest, bonettRatioTest } from './bonett-engine.js';
+export { bonettVarianceTest, bonettRatioTest, bonettMultipleComparisons } from './bonett-engine.js';
 export { welchANOVA, tukeyHSD, gamesHowell } from './anova-engine.js';
 
 // ─── Descriptive Helpers ────────────────────────────────────

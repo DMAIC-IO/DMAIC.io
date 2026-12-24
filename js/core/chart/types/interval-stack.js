@@ -17,7 +17,8 @@
  *     xDomain: [lo, hi], xLabel: string,
  *     reference: { value: number, label: string },
  *     band?: { lo: number|null, hi: number|null },  // shaded rect behind the rows; null = plot edge
- *     rows: [{ segments: [{ lo, hi, hit: boolean, kind?: string, mark?: number }] }],  // mark: tick at x
+ *     rows: [{ label?: string,            // name left of the plot; the left margin follows the widest one
+ *              segments: [{ lo, hi, hit: boolean, kind?: string, mark?: number }] }],  // mark: tick at x
  *     capacity?: number,                 // row slots reserved (default rows.length)
  *     legend?: [{ kind: string, label: string }],
  *   }
@@ -25,9 +26,12 @@
 
 import ChartBase, { X_TICKS_BOTTOM } from '../chart-base.js';
 import { svgEl, svgText, generateTicks, formatNum } from '../chart-core.js';
+import { ellipsizeLabel } from './bar.js';
 
 /** Height of the band above the plot for the reference label and legend. */
 const TOP_BAND = 18;
+/** Widest row label in px; longer names end with an ellipsis. */
+const MAX_ROW_LABEL = 160;
 
 /** Stacked confidence intervals: one row of interval segments per sample on a shared value axis, with a reference line at the true value. */
 export default class IntervalStackChart extends ChartBase {
@@ -64,6 +68,24 @@ export default class IntervalStackChart extends ChartBase {
   /** @override Band for the reference label and the legend. */
   _getTopGutter() {
     return TOP_BAND;
+  }
+
+  /**
+   * Row labels as drawn (shortened to MAX_ROW_LABEL), '' for a row without one.
+   * @private
+   * @returns {string[]}
+   */
+  _rowLabels() {
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = '11px sans-serif';
+    return (this.config.rows || []).map((r) => (r.label
+      ? ellipsizeLabel(r.label, MAX_ROW_LABEL, (s) => ctx.measureText(s).width) : ''));
+  }
+
+  /** @override The left margin follows the row labels, if there are any. */
+  _getYAxisLabels() {
+    const labels = this._rowLabels();
+    return labels.some(Boolean) ? { labels, mono: false } : super._getYAxisLabels();
   }
 
   /** @override */
@@ -104,8 +126,15 @@ export default class IntervalStackChart extends ChartBase {
     const rows = cfg.rows || [];
     const slots = Math.max(cfg.capacity || 0, rows.length, 1);
     const slotH = pa.h / slots;
+    const labels = this._rowLabels();
     rows.forEach((row, i) => {
       const segs = row.segments || [];
+      if (labels[i]) {
+        const label = svgText(labels[i], {
+          class: 'chart-interval__tick-label chart-interval__row-label', x: pa.x - 8, y: pa.y + (i + 0.5) * slotH + 4, 'text-anchor': 'end',
+        }, svg);
+        if (labels[i] !== row.label) svgEl('title', {}, label).textContent = row.label;
+      }
       const width = Math.max(1, Math.min(3, (slotH * 0.6) / Math.max(1, segs.length)));
       segs.forEach((seg, k) => {
         if (!Number.isFinite(seg.lo) || !Number.isFinite(seg.hi)) return;

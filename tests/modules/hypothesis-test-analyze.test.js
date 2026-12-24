@@ -2,6 +2,7 @@ import { suite, test, assertEqual, assertClose, assertTrue, assertDeepEqual } fr
 import { analyze, algoIdOf } from '../../js/modules/hypothesis-test/domain/analyze.js';
 import {
   chiSquareVarianceTest, fTest, bonettVarianceTest, bonettRatioTest, leveneTest, bartlettTest, leveneTestK,
+  bonettMultipleComparisons,
 } from '../../js/engines/hypothesis-test-engine.js';
 import { NORMAL_GROUPS, SKEWED_GROUPS, bookGroups, BONETT_SPLIT_LARGE, BONETT_SPLIT_SMALL } from './hypothesis-test-groups.js';
 
@@ -283,6 +284,30 @@ suite('analyze — Varianzwege', () => {
     assertEqual(r.pairwise.methodName, 'Levene Test (Brown-Forsythe)');
     assertEqual(r.pairwise.isRank, false);
     assertEqual(r.pairwise.comparisons.every((c) => c.ci === null), true);
+  });
+
+  test('k variances, not normal: Banga & Fox next to Levene, one interval for σ per group', () => {
+    const r = analyze({ ...VAR, testType: 'k', samples: smp(...SKEWED_GROUPS) });
+    const e = bonettMultipleComparisons(SKEWED_GROUPS, 0.05);
+    assertEqual(r.main.name, 'Levene Test (Brown-Forsythe)', 'Levene still decides');
+    assertEqual(r.secondary.test.name, 'Bonett Multiple Comparisons');
+    assertEqual(r.secondary.test.algoId, 'bonett-multiple-comparisons');
+    assertClose(r.secondary.test.p, e.pValue, 1e-12);
+    assertEqual(r.secondary.noteKey, 'secondaryNoteSpread');
+    assertDeepEqual(r.anova.groups.map((g) => g.sdInterval), e.intervals);
+  });
+
+  test('no multiple comparisons of variances with normal groups, two groups or means', () => {
+    const none = [
+      analyze({ ...VAR, testType: 'k', samples: smp(...NORMAL_GROUPS) }),
+      analyze({ ...VAR, testType: 'k', samples: smp(...SKEWED_GROUPS.slice(0, 2)) }),
+      analyze({ ...VAR, category: 'mean', testType: 'k', samples: smp(...SKEWED_GROUPS) }),
+    ];
+    for (const r of none) {
+      assertEqual(r.status, 'ok');
+      assertTrue(r.secondary?.test.name !== 'Bonett Multiple Comparisons');
+      assertTrue(r.anova.groups.every((g) => !('sdInterval' in g)));
+    }
   });
 
   test('Bonett mit zerfallendem Konfidenzgebiet: ciUndefined, Hinweiscode, p-Wert gültig', () => {

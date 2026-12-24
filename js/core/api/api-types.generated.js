@@ -823,7 +823,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'hypothesis-test', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/hypothesis-test/domain/model.types.js').StateFields, 'category'|'testType'|'direction'|'alpha'|'powerGoal'|'targetValue'|'targetType'|'colRef1'|'colRef2'|'colRefsK'|'equalVariances'|'equivHypothesis'|'equivSymmetric'|'equivDelta'|'equivLower'|'equivUpper'|'residFittedChart'|'residProbChart'|'residHistChart'|'residOrderChart'|'equivChart'>>> }} ModuleSet_hypothesisTest
+ * @typedef {{ op: 'instance.set', id?: string, module: 'hypothesis-test', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/hypothesis-test/domain/model.types.js').StateFields, 'category'|'testType'|'direction'|'alpha'|'powerGoal'|'targetValue'|'targetType'|'colRef1'|'colRef2'|'colRefsK'|'equalVariances'|'equivHypothesis'|'equivSymmetric'|'equivDelta'|'equivLower'|'equivUpper'|'residFittedChart'|'residProbChart'|'residHistChart'|'residOrderChart'|'equivChart'|'spreadChart'>>> }} ModuleSet_hypothesisTest
  */
 
 /**

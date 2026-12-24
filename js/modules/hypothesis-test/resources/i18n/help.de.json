@@ -65,7 +65,7 @@
         {
           "type": "definition",
           "term": "k-Stichproben-Vergleich (Varianzen)",
-          "content": "Für die Gleichheit von {{term:varianz|Varianzen}} über mehrere Gruppen stehen zwei Tests bereit: der {{term:varianzhomogenitaet|Bartlett-Test}} (parametrisch, sehr trennscharf bei Normalverteilung, aber empfindlich gegen Abweichungen davon) und der {{term:varianzhomogenitaet|Levene-Test}} (Brown-Forsythe-Variante, robust gegen Nicht-Normalität). Das Modul wählt automatisch je nach Normalverteilungsprüfung."
+          "content": "Für die Gleichheit von {{term:varianz|Varianzen}} über mehrere Gruppen stehen zwei Tests bereit: der {{term:varianzhomogenitaet|Bartlett-Test}} (parametrisch, sehr trennscharf bei Normalverteilung, aber empfindlich gegen Abweichungen davon) und der {{term:varianzhomogenitaet|Levene-Test}} (Brown-Forsythe-Variante, robust gegen Nicht-Normalität). Das Modul wählt automatisch je nach Normalverteilungsprüfung. Neben Levene zeigt es ab drei Gruppen die Mehrfachvergleiche nach Banga & Fox, wie Minitab: einen Gesamt-p-Wert und je Gruppe ein Vergleichsintervall für σ. Überschneiden sich zwei Intervalle nicht, streuen diese Gruppen verschieden. Die beiden Tests können zu verschiedenen Ergebnissen kommen. Levene vergleicht die mittleren Abstände vom Median über alle Gruppen, Banga & Fox vergleicht die Varianzen paarweise und richtet sich nach dem auffälligsten Paar. Bei symmetrischen Daten ohne schwere Ränder ist Banga & Fox oft etwas trennschärfer, bei schweren Rändern Levene. Bei kleinen, sehr schiefen Stichproben meldet Banga & Fox zu oft einen Unterschied (Simulation mit n = 10: 8 bis 12 % statt 5 %); dann zählt Levene."
         }
       ]
     },

@@ -238,5 +238,12 @@
   "invariants": {
     "pairedMeansOnly": "Gepaarte Stichproben gibt es nur beim Mittelwertvergleich.",
     "equivalenceNoK": "Der Äquivalenztest vergleicht höchstens zwei Stichproben; für k Gruppen gibt es ihn nicht."
-  }
+  },
+  "sectionSecondarySpread": "Mehrfachvergleiche der Streuung (Banga & Fox)",
+  "secondaryNoteSpread": "Minitab zeigt bei nicht normalverteilten Daten diesen Test und Levene. Die Entscheidung oben kommt von Levene. Getrennte Intervalle zeigen, welche Gruppen verschieden streuen; bei sehr kleinen Gruppen gilt im Zweifel der p-Wert. Es sind keine Konfidenzintervalle für σ.",
+  "spreadChartTitle": "Vergleichsintervalle der Standardabweichung",
+  "spreadChartXLabel": "Standardabweichung σ",
+  "spreadMissingNote": "Kein Vergleichsintervall für: {groups}. Die Gruppe ist zu klein, oder die Gruppengrößen sind zu verschieden. Der p-Wert gilt trotzdem.",
+  "sdIntervalHeader": "Vergleichsintervall σ",
+  "tipSdInterval": "Nur zum Vergleich der Gruppen untereinander: Überschneiden sich zwei Intervalle nicht, streuen die Gruppen verschieden. Kein Konfidenzintervall für σ."
 }

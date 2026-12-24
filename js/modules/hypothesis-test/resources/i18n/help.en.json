@@ -65,7 +65,7 @@
         {
           "type": "definition",
           "term": "k-sample comparison (variances)",
-          "content": "For equality of variances across several groups, two tests are available: {{term:varianzhomogenitaet|Bartlett}} (parametric, very powerful under normality but sensitive to departures from it) and {{term:varianzhomogenitaet|Levene}} (Brown-Forsythe variant, robust to non-normality). The module picks automatically based on the normality assessment."
+          "content": "For equality of variances across several groups, two tests are available: {{term:varianzhomogenitaet|Bartlett}} (parametric, very powerful under normality but sensitive to departures from it) and {{term:varianzhomogenitaet|Levene}} (Brown-Forsythe variant, robust to non-normality). The module picks automatically based on the normality assessment. From three groups on it also shows the multiple comparisons by Banga & Fox next to Levene, as Minitab does: an overall p-value and a comparison interval for σ per group. If two intervals do not overlap, the spread of these groups differs. The two tests can disagree. Levene compares the mean distances from the median across all groups; Banga & Fox compares the variances pair by pair and follows the most striking pair. For symmetric data without heavy tails Banga & Fox is often slightly more powerful, for heavy tails Levene is. For small, very skewed samples Banga & Fox reports a difference too often (simulation with n = 10: 8 to 12 % instead of 5 %); rely on Levene then."
         }
       ]
     },

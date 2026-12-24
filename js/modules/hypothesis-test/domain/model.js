@@ -56,6 +56,7 @@ export const State = defineModel({
     residHistChart: histogramChart.edits({ label: 'residualsHistogram' }),
     residOrderChart: scatterChart.edits({ label: 'residualsVsOrder' }),
     equivChart: intervalStackChart.edits({ label: 'equivChartTitle' }),
+    spreadChart: intervalStackChart.edits({ label: 'spreadChartTitle' }),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),

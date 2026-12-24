@@ -238,5 +238,12 @@
   "invariants": {
     "pairedMeansOnly": "Paired samples are only available for comparing means.",
     "equivalenceNoK": "The equivalence test compares at most two samples; it is not available for k groups."
-  }
+  },
+  "sectionSecondarySpread": "Multiple comparisons of spread (Banga & Fox)",
+  "secondaryNoteSpread": "For non-normal data Minitab shows this test and Levene. The decision above comes from Levene. Separate intervals show which groups differ in spread; for very small groups the p-value takes precedence. They are not confidence intervals for σ.",
+  "spreadChartTitle": "Comparison intervals for the standard deviation",
+  "spreadChartXLabel": "Standard deviation σ",
+  "spreadMissingNote": "No comparison interval for: {groups}. The group is too small, or the group sizes are too different. The p-value is still valid.",
+  "sdIntervalHeader": "Comparison interval σ",
+  "tipSdInterval": "Only for comparing the groups with each other: if two intervals do not overlap, the groups differ in spread. Not a confidence interval for σ."
 }

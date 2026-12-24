@@ -408,6 +408,9 @@
                     <template x-if="display.main.showCi">
                       <th :title="t('tipGroupCi')"><span data-help-key="modules.hypothesis-test.types.GroupRow.ci" x-text="display.main.ciHeader"></span></th>
                     </template>
+                    <template x-if="display.main.sdIntervalHeader">
+                      <th :title="t('tipSdInterval')"><span data-help-key="modules.hypothesis-test.types.GroupRow.sdInterval" x-text="display.main.sdIntervalHeader"></span></th>
+                    </template>
                     <template x-if="display.main.showCld">
                       <th :title="t('groupingHint')"><span data-help-key="modules.hypothesis-test.types.GroupRow.letters" x-text="t('groupingLabel')"></span></th>
                     </template>
@@ -421,6 +424,9 @@
                         <td x-text="row.variance"></td>
                         <template x-if="display.main.showCi">
                           <td class="hyptest__group-ci" x-text="row.ci"></td>
+                        </template>
+                        <template x-if="display.main.sdIntervalHeader">
+                          <td class="hyptest__group-ci" x-text="row.sdInterval"></td>
                         </template>
                         <template x-if="display.main.showCld">
                           <td><strong class="hyptest__cld-letters" x-text="row.letters"></strong></td>
@@ -450,6 +456,15 @@
                   </template>
                 </div>
                 <div class="hyptest__decision hyptest__decision--warn" x-text="display.secondary.note"></div>
+                <template x-if="spreadChartConfig">
+                  <div class="hyptest__contents">
+                    <div class="hyptest__model-summary-title"><span data-help-key="modules.hypothesis-test.types.GroupRow.sdInterval" x-text="t('spreadChartTitle')"></span></div>
+                    <div class="hyptest__spread-chart" data-ref="chart-spread" x-widget="interval-stack-chart" x-widget-config="spreadChartConfig" x-widget-value="model.spreadChart"></div>
+                    <template x-if="display.secondary.missingNote">
+                      <div class="hyptest__decision hyptest__decision--warn" data-ref="spread-missing" x-text="display.secondary.missingNote"></div>
+                    </template>
+                  </div>
+                </template>
               </div>
             </div>
           </template>

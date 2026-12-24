@@ -1,6 +1,6 @@
 import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../test-utils.js';
 import { analyze } from '../../js/modules/hypothesis-test/domain/analyze.js';
-import { presentResult, insufficientText, residualCharts, previewHypotheses } from '../../js/modules/hypothesis-test/viewmodel/present.js';
+import { presentResult, insufficientText, residualCharts, previewHypotheses, spreadChart } from '../../js/modules/hypothesis-test/viewmodel/present.js';
 import { NORMAL_GROUPS, SKEWED_GROUPS, bookGroups, loadT, loadRealT, BONETT_SPLIT_LARGE, BONETT_SPLIT_SMALL } from './hypothesis-test-groups.js';
 import { fmt } from '../../js/modules/hypothesis-test/viewmodel/present.js';
 
@@ -487,5 +487,43 @@ suite('presentEquivalence', () => {
     assertEqual(previewHypotheses(m, t).h1, 'H₁: L < μ₁ − μ₂ < U');
     assertEqual(previewHypotheses({ ...m, equivHypothesis: 'greater' }, t).h1, 'H₁: μ₁ − μ₂ > L');
     assertEqual(previewHypotheses({ ...m, testType: 'paired', equivHypothesis: 'less' }, t).h0, 'H₀: μ_d − μ_d₀ ≥ U');
+  });
+});
+
+suite('present: multiple comparisons of k variances', () => {
+  const model = { category: 'variance', testType: 'k', direction: 'two-sided' };
+  const run = (groups) => analyze({
+    ...model, alpha: 0.05, powerGoal: 0.8, target: null, targetType: 'variance', equalVariances: false,
+    samples: groups.map((values, i) => ({ name: `G${i + 1}`, values })),
+  });
+
+  test('group table, card and chart carry the intervals', async () => {
+    const t = await loadRealT();
+    const a = run(SKEWED_GROUPS);
+    const r = presentResult(a, t, model);
+    assertEqual(r.main.sdIntervalHeader, t('sdIntervalHeader'));
+    assertTrue(/^\[\d+\.\d{4}; \d+\.\d{4}\]$/.test(r.main.groupRows[0].sdInterval), r.main.groupRows[0].sdInterval);
+    assertEqual(r.secondary.title, t('sectionSecondarySpread'));
+    assertEqual(r.secondary.missingNote, '');
+    const c = spreadChart(a, t);
+    assertDeepEqual(c.rows.map((row) => row.label), ['G1', 'G2', 'G3']);
+    assertTrue(c.xDomain[0] >= 0 && c.rows.every((row) => row.segments[0].hi <= c.xDomain[1]));
+  });
+
+  test('a group without an interval: dash, empty row and a note with its name', async () => {
+    const t = await loadRealT();
+    const a = run(SKEWED_GROUPS);
+    a.anova.groups[1].sdInterval = null;
+    const r = presentResult(a, t, model);
+    assertEqual(r.main.groupRows[1].sdInterval, '–');
+    assertTrue(r.secondary.missingNote.includes('G2'), r.secondary.missingNote);
+    assertDeepEqual(spreadChart(a, t).rows[1].segments, []);
+  });
+
+  test('no column and no chart on the Bartlett route', async () => {
+    const t = await loadRealT();
+    const a = run(NORMAL_GROUPS);
+    assertEqual(presentResult(a, t, model).main.sdIntervalHeader, '');
+    assertEqual(spreadChart(a, t), null);
   });
 });

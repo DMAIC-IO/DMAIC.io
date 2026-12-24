@@ -98,6 +98,7 @@ const ADDED_WITHOUT_BUMP = {
   'data-transformation': [{ since: '2.13.0', fields: { shiftRows: 1 } }],
   correlation: [{ since: '2.13.0', fields: { lagAnalysis: false, maxLag: null, ccfEdits: {} } }],
   'process-capability': [{ since: '2.13.0', fields: { locationChart: {}, dispersionChart: {} } }],
+  'hypothesis-test': [{ since: '2.13.0', fields: { spreadChart: {} } }],
   'xy-plot': [{ since: '2.12.0', fields: { fitLine: false } }],
   'glm-regression': [{ since: '2.12.0', fields: { probabilityEdits: {} } }],
   'transformed-imr-chart': [{ since: '2.4.0', fields: { mrChart: {} } }],

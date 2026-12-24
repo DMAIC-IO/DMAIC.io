@@ -11,7 +11,7 @@ import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { resultTable } from '../domain/tables.js';
 import {
-  presentResult, insufficientText, residualCharts, previewHypotheses,
+  presentResult, insufficientText, residualCharts, previewHypotheses, spreadChart,
 } from './present.js';
 import { presentEquivalence, equivalenceChart } from './present-equivalence.js';
 
@@ -23,6 +23,8 @@ export default createModule({
   view(ctx) {
     /** Anzeigemodell je Ergebnisobjekt, einmal gebaut. */
     const shown = new WeakMap();
+    /** Config of the comparison intervals per result object, built once. */
+    const spreads = new WeakMap();
     /** Equivalence display and plot config per result object, built once. */
     const shownEquiv = new WeakMap();
     /**
@@ -90,6 +92,16 @@ export default createModule({
       get equivChartConfig() {
         const r = this.result;
         return isEquiv(r) ? equivOf(r, this.t, this.model).chart : null;
+      },
+      /** Config of the comparison intervals for σ (k variances, not normal); null without them. */
+      get spreadChartConfig() {
+        const r = this.result;
+        if (!r || r.status !== 'ok') return null;
+        const hit = spreads.get(r);
+        if (hit && hit.t === this.t) return hit.value;
+        const value = spreadChart(r, this.t);
+        spreads.set(r, { t: this.t, value });
+        return value;
       },
       /**
        * Export descriptor of the equivalence test, raw values; null unless shown.

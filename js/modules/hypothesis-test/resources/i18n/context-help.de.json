@@ -90,7 +90,7 @@
       "main": "Ergebnis des Hauptverfahrens: Prüfgröße, Freiheitsgrade, p-Wert, Intervall und Entscheidung.",
       "anova": "Nur bei k Stichproben: ANOVA-Tabelle, Modellgüte und Gruppenkennzahlen.",
       "numeric": "Zahlenausgabe des Tests: Prüfgröße, Freiheitsgrade, p-Wert, Intervall, Entscheidung, Teststärke und Hinweise.",
-      "secondary": "Gegenprobe mit dem Rangtest, wenn das parametrische Verfahren bleibt, die Stichproben aber nicht normal sind; sonst leer.",
+      "secondary": "Vergleichstest neben dem Hauptverfahren, sonst leer: der Rangtest, wenn das parametrische Verfahren trotz nicht normaler Stichproben bleibt; Levene neben Bonett bei zwei Varianzen; die Mehrfachvergleiche nach Banga & Fox neben Levene bei mindestens drei Varianzen.",
       "power": "Teststärke, Größe des Effekts und benötigter Stichprobenumfang; leer, wenn nicht berechnet. Die Teststärke folgt dem Vorzeichen des Effekts in den Daten. requiredN ist leer, wenn der Effekt nicht in der gewählten Testrichtung liegt: Dann reicht kein Stichprobenumfang.",
       "pairwise": "Paarvergleiche nach dem Gesamttest (nur k Stichproben) mit Verfahren, Vergleichen und Gruppenbuchstaben.",
       "residualPlot": "Residuen und Anpassungswerte für die Residuendiagramme; leer, wenn es keine gibt.",
@@ -162,7 +162,8 @@
       "mean": "Mittelwert x̄ der Gruppe mit vier Nachkommastellen. Spalte „x̄“.",
       "variance": "Stichprobenvarianz s² der Gruppe mit vier Nachkommastellen. Spalte „s²“.",
       "ci": "Konfidenzintervall des Gruppenmittelwerts mit Unter- und Obergrenze, Niveau 1 − α; nur im Fisher- und Welch-Weg, sonst fehlt die Spalte.",
-      "letters": "Die Gruppierungsbuchstaben (Compact Letter Display) aus den paarweisen Vergleichen: Gruppen mit gemeinsamem Buchstaben unterscheiden sich nicht signifikant, Gruppen ohne gemeinsamen Buchstaben unterscheiden sich."
+      "letters": "Die Gruppierungsbuchstaben (Compact Letter Display) aus den paarweisen Vergleichen: Gruppen mit gemeinsamem Buchstaben unterscheiden sich nicht signifikant, Gruppen ohne gemeinsamen Buchstaben unterscheiden sich.",
+      "sdInterval": "Vergleichsintervall der Standardabweichung nach Banga & Fox, nur bei Varianzen mit mindestens drei Gruppen ohne Normalverteilung. Überschneiden sich die Intervalle zweier Gruppen nicht, streuen sie signifikant verschieden. Kein Konfidenzintervall für σ; „–“, wenn die Gruppe zu klein ist oder die Gruppengrößen zu verschieden sind. Spalte „Vergleichsintervall σ“."
     },
     "PairwiseCell": {
       "text": "Der Bonferroni-korrigierte p-Wert der Paarung: p · m, höchstens 1, mit m = k(k − 1)/2 Paaren. Ab α gilt das Paar als nicht signifikant unterschiedlich, darunter als signifikant. „—“ in leeren Zellen."

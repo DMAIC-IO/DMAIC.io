@@ -10,7 +10,7 @@ import {
   chiSquareVarianceTest, fTest, leveneTest,
   oneSampleTTest, twoSampleTTest, welchTTest,
   wilcoxonSignedRank, mannWhitneyU, hodgesLehmann,
-  bonettVarianceTest, bonettRatioTest,
+  bonettVarianceTest, bonettRatioTest, bonettMultipleComparisons,
   oneWayANOVA, welchANOVA, leveneTestK, kruskalWallis, bartlettTest,
   pairDifferences, pairedTTest,
 } from '../../../engines/hypothesis-test-engine.js';
@@ -113,8 +113,10 @@ import { analyzeEquivalence } from './equivalence.js';
  * @property {TestOutcome & { decision: 'reject'|'keep' }} main
  * @property {{ rows: { source: 'factor'|'error'|'total', ss: number, df: number, ms: number|null, f: number|null, p: number|null }[]|null,
  *   summary: { s: number, r2: number, r2adj: number, r2pred: number|null }|null,
- *   groups: { name: string, n: number, mean: number, variance: number, ci: [number, number]|null, letters: string }[] }|null} anova
- *   nur k; `rows` nur bei der einfaktoriellen ANOVA (Fisher), `summary` nur Fisher- und Welch-Weg
+ *   groups: { name: string, n: number, mean: number, variance: number, ci: [number, number]|null, letters: string,
+ *     sdInterval?: [number, number]|null }[] }|null} anova
+ *   nur k; `sdInterval` nur bei Varianzen mit k ≥ 3 ohne Normalverteilung: Vergleichsintervall der
+ *   Standardabweichung (null, wenn es für die Gruppe keines gibt); `rows` nur bei der einfaktoriellen ANOVA (Fisher), `summary` nur Fisher- und Welch-Weg
  * @property {Numeric} numeric  wie heute
  * @property {{ test: TestOutcome, titleKey: string, noteKey: string, twoSidedSuffix: boolean }|null} secondary
  * @property {{ power: number, effect: number, effectKind: string, requiredN: number|null, capExceeded: boolean, goal: number, n: number[], approx: boolean }|null} power
@@ -139,6 +141,7 @@ const ALGO_LAB_IDS = {
   'Levene Test (Brown-Forsythe)': 'levene-test',
   'Bonett Variance Test': 'bonett-variance',
   'Bonett Ratio Test': 'bonett-ratio',
+  'Bonett Multiple Comparisons': 'bonett-multiple-comparisons',
   'One-Sample t-Test': 'one-sample-t-test',
   'Two-Sample t-Test (pooled)': 'two-sample-t-test',
   'Welch t-Test': 'welch-t-test',
@@ -514,6 +517,22 @@ function analyzeOneTwo(input) {
   };
 }
 
+/**
+ * Banga & Fox multiple comparisons of k ≥ 3 variances. Null when the engine
+ * refuses the data (extremely unequal group sizes): the main test stays.
+ * @param {number[][]} groups
+ * @param {number} alpha
+ */
+function varianceComparisons(groups, alpha) {
+  if (groups.length < 3) return null;
+  try {
+    return bonettMultipleComparisons(groups, alpha);
+  } catch (err) {
+    console.error('[hypothesis-test] multiple comparisons of variances failed:', err);
+    return null;
+  }
+}
+
 function analyzeK(input, deps) {
   const groups = input.samples.map(s => s.values ?? []);
   if (groups.length < 2) return insufficient('columns');
@@ -526,7 +545,7 @@ function analyzeK(input, deps) {
   // Welch-ANOVA bei einer Gruppe ohne Streuung oder n_i < 2 — „nicht
   // berechenbar“, wie bei einer und zwei Stichproben.
   let sws, ads, groupNormal, allNormal;
-  let algo, r, varEquality = null, secondary = null, parametric, meanTest = null;
+  let algo, r, varEquality = null, secondary = null, parametric, meanTest = null, spread = null;
   try {
     sws = groups.map(g => shapiroWilk(g));
     ads = groups.map(g => andersonDarling(g));
@@ -536,7 +555,15 @@ function analyzeK(input, deps) {
 
     if (isVariance) {
       if (allNormal) { algo = { name: "Bartlett's Test" }; r = bartlettTest(groups, alpha); }
-      else { algo = { name: 'Levene Test (Brown-Forsythe)' }; r = leveneTestK(groups, alpha); }
+      else {
+        algo = { name: 'Levene Test (Brown-Forsythe)' };
+        r = leveneTestK(groups, alpha);
+        // Daneben, wie Minitabs „Test auf gleiche Varianzen“: Mehrfachvergleiche nach Banga & Fox
+        spread = varianceComparisons(groups, alpha);
+        if (spread) {
+          secondary = secondaryOf(spread, { titleKey: 'sectionSecondarySpread', noteKey: 'secondaryNoteSpread' });
+        }
+      }
     } else {
       // Welch als Vorgabe, Fisher nur bei angenommenen gleichen Varianzen.
       // Levene steht zur Information daneben; kein Varianz-Vortest wählt den
@@ -589,6 +616,7 @@ function analyzeK(input, deps) {
       return {
         name: String(input.samples[i].name), n: g.length, mean: ds.mean, variance: ds.variance,
         ci: groupCIs ? groupCIs[i] : null, letters: letters[i] || '',
+        ...(spread ? { sdInterval: spread.intervals[i] } : {}),
       };
     }),
   };

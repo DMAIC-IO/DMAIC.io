@@ -90,7 +90,7 @@
       "main": "Result of the main procedure: statistic, degrees of freedom, p-value, interval and decision.",
       "anova": "Only for k samples: ANOVA table, model fit and group statistics.",
       "numeric": "Numeric output of the test: statistic, degrees of freedom, p-value, interval, decision, power and notes.",
-      "secondary": "Cross-check with the rank test when the parametric procedure stays although samples are not normal; otherwise empty.",
+      "secondary": "Comparison test next to the main procedure, otherwise empty: the rank test when the parametric procedure stays although samples are not normal; Levene next to Bonett for two variances; the multiple comparisons by Banga & Fox next to Levene for three or more variances.",
       "power": "Power, size of the effect and required sample size; empty when not computed. The power follows the sign of the effect in the data. requiredN is empty when the effect does not lie in the chosen test direction: no sample size is enough then.",
       "pairwise": "Pairwise comparisons after the overall test (k samples only) with procedure, comparisons and grouping letters.",
       "residualPlot": "Residuals and fitted values for the residual plots; empty when there are none.",
@@ -162,7 +162,8 @@
       "mean": "Mean x̄ of the group with four decimals. Column “x̄”.",
       "variance": "Sample variance s² of the group with four decimals. Column “s²”.",
       "ci": "Confidence interval of the group mean with lower and upper bound, level 1 − α; only on the Fisher and Welch routes, otherwise the column is absent.",
-      "letters": "The grouping letters (Compact Letter Display) from the pairwise comparisons: groups sharing a letter do not differ significantly, groups without a shared letter differ."
+      "letters": "The grouping letters (Compact Letter Display) from the pairwise comparisons: groups sharing a letter do not differ significantly, groups without a shared letter differ.",
+      "sdInterval": "Comparison interval for the standard deviation by Banga & Fox, only for variances with at least three groups that are not normal. If the intervals of two groups do not overlap, their spread differs significantly. Not a confidence interval for σ; “–” when the group is too small or the group sizes are too different. Column “Comparison interval σ”."
     },
     "PairwiseCell": {
       "text": "The Bonferroni-corrected p-value of the pair: p · m, at most 1, with m = k(k − 1)/2 pairs. From α upwards the pair counts as not significantly different, below as significant. “—” in empty cells."
