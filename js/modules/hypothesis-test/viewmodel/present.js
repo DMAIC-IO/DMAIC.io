@@ -524,7 +524,9 @@ function missingIntervalNote(a, t) {
 
 /**
  * Config of the comparison intervals for σ (`interval-stack`): one labelled row
- * per group, a row without an interval stays empty. The domain never goes below 0.
+ * per group with the standard deviation marked on it (the interval is not
+ * symmetric around it), a row without an interval stays empty. The domain never
+ * goes below 0.
  * @param {{ anova?: AnalysisOk['anova'] }|null|undefined} a  Ergebnis von `analyze()`
  * @param {Translate} t
  * @returns {object|null}  null unless the groups carry comparison intervals
@@ -541,7 +543,7 @@ export function spreadChart(a, t) {
     xLabel: t('spreadChartXLabel'),
     rows: groups.map(g => ({
       label: g.name,
-      segments: g.sdInterval ? [{ lo: g.sdInterval[0], hi: g.sdInterval[1], hit: true }] : [],
+      segments: g.sdInterval ? [{ lo: g.sdInterval[0], hi: g.sdInterval[1], hit: true, mark: Math.sqrt(g.variance) }] : [],
     })),
   };
 }

@@ -509,6 +509,11 @@ suite('present: multiple comparisons of k variances', () => {
     const c = spreadChart(a, t);
     assertDeepEqual(c.rows.map((row) => row.label), ['G1', 'G2', 'G3']);
     assertTrue(c.xDomain[0] >= 0 && c.rows.every((row) => row.segments[0].hi <= c.xDomain[1]));
+    c.rows.forEach((row, i) => {
+      const { lo, hi, mark } = row.segments[0];
+      assertEqual(mark, Math.sqrt(a.anova.groups[i].variance), 'the mark is the standard deviation');
+      assertTrue(lo < mark && mark < hi, `${lo} < ${mark} < ${hi}`);
+    });
   });
 
   test('a group without an interval: dash, empty row and a note with its name', async () => {
