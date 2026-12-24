@@ -2,8 +2,8 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { setFields } from '../../../js/core/model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
-import { MAX_BENEFITS, State } from '../../../js/modules/benefit-tracking/domain/model.js';
-import { FULL, withLine } from './fixtures.js';
+import { MAX_BENEFITS, MAX_COSTS, State } from '../../../js/modules/benefit-tracking/domain/model.js';
+import { COSTS, FULL, withCost, withLine } from './fixtures.js';
 
 /** @param {() => any} fn @returns {any} the thrown error */
 function errorOf(fn) {
@@ -21,7 +21,7 @@ function stored(m) {
 suite('Benefit tracking model', () => {
   test('a fresh state is empty, in euros', () => {
     const m = new State();
-    assertDeepEqual(stored(m), { currency: 'EUR', benefits: [] });
+    assertDeepEqual(stored(m), { currency: 'EUR', benefits: [], costs: [] });
     assertEqual(m.hasContent(), false);
   });
 
@@ -70,6 +70,42 @@ suite('Benefit tracking model', () => {
 
   test('the state survives storing and loading', () => {
     assertDeepEqual(stored(load(load(FULL).toJSON())), FULL);
+  });
+
+  test('addCost appends an empty one-off cost up to the limit, removeCost removes it', () => {
+    const m = /** @type {any} */ (new State());
+    const id = m.addCost({});
+    assertDeepEqual(stored(m).costs, [{ id, name: '', recurrence: 'once', planned: null, actual: null }]);
+    while (m.costs.length < MAX_COSTS) m.addCost({});
+    assertEqual(errorOf(() => m.addCost({})).hintKey, 'maxCosts');
+    assertEqual(/** @type {any} */ (State.schema.fields.costs).maxCount, MAX_COSTS);
+    m.removeCost({ costId: id });
+    assertEqual(m.costs.length, MAX_COSTS - 1);
+    assertEqual(errorOf(() => m.removeCost({ costId: 'nope' })).param, 'costId');
+  });
+
+  test('costs are never negative and need an id of their own', () => {
+    const m = load({ ...FULL, costs: COSTS });
+    for (const bad of [{ planned: -1 }, { actual: -1 }, { recurrence: 'monthly' }, { id: 'training' }]) {
+      errorOf(() => setFields(m, { costs: withCost('scale', bad) }));
+    }
+    assertDeepEqual(stored(m).costs, COSTS);
+    const repaired = /** @type {any} */ (State.fromJSON({ ...FULL, costs: withCost('scale', { id: 'training' }) }, { repair: true }));
+    assertEqual(new Set(repaired.costs.map((/** @type {any} */ c) => c.id)).size, 3);
+  });
+
+  test('a state stored before there were costs loads unchanged, with an empty list', () => {
+    const { costs, ...old } = FULL;
+    /** @type {string[]} */
+    const repairs = [];
+    const m = State.fromJSON(/** @type {any} */ ({ _schema: { name: 'benefit-tracking', version: '1.0' }, ...structuredClone(old) }),
+      { repair: true, onRepair: (/** @type {string} */ f) => repairs.push(f) });
+    assertDeepEqual(repairs, []);
+    assertDeepEqual(stored(m), { ...old, costs });
+  });
+
+  test('the payback is derived', () => {
+    assertEqual(evaluateDerived(load({ ...FULL, costs: COSTS }), {}).payback.realized.status, 'ok');
   });
 
   test('the summary is derived', () => {

@@ -8,7 +8,7 @@ import Alpine from '../../vendor/alpinejs/csp.js';
 import { registerCommandDirectives } from '../../js/core/command-directives.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
 import mod from '../../js/modules/benefit-tracking/viewmodel/viewmodel.js';
-import { FULL, withLine } from './benefit-tracking/fixtures.js';
+import { COSTS, FULL, withCost, withLine } from './benefit-tracking/fixtures.js';
 
 const ID = 'benefit-tracking';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
@@ -203,6 +203,52 @@ suite('benefit-tracking view — lines', () => {
     const add = h.$('[data-action="add-benefit"]');
     assertEqual(add.disabled, true);
     assertEqual(add.title, tr('maxBenefits'));
+    unmountAll();
+  });
+});
+
+suite('benefit-tracking view — costs and payback', () => {
+  const costField = (/** @type {string} */ id, /** @type {string} */ name) => `[data-cost="${id}"] [data-field="${name}"]`;
+  const costTotal = (/** @type {string} */ row, /** @type {string} */ name) => `[data-cost-total="${row}"] [data-cell="${name}"]`;
+
+  test('sums per kind and the payback of both sides, no sentence when nothing is missing', async () => {
+    const h = await mount({ ...FULL, costs: COSTS });
+    assertEqual(plain(h.text(costTotal('once', 'actual'))), '12.780,00 €');
+    assertEqual(plain(h.text(costTotal('yearly', 'planned'))), '2.000,00 €');
+    assertEqual(h.text(costTotal('payback', 'planned')), '6,6');
+    assertEqual(h.text(costTotal('payback', 'actual')), '7,2');
+    assertEqual(h.$('[data-payback-reason]'), null);
+    unmountAll();
+  });
+
+  test('a cleared amount leaves the payback open and says why; entering it brings it back', async () => {
+    const h = await mount({ ...FULL, costs: COSTS });
+    type(h.$(costField('scale', 'actual')), '');
+    await until(() => h.text(costTotal('payback', 'actual')) === '–', 'open');
+    assertEqual(h.text(costTotal('payback', 'planned')), '6,6');
+    assertEqual(h.text('[data-payback-reason="realized"]'), `${tr('paybackSide_realized')}: ${tr('paybackReason_costsIncomplete')}`);
+    assertEqual(h.$('[data-payback-reason="planned"]'), null);
+    type(h.$(costField('scale', 'actual')), '11000');
+    await until(() => h.$('[data-payback-reason]') === null, 'back');
+    unmountAll();
+  });
+
+  test('every reason has a text', async () => {
+    const h = await mount({ ...FULL, benefits: [], costs: withCost('service', { planned: 1 }) });
+    assertEqual(h.container.querySelectorAll('[data-payback-reason]').length, 2);
+    for (const s of ['noCosts', 'costsIncomplete', 'noBenefit', 'benefitIncomplete', 'notCovered']) {
+      assertTrue(tr(`paybackReason_${s}`) !== `paybackReason_${s}`, s);
+    }
+    unmountAll();
+  });
+
+  test('without costs a sentence says what they are for; adding one focuses its name', async () => {
+    const h = await mount(FULL);
+    assertEqual(h.text('[data-empty-costs]'), tr('emptyCosts'));
+    h.$('[data-action="add-cost"]').click();
+    await until(() => document.activeElement?.closest('[data-cost]') !== null, 'focus');
+    assertEqual(document.activeElement?.getAttribute('data-field'), 'name');
+    assertEqual(h.vm().model.costs.length, 1);
     unmountAll();
   });
 });

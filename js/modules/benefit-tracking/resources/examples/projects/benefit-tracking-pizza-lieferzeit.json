@@ -41,5 +41,28 @@
       "realizedQuantity": 345,
       "confirmedBy": ""
     }
+  ],
+  "costs": [
+    {
+      "id": "c-bags",
+      "name": "Neue Warmhaltetaschen",
+      "recurrence": "once",
+      "planned": 4200,
+      "actual": 4650
+    },
+    {
+      "id": "c-training",
+      "name": "Schulung der Fahrer",
+      "recurrence": "once",
+      "planned": 1800,
+      "actual": 1650
+    },
+    {
+      "id": "c-routing",
+      "name": "Lizenz für die Routenplanung",
+      "recurrence": "yearly",
+      "planned": 1200,
+      "actual": 1200
+    }
   ]
 }

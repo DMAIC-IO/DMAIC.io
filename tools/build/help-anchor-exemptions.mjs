@@ -275,6 +275,7 @@ export const HELP_ANCHOR_EXEMPTIONS = {
   ],
   'benefit-tracking': [
     { name: 'actions.removeBenefit', reason: 'delete button per row; a question mark per row would be noise' },
+    { name: 'actions.removeCost', reason: 'delete button per row; a question mark per row would be noise' },
     { name: 'fields.benefits', reason: 'the table itself; every column heading is anchored' },
   ],
   'risk-register': [

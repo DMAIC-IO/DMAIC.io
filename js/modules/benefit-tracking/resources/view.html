@@ -123,5 +123,77 @@
 
     <p class="benefit-tracking__note" role="status" data-message="incomplete" x-show="incompleteText" x-text="incompleteText"></p>
     <p class="benefit-tracking__note" data-message="unvalued" x-show="unvaluedText" x-text="unvaluedText"></p>
+
+    <section class="benefit-tracking__costs" data-costs>
+      <h3 class="benefit-tracking__title"><span data-help-key="modules.benefit-tracking.fields.costs.help" x-text="t('costs')"></span></h3>
+      <template x-if="!hasCosts">
+        <p class="benefit-tracking__note" data-empty-costs x-text="t('emptyCosts')"></p>
+      </template>
+      <template x-if="hasCosts">
+        <div class="benefit-tracking__scroll" x-table-export="costTableExport">
+          <table class="dmike-table benefit-tracking__table benefit-tracking__table--costs">
+            <thead>
+              <tr>
+                <th class="benefit-tracking__col-name" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.fields.costs.name.help" x-text="t('cost')"></span></th>
+                <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.fields.costs.recurrence.help" x-text="t('recurrence')"></span></th>
+                <th class="benefit-tracking__number" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.fields.costs.planned.help" x-text="t('planned')"></span></th>
+                <th class="benefit-tracking__number" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.fields.costs.actual.help" x-text="t('actual')"></span></th>
+                <td class="benefit-tracking__col-delete"></td>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="(c, i) in model.costs" :key="c.id">
+                <tr class="dmike-del-btn-host" :data-cost="c.id">
+                  <td><textarea class="field field--sm field--ghost benefit-tracking__text benefit-tracking__name" rows="1" x-field="c.name" data-help-key="" data-field="name" :title="c.name" :placeholder="costPlaceholder(i)" :aria-label="t('cost')"></textarea></td>
+                  <td>
+                    <select class="field field--sm field--ghost" x-field="c.recurrence" data-help-key="" data-field="recurrence" :aria-label="t('recurrence')">
+                      <option value="once" x-text="t('recurrence_once')"></option>
+                      <option value="yearly" x-text="t('recurrence_yearly')"></option>
+                    </select>
+                  </td>
+                  <td class="benefit-tracking__number"><input type="text" class="field field--sm field--ghost benefit-tracking__input" x-field="c.planned" data-help-key="" data-field="planned" inputmode="decimal" :aria-label="t('planned')"></td>
+                  <td class="benefit-tracking__number"><input type="text" class="field field--sm field--ghost benefit-tracking__input" x-field="c.actual" data-help-key="" data-field="actual" inputmode="decimal" :aria-label="t('actual')"></td>
+                  <td class="benefit-tracking__col-delete">
+                    <button class="dmike-del-btn" type="button" data-action="remove-cost" data-help-key=""
+                            :title="t('removeCost')" x-command="removeCost" :data-arg-cost-id="c.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+            <tfoot>
+            <template x-if="hasCostKind('once')">
+              <tr class="benefit-tracking__total" data-cost-total="once">
+                <th scope="row" colspan="2"><span data-help-key="modules.benefit-tracking.types.PaybackSide.once" x-text="t('totalOnce')"></span></th>
+                <td class="benefit-tracking__number" data-cell="planned" x-text="costTotal('planned', 'once')"></td>
+                <td class="benefit-tracking__number" data-cell="actual" x-text="costTotal('realized', 'once')"></td>
+                <td></td>
+              </tr>
+            </template>
+            <template x-if="hasCostKind('yearly')">
+              <tr class="benefit-tracking__total" data-cost-total="yearly">
+                <th scope="row" colspan="2"><span data-help-key="modules.benefit-tracking.types.PaybackSide.yearly" x-text="t('totalYearly')"></span></th>
+                <td class="benefit-tracking__number" data-cell="planned" x-text="costTotal('planned', 'yearly')"></td>
+                <td class="benefit-tracking__number" data-cell="actual" x-text="costTotal('realized', 'yearly')"></td>
+                <td></td>
+              </tr>
+            </template>
+              <tr class="benefit-tracking__total" data-cost-total="payback">
+                <th scope="row" colspan="2"><span data-help-key="modules.benefit-tracking.types.PaybackSide.months" x-text="t('payback')"></span></th>
+                <td class="benefit-tracking__number" data-cell="planned" x-text="paybackText('planned')"></td>
+                <td class="benefit-tracking__number" data-cell="actual" x-text="paybackText('realized')"></td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </template>
+      <template x-for="r in paybackReasons" :key="r.side">
+        <p class="benefit-tracking__note" role="status" :data-payback-reason="r.side" x-text="r.text"></p>
+      </template>
+      <div>
+        <button class="btn btn--secondary btn--sm context-help-anchor--overlay" type="button" data-action="add-cost" data-help-key="modules.benefit-tracking.actions.addCost.help"
+                :disabled="isCostsFull" :title="addCostTitle" @click="addCostAndFocus()" x-text="t('addCost')"></button>
+      </div>
+    </section>
   </div>
 </section>

@@ -13,7 +13,7 @@
   "currency": "Währung",
   "currency_EUR": "Euro (€)",
   "currency_USD": "US-Dollar ($)",
-  "perYear": "Alle Mengen und Beträge gelten für ein Jahr.",
+  "perYear": "Mengen und Beträge der Nutzen gelten für ein Jahr.",
   "emptyState": "Noch kein Nutzen erfasst. Legen Sie je Nutzen eine Zeile an, zum Beispiel „Weniger Ausschuss“ mit Stückzahl und Wert je Stück.",
   "tableTitle": "Nutzen",
   "benefit": "Nutzen",
@@ -44,6 +44,29 @@
   "tileEmpty": "Noch kein Nutzen erfasst.",
   "tileIncomplete": "Unvollständige Zeilen: {n}",
   "tileUnvalued": "Zeilen ohne Wert je Einheit: {n}",
+  "costs": "Projektkosten",
+  "cost": "Kosten",
+  "unnamedCost": "Kosten {n}",
+  "recurrence": "Art",
+  "recurrence_once": "einmalig",
+  "recurrence_yearly": "pro Jahr",
+  "actual": "Tatsächlich",
+  "totalOnce": "Summe einmalig",
+  "totalYearly": "Summe pro Jahr",
+  "payback": "Amortisation (Monate)",
+  "addCost": "Kosten hinzufügen",
+  "removeCost": "Kosten entfernen",
+  "maxCosts": "Höchstens 50 Kostenzeilen",
+  "emptyCosts": "Noch keine Kosten erfasst. Mit ihnen zeigt das Modul, nach wie vielen Monaten sich das Projekt bezahlt macht.",
+  "paybackSide_planned": "Amortisation geplant",
+  "paybackSide_realized": "Amortisation tatsächlich",
+  "paybackReason_noCosts": "Es sind keine Kosten erfasst.",
+  "paybackReason_costsIncomplete": "In einer Kostenzeile fehlt der Betrag.",
+  "paybackReason_noBenefit": "Es gibt keinen harten Nutzen mit einem Wert je Einheit.",
+  "paybackReason_benefitIncomplete": "In einem harten Nutzen fehlt die Menge.",
+  "paybackReason_notCovered": "Der harte Nutzen pro Jahr deckt die laufenden Kosten nicht.",
+  "exportActual": "Tatsächlich ({currency})",
+  "tilePayback": "Amortisation in Monaten: geplant {planned}, tatsächlich {actual}",
   "tile": {
     "settings": {
       "showSoft": {
@@ -52,6 +75,7 @@
     }
   },
   "invariants": {
-    "uniqueIds": "Jede Zeile braucht eine eigene, nicht leere id."
+    "uniqueIds": "Jede Zeile braucht eine eigene, nicht leere id.",
+    "uniqueCostIds": "Jede Kostenzeile braucht eine eigene, nicht leere id."
   }
 }

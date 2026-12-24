@@ -31,6 +31,9 @@
         </tr>
       </tbody>
     </table>
+    <template x-if="paybackLine">
+      <p class="benefit-tracking-tile__payback" data-tile-payback><span data-help-key="modules.benefit-tracking.types.PaybackSide.months" x-text="paybackLine"></span></p>
+    </template>
     <template x-for="n in notes" :key="n.key">
       <p class="benefit-tracking-tile__note" :data-note="n.key" x-text="n.text"></p>
     </template>

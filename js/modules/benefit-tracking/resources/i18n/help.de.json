@@ -22,6 +22,11 @@
           "type": "definition",
           "term": "Unvollständige Zeile",
           "content": "Eine Zeile, in der die geplante oder die realisierte Menge fehlt. Fehlende Werte zählen nicht als 0. Fehlt eine Menge in einer Zeile mit Geldwert, bleibt der erreichte Anteil der Summe offen."
+        },
+        {
+          "type": "definition",
+          "term": "Amortisation",
+          "content": "Die Zeit, bis der harte Nutzen die einmaligen Projektkosten wieder eingespielt hat. Laufende Kosten werden vorher vom Nutzen abgezogen: 12.000 € einmalig bei 17.500 € Nutzen und 1.500 € laufenden Kosten je Jahr ergeben 9 Monate."
         }
       ]
     },
@@ -35,7 +40,8 @@
             "Wählen Sie „hart“ nur, wenn das Controlling den Betrag nachvollziehen kann.",
             "Tragen Sie Einheit, Wert je Einheit und geplante Menge je Jahr ein.",
             "Ergänzen Sie in Control die gemessene Menge, auf ein Jahr hochgerechnet.",
-            "Lassen Sie Mengen und Werte prüfen und halten Sie fest, wer sie bestätigt hat."
+            "Lassen Sie Mengen und Werte prüfen und halten Sie fest, wer sie bestätigt hat.",
+            "Erfassen Sie die Projektkosten, einmalige und laufende getrennt, und lesen Sie die Amortisation ab."
           ]
         }
       ]
@@ -61,7 +67,7 @@
         },
         {
           "type": "pitfall",
-          "content": "Die Projektkosten sind nicht abgezogen. Die Summen zeigen den Nutzen, nicht den Gewinn."
+          "content": "Die Summen zeigen den Nutzen, nicht den Gewinn. Die Amortisation rechnet ohne Zinsen und setzt voraus, dass der Nutzen jedes Jahr gleich bleibt; für große Investitionen reicht sie allein nicht."
         }
       ]
     }

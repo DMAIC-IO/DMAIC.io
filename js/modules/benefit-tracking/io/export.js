@@ -1,11 +1,12 @@
 /**
  * D.Mike — Benefit tracking: exports.
  *
- * The lines with the totals of both kinds as a table, the content with its
- * summary as a tree. Numbers stay numbers, a missing entry is empty. Pure;
+ * The lines with the totals of both kinds as a table, the costs with sums and
+ * payback as another, the content with its results as a tree. Numbers stay numbers, a missing entry is empty. Pure;
  * `t` is the translator of the module.
  */
 import { summarize } from '../domain/summary.js';
+import { computePayback } from '../domain/payback.js';
 
 /**
  * @typedef {import('../domain/model.types.js').StateModel} Model
@@ -50,19 +51,60 @@ export function benefitTable(m, t) {
 }
 
 /**
- * The table as rows with a header for the file export.
+ * The cost lines, the sum per kind and the payback; null without costs.
+ * @param {Model} m @param {Translate} t @returns {TableDescriptor|null}
+ */
+export function costTable(m, t) {
+  if (m.costs.length === 0) return null;
+  const { planned, realized } = computePayback(m.benefits, m.costs);
+  const { currency } = m;
+  /** @param {'once'|'yearly'} kind @param {string} key @returns {(string|number|null)[][]} no row for a kind without lines */
+  const total = (kind, key) => (m.costs.some((c) => c.recurrence === kind) ? [[t(key), null, planned[kind], realized[kind]]] : []);
+  return {
+    title: t('costs'),
+    columns: [
+      { label: t('cost'), type: 'text' },
+      { label: t('recurrence'), type: 'text' },
+      { label: t('exportPlanned', { currency }), type: 'numeric' },
+      { label: t('exportActual', { currency }), type: 'numeric' },
+    ],
+    rows: [
+      ...m.costs.map((c, i) => [c.name.trim() || t('unnamedCost', { n: i + 1 }), t(`recurrence_${c.recurrence}`), c.planned, c.actual]),
+      ...total('once', 'totalOnce'),
+      ...total('yearly', 'totalYearly'),
+      [t('payback'), null, planned.months, realized.months],
+    ],
+  };
+}
+
+/** A table as rows with a header; null without one. @param {TableDescriptor|null} table @returns {(string|number|null)[][]|null} */
+const withHeader = (table) => table && [table.columns.map((c) => c.label), .../** @type {(string|number|null)[][]} */ (table.rows)];
+
+/**
+ * The benefits as rows with a header for the CSV export.
  * @param {Model} m @param {Translate} t @returns {(string|number|null)[][]|null}
  */
-export function toRows(m, t) {
-  const table = benefitTable(m, t);
-  return table && [table.columns.map((c) => c.label), .../** @type {(string|number|null)[][]} */ (table.rows)];
+export function toRows(m, t) { return withHeader(benefitTable(m, t)); }
+
+/**
+ * Benefits and costs as one sheet each; null without any line.
+ * @param {Model} m @param {Translate} t @returns {Record<string, (string|number|null)[][]>|null}
+ */
+export function toSheets(m, t) {
+  /** @type {Record<string, (string|number|null)[][]>} */
+  const sheets = {};
+  for (const table of [benefitTable(m, t), costTable(m, t)]) {
+    const rows = withHeader(table);
+    if (table && rows) sheets[table.title ?? ''] = rows;
+  }
+  return Object.keys(sheets).length > 0 ? sheets : null;
 }
 
 /**
- * Content and summary for the JSON export.
+ * Content and results for the JSON export.
  * @param {Model} m @returns {object}
  */
 export function toTree(m) {
-  const { currency, benefits } = m;
-  return JSON.parse(JSON.stringify({ currency, benefits, summary: summarize(benefits) }));
+  const { currency, benefits, costs } = m;
+  return JSON.parse(JSON.stringify({ currency, benefits, costs, summary: summarize(benefits), payback: computePayback(benefits, costs) }));
 }

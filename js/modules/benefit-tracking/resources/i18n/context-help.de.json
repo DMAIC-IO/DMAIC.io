@@ -31,8 +31,29 @@
         "help": "Wer die realisierte Menge und den Wert geprüft hat, meist das Controlling."
       }
     },
+    "costs": {
+      "help": "Was das Projekt kostet, eine Zeile je Kostenart, höchstens 50. Aus Kosten und hartem Nutzen folgt die Amortisation.",
+      "id": {
+        "help": "Die id der Kostenzeile; Wert für costId."
+      },
+      "name": {
+        "help": "Wofür das Geld ausgegeben wird, etwa „Neue Waage“; leer ist erlaubt."
+      },
+      "recurrence": {
+        "help": "Einmalig: fällt einmal an, etwa Anschaffung oder Schulung. Pro Jahr: läuft weiter, etwa Wartung oder Lizenzen, und mindert den Nutzen jedes Jahr."
+      },
+      "planned": {
+        "help": "Der geplante Betrag in der gewählten Währung, bei laufenden Kosten je Jahr."
+      },
+      "actual": {
+        "help": "Der tatsächlich angefallene Betrag, bei laufenden Kosten je Jahr. Nichts ausgegeben: 0 eintragen."
+      }
+    },
     "summary": {
       "help": "Beträge je Zeile und die Summen der harten und der weichen Nutzen."
+    },
+    "payback": {
+      "help": "Die Projektkosten und die Monate, bis sie wieder eingespart sind."
     }
   },
   "state": {
@@ -42,7 +63,7 @@
   },
   "actions": {
     "read": {
-      "help": "Liefert Währung, Nutzen und die Summen."
+      "help": "Liefert Währung, Nutzen, Kosten, die Summen und die Amortisation."
     },
     "addBenefit": {
       "help": "Hängt eine leere Zeile für einen harten Nutzen an und gibt ihre id zurück. Höchstens 50 Zeilen.",
@@ -55,6 +76,19 @@
       "params": {
         "benefitId": "Die id der Zeile. Eine unbekannte id ist ein Fehler.",
         "command": "Das Kommando als ein Objekt mit benefitId."
+      }
+    },
+    "addCost": {
+      "help": "Hängt eine leere Zeile für einmalige Kosten an und gibt ihre id zurück. Höchstens 50 Zeilen.",
+      "params": {
+        "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
+      }
+    },
+    "removeCost": {
+      "help": "Entfernt eine Kostenzeile.",
+      "params": {
+        "costId": "Die id der Kostenzeile. Eine unbekannte id ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit costId."
       }
     }
   },
@@ -77,6 +111,16 @@
       "share": "Die realisierte Summe im Verhältnis zur geplanten. Ein Strich, solange in einer Zeile mit Geldwert eine Menge fehlt.",
       "incomplete": "Zeilen, in denen die geplante oder die realisierte Menge fehlt.",
       "unvalued": "Zeilen ohne Wert je Einheit; sie stehen in keiner Summe."
+    },
+    "Payback": {
+      "planned": "Geplante Kosten gegen den geplanten harten Nutzen.",
+      "realized": "Tatsächliche Kosten gegen den realisierten harten Nutzen."
+    },
+    "PaybackSide": {
+      "once": "Die Summe der einmaligen Kosten, soweit eingetragen.",
+      "yearly": "Die Summe der laufenden Kosten je Jahr, soweit eingetragen.",
+      "months": "Einmalige Kosten geteilt durch harten Nutzen minus laufende Kosten, umgerechnet in Monate. Weicher Nutzen zählt nicht mit, Zinsen auch nicht. Ein Strich, wenn eine Angabe fehlt oder der Nutzen die laufenden Kosten nicht deckt.",
+      "status": "ok, oder der Grund, warum es keine Amortisation gibt: noCosts (keine Kosten), costsIncomplete (ein Betrag fehlt), noBenefit (kein harter Nutzen mit Wert), benefitIncomplete (eine Menge fehlt), notCovered (laufende Kosten nicht gedeckt)."
     }
   },
   "tile": {

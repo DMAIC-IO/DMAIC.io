@@ -22,6 +22,11 @@
           "type": "definition",
           "term": "Incomplete line",
           "content": "A line missing the planned or the realised quantity. Missing values do not count as 0. While a line with a money value misses a quantity, the achieved share of the total stays open."
+        },
+        {
+          "type": "definition",
+          "term": "Payback",
+          "content": "The time until the hard benefit has recovered the one-off project costs. Running costs are deducted from the benefit first: 12,000 € one-off with a benefit of 17,500 € and running costs of 1,500 € per year give 9 months."
         }
       ]
     },
@@ -35,7 +40,8 @@
             "Choose “hard” only if controlling can trace the amount.",
             "Enter unit, value per unit and planned quantity per year.",
             "In Control, add the measured quantity, projected to one year.",
-            "Have quantities and values checked and record who confirmed them."
+            "Have quantities and values checked and record who confirmed them.",
+            "Enter the project costs, one-off and running costs apart, and read off the payback."
           ]
         }
       ]
@@ -61,7 +67,7 @@
         },
         {
           "type": "pitfall",
-          "content": "Project costs are not deducted. The totals show the benefit, not the profit."
+          "content": "The totals show the benefit, not the profit. The payback ignores interest and assumes the same benefit every year; for large investments it is not enough on its own."
         }
       ]
     }

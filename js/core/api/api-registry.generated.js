@@ -8320,6 +8320,43 @@ export const API_REGISTRY = {
             "help": ""
           }
         }
+      },
+      "addCost": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addCost",
+        "keysHelp": "actions.addCost.params",
+        "keys": {}
+      },
+      "removeCost": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeCost",
+        "keysHelp": "actions.removeCost.params",
+        "keys": {
+          "costId": {
+            "type": "string",
+            "help": ""
+          }
+        }
       }
     },
     "fields": {
@@ -8330,6 +8367,11 @@ export const API_REGISTRY = {
       },
       "benefits": {
         "type": "Array<{ id: string, name: string, kind: 'hard'|'soft', unit: string, unitValue: number|null, plannedQuantity: number|null, realizedQuantity: number|null, confirmedBy: string }>",
+        "help": "",
+        "bulk": false
+      },
+      "costs": {
+        "type": "Array<{ id: string, name: string, recurrence: 'once'|'yearly', planned: number|null, actual: number|null }>",
         "help": "",
         "bulk": false
       },
@@ -8426,16 +8468,73 @@ export const API_REGISTRY = {
             }
           }
         }
+      },
+      "payback": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "Payback",
+        "keys": {
+          "planned": {
+            "type": "PaybackSide",
+            "help": "planned costs against the planned hard benefit",
+            "keysOf": "PaybackSide",
+            "keys": {
+              "once": {
+                "type": "number|null",
+                "help": "sum of the one-off costs entered"
+              },
+              "yearly": {
+                "type": "number|null",
+                "help": "sum of the costs per year entered"
+              },
+              "months": {
+                "type": "number|null",
+                "help": "months until the one-off costs are recovered"
+              },
+              "status": {
+                "type": "'ok'|'noCosts'|'costsIncomplete'|'noBenefit'|'benefitIncomplete'|'notCovered'",
+                "help": "ok, or why there is no payback"
+              }
+            }
+          },
+          "realized": {
+            "type": "PaybackSide",
+            "help": "actual costs against the realised hard benefit",
+            "keysOf": "PaybackSide",
+            "keys": {
+              "once": {
+                "type": "number|null",
+                "help": "sum of the one-off costs entered"
+              },
+              "yearly": {
+                "type": "number|null",
+                "help": "sum of the costs per year entered"
+              },
+              "months": {
+                "type": "number|null",
+                "help": "months until the one-off costs are recovered"
+              },
+              "status": {
+                "type": "'ok'|'noCosts'|'costsIncomplete'|'noBenefit'|'benefitIncomplete'|'notCovered'",
+                "help": "ok, or why there is no payback"
+              }
+            }
+          }
+        }
       }
     },
     "asyncTasks": [],
     "viewFields": [],
     "settable": [
       "currency",
-      "benefits"
+      "benefits",
+      "costs"
     ],
     "invariants": [
-      "uniqueIds"
+      "uniqueIds",
+      "uniqueCostIds"
     ]
   },
   "boxplot": {

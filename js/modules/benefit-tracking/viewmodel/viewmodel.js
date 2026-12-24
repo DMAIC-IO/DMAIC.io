@@ -3,15 +3,15 @@
  *
  * Content, commands and totals live in the model (domain/model.js); the
  * template binds all cells through `x-field`. Here are the shown amounts, the
- * messages about missing entries and the button that adds a line.
+ * messages about missing entries, the payback and the buttons that add a line.
  */
 import { createModule } from '../../../core/template-module.js';
-import { formatCurrency, formatPercent } from '../../../core/number-format.js';
+import { formatCurrency, formatNumber, formatPercent } from '../../../core/number-format.js';
 import descriptor from '../module.js';
 import { UiState } from './state.js';
 import { chartersView } from './charters.js';
-import { State, MAX_BENEFITS } from '../domain/model.js';
-import { benefitTable, toRows, toTree } from '../io/export.js';
+import { State, MAX_BENEFITS, MAX_COSTS } from '../domain/model.js';
+import { benefitTable, costTable, toRows, toSheets, toTree } from '../io/export.js';
 
 /** Shown where a value does not exist. */
 const NONE = '–';
@@ -19,6 +19,7 @@ const NONE = '–';
 /** @typedef {import('../domain/summary.js').Totals} Totals */
 /** @typedef {import('../domain/summary.js').LineResult} LineResult */
 /** @typedef {'hard'|'soft'} Kind */
+/** @typedef {'planned'|'realized'} Side */
 
 /**
  * What `read()` of this module returns.
@@ -26,7 +27,9 @@ const NONE = '–';
  * @typedef {object} ApiRead
  * @property {'EUR'|'USD'} currency  the currency of all amounts
  * @property {object[]} benefits  the benefits in display order
+ * @property {object[]} costs  the project costs in display order
  * @property {import('../domain/model.js').Summary} summary  amounts per line and totals per kind
+ * @property {import('../domain/model.js').Payback} payback  costs and months until they are recovered
  */
 
 export default createModule({
@@ -38,6 +41,7 @@ export default createModule({
   exports: {
     fileName: 'benefit-tracking',
     table() { return toRows(this.model, this.t); },
+    tables() { return toSheets(this.model, this.t); },
     tree() { return toTree(this.model); },
   },
   view: [chartersView, /** @type {import('./state.types.js').BenefitTrackingViewFn} */ ((ctx) => ({
@@ -78,17 +82,44 @@ export default createModule({
     /** @param {Kind} kind @returns {string} */
     totalShare(kind) { return this.percent(this.summary[kind].share); },
 
+    // ─── Costs and payback ────────────────────────────────
+    get hasCosts() { return this.model.costs.length > 0; },
+    /** @param {number} index @returns {string} */
+    costPlaceholder(index) { return this.t('unnamedCost', { n: index + 1 }); },
+    /** A kind of cost without lines has no total row. @param {'once'|'yearly'} recurrence @returns {boolean} */
+    hasCostKind(recurrence) { return this.model.costs.some((/** @type {{ recurrence: string }} */ c) => c.recurrence === recurrence); },
+    /** @param {Side} side @param {'once'|'yearly'} recurrence @returns {string} */
+    costTotal(side, recurrence) { return this.money(this.payback[side][recurrence]); },
+    /** @param {Side} side @returns {string} */
+    paybackText(side) {
+      const { months } = this.payback[side];
+      return months === null ? NONE : formatNumber(months, ctx.i18n.getLanguage(), { decimals: 1 });
+    },
+    /** Why a side has no payback; stands as long as the reason does. */
+    get paybackReasons() {
+      if (!this.hasCosts) return [];
+      return /** @type {Side[]} */ (['planned', 'realized']).filter((side) => this.payback[side].status !== 'ok')
+        .map((side) => ({ side, text: `${this.t(`paybackSide_${side}`)}: ${this.t(`paybackReason_${this.payback[side].status}`)}` }));
+    },
+
     // ─── Table export and handlers ────────────────────────
     /** The lines and totals for the table menu. */
     benefitTableExport() { return benefitTable(this.model, this.t); },
+    /** The costs with sums and payback for the table menu. */
+    costTableExport() { return costTable(this.model, this.t); },
     get isFull() { return this.model.benefits.length >= MAX_BENEFITS; },
     get addTitle() { return this.isFull ? this.t('maxBenefits') : ''; },
-    /** Append a line and focus its name. */
-    addBenefitAndFocus() {
-      const id = this.model.addBenefit({});
+    get isCostsFull() { return this.model.costs.length >= MAX_COSTS; },
+    get addCostTitle() { return this.isCostsFull ? this.t('maxCosts') : ''; },
+    /** Focus the name of a line once it is drawn. @param {string} selector */
+    focusName(selector) {
       this.$nextTick(() => {
-        /** @type {HTMLElement|null} */ (this.$root.querySelector(`[data-benefit="${id}"] [data-field="name"]`))?.focus();
+        /** @type {HTMLElement|null} */ (this.$root.querySelector(`${selector} [data-field="name"]`))?.focus();
       });
     },
+    /** Append a line and focus its name. */
+    addBenefitAndFocus() { this.focusName(`[data-benefit="${this.model.addBenefit({})}"]`); },
+    /** Append a cost line and focus its name. */
+    addCostAndFocus() { this.focusName(`[data-cost="${this.model.addCost({})}"]`); },
   }))],
 });

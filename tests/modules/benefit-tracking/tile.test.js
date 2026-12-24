@@ -1,18 +1,18 @@
 /** Benefit tracking tile: hard totals, soft totals on request, missing entries, empty state. */
-import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
+import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import tile from '../../../js/modules/benefit-tracking/tile/tile.js';
 import { validateSchema, resolveSettings } from '../../../js/pages/dashboard/tile-settings.js';
-import { FULL, withLine } from './fixtures.js';
+import { COSTS, FULL, withLine } from './fixtures.js';
 
 const i18n = { t: (/** @type {string} */ k) => k, getLanguage: () => 'de' };
 /** Intl puts a no-break space before the sign. @param {string} s */
 const plain = (s) => s.replace(/\u00a0/g, ' ');
 
-/** Tile scope the way the host builds it. @param {object} state @param {object} [settings] @returns {any} */
-function scopeOf(state, settings = {}) {
+/** Tile scope the way the host builds it. @param {object} state @param {object} [settings] @param {any} [t] translator @returns {any} */
+function scopeOf(state, settings = {}, t = i18n.t) {
   return tile.viewModel(/** @type {any} */ ({
     tileId: 't', instanceId: 'i', state: { _schema: { name: 'benefit-tracking', version: '1.0' }, ...structuredClone(state) },
-    settings: resolveSettings(validateSchema(tile.settings), settings), i18n, theme: 'light',
+    settings: resolveSettings(validateSchema(tile.settings), settings), i18n: { ...i18n, t }, theme: 'light',
     chartManager: null, stateManager: null, source: { list: () => [], read: () => ({}), ensureLoaded: async () => true },
   }));
 }
@@ -43,6 +43,15 @@ suite('Benefit tracking — tile', () => {
     const state = withLine('calls', { realizedQuantity: null });
     assertDeepEqual(scopeOf(state).notes, []);
     assertDeepEqual(scopeOf(state, { showSoft: true }).notes.map((/** @type {any} */ n) => n.key), ['incomplete', 'unvalued']);
+  });
+
+  test('the payback appears once there are costs', () => {
+    assertEqual(scopeOf(FULL).paybackLine, '');
+    /** @type {any[]} */
+    const calls = [];
+    const vm = scopeOf({ ...FULL, costs: COSTS }, {}, (/** @type {string} */ k, /** @type {any} */ p) => { calls.push([k, p]); return k; });
+    assertTrue(vm.paybackLine.endsWith('tilePayback'), vm.paybackLine);
+    assertDeepEqual(calls.at(-1)[1], { planned: '6,6', actual: '7,2' });
   });
 
   test('without lines the tile is empty', () => {

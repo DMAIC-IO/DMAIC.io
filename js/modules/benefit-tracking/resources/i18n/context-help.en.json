@@ -31,8 +31,29 @@
         "help": "Who checked the realised quantity and the value, usually controlling."
       }
     },
+    "costs": {
+      "help": "What the project costs, one line per kind of cost, at most 50. Costs and hard benefit give the payback.",
+      "id": {
+        "help": "The id of the cost line; value for costId."
+      },
+      "name": {
+        "help": "What the money is spent on, for example “New scale”; may be empty."
+      },
+      "recurrence": {
+        "help": "One-off: incurred once, for example a purchase or training. Per year: goes on, for example maintenance or licences, and lowers the benefit every year."
+      },
+      "planned": {
+        "help": "The planned amount in the chosen currency, for running costs per year."
+      },
+      "actual": {
+        "help": "The amount actually spent, for running costs per year. Nothing spent: enter 0."
+      }
+    },
     "summary": {
       "help": "Amounts per line and the totals of the hard and the soft benefits."
+    },
+    "payback": {
+      "help": "The project costs and the months until they are recovered."
     }
   },
   "state": {
@@ -42,7 +63,7 @@
   },
   "actions": {
     "read": {
-      "help": "Returns currency, benefits and the totals."
+      "help": "Returns currency, benefits, costs, the totals and the payback."
     },
     "addBenefit": {
       "help": "Appends an empty line for a hard benefit and returns its id. At most 50 lines.",
@@ -55,6 +76,19 @@
       "params": {
         "benefitId": "The id of the line. An unknown id is an error.",
         "command": "The command as one object with benefitId."
+      }
+    },
+    "addCost": {
+      "help": "Appends an empty line for one-off costs and returns its id. At most 50 lines.",
+      "params": {
+        "command": "An empty object; the command takes no arguments."
+      }
+    },
+    "removeCost": {
+      "help": "Removes a cost line.",
+      "params": {
+        "costId": "The id of the cost line. An unknown id is an error.",
+        "command": "The command as one object with costId."
       }
     }
   },
@@ -77,6 +111,16 @@
       "share": "The realised total relative to the planned one. A dash while a line with a money value misses a quantity.",
       "incomplete": "Lines in which the planned or the realised quantity is missing.",
       "unvalued": "Lines without a value per unit; they are in no total."
+    },
+    "Payback": {
+      "planned": "Planned costs against the planned hard benefit.",
+      "realized": "Actual costs against the realised hard benefit."
+    },
+    "PaybackSide": {
+      "once": "The sum of the one-off costs, as far as entered.",
+      "yearly": "The sum of the running costs per year, as far as entered.",
+      "months": "One-off costs divided by hard benefit minus running costs, converted to months. Soft benefits do not count, nor does interest. A dash when an entry is missing or the benefit does not cover the running costs.",
+      "status": "ok, or why there is no payback: noCosts (no costs), costsIncomplete (an amount is missing), noBenefit (no hard benefit with a value), benefitIncomplete (a quantity is missing), notCovered (running costs not covered)."
     }
   },
   "tile": {

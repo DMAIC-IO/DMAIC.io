@@ -118,8 +118,21 @@
   width: 32px;
 }
 
-.benefit-tracking__table [data-field="kind"] {
+.benefit-tracking__table [data-field="kind"],
+.benefit-tracking__table [data-field="recurrence"] {
   min-width: 88px;
+}
+
+/* Few columns: as wide as they need, not across the whole module. */
+.benefit-tracking__table.benefit-tracking__table--costs {
+  width: auto;
+  min-width: 640px;
+}
+
+.benefit-tracking__costs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
 }
 
 /* The central table drops the line of every last row; the totals keep theirs. */
@@ -164,8 +177,12 @@
   font-weight: var(--font-weight-semibold);
 }
 
+.benefit-tracking-tile__payback,
 .benefit-tracking-tile__note {
   margin: var(--spacing-xs) 0 0;
-  color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
+}
+
+.benefit-tracking-tile__note {
+  color: var(--color-text-secondary);
 }

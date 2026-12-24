@@ -13,7 +13,7 @@
   "currency": "Currency",
   "currency_EUR": "Euro (€)",
   "currency_USD": "US dollar ($)",
-  "perYear": "All quantities and amounts are per year.",
+  "perYear": "Quantities and amounts of the benefits are per year.",
   "emptyState": "No benefit entered yet. Add one line per benefit, for example “Less scrap” with the number of parts and the value per part.",
   "tableTitle": "Benefits",
   "benefit": "Benefit",
@@ -44,6 +44,29 @@
   "tileEmpty": "No benefit entered yet.",
   "tileIncomplete": "Incomplete lines: {n}",
   "tileUnvalued": "Lines without a value per unit: {n}",
+  "costs": "Project costs",
+  "cost": "Cost",
+  "unnamedCost": "Cost {n}",
+  "recurrence": "Kind",
+  "recurrence_once": "one-off",
+  "recurrence_yearly": "per year",
+  "actual": "Actual",
+  "totalOnce": "Total one-off",
+  "totalYearly": "Total per year",
+  "payback": "Payback (months)",
+  "addCost": "Add cost",
+  "removeCost": "Remove cost",
+  "maxCosts": "At most 50 cost lines",
+  "emptyCosts": "No costs entered yet. With them the module shows after how many months the project has paid for itself.",
+  "paybackSide_planned": "Planned payback",
+  "paybackSide_realized": "Actual payback",
+  "paybackReason_noCosts": "No costs are entered.",
+  "paybackReason_costsIncomplete": "A cost line has no amount.",
+  "paybackReason_noBenefit": "There is no hard benefit with a value per unit.",
+  "paybackReason_benefitIncomplete": "A hard benefit has no quantity.",
+  "paybackReason_notCovered": "The hard benefit per year does not cover the running costs.",
+  "exportActual": "Actual ({currency})",
+  "tilePayback": "Payback in months: planned {planned}, actual {actual}",
   "tile": {
     "settings": {
       "showSoft": {
@@ -52,6 +75,7 @@
     }
   },
   "invariants": {
-    "uniqueIds": "Every line needs an id of its own that is not empty."
+    "uniqueIds": "Every line needs an id of its own that is not empty.",
+    "uniqueCostIds": "Every cost line needs an id of its own that is not empty."
   }
 }
