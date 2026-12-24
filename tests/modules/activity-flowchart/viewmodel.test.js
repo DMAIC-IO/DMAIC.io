@@ -414,6 +414,22 @@ suite('activity-flowchart: Viewmodel im Browser', () => {
     unmountAll();
   });
 
+  test('Ziel im eigenen Umweg: Name und ✕ am Band-Ende statt einer Marke auf der Karte', async () => {
+    const model = plain(small());
+    model.steps.find((s) => s.id === 'd1').decision.noTarget = 's2';
+    const h = await mount('af-1', model);
+    const tail = '.af__tail[data-band-id="no:d1"]';
+    assertEqual(h.qa('.af__rejoin').length, 0, 'Marke auf der Karte');
+    assertEqual(h.q(`${tail} .af__band-exit--active .af__band-exit-target`).textContent, h.vm().markerLabel('no:d1'));
+    await h.click(h.q(`${tail} .af__band-exit-clear`));
+    await until(() => h.steps()[1].decision.noTarget === 'end');
+    assertEqual(h.q(`${tail} .af__band-exit--active`), null, 'Ziel noch hervorgehoben');
+    assertEqual(h.q(`${tail} .af__band-exit-clear`), null, '✕ ohne Ziel');
+    assertEqual(h.q(`${tail} .af__band-exit-target`).textContent, tr('pickEntry'));
+    assertValid(h.saved());
+    unmountAll();
+  });
+
   test('Frage der Raute über x-field: Tippen schreibt das Model und den Bandnamen; Rückgängig', async () => {
     const h = await mount('af-1', plain(small()));
     const label = /** @type {HTMLTextAreaElement} */ (h.card('d1').querySelector('.af__decision-label'));

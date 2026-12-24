@@ -6,6 +6,9 @@
  */
 import { FONT } from './scene.js';
 
+/** Splits into what a reader sees as one character: emoji sequences and accents stay whole. */
+const characters = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+
 /** @typedef {(text: string, size: number, weight?: number) => number} Measure */
 
 /**
@@ -25,7 +28,7 @@ export function canvasMeasure() {
 /**
  * The lines of a text for a given width: typed line breaks stay, lines break
  * between words and behind a hyphen or slash, a part wider than the line
- * breaks inside.
+ * breaks inside, but never within a visible character.
  * @param {unknown} text @param {number} maxW @param {number} size font size
  * @param {Measure} measure @param {number} [weight]
  * @returns {string[]} without any visible character `[]`
@@ -44,7 +47,7 @@ export function wrapText(text, maxW, size, measure, weight = 400) {
         if (fits(joined)) { line = joined; return; }
         if (line) lines.push(line);
         line = '';
-        for (const char of part) {
+        for (const { segment: char } of characters.segment(part)) {
           if (line && !fits(line + char)) { lines.push(line); line = ''; }
           line += char;
         }

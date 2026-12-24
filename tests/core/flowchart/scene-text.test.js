@@ -26,6 +26,13 @@ suite('Flowchart scene — wrapText', () => {
     const lines = wrap('😀😀😀', 3);
     assertDeepEqual(lines, ['😀', '😀', '😀']);
   });
+  test('never splits an emoji of several code points or a letter with a combining accent', () => {
+    const family = '👨‍👩‍👧‍👦';
+    assertDeepEqual(wrap(family.repeat(3), 11), [family, family, family]);
+    assertDeepEqual(wrap(family.repeat(2), 0), [family, family]);
+    assertDeepEqual(wrap('👍🏽🇩🇪🇫🇷', 4), ['👍🏽', '🇩🇪', '🇫🇷']);
+    assertDeepEqual(wrap('e\u0301e\u0301e\u0301', 3), ['e\u0301', 'e\u0301', 'e\u0301']);
+  });
   test('makes progress when not even one character fits', () => {
     const lines = wrap('abc', 0);
     assert(lines.join('') === 'abc' && lines.length === 3, JSON.stringify(lines));
