@@ -117,6 +117,7 @@ const ADDED_WITHOUT_BUMP = {
 const ADDED_SINCE_GOLDEN = {
   'benefit-tracking': '2.13.0',
   'dot-plot': '2.13.0',
+  'risk-register': '2.13.0',
 };
 
 /** The modules the newest golden has to carry. @returns {string[]} */

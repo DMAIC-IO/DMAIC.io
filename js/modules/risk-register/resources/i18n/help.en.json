@@ -1,0 +1,66 @@
+{
+  "$schema": "../../../../../schemas/module-help.schema.json",
+  "sections": {
+    "methodology": {
+      "title": "Method",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "The risk register collects what endangers the success of the project and places every risk in a {{term:risikomatrix}}. Before a solution is introduced, the team sees what to take care of first."
+        },
+        {
+          "type": "definition",
+          "term": "Boundary to the FMEA",
+          "content": "The {{term:fmea}} asks what can fail in the product or process. The risk register asks what endangers the solution, its implementation or its acceptance."
+        },
+        {
+          "type": "definition",
+          "term": "Levels",
+          "content": "Probability and impact together give low, medium, high or show-stopper. A show-stopper is both very likely and serious."
+        },
+        {
+          "type": "definition",
+          "term": "Unrated risk",
+          "content": "A risk missing the probability or the impact. It does not count as low but is named separately."
+        }
+      ]
+    },
+    "example": {
+      "title": "Procedure",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Collect the risks in the team; the barriers from the project charter are shown above as a prompt.",
+            "Assign every risk to a category: solution, implementation or acceptance.",
+            "Estimate probability and impact together.",
+            "Agree on a measure and a responsible person per risk, show-stoppers first.",
+            "Look closer at high risks: solution and implementation in the FMEA, acceptance in the stakeholder analysis.",
+            "Rate again after the measure and set risks that no longer exist to “closed”."
+          ]
+        }
+      ]
+    },
+    "pitfalls": {
+      "title": "Limits and pitfalls",
+      "blocks": [
+        {
+          "type": "pitfall",
+          "content": "The matrix only screens roughly. Very different risks can end up in the same cell, and their order can mislead (Cox, 2008)."
+        },
+        {
+          "type": "pitfall",
+          "content": "The rating is an estimate. Agree in the team beforehand what low, medium and high mean for this project."
+        },
+        {
+          "type": "pitfall",
+          "content": "An empty matrix does not mean there are no risks. Check the number of unrated risks."
+        },
+        {
+          "type": "pitfall",
+          "content": "A risk is not a problem yet. What has already happened belongs in the to-do list."
+        }
+      ]
+    }
+  }
+}

@@ -231,6 +231,11 @@
       "file": "terms/besonderes-merkmal.json"
     },
     {
+      "id": "risikomatrix",
+      "category": "risk",
+      "file": "terms/risikomatrix.json"
+    },
+    {
       "id": "doe",
       "category": "doe",
       "file": "terms/doe.json"

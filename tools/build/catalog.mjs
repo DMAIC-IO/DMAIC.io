@@ -43,7 +43,7 @@ export const MODULE_ORDER = Object.freeze([
   'glm-regression', 'response-optimization', 'control-chart', 'attribute-control-chart',
   'time-weighted-chart', 'rare-event-chart', 'multivariate-control-chart', 'short-run-chart',
   'transformed-imr-chart', 'control-plan', 'benefit-tracking', 'lessons-learned', 'triz-contradiction-matrix', 'triz-9-windows',
-  'morphological-box', 'solution-selection', 'triz-physical-contradiction', 'triz-ifr', 'triz-resources',
+  'morphological-box', 'solution-selection', 'risk-register', 'triz-physical-contradiction', 'triz-ifr', 'triz-resources',
   'triz-evolution-trends', 'triz-sufield', 'triz-function-analysis',
 ]);
 

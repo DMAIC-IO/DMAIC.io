@@ -1,0 +1,224 @@
+/**
+ * Risk register: the mounted module (real viewmodel, real template).
+ * Matrix, levels and hints, missing ratings, adding risks and the barriers of
+ * the project charter.
+ */
+import { suite, test, assertEqual, assertDeepEqual, assertTrue, fakeChartManager } from '../test-utils.js';
+import Alpine from '../../vendor/alpinejs/csp.js';
+import { registerCommandDirectives } from '../../js/core/command-directives.js';
+import { registerFieldDirective } from '../../js/core/field-directive.js';
+import mod from '../../js/modules/risk-register/viewmodel/viewmodel.js';
+import { FULL, withRisk } from './risk-register/fixtures.js';
+
+const ID = 'risk-register';
+const TPL_KEY = `js/modules/${ID}/resources/view.html`;
+const flush = () => new Promise((r) => setTimeout(r, 0));
+const settle = async () => { for (let i = 0; i < 6; i++) await flush(); };
+/** Waits until `ok()` holds, at most two seconds, and fails otherwise. @param {() => boolean} ok @param {string} what */
+async function until(ok, what) {
+  for (let i = 0; i < 200 && !ok(); i++) await new Promise((r) => setTimeout(r, 10));
+  assertTrue(ok(), what);
+}
+/** @type {HTMLElement[]} */
+const mounted = [];
+let prepared = false;
+/** @type {any} */
+let UI = null;
+
+/** Module text under a dotted path, `{name}` filled in; else the path. */
+function tr(path, params) {
+  const v = path.split('.').reduce((o, k) => (o == null ? o : o[k]), UI);
+  if (typeof v !== 'string') return path;
+  return v.replace(/\{(\w+)\}/g, (m, k) => (params && k in params ? String(params[k]) : m));
+}
+
+async function prepare() {
+  if (!prepared) {
+    registerCommandDirectives(Alpine);
+    registerFieldDirective(Alpine, { i18n: { t: (k) => k, getLanguage: () => 'de' } });
+    if (!Alpine.version) Alpine.start();
+    UI = await (await fetch(new URL(`../../js/modules/${ID}/resources/i18n/ui.de.json`, import.meta.url), { cache: 'no-cache' })).json();
+    prepared = true;
+  }
+  if (document.querySelector(`template[data-tpl="${TPL_KEY}"]`)?.content.childElementCount) return;
+  const html = await (await fetch(new URL(`../../${TPL_KEY}`, import.meta.url), { cache: 'no-cache' })).text();
+  let tpl = document.querySelector(`template[data-tpl="${TPL_KEY}"]`);
+  if (!tpl) {
+    tpl = document.createElement('template');
+    tpl.setAttribute('data-tpl', TPL_KEY);
+    document.body.append(tpl);
+  }
+  tpl.innerHTML = html;
+}
+
+function unmountAll() {
+  while (mounted.length) {
+    const old = mounted.pop();
+    Alpine.destroyTree(old);
+    old.remove();
+  }
+}
+
+/** @param {object|null} model stored state @param {object} [over] context parts */
+async function mount(model, over = {}) {
+  await prepare();
+  unmountAll();
+  return mountNext(model, 'rr-1', over);
+}
+
+/** Mount without removing the instances already there. @param {object|null} model @param {string} instanceId @param {object} [over] */
+async function mountNext(model, instanceId, over = {}) {
+  const states = { [instanceId]: model ? { _schema: { name: ID, version: '1.0' }, ...structuredClone(model) } : null };
+  const handlers = [];
+  const notes = [];
+  /** @type {any[]} open dialogs */
+  const forms = [];
+  const eventBus = {
+    on: (n, fn) => handlers.push([n, fn]),
+    off: (n, fn) => { const i = handlers.findIndex(([a, f]) => a === n && f === fn); if (i >= 0) handlers.splice(i, 1); },
+    emit: (n, p) => { for (const [a, f] of [...handlers]) if (a === n) f(p); },
+  };
+  const context = {
+    instanceId,
+    instances: { list: () => [], read: async () => ({}), interact: async () => ({ ok: false, results: [] }) },
+    stateManager: {
+      getModuleState: (id) => states[id] ?? null,
+      setModuleState: (id, s) => { states[id] = s; },
+      getProjectCycle: () => 'dmaic',
+      get: () => undefined,
+      getChartEdits: () => null,
+      setChartEdit: () => {},
+    },
+    i18n: { t: (k) => k, tf: () => tr, getLanguage: () => 'de' },
+    eventBus,
+    chartManager: fakeChartManager(),
+    notify: (text, kind) => notes.push([text, kind]),
+    dialog: {
+      confirm: async () => true,
+      show: () => ({ close() {}, setTitle() {} }),
+      // The content stays in its holder; confirm and cancel work as in the service.
+      form: (o) => new Promise((resolve) => {
+        const end = (v) => { const i = forms.indexOf(f); if (i >= 0) { forms.splice(i, 1); resolve(v); } };
+        const f = { o, confirm: () => { if (o.onConfirm(o.content) !== false) end(true); }, cancel: () => end(false) };
+        forms.push(f);
+        o.onMount?.(o.content, f);
+      }),
+    },
+    theme: 'light',
+    language: 'de',
+    ...over,
+  };
+  const container = document.createElement('div');
+  document.body.append(container);
+  mounted.push(container);
+  const inst = { ...mod };
+  await inst.init(container, context);
+  await settle();
+  const $ = (sel) => container.querySelector(sel);
+  return { inst, container, $, notes, forms, eventBus, vm: () => Alpine.$data($('[x-data]')), text: (sel) => $(sel)?.textContent.trim() };
+}
+
+const cell = (/** @type {string} */ id, /** @type {string} */ name) => `[data-risk="${id}"] [data-cell="${name}"]`;
+const field = (/** @type {string} */ id, /** @type {string} */ name) => `[data-risk="${id}"] [data-field="${name}"]`;
+const count = (/** @type {string} */ key) => `[data-matrix-cell="${key}"] [data-count]`;
+const choose = (/** @type {any} */ el, /** @type {string} */ value) => { el.value = value; el.dispatchEvent(new Event('change', { bubbles: true })); };
+const kpis = (/** @type {any} */ h) => ['open', 'high', 'showStopper', 'unrated'].map((k) => h.text(`[data-kpi="${k}"]`));
+
+suite('risk-register view — matrix and levels', () => {
+  test('key figures, cells and levels of the open risks', async () => {
+    const h = await mount(FULL);
+    assertDeepEqual(kpis(h), ['3', '1', '1', '1']);
+    assertEqual(h.container.querySelectorAll('[data-matrix-cell]').length, 9);
+    assertDeepEqual(['high-high', 'medium-high', 'high-medium', 'low-low'].map((k) => h.text(count(k))), ['1', '1', '0', '0']);
+    assertEqual(h.$('[data-matrix-cell="high-high"]').getAttribute('aria-label'),
+      tr('cellLabel', { probability: tr('rating_high'), impact: tr('rating_high'), level: tr('level_showStopper'), n: 1 }));
+    assertEqual(h.text(cell('oven', 'level')), tr('level_showStopper'));
+    assertEqual(h.text(cell('season', 'level')), '–');
+    assertEqual(h.text('[data-message="unrated"]'), tr('unrated', { n: 1 }));
+    unmountAll();
+  });
+
+  test('completing the rating moves the risk into the matrix', async () => {
+    const h = await mount(FULL);
+    choose(h.$(field('season', 'impact')), 'low');
+    await until(() => h.text(cell('season', 'level')) === tr('level_low'), 'level');
+    assertDeepEqual(kpis(h), ['3', '1', '1', '0']);
+    assertEqual(h.text(count('low-low')), '1');
+    assertEqual(h.text('[data-message="unrated"]'), '');
+    unmountAll();
+  });
+
+  test('a closed risk leaves matrix, key figures and hint, but keeps its level', async () => {
+    const h = await mount(FULL);
+    choose(h.$(field('oven', 'status')), 'closed');
+    await until(() => h.text(count('high-high')) === '0', 'cell');
+    assertDeepEqual(kpis(h), ['2', '1', '0', '1']);
+    assertEqual(h.text(cell('oven', 'level')), tr('level_showStopper'));
+    assertEqual(h.text(cell('oven', 'deepen')), '');
+    unmountAll();
+  });
+
+  test('the hint follows the category', async () => {
+    const h = await mount(withRisk('season', { impact: 'low' }));
+    assertEqual(h.text(cell('oven', 'deepen')), tr('deepen_fmea'));
+    assertEqual(h.text(cell('drivers', 'deepen')), tr('deepen_stakeholder-analysis'));
+    assertEqual(h.text(cell('season', 'deepen')), '');
+    choose(h.$(field('drivers', 'category')), 'solution');
+    await until(() => h.text(cell('drivers', 'deepen')) === tr('deepen_fmea'), 'hint');
+    unmountAll();
+  });
+});
+
+suite('risk-register view — risks', () => {
+  test('without risks a sentence says what to do; adding one focuses its name', async () => {
+    const h = await mount(null);
+    assertEqual(h.text('[data-empty]'), tr('emptyState'));
+    h.$('[data-action="add-risk"]').click();
+    await until(() => document.activeElement?.getAttribute('data-field') === 'name', 'focus');
+    assertEqual(h.vm().model.risks.length, 1);
+    await until(() => h.$('[data-empty]') === null, 'sentence gone');
+    assertDeepEqual(kpis(h), ['1', '0', '0', '1']);
+    unmountAll();
+  });
+
+  test('at the limit the button is locked and says why', async () => {
+    const h = await mount({ risks: Array.from({ length: 50 }, (_, i) => ({ ...FULL.risks[0], id: `r${i}` })) });
+    const add = h.$('[data-action="add-risk"]');
+    assertEqual(add.disabled, true);
+    assertEqual(add.title, tr('maxRisks'));
+    unmountAll();
+  });
+});
+
+suite('risk-register view — barriers of the charter', () => {
+  /** @param {Record<string, any>} reads barriers per charter id; an error rejects */
+  const project = (reads) => ({
+    instances: {
+      list: ({ modules }) => (modules.includes('project-charter') ? Object.keys(reads).map((instanceId) => ({ instanceId, title: `Charter ${instanceId}` })) : []),
+      read: async (id) => { if (reads[id] instanceof Error) throw reads[id]; return { barriers: reads[id] }; },
+    },
+  });
+
+  test('are shown, follow a change of the charter and go with it; nothing is stored', async () => {
+    /** @type {Record<string, any>} */
+    const reads = { c1: 'No budget' };
+    const h = await mount(FULL, project(reads));
+    await until(() => h.text('[data-barrier-text]') === 'No budget', 'shown');
+    assertTrue(!JSON.stringify(h.vm().model.toJSON()).includes('No budget'), 'not in the model');
+    reads.c1 = 'No oven';
+    h.eventBus.emit('data:changed', 'module:c1');
+    await until(() => h.text('[data-barrier-text]') === 'No oven', 'changed');
+    delete reads.c1;
+    h.eventBus.emit('module:removed', { moduleId: 'project-charter' });
+    await until(() => h.$('[data-barriers]') === null, 'gone');
+    unmountAll();
+  });
+
+  test('nothing is shown without a text; an unreadable charter does not hide the others', async () => {
+    const empty = await mount(FULL, project({ c1: ' ' }));
+    assertEqual(empty.$('[data-barriers]'), null);
+    const h = await mount(FULL, project({ c1: new Error('unreadable'), c2: 'x' }));
+    await until(() => h.container.querySelectorAll('[data-charter]').length === 1, 'the readable one');
+    unmountAll();
+  });
+});

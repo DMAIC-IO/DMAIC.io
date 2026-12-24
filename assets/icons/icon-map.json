@@ -175,6 +175,7 @@
   "module.short-run-chart": "lucide:activity",
   "module.sipoc": "lucide:clipboard-list",
   "module.data-collection-plan": "lucide:tally-5",
+  "module.risk-register": "lucide:shield-alert",
   "module.solution-selection": "lucide:list-checks",
   "module.stakeholder-analysis": "lucide:users",
   "module.time-weighted-chart": "lucide:activity",

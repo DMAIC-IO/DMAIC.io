@@ -1,0 +1,79 @@
+{
+  "$schema": "../../../../../schemas/module-context-help.schema.json",
+  "fields": {
+    "risks": {
+      "help": "Die Risiken des Projekts, eine Zeile je Risiko, höchstens 50.",
+      "id": {
+        "help": "Die id des Risikos; Wert für riskId."
+      },
+      "name": {
+        "help": "Was eintreten könnte und das Projekt gefährdet, etwa „Neuer Ofen kommt zu spät“; leer ist erlaubt."
+      },
+      "category": {
+        "help": "Lösung: Die Lösung wirkt nicht wie gedacht. Umsetzung: Termin, Geld, Technik oder Personal fehlen. Akzeptanz: Betroffene tragen die Lösung nicht mit."
+      },
+      "probability": {
+        "help": "Wie wahrscheinlich das Risiko eintritt, geschätzt vom Team. Der Strich heißt: noch nicht bewertet."
+      },
+      "impact": {
+        "help": "Wie stark der Projekterfolg leidet, wenn das Risiko eintritt. Der Strich heißt: noch nicht bewertet."
+      },
+      "measure": {
+        "help": "Was das Team tut, damit das Risiko unwahrscheinlicher wird oder weniger schadet. Danach Wahrscheinlichkeit und Auswirkung neu einschätzen."
+      },
+      "owner": {
+        "help": "Die Person, die sich um das Risiko kümmert. Besser ein Name als eine Abteilung."
+      },
+      "status": {
+        "help": "Erledigt heißt: Das Risiko besteht nicht mehr. Die Zeile bleibt stehen, zählt aber weder in der Matrix noch in den Kennzahlen."
+      }
+    },
+    "assessment": {
+      "help": "Die Stufe je Risiko, die Matrix und die Zahlen der offenen Risiken."
+    }
+  },
+  "state": {
+    "charterBarriers": {
+      "help": "Die Barrieren aus dem Projektauftrag, nur zum Lesen. Geändert werden sie dort."
+    }
+  },
+  "actions": {
+    "read": {
+      "help": "Liefert die Risiken, ihre Stufen und die Matrix."
+    },
+    "addRisk": {
+      "help": "Hängt ein offenes Risiko ohne Bewertung an und gibt seine id zurück. Höchstens 50 Risiken.",
+      "params": {
+        "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
+      }
+    },
+    "removeRisk": {
+      "help": "Entfernt ein Risiko.",
+      "params": {
+        "riskId": "Die id des Risikos. Eine unbekannte id ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit riskId."
+      }
+    }
+  },
+  "types": {
+    "Assessment": {
+      "lines": "Ein Eintrag je Risiko, in der Reihenfolge der Tabelle.",
+      "cells": "Neun Felder mit der Zahl der offenen Risiken. Je wahrscheinlicher und je folgenreicher, desto höher die Stufe; sind beide hoch, ist das Risiko ein Show-Stopper.",
+      "open": "Die Zahl der offenen Risiken, auch der noch nicht bewerteten.",
+      "high": "Offene Risiken der Stufe hoch. Show-Stopper zählen eigens.",
+      "showStopper": "Offene Risiken mit hoher Wahrscheinlichkeit und hoher Auswirkung. Sie können das Projekt zum Scheitern bringen.",
+      "unrated": "Offene Risiken, bei denen Wahrscheinlichkeit oder Auswirkung fehlt. Sie zählen nicht als gering."
+    },
+    "RiskResult": {
+      "id": "Die id des Risikos.",
+      "level": "Ergibt sich aus Wahrscheinlichkeit und Auswirkung. Ein Strich heißt: Eine Bewertung fehlt. Ab der Stufe hoch steht darunter, wo sich ein genauerer Blick lohnt.",
+      "deepen": "Das Werkzeug für den genaueren Blick: FMEA bei Lösung und Umsetzung, Stakeholder-Analyse bei Akzeptanz; nur bei offenen Risiken ab der Stufe hoch."
+    },
+    "Cell": {
+      "probability": "Die Wahrscheinlichkeit dieses Feldes.",
+      "impact": "Die Auswirkung dieses Feldes.",
+      "level": "Die Stufe aller Risiken in diesem Feld.",
+      "count": "Die Zahl der offenen Risiken in diesem Feld."
+    }
+  }
+}

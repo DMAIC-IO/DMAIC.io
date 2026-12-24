@@ -1,0 +1,54 @@
+{
+  "risks": [
+    {
+      "id": "r-oven",
+      "name": "Der zweite Ofen wird nicht rechtzeitig geliefert",
+      "category": "implementation",
+      "probability": "high",
+      "impact": "high",
+      "measure": "Mietofen für acht Wochen reservieren",
+      "owner": "Filialleitung",
+      "status": "open"
+    },
+    {
+      "id": "r-drivers",
+      "name": "Die Fahrer nutzen die Routenplanung nicht",
+      "category": "acceptance",
+      "probability": "medium",
+      "impact": "high",
+      "measure": "Mit zwei Fahrern testen und ihre Vorschläge übernehmen",
+      "owner": "Schichtleitung",
+      "status": "open"
+    },
+    {
+      "id": "r-peak",
+      "name": "Am Freitagabend reicht auch der zweite Ofen nicht",
+      "category": "solution",
+      "probability": "medium",
+      "impact": "medium",
+      "measure": "Pilot an drei Freitagen messen",
+      "owner": "Projektleitung",
+      "status": "open"
+    },
+    {
+      "id": "r-training",
+      "name": "Neue Aushilfen kennen den geänderten Ablauf nicht",
+      "category": "implementation",
+      "probability": "medium",
+      "impact": "low",
+      "measure": "Kurzanleitung am Arbeitsplatz",
+      "owner": "Schichtleitung",
+      "status": "open"
+    },
+    {
+      "id": "r-power",
+      "name": "Der Stromanschluss trägt keinen zweiten Ofen",
+      "category": "solution",
+      "probability": "low",
+      "impact": "high",
+      "measure": "Anschluss vom Elektriker prüfen lassen",
+      "owner": "Filialleitung",
+      "status": "closed"
+    }
+  ]
+}

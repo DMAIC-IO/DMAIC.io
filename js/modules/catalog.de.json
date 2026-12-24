@@ -305,6 +305,11 @@
     "description": "REST API Endpunkte zentral verwalten und testen",
     "whenToUse": "Wenn Daten regelmäßig von einem Webdienst abgerufen werden sollen — Endpunkte mit Headern und Zeitplan verwalten und die Antwort prüfen."
   },
+  "risk-register": {
+    "name": "Risikoregister",
+    "description": "Risiken für Lösung, Umsetzung und Akzeptanz sammeln und in einer 3×3-Matrix grob einstufen",
+    "whenToUse": "Wenn vor dem Einführen einer Lösung geklärt werden soll, was das Projekt gefährdet und welche Risiken zuerst einen genaueren Blick brauchen — nicht für mögliche Fehler am Produkt oder im Prozess, die bewertet die FMEA nach Bedeutung, Auftreten und Entdeckung."
+  },
   "run-chart": {
     "name": "Run Chart",
     "description": "Lauf-Diagramm mit Median und vier Lauftests",

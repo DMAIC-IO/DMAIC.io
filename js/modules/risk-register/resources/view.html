@@ -1,0 +1,138 @@
+<section class="module-container risk-register" x-data="riskRegister">
+  <div class="module-container__body risk-register__body">
+    <div class="dmike-kpi-strip">
+      <div class="dmike-kpi">
+        <div class="dmike-kpi-value" data-kpi="open" x-text="assessment.open"></div>
+        <div class="dmike-kpi-label" data-help-key="modules.risk-register.types.Assessment.open" x-text="t('kpiOpen')"></div>
+      </div>
+      <div class="dmike-kpi">
+        <div class="dmike-kpi-value" data-kpi="high" x-text="assessment.high"></div>
+        <div class="dmike-kpi-label" data-help-key="modules.risk-register.types.Assessment.high" x-text="t('kpiHigh')"></div>
+      </div>
+      <div class="dmike-kpi">
+        <div class="dmike-kpi-value" data-kpi="showStopper" x-text="assessment.showStopper"></div>
+        <div class="dmike-kpi-label" data-help-key="modules.risk-register.types.Assessment.showStopper" x-text="t('kpiShowStopper')"></div>
+      </div>
+      <div class="dmike-kpi">
+        <div class="dmike-kpi-value" data-kpi="unrated" x-text="assessment.unrated"></div>
+        <div class="dmike-kpi-label" data-help-key="modules.risk-register.types.Assessment.unrated" x-text="t('kpiUnrated')"></div>
+      </div>
+    </div>
+
+    <template x-if="hasBarriers">
+      <section class="risk-register__section" data-barriers>
+        <h3 class="risk-register__title"><span data-help-key="modules.risk-register.state.charterBarriers.help" x-text="t('barriersTitle')"></span></h3>
+        <template x-for="c in state.charterBarriers" :key="c.instanceId">
+          <div :data-charter="c.instanceId">
+            <p class="risk-register__note" x-show="showsCharterTitle(c)" x-text="c.title"></p>
+            <p class="risk-register__barriers" data-barrier-text x-text="c.text"></p>
+          </div>
+        </template>
+      </section>
+    </template>
+
+    <section class="risk-register__section">
+      <h3 class="risk-register__title"><span data-help-key="modules.risk-register.types.Assessment.cells" x-text="t('matrixTitle')"></span></h3>
+      <div class="risk-register__matrix" role="group" :aria-label="t('matrixTitle')">
+        <span class="risk-register__axis risk-register__axis--probability" aria-hidden="true" x-text="t('probability')"></span>
+        <div class="risk-register__scale risk-register__scale--probability" aria-hidden="true">
+          <span x-text="t('rating_high')"></span>
+          <span x-text="t('rating_medium')"></span>
+          <span x-text="t('rating_low')"></span>
+        </div>
+        <div class="risk-register__cells">
+          <template x-for="c in assessment.cells" :key="cellKey(c)">
+            <div class="risk-register__cell" role="img" :data-matrix-cell="cellKey(c)" :data-level="c.level" :aria-label="cellLabel(c)">
+              <span class="risk-register__count" data-count x-text="c.count"></span>
+              <span x-text="levelName(c.level)"></span>
+            </div>
+          </template>
+        </div>
+        <div class="risk-register__scale risk-register__scale--impact" aria-hidden="true">
+          <span x-text="t('rating_low')"></span>
+          <span x-text="t('rating_medium')"></span>
+          <span x-text="t('rating_high')"></span>
+        </div>
+        <span class="risk-register__axis risk-register__axis--impact" aria-hidden="true" x-text="t('impact')"></span>
+      </div>
+      <p class="risk-register__note" x-text="t('screening')"></p>
+    </section>
+
+    <template x-if="isEmpty">
+      <p class="risk-register__note" data-empty x-text="t('emptyState')"></p>
+    </template>
+
+    <template x-if="hasRisks">
+      <div class="risk-register__scroll" x-table-export="riskTableExport">
+        <table class="dmike-table risk-register__table">
+          <thead>
+            <tr>
+              <th class="risk-register__col-text" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.risk-register.fields.risks.name.help" x-text="t('risk')"></span></th>
+              <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.risk-register.fields.risks.category.help" x-text="t('category')"></span></th>
+              <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.risk-register.fields.risks.probability.help" x-text="t('probability')"></span></th>
+              <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.risk-register.fields.risks.impact.help" x-text="t('impact')"></span></th>
+              <th class="risk-register__col-level" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.risk-register.types.RiskResult.level" x-text="t('level')"></span></th>
+              <th class="risk-register__col-text" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.risk-register.fields.risks.measure.help" x-text="t('measure')"></span></th>
+              <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.risk-register.fields.risks.owner.help" x-text="t('owner')"></span></th>
+              <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.risk-register.fields.risks.status.help" x-text="t('status')"></span></th>
+              <td class="risk-register__col-delete"></td>
+            </tr>
+          </thead>
+          <tbody>
+            <template x-for="(r, i) in model.risks" :key="r.id">
+              <tr class="dmike-del-btn-host" :data-risk="r.id" :class="{ 'risk-register__row--closed': isClosed(r.id) }">
+                <td><textarea class="field field--sm field--ghost risk-register__text" rows="1" x-field="r.name" data-help-key="" data-field="name" :title="r.name" :placeholder="riskPlaceholder(i)" :aria-label="t('risk')"></textarea></td>
+                <td>
+                  <select class="field field--sm field--ghost" x-field="r.category" data-help-key="" data-field="category" :aria-label="t('category')">
+                    <option value="solution" x-text="t('category_solution')"></option>
+                    <option value="implementation" x-text="t('category_implementation')"></option>
+                    <option value="acceptance" x-text="t('category_acceptance')"></option>
+                  </select>
+                </td>
+                <td>
+                  <select class="field field--sm field--ghost" x-field="r.probability" data-help-key="" data-field="probability" :aria-label="t('probability')">
+                    <option value="" x-text="t('notRated')"></option>
+                    <option value="low" x-text="t('rating_low')"></option>
+                    <option value="medium" x-text="t('rating_medium')"></option>
+                    <option value="high" x-text="t('rating_high')"></option>
+                  </select>
+                </td>
+                <td>
+                  <select class="field field--sm field--ghost" x-field="r.impact" data-help-key="" data-field="impact" :aria-label="t('impact')">
+                    <option value="" x-text="t('notRated')"></option>
+                    <option value="low" x-text="t('rating_low')"></option>
+                    <option value="medium" x-text="t('rating_medium')"></option>
+                    <option value="high" x-text="t('rating_high')"></option>
+                  </select>
+                </td>
+                <td>
+                  <span class="risk-register__level" data-cell="level" :data-level="levelOf(r.id)" x-text="levelText(r.id)"></span>
+                  <span class="risk-register__deepen" data-cell="deepen" x-show="deepenText(r.id)" x-text="deepenText(r.id)"></span>
+                </td>
+                <td><textarea class="field field--sm field--ghost risk-register__text" rows="1" x-field="r.measure" data-help-key="" data-field="measure" :title="r.measure" :aria-label="t('measure')"></textarea></td>
+                <td><input type="text" class="field field--sm field--ghost risk-register__owner" x-field="r.owner" data-help-key="" data-field="owner" :aria-label="t('owner')"></td>
+                <td>
+                  <select class="field field--sm field--ghost" x-field="r.status" data-help-key="" data-field="status" :aria-label="t('status')">
+                    <option value="open" x-text="t('status_open')"></option>
+                    <option value="closed" x-text="t('status_closed')"></option>
+                  </select>
+                </td>
+                <td class="risk-register__col-delete">
+                  <button class="dmike-del-btn" type="button" data-action="remove-risk" data-help-key=""
+                          :title="t('removeRisk')" x-command="removeRisk" :data-arg-risk-id="r.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+    </template>
+
+    <div>
+      <button class="btn btn--secondary btn--sm context-help-anchor--overlay" type="button" data-action="add-risk" data-help-key="modules.risk-register.actions.addRisk.help"
+              :disabled="isFull" :title="addTitle" @click="addRiskAndFocus()" x-text="t('addRisk')"></button>
+    </div>
+
+    <p class="risk-register__note" role="status" data-message="unrated" x-show="unratedText" x-text="unratedText"></p>
+  </div>
+</section>

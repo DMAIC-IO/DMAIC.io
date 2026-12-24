@@ -305,6 +305,11 @@
     "description": "Centrally manage and test REST API endpoints",
     "whenToUse": "When data should be fetched regularly from a web service — manage endpoints with headers and a schedule, and check the response."
   },
+  "risk-register": {
+    "name": "Risk Register",
+    "description": "Collect risks to solution, implementation and acceptance and sort them roughly in a 3×3 matrix",
+    "whenToUse": "Before a solution is introduced, to find out what endangers the project and which risks need a closer look first — not for possible failures of the product or process, which the FMEA rates by severity, occurrence and detection."
+  },
   "run-chart": {
     "name": "Run Chart",
     "description": "Median run chart with four runs tests",

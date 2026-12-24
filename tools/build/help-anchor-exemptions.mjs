@@ -277,6 +277,10 @@ export const HELP_ANCHOR_EXEMPTIONS = {
     { name: 'actions.removeBenefit', reason: 'delete button per row; a question mark per row would be noise' },
     { name: 'fields.benefits', reason: 'the table itself; every column heading is anchored' },
   ],
+  'risk-register': [
+    { name: 'actions.removeRisk', reason: 'delete button per row; a question mark per row would be noise' },
+    { name: 'fields.risks', reason: 'the table itself; every column heading is anchored' },
+  ],
   'solution-selection': [
     { name: 'actions.removeCriterion', reason: 'delete button per row; a question mark per row would be noise' },
     { name: 'actions.removeAlternative', reason: 'delete button per column; a question mark per column would be noise' },

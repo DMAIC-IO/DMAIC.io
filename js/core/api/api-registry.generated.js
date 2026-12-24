@@ -29345,6 +29345,143 @@ export const API_REGISTRY = {
       "knownActive"
     ]
   },
+  "risk-register": {
+    "available": true,
+    "schema": true,
+    "actions": {
+      "read": {
+        "params": [
+          {
+            "name": "options",
+            "type": "object",
+            "optional": true,
+            "help": "`{ fields?: string[], rows?: { from: number, to: number } }`"
+          }
+        ],
+        "returns": "ApiRead",
+        "help": "Den vollständigen Lesezustand dieser Instanz liefern."
+      },
+      "addRisk": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addRisk",
+        "keysHelp": "actions.addRisk.params",
+        "keys": {}
+      },
+      "removeRisk": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeRisk",
+        "keysHelp": "actions.removeRisk.params",
+        "keys": {
+          "riskId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      }
+    },
+    "fields": {
+      "risks": {
+        "type": "Array<{ id: string, name: string, category: 'solution'|'implementation'|'acceptance', probability: ''|'low'|'medium'|'high', impact: ''|'low'|'medium'|'high', measure: string, owner: string, status: 'open'|'closed' }>",
+        "help": "",
+        "bulk": false
+      },
+      "assessment": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "Assessment",
+        "keys": {
+          "lines": {
+            "type": "RiskResult[]",
+            "help": "one entry per risk, in display order",
+            "keysOf": "RiskResult",
+            "keys": {
+              "id": {
+                "type": "string",
+                "help": "id of the risk"
+              },
+              "level": {
+                "type": "Level|null",
+                "help": "null while a rating is missing"
+              },
+              "deepen": {
+                "type": "'fmea'|'stakeholder-analysis'|null",
+                "help": "the module for a closer look"
+              }
+            }
+          },
+          "cells": {
+            "type": "Cell[]",
+            "help": "the nine cells, probability from high to low, impact from low to high",
+            "keysOf": "Cell",
+            "keys": {
+              "probability": {
+                "type": "Rating",
+                "help": "row of the matrix"
+              },
+              "impact": {
+                "type": "Rating",
+                "help": "column of the matrix"
+              },
+              "level": {
+                "type": "Level",
+                "help": "level of every risk in this cell"
+              },
+              "count": {
+                "type": "number",
+                "help": "number of open risks"
+              }
+            }
+          },
+          "open": {
+            "type": "number",
+            "help": "open risks"
+          },
+          "high": {
+            "type": "number",
+            "help": "open risks of level high"
+          },
+          "showStopper": {
+            "type": "number",
+            "help": "open show-stoppers"
+          },
+          "unrated": {
+            "type": "number",
+            "help": "open risks missing a rating"
+          }
+        }
+      }
+    },
+    "asyncTasks": [],
+    "viewFields": [],
+    "settable": [
+      "risks"
+    ],
+    "invariants": [
+      "uniqueIds"
+    ]
+  },
   "run-chart": {
     "available": true,
     "schema": true,
@@ -36849,4 +36986,4 @@ export const API_REGISTRY = {
 };
 
 /** Abdeckung als Zahl: n von m Modulen über die API verfügbar. */
-export const API_COVERAGE = {"total":83,"available":83};
+export const API_COVERAGE = {"total":84,"available":84};

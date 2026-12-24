@@ -1,0 +1,183 @@
+/* D.Mike — Risk Register Module */
+
+.risk-register__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+/* The body scrolls as a whole; a scrolling child would otherwise be squeezed. */
+.risk-register__body > * {
+  flex-shrink: 0;
+}
+
+.risk-register__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.risk-register__title,
+.risk-register__barriers,
+.risk-register__note {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.risk-register__title {
+  font-weight: var(--font-weight-semibold);
+}
+
+.risk-register__note {
+  color: var(--color-text-secondary);
+}
+
+.risk-register__barriers {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* ── Matrix ───────────────────────────────────────────────── */
+
+.risk-register__matrix {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: var(--spacing-xs) var(--spacing-sm);
+  max-width: 560px;
+}
+
+.risk-register__axis,
+.risk-register__scale {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.risk-register__axis {
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+}
+
+.risk-register__axis--probability {
+  writing-mode: vertical-lr;
+  transform: rotate(180deg);
+}
+
+.risk-register__axis--impact {
+  grid-column: 3;
+}
+
+.risk-register__scale {
+  display: grid;
+}
+
+.risk-register__scale--probability {
+  grid-template-rows: repeat(3, 1fr);
+  align-items: center;
+  text-align: right;
+}
+
+.risk-register__scale--impact {
+  grid-column: 3;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+}
+
+.risk-register__cells {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-2xs);
+}
+
+.risk-register__cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-primary);
+}
+
+.risk-register__count {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tints of the levels, shared by matrix and table. */
+.risk-register [data-level="low"] {
+  background: color-mix(in srgb, var(--color-success) 12%, transparent);
+}
+
+.risk-register [data-level="medium"] {
+  background: color-mix(in srgb, var(--color-warning) 12%, transparent);
+}
+
+.risk-register [data-level="high"] {
+  background: color-mix(in srgb, var(--color-error) 12%, transparent);
+}
+
+.risk-register [data-level="showStopper"] {
+  background: color-mix(in srgb, var(--color-error) 25%, transparent);
+  box-shadow: inset 0 0 0 1px var(--color-error);
+}
+
+/* ── Table ────────────────────────────────────────────────── */
+
+.risk-register__scroll {
+  overflow-x: auto;
+
+  /* Room for the help buttons on the headings, which the scroller would clip. */
+  padding-top: var(--spacing-sm);
+}
+
+.risk-register__table .risk-register__col-text {
+  min-width: 180px;
+}
+
+.risk-register__table .risk-register__col-level {
+  min-width: 128px;
+}
+
+.risk-register__col-delete {
+  width: 32px;
+}
+
+.risk-register__table textarea.risk-register__text {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 28px;
+  max-height: 120px;
+  overflow-y: auto;
+  resize: none;
+  field-sizing: content;
+}
+
+.risk-register__table .risk-register__owner {
+  width: 120px;
+}
+
+.risk-register__table select {
+  min-width: 96px;
+}
+
+.risk-register__level {
+  display: inline-block;
+  padding: var(--spacing-2xs) var(--spacing-sm);
+  border-radius: var(--border-radius);
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.risk-register__deepen {
+  display: block;
+  margin-top: var(--spacing-2xs);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.risk-register__table .risk-register__row--closed .field,
+.risk-register__table .risk-register__row--closed .risk-register__level {
+  color: var(--color-text-secondary);
+}

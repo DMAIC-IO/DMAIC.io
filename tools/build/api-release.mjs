@@ -21,7 +21,7 @@ export const RELEASED_MODULES = Object.freeze([
   'opportunity-flowchart', 'outlier-test', 'pairwise-comparison', 'pareto',
   'pie-chart', 'probability-plot', 'process-capability', 'process-map', 'project-charter', 'raci-matrix',
   'random-generator', 'rare-event-chart', 'regression', 'resampling',
-  'response-optimization', 'rest-api', 'run-chart', 'sample-size', 'short-run-chart',
+  'response-optimization', 'rest-api', 'risk-register', 'run-chart', 'sample-size', 'short-run-chart',
   'sipoc', 'solution-selection', 'stakeholder-analysis', 'survey-builder', 'time-weighted-chart', 'todo',
   'transformed-imr-chart', 'triz-9-windows', 'triz-contradiction-matrix',
   'triz-evolution-trends', 'triz-function-analysis', 'triz-ifr', 'triz-physical-contradiction', 'triz-resources',
