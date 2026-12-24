@@ -4,15 +4,15 @@
   "category": "outliers",
   "subcategory": "parametric",
   "status": "validated",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": {
     "short": {
       "de": "Ausreißer-Test für sehr kleine Stichproben (n = 3..30) anhand von Spannweiten-Verhältnissen.",
       "en": "Outlier test for very small samples (n = 3..30) based on range ratios."
     },
     "long": {
-      "de": "Dixon Q ist ein klassischer Ausreißer-Test, der die Lücke zwischen dem verdächtigen Wert und seinem Nachbarn mit der Spannweite der Daten vergleicht. Je nach n wird zwischen den Varianten r10 (n=3..7), r11 (8..10), r21 (11..13) und r22 (14..30) gewechselt; die kritischen Werte stammen aus den Tafeln nach Rorabacher (1991). Sehr verbreitet in der analytischen Chemie (DIN 53804).",
-      "en": "Dixon Q is a classical outlier test that compares the gap between the suspected value and its neighbour with the data range. Depending on n it switches between variants r10 (n=3..7), r11 (8..10), r21 (11..13), and r22 (14..30); critical values come from the Rorabacher (1991) tables. Widely used in analytical chemistry (DIN 53804)."
+      "de": "Dixon Q ist ein klassischer Ausreißer-Test, der die Lücke zwischen dem verdächtigen Wert und seinem Nachbarn mit der Spannweite der Daten vergleicht. Je nach n wird zwischen den Varianten r10 (n=3..7), r11 (8..10), r21 (11..13) und r22 (14..30) gewechselt; die kritischen Werte stammen aus den Tafeln nach Rorabacher (1991), zweiseitig bei α/2 gelesen. Sehr verbreitet in der analytischen Chemie (DIN 53804).",
+      "en": "Dixon Q is a classical outlier test that compares the gap between the suspected value and its neighbour with the data range. Depending on n it switches between variants r10 (n=3..7), r11 (8..10), r21 (11..13), and r22 (14..30); critical values come from the Rorabacher (1991) tables, read at α/2 for the two-sided test. Widely used in analytical chemistry (DIN 53804)."
     }
   },
   "documentation": {
@@ -35,6 +35,7 @@
     "references": [
       { "source": "Dixon, W. J. (1953), Processing data for outliers, Biometrics 9(1), 74–89" },
       { "source": "Rorabacher, D. B. (1991), Statistical treatment for rejection of deviant values, Anal. Chem. 63(2), 139–146" },
+      { "source": "Verma, S. P. & Quiroz-Ruiz, A. (2006), Critical values for six Dixon tests for outliers in normal samples up to sizes 100, Rev. Mex. Cienc. Geol. 23(2), 133–161" },
       { "source": "DIN 53804-1:2002, Statistische Auswertung von Daten — Teil 1: Stetige Merkmale" }
     ],
     "minitab_equivalent": "Stat > Basic Statistics > Outlier Test (Dixon)"
@@ -47,7 +48,7 @@
         { "name": "data", "type": "number[]", "required": true,
           "description": { "de": "Messdaten (3 ≤ n ≤ 30)", "en": "Data (3 ≤ n ≤ 30)" } },
         { "name": "alpha", "type": "number", "required": false,
-          "description": { "de": "α: 0.10, 0.05 (Default), 0.01", "en": "α: 0.10, 0.05 (default), 0.01" } },
+          "description": { "de": "α, zweiseitig 0.20 bis 0.01, einseitig 0.10 bis 0.005 (Default 0.05)", "en": "α, two-sided 0.20 to 0.01, one-sided 0.10 to 0.005 (default 0.05)" } },
         { "name": "side", "type": "'two-sided' | 'upper' | 'lower'", "required": false,
           "description": { "de": "Testrichtung", "en": "Test side" } }
       ],
@@ -90,6 +91,8 @@
     }
   },
   "changelog": [
+    { "version": "1.1.0", "date": "2026-12-24", "type": "fix",
+      "description": { "de": "Zweiseitiger Test liest die Tabelle bei α/2 statt bei α; Tabellenwert für n = 26, α = 0.01 berichtigt; einseitige Werte für 0.025 und 0.005 ergänzt", "en": "The two-sided test reads the table at α/2 instead of α; table value for n = 26, α = 0.01 corrected; one-sided values for 0.025 and 0.005 added" }, "breaking": false },
     { "version": "1.0.0", "date": "2026-05-06", "type": "initial",
       "description": { "de": "Erstimplementierung mit Varianten r10/r11/r21/r22 und Rorabacher-Tabelle", "en": "Initial implementation with r10/r11/r21/r22 variants and Rorabacher table" }, "breaking": false }
   ]

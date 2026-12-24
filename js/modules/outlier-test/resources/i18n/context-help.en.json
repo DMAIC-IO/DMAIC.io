@@ -5,10 +5,10 @@
       "help": "The value column: a numeric column with at least 3 numbers. Empty and non-numeric cells are skipped; with fewer than 3 numbers the evaluation stays empty. Empty until one is chosen; an empty value clears the choice."
     },
     "alpha": {
-      "help": "The significance level α of Grubbs, Dixon Q and generalized ESD; the other four methods do not use it. A smaller α requires a clearer outlier before it is flagged. Allowed are 0.0001 to 0.5; Dixon Q reads its critical values from a table for 0.10, 0.05 and 0.01 and interpolates in between, outside that range the nearest table value applies."
+      "help": "The significance level α of Grubbs, Dixon Q and generalized ESD; the other four methods do not use it. A smaller α requires a clearer outlier before it is flagged. Allowed are 0.0001 to 0.5; Dixon Q reads its critical values from a table, two-sided from 0.20 to 0.01 and one-sided from 0.10 to 0.005, and interpolates between the table values; outside that range the nearest table value applies."
     },
     "side": {
-      "help": "The test side of Grubbs and Dixon Q: “Two-sided” tests the most extreme value in either direction, “Upper outlier only” only the largest, “Lower outlier only” only the smallest value. Grubbs uses the t quantile at α/(2n) two-sided and at α/n one-sided. Generalized ESD always tests two-sided, the other methods have no direction."
+      "help": "The test side of Grubbs and Dixon Q: “Two-sided” tests the most extreme value in either direction, “Upper outlier only” only the largest, “Lower outlier only” only the smallest value. Grubbs uses the t quantile at α/(2n) two-sided and at α/n one-sided; Dixon Q reads the table at α/2 two-sided and at α one-sided. Generalized ESD always tests two-sided, the other methods have no direction."
     },
     "tukeyFactor": {
       "help": "The factor k of the Tukey IQR rule: every value outside the fences Q1 − k·IQR and Q3 + k·IQR is flagged, with IQR = Q3 − Q1. 1.5 marks potential, 3.0 extreme outliers. Allowed are 0.1 to 10."

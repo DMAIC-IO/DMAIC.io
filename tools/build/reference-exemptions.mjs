@@ -4,7 +4,7 @@
  * EXEMPTION_COUNT has to be lowered with it. Raising it needs a reason in the
  * commit message.
  */
-export const EXEMPTION_COUNT = 18;
+export const EXEMPTION_COUNT = 17;
 
 /** @type {Array<{ id: string, reason: string }>} */
 export const REFERENCE_EXEMPTIONS = [
@@ -32,9 +32,6 @@ export const REFERENCE_EXEMPTIONS = [
 
   // Hypothesis tests and sample sizes
   { id: 'sample-size-variance', reason: 'own power formula on SciPy distributions' },
-
-  // Outliers
-  { id: 'dixon-q-test', reason: 'the critical values are one-sided, the table is labelled two-sided; under review' },
 
   // Other
   { id: 'random-variates', reason: 'seeded sequences of our own generator' },

@@ -5,10 +5,10 @@
       "help": "Die Messwertspalte: eine numerische Spalte mit mindestens 3 Zahlen. Leere und nichtnumerische Zellen werden übersprungen; mit weniger als 3 Zahlen bleibt die Auswertung leer. Leer, solange keine gewählt ist; ein leerer Wert hebt die Wahl auf."
     },
     "alpha": {
-      "help": "Das Signifikanzniveau α von Grubbs, Dixon Q und Generalized ESD; die übrigen vier Verfahren nutzen es nicht. Ein kleineres α verlangt einen deutlicheren Ausreißer, bevor er markiert wird. Zulässig sind 0,0001 bis 0,5; Dixon Q liest seine kritischen Werte aus einer Tabelle für 0,10, 0,05 und 0,01 und interpoliert dazwischen, außerhalb gilt der nächste Tabellenwert."
+      "help": "Das Signifikanzniveau α von Grubbs, Dixon Q und Generalized ESD; die übrigen vier Verfahren nutzen es nicht. Ein kleineres α verlangt einen deutlicheren Ausreißer, bevor er markiert wird. Zulässig sind 0,0001 bis 0,5; Dixon Q liest seine kritischen Werte aus einer Tabelle, zweiseitig von 0,20 bis 0,01 und einseitig von 0,10 bis 0,005, und interpoliert zwischen den Tabellenwerten; außerhalb gilt der nächste Tabellenwert."
     },
     "side": {
-      "help": "Die Testrichtung von Grubbs und Dixon Q: „Zweiseitig“ prüft den extremsten Wert in beide Richtungen, „Nur oberer Ausreißer“ nur den größten, „Nur unterer Ausreißer“ nur den kleinsten Wert. Grubbs nimmt zweiseitig das t-Quantil zu α/(2n), einseitig zu α/n. Generalized ESD prüft immer zweiseitig, die übrigen Verfahren kennen keine Richtung."
+      "help": "Die Testrichtung von Grubbs und Dixon Q: „Zweiseitig“ prüft den extremsten Wert in beide Richtungen, „Nur oberer Ausreißer“ nur den größten, „Nur unterer Ausreißer“ nur den kleinsten Wert. Grubbs nimmt zweiseitig das t-Quantil zu α/(2n), einseitig zu α/n; Dixon Q liest die Tabelle zweiseitig bei α/2, einseitig bei α. Generalized ESD prüft immer zweiseitig, die übrigen Verfahren kennen keine Richtung."
     },
     "tukeyFactor": {
       "help": "Der Faktor k der Tukey-IQR-Regel: markiert ist jeder Wert außerhalb der Zäune Q1 − k·IQR und Q3 + k·IQR, mit IQR = Q3 − Q1. 1,5 markiert potenzielle, 3,0 extreme Ausreißer. Zulässig sind 0,1 bis 10."

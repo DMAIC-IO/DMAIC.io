@@ -54,6 +54,7 @@ export const LAB_FIXTURES = {
   // Cp and Cpk come from the same analysis; the qcc example of the cp file states both.
   cpk: fx('capability/cp'),
   'one-way-anova': fx('nist-strd/one-way-anova'),
+  'dixon-q-test': fx('outliers/dixon-critical-values'),
   'time-weighted-chart': fx('control-charts/time-weighted-nist'),
   'logistic-regression': fx('glm/glm-logistic-solder'),
   'poisson-regression': fx('glm/glm-poisson-defects'),
