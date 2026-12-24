@@ -8812,6 +8812,62 @@ export const API_REGISTRY = {
             "help": ""
           }
         }
+      },
+      "toSolutionSelection": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "toSolutionSelection",
+        "keysHelp": "asyncTasks.toSolutionSelection.params",
+        "keys": {},
+        "task": "toSolutionSelection",
+        "op": "start",
+        "helpKey": "asyncTasks.toSolutionSelection.help"
+      },
+      "toSolutionSelection.cancel": {
+        "target": "asyncTask",
+        "task": "toSolutionSelection",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.toSolutionSelection.cancel.help"
+      },
+      "toMorphologicalBox": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "toMorphologicalBox",
+        "keysHelp": "asyncTasks.toMorphologicalBox.params",
+        "keys": {},
+        "task": "toMorphologicalBox",
+        "op": "start",
+        "helpKey": "asyncTasks.toMorphologicalBox.help"
+      },
+      "toMorphologicalBox.cancel": {
+        "target": "asyncTask",
+        "task": "toMorphologicalBox",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.toMorphologicalBox.cancel.help"
       }
     },
     "fields": {
@@ -8884,9 +8940,26 @@ export const API_REGISTRY = {
             }
           }
         }
+      },
+      "asyncTasks": {
+        "type": "object",
+        "help": "",
+        "bulk": false,
+        "derived": true
       }
     },
-    "asyncTasks": [],
+    "asyncTasks": [
+      {
+        "name": "toSolutionSelection",
+        "auto": false,
+        "params": []
+      },
+      {
+        "name": "toMorphologicalBox",
+        "auto": false,
+        "params": []
+      }
+    ],
     "viewFields": [
       "tab",
       "activeRound"
@@ -29964,6 +30037,67 @@ export const API_REGISTRY = {
             "help": ""
           }
         }
+      },
+      "handOverMeasures": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "handOverMeasures",
+        "keysHelp": "asyncTasks.handOverMeasures.params",
+        "keys": {},
+        "task": "handOverMeasures",
+        "op": "start",
+        "helpKey": "asyncTasks.handOverMeasures.help"
+      },
+      "handOverMeasures.cancel": {
+        "target": "asyncTask",
+        "task": "handOverMeasures",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.handOverMeasures.cancel.help"
+      },
+      "deepenRisk": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "deepenRisk",
+        "keysHelp": "asyncTasks.deepenRisk.params",
+        "keys": {
+          "riskId": {
+            "type": "unknown",
+            "help": ""
+          }
+        },
+        "task": "deepenRisk",
+        "op": "start",
+        "helpKey": "asyncTasks.deepenRisk.help"
+      },
+      "deepenRisk.cancel": {
+        "target": "asyncTask",
+        "task": "deepenRisk",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.deepenRisk.cancel.help"
       }
     },
     "fields": {
@@ -30047,9 +30181,28 @@ export const API_REGISTRY = {
             "help": "open risks missing a rating"
           }
         }
+      },
+      "asyncTasks": {
+        "type": "object",
+        "help": "",
+        "bulk": false,
+        "derived": true
       }
     },
-    "asyncTasks": [],
+    "asyncTasks": [
+      {
+        "name": "handOverMeasures",
+        "auto": false,
+        "params": []
+      },
+      {
+        "name": "deepenRisk",
+        "auto": false,
+        "params": [
+          "riskId"
+        ]
+      }
+    ],
     "viewFields": [],
     "settable": [
       "risks"
