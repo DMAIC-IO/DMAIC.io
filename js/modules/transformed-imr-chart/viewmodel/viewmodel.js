@@ -14,9 +14,11 @@ import { asyncTask } from '../../../core/async-task.js';
 import { sourceColumns, columnName } from '../../../core/source-columns.js';
 import { formatNumber } from '../../../core/number-format.js';
 import { signalNotesView, currentNote, saveNote } from '../../../core/signal-notes-view.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State, NOTES, LAMBDA_MODES } from '../domain/model.js';
 import { inputValues, lambdaOf, shownLambda } from '../domain/analyze.js';
+import { limitsTable } from '../domain/tables.js';
 import { analysisRun, kpiOf, badgeOf, limitRowsOf, chartTitleOf, chartConfig, mrChartConfig } from './present.js';
 
 /** @typedef {import('../domain/analyze.js').Result} Result */
@@ -98,27 +100,8 @@ export default createModule({
       get mrBadge() { return display(this)?.mrBadge ?? null; },
       /** Die Zeilen der Grenzentabelle; leer ohne Ergebnis. */
       get limitRows() { return display(this)?.rows ?? []; },
-      /**
-       * Export descriptor of the limits table: UCL, CL and LCL with raw values
-       * on both scales; `null` without a result. The table has no heading: the
-       * title is the module name.
-       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
-       */
-      limitsTableExport() {
-        const r = this.result;
-        if (!r) return null;
-        const num = (/** @type {unknown} */ v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
-        return {
-          title: this.t('name'),
-          columns: [
-            { label: this.t('thLimit'), type: 'text' },
-            { label: this.t('thTransformed'), type: 'numeric' },
-            { label: this.t('thOriginal'), type: 'numeric' },
-          ],
-          rows: /** @type {const} */ ([['limitUcl', 'ucl'], ['limitCl', 'cl'], ['limitLcl', 'lcl']])
-            .map(([label, k]) => [this.t(label), num(r.i[k]), num(r.iOriginal[k])]),
-        };
-      },
+      /** The table for the table menu and for linked tables; null without a result. */
+      limitsTableExport() { return linkable(limitsTable(this.result, this.t), { table: 'limits', params: {} }); },
       /** Kopfzeile des Diagrammabschnitts mit Spaltenname und λ. */
       get chartTitle() {
         if (!this.result) return '';

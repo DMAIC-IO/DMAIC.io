@@ -256,10 +256,11 @@ suite('transformed-imr-chart: Viewmodel im Browser', () => {
     assertDeepEqual(plain(vm.limitsTableExport()), {
       title: tr('name'),
       columns: [
-        { label: tr('thLimit'), type: 'text' }, { label: tr('thTransformed'), type: 'numeric' },
-        { label: tr('thOriginal'), type: 'numeric' },
+        { key: 'limit', label: tr('thLimit'), type: 'text' }, { key: 'transformed', label: tr('thTransformed'), type: 'numeric' },
+        { key: 'original', label: tr('thOriginal'), type: 'numeric' },
       ],
       rows: ['ucl', 'cl', 'lcl'].map((k) => [k.toUpperCase(), vm.result.i[k], vm.result.iOriginal[k]]),
+      link: { table: 'limits', params: {} },
     });
     assertDeepClose(plain(vm.limitsTableExport().rows.map((r) => r.slice(1))), [
       [LEGACY_RESULT.i.ucl, LEGACY_RESULT.iOriginal.ucl],

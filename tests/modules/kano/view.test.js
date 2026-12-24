@@ -511,6 +511,8 @@ suite('kano: Viewmodel im Browser', () => {
 
     const res = plain(vm.resultTableExport());
     assertEqual(res.title, tr('resultTitle'));
+    assertDeepEqual(res.link, { table: 'result', params: {} });
+    assertEqual(cap.link, undefined, 'answers are input, not linkable');
     assertDeepEqual(res.columns.map((c) => c.label), [tr('colItem'), ...['M', 'O', 'A', 'I', 'R', 'Q'].map((c) => tr(`code${c}`)),
       tr('colCategory'), tr('colCs'), tr('colDs'), tr('colImportanceMean')]);
     const rows = plain(vm.result.rows);

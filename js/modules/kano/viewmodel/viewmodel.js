@@ -23,10 +23,12 @@ import { applyEdits, ownedKeys } from '../../../widgets/chart-edits.js';
 import scatterChart from '../../../widgets/scatter-chart/schema.js';
 import { toChart } from '../../../widgets/scatter-chart/mount.js';
 import { Q_WARN } from '../../../engines/kano-engine.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { diff, flatten, effectiveSourceId } from '../domain/link.js';
 import { kanoScatterConfig, exportSized } from '../domain/chart.js';
+import { resultTable } from '../domain/tables.js';
 import { toRows } from '../io/table.js';
 import { UiState } from './state.js';
 import { beforeLoadExample } from './example.js';
@@ -392,38 +394,8 @@ export default createModule({
           }),
         };
       },
-      /**
-       * Die Auswertung je Merkmal: Zählungen M, O, A, I, R, Q, Kategorie als
-       * Name (ohne Kategorie `null`), CS und DS ungerundet, die mittlere
-       * Wichtigkeit (nur wenn eingeschaltet). Ohne Merkmale `null`.
-       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
-       */
-      resultTableExport() {
-        const rows = this.result.rows;
-        if (!rows.length) return null;
-        const importance = !!this.model.options.importance;
-        const num = (/** @type {unknown} */ v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
-        const codes = /** @type {const} */ (['M', 'O', 'A', 'I', 'R', 'Q']);
-        /** @type {import('../../../core/table-export/descriptor.js').TableColumn[]} */
-        const columns = [
-          { label: this.t('colItem'), type: 'text' },
-          ...codes.map((c) => ({ label: this.t(`code${c}`), type: /** @type {const} */ ('numeric') })),
-          { label: this.t('colCategory'), type: 'text' },
-          { label: this.t('colCs'), type: 'numeric' },
-          { label: this.t('colDs'), type: 'numeric' },
-        ];
-        if (importance) columns.push({ label: this.t('colImportanceMean'), type: 'numeric' });
-        return {
-          title: this.t('resultTitle'),
-          columns,
-          rows: rows.map((r) => {
-            /** @type {import('../../../core/table-export/descriptor.js').TableCell[]} */
-            const row = [r.label, ...codes.map((c) => num(r.counts[c])), r.category ? this.t(`cat${r.category}`) : null, num(r.cs), num(r.ds)];
-            if (importance) row.push(num(r.importanceMean));
-            return row;
-          }),
-        };
-      },
+      /** The table for the table menu and for linked tables; null without a result. */
+      resultTableExport() { return linkable(resultTable(this.model, this.result, this.t), { table: 'result', params: {} }); },
 
       // ─── Diagramm ──────────────────────────────────────────
       /** Das Better/Worse-Diagramm; ohne Punkte `null`. */

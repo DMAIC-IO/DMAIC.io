@@ -13,9 +13,11 @@ import { command, number, text, date } from '../../../core/model.js';
 import { sourceColumns, columnName } from '../../../core/source-columns.js';
 import { liveCards } from '../../../core/live-cards.js';
 import { signalNotesView, currentNote, saveNote } from '../../../core/signal-notes-view.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State, NOTES } from '../domain/model.js';
 import { inputPairs, inputsOf, analyze, errorOf, skippedOf } from '../domain/analyze.js';
+import { groupsTable } from '../domain/tables.js';
 import { kpiOf, groupRowsOf, chartViewsOf } from './present.js';
 
 /** @typedef {import('../domain/analyze.js').Analysis} Analysis */
@@ -95,26 +97,8 @@ export default createModule({
       get kpi() { return display(this)?.kpi ?? null; },
       /** Die Zeilen der Teiletabelle; leer ohne Ergebnis. */
       get groupRows() { return display(this)?.groupRows ?? []; },
-      /**
-       * Export descriptor of the parts table with raw statistics per part;
-       * `null` without a result. The table has no heading: the title is the
-       * parts label of the KPI strip.
-       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
-       */
-      groupsTableExport() {
-        if (!this.hasResult) return null;
-        const a = /** @type {any} */ (this.analysis);
-        const num = (/** @type {unknown} */ v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
-        return {
-          title: this.t('statGroups'),
-          columns: [
-            { label: this.t('thGroup'), type: 'text' }, { label: this.t('thCount'), type: 'numeric' },
-            { label: this.t('thMean'), type: 'numeric' }, { label: this.t('thSigma'), type: 'numeric' },
-            { label: this.t('thMrBar'), type: 'numeric' },
-          ],
-          rows: a.fit.groups.map((/** @type {any} */ g) => [String(g.group), num(g.count), num(g.mean), num(g.sigma), num(g.mrBar)]),
-        };
-      },
+      /** The table for the table menu and for linked tables; null without a result. */
+      groupsTableExport() { return linkable(groupsTable(this.result, this.t), { table: 'groups', params: {} }); },
       /**
        * Je Teilkarte Kopfzeile, Abzeichen, Konfiguration und Altschlüssel, als
        * Objekt in Zeichenreihenfolge `{ z, mr }`; leer ohne Ergebnis.

@@ -259,11 +259,12 @@ suite('short-run-chart: Viewmodel im Browser', () => {
     assertDeepEqual(plain(vm.groupsTableExport()), {
       title: tr('statGroups'),
       columns: [
-        { label: tr('thGroup'), type: 'text' }, { label: tr('thCount'), type: 'numeric' },
-        { label: tr('thMean'), type: 'numeric' }, { label: tr('thSigma'), type: 'numeric' },
-        { label: tr('thMrBar'), type: 'numeric' },
+        { key: 'group', label: tr('thGroup'), type: 'text' }, { key: 'count', label: tr('thCount'), type: 'numeric' },
+        { key: 'mean', label: tr('thMean'), type: 'numeric' }, { key: 'sigma', label: tr('thSigma'), type: 'numeric' },
+        { key: 'mrBar', label: tr('thMrBar'), type: 'numeric' },
       ],
       rows: vm.analysis.fit.groups.map((g) => [String(g.group), g.count, fin(g.mean), fin(g.sigma), fin(g.mrBar)]),
+      link: { table: 'groups', params: {} },
     });
     assertEqual(vm.groupsTableExport().rows.length, 3);
     assertTrue(h.q('[x-table-export="groupsTableExport"] table.src__groups-table') !== null, 'Tabelle nicht im Export-Wirt');

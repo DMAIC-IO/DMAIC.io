@@ -8,6 +8,7 @@
  */
 import { createModule } from '../../../core/template-module.js';
 import { clearRejection, markRejection } from '../../../core/param-input.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { UiState } from './state.js';
 import { handoverTasks, handoverView } from './handover.js';
@@ -16,7 +17,8 @@ import { criterionReorder, alternativeReorder } from '../interaction/reorder.js'
 import { State, MAX_ALTERNATIVES, MAX_CRITERIA } from '../domain/model.js';
 import { cellKey, pughKey } from '../domain/keys.js';
 import { displayName } from '../domain/names.js';
-import { matrixTable, sensitivityTable, toRows, toTree } from '../io/export.js';
+import { sensitivityTable } from '../domain/tables.js';
+import { matrixTable, toRows, toTree } from '../io/export.js';
 
 /** Shown where a value does not exist. */
 const NONE = '–';
@@ -227,8 +229,8 @@ export default createModule({
       // ─── Table export ─────────────────────────────────────
       /** The matrix for the table menu. */
       matrixTableExport() { return matrixTable(this.model, this.t); },
-      /** The weight sensitivity for the table menu. */
-      sensitivityTableExport() { return sensitivityTable(this.model, this.t); },
+      /** The table for the table menu and for linked tables; null without a result. */
+      sensitivityTableExport() { return linkable(sensitivityTable(this.model, this.t), { table: 'sensitivity', params: {} }); },
 
       // ─── Handlers ─────────────────────────────────────────
       get criteriaFull() { return this.model.criteria.length >= MAX_CRITERIA; },

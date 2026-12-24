@@ -1,7 +1,8 @@
 /** Solution selection: the matrix and the sensitivity as tables, the content as a tree. */
 import { suite, test, assertDeepEqual, assertEqual } from '../../test-utils.js';
 import { State } from '../../../js/modules/solution-selection/domain/model.js';
-import { matrixTable, sensitivityTable, toRows, toTree } from '../../../js/modules/solution-selection/io/export.js';
+import { matrixTable, toRows, toTree } from '../../../js/modules/solution-selection/io/export.js';
+import { sensitivityTable } from '../../../js/modules/solution-selection/domain/tables.js';
 import { checkTableDescriptor } from '../../../js/core/table-export/descriptor.js';
 import { evaluate } from '../../../js/modules/solution-selection/domain/results.js';
 import { sensitivity } from '../../../js/modules/solution-selection/domain/sensitivity.js';
