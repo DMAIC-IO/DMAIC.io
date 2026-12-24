@@ -6,7 +6,7 @@
  * @property {{ number: string, area: string, process: string, customers: string, startDate: string, endDate: string }} header
  * @property {{ significant: ''|'yes'|'no', processBased: ''|'yes'|'no', repeated: ''|'yes'|'no', solutionUnknown: ''|'yes'|'no' }} suitability
  * @property {string} problemStatement
- * @property {{ id: string, description: string, targetDate: string, metric: string, baseline: string, currentValue: string, confidenceInterval: string, targetValue: string, achievementLevel: number }[]} goals
+ * @property {{ id: string, description: string, targetDate: string, metric: string, baseline?: string, currentValue?: string, confidenceInterval?: string, targetValue: string, achievementLevel: number }[]} goals
  * @property {{ hardSavings: string, softSavings: string }} benefit
  * @property {string} barriers
  * @property {{ id: string, role: string, name: string, date: string }[]} approvals

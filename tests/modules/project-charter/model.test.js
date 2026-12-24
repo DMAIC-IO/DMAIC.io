@@ -185,3 +185,27 @@ suite('project-charter Model — Invarianten', () => {
     assertEqual(l.goals[0].targetDate, 'bald');
   });
 });
+
+suite('project-charter Model — goals in the form of 2.11.0, as an API client writes them', () => {
+  /** A goal of 2.11.0: no baseline, no current value, no confidence interval. */
+  const OLD = { id: 'g1', description: 'Shorter lead time', targetDate: '2027-03-31', metric: 'days', targetValue: '5', achievementLevel: 40 };
+
+  test('are accepted without the new fields, kept as written and survive a reload', () => {
+    const s = new State();
+    setFields(s, { goals: [{ ...OLD }] });
+    const json = structuredClone(s.toJSON());
+    assertDeepEqual(json.goals, [OLD]);
+    assertDeepEqual(State.fromJSON(structuredClone(json)).toJSON(), json);
+  });
+  test('a new goal still carries all fields', () => {
+    const s = new State();
+    s.addGoal({});
+    assertDeepEqual([s.goals[0].baseline, s.goals[0].currentValue, s.goals[0].confidenceInterval], ['', '', '']);
+  });
+  test('a present value is still checked, the older fields stay required', () => {
+    const { metric: _metric, ...bare } = OLD;
+    for (const g of [{ ...OLD, baseline: 9 }, { ...OLD, currentValue: null }, { ...OLD, confidenceInterval: 1 }, bare]) {
+      assert(thrown(() => setFields(new State(), { goals: [g] })) !== null, JSON.stringify(g));
+    }
+  });
+});

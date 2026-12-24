@@ -26472,7 +26472,7 @@ export const API_REGISTRY = {
         ]
       },
       "goals": {
-        "type": "{ id: string, description: string, targetDate: string, metric: string, baseline: string, currentValue: string, confidenceInterval: string, targetValue: string, achievementLevel: number }[]",
+        "type": "{ id: string, description: string, targetDate: string, metric: string, baseline?: string, currentValue?: string, confidenceInterval?: string, targetValue: string, achievementLevel: number }[]",
         "help": "",
         "bulk": false
       },

@@ -19,7 +19,7 @@ import { uid } from '../../../core/uid.js';
 import { from0, from10 } from './migrations.js';
 import { childrenOf, isDescendant, moveNode, subtreeIds } from './tree.js';
 
-/** Eine Zielzeile. @typedef {{ id: string, description: string, targetDate: string, metric: string, baseline: string, currentValue: string, confidenceInterval: string, targetValue: string, achievementLevel: number }} Goal */
+/** Eine Zielzeile. @typedef {{ id: string, description: string, targetDate: string, metric: string, baseline?: string, currentValue?: string, confidenceInterval?: string, targetValue: string, achievementLevel: number }} Goal */
 
 /**
  * Ein Organigrammknoten.
@@ -112,9 +112,11 @@ export class State extends defineModel({
       description: text(),
       targetDate: text(),
       metric: text(),
-      baseline: text(),
-      currentValue: text(),
-      confidenceInterval: text(),
+      // Optional, like every field added in 1.1: an API client may still set
+      // `goals` in the form of 1.0; a missing value counts as empty.
+      baseline: text({ optional: true }),
+      currentValue: text({ optional: true }),
+      confidenceInterval: text({ optional: true }),
       targetValue: text(),
       achievementLevel: number({ integer: true, min: 0, max: 100 }),
     })),

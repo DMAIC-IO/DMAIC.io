@@ -271,6 +271,18 @@ suite('project-charter view: table export', () => {
       ['', null, '', '', '', '', '', 0],
     ]));
   });
+
+  test('a goal in the form of 2.11.0: empty fields, empty cells in the export, takes entries', async () => {
+    const h = await mount();
+    h.vm().model.goals = [{ id: 'a', description: 'd', targetDate: '', metric: 'm', targetValue: '5', achievementLevel: 0 }];
+    await settle();
+    const NEW = ['baseline', 'currentValue', 'confidenceInterval'];
+    assertEqual(JSON.stringify(NEW.map((f) => goalField(h, 0, f).value)), JSON.stringify(['', '', '']));
+    assertEqual(JSON.stringify(h.vm().goalsTableExport().rows), JSON.stringify([['d', null, 'm', '', '', '', '5', 0]]));
+    type(goalField(h, 0, 'baseline'), '9');
+    await settle();
+    assertEqual(h.vm().model.goals[0].baseline, '9');
+  });
 });
 
 suite('project-charter view: project data', () => {
