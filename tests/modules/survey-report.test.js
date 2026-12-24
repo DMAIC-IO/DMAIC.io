@@ -22,6 +22,7 @@ const STRINGS = {
   qualityTitle: 'Antwortqualität', colQuestion: 'Frage', colSeen: 'gesehen', colComplete: 'vollständig', colPartial: 'teilweise',
   colEmpty: 'ohne Antwort', colCompleteness: 'Vollständigkeit', colStraight: 'überall gleich bewertet', straightOf: '{straight} von {checked}',
   colCi: '95-%-KI', colP: 'p-Wert (Holm)', shareBase: 'Basis: alle', shareBaseSkipped: 'Basis: alle, {skipped} ohne Antwort',
+  shareBaseMulti: 'Basis: angekreuzt', shareBaseMultiSkipped: 'Basis: angekreuzt, {skipped} ohne Kreuz',
   testFisher: 'Fisher', testChiSquare: 'Chi-Quadrat', testKruskal: 'Kruskal-Wallis', testSignificant: 'signifikant', testLeftOut: 'ohne {groups}',
   testApproximate: 'unsicher', testFewGroups: 'zu wenig Gruppen', testConstant: 'alle gleich', testSingle: '{method}: p = {p} · {note}', testRows: '{method} je Zeile, Holm',
   cat: { M: 'Basis', O: 'Leistung', A: 'Begeisterung', I: 'Indifferent', R: 'Umgekehrt', Q: 'Widersprüchlich' },
@@ -131,7 +132,9 @@ suite('survey-report — intervals and tests', () => {
   test('shares and means carry their interval, choices their base', () => {
     const h = html();
     assertTrue(h.includes('<td class="num">15–95 %</td>'), 'ga: 3 of 5');
-    assertTrue(h.includes('Basis: alle, 2 ohne Antwort'), 'two skipped m');
+    assertTrue(h.includes('Basis: angekreuzt, 2 ohne Kreuz'), 'two skipped m');
+    assertTrue(h.includes('Basis: alle, 2 ohne Antwort'), 'two skipped c');
+    assertTrue(h.includes('<td>M1</td><td class="num">2</td><td class="num">67 %</td>'), 'm1: 2 of the 3 who ticked something');
   });
 
   test('few answers: the reason instead of p-values', () => {

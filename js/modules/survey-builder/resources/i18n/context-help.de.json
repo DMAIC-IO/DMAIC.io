@@ -502,7 +502,7 @@
       "id": "Die Id der Option.",
       "text": "Die Antwortoption.",
       "count": "Wie oft sie gewählt wurde.",
-      "share": "Ihr Anteil an allen, denen die Frage gezeigt wurde. Wer sie übersprungen hat, zählt mit.",
+      "share": "Ihr Anteil an allen, die die Frage beantwortet haben. Bei einer Mehrfachauswahl ist es der Anteil von denen, die etwas angekreuzt haben: Wer nichts ankreuzt, lässt sich nicht von jemandem unterscheiden, der die Frage übersprungen hat. Wie viele nicht geantwortet haben, zeigt die Tabelle Antwortqualität.",
       "ci": "95-%-Konfidenzintervall des Anteils (exakt nach Clopper-Pearson): Über viele solche Befragungen enthalten 95 von 100 dieser Bereiche den wahren Anteil."
     },
     "StatRow": {
@@ -533,7 +533,7 @@
       "type": "Der Fragetyp; er bestimmt, welche der folgenden Teile vorkommen.",
       "questionId": "Die Frage.",
       "n": "Wie viele Antworten die Frage sahen, also unter dem Filter und mit erfüllter Bedingung.",
-      "answered": "Wie viele davon geantwortet haben (Einfach- und Mehrfachauswahl).",
+      "answered": "Wie viele davon geantwortet haben (Einfach- und Mehrfachauswahl). Darauf beziehen sich die Anteile. Eine Mehrfachauswahl ohne Kreuz zählt nicht mit.",
       "options": "Die Optionen mit Häufigkeit und Anteil (Einfach- und Mehrfachauswahl).",
       "otherCount": "Wie viele Antworten einen Sonstige-Text tragen.",
       "otherTexts": "Die Sonstige-Texte.",

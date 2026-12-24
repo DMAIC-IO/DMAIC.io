@@ -173,10 +173,11 @@ export function hasRowTests(part) {
 
 /**
  * What the shares of a choice question refer to.
- * @param {{ n: number, answered: number }} stats @param {(key: string, params?: object) => string} t texts of `report.*`
+ * @param {{ type: string, n: number, answered: number }} stats @param {(key: string, params?: object) => string} t texts of `report.*`
  * @returns {string} with the number of those who skipped it, if any
  */
 export function shareBase(stats, t) {
   const skipped = stats.n - stats.answered;
-  return skipped > 0 ? t('shareBaseSkipped', { skipped }) : t('shareBase');
+  const key = stats.type === 'multi' ? 'shareBaseMulti' : 'shareBase';
+  return skipped > 0 ? t(`${key}Skipped`, { skipped }) : t(key);
 }

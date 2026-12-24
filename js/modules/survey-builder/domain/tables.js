@@ -170,7 +170,8 @@ export const surveyTables = {
   },
 
   /**
-   * A single or multiple choice: count and share per option, „Sonstiges“ last.
+   * A single or multiple choice: count and share per option, „Sonstiges“ last. The
+   * share of a multiple choice names its base, as no line below goes along.
    * @param {Evaluation} e @param {string} questionId @returns {TableDescriptor|null}
    */
   choice(e, questionId) {
@@ -179,10 +180,10 @@ export const surveyTables = {
     const { t } = e;
     const s = b.stats;
     const rows = s.options.map((/** @type {any} */ o) => [o.text, num(o.count), num(o.share), ...bounds(o.ci)]);
-    if (b.question.other === true) rows.push([t('answerOther'), num(s.otherCount), s.n ? num(s.otherCount / s.n) : null, ...bounds(s.otherCi)]);
+    if (b.question.other === true) rows.push([t('answerOther'), num(s.otherCount), s.answered ? num(s.otherCount / s.answered) : null, ...bounds(s.otherCi)]);
     return {
       title: b.title,
-      columns: [text('option', t('colOption')), numeric('count', t('colCount')), numeric('share', t('colShare')), ...boundColumns(e)],
+      columns: [text('option', t('colOption')), numeric('count', t('colCount')), numeric('share', t(s.type === 'multi' ? 'colShareMulti' : 'colShare')), ...boundColumns(e)],
       rows,
     };
   },

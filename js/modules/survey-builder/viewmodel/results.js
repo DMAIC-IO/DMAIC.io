@@ -312,7 +312,7 @@ export const resultsView = (ctx) => ({
   hasOther(b) { return b.question.other === true; },
 
   /** @param {Block} b @returns {string} share of the „Sonstiges“ answers */
-  otherShare(b) { return fmtPct(b.stats.n ? b.stats.otherCount / b.stats.n : null); },
+  otherShare(b) { return fmtPct(b.stats.answered ? b.stats.otherCount / b.stats.answered : null); },
 
   /** @param {Block} b @returns {string} interval of the share of the „Sonstiges“ answers */
   otherInterval(b) { return fmtShareInterval(b.stats.otherCi) || '—'; },

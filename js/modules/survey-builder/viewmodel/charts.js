@@ -78,7 +78,7 @@ export const chartsView = () => ({
     const cells = [];
     for (const s of /** @type {any[]} */ (this.results.questions)) {
       const key = `q:${s.questionId}`;
-      if ((s.type === 'single' || s.type === 'multi') && s.n > 0) {
+      if ((s.type === 'single' || s.type === 'multi') && s.answered > 0) {
         const options = descending(s.options, (/** @type {any} */ o) => o.share || 0);
         cells.push({ key, kind: 'bar', config: {
           categories: options.map((/** @type {any} */ o) => o.text),

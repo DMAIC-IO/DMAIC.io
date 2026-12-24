@@ -59,7 +59,7 @@ export const REPORT_KEYS = [
   'kanoTitle', 'colCategory', 'colBetter', 'colWorse', 'colImportance', 'freeText', 'groupsTitle', 'fewResponses',
   'differs', 'questionsTitle', 'nResponses', 'other', 'filter', 'noResponses', 'meanShort',
   'qualityTitle', 'colQuestion', 'colSeen', 'colComplete', 'colPartial', 'colEmpty', 'colCompleteness', 'colStraight', 'straightOf',
-  'colCi', 'colP', 'shareBase', 'shareBaseSkipped', 'testFisher', 'testChiSquare', 'testKruskal', 'testSignificant', 'testLeftOut',
+  'colCi', 'colP', 'shareBase', 'shareBaseSkipped', 'shareBaseMulti', 'shareBaseMultiSkipped', 'testFisher', 'testChiSquare', 'testKruskal', 'testSignificant', 'testLeftOut',
   'testApproximate', 'testFewGroups', 'testConstant', 'testSingle', 'testRows',
 ];
 

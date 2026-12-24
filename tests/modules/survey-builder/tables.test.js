@@ -80,6 +80,22 @@ suite('survey-builder linkable tables', () => {
     assertDeepEqual(anonymous.columns.map((c) => c.key), named.columns.map((c) => c.key).filter((k) => k !== 'recipient'));
   });
 
+  test('a choice refers to those who answered; a multiple choice says so in its heading', () => {
+    const choice = (type) => build(model((json) => {
+      question(json, 'q-erp').type = type;
+      const answers = json.responses.filter((r) => r.answers['q-erp']);
+      answers.forEach((r, i) => {
+        if (i === 0) delete r.answers['q-erp'];
+        else if (type === 'multi') r.answers['q-erp'] = typeof r.answers['q-erp'] === 'string' ? { ids: [r.answers['q-erp']], other: null } : { ids: [], ...r.answers['q-erp'] };
+      });
+    }), 'choice', { filter: null, questionId: 'q-erp' });
+    for (const [type, label] of [['single', 'colShare'], ['multi', 'colShareMulti']]) {
+      const d = choice(type);
+      assertEqual(d.columns.find((c) => c.key === 'share').label, label);
+      assertEqual(d.rows.reduce((sum, r) => sum + r[2], 0), 1, `${type}: the shares of those who answered add up`);
+    }
+  });
+
   test('renaming a group or a row keeps the column keys', () => {
     const renamed = model((json) => {
       question(json, 'q-group').options[0].text = 'Neu';

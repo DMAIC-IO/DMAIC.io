@@ -502,7 +502,7 @@
       "id": "The id of the option.",
       "text": "The answer option.",
       "count": "How often it was chosen.",
-      "share": "Its share of all who were shown the question. Those who skipped it count too.",
+      "share": "Its share of all who answered the question. For a multiple choice it is the share of those who ticked something: someone who ticks nothing cannot be told from someone who skipped the question. How many did not answer is in the answer quality table.",
       "ci": "95% confidence interval of the share (exact, Clopper-Pearson): over many such surveys, 95 of 100 of these ranges would contain the true share."
     },
     "StatRow": {
@@ -533,7 +533,7 @@
       "type": "The question type; it decides which of the following parts appear.",
       "questionId": "The question.",
       "n": "How many responses saw the question, that is under the filter and with its condition met.",
-      "answered": "How many of them answered (single and multiple choice).",
+      "answered": "How many of them answered (single and multiple choice). The shares refer to them. A multiple choice with nothing ticked does not count.",
       "options": "The options with count and share (single and multiple choice).",
       "otherCount": "How many answers carry an Other text.",
       "otherTexts": "The Other texts.",

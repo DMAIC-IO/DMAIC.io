@@ -55,8 +55,8 @@ suite('survey-inference — intervals', () => {
   test('a share is certain over the same base as the share itself', () => {
     const question = SURVEY.sections[0].questions.find((x) => x.id === 'm');
     const s = withIntervals(questionStats(SURVEY, question, RESPONSES));
-    assertDeepEqual(s.options[0].ci, shareInterval(s.options[0].count, s.n));
-    assertDeepEqual(s.otherCi, shareInterval(2, 5));
+    assertDeepEqual(s.options[0].ci, shareInterval(2, 3));
+    assertDeepEqual(s.otherCi, shareInterval(2, 3));
   });
 });
 
@@ -91,7 +91,7 @@ suite('survey-inference — what can be tested', () => {
 });
 
 suite('survey-inference — in the group comparison', () => {
-  /** Six answers per group: A chooses m1 and rates high, B neither; two of B skip m. */
+  /** Six answers per group: A chooses m1 and rates high, B neither; one of B skips m. */
   const survey = {
     ...SURVEY,
     sections: [{ ...SURVEY.sections[0], questions: [
@@ -102,7 +102,7 @@ suite('survey-inference — in the group comparison', () => {
   const many = [
     ...[1, 2, 3, 4, 5, 6].map((i) => resp(`a${i}`, { g: 'ga', m: { ids: ['m1'], other: null }, r: { r1: 5, r2: 3 }, k: { k1: { f: 1, d: 5, w: null } }, s: 's1' })),
     ...[1, 2, 3, 4, 5, 6].map((i) => resp(`b${i}`, {
-      g: 'gb', ...(i > 2 ? { m: { ids: ['m2'], other: null } } : {}), r: { r1: i > 3 ? 1 : 2, r2: 'na' }, k: { k1: { f: 3, d: 3, w: null } },
+      g: 'gb', ...(i > 1 ? { m: { ids: ['m2'], other: null } } : {}), r: { r1: i > 3 ? 1 : 2, r2: 'na' }, k: { k1: { f: 3, d: 3, w: null } },
       ...(i === 1 ? {} : { s: i === 2 ? { other: 'x' } : 's2' }),
     })),
   ];
@@ -117,8 +117,8 @@ suite('survey-inference — in the group comparison', () => {
   test('multi: one test per option, over the base of the shares', () => {
     const m = part('m');
     assertEqual(m.test, undefined);
-    assertDeepEqual(m.options.map((o) => [o.test.method, o.test.n]), [['fisher', 12], ['fisher', 12]]);
-    assertDeepEqual(m.options[0].intervals[1], shareInterval(0, 6));
+    assertDeepEqual(m.options.map((o) => [o.test.method, o.test.n]), [['fisher', 11], ['fisher', 11]]);
+    assertDeepEqual(m.options[0].intervals[1], shareInterval(0, 5));
     assertDeepEqual(m.options[0].shares, [1, 0]);
   });
 

@@ -38,16 +38,28 @@ suite('survey-stats — questionStats', () => {
     assertEqual(s.n, 5);
     assertEqual(s.answered, 3);
     assertDeepEqual(s.options.map((o) => o.count), [2, 1]);
-    assertClose(s.options[1].share, 0.2, 1e-9);
+    assertClose(s.options[1].share, 1 / 3, 1e-9, 'of the three who ticked something');
     assertEqual(s.otherCount, 2);
     assertDeepEqual(s.otherTexts.map((o) => [o.responseId, o.text]), [['x2', 'Fax'], ['x3', 'Mail']]);
+  });
+
+  test('choice: a skipped question or an emptied selection is not in the base', () => {
+    const list = [resp('x1', { g: 'ga', m: { ids: ['m1'], other: null } }), resp('x2', { m: { ids: [], other: null } }), resp('x3', { g: { other: ' ' } })];
+    const [g, m] = [stats('g', list), stats('m', list)];
+    assertDeepEqual([g.n, g.answered, g.options[0].share], [3, 1, 1]);
+    assertDeepEqual([m.n, m.answered, m.options[0].share, m.options[1].share], [3, 1, 1, 0]);
+  });
+
+  test('choice: seen but answered by nobody has no shares', () => {
+    const s = stats('m', [resp('x1', {})]);
+    assertDeepEqual([s.n, s.answered, s.options[0].share], [1, 0, null]);
   });
 
   test('conditional question: base is only responses where it was visible', () => {
     const s = stats('c');
     assertEqual(s.n, 3, 'x1, x2, x5 saw c; x4 answered it while hidden');
     assertEqual(s.options[0].count, 1);
-    assertClose(s.options[0].share, 1 / 3, 1e-9);
+    assertDeepEqual([s.answered, s.options[0].share], [1, 1], 'x2 and x5 skipped it');
   });
 
   test('rating: n, mean, median, distribution, n/a, share of 4–5', () => {
@@ -204,7 +216,7 @@ suite('survey-stats — group comparison', () => {
 
   test('choice shares per group; a group that never saw the question has null', () => {
     const m = part('m');
-    assertClose(m.options[0].shares[0], 2 / 3, 1e-9);
+    assertEqual(m.options[0].shares[0], 1, 'x5 ticked nothing');
     assertEqual(m.options[0].shares[1], 0);
     assertEqual(part('c').options[0].shares[1], null);
   });

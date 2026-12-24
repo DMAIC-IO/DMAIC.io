@@ -71,7 +71,7 @@ export function meanInterval(dist) {
 export function withIntervals(stats) {
   const s = /** @type {any} */ (stats);
   if (s?.type === 'single' || s?.type === 'multi') {
-    return { ...s, options: s.options.map((/** @type {any} */ o) => ({ ...o, ci: shareInterval(o.count, s.n) })), otherCi: shareInterval(s.otherCount, s.n) };
+    return { ...s, options: s.options.map((/** @type {any} */ o) => ({ ...o, ci: shareInterval(o.count, s.answered) })), otherCi: shareInterval(s.otherCount, s.answered) };
   }
   if (s?.type === 'rating') return { ...s, rows: s.rows.map((/** @type {any} */ r) => ({ ...r, ci: meanInterval(r.dist) })) };
   return stats;

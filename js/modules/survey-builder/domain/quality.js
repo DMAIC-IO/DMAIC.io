@@ -36,6 +36,15 @@ function given(q, a) {
   }
 }
 
+/**
+ * Did the respondent answer at least a part of the question?
+ * @param {any} q question @param {any} a its answer
+ * @returns {boolean} false for an emptied multiple choice or a blank text
+ */
+export function isAnswered(q, a) {
+  return given(q, a)[0] > 0;
+}
+
 /** @param {any} q @param {any} a @returns {boolean} a Kano answer with only one of its two parts somewhere */
 function startedKano(q, a) {
   return q.type === 'kano' && q.rows.some((/** @type {any} */ r) => Number.isInteger(a?.[r.id]?.f) || Number.isInteger(a?.[r.id]?.d));

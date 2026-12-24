@@ -4,12 +4,14 @@
  * Pure functions over the survey definition and imported responses:
  * filter, per-question statistics, response rate, rating ranking, Kano
  * overview, free-text count and group comparison. No DOM, no state access.
- * The base of every share is the set of responses in which the question was
- * visible; a hidden answer never counts.
+ * The base of every share is the set of responses that answered the question
+ * (`answered`); one that was hidden or skipped never counts. A multiple choice
+ * with nothing ticked cannot be told from a skipped one and counts as skipped.
  */
 
 import { documentOrder, findQuestion, isVisible, answerHasOption } from './conditions.js';
 import { isRecipientSent } from './recipients.js';
+import { isAnswered } from './quality.js';
 import { adjusted, countsTest, ratingsTest, withIntervals } from './inference.js';
 import { evaluate, classify } from '../../../engines/kano-engine.js';
 import { ROLE } from '../../../core/datagrid/datagrid-roles.js';
@@ -74,7 +76,7 @@ function choiceStats(q, base) {
   let answered = 0;
   for (const r of base) {
     const a = r.answers?.[q.id];
-    if (a == null) continue;
+    if (!isAnswered(q, a)) continue;
     answered += 1;
     const ids = typeof a === 'string' ? [a] : (Array.isArray(a.ids) ? a.ids : []);
     for (const id of ids) if (counts.has(id)) counts.set(id, counts.get(id) + 1);
@@ -82,10 +84,9 @@ function choiceStats(q, base) {
       otherTexts.push({ responseId: r.id, recipientId: r.recipientId, text: a.other });
     }
   }
-  const n = base.length;
   return {
-    type: q.type, questionId: q.id, n, answered,
-    options: q.options.map((o) => ({ id: o.id, text: o.text, count: counts.get(o.id), share: n ? counts.get(o.id) / n : null })),
+    type: q.type, questionId: q.id, n: base.length, answered,
+    options: q.options.map((o) => ({ id: o.id, text: o.text, count: counts.get(o.id), share: answered ? counts.get(o.id) / answered : null })),
     otherCount: otherTexts.length,
     otherTexts,
   };
@@ -267,7 +268,7 @@ export function groupComparison(survey, responses, groupByQuestionId) {
     if (q.type === 'single' || q.type === 'multi') {
       const multi = q.type === 'multi';
       const tests = multi
-        ? adjusted(q.options.map((_o, i) => countsTest(groupIds, per.map((p) => [p.options[i].count, p.n - p.options[i].count]))))
+        ? adjusted(q.options.map((_o, i) => countsTest(groupIds, per.map((p) => [p.options[i].count, p.answered - p.options[i].count]))))
         : adjusted([countsTest(groupIds, per.map((p) => [...p.options.map((o) => o.count), p.otherCount]))]);
       questions.push({
         type: q.type, questionId: q.id, text: q.text,

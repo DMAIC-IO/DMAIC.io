@@ -33515,7 +33515,7 @@ export const API_REGISTRY = {
                   },
                   "share": {
                     "type": "number|null",
-                    "help": "Anteil an allen, denen die Frage gezeigt wurde"
+                    "help": "Anteil an allen, die die Frage beantwortet haben; bei Mehrfachauswahl an denen, die etwas angekreuzt haben"
                   },
                   "ci": {
                     "type": "number[]|null",

@@ -33,7 +33,7 @@ import { questionQuality, straightLining } from './quality.js';
  * @property {string} id  Id der Option
  * @property {string} text  Text der Option
  * @property {number} count  wie oft gewählt
- * @property {number|null} share  Anteil an allen, denen die Frage gezeigt wurde
+ * @property {number|null} share  Anteil an allen, die die Frage beantwortet haben; bei Mehrfachauswahl an denen, die etwas angekreuzt haben
  * @property {number[]|null} [ci]  95-%-Konfidenzintervall des Anteils, unten und oben
  */
 
