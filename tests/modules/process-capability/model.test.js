@@ -153,3 +153,28 @@ suite('process-capability: Model — derived', () => {
     assertDeepEqual(d(make()).pickableColumns.subgroup, []);
   });
 });
+
+suite('process-capability: params in the form of 2.11.0, as an API client writes them', () => {
+  /** The defaults of 2.11.0: no evaluation, no Box-Cox λ. */
+  const OLD = {
+    name: '', unit: 'mm', lsl: null, target: null, usl: null, confidence: 95, subgroupMode: 'size',
+    subgroupSize: 1, withinMethod: '', unbiased: true, mrSpan: 2,
+  };
+
+  test('are accepted and filled: normal distribution, λ estimated', () => {
+    const m = new State();
+    setFields(m, { params: { ...OLD } });
+    assertDeepEqual({ ...m.params }, { ...OLD, evaluation: 'normal', boxcoxLambda: null });
+    assertDeepEqual({ ...m.params }, { ...new State().params });
+  });
+  test('give the same analysis as the complete form', () => {
+    const limits = { ...OLD, lsl: 9.5, usl: 10.5 };
+    const [old, full] = [limits, { ...limits, evaluation: 'normal', boxcoxLambda: null }].map((params) => {
+      const m = make({ embeddedValues: VALS });
+      setFields(m, { params });
+      return evaluateDerived(m, data, undefined, (k) => k).analysis;
+    });
+    assertTrue(old.result !== null);
+    assertDeepEqual(old, full);
+  });
+});

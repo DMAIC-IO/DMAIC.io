@@ -196,8 +196,9 @@ export const State = defineModel({
       withinMethod: oneOf(['', 'pooled', 'rbar', 'sbar', 'averageMR', 'medianMR', 'sqrtMSSD'], { default: '' }),
       unbiased: boolean({ default: true }),
       mrSpan: number({ integer: true, min: 2, max: 100, default: 2 }),
-      evaluation: oneOf(['normal', 'lognormal', 'weibull', 'exponential', 'gamma', 'boxcox'], { default: 'normal' }),
-      boxcoxLambda: number({ nullable: true, default: null, min: -5, max: 5 }),
+      // Added in 2.12.0: `fill` keeps API calls valid that write `params` without them.
+      evaluation: oneOf(['normal', 'lognormal', 'weibull', 'exponential', 'gamma', 'boxcox'], { default: 'normal', fill: true }),
+      boxcoxLambda: number({ nullable: true, default: null, min: -5, max: 5, fill: true }),
     }, { keysOf: 'Params' }),
     columnRef: columnRef({ types: ['numeric'] }),
     subgroupColumnRef: columnRef(),

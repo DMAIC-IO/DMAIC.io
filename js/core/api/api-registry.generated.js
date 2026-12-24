@@ -25158,11 +25158,13 @@ export const API_REGISTRY = {
           },
           "evaluation": {
             "type": "'normal'|'lognormal'|'weibull'|'exponential'|'gamma'|'boxcox'",
-            "help": ""
+            "help": "",
+            "optional": true
           },
           "boxcoxLambda": {
             "type": "number|null",
-            "help": ""
+            "help": "",
+            "optional": true
           }
         }
       },
