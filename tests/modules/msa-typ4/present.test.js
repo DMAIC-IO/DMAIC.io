@@ -2,12 +2,13 @@
  * MSA Typ 4: Darstellung — Zahlformat je Sprache, p-Werte, Kacheln je Norm,
  * Deutung, Fehlertext, Tabelle und die vier Diagrammkonfigurationen.
  */
-import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
+import { suite, test, assertEqual, assertClose, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import {
   fmt, fmtP, errorText, colorClass, verdictClass, kpiAiag, kpiVda, maxBiasText, interpretationText,
   tableRows, linearityChart, pctBiasChart, perRefChart, residualChart,
 } from '../../../js/modules/msa-typ4/viewmodel/present.js';
 import { resultOf, resultsTable } from '../../../js/modules/msa-typ4/domain/tables.js';
+import { resolveError } from '../../../js/core/chart/chart-core.js';
 import { runEngine, toResult, bandPoints } from '../../../js/modules/msa-typ4/domain/analyze.js';
 
 /** Fake-Übersetzer: Schlüssel samt Werten. */
@@ -109,6 +110,16 @@ suite('MSA Typ 4 present — Diagramme', () => {
     assertEqual(pctBiasChart(null, t), null);
     assertEqual(perRefChart(null, INPUTS, t), null);
     assertEqual(residualChart(null, INPUTS, t), null);
+  });
+  test('Linearitätsplot: das gezeichnete Band liegt beidseitig um die Gerade, an den Grenzen von ciBand', () => {
+    const fit = /** @type {any} */ (linearityChart(INPUTS, bandPoints(RUN, INPUTS), t)).series[1];
+    const { yMode, yPlus, yMinus } = fit.errorBars;
+    fit.x.forEach((x, i) => {
+      const [lo, hi] = RUN.regression.ciBand(x);
+      assertClose(resolveError(yMode, fit.y[i], yPlus[i], +1), hi, 1e-12);
+      assertClose(resolveError(yMode, fit.y[i], yMinus[i], -1), lo, 1e-12);
+      assertTrue(lo < fit.y[i] && fit.y[i] < hi);
+    });
   });
   test('Linearitätsplot wie die Altform: Bias je Messung, Fit mit Band, Linie bei 0', () => {
     const band = bandPoints(RUN, INPUTS);
