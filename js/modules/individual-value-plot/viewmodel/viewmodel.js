@@ -8,11 +8,11 @@
 import { createModule } from '../../../core/template-module.js';
 import { CHART_COLORS } from '../../../core/chart/chart-colors.js';
 import { sourceColumns } from '../../../core/source-columns.js';
+import { buildGroups, drawn } from '../../../core/value-groups.js';
 import { nameList } from '../../../core/name-list.js';
 import { storedRow } from '../../../core/chart-edits.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { buildGroups, drawn } from '../domain/groups.js';
 
 export default createModule({
   descriptor,

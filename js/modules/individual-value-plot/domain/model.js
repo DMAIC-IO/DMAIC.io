@@ -10,8 +10,8 @@ import { defineModel, text, number, boolean, columnRef, datasets } from '../../.
 import { CHART_COLORS } from '../../../core/chart/chart-colors.js';
 import { computeSeriesStats } from '../../../core/stats-panel.js';
 import { sourceColumns } from '../../../core/source-columns.js';
+import { buildGroups, drawn } from '../../../core/value-groups.js';
 import individualValuePlotChart from '../../../widgets/individual-value-plot-chart/schema.js';
-import { buildGroups, drawn } from './groups.js';
 import { from0, rowIdsOptional } from './migrations.js';
 
 /**
