@@ -142,7 +142,7 @@
           </select>
         </label>
         <template x-for="b in model.benefits" :key="b.id">
-          <div x-show="showsBookings(b.id)">
+          <div :hidden="!showsBookings(b.id)">
             <template x-if="showsBookings(b.id)">
               <div class="benefit-tracking__scroll" x-table-export="bookingTableExport">
                 <table class="dmike-table benefit-tracking__table benefit-tracking__table--narrow">
