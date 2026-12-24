@@ -57,38 +57,39 @@ export class State extends defineModel({
         delta: number({ nullable: true, exclusiveMin: 0 }),
         sigma: number({ nullable: true, exclusiveMin: 0 }),
       }),
+      // Added in 2.12.0: `fill` keeps API calls valid that write `effect` without them.
       proportionOne: object({
         p0: number({ nullable: true, exclusiveMin: 0, exclusiveMax: 1 }),
         p1: number({ nullable: true, exclusiveMin: 0, exclusiveMax: 1 }),
-      }),
+      }, { fill: true }),
       proportionTwo: object({
         p1: number({ nullable: true, exclusiveMin: 0, exclusiveMax: 1 }),
         p2: number({ nullable: true, exclusiveMin: 0, exclusiveMax: 1 }),
-      }),
+      }, { fill: true }),
       rateOne: object({
         rate0: number({ nullable: true, exclusiveMin: 0 }),
         rate1: number({ nullable: true, exclusiveMin: 0 }),
-      }),
+      }, { fill: true }),
       rateTwo: object({
         rate1: number({ nullable: true, exclusiveMin: 0 }),
         rate2: number({ nullable: true, exclusiveMin: 0 }),
-      }),
+      }, { fill: true }),
       paired: object({
         delta: number({ nullable: true, exclusiveMin: 0 }),
         sigma: number({ nullable: true, exclusiveMin: 0 }),
-      }),
+      }, { fill: true }),
       anova: object({
         groups: number({ nullable: true, integer: true, min: 2, max: 100 }),
         delta: number({ nullable: true, exclusiveMin: 0 }),
         sigma: number({ nullable: true, exclusiveMin: 0 }),
-      }),
+      }, { fill: true }),
       factorial: object({
         factors: number({ nullable: true, integer: true, min: 2, max: 15 }),
         fraction: number({ integer: true, min: 0, max: 11, default: 0 }),
         terms: oneOf(['full', 'main'], { default: 'full' }),
         delta: number({ nullable: true, exclusiveMin: 0 }),
         sigma: number({ nullable: true, exclusiveMin: 0 }),
-      }),
+      }, { fill: true }),
     }),
     powerCurveEdits: scatterChart.edits(),
   },

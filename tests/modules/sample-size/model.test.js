@@ -180,3 +180,29 @@ suite('sample-size: Model — Ableitungen', () => {
     }
   });
 });
+
+suite('sample-size: effect in the form of 2.11.0, as an API client writes it', () => {
+  /** The defaults of 2.11.0: three variants. */
+  const OLD = { varianceOne: { sigma0: null, sigmaAlt: null }, varianceTwo: { ratio: null }, mean: { delta: null, sigma: null } };
+
+  test('is accepted, the later variants get their defaults', () => {
+    const m = new State(CTX);
+    setFields(m, { effect: plain(OLD) });
+    assertDeepEqual(plain(m.effect), EMPTY);
+    assertEqual(m.hasContent(), false);
+  });
+  test('gives the same result as the complete form', () => {
+    const mean = { delta: 1, sigma: 2 };
+    const [old, full] = [{ ...OLD, mean }, { ...EMPTY, mean }].map((effect) => {
+      const m = new State(CTX);
+      setFields(m, { category: 'mean', effect: plain(effect) });
+      return plain(evaluateDerived(m, null, ['result'], T).result);
+    });
+    assertTrue(old.nRequired > 0);
+    assertDeepEqual(old, full);
+  });
+  test('the variants of 2.11.0 stay required', () => {
+    const { mean: _mean, ...bare } = OLD;
+    assertThrows(() => setFields(new State(CTX), { effect: plain(bare) }), /missing key "mean" of effect/);
+  });
+});
