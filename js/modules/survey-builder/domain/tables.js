@@ -94,6 +94,27 @@ export const surveyTables = {
   },
 
   /**
+   * Answer quality: a row per question.
+   * @param {Evaluation} e @returns {TableDescriptor|null}
+   */
+  quality({ survey, results, t }) {
+    const all = results.quality ?? [];
+    if (!all.length) return null;
+    return {
+      title: t('report.qualityTitle'),
+      columns: [
+        text('question', t('report.colQuestion')), numeric('n', t('report.colSeen')), numeric('complete', t('report.colComplete')),
+        numeric('partial', t('report.colPartial')), numeric('empty', t('report.colEmpty')), numeric('completeness', t('report.colCompleteness')),
+        numeric('straight', t('report.colStraight')), numeric('checked', t('report.colChecked')),
+      ],
+      rows: all.map((q) => [
+        questionLabel(survey, findQuestion(survey, q.questionId), t), num(q.n), num(q.complete), num(q.partial), num(q.empty),
+        num(q.completeness), num(q.straight), num(q.checked),
+      ]),
+    };
+  },
+
+  /**
    * One question of the group comparison: a row per option or item, a column
    * per group — shares of a choice, means of a rating, categories of a Kano
    * question.

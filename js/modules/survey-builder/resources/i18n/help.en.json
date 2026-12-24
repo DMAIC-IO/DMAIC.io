@@ -47,6 +47,10 @@
         {
           "type": "paragraph",
           "content": "In the evaluation, filtering comes first, then grouping. Group values that deviate from the overall mean by at least 0.5 are highlighted; groups with fewer than five responses carry the note \"few responses\". The hand-over to the Kano module always takes all responses, regardless of the filter."
+        },
+        {
+          "type": "paragraph",
+          "content": "The table “Answer quality” shows per question how many saw it and how completely they answered. For rating matrices it also shows how often every rated row has the same value; this is checked from three rated rows on, “n/a” does not count. Such responses are marked in the list of responses."
         }
       ]
     },
@@ -72,6 +76,11 @@
           "type": "definition",
           "term": "Asking leading questions",
           "content": "Wording such as \"How much do you value our fast support?\" dictates the answer. Ask neutrally and leave the judgement to the scale."
+        },
+        {
+          "type": "definition",
+          "term": "Deleting uniform answers too quickly",
+          "content": "The same value throughout can be clicking through, but it can also be meant honestly. The mark is a reason to look at the response, not proof. The response keeps counting until it is deleted by hand."
         }
       ]
     }

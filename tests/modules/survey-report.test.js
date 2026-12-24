@@ -19,6 +19,8 @@ const STRINGS = {
   groupsTitle: 'Gruppenvergleich nach „{question}“', fewResponses: 'wenig Antworten', meanShort: 'Ø {value}', differs: 'unterschiedlich',
   questionsTitle: 'Alle Fragen', nResponses: 'n = {n}', other: 'Sonstige', filter: 'Gefiltert: {question} = {option}',
   noResponses: 'Noch keine Antworten.', anonymous: 'anonym',
+  qualityTitle: 'Antwortqualität', colQuestion: 'Frage', colSeen: 'gesehen', colComplete: 'vollständig', colPartial: 'teilweise',
+  colEmpty: 'ohne Antwort', colCompleteness: 'Vollständigkeit', colStraight: 'überall gleich bewertet', straightOf: '{straight} von {checked}',
   cat: { M: 'Basis', O: 'Leistung', A: 'Begeisterung', I: 'Indifferent', R: 'Umgekehrt', Q: 'Widersprüchlich' },
 };
 const RECIPIENTS = [{ id: 'p1', name: 'Anna Beispiel', organisation: '', group: 'Kunde', email: '', note: '', sentAt: '2026-10-01', sentVersion: 1 }];
@@ -45,6 +47,13 @@ suite('survey-report — structure', () => {
     assertTrue(!h.includes('data-section="groups"'), 'no group section without groupBy');
     for (const id of ['g', 'm', 'c', 'r', 'k', 't']) assertTrue(h.includes(`data-question-id="${id}"`), id);
     assertTrue(!h.includes('data-question-id="i"'), 'info questions are skipped');
+  });
+
+  test('answer quality: one row per question, last section', () => {
+    const h = html();
+    const part = h.slice(h.indexOf('data-section="quality"'));
+    assertTrue(part.includes('<h2>Antwortqualität</h2>'));
+    assertTrue(part.includes('<tr><td>R</td><td class="num">5</td><td class="num">3</td><td class="num">2</td><td class="num">0</td><td class="num">60 %</td><td class="num">—</td></tr>'), part.slice(0, 1500));
   });
 
   test('period from first to last submittedAt', () => {

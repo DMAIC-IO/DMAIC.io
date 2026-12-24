@@ -117,6 +117,7 @@
   "respWithoutRecipient": "without recipient",
   "respAnonymous": "anonymous",
   "showDetails": "Show answers",
+  "straightNote": "same value throughout in {straight} of {checked} matrices",
   "evaluationTitle": "Results",
   "filterLabel": "Evaluate for",
   "filterAll": "all responses",
@@ -238,7 +239,17 @@
     "other": "Other",
     "filter": "Filtered: {question} = {option}",
     "noResponses": "No responses yet.",
-    "meanShort": "avg {value}"
+    "meanShort": "avg {value}",
+    "qualityTitle": "Answer quality",
+    "colQuestion": "Question",
+    "colSeen": "seen",
+    "colComplete": "complete",
+    "colPartial": "partial",
+    "colEmpty": "no answer",
+    "colCompleteness": "Completeness",
+    "colStraight": "same rating throughout",
+    "colChecked": "checkable",
+    "straightOf": "{straight} of {checked}"
   },
   "invariants": {
     "uniqueIds": "Each id of a section, question, option, row, recipient and response occurs only once.",

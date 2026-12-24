@@ -13,6 +13,7 @@ import {
   filterResponses, questionStats, responseRate, ratingRanking,
   kanoOverview, freeTextSummary, groupComparison,
 } from './stats.js';
+import { questionQuality } from './quality.js';
 import { localeOf } from '../../../core/locale.js';
 
 export const REPORT_CSS = `
@@ -55,6 +56,7 @@ export const REPORT_KEYS = [
   'colAnswered', 'colRate', 'summaryTitle', 'topTitle', 'colItem', 'colN', 'colMean', 'colMedian', 'colTop', 'colNa',
   'kanoTitle', 'colCategory', 'colBetter', 'colWorse', 'colImportance', 'freeText', 'groupsTitle', 'fewResponses',
   'differs', 'questionsTitle', 'nResponses', 'other', 'filter', 'noResponses', 'meanShort',
+  'qualityTitle', 'colQuestion', 'colSeen', 'colComplete', 'colPartial', 'colEmpty', 'colCompleteness', 'colStraight', 'straightOf',
 ];
 
 /**
@@ -205,6 +207,19 @@ export function buildReportHtml(data, strings, options) {
     out.push('</article>');
   });
   out.push('</section>');
+
+  // ── Answer quality ──
+  const quality = questionQuality(survey, responses);
+  if (quality.length) {
+    const heads = [strings.colQuestion, strings.colSeen, strings.colComplete, strings.colPartial, strings.colEmpty, strings.colCompleteness, strings.colStraight];
+    out.push('<section data-section="quality">', `<h2>${e(strings.qualityTitle)}</h2>`);
+    out.push(`<table><thead><tr>${heads.map((h) => `<th>${e(h)}</th>`).join('')}</tr></thead><tbody>`);
+    for (const r of quality) {
+      const straight = r.checked ? e(fill(strings.straightOf, { straight: r.straight, checked: r.checked })) : '—';
+      out.push(`<tr><td>${e(findQuestion(survey, r.questionId).text)}</td>${[r.n, r.complete, r.partial, r.empty, pct(r.completeness), straight].map((v) => `<td class="num">${v}</td>`).join('')}</tr>`);
+    }
+    out.push('</tbody></table></section>');
+  }
   return wrap(lang, title, out);
 }
 

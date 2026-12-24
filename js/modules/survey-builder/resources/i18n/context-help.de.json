@@ -567,6 +567,21 @@
       "groups": "Die Gruppen mit Antwortzahl; few markiert wenig Antworten.",
       "questions": "Je verglichener Frage die Anteile, Mittelwerte oder Kategorien je Gruppe."
     },
+    "QuestionQuality": {
+      "questionId": "Die Frage.",
+      "n": "Wie viele Antworten die Frage sahen, also unter dem Filter und mit erfüllter Bedingung.",
+      "complete": "Wie viele davon vollständig sind. Bei Bewertungen braucht jede Zeile einen Wert, „k. A.“ zählt als Antwort; bei Kano-Fragen braucht jede Zeile beide Teile, die Wichtigkeit zählt nicht.",
+      "partial": "Wie viele nur einen Teil der Zeilen beantwortet haben (Bewertung und Kano).",
+      "empty": "Wie viele die Frage gesehen, aber nicht beantwortet haben.",
+      "completeness": "Vollständige Antworten geteilt durch alle, die die Frage sahen.",
+      "straight": "Wie viele in jeder bewerteten Zeile denselben Wert gegeben haben. Geprüft wird ab drei bewerteten Zeilen, „k. A.“ bleibt außen vor. Das kann Durchklicken sein oder ehrlich gemeint; die Antworten zählen weiter mit.",
+      "checked": "Bei wie vielen Antworten genug Zeilen bewertet sind, um das zu prüfen."
+    },
+    "StraightLined": {
+      "responseId": "Die Antwort.",
+      "straight": "In wie vielen Bewertungsfragen jede bewertete Zeile denselben Wert trägt.",
+      "checked": "Wie viele Bewertungsfragen sich prüfen ließen."
+    },
     "SurveyResults": {
       "filter": "Der aktive Filter aus Frage und Option, sonst leer.",
       "groupBy": "Die aktive Gruppierungsfrage, sonst leer.",
@@ -576,7 +591,9 @@
       "ratingRanking": "Alle Bewertungszeilen, nach Mittelwert absteigend.",
       "kanoOverview": "Alle Kano-Zeilen.",
       "freeText": "Wie viele Freitexte es gibt und wie viele übernommen sind.",
-      "groupComparison": "Der Vergleich je Gruppe; leer ohne Gruppierung."
+      "groupComparison": "Der Vergleich je Gruppe; leer ohne Gruppierung.",
+      "quality": "Je Frage, wie vollständig sie beantwortet ist und wie oft überall derselbe Wert steht.",
+      "straightLined": "Antworten, in denen mindestens eine Bewertungsfrage überall denselben Wert trägt; der Filter ändert sie nicht."
     }
   }
 }

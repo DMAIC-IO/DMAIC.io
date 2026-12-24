@@ -47,6 +47,10 @@
         {
           "type": "paragraph",
           "content": "In der Auswertung gilt: erst filtern, dann gruppieren. Gruppenwerte, die um mindestens 0,5 vom Gesamtmittel abweichen, sind hervorgehoben; Gruppen mit weniger als fünf Antworten tragen den Hinweis „wenig Antworten“. Die Übergabe an das Kano-Modul nimmt immer alle Antworten, unabhängig vom Filter."
+        },
+        {
+          "type": "paragraph",
+          "content": "Die Tabelle „Antwortqualität“ zeigt je Frage, wie viele sie gesehen und wie vollständig sie geantwortet haben. Bei Bewertungsmatrizen steht dabei, wie oft in jeder bewerteten Zeile derselbe Wert steht; geprüft wird ab drei bewerteten Zeilen, „k. A.“ zählt nicht mit. Solche Antworten sind in der Antwortliste markiert."
         }
       ]
     },
@@ -72,6 +76,11 @@
           "type": "definition",
           "term": "Leitende Fragen stellen",
           "content": "Formulierungen wie „Wie sehr schätzen Sie unseren schnellen Support?“ geben die Antwort vor. Neutral fragen und die Bewertung der Skala überlassen."
+        },
+        {
+          "type": "definition",
+          "term": "Gleichförmige Antworten vorschnell löschen",
+          "content": "Überall derselbe Wert kann Durchklicken sein, aber auch ehrlich gemeint. Die Markierung ist ein Anlass, die Antwort anzusehen, kein Beweis. Sie zählt weiter mit, bis sie von Hand gelöscht wird."
         }
       ]
     }

@@ -12,6 +12,7 @@ import {
   filterResponses, questionStats, responseRate, ratingRanking, kanoOverview, freeTextSummary, groupComparison,
 } from './stats.js';
 import { legacyResponses } from './answers.js';
+import { questionQuality, straightLining } from './quality.js';
 
 /**
  * Rücklaufquote. Sätze je Eigenschaft unter `types.ResponseRate.<name>`.
@@ -141,6 +142,29 @@ import { legacyResponses } from './answers.js';
  */
 
 /**
+ * Antwortqualität einer Frage. Sätze unter `types.QuestionQuality.<name>`.
+ *
+ * @typedef {object} QuestionQuality
+ * @property {string} questionId  Id der Frage
+ * @property {number} n  Antworten, in denen die Frage sichtbar war
+ * @property {number} complete  davon vollständig beantwortet
+ * @property {number} partial  teilweise beantwortet (rating, kano)
+ * @property {number} empty  nicht beantwortet
+ * @property {number|null} completeness  vollständig geteilt durch n, null ohne Grundlage
+ * @property {number|null} straight  Antworten mit demselben Wert in jeder bewerteten Zeile, null außer bei Bewertungen ab drei Zeilen
+ * @property {number|null} checked  Antworten mit genug bewerteten Zeilen für diese Prüfung, null wie straight
+ */
+
+/**
+ * Eine Antwort mit gleichförmig bewerteten Matrizen. Sätze unter `types.StraightLined.<name>`.
+ *
+ * @typedef {object} StraightLined
+ * @property {string} responseId  Id der Antwort
+ * @property {number} straight  Bewertungsfragen mit demselben Wert in jeder bewerteten Zeile
+ * @property {number} checked  Bewertungsfragen, die sich prüfen ließen
+ */
+
+/**
  * Die Auswertung, wie der Reiter sie zeigt. Sätze unter `types.SurveyResults.<name>`.
  *
  * @typedef {object} SurveyResults
@@ -153,6 +177,8 @@ import { legacyResponses } from './answers.js';
  * @property {KanoRow[]} kanoOverview  alle Kano-Zeilen
  * @property {FreeTextSummary} freeText  Freitexte und Übernahme
  * @property {GroupComparison|null} groupComparison  Vergleich je Gruppe, null ohne Gruppierung
+ * @property {QuestionQuality[]} [quality]  Antwortqualität je Frage in Reihenfolge des Fragebogens
+ * @property {StraightLined[]} [straightLined]  Antworten mit gleichförmig bewerteten Matrizen, vom Filter unberührt
  */
 
 /** @template T @param {T} v @returns {T} schlichte Kopie */
@@ -220,5 +246,8 @@ export function resultsSnapshot(model, view = model.ui) {
     kanoOverview: plain(kanoOverview(survey, responses)),
     freeText: plain(freeTextSummary(survey, responses, [...model.transfers.vocTree.responseKeys])),
     groupComparison: groupBy ? plain(groupComparison(survey, responses, groupBy)) : null,
+    quality: questionQuality(survey, responses),
+    straightLined: [...straightLining(survey, all)]
+      .filter(([, s]) => s.straight > 0).map(([responseId, s]) => ({ responseId, ...s })),
   };
 }

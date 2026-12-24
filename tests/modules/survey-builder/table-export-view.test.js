@@ -42,7 +42,7 @@ suite('survey-builder table export', () => {
     assertDeepEqual(hosts.filter((x) => x === null), [], 'table without export host');
     for (const want of [
       'x-table-export=recipientsTableExport', 'x-table-export=responsesTableExport', 'x-table-export=rateGroupsTableExport',
-      'x-table-export=rankingTableExport', 'x-table-export=kanoOverviewTableExport', 'x-table-export:part=comparisonTableExport',
+      'x-table-export=rankingTableExport', 'x-table-export=qualityTableExport', 'x-table-export=kanoOverviewTableExport', 'x-table-export:part=comparisonTableExport',
       'x-table-export:b=choiceTableExport', 'x-table-export:b=ratingTableExport', 'x-table-export:b=kanoTableExport',
     ]) assertTrue(hosts.includes(want), `missing host ${want}`);
   });

@@ -229,6 +229,33 @@ suite('survey-builder results: same as before', () => {
   });
 });
 
+suite('survey-builder results: answer quality', () => {
+  /** The example whose first response rates every row with 4. */
+  function uniform() {
+    const json = example();
+    json.responses[0].answers['q-rating'] = { 'r-reaktion': 4, 'r-kompetenz': 4, 'r-doku': 4 };
+    return json;
+  }
+
+  test('one row per question with completeness and uniform ratings', async () => {
+    const h = await mount(uniform());
+    const row = [...h.$('[data-quality-id="q-rating"]').querySelectorAll('td')].map((td) => td.textContent);
+    const { checked } = h.vm().results.quality.find((q) => q.questionId === 'q-rating');
+    assertDeepEqual(row, ['Wie zufrieden sind Sie mit unserem Support?', '6', '6', '0', '0', '100 %', de('report.straightOf', { straight: 1, checked })]);
+    assertEqual(h.$('[data-quality-id="q-group"]').querySelector('td:last-child').textContent, '—');
+    const d = JSON.parse(JSON.stringify(h.vm().qualityTableExport()));
+    assertEqual(d.link.table, 'quality');
+    assertEqual(d.rows.length, h.$$('[data-quality-id]').length);
+  });
+
+  test('the response is marked in the list and stays in the evaluation', async () => {
+    const h = await mount(uniform());
+    const marks = h.$$('[data-ref="responses"] [data-ref="straight"]').filter(shown).map((s) => s.textContent);
+    assertDeepEqual(marks, [de('straightNote', { straight: 1, checked: 1 })]);
+    assertEqual(h.vm().results.n, 6);
+  });
+});
+
 suite('survey-builder results: summary', () => {
   test('the ranking shows ten rows, opens to all and closes again (state.rankingOpen)', async () => {
     const h = await mount(manyRatings(12));

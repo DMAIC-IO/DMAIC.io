@@ -146,6 +146,23 @@ export const resultsView = (ctx) => ({
   /** „5 offene Antworten, 2 in den VoC-Baum übernommen“ @returns {string} */
   get freeTextLine() { return this.t('report.freeText', this.results.freeText); },
 
+  // ── Answer quality ────────────────────────────────────────
+
+  /**
+   * @returns {Array<{ key: string, question: string, n: number, complete: number, partial: number, empty: number, completeness: string, straight: string }>}
+   */
+  get qualityRows() {
+    const survey = this.model.survey;
+    return (this.results.quality ?? []).map((q) => ({
+      key: q.questionId, question: questionLabel(survey, findQuestion(survey, q.questionId), this.t),
+      n: q.n, complete: q.complete, partial: q.partial, empty: q.empty, completeness: fmtPct(q.completeness),
+      straight: q.checked ? this.t('report.straightOf', { straight: q.straight, checked: q.checked }) : '—',
+    }));
+  },
+
+  /** @returns {boolean} the questionnaire has a question to answer */
+  get hasQuality() { return this.qualityRows.length > 0; },
+
   // ── Group comparison ──────────────────────────────────────
 
   /** @returns {Array<{ value: string, label: string }>} the single choice questions */

@@ -32458,6 +32458,66 @@ export const API_REGISTRY = {
                 "help": "je verglichener Frage die Anteile, Mittelwerte oder Kategorien je Gruppe"
               }
             }
+          },
+          "quality": {
+            "type": "QuestionQuality[]",
+            "help": "Antwortqualität je Frage in Reihenfolge des Fragebogens",
+            "optional": true,
+            "keysOf": "QuestionQuality",
+            "keys": {
+              "questionId": {
+                "type": "string",
+                "help": "Id der Frage"
+              },
+              "n": {
+                "type": "number",
+                "help": "Antworten, in denen die Frage sichtbar war"
+              },
+              "complete": {
+                "type": "number",
+                "help": "davon vollständig beantwortet"
+              },
+              "partial": {
+                "type": "number",
+                "help": "teilweise beantwortet (rating, kano)"
+              },
+              "empty": {
+                "type": "number",
+                "help": "nicht beantwortet"
+              },
+              "completeness": {
+                "type": "number|null",
+                "help": "vollständig geteilt durch n, null ohne Grundlage"
+              },
+              "straight": {
+                "type": "number|null",
+                "help": "Antworten mit demselben Wert in jeder bewerteten Zeile, null außer bei Bewertungen ab drei Zeilen"
+              },
+              "checked": {
+                "type": "number|null",
+                "help": "Antworten mit genug bewerteten Zeilen für diese Prüfung, null wie straight"
+              }
+            }
+          },
+          "straightLined": {
+            "type": "StraightLined[]",
+            "help": "Antworten mit gleichförmig bewerteten Matrizen, vom Filter unberührt",
+            "optional": true,
+            "keysOf": "StraightLined",
+            "keys": {
+              "responseId": {
+                "type": "string",
+                "help": "Id der Antwort"
+              },
+              "straight": {
+                "type": "number",
+                "help": "Bewertungsfragen mit demselben Wert in jeder bewerteten Zeile"
+              },
+              "checked": {
+                "type": "number",
+                "help": "Bewertungsfragen, die sich prüfen ließen"
+              }
+            }
           }
         }
       },

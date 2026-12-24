@@ -31,7 +31,7 @@ suite('survey-builder linkable tables', () => {
   test('every table has a unique key per column', () => {
     const m = model();
     for (const [name, params] of /** @type {[string, object][]} */ ([
-      ['rateGroups', {}], ['ranking', { filter: null }], ['kanoOverview', { filter: null }],
+      ['rateGroups', {}], ['ranking', { filter: null }], ['kanoOverview', { filter: null }], ['quality', { filter: null }],
       ['comparison', { filter: null, groupBy: 'q-group', questionId: 'q-rating' }],
       ['comparison', { filter: null, groupBy: 'q-group', questionId: 'q-kano' }],
       ['comparison', { filter: null, groupBy: 'q-group', questionId: 'q-erp' }],
@@ -54,7 +54,7 @@ suite('survey-builder linkable tables', () => {
   test('a deleted filter option gives no result, never unfiltered rows', () => {
     const m = model((json) => { const q = question(json, 'q-group'); q.options = without(q.options, 'o-handel'); });
     for (const [name, params] of /** @type {[string, object][]} */ ([
-      ['rating', { ...RATING, filter: TRADE }], ['ranking', { filter: TRADE }], ['kanoOverview', { filter: TRADE }],
+      ['rating', { ...RATING, filter: TRADE }], ['ranking', { filter: TRADE }], ['kanoOverview', { filter: TRADE }], ['quality', { filter: TRADE }],
     ])) assertEqual(build(m, name, params), null, name);
   });
 

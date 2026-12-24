@@ -322,7 +322,10 @@
             <tbody :data-response-id="row.id">
               <tr>
                 <td class="survey-builder__nowrap" data-ref="date" x-text="row.date"></td>
-                <td data-ref="who" x-text="row.who"></td>
+                <td>
+                  <span data-ref="who" x-text="row.who"></span>
+                  <span class="survey-builder__hint" data-ref="straight" x-show="row.straight" x-text="row.straight"></span>
+                </td>
                 <td class="survey-builder__nowrap">
                   <button class="btn btn--icon-sm" type="button" data-action="toggleResponse" :title="t('showDetails')" data-help-key=""
                           @click="toggleResponse(row.id)"><span class="icon icon--sm" data-icon="action.show" aria-hidden="true"></span></button>
@@ -440,6 +443,33 @@
           </div>
 
           <p class="survey-builder__counts" data-ref="freeText" x-text="freeTextLine"></p>
+        </section>
+
+        <section class="survey-builder__summary" data-ref="quality" x-show="hasQuality">
+          <div class="survey-builder__subtitle" x-text="t('report.qualityTitle')"></div>
+          <div class="dmike-table-wrap" x-table-export="qualityTableExport">
+            <table class="dmike-table survey-builder__stats">
+              <thead>
+                <tr>
+                  <th><span data-help-key="modules.survey-builder.types.QuestionQuality.questionId" x-text="t('report.colQuestion')"></span></th>
+                  <th><span data-help-key="modules.survey-builder.types.QuestionQuality.n" x-text="t('report.colSeen')"></span></th>
+                  <th><span data-help-key="modules.survey-builder.types.QuestionQuality.complete" x-text="t('report.colComplete')"></span></th>
+                  <th><span data-help-key="modules.survey-builder.types.QuestionQuality.partial" x-text="t('report.colPartial')"></span></th>
+                  <th><span data-help-key="modules.survey-builder.types.QuestionQuality.empty" x-text="t('report.colEmpty')"></span></th>
+                  <th><span data-help-key="modules.survey-builder.types.QuestionQuality.completeness" x-text="t('report.colCompleteness')"></span></th>
+                  <th><span data-help-key="modules.survey-builder.types.QuestionQuality.straight" x-text="t('report.colStraight')"></span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="q in qualityRows" :key="q.key">
+                  <tr :data-quality-id="q.key">
+                    <td x-text="q.question"></td><td x-text="q.n"></td><td x-text="q.complete"></td><td x-text="q.partial"></td>
+                    <td x-text="q.empty"></td><td x-text="q.completeness"></td><td x-text="q.straight"></td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
         </section>
 
         <div class="survey-builder__toolbar">

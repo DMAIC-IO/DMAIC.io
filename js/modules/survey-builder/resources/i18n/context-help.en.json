@@ -567,6 +567,21 @@
       "groups": "The groups with their response count; few marks few responses.",
       "questions": "Per compared question the shares, means or categories per group."
     },
+    "QuestionQuality": {
+      "questionId": "The question.",
+      "n": "How many responses saw the question, that is under the filter and with its condition met.",
+      "complete": "How many of them are complete. A rating needs a value in every row, “n/a” counts as an answer; a Kano question needs both parts in every row, the importance does not count.",
+      "partial": "How many answered only some of the rows (rating and Kano).",
+      "empty": "How many saw the question but did not answer it.",
+      "completeness": "Complete answers divided by all who saw the question.",
+      "straight": "How many gave the same value in every rated row. Checked from three rated rows on, “n/a” is left out. This can be clicking through or meant honestly; the responses still count.",
+      "checked": "For how many responses enough rows are rated to check this."
+    },
+    "StraightLined": {
+      "responseId": "The response.",
+      "straight": "In how many rating questions every rated row has the same value.",
+      "checked": "How many rating questions could be checked."
+    },
     "SurveyResults": {
       "filter": "The active filter of question and option, otherwise empty.",
       "groupBy": "The active grouping question, otherwise empty.",
@@ -576,7 +591,9 @@
       "ratingRanking": "All rating rows, by mean descending.",
       "kanoOverview": "All Kano rows.",
       "freeText": "How many free texts there are and how many are taken over.",
-      "groupComparison": "The comparison per group; empty without a grouping."
+      "groupComparison": "The comparison per group; empty without a grouping.",
+      "quality": "Per question, how completely it was answered and how often the same value is given throughout.",
+      "straightLined": "Responses in which at least one rating question has the same value throughout; the filter does not change them."
     }
   }
 }

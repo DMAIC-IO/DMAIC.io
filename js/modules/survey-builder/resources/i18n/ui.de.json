@@ -117,6 +117,7 @@
   "respWithoutRecipient": "ohne Empfänger",
   "respAnonymous": "anonym",
   "showDetails": "Antworten anzeigen",
+  "straightNote": "in {straight} von {checked} Matrizen überall derselbe Wert",
   "evaluationTitle": "Auswertung",
   "filterLabel": "Auswerten für",
   "filterAll": "alle Antworten",
@@ -238,7 +239,17 @@
     "other": "Sonstige",
     "filter": "Gefiltert: {question} = {option}",
     "noResponses": "Noch keine Antworten.",
-    "meanShort": "Ø {value}"
+    "meanShort": "Ø {value}",
+    "qualityTitle": "Antwortqualität",
+    "colQuestion": "Frage",
+    "colSeen": "gesehen",
+    "colComplete": "vollständig",
+    "colPartial": "teilweise",
+    "colEmpty": "ohne Antwort",
+    "colCompleteness": "Vollständigkeit",
+    "colStraight": "überall gleich bewertet",
+    "colChecked": "davon prüfbar",
+    "straightOf": "{straight} von {checked}"
   },
   "invariants": {
     "uniqueIds": "Jede id eines Abschnitts, einer Frage, einer Option, einer Zeile, eines Empfängers und einer Antwort kommt nur einmal vor.",

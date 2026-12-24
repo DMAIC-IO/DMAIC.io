@@ -45,6 +45,15 @@ async function exportFiles(h, fmt) {
   return Promise.all(blobs.map(async ([blob, name]) => ({ name, text: await blob.text(), type: blob.type })));
 }
 
+/**
+ * The report without what was added since the earlier form, to compare it
+ * with the frozen reports.
+ * @param {string} html @returns {string}
+ */
+function asEarlierReport(html) {
+  return html.replace(/<section data-section="quality">[\s\S]*?<\/section>\n/, '');
+}
+
 /** Compares two texts; a difference is reported with the text around its first place. */
 function assertSameText(actual, expected) {
   if (actual === expected) return;
@@ -88,7 +97,7 @@ suite('survey-builder report: content', () => {
     test(`example "${name}" equals the report of the earlier form, the timestamp aside`, async () => {
       const h = await mount(example(ui));
       const [file] = await exportFiles(h, 'html');
-      assertSameText(normalized(file.text), ORACLES[`report.example.${name}`].content);
+      assertSameText(normalized(asEarlierReport(file.text)), ORACLES[`report.example.${name}`].content);
     });
   }
 
@@ -161,6 +170,6 @@ suite('survey-builder report: task buildReport', () => {
     assertEqual(out.value.fileName, file.name);
     assertEqual(out.value.mimeType, 'text/html;charset=utf-8');
     assertSameText(normalized(out.value.content), normalized(file.text));
-    assertSameText(normalized(out.value.content), ORACLES['report.example.filtered'].content);
+    assertSameText(normalized(asEarlierReport(out.value.content)), ORACLES['report.example.filtered'].content);
   });
 });
