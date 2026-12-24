@@ -11,19 +11,8 @@ import {
   totalSdValue, totalPercentValue, isUnbalanced, hasClampedTerm,
 } from '../domain/analysis.js';
 import { formatNumber } from '../../../core/number-format.js';
-import { readColumn, columnLabel } from '../../../core/source-columns.js';
-
-/**
- * Eine Spalte für den Lauf über den Leser `src`: Werte in Zeilenreihenfolge
- * und Anzeigename; beides `null`, wenn die Spalte nicht lesbar ist.
- * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
- * @param {object} ref Spaltenbezug
- * @returns {{ values: any[]|null, name: string|null }}
- */
-export function readSourceColumn(src, ref) {
-  const c = readColumn(src, /** @type {any} */ (ref));
-  return c ? { values: [...c.values], name: columnLabel(c) } : { values: null, name: null };
-}
+import { readInputs } from '../domain/inputs.js';
+import { termLabel } from '../domain/tables.js';
 
 /** Wartezeit vor dem Rechnen: eine schnelle Folge von Änderungen rechnet einmal. */
 export const RERUN_DELAY = 120;
@@ -32,7 +21,6 @@ export const RERUN_DELAY = 120;
 const LEGACY_EDIT_KEY = 'multi-vari';
 
 /** @typedef {(key: string, params?: object) => string} Translate */
-/** @typedef {{ values: any[]|null, name: string|null }} ColumnInput */
 
 /**
  * Das gerechnete Ergebnis.
@@ -121,26 +109,6 @@ const LEGACY_EDIT_KEY = 'multi-vari';
  * @property {'errNeedFactors'|'errNoData'|'errCompute'|null} error  Fehlerschlüssel
  * @property {string|null} message  Text der Engine bei errCompute
  */
-
-/**
- * Stand des Laufs: belegte Bezüge, Spalten, Modellform und Schätzer. Die
- * Anzeigeschalter gehören nicht dazu.
- * @param {import('../domain/model.types.js').StateModel} model
- * @param {(ref: object) => ColumnInput} column
- * @returns {Parameters<typeof analyze>[0]}
- */
-export function readInputs(model, column) {
-  const read = (ref) => {
-    const c = column(ref);
-    return { values: c.values ?? [], name: c.name ?? '?' };
-  };
-  return {
-    measurement: model.measurement ? read(model.measurement) : null,
-    factors: model.factors.filter((f) => f.ref).map((f) => read(f.ref)),
-    modelForm: model.modelForm,
-    estimator: model.estimator,
-  };
-}
 
 /**
  * Abbrechbare Pause.
@@ -233,9 +201,6 @@ export const pct = (v, lang) => (Number.isFinite(v) ? formatNumber(v, lang, { de
 /** @param {number} v @returns {string} Ganzzahl oder Gedankenstrich */
 export const intOrDash = (v) => dashInt(v);
 
-/** @param {{ id: string, label: string }} term @param {Translate} t @returns {string} */
-export const termLabel = (term, t) => (term.id === 'Error' ? t('termError') : term.label);
-
 /**
  * Warnkennungen der Engines plus `droppedRows`, wenn Zeilen verworfen wurden.
  * @param {Result|null} result @returns {string[]}
@@ -286,40 +251,6 @@ export function vcView(result, t, lang) {
 }
 
 /** @typedef {import('../../../core/table-export/descriptor.js').TableDescriptor} TableDescriptor */
-/** @typedef {import('../../../core/table-export/descriptor.js').TableCell} TableCell */
-
-/** A finite number stays, anything else becomes null. @param {unknown} v @returns {number|null} */
-const finiteOrNull = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
-
-/**
- * Export descriptor of the variance-components table: one row per term and
- * the total row, raw values (no rounding, percent on the 0–100 scale the
- * table shows); null without a decomposition.
- * @param {Result|null} result @param {Translate} t
- * @returns {TableDescriptor|null}
- */
-export function vcTableDescriptor(result, t) {
-  const vc = result?.vc;
-  const terms = vcTermRows(result);
-  if (!vc || !terms.length) return null;
-  const numeric = ['tableDf', 'tableSs', 'tableMs', 'tableVariance', 'tableSd', 'tablePercent'];
-  /** @type {TableCell[][]} */
-  const rows = terms.map((term) => [
-    termLabel(term, t),
-    ...[term.df, term.ss, term.ms, term.variance, term.sd, term.percent].map(finiteOrNull),
-  ]);
-  rows.push([t('tableTotal'), null, null, null,
-    finiteOrNull(vc.totalVariance), finiteOrNull(totalSdValue(vc)), finiteOrNull(totalPercentValue(vc))]);
-  return {
-    title: t('vcTitle'),
-    columns: [
-      { label: t('tableTerm'), type: 'text' },
-      ...numeric.map((k) => ({ label: t(k), type: /** @type {'numeric'} */ ('numeric') })),
-    ],
-    rows,
-  };
-}
-
 /**
  * Export descriptor of the factor table: role and chosen column per row;
  * null without factor rows.

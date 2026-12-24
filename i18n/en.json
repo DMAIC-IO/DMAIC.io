@@ -1433,6 +1433,7 @@
       "statsMetric": "Statistic",
       "ciLow": "CI lower",
       "ciHigh": "CI upper",
+      "note": "Note",
       "target": {
         "title": "To worksheet",
         "new": { "label": "New worksheet", "help": "Creates a new worksheet that holds the table as its only sheet." },

@@ -272,13 +272,14 @@ suite('resampling: Viewmodel im Browser', () => {
     const two = JSON.parse(JSON.stringify(vm().resultTableExport()));
     assertEqual(two.title, t('sectionResult'));
     assertDeepEqual(two.columns, [
-      { label: t('estimate'), type: 'numeric' }, { label: t('se'), type: 'numeric' }, { label: t('bias'), type: 'numeric' },
-      { label: lo, type: 'numeric' }, { label: hi, type: 'numeric' },
-      { label: t('observedT'), type: 'numeric' }, { label: t('pValue'), type: 'numeric' },
-      { label: t('pMethod'), type: 'text' }, { label: t('permutations'), type: 'numeric' },
+      { key: 'estimate', label: t('estimate'), type: 'numeric' }, { key: 'se', label: t('se'), type: 'numeric' }, { key: 'bias', label: t('bias'), type: 'numeric' },
+      { key: 'bcaCiLow', label: lo, type: 'numeric' }, { key: 'bcaCiHigh', label: hi, type: 'numeric' },
+      { key: 'observed', label: t('observedT'), type: 'numeric' }, { key: 'p', label: t('pValue'), type: 'numeric' },
+      { key: 'method', label: t('pMethod'), type: 'text' }, { key: 'permutations', label: t('permutations'), type: 'numeric' },
+      { key: 'note', label: t('common.tableExport.note'), type: 'text' },
     ]);
     const boot = vm().model.result.boot;
-    assertDeepEqual(two.rows, [[boot.estimate, boot.se, boot.bias, boot.ci.bca[0], boot.ci.bca[1], 2.8, 0.002, t('monteCarlo'), 10000]]);
+    assertDeepEqual(two.rows, [[boot.estimate, boot.se, boot.bias, boot.ci.bca[0], boot.ci.bca[1], 2.8, 0.002, t('monteCarlo'), 10000, null]]);
 
     const one = await mount({ mode: 'one', statisticId: 'mean', colRef1: ref(0), target: '1' }, { ws1: sheetWith(A) });
     const done = one.vm()._asyncTaskHost.start('compute');
@@ -286,7 +287,7 @@ suite('resampling: Viewmodel im Browser', () => {
     calls.shift().resolve(); await flush();
     await done;
     const single = JSON.parse(JSON.stringify(one.vm().resultTableExport()));
-    assertDeepEqual(single.columns.map((c) => c.label), [t('estimate'), t('se'), t('bias'), lo, hi, t('decision')]);
+    assertDeepEqual(single.columns.map((c) => c.label), [t('estimate'), t('se'), t('bias'), lo, hi, t('decision'), t('common.tableExport.note')]);
     assertEqual(single.rows[0][5], t('decisionReject'));
     assertEqual(typeof single.rows[0][0], 'number');
 

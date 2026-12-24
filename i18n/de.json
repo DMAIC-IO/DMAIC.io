@@ -1433,6 +1433,7 @@
       "statsMetric": "Kennzahl",
       "ciLow": "KI unten",
       "ciHigh": "KI oben",
+      "note": "Hinweis",
       "target": {
         "title": "Ins Arbeitsblatt",
         "new": { "label": "Neues Arbeitsblatt", "help": "Legt ein neues Arbeitsblatt an, das die Tabelle als einziges Blatt enthält." },

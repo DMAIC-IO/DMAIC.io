@@ -8,16 +8,19 @@
  */
 import { createModule } from '../../../core/template-module.js';
 import { asyncTask } from '../../../core/async-task.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State, MIN_ROWS, MAX_ROWS } from '../domain/model.js';
+import { readSourceColumn } from '../domain/inputs.js';
+import { termLabel, varianceTable } from '../domain/tables.js';
 import { reorder } from '../interaction/reorder.js';
 import { vcTable } from '../io/export.js';
 import { fromExample } from '../io/example.js';
 import { UiState } from './state.js';
 import {
-  analysisRun, buildStrips, errorTextOf, fmt, pct, intOrDash, termLabel,
+  analysisRun, buildStrips, errorTextOf, fmt, pct, intOrDash,
   warningCodes, warningText, vcView,
-  readSourceColumn, vcTableDescriptor, factorTableDescriptor,
+  factorTableDescriptor,
 } from './present.js';
 
 /** Spaltenköpfe der Varianztabelle (Textschlüssel). */
@@ -85,10 +88,10 @@ export default createModule({
         return factorTableDescriptor(this.model.factors, (ref) => (ref ? readSourceColumn(ctx.source, ref).name : null), this.t);
       },
       /**
-       * Export descriptor of the variance-components table, raw values.
+       * The variance components for the table menu; `null` without a decomposition.
        * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
        */
-      vcTableExport() { return vcTableDescriptor(this.result, this.t); },
+      vcTableExport() { return linkable(varianceTable(this.result, this.t), { table: 'varianceComponents', params: {} }); },
       /**
        * Klasse der Einfügemarke der Geste.
        * @param {number} idx @returns {string}

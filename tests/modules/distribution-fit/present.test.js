@@ -6,8 +6,9 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { analyze } from '../../../js/modules/distribution-fit/domain/analyze.js';
 import {
-  fmt, pText, quality, kpiCells, rankRows, detailTiles, normality, histogramConfig,
+  fmt, pText, kpiCells, rankRows, detailTiles, normality, histogramConfig,
 } from '../../../js/modules/distribution-fit/viewmodel/present.js';
+import { quality } from '../../../js/modules/distribution-fit/domain/tables.js';
 
 /** Übersetzer-Stub: der Schlüssel selbst. */
 const t = (k) => k;

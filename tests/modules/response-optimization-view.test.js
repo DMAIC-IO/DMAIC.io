@@ -380,16 +380,19 @@ suite('response-optimization: Viewmodel im Browser', () => {
     await until(() => h.q('[data-ref="optimum-table"]') !== null);
     assertTrue(h.q('[x-table-export="optimumTableExport"] table[data-ref="optimum-table"]') !== null, 'Optimum ohne x-table-export');
     assertTrue(h.q('[x-table-export="predictionTableExport"] table[data-ref="prediction-table"]') !== null, 'Vorhersagen ohne x-table-export');
-    // The stored numbers do not belong to the model: the titles say so.
+    // The stored numbers do not belong to the model: titles and notes say so.
+    const note = tr('resultStaleModels');
     assertDeepEqual(plain(vm.optimumTableExport()), {
       title: tr('outdatedTitle', { title: tr('optimumPoint') }),
-      columns: [{ label: tr('factor'), type: 'text' }, { label: tr('value'), type: 'text' }],
-      rows: [['A', 1.23456789], ['B', 'hoch']],
+      columns: [{ key: 'factor', label: tr('factor'), type: 'text' }, { key: 'value', label: tr('value'), type: 'text' }, { key: 'note', label: tr('common.tableExport.note'), type: 'text' }],
+      rows: [['A', 1.23456789, note], ['B', 'hoch', note]],
+      link: { table: 'optimum', params: {} },
     });
     assertDeepEqual(plain(vm.predictionTableExport()), {
       title: tr('outdatedTitle', { title: tr('predictions') }),
-      columns: [{ label: tr('model'), type: 'text' }, { label: tr('prediction'), type: 'numeric' }, { label: tr('individualD'), type: 'numeric' }],
-      rows: [['Modell m1', 9.87654321, 0.123456]],
+      columns: [{ key: 'model', label: tr('model'), type: 'text' }, { key: 'prediction', label: tr('prediction'), type: 'numeric' }, { key: 'desirability', label: tr('individualD'), type: 'numeric' }, { key: 'note', label: tr('common.tableExport.note'), type: 'text' }],
+      rows: [['Modell m1', 9.87654321, 0.123456, note]],
+      link: { table: 'predictions', params: {} },
     });
 
     const h2 = await mount(saved({ specs: { m1: { selected: true } }, optimization: { modelRefs: ['m1'], result: { ...opt.result, xOpt: [1, null], yPredictions: [null] } } }), { owners: { r1: { state: owner(rec('m1')) } } });

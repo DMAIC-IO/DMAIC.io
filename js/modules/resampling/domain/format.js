@@ -5,6 +5,12 @@
 import { pickCI, decision, parseOptionalNumber } from './analyze.js';
 import { formatNumber } from '../../../core/number-format.js';
 
+/** Text key per interval method. */
+export const CI_METHOD_LABEL_KEYS = Object.freeze({ bca: 'ciBca', percentile: 'ciPercentile' });
+
+/** Text key per verdict. */
+export const DECISION_KEYS = Object.freeze({ reject: 'decisionReject', retain: 'decisionRetain' });
+
 /**
  * Fixed-decimal number in the app language, '–' when not finite.
  * @param {number|null} v

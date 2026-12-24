@@ -9,9 +9,9 @@
  */
 import { formatNumber, decimalSeparator } from '../../../core/number-format.js';
 import { ALGO_LAB_IDS } from '../domain/analyze.js';
+import { quality } from '../domain/tables.js';
 
 /** @typedef {(key: string, params?: Record<string, unknown>) => string} Translate */
-/** @typedef {'good'|'moderate'|'poor'|'untestable'} Quality */
 
 /**
  * Zahl mit fester Stellenzahl in der Sprache der Oberfläche: im Bereich
@@ -32,16 +32,6 @@ export function fmt(v, lang, d = 4) {
  */
 export function pText(p, lang) {
   return typeof p === 'number' && p < 0.0001 ? formatNumber(0, lang, { decimals: 4 }) : fmt(p, lang);
-}
-
-/**
- * Güte eines p-Werts: ab 0,10 gut, ab 0,05 mäßig, sonst schlecht; ohne
- * p-Wert nicht prüfbar.
- * @param {number|null} p @returns {Quality}
- */
-export function quality(p) {
-  if (p === null) return 'untestable';
-  return p >= 0.1 ? 'good' : p >= 0.05 ? 'moderate' : 'poor';
 }
 
 /** @param {string} s @returns {string} erster Buchstabe groß */

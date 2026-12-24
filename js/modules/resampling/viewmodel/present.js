@@ -6,9 +6,7 @@
  */
 
 import { pickCI } from '../domain/analyze.js';
-import { fmt, fmtP, fmtInterval, statisticKey, bootDecision } from '../domain/format.js';
-
-const DECISION_KEYS = { reject: 'decisionReject', retain: 'decisionRetain' };
+import { fmt, fmtP, fmtInterval, statisticKey, bootDecision, DECISION_KEYS } from '../domain/format.js';
 
 /**
  * Display data for the result panel.

@@ -165,11 +165,12 @@ suite('distribution-fit: Viewmodel im Browser', () => {
     // Export der Rangliste: Rohwerte statt formatierter Texte.
     const ex = plain(vm.rankTableExport());
     assertEqual(ex.title, tr('sectionRanking'));
+    assertDeepEqual(ex.link, { table: 'ranking', params: {} });
     assertDeepEqual(ex.columns, [
-      { label: tr('colNum'), type: 'numeric' }, { label: tr('colDist'), type: 'text' },
-      { label: tr('colParams'), type: 'text' }, { label: tr('colTest'), type: 'text' },
-      { label: tr('colStat'), type: 'numeric' }, { label: tr('colP'), type: 'numeric' },
-      { label: tr('colFit'), type: 'text' },
+      { key: 'rank', label: tr('colNum'), type: 'numeric' }, { key: 'distribution', label: tr('colDist'), type: 'text' },
+      { key: 'params', label: tr('colParams'), type: 'text' }, { key: 'test', label: tr('colTest'), type: 'text' },
+      { key: 'statistic', label: tr('colStat'), type: 'numeric' }, { key: 'p', label: tr('colP'), type: 'numeric' },
+      { key: 'fit', label: tr('colFit'), type: 'text' },
     ]);
     const fits = vm.analysis.fit.results;
     assertEqual(ex.rows.length, 7);

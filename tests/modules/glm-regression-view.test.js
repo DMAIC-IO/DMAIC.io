@@ -341,17 +341,18 @@ suite('glm-regression: Viewmodel im Browser', () => {
     const hi = tr('common.tableExport.ciHigh');
     const coef = plain(vm.coefTableExport());
     assertEqual(coef.title, tr('coefTable'));
+    assertDeepEqual(coef.link, { table: 'coefficients', params: {} });
     assertDeepEqual(coef.columns, [
-      { label: tr('term'), type: 'text' },
-      { label: tr('coefficient'), type: 'numeric' },
-      { label: `${tr('coefficient')} – ${lo}`, type: 'numeric' },
-      { label: `${tr('coefficient')} – ${hi}`, type: 'numeric' },
-      { label: tr('common.sym.se'), type: 'numeric' },
-      { label: tr('common.sym.z'), type: 'numeric' },
-      { label: tr('pValue'), type: 'numeric' },
-      { label: tr('oddsRatioShort'), type: 'numeric' },
-      { label: `${tr('oddsRatioShort')} – ${lo}`, type: 'numeric' },
-      { label: `${tr('oddsRatioShort')} – ${hi}`, type: 'numeric' },
+      { key: 'term', label: tr('term'), type: 'text' },
+      { key: 'coefficient', label: tr('coefficient'), type: 'numeric' },
+      { key: 'ciLow', label: `${tr('coefficient')} – ${lo}`, type: 'numeric' },
+      { key: 'ciHigh', label: `${tr('coefficient')} – ${hi}`, type: 'numeric' },
+      { key: 'se', label: tr('common.sym.se'), type: 'numeric' },
+      { key: 'z', label: tr('common.sym.z'), type: 'numeric' },
+      { key: 'p', label: tr('pValue'), type: 'numeric' },
+      { key: 'oddsRatio', label: tr('oddsRatioShort'), type: 'numeric' },
+      { key: 'oddsRatioCiLow', label: `${tr('oddsRatioShort')} – ${lo}`, type: 'numeric' },
+      { key: 'oddsRatioCiHigh', label: `${tr('oddsRatioShort')} – ${hi}`, type: 'numeric' },
     ]);
     assertEqual(coef.rows.length, 3);
     assertDeepEqual(coef.rows[0], [r.terms[0], r.coefficients[0], r.ciLower[0], r.ciUpper[0], r.stdErrors[0], r.zValues[0], r.pValues[0], null, null, null]);
@@ -371,7 +372,8 @@ suite('glm-regression: Viewmodel im Browser', () => {
     assertTrue(h.q('[x-table-export="vifTableExport"] [data-ref="vif-table"]') !== null, 'VIF-Tabelle ohne x-table-export');
     const vif = plain(vm.vifTableExport());
     assertEqual(vif.title, tr('common.sym.vif'));
-    assertDeepEqual(vif.columns, [{ label: tr('term'), type: 'text' }, { label: tr('common.sym.vif'), type: 'numeric' }]);
+    assertDeepEqual(vif.link, { table: 'vif', params: {} });
+    assertDeepEqual(vif.columns, [{ key: 'term', label: tr('term'), type: 'text' }, { key: 'vif', label: tr('common.sym.vif'), type: 'numeric' }]);
     assertDeepEqual(vif.rows, vm.fit._vifs.map((v, j) => [vm.fit.terms[j + 1], v]));
     // Ein Prädiktor: keine VIF-Tabelle.
     setFields(vm.model, { colRefs: [ref('x')] });
