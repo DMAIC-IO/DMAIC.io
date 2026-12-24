@@ -285,7 +285,7 @@ suite('short-run-chart: Viewmodel im Browser', () => {
     assertEqual(views.z.legacyEditKey, 'z');
     assertEqual(views.mr.legacyEditKey, 'mr');
     assertDeepEqual(h.qa('.src__chart-title').map(text), ['Z-Karte — Mass', 'MR-Karte (z) — Mass']);
-    assertDeepEqual(h.qa('.src__badge').map(text), ['1 Signale', '2 Signale']);
+    assertDeepEqual(h.qa('.src__badge').map(text), ['1 Signale', '1 Signale']);
     assertDeepEqual(h.qa('.src__badge .icon').map((el) => el.getAttribute('data-icon')), ['status.warning', 'status.warning']);
     assertTrue(h.qa('.src__badge').every((el) => el.classList.contains('src__badge--unstable')), 'Klasse der Abzeichen');
     assertDeepEqual(h.qa('.src__plot-wrap').map((el) => el.getAttribute('data-chart-host')), ['z', 'mr']);

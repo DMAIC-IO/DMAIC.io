@@ -31349,7 +31349,7 @@ export const API_REGISTRY = {
           },
           "mr": {
             "type": "Limits",
-            "help": "Grenzen der MR-Karte der z-Werte",
+            "help": "Grenzen der MR-Karte der z-Werte (fest)",
             "keysOf": "Limits",
             "keys": {
               "cl": {
@@ -31365,6 +31365,10 @@ export const API_REGISTRY = {
                 "help": "untere Eingriffsgrenze"
               }
             }
+          },
+          "mrBarZ": {
+            "type": "number|null",
+            "help": "beobachtetes Mittel der gleitenden Spannweiten der z-Werte"
           },
           "signalsZ": {
             "type": "number[]",
