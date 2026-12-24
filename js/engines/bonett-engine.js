@@ -436,3 +436,37 @@ export function bonettMultipleComparisons(groups, alpha = 0.05) {
     alpha,
   };
 }
+
+/**
+ * Kurtosis of one sample or of two samples together, about the trimmed means.
+ * Every sample is scaled to variance 1 first, so different spreads do not count
+ * as kurtosis (Banga & Fox 2013: the pooled estimate at the observed ratio).
+ * @param {number[][]} samples - One or two samples with spread
+ * @returns {number}
+ */
+export function bonettPooledKurtosis(samples) {
+  const n = samples.reduce((s, d) => s + d.length, 0);
+  const fourth = samples.reduce((s, d) => s + fourthMoment(d) / variance(d) ** 2, 0);
+  return n * fourth / (n - samples.length) ** 2;
+}
+
+/**
+ * Power of Bonett's test of one or two variances, from the large-sample
+ * distribution of ln S² (Minitab Assistant white papers "1-Sample Standard
+ * Deviation Test", appendix D, and "Tests for Standard Deviations", appendix C).
+ * One-sided tests use z_α like the tests themselves; the papers print z_(α/2).
+ * @param {number[]} sizes - Sample size, one entry per sample
+ * @param {number} ratio - True variance ratio σ²/σ₀² or σ₁²/σ₂²
+ * @param {number} kurtosis - Common kurtosis of the populations (normal: 3)
+ * @param {number} alpha - Significance level
+ * @param {string} direction - 'two-sided' | 'greater' | 'less'
+ * @returns {number} Power (0–1)
+ */
+export function powerBonett(sizes, ratio, kurtosis, alpha, direction) {
+  const se = Math.sqrt(sizes.reduce((s, n) => s + (kurtosis - (n - 3) / n) / (n - 1), 0));
+  const shift = Math.log(ratio) / se;
+  const z = normalQuantilePrecise(direction === 'two-sided' ? 1 - alpha / 2 : 1 - alpha);
+  const upper = direction === 'less' ? 0 : normalUpperTailPrecise(z - shift);
+  const lower = direction === 'greater' ? 0 : normalUpperTailPrecise(z + shift);
+  return upper + lower;
+}

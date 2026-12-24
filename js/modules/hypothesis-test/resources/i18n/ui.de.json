@@ -75,7 +75,7 @@
   "ciRatioUndefinedNote": "Das Konfidenzintervall kann nicht angegeben werden: Die Konfidenzmenge für σ²₁/σ²₂ zerfällt in getrennte Teilbereiche (sehr ungleiche Stichprobenumfänge oder Wölbungen). Der p-Wert bleibt gültig.",
   "secondaryNoteLevene": "Minitab zeigt bei zwei Varianzen Bonett und Levene. Levene ist zum Abgleich aufgeführt; er prüft nur zweiseitig und gibt kein Konfidenzintervall.",
   "twoSidedSuffix": "zweiseitig",
-  "powerNormalApprox": "Berechnet unter Normalverteilungsannahme – nur Näherung.",
+  "powerBonettApprox": "Näherung für den Bonett-Test, mit der Wölbung (Kurtosis) aus den Daten. Sie kann spürbar zu hoch oder zu niedrig liegen.",
   "analysisFailed": "Die Analyse ist fehlgeschlagen: {message}",
   "testNotComputable": "Der Test ist für diese Daten nicht berechenbar (zu wenige Werte, keine Streuung oder ein unbeschränktes Konfidenzintervall).",
   "yes": "Ja",

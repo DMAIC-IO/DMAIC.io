@@ -95,6 +95,10 @@
       {
         "de": "Keine Teststatistik; der p-Wert folgt aus der Intervallinversion",
         "en": "No test statistic; the p-value follows from interval inversion"
+      },
+      {
+        "de": "Die Power im Modul Hypothesentest folgt der Näherung aus Minitabs Papier „1-Sample Standard Deviation Test, Anhang D“, mit der Kurtosis aus den Daten. Für einseitige Tests druckt das Papier z(α/2); hier gilt z(α), weil der Test selbst so rechnet und eine Simulation es bestätigt. Im Papier steht für Beta(8,1) mit n = 30 vermutlich ein Druckfehler (0,263, der Wert der Nachbarspalte); die Formel gibt 0,209",
+        "en": "The power in the hypothesis test module follows the approximation of the Minitab paper “1-Sample Standard Deviation Test, appendix D”, using the kurtosis of the data. For one-sided tests the paper prints z(α/2); z(α) is used here because the test itself does so and a simulation confirms it. For Beta(8,1) with n = 30 the paper probably has a misprint (0.263, the value of the neighbouring column); the formula gives 0.209"
       }
     ],
     "references": [

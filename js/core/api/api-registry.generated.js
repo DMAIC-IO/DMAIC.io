@@ -16430,7 +16430,7 @@ export const API_REGISTRY = {
               },
               "powerApprox": {
                 "type": "boolean",
-                "help": "Teststärke ist eine Normalapproximation (Bonett)"
+                "help": "Power is the large-sample approximation for Bonett's test"
               },
               "notes": {
                 "type": "Warning[]",

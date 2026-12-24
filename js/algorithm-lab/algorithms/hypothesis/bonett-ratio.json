@@ -123,6 +123,10 @@
       {
         "de": "In extremen Designs kann die Konfidenzmenge aus zwei getrennten Intervallen bestehen; dann wird wie in Minitab kein Intervall angezeigt, der p-Wert bleibt gültig",
         "en": "In extreme designs the confidence set can consist of two disjoint intervals; as in Minitab no interval is shown then, the p-value remains valid"
+      },
+      {
+        "de": "Die Power im Modul Hypothesentest folgt der Näherung aus Minitabs Papier „Tests for Standard Deviations, Anhang C“, mit der Kurtosis aus den Daten. Für einseitige Tests druckt das Papier z(α/2); hier gilt z(α), weil der Test selbst so rechnet und eine Simulation es bestätigt. Bewusste Abweichung von Minitab: Vor dem Schätzen der Kurtosis werden beide Stichproben auf gleiche Streuung gebracht, sonst zählt der Streuungsunterschied als Kurtosis. Minitab zeigt bei verschiedener Streuung deshalb meist eine kleinere Power",
+        "en": "The power in the hypothesis test module follows the approximation of the Minitab paper “Tests for Standard Deviations, appendix C”, using the kurtosis of the data. For one-sided tests the paper prints z(α/2); z(α) is used here because the test itself does so and a simulation confirms it. Deliberate difference from Minitab: both samples are scaled to the same spread before the kurtosis is estimated, otherwise the difference in spread counts as kurtosis. With different spreads Minitab therefore usually shows a lower power"
       }
     ],
     "references": [

@@ -123,7 +123,7 @@
       "ci": "Confidence interval [lower, upper]; empty without an interval.",
       "decision": "Decision against α: “reject” or “keep”.",
       "power": "Power as a proportion; not for k samples.",
-      "powerApprox": "True when the power is a normal approximation (Bonett).",
+      "powerApprox": "True when the power is the approximation for the Bonett test (variances of non-normal data).",
       "notes": "Notes on the interval as codes with numbers."
     },
     "SampleStats": {

@@ -27,6 +27,7 @@ export const PROCEDURES = [
   { id: 'sample-size-designs', engine: 'design-power-engine', fixtures: fx('hypothesis/sample-size-designs') },
   { id: 'sample-size-attribute', engine: 'attribute-power-engine', fixtures: fx('attribute/sample-size-attribute') },
   { id: 'power-of-a-finished-test', engine: 'hypothesis-test-engine', fixtures: fx('hypothesis/test-power') },
+  { id: 'power-of-bonett-tests', engine: 'bonett-engine', fixtures: fx('hypothesis/bonett-power') },
 
   { id: 'normal-distribution-precise', engine: 'normal-precise', fixtures: fx('distributions/normal-precise') },
   { id: 'distribution-fit', engine: 'distribution-fit-engine', fixtures: fx('distributions/distribution-fit') },

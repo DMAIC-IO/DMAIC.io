@@ -596,7 +596,7 @@ function powerInfo(pw, alpha, t, tip, lang) {
     goalPct,
     goalBoxClass: goalReached ? 'hyptest__decision--accept' : 'hyptest__decision--warn',
     requiredLine,
-    note: pw.approx ? t('powerNormalApprox') : '',
+    note: pw.approx ? t('powerBonettApprox') : '',
     metrics: [
       { label: t('currentPower'), value: `${f(pw.power * 100, 1)}%`, valueClass: goalReached ? 'hyptest__metric-value--success' : 'hyptest__metric-value--warning', title: tip(t('currentPower')) },
       { label: t('common.sym.n'), value: pw.n.join(' / '), valueClass: '', title: tip('n') },

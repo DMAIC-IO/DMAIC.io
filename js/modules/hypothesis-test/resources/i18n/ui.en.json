@@ -75,7 +75,7 @@
   "ciRatioUndefinedNote": "The confidence interval cannot be reported: the confidence set for σ²₁/σ²₂ splits into separate pieces (very unequal sample sizes or kurtoses). The p-value remains valid.",
   "secondaryNoteLevene": "For two variances Minitab shows Bonett and Levene. Levene is listed as a cross-check; it is two-sided only and gives no confidence interval.",
   "twoSidedSuffix": "two-sided",
-  "powerNormalApprox": "Computed assuming normality — approximation only.",
+  "powerBonettApprox": "An approximation for the Bonett test, using the kurtosis of the data. It can be noticeably too high or too low.",
   "analysisFailed": "The analysis failed: {message}",
   "testNotComputable": "The test cannot be computed for these data (too few values, no spread, or an unbounded confidence interval).",
   "yes": "Yes",

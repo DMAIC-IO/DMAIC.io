@@ -123,7 +123,7 @@
       "ci": "Konfidenzintervall [unten, oben]; leer ohne Intervall.",
       "decision": "Entscheidung gegen α: „reject“ oder „keep“.",
       "power": "Teststärke als Anteil; nicht bei k Stichproben.",
-      "powerApprox": "Wahr, wenn die Teststärke eine Normalapproximation (Bonett) ist.",
+      "powerApprox": "Wahr, wenn die Teststärke die Näherung für den Bonett-Test ist (Varianzen ohne Normalverteilung).",
       "notes": "Hinweise zum Intervall als Codes mit Zahlen."
     },
     "SampleStats": {

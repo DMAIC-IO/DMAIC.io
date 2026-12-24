@@ -2,7 +2,7 @@ import { suite, test, assertEqual, assertClose, assertTrue, assertDeepEqual } fr
 import { analyze, algoIdOf } from '../../js/modules/hypothesis-test/domain/analyze.js';
 import {
   chiSquareVarianceTest, fTest, bonettVarianceTest, bonettRatioTest, leveneTest, bartlettTest, leveneTestK,
-  bonettMultipleComparisons,
+  bonettMultipleComparisons, bonettPooledKurtosis, powerBonett,
 } from '../../js/engines/hypothesis-test-engine.js';
 import { NORMAL_GROUPS, SKEWED_GROUPS, bookGroups, BONETT_SPLIT_LARGE, BONETT_SPLIT_SMALL } from './hypothesis-test-groups.js';
 
@@ -227,6 +227,8 @@ suite('analyze — Varianzwege', () => {
     assertTrue(Array.isArray(r.numeric.ci), 'Intervall');
     assertEqual(r.numeric.powerApprox, true);
     assertEqual(r.power.approx, true);
+    const kurtosis = bonettPooledKurtosis([SKEW]);
+    assertClose(r.power.power, powerBonett([SKEW.length], r.power.effect, kurtosis, 0.05, 'two-sided'), 1e-12);
   });
 
   test('zwei Stichproben, normal: F-Test mit Verhältnis, df1 und df2', () => {

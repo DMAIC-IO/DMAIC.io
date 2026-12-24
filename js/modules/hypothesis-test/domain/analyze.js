@@ -68,7 +68,7 @@ import { analyzeEquivalence } from './equivalence.js';
  * @property {Array<number|null>|null} ci  Konfidenzintervall [unten, oben], null ohne Intervall
  * @property {'reject'|'keep'} decision  Entscheidung gegen α
  * @property {number|null} power  Teststärke als Anteil, nicht bei k
- * @property {boolean} powerApprox  Teststärke ist eine Normalapproximation (Bonett)
+ * @property {boolean} powerApprox  Power is the large-sample approximation for Bonett's test
  * @property {Warning[]} notes  Hinweise zum Intervall als Codes mit Zahlen
  */
 
@@ -294,7 +294,7 @@ function numericOf(r, alpha, target, power, powerApprox, input) {
 
 /** Teststärke als Zahlen. */
 function powerOf(input, d1, d2, target, approx) {
-  const r = computePower({ ...input, d1, d2, target });
+  const r = computePower({ ...input, d1, d2, target, bonett: approx });
   return {
     power: r.power, effect: r.effect, effectKind: r.effectKind, requiredN: r.requiredN, capExceeded: r.capExceeded,
     goal: input.powerGoal, n: d2 ? [d1.length, d2.length] : [d1.length], approx,

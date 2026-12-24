@@ -35,7 +35,7 @@ import {
 import { mean, variance, stddev } from './stats-utils.js';
 import { oneWayModelSummary } from './anova-engine.js';
 
-export { bonettVarianceTest, bonettRatioTest, bonettMultipleComparisons } from './bonett-engine.js';
+export { bonettVarianceTest, bonettRatioTest, bonettMultipleComparisons, bonettPooledKurtosis, powerBonett } from './bonett-engine.js';
 export { welchANOVA, tukeyHSD, gamesHowell } from './anova-engine.js';
 
 // ─── Descriptive Helpers ────────────────────────────────────
