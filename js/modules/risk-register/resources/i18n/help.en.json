@@ -40,6 +40,7 @@
             "Assign every risk to a category: solution, implementation or acceptance.",
             "Estimate probability and impact together.",
             "Agree on a measure and a responsible person per risk, show-stoppers first.",
+            "Hand the measures over to the to-do list. You can do so again at any time; existing tasks are not duplicated.",
             "Look closer at high risks: solution and implementation in the FMEA, acceptance in the stakeholder analysis.",
             "Estimate how much risk remains after the measure. Once it is in place, adopt these values as the new rating; set risks that no longer exist to “closed”."
           ]

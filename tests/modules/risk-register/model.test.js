@@ -17,11 +17,13 @@ function stored(m) {
   const { _schema, ...rest } = structuredClone(m.toJSON());
   return rest;
 }
+/** The stored risks alone. @param {any} m */
+const risksOf = (m) => ({ risks: stored(m).risks });
 
 suite('Risk register model', () => {
   test('a fresh state is empty', () => {
     const m = new State();
-    assertDeepEqual(stored(m), { risks: [] });
+    assertDeepEqual(stored(m), { risks: [], handovers: [] });
     assertEqual(m.hasContent(), false);
   });
 
@@ -53,7 +55,7 @@ suite('Risk register model', () => {
     for (const bad of [{ probability: 'extreme' }, { impact: 3 }, { category: 'cost' }, { status: 'done' }, { residualImpact: 'extreme' }]) {
       errorOf(() => setFields(m, { risks: withRisk('oven', bad).risks }));
     }
-    assertDeepEqual(stored(m), FULL);
+    assertDeepEqual(risksOf(m), FULL);
   });
 
   test('every risk needs an id of its own; loading repairs it', () => {
@@ -65,7 +67,7 @@ suite('Risk register model', () => {
   });
 
   test('the state survives storing and loading', () => {
-    assertDeepEqual(stored(load(load(FULL).toJSON())), FULL);
+    assertDeepEqual(risksOf(load(load(FULL).toJSON())), FULL);
   });
 
   test('the residual rating may be missing; written, it survives loading', () => {
@@ -73,7 +75,28 @@ suite('Risk register model', () => {
     const rated = withRisk('oven', { residualProbability: 'low', residualImpact: 'medium' });
     const m = load(FULL);
     setFields(m, { risks: rated.risks });
-    assertDeepEqual(stored(load(m.toJSON())), rated);
+    assertDeepEqual(risksOf(load(m.toJSON())), rated);
+  });
+
+  test('a hand-over is kept once per risk and target and goes with its risk', () => {
+    const m = load(FULL);
+    const mark = { riskId: 'oven', target: 'todo', instanceId: 'L', entryId: 't1', text: 'Order now' };
+    m.recordHandover(mark);
+    m.recordHandover({ ...mark, riskId: 'drivers' });
+    m.recordHandover({ ...mark, target: 'fmea' });
+    m.recordHandover({ ...mark, entryId: 't2' });
+    assertDeepEqual(stored(m).handovers.map((/** @type {any} */ h) => [h.riskId, h.target, h.entryId]),
+      [['drivers', 'todo', 't1'], ['oven', 'fmea', 't1'], ['oven', 'todo', 't2']]);
+    m.removeRisk({ riskId: 'oven' });
+    assertDeepEqual(stored(m).handovers.map((/** @type {any} */ h) => h.riskId), ['drivers']);
+    assertEqual(errorOf(() => m.recordHandover(mark)).param, 'riskId');
+  });
+
+  test('writing the risks in the older form keeps the hand-overs, also of a risk that is gone', () => {
+    const m = load(FULL);
+    m.recordHandover({ riskId: 'oven', target: 'todo', instanceId: 'L', entryId: 't1', text: 'x' });
+    setFields(m, { risks: FULL.risks.slice(1) });
+    assertEqual(stored(load(m.toJSON())).handovers.length, 1);
   });
 
   test('the assessment is derived', () => {

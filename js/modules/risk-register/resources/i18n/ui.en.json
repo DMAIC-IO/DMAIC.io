@@ -44,6 +44,11 @@
   "addRisk": "Add risk",
   "removeRisk": "Remove risk",
   "maxRisks": "At most 50 risks",
+  "handOver": "Measures to the to-do list",
+  "handoverNeedsMeasure": "No open risk with a measure yet",
+  "handoverFailed": "The measures could not be handed over. Nothing was changed.",
+  "handoverDone": "To-do list: {added} new, {updated} adjusted, {unchanged} already there.",
+  "handoverKept": "Edited or done there and therefore not adjusted: {n}",
   "unrated": "Open risks without a complete rating, not included in the matrix: {n}",
   "invariants": {
     "uniqueIds": "Every risk needs an id of its own that is not empty."

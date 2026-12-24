@@ -9,6 +9,7 @@ import { createModule } from '../../../core/template-module.js';
 import descriptor from '../module.js';
 import { UiState } from './state.js';
 import { barriersView } from './barriers.js';
+import { handoverTasks, handoverView } from './handover.js';
 import { State, MAX_RISKS } from '../domain/model.js';
 import { riskTable, toRows, toTree } from '../io/export.js';
 
@@ -20,6 +21,7 @@ import { riskTable, toRows, toTree } from '../io/export.js';
  *
  * @typedef {object} ApiRead
  * @property {object[]} risks  the risks in display order
+ * @property {object[]} handovers  what was handed over to other modules
  * @property {import('../domain/model.js').Assessment} assessment  level per risk, matrix and numbers of the open risks
  */
 
@@ -28,13 +30,14 @@ export default createModule({
   Model: State,
   State: UiState,
   history: true,
+  asyncTasks: handoverTasks,
   /** @type {import('./state.types.js').RiskRegisterExports} */
   exports: {
     fileName: 'risk-register',
     table() { return toRows(this.model, this.t); },
     tree() { return toTree(this.model); },
   },
-  view: [barriersView, /** @type {import('./state.types.js').RiskRegisterViewFn} */ (() => ({
+  view: [barriersView, handoverView, /** @type {import('./state.types.js').RiskRegisterViewFn} */ (() => ({
     // ─── Matrix ───────────────────────────────────────────
     /** @param {Cell} cell @returns {string} */
     cellKey(cell) { return `${cell.probability}-${cell.impact}`; },

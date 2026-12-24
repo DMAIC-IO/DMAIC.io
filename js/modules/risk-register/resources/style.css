@@ -188,3 +188,9 @@
 .risk-register__table .risk-register__row--closed .risk-register__level {
   color: var(--color-text-secondary);
 }
+
+.risk-register__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}

@@ -4,6 +4,7 @@
 /**
  * @typedef {object} StateFields
  * @property {Array<{ id: string, name: string, category: 'solution'|'implementation'|'acceptance', probability: ''|'low'|'medium'|'high', impact: ''|'low'|'medium'|'high', measure: string, residualProbability?: ''|'low'|'medium'|'high', residualImpact?: ''|'low'|'medium'|'high', owner: string, status: 'open'|'closed' }>} risks
+ * @property {Array<{ riskId: string, target: 'todo'|'fmea'|'stakeholder-analysis', instanceId: string, entryId: string, text: string }>} handovers
  */
 
 /**
@@ -20,10 +21,20 @@
  */
 
 /**
+ * @typedef {object} RecordHandoverCommand
+ * @property {string} riskId
+ * @property {'todo'|'fmea'|'stakeholder-analysis'} target
+ * @property {string} instanceId
+ * @property {string} entryId
+ * @property {string} text
+ */
+
+/**
  * @typedef {StateFields & StateView & {
  *   addRisk(cmd: AddRiskCommand): string,
  *   removeRisk(cmd: RemoveRiskCommand): void,
- *   execute(cmd: ({ type: 'addRisk' } & AddRiskCommand) | ({ type: 'removeRisk' } & RemoveRiskCommand)): unknown,
+ *   recordHandover(cmd: RecordHandoverCommand): void,
+ *   execute(cmd: ({ type: 'addRisk' } & AddRiskCommand) | ({ type: 'removeRisk' } & RemoveRiskCommand) | ({ type: 'recordHandover' } & RecordHandoverCommand)): unknown,
  *   toJSON(): object,
  *   hasContent(): boolean,
  *   readonly context: import('../../../core/model.js').ModelContext,

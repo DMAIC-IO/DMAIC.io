@@ -29819,11 +29819,59 @@ export const API_REGISTRY = {
             "help": ""
           }
         }
+      },
+      "recordHandover": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "recordHandover",
+        "keysHelp": "actions.recordHandover.params",
+        "keys": {
+          "riskId": {
+            "type": "string",
+            "help": ""
+          },
+          "target": {
+            "type": "'todo'|'fmea'|'stakeholder-analysis'",
+            "help": ""
+          },
+          "instanceId": {
+            "type": "string",
+            "help": "",
+            "rules": [
+              "nonEmpty"
+            ]
+          },
+          "entryId": {
+            "type": "string",
+            "help": "",
+            "rules": [
+              "nonEmpty"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "help": ""
+          }
+        }
       }
     },
     "fields": {
       "risks": {
         "type": "Array<{ id: string, name: string, category: 'solution'|'implementation'|'acceptance', probability: ''|'low'|'medium'|'high', impact: ''|'low'|'medium'|'high', measure: string, residualProbability?: ''|'low'|'medium'|'high', residualImpact?: ''|'low'|'medium'|'high', owner: string, status: 'open'|'closed' }>",
+        "help": "",
+        "bulk": false
+      },
+      "handovers": {
+        "type": "Array<{ riskId: string, target: 'todo'|'fmea'|'stakeholder-analysis', instanceId: string, entryId: string, text: string }>",
         "help": "",
         "bulk": false
       },

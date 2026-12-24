@@ -34,6 +34,24 @@
         "help": "Erledigt heißt: Das Risiko besteht nicht mehr. Die Zeile bleibt stehen, zählt aber weder in der Matrix noch in den Kennzahlen."
       }
     },
+    "handovers": {
+      "help": "Was an andere Module übergeben wurde, je Risiko und Ziel ein Eintrag. Damit entstehen beim erneuten Übergeben keine Dubletten.",
+      "riskId": {
+        "help": "Die id des Risikos."
+      },
+      "target": {
+        "help": "Das Modul, das den Eintrag bekommen hat."
+      },
+      "instanceId": {
+        "help": "Die Instanz dieses Moduls."
+      },
+      "entryId": {
+        "help": "Die id der Aufgabe oder des Eintrags dort."
+      },
+      "text": {
+        "help": "Der Text, der übergeben wurde."
+      }
+    },
     "assessment": {
       "help": "Die Stufe je Risiko, die Matrix und die Zahlen der offenen Risiken."
     }
@@ -59,6 +77,22 @@
         "riskId": "Die id des Risikos. Eine unbekannte id ist ein Fehler.",
         "command": "Das Kommando als ein Objekt mit riskId."
       }
+    },
+    "recordHandover": {
+      "help": "Merkt sich, welcher Eintrag eines anderen Moduls zu einem Risiko gehört. Ersetzt den bisherigen Vermerk für dasselbe Risiko und Ziel.",
+      "params": {
+        "riskId": "Die id des Risikos. Eine unbekannte id ist ein Fehler.",
+        "target": "Das Modul des Eintrags: todo, fmea oder stakeholder-analysis.",
+        "instanceId": "Die Instanz dieses Moduls.",
+        "entryId": "Die id des Eintrags dort.",
+        "text": "Der übergebene Text.",
+        "command": "Das Kommando als ein Objekt mit riskId, target, instanceId, entryId und text."
+      }
+    }
+  },
+  "asyncTasks": {
+    "handOverMeasures": {
+      "help": "Legt für jedes offene Risiko mit einer Maßnahme eine Aufgabe mit der verantwortlichen Person an und öffnet die Aufgabenliste; fehlt sie, entsteht sie. Beim nächsten Mal gibt es keine Dubletten: Eine geänderte Maßnahme ändert ihre Aufgabe, solange die Aufgabe dort weder bearbeitet noch erledigt ist."
     }
   },
   "types": {

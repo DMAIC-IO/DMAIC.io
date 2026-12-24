@@ -34,6 +34,24 @@
         "help": "Closed means: the risk no longer exists. The line stays, but counts neither in the matrix nor in the key figures."
       }
     },
+    "handovers": {
+      "help": "What was handed over to other modules, one entry per risk and target. It keeps a repeated hand-over free of duplicates.",
+      "riskId": {
+        "help": "The id of the risk."
+      },
+      "target": {
+        "help": "The module that got the entry."
+      },
+      "instanceId": {
+        "help": "The instance of that module."
+      },
+      "entryId": {
+        "help": "The id of the task or entry there."
+      },
+      "text": {
+        "help": "The text that was handed over."
+      }
+    },
     "assessment": {
       "help": "The level of every risk, the matrix and the numbers of the open risks."
     }
@@ -59,6 +77,22 @@
         "riskId": "The id of the risk. An unknown id is an error.",
         "command": "The command as one object with riskId."
       }
+    },
+    "recordHandover": {
+      "help": "Keeps which entry of another module belongs to a risk. Replaces the present note for the same risk and target.",
+      "params": {
+        "riskId": "The id of the risk. An unknown id is an error.",
+        "target": "The module of the entry: todo, fmea or stakeholder-analysis.",
+        "instanceId": "The instance of that module.",
+        "entryId": "The id of the entry there.",
+        "text": "The text handed over.",
+        "command": "The command as one object with riskId, target, instanceId, entryId and text."
+      }
+    }
+  },
+  "asyncTasks": {
+    "handOverMeasures": {
+      "help": "Adds a task with the responsible person for every open risk with a measure and opens the to-do list; if there is none, it is created. The next time there are no duplicates: a changed measure changes its task as long as the task was neither edited nor done there."
     }
   },
   "types": {

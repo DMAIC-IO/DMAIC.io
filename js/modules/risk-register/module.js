@@ -5,7 +5,7 @@ export default {
   icon: 'module.risk-register',
   phase: 'improve',
   group: 'solutions',
-  uses: ['project-charter'],
+  uses: ['project-charter', 'todo'],
   cycles: {
     dmaic: { phase: 'improve' },
     dmadv: { phase: 'design' },

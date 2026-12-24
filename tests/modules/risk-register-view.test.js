@@ -205,6 +205,86 @@ suite('risk-register view — risks', () => {
   });
 });
 
+/** Instances with a stub of the stack: reads give `lists`, writes `answer`. @param {Record<string, any[]>} lists @param {any} [answer] */
+function targets(module, field, lists, answer = { ok: true, results: [] }) {
+  /** @type {any[][]} */
+  const writes = [];
+  return {
+    writes,
+    instances: {
+      list: ({ modules }) => (modules.includes(module) ? Object.keys(lists).map((instanceId) => ({ instanceId, title: '' })) : []),
+      read: async () => ({}),
+      interact: async (stack) => {
+        if (stack[0].method === 'read') return { ok: true, results: stack.map((op) => ({ result: { value: { [field]: lists[op.instance] } } })) };
+        writes.push(stack);
+        return answer;
+      },
+    },
+  };
+}
+/** Collects the instances the module opens. @param {any} h @returns {string[]} */
+function openedOf(h) {
+  /** @type {string[]} */
+  const opened = [];
+  h.eventBus.on('module:activated', (x) => opened.push(x.instanceId));
+  return opened;
+}
+
+suite('risk-register view — measures to the task list', () => {
+  const button = (h) => h.$('[data-action="hand-over"]');
+  const CLOSED = { getModuleState: () => ({ _schema: { name: ID, version: '1.0' }, ...structuredClone(FULL) }), setModuleState: () => {}, getProjectCycle: () => 'dmaic', get: () => undefined, getChartEdits: () => null, setChartEdit: () => {}, isCompleted: () => true };
+
+  test('locked with the reason without a measure and in a closed project', async () => {
+    let h = await mount({ risks: [FULL.risks[3]] });
+    assertEqual(button(h).disabled, true);
+    assertEqual(button(h).title, tr('handoverNeedsMeasure'));
+    h = await mount(null, { stateManager: CLOSED });
+    assertEqual(button(h).disabled, true);
+    assertEqual(button(h).title, 'app.projectReadOnly');
+    unmountAll();
+  });
+
+  test('adds a task list, says how many tasks are new and opens it', async () => {
+    const p = targets('todo', 'items', {}, { ok: true, results: [{ id: 'list', result: { instanceId: 'new' } }] });
+    const h = await mount(FULL, { instances: p.instances });
+    const opened = openedOf(h);
+    button(h).click();
+    await until(() => opened.length === 1, 'opened');
+    assertEqual(opened[0], 'new');
+    assertEqual(p.writes[0].filter((op) => op.method === 'recordHandover').length, 2);
+    assertDeepEqual(h.notes, [[tr('handoverDone', { added: 2, updated: 0, unchanged: 0 }), 'success']]);
+    unmountAll();
+  });
+
+  test('with every task there nothing is written; an edited one is named', async () => {
+    const mark = (/** @type {string} */ riskId, /** @type {string} */ entryId, /** @type {string} */ text) => ({ riskId, target: 'todo', instanceId: 'L', entryId, text });
+    const p = targets('todo', 'items', { L: [{ id: 'a', text: 'Order now', status: 'open' }, { id: 'b', text: 'edited', status: 'open' }] });
+    const h = await mount({ ...FULL, handovers: [mark('oven', 'a', 'Order now'), mark('drivers', 'b', 'before')] }, { instances: p.instances });
+    const opened = openedOf(h);
+    button(h).click();
+    await until(() => opened.length === 1, 'opened');
+    assertDeepEqual([opened[0], p.writes.length], ['L', 0]);
+    assertDeepEqual(h.notes, [[`${tr('handoverDone', { added: 0, updated: 0, unchanged: 1 })} ${tr('handoverKept', { n: 1 })}`, 'warning']]);
+    unmountAll();
+  });
+
+  test('a failed stack is reported in the app language and opens nothing', async () => {
+    const h = await mount(FULL, { instances: targets('todo', 'items', {}, { ok: false, results: [] }).instances });
+    const opened = openedOf(h);
+    const { warn, error } = console;
+    console.warn = () => {};
+    console.error = () => {};
+    try {
+      button(h).click();
+      await until(() => h.notes.length === 1, 'message');
+    } finally { Object.assign(console, { warn, error }); }
+    assertTrue(h.notes[0][0].includes(tr('handoverFailed')), h.notes[0][0]);
+    assertEqual(h.notes[0][1], 'error');
+    assertEqual(opened.length, 0);
+    unmountAll();
+  });
+});
+
 suite('risk-register view — barriers of the charter', () => {
   /** @param {Record<string, any>} reads barriers per charter id; an error rejects */
   const project = (reads) => ({

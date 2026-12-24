@@ -152,9 +152,11 @@
       </div>
     </template>
 
-    <div>
+    <div class="risk-register__actions">
       <button class="btn btn--secondary btn--sm context-help-anchor--overlay" type="button" data-action="add-risk" data-help-key="modules.risk-register.actions.addRisk.help"
               :disabled="isFull" :title="addTitle" @click="addRiskAndFocus()" x-text="t('addRisk')"></button>
+      <button class="btn btn--secondary btn--sm context-help-anchor--overlay" type="button" data-action="hand-over" data-help-key="modules.risk-register.asyncTasks.handOverMeasures.help"
+              x-show="hasRisks" :disabled="isHandoverLocked" :title="handoverBlocked" @click="handOver()" x-text="t('handOver')"></button>
     </div>
 
     <p class="risk-register__note" role="status" data-message="unrated" x-show="unratedText" x-text="unratedText"></p>

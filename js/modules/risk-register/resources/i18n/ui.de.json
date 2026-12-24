@@ -44,6 +44,11 @@
   "addRisk": "Risiko hinzufügen",
   "removeRisk": "Risiko entfernen",
   "maxRisks": "Höchstens 50 Risiken",
+  "handOver": "Maßnahmen in die Aufgabenliste",
+  "handoverNeedsMeasure": "Noch kein offenes Risiko mit einer Maßnahme",
+  "handoverFailed": "Die Maßnahmen konnten nicht übergeben werden. Es wurde nichts geändert.",
+  "handoverDone": "Aufgabenliste: {added} neu, {updated} angepasst, {unchanged} schon vorhanden.",
+  "handoverKept": "Dort bearbeitet oder erledigt und deshalb nicht angepasst: {n}",
   "unrated": "Offene Risiken ohne vollständige Bewertung, nicht in der Matrix enthalten: {n}",
   "invariants": {
     "uniqueIds": "Jedes Risiko braucht eine eigene, nicht leere id."

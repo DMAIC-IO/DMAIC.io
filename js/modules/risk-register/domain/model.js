@@ -4,7 +4,9 @@
  * One line per risk to the project: category, probability, impact, measure,
  * person and status. Levels and the matrix are derived. No DOM, no i18n.
  *
- * Stored: `{ _schema, risks }`.
+ * Stored: `{ _schema, risks, handovers }`. `handovers` is a field of its own, so
+ * writing `risks` in an older form does not lose it; an entry whose risk is gone
+ * is ignored, not refused.
  */
 import { defineModel, command, list, object, text, oneOf, idOf } from '../../../core/model.js';
 import { requireForm } from '../../../core/validate.js';
@@ -49,6 +51,14 @@ export class State extends defineModel({
       owner: text(),
       status: oneOf(['open', 'closed']),
     }), { maxCount: 50 }),
+    /** what was handed over to other modules, at most one entry per risk and target */
+    handovers: list(object({
+      riskId: text(),
+      target: oneOf(['todo', 'fmea', 'stakeholder-analysis']),
+      instanceId: text(),
+      entryId: text(),
+      text: text(),
+    }), { apiWrite: false }),
   },
   invariants: {
     uniqueIds: {
@@ -78,7 +88,25 @@ export class State extends defineModel({
     }),
     removeRisk: command({
       params: { riskId: idOf('risks') },
-      run({ riskId }) { this.risks = this.risks.filter((r) => r.id !== riskId); },
+      run({ riskId }) {
+        this.risks = this.risks.filter((r) => r.id !== riskId);
+        if (this.handovers.some((h) => h.riskId === riskId)) this.handovers = this.handovers.filter((h) => h.riskId !== riskId);
+      },
+    }),
+    recordHandover: command({
+      params: {
+        riskId: idOf('risks'),
+        target: oneOf(['todo', 'fmea', 'stakeholder-analysis']),
+        instanceId: text({ nonEmpty: true }),
+        entryId: text({ nonEmpty: true }),
+        text: text(),
+      },
+      run({ riskId, target, instanceId, entryId, text: handedOver }) {
+        this.handovers = [
+          ...this.handovers.filter((h) => h.riskId !== riskId || h.target !== target),
+          { riskId, target, instanceId, entryId, text: handedOver },
+        ];
+      },
     }),
   },
   derived: {
