@@ -221,8 +221,8 @@
                       <td>
                         <select class="field field--sm field--ghost benefit-tracking__text" data-field="goal" data-help-key="modules.benefit-tracking.actions.linkGoal.help" :aria-label="t('goal')" @change="chooseGoal(b, $event)">
                           <option value="" :selected="isLinkedGoal(b, '')" x-text="t('noGoal')"></option>
-                          <template x-if="isGoalGone(b)">
-                            <option :value="goalKey(b)" selected x-text="t('goalGone')"></option>
+                          <template x-if="isGoalUnlisted(b)">
+                            <option :value="goalKey(b)" selected x-text="unlistedGoalText(b)"></option>
                           </template>
                           <template x-for="o in goalOptions" :key="o.key">
                             <option :value="o.key" :selected="isLinkedGoal(b, o.key)" x-text="o.label"></option>

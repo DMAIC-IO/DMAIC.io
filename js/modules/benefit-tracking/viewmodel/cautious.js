@@ -63,10 +63,12 @@ export const cautiousView = (ctx) => {
     /** @param {Benefit} b @returns {string} the option of the linked goal, empty without one */
     goalKey(b) { return b.goal ? keyOf(b.goal.instanceId, b.goal.goalId) : ''; },
     /** The linked goal is not among the options, so it needs one of its own. @param {Benefit} b @returns {boolean} */
-    isGoalGone(b) {
+    isGoalUnlisted(b) {
       const key = this.goalKey(b);
       return key !== '' && !this.goalOptions.some((/** @type {GoalOption} */ o) => o.key === key);
     },
+    /** What the option of a goal outside the list says: its charter is still loading, or it is gone. @param {Benefit} b @returns {string} */
+    unlistedGoalText(b) { return this.t(this.cautiousOf(b.id)?.status === 'goalUnread' ? 'goalUnread' : 'goalGone'); },
     /** @param {Benefit} b @param {string} key @returns {boolean} */
     isLinkedGoal(b, key) { return this.goalKey(b) === key; },
     /** @param {Benefit} b @param {Event} ev */

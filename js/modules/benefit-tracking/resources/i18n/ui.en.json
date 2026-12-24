@@ -89,6 +89,7 @@
   "goal": "Goal in the project charter",
   "noGoal": "No goal",
   "goalGone": "Goal no longer exists",
+  "goalUnread": "Goal is still loading",
   "unnamedGoal": "Goal {n}",
   "goalValue_baseline": "Baseline",
   "goalValue_current": "Current value",

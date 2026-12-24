@@ -89,6 +89,7 @@
   "goal": "Ziel im Projektauftrag",
   "noGoal": "Kein Ziel",
   "goalGone": "Ziel nicht mehr vorhanden",
+  "goalUnread": "Ziel wird noch geladen",
   "unnamedGoal": "Ziel {n}",
   "goalValue_baseline": "Ausgangswert",
   "goalValue_current": "Aktueller Wert",

@@ -71,7 +71,7 @@ async function mount(model, over = {}) {
 /**
  * Mount without removing the instances already there.
  * @param {object|null} model @param {string} instanceId
- * @param {any} [over] context parts; `charters`: goals per project charter, read live
+ * @param {any} [over] context parts; `charters`: goals per project charter, read live, 'unread' while its module is not loaded
  */
 async function mountNext(model, instanceId, { charters = {}, ...over } = {}) {
   const states = { [instanceId]: model ? { _schema: { name: ID, version: '1.0' }, ...structuredClone(model) } : null };
@@ -92,7 +92,10 @@ async function mountNext(model, instanceId, { charters = {}, ...over } = {}) {
     getChartEdits: () => null,
     setChartEdit: () => {},
   };
-  registerReader(stateManager, (id) => ({ goals: charters[id] ?? [] }));
+  registerReader(stateManager, (id) => {
+    if (charters[id] === 'unread') throw Object.assign(new Error('not_loaded'), { code: 'not_loaded' });
+    return { goals: charters[id] ?? [] };
+  }, async () => false);
   const context = {
     instanceId,
     instances: { list: ({ modules } = {}) => (modules?.includes('project-charter') ? Object.keys(charters).map((id) => ({ instanceId: id, title: `Charter ${id}` })) : []), read: async () => ({}), interact: async () => ({ ok: false, results: [] }) },
@@ -374,6 +377,22 @@ suite('benefit-tracking view — cautious value', () => {
     const h = await mount(withLine('scrap', { goal: LINK }), { charters: { pc: [] } });
     assertEqual(h.$(select('scrap')).selectedOptions[0].textContent.trim(), tr('goalGone'));
     assertEqual(h.text('[data-cautious-note="scrap"]'), `Less scrap: ${tr('cautiousReason_goalMissing')}`);
+    unmountAll();
+  });
+
+  test('while the charter is not loaded the link stays selected and is called loading, not gone', async () => {
+    const charters = { pc: /** @type {any} */ ('unread') };
+    const h = await mount(withLine('scrap', { goal: LINK }), { charters });
+    const chosen = () => h.$(select('scrap')).selectedOptions[0].textContent.trim();
+    assertEqual(chosen(), tr('goalUnread'));
+    assertEqual(h.$(select('scrap')).value, JSON.stringify(['pc', 'g1']));
+    assertEqual(h.text('[data-cautious-note="scrap"]'), `Less scrap: ${tr('cautiousReason_goalUnread')}`);
+    charters.pc = [GOAL];
+    bumpWorksheetRevision('pc');
+    await until(() => chosen() === 'Shorter delivery time', 'loaded');
+    charters.pc = [];
+    bumpWorksheetRevision('pc');
+    await until(() => chosen() === tr('goalGone'), 'deleted');
     unmountAll();
   });
 
