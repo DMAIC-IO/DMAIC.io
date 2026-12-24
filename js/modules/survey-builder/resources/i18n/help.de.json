@@ -50,6 +50,14 @@
         },
         {
           "type": "paragraph",
+          "content": "Konfidenzintervalle zeigen, wie genau ein Anteil oder Mittelwert bei so vielen Antworten ist: je weniger Antworten, desto breiter. Sie gelten, wenn die Antwortenden wie eine Zufallsstichprobe zustande kamen; wer nicht antwortet, fehlt auch im Intervall."
+        },
+        {
+          "type": "paragraph",
+          "content": "Der Gruppenvergleich prüft, ob Unterschiede größer sind als Zufall: Auswahl- und Kano-Fragen mit dem exakten Test nach Fisher (zwei Gruppen, zwei Kategorien) oder dem Chi-Quadrat-Test, Bewertungen mit dem Kruskal-Wallis-Test. Werden in einer Frage mehrere Zeilen geprüft, sind die p-Werte nach Holm korrigiert, über mehrere Fragen hinweg nicht. Bei zehn verglichenen Fragen ist also ein zufällig signifikantes Ergebnis nicht ungewöhnlich. Gruppen unter fünf Antworten bleiben außen vor; „Näherung unsicher“ heißt, dass die erwarteten Häufigkeiten für den Chi-Quadrat-Test klein sind."
+        },
+        {
+          "type": "paragraph",
           "content": "Die Tabelle „Antwortqualität“ zeigt je Frage, wie viele sie gesehen und wie vollständig sie geantwortet haben. Bei Bewertungsmatrizen steht dabei, wie oft in jeder bewerteten Zeile derselbe Wert steht; geprüft wird ab drei bewerteten Zeilen, „k. A.“ zählt nicht mit. Solche Antworten sind in der Antwortliste markiert."
         }
       ]
@@ -60,7 +68,12 @@
         {
           "type": "definition",
           "term": "Kleine Gruppen überbewerten",
-          "content": "Drei Antworten je Gruppe zeigen eine Richtung, keinen Beleg. Der Gruppenvergleich rechnet keine Signifikanz; der Hinweis „wenig Antworten“ ist ernst gemeint."
+          "content": "Drei Antworten je Gruppe zeigen eine Richtung, keinen Beleg. Der Hinweis „wenig Antworten“ ist ernst gemeint; solche Gruppen gehen in keinen Signifikanztest ein. Kein signifikanter Unterschied heißt umgekehrt nicht, dass die Gruppen gleich sind."
+        },
+        {
+          "type": "definition",
+          "term": "Mittelwert und Test vergleichen",
+          "content": "Der Kruskal-Wallis-Test vergleicht Ränge, die Tabelle zeigt Mittelwerte. Beides kann auseinanderfallen: Zwei Gruppen mit gleichem Mittelwert können sich signifikant unterscheiden, und ein deutlicher Abstand der Mittelwerte kann aus wenigen extremen Antworten stammen. Dann hilft der Blick auf die Verteilung 1–5."
         },
         {
           "type": "definition",

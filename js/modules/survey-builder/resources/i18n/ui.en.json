@@ -172,6 +172,7 @@
   "groupHead": "{group} (n = {n})",
   "groupHeadFew": "{group} (n = {n}, few responses)",
   "overallMean": "Ø {mean}",
+  "pValueHelp": "The probability of seeing differences between the groups at least this large if there are none in truth. The values are Holm-adjusted within the question because several rows are tested at once; there is no adjustment across questions. Groups with fewer than 5 responses are left out.",
   "reportWithNames": "Free texts with names",
   "fileReport": "Report",
   "runner": {
@@ -249,7 +250,24 @@
     "colCompleteness": "Completeness",
     "colStraight": "same rating throughout",
     "colChecked": "checkable",
-    "straightOf": "{straight} of {checked}"
+    "straightOf": "{straight} of {checked}",
+    "colCi": "95% CI",
+    "colCiLower": "95% CI lower",
+    "colCiUpper": "95% CI upper",
+    "colP": "p-value (Holm)",
+    "colTestedN": "tested n",
+    "shareBase": "Shares of all who were shown the question.",
+    "shareBaseSkipped": "Shares of all who were shown the question; of these without an answer: {skipped}.",
+    "testFisher": "Fisher's exact test",
+    "testChiSquare": "Chi-square test",
+    "testKruskal": "Kruskal-Wallis test",
+    "testSignificant": "significant",
+    "testLeftOut": "without {groups} (fewer than 5 responses)",
+    "testApproximate": "approximation uncertain (small expected counts)",
+    "testFewGroups": "No significance test: it takes at least two groups with 5 responses each.",
+    "testConstant": "No significance test: all answers are the same.",
+    "testSingle": "{method} over all options, answered questions only: p = {p} · {note}",
+    "testRows": "{method} per row. The p-values are Holm-adjusted within the question; below 0.05 a difference counts as significant."
   },
   "invariants": {
     "uniqueIds": "Each id of a section, question, option, row, recipient and response occurs only once.",

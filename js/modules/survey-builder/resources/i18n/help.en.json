@@ -50,6 +50,14 @@
         },
         {
           "type": "paragraph",
+          "content": "Confidence intervals show how precise a share or mean is with this many responses: the fewer responses, the wider. They hold if the respondents came about like a random sample; those who do not answer are missing from the interval too."
+        },
+        {
+          "type": "paragraph",
+          "content": "The group comparison checks whether differences are larger than chance: choice and Kano questions with Fisher's exact test (two groups, two categories) or the chi-square test, ratings with the Kruskal-Wallis test. When several rows of a question are tested, the p-values are Holm-adjusted; across questions they are not. With ten compared questions, one result that is significant by chance is therefore not unusual. Groups with fewer than five responses are left out; “approximation uncertain” means that the expected counts are small for the chi-square test."
+        },
+        {
+          "type": "paragraph",
           "content": "The table “Answer quality” shows per question how many saw it and how completely they answered. For rating matrices it also shows how often every rated row has the same value; this is checked from three rated rows on, “n/a” does not count. Such responses are marked in the list of responses."
         }
       ]
@@ -60,7 +68,12 @@
         {
           "type": "definition",
           "term": "Over-reading small groups",
-          "content": "Three responses per group show a direction, not proof. The group comparison computes no significance; the \"few responses\" note is meant seriously."
+          "content": "Three responses per group show a direction, not evidence. The hint “few responses” is meant seriously; such groups enter no significance test. Conversely, no significant difference does not mean that the groups are alike."
+        },
+        {
+          "type": "definition",
+          "term": "Comparing mean and test",
+          "content": "The Kruskal-Wallis test compares ranks, the table shows means. The two can disagree: two groups with the same mean can differ significantly, and a clear distance between means can come from a few extreme answers. In that case look at the distribution 1–5."
         },
         {
           "type": "definition",

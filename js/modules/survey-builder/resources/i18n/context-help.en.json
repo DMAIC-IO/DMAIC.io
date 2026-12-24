@@ -502,7 +502,8 @@
       "id": "The id of the option.",
       "text": "The answer option.",
       "count": "How often it was chosen.",
-      "share": "Its share of the responses to the question."
+      "share": "Its share of all who were shown the question. Those who skipped it count too.",
+      "ci": "95% confidence interval of the share (exact, Clopper-Pearson): over many such surveys, 95 of 100 of these ranges would contain the true share."
     },
     "StatRow": {
       "id": "The id of the row.",
@@ -513,6 +514,7 @@
       "dist": "How often each level from 1 to 5 was chosen.",
       "na": "How often no answer was chosen.",
       "topShare": "Share of ratings 4 and 5.",
+      "ci": "95% confidence interval of the mean (t distribution), cut to the scale from 1 to 5. Missing with fewer than two ratings and when all are the same.",
       "counts": "How many answers fall into each Kano category M, O, A, I, R and Q.",
       "unanswered": "How many answers could not be classified.",
       "category": "The Kano category of the row, determined from the answer pairs.",
@@ -535,6 +537,7 @@
       "options": "The options with count and share (single and multiple choice).",
       "otherCount": "How many answers carry an Other text.",
       "otherTexts": "The Other texts.",
+      "otherCi": "95% confidence interval of the share of Other texts (single and multiple choice).",
       "rows": "The rows with their figures (rating and Kano).",
       "answers": "The free texts (free-text question)."
     },
@@ -565,7 +568,7 @@
     "GroupComparison": {
       "questionId": "The single-choice question used for grouping.",
       "groups": "The groups with their response count; few marks few responses.",
-      "questions": "Per compared question the shares, means or categories per group."
+      "questions": "Per compared question the shares, means or categories per group, with 95% confidence interval and significance test (method, Holm-adjusted p-value, tested responses, groups left out)."
     },
     "QuestionQuality": {
       "questionId": "The question.",

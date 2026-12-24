@@ -13,7 +13,9 @@
 import { runUiCommand } from '../../../core/command-directives.js';
 import { documentOrder, findQuestion } from '../domain/conditions.js';
 import { otherKey } from '../domain/stats.js';
-import { catLabel, fmtNum, fmtPct, optionText, questionLabel, recipientName } from '../domain/labels.js';
+import {
+  catLabel, fmtMeanInterval, fmtNum, fmtP, fmtPct, fmtShareInterval, hasRowTests, optionText, questionLabel, recipientName, shareBase, testLine, testNote,
+} from '../domain/labels.js';
 import { localeOf } from '../../../core/locale.js';
 
 /** „Top-Prioritäten“ shows this many rows until opened. */
@@ -32,6 +34,12 @@ export const resultsView = (ctx) => ({
 
   /** @param {number|null} value @param {number} decimals @returns {string} localised, '—' when empty */
   num(value, decimals) { return fmtNum(value, decimals, localeOf(ctx.i18n.getLanguage())); },
+
+  /** @param {string} key @param {object} [params] @returns {string} a text the report shares with the view */
+  reportText(key, params) { return this.t(`report.${key}`, params); },
+
+  /** @param {ReadonlyArray<number>|null|undefined} ci @returns {string} interval of a mean */
+  meanInterval(ci) { return fmtMeanInterval(ci, localeOf(ctx.i18n.getLanguage())); },
 
   /**
    * Runs a model command of the evaluation; a failure is logged and reported.
@@ -205,10 +213,11 @@ export const resultsView = (ctx) => ({
 
   /**
    * The comparison of every question in one shape: rows with a label, a
-   * note and one cell per group.
-   * @returns {Array<{ key: string, questionId: string, title: string, chart: boolean,
-   *   rows: Array<{ key: string, label: string, note: string, differs: boolean,
-   *     cells: Array<{ key: string, text: string, deviates: boolean }> }> }>}
+   * note, one cell per group and the test of the row; `testLine` says what
+   * was tested, `base` what shares refer to.
+   * @returns {Array<{ key: string, questionId: string, title: string, chart: boolean, hasTests: boolean, testLine: string, base: string,
+   *   rows: Array<{ key: string, label: string, note: string, differs: boolean, p: string, testNote: string, significant: boolean,
+   *     cells: Array<{ key: string, text: string, deviates: boolean, ci: string }> }> }>}
    */
   get comparisonParts() {
     const cmp = this.results.groupComparison;
@@ -216,24 +225,33 @@ export const resultsView = (ctx) => ({
     const survey = this.model.survey;
     /** @param {number} i @returns {string} */
     const groupId = (i) => cmp.groups[i].id;
+    const locale = localeOf(ctx.i18n.getLanguage());
+    const text = (/** @type {string} */ key, /** @type {object} */ params) => this.reportText(key, params);
+    /** @param {any} test @returns {{ p: string, testNote: string, significant: boolean }} */
+    const tested = (test) => ({
+      p: test ? fmtP(test.pValue, locale) : '', testNote: test ? testNote(test, cmp.groups, text) : '', significant: Boolean(test?.significant),
+    });
     return cmp.questions.map((/** @type {any} */ part) => {
       let rows;
       if (part.type === 'rating') {
         rows = part.rows.map((/** @type {any} */ row) => ({
           key: row.id, label: row.text, differs: false,
           note: this.t('overallMean', { mean: this.num(row.overall, 2) }),
-          cells: row.cells.map((/** @type {any} */ c, /** @type {number} */ i) => ({ key: groupId(i), text: this.num(c.mean, 2), deviates: c.deviates })),
+          cells: row.cells.map((/** @type {any} */ c, /** @type {number} */ i) => ({ key: groupId(i), text: this.num(c.mean, 2), deviates: c.deviates, ci: this.meanInterval(c.ci) })),
+          ...tested(row.test),
         }));
       } else if (part.type === 'kano') {
         rows = part.rows.map((/** @type {any} */ row) => ({
           key: row.id, label: row.text, differs: row.differs,
           note: row.differs ? this.t('report.differs') : '',
-          cells: row.categories.map((/** @type {string|null} */ c, /** @type {number} */ i) => ({ key: groupId(i), text: this.kanoCategory(c), deviates: false })),
+          cells: row.categories.map((/** @type {string|null} */ c, /** @type {number} */ i) => ({ key: groupId(i), text: this.kanoCategory(c), deviates: false, ci: '' })),
+          ...tested(row.test),
         }));
       } else {
         rows = part.options.map((/** @type {any} */ o) => ({
           key: o.id, label: o.text, differs: false, note: '',
-          cells: o.shares.map((/** @type {number|null} */ s, /** @type {number} */ i) => ({ key: groupId(i), text: fmtPct(s), deviates: false })),
+          cells: o.shares.map((/** @type {number|null} */ s, /** @type {number} */ i) => ({ key: groupId(i), text: fmtPct(s), deviates: false, ci: fmtShareInterval(o.intervals[i]) })),
+          ...tested(o.test),
         }));
       }
       return {
@@ -241,10 +259,22 @@ export const resultsView = (ctx) => ({
         questionId: part.questionId,
         title: questionLabel(survey, findQuestion(survey, part.questionId), this.t),
         chart: part.type === 'single' || part.type === 'multi',
+        hasTests: hasRowTests(part),
+        testLine: testLine(part, cmp.groups, text, locale),
+        base: part.type === 'single' || part.type === 'multi' ? this.shareBaseOf(part.questionId) : '',
         rows,
       };
     });
   },
+
+  /** @param {string} questionId choice question @returns {string} what its shares refer to, with the number who skipped it */
+  shareBaseOf(questionId) {
+    const stats = /** @type {any} */ (this.results.questions.find((s) => s.questionId === questionId));
+    return stats ? shareBase(stats, (key, params) => this.reportText(key, params)) : '';
+  },
+
+  /** @param {{ significant: boolean }} row @returns {Record<string, boolean>} */
+  testClass(row) { return { 'survey-builder__cell--significant': row.significant }; },
 
   /** @param {{ deviates: boolean }} c @returns {Record<string, boolean>} */
   cellClass(c) { return { 'survey-builder__cell--deviates': c.deviates }; },
@@ -275,8 +305,8 @@ export const resultsView = (ctx) => ({
   /** @param {Block} b @returns {boolean} single or multiple choice */
   isChoice(b) { return b.stats.type === 'single' || b.stats.type === 'multi'; },
 
-  /** @param {Block} b @returns {Array<{ id: string, text: string, count: number, share: string }>} */
-  optionRows(b) { return b.stats.options.map((/** @type {any} */ o) => ({ id: o.id, text: o.text, count: o.count, share: fmtPct(o.share) })); },
+  /** @param {Block} b @returns {Array<{ id: string, text: string, count: number, share: string, ci: string }>} */
+  optionRows(b) { return b.stats.options.map((/** @type {any} */ o) => ({ id: o.id, text: o.text, count: o.count, share: fmtPct(o.share), ci: fmtShareInterval(o.ci) || '—' })); },
 
   /** @param {Block} b @returns {boolean} the question offers „Sonstiges“ */
   hasOther(b) { return b.question.other === true; },
@@ -284,12 +314,15 @@ export const resultsView = (ctx) => ({
   /** @param {Block} b @returns {string} share of the „Sonstiges“ answers */
   otherShare(b) { return fmtPct(b.stats.n ? b.stats.otherCount / b.stats.n : null); },
 
+  /** @param {Block} b @returns {string} interval of the share of the „Sonstiges“ answers */
+  otherInterval(b) { return fmtShareInterval(b.stats.otherCi) || '—'; },
+
   /**
-   * @param {Block} b @returns {Array<{ id: string, text: string, n: number, mean: string, median: string, dist: string, na: number }>}
+   * @param {Block} b @returns {Array<{ id: string, text: string, n: number, mean: string, ci: string, median: string, dist: string, na: number }>}
    */
   ratingRows(b) {
     return b.stats.rows.map((/** @type {any} */ r) => ({
-      id: r.id, text: r.text, n: r.n, mean: this.num(r.mean, 2), median: this.num(r.median, 1), dist: r.dist.join(' · '), na: r.na,
+      id: r.id, text: r.text, n: r.n, mean: this.num(r.mean, 2), ci: this.meanInterval(r.ci) || '—', median: this.num(r.median, 1), dist: r.dist.join(' · '), na: r.na,
     }));
   },
 

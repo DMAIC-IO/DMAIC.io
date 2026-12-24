@@ -12,6 +12,7 @@ import {
   filterResponses, questionStats, responseRate, ratingRanking, kanoOverview, freeTextSummary, groupComparison,
 } from './stats.js';
 import { legacyResponses } from './answers.js';
+import { withIntervals } from './inference.js';
 import { questionQuality, straightLining } from './quality.js';
 
 /**
@@ -32,7 +33,8 @@ import { questionQuality, straightLining } from './quality.js';
  * @property {string} id  Id der Option
  * @property {string} text  Text der Option
  * @property {number} count  wie oft gewählt
- * @property {number|null} share  Anteil an den Antworten auf die Frage
+ * @property {number|null} share  Anteil an allen, denen die Frage gezeigt wurde
+ * @property {number[]|null} [ci]  95-%-Konfidenzintervall des Anteils, unten und oben
  */
 
 /**
@@ -47,6 +49,7 @@ import { questionQuality, straightLining } from './quality.js';
  * @property {number[]} dist  Häufigkeit der Stufen 1 bis 5
  * @property {number} na  Antworten mit keine Angabe
  * @property {number|null} topShare  Anteil der Bewertungen 4 und 5
+ * @property {number[]|null} [ci]  95-%-Konfidenzintervall des Mittelwerts, unten und oben
  */
 
 /**
@@ -92,6 +95,7 @@ import { questionQuality, straightLining } from './quality.js';
  * @property {OptionStat[]} [options]  Optionen mit Häufigkeit (single, multi)
  * @property {number} [otherCount]  Antworten mit Sonstige-Text (single, multi)
  * @property {TextEntry[]} [otherTexts]  die Sonstige-Texte (single, multi)
+ * @property {number[]|null} [otherCi]  95-%-Konfidenzintervall des Anteils der Sonstige-Texte (single, multi)
  * @property {StatRow[]} [rows]  Zeilen (rating, kano)
  * @property {TextEntry[]} [answers]  die Freitexte (text)
  */
@@ -138,7 +142,7 @@ import { questionQuality, straightLining } from './quality.js';
  * @typedef {object} GroupComparison
  * @property {string} questionId  die Gruppierungsfrage
  * @property {Array<{id: string, text: string, n: number, few: boolean}>} groups  die Gruppen, few bei wenig Antworten
- * @property {object[]} questions  je verglichener Frage die Anteile, Mittelwerte oder Kategorien je Gruppe
+ * @property {object[]} questions  je verglichener Frage die Anteile, Mittelwerte oder Kategorien je Gruppe, mit Konfidenzintervall und Signifikanztest
  */
 
 /**
@@ -231,7 +235,7 @@ export function resultsSnapshot(model, view = model.ui) {
   /** @type {QuestionStat[]} */
   const questions = [];
   for (const { question } of documentOrder(survey)) {
-    const stats = questionStats(survey, question, responses);
+    const stats = withIntervals(questionStats(survey, question, responses));
     if (stats) questions.push(plain(stats.type === 'kano' ? { ...stats, rows: stats.rows.map(kanoRow) } : stats));
   }
   return {

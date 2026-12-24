@@ -225,6 +225,6 @@ export function both(key, json, _before, after) {
  * @param {any} results @returns {any}
  */
 export function asEarlier(results) {
-  const { quality: _quality, straightLined: _straightLined, ...earlier } = copy(results);
-  return earlier;
+  const added = new Set(['quality', 'straightLined', 'ci', 'otherCi', 'intervals', 'test']);
+  return JSON.parse(JSON.stringify(results, (key, value) => (added.has(key) ? undefined : value)));
 }

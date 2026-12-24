@@ -45,6 +45,8 @@ export const PROCEDURES = [
 
   { id: 'kano-classification', engine: 'kano-engine', fixtures: ['kano/classification.json'] },
   { id: 'kano-aggregation', engine: 'kano-engine', fixtures: ['kano/aggregation.json'] },
+
+  { id: 'survey-comparison', engine: null, fixtures: fx('survey/comparison') },
 ];
 
 /**

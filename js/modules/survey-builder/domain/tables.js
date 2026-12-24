@@ -35,6 +35,18 @@ const text = (key, label) => ({ key, label, type: 'text' });
 /** @param {string} key @param {string} label @returns {TableColumn} */
 const numeric = (key, label) => ({ key, label, type: 'numeric' });
 
+/** @param {ReadonlyArray<number>|null|undefined} ci @returns {[number|null, number|null]} the two bounds */
+const bounds = (ci) => [num(ci?.[0]), num(ci?.[1])];
+
+/** @param {Evaluation} e @returns {TableColumn[]} the two bounds of a 95 % interval */
+const boundColumns = ({ t }) => [numeric('ciLower', t('report.colCiLower')), numeric('ciUpper', t('report.colCiUpper'))];
+
+/** @param {Evaluation} e @returns {TableColumn[]} p-value and tested n */
+const testColumns = ({ t }) => [numeric('p', t('report.colP')), numeric('pN', t('report.colTestedN'))];
+
+/** @param {any} test @returns {Array<number|null>} */
+const testCells = (test) => [num(test?.pValue), test?.method ? num(test.n) : null];
+
 /** @param {Evaluation} e @param {string|null} code @returns {string} */
 const category = ({ t }, code) => catLabel(code, (key) => t(`kano.${key}`));
 
@@ -131,23 +143,27 @@ export const surveyTables = {
     if (raw.type === 'rating') {
       return {
         title,
-        columns: [text('item', t('report.colItem')), ...groups(numeric), numeric('mean', t('report.colMean'))],
-        rows: raw.rows.map((/** @type {any} */ row) => [row.text, ...row.cells.map((/** @type {any} */ c) => num(c.mean)), num(row.overall)]),
+        columns: [text('item', t('report.colItem')), ...groups(numeric), numeric('mean', t('report.colMean')), ...testColumns(e)],
+        rows: raw.rows.map((/** @type {any} */ row) => [
+          row.text, ...row.cells.map((/** @type {any} */ c) => num(c.mean)), num(row.overall), ...testCells(row.test),
+        ]),
       };
     }
     if (raw.type === 'kano') {
       return {
         title,
-        columns: [text('item', t('report.colItem')), ...groups(text)],
+        columns: [text('item', t('report.colItem')), ...groups(text), ...testColumns(e)],
         rows: raw.rows.map((/** @type {any} */ row) => [
           row.text, ...row.categories.map((/** @type {string|null} */ c) => (c ? category(e, c) : null)),
+          ...testCells(row.test),
         ]),
       };
     }
     return {
       title,
-      columns: [text('item', t('colOption')), ...groups(numeric)],
-      rows: raw.options.map((/** @type {any} */ o) => [o.text, ...o.shares.map(num)]),
+      // A single choice has one test for all options: the same figures in every row.
+      columns: [text('item', t('colOption')), ...groups(numeric), ...testColumns(e)],
+      rows: raw.options.map((/** @type {any} */ o) => [o.text, ...o.shares.map(num), ...testCells(o.test ?? raw.test)]),
     };
   },
 
@@ -160,11 +176,11 @@ export const surveyTables = {
     if (!b) return null;
     const { t } = e;
     const s = b.stats;
-    const rows = s.options.map((/** @type {any} */ o) => [o.text, num(o.count), num(o.share)]);
-    if (b.question.other === true) rows.push([t('answerOther'), num(s.otherCount), s.n ? num(s.otherCount / s.n) : null]);
+    const rows = s.options.map((/** @type {any} */ o) => [o.text, num(o.count), num(o.share), ...bounds(o.ci)]);
+    if (b.question.other === true) rows.push([t('answerOther'), num(s.otherCount), s.n ? num(s.otherCount / s.n) : null, ...bounds(s.otherCi)]);
     return {
       title: b.title,
-      columns: [text('option', t('colOption')), numeric('count', t('colCount')), numeric('share', t('colShare'))],
+      columns: [text('option', t('colOption')), numeric('count', t('colCount')), numeric('share', t('colShare')), ...boundColumns(e)],
       rows,
     };
   },
@@ -184,9 +200,9 @@ export const surveyTables = {
         text('item', t('report.colItem')), numeric('n', t('report.colN')), numeric('mean', t('report.colMean')),
         numeric('median', t('report.colMedian')),
         ...[1, 2, 3, 4, 5].map((value) => numeric(`count${value}`, t('colDistValue', { value }))),
-        numeric('na', t('report.colNa')),
+        numeric('na', t('report.colNa')), ...boundColumns(e),
       ],
-      rows: b.stats.rows.map((/** @type {any} */ r) => [r.text, num(r.n), num(r.mean), num(r.median), ...r.dist.map(num), num(r.na)]),
+      rows: b.stats.rows.map((/** @type {any} */ r) => [r.text, num(r.n), num(r.mean), num(r.median), ...r.dist.map(num), num(r.na), ...bounds(r.ci)]),
     };
   },
 

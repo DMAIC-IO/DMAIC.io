@@ -51,7 +51,19 @@ async function exportFiles(h, fmt) {
  * @param {string} html @returns {string}
  */
 function asEarlierReport(html) {
-  return html.replace(/<section data-section="quality">[\s\S]*?<\/section>\n/, '');
+  const [before, questions = ''] = html
+    .replace(/<section data-section="quality">[\s\S]*?<\/section>\n/, '')
+    .split(/(?=<section data-section="questions">)/);
+  const cell = '<td class="num">[^<]*<\\/td>';
+  const at = before.indexOf('<section data-section="groups">');
+  const groups = at < 0 ? '' : before.slice(at)
+    .replace(/(<td class="num[^>]*>[^<]*) <span class="few">[^<]*<\/span>/g, '$1')
+    .replace(/(<\/table>)(\n<p class="meta">[^<]*<\/p>)+/g, '$1');
+  return (at < 0 ? before : before.slice(0, at)) + groups + questions
+    .replace(/<table><thead><tr><th><\/th><th><\/th><th><\/th><th>[^<]*<\/th><th><\/th><\/tr><\/thead>/g, '<table>')
+    .replaceAll(`<th>${de('report.colCi')}</th>`, '')
+    .replace(new RegExp(`(<tr><td>[^<]*<\\/td>${cell}${cell})<td class="num">(?:—|[^<]*–[^<]*)<\\/td>`, 'g'), '$1')
+    .replace(/(<\/table>)\n<p class="meta">[^<]*<\/p>/g, '$1');
 }
 
 /** Compares two texts; a difference is reported with the text around its first place. */

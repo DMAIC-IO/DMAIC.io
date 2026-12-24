@@ -502,7 +502,8 @@
       "id": "Die Id der Option.",
       "text": "Die Antwortoption.",
       "count": "Wie oft sie gewählt wurde.",
-      "share": "Ihr Anteil an den Antworten auf die Frage."
+      "share": "Ihr Anteil an allen, denen die Frage gezeigt wurde. Wer sie übersprungen hat, zählt mit.",
+      "ci": "95-%-Konfidenzintervall des Anteils (exakt nach Clopper-Pearson): Über viele solche Befragungen enthalten 95 von 100 dieser Bereiche den wahren Anteil."
     },
     "StatRow": {
       "id": "Die Id der Zeile.",
@@ -513,6 +514,7 @@
       "dist": "Wie oft jede Stufe von 1 bis 5 gewählt wurde.",
       "na": "Wie oft keine Angabe gewählt wurde.",
       "topShare": "Anteil der Bewertungen 4 und 5.",
+      "ci": "95-%-Konfidenzintervall des Mittelwerts (t-Verteilung), begrenzt auf die Skala von 1 bis 5. Es fehlt bei weniger als zwei Bewertungen und wenn alle gleich sind.",
       "counts": "Wie viele Antworten in jede Kano-Kategorie M, O, A, I, R und Q fallen.",
       "unanswered": "Wie viele Antworten sich nicht einordnen ließen.",
       "category": "Die Kano-Kategorie der Zeile, aus den Antwortpaaren ermittelt.",
@@ -535,6 +537,7 @@
       "options": "Die Optionen mit Häufigkeit und Anteil (Einfach- und Mehrfachauswahl).",
       "otherCount": "Wie viele Antworten einen Sonstige-Text tragen.",
       "otherTexts": "Die Sonstige-Texte.",
+      "otherCi": "95-%-Konfidenzintervall des Anteils der Sonstige-Texte (Einfach- und Mehrfachauswahl).",
       "rows": "Die Zeilen mit ihren Kennzahlen (Bewertung und Kano).",
       "answers": "Die Freitexte (Freitextfrage)."
     },
@@ -565,7 +568,7 @@
     "GroupComparison": {
       "questionId": "Die Einfachauswahl-Frage, nach der gruppiert wird.",
       "groups": "Die Gruppen mit Antwortzahl; few markiert wenig Antworten.",
-      "questions": "Je verglichener Frage die Anteile, Mittelwerte oder Kategorien je Gruppe."
+      "questions": "Je verglichener Frage die Anteile, Mittelwerte oder Kategorien je Gruppe, mit 95-%-Konfidenzintervall und Signifikanztest (Verfahren, p-Wert nach Holm, getestete Antworten, ausgelassene Gruppen)."
     },
     "QuestionQuality": {
       "questionId": "Die Frage.",

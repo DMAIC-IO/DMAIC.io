@@ -98,3 +98,85 @@ export function fmtNum(value, decimals, locale) {
   if (value === null || value === undefined) return '—';
   return Number(value).toLocaleString(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 }
+
+/**
+ * @param {ReadonlyArray<number>|null|undefined} ci lower and upper bound of a share
+ * @returns {string} "12–65 %", '' without an interval
+ */
+export function fmtShareInterval(ci) {
+  return ci ? `${Math.round(ci[0] * 100)}–${fmtPct(ci[1])}` : '';
+}
+
+/**
+ * @param {ReadonlyArray<number>|null|undefined} ci lower and upper bound of a mean
+ * @param {string} locale
+ * @returns {string} "2,33–3,85", '' without an interval
+ */
+export function fmtMeanInterval(ci, locale) {
+  return ci ? `${fmtNum(ci[0], 2, locale)}–${fmtNum(ci[1], 2, locale)}` : '';
+}
+
+/**
+ * @param {number|null} p @param {string} locale
+ * @returns {string} three decimals, "< 0,001" below, '—' without a test
+ */
+export function fmtP(p, locale) {
+  return p !== null && p < 0.001 ? `< ${fmtNum(0.001, 3, locale)}` : fmtNum(p, 3, locale);
+}
+
+/** Text key under `report.*` per test. @type {Record<string, string>} */
+const METHOD_KEYS = { fisher: 'testFisher', 'chi-square': 'testChiSquare', 'kruskal-wallis': 'testKruskal' };
+
+/**
+ * What to know about one test: significance, tested n, groups left out,
+ * doubt about the approximation; or why there is no test.
+ * @param {import('./inference.js').GroupTest} test
+ * @param {ReadonlyArray<{ id: string, text: string }>} groups
+ * @param {(key: string, params?: object) => string} t texts of `report.*`
+ * @returns {string}
+ */
+export function testNote(test, groups, t) {
+  if (test.reason) return t(test.reason === 'groups' ? 'testFewGroups' : 'testConstant');
+  const out = [];
+  if (test.significant) out.push(t('testSignificant'));
+  out.push(t('nResponses', { n: test.n }));
+  if (test.leftOut.length) out.push(t('testLeftOut', { groups: groups.filter((g) => test.leftOut.includes(g.id)).map((g) => g.text).join(', ') }));
+  if (test.approximate) out.push(t('testApproximate'));
+  return out.join(' · ');
+}
+
+/**
+ * The line under the table of one compared question: the test of a single
+ * choice, or which tests the p-values of the rows come from.
+ * @param {any} part question of the comparison
+ * @param {ReadonlyArray<{ id: string, text: string }>} groups
+ * @param {(key: string, params?: object) => string} t texts of `report.*`
+ * @param {string} locale
+ * @returns {string}
+ */
+export function testLine(part, groups, t, locale) {
+  const tests = part.test ? [part.test] : (part.options ?? part.rows).map((/** @type {any} */ row) => row.test);
+  const methods = [...new Set(tests.map((/** @type {any} */ x) => x.method).filter(Boolean))].map((m) => t(METHOD_KEYS[m])).join(' / ');
+  if (!methods) return tests.length ? t(tests.some((/** @type {any} */ x) => x.reason === 'groups') ? 'testFewGroups' : 'testConstant') : '';
+  return part.test
+    ? t('testSingle', { method: methods, p: fmtP(part.test.pValue, locale), note: testNote(part.test, groups, t) })
+    : t('testRows', { method: methods });
+}
+
+/**
+ * Do the rows of a compared question carry p-values?
+ * @param {any} part question of the comparison @returns {boolean} at least one row was tested
+ */
+export function hasRowTests(part) {
+  return (part.options ?? part.rows).some((/** @type {any} */ row) => row.test?.method);
+}
+
+/**
+ * What the shares of a choice question refer to.
+ * @param {{ n: number, answered: number }} stats @param {(key: string, params?: object) => string} t texts of `report.*`
+ * @returns {string} with the number of those who skipped it, if any
+ */
+export function shareBase(stats, t) {
+  const skipped = stats.n - stats.answered;
+  return skipped > 0 ? t('shareBaseSkipped', { skipped }) : t('shareBase');
+}

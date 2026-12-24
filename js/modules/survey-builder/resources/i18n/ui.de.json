@@ -172,6 +172,7 @@
   "groupHead": "{group} (n = {n})",
   "groupHeadFew": "{group} (n = {n}, wenig Antworten)",
   "overallMean": "Ø {mean}",
+  "pValueHelp": "Wahrscheinlichkeit, mindestens so große Unterschiede zwischen den Gruppen zu sehen, wenn es in Wahrheit keine gibt. Die Werte sind innerhalb der Frage nach Holm korrigiert, weil mehrere Zeilen zugleich geprüft werden; über mehrere Fragen hinweg wird nicht korrigiert. Gruppen unter 5 Antworten bleiben außen vor.",
   "reportWithNames": "Freitexte mit Namen",
   "fileReport": "Bericht",
   "runner": {
@@ -249,7 +250,24 @@
     "colCompleteness": "Vollständigkeit",
     "colStraight": "überall gleich bewertet",
     "colChecked": "davon prüfbar",
-    "straightOf": "{straight} von {checked}"
+    "straightOf": "{straight} von {checked}",
+    "colCi": "95-%-KI",
+    "colCiLower": "95-%-KI unten",
+    "colCiUpper": "95-%-KI oben",
+    "colP": "p-Wert (Holm)",
+    "colTestedN": "getestetes n",
+    "shareBase": "Anteile an allen, denen die Frage gezeigt wurde.",
+    "shareBaseSkipped": "Anteile an allen, denen die Frage gezeigt wurde; davon ohne Antwort: {skipped}.",
+    "testFisher": "Exakter Test nach Fisher",
+    "testChiSquare": "Chi-Quadrat-Test",
+    "testKruskal": "Kruskal-Wallis-Test",
+    "testSignificant": "signifikant",
+    "testLeftOut": "ohne {groups} (unter 5 Antworten)",
+    "testApproximate": "Näherung unsicher (kleine erwartete Häufigkeiten)",
+    "testFewGroups": "Kein Signifikanztest: Dafür braucht es mindestens zwei Gruppen mit je 5 Antworten.",
+    "testConstant": "Kein Signifikanztest: Alle Antworten sind gleich.",
+    "testSingle": "{method} über alle Optionen, nur beantwortete Fragen: p = {p} · {note}",
+    "testRows": "{method} je Zeile. Die p-Werte sind innerhalb der Frage nach Holm korrigiert; unter 0,05 gilt ein Unterschied als signifikant."
   },
   "invariants": {
     "uniqueIds": "Jede id eines Abschnitts, einer Frage, einer Option, einer Zeile, eines Empfängers und einer Antwort kommt nur einmal vor.",

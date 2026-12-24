@@ -32211,7 +32211,12 @@ export const API_REGISTRY = {
                   },
                   "share": {
                     "type": "number|null",
-                    "help": "Anteil an den Antworten auf die Frage"
+                    "help": "Anteil an allen, denen die Frage gezeigt wurde"
+                  },
+                  "ci": {
+                    "type": "number[]|null",
+                    "help": "95-%-Konfidenzintervall des Anteils, unten und oben",
+                    "optional": true
                   }
                 }
               },
@@ -32239,6 +32244,11 @@ export const API_REGISTRY = {
                     "help": "der Text"
                   }
                 }
+              },
+              "otherCi": {
+                "type": "number[]|null",
+                "help": "95-%-Konfidenzintervall des Anteils der Sonstige-Texte (single, multi)",
+                "optional": true
               },
               "rows": {
                 "type": "StatRow[]",
@@ -32281,6 +32291,11 @@ export const API_REGISTRY = {
                   "topShare": {
                     "type": "number|null",
                     "help": "Anteil der Bewertungen 4 und 5",
+                    "optional": true
+                  },
+                  "ci": {
+                    "type": "number[]|null",
+                    "help": "95-%-Konfidenzintervall des Mittelwerts, unten und oben",
                     "optional": true
                   },
                   "counts": {
@@ -32455,7 +32470,7 @@ export const API_REGISTRY = {
               },
               "questions": {
                 "type": "object[]",
-                "help": "je verglichener Frage die Anteile, Mittelwerte oder Kategorien je Gruppe"
+                "help": "je verglichener Frage die Anteile, Mittelwerte oder Kategorien je Gruppe, mit Konfidenzintervall und Signifikanztest"
               }
             }
           },

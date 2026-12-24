@@ -13,6 +13,8 @@ import {
   filterResponses, questionStats, responseRate, ratingRanking,
   kanoOverview, freeTextSummary, groupComparison,
 } from './stats.js';
+import { withIntervals } from './inference.js';
+import { fmtMeanInterval, fmtP, fmtShareInterval, hasRowTests, shareBase, testLine, testNote } from './labels.js';
 import { questionQuality } from './quality.js';
 import { localeOf } from '../../../core/locale.js';
 
@@ -57,6 +59,8 @@ export const REPORT_KEYS = [
   'kanoTitle', 'colCategory', 'colBetter', 'colWorse', 'colImportance', 'freeText', 'groupsTitle', 'fewResponses',
   'differs', 'questionsTitle', 'nResponses', 'other', 'filter', 'noResponses', 'meanShort',
   'qualityTitle', 'colQuestion', 'colSeen', 'colComplete', 'colPartial', 'colEmpty', 'colCompleteness', 'colStraight', 'straightOf',
+  'colCi', 'colP', 'shareBase', 'shareBaseSkipped', 'testFisher', 'testChiSquare', 'testKruskal', 'testSignificant', 'testLeftOut',
+  'testApproximate', 'testFewGroups', 'testConstant', 'testSingle', 'testRows',
 ];
 
 /**
@@ -97,6 +101,9 @@ export function buildReportHtml(data, strings, options) {
   const catLabel = (c) => (c ? e(strings.cat?.[c] || c) : '—');
 
   const responses = filterResponses(survey, data.responses, options.filter);
+  /** @param {string} key @param {object} [params] @returns {string} */
+  const text = (key, params = {}) => fill(strings[key], params);
+  const small = (s) => (s ? ` <span class="few">${e(s)}</span>` : '');
   const title = survey.title || strings.untitled || '';
   const out = [];
 
@@ -154,19 +161,26 @@ export function buildReportHtml(data, strings, options) {
     const head = cmp.groups.map((g) => `<th>${e(g.text)} <span class="few">(${e(fill(strings.nResponses, { n: g.n }))}${g.few ? `, ${e(strings.fewResponses)}` : ''})</span></th>`).join('');
     out.push('<section data-section="groups">', `<h2>${e(fill(strings.groupsTitle, { question: gq.text }))}</h2>`);
     for (const part of cmp.questions) {
-      out.push(`<h3>${e(findQuestion(survey, part.questionId).text)}</h3><table><thead><tr><th></th>${head}</tr></thead><tbody>`);
+      const tested = hasRowTests(part);
+      const testCell = (test) => (tested ? `<td class="num${test.significant ? ' deviates' : ''}">${e(fmtP(test.pValue, locale))}${small(testNote(test, cmp.groups, text))}</td>` : '');
+      out.push(`<h3>${e(findQuestion(survey, part.questionId).text)}</h3><table><thead><tr><th></th>${head}${tested ? `<th>${e(strings.colP)}</th>` : ''}</tr></thead><tbody>`);
       if (part.type === 'single' || part.type === 'multi') {
-        for (const o of part.options) out.push(`<tr><td>${e(o.text)}</td>${o.shares.map((s) => `<td class="num">${pct(s)}</td>`).join('')}</tr>`);
+        for (const o of part.options) out.push(`<tr><td>${e(o.text)}</td>${o.shares.map((s, i) => `<td class="num">${pct(s)}${small(fmtShareInterval(o.intervals[i]))}</td>`).join('')}${testCell(o.test)}</tr>`);
       } else if (part.type === 'rating') {
         for (const row of part.rows) {
-          out.push(`<tr><td>${e(row.text)} <span class="few">(${e(fill(strings.meanShort, { value: num(row.overall, 2) }))})</span></td>${row.cells.map((c) => `<td class="num${c.deviates ? ' deviates' : ''}"${c.deviates ? ' data-deviates="1"' : ''}>${num(c.mean, 2)}</td>`).join('')}</tr>`);
+          out.push(`<tr><td>${e(row.text)} <span class="few">(${e(fill(strings.meanShort, { value: num(row.overall, 2) }))})</span></td>${row.cells.map((c) => `<td class="num${c.deviates ? ' deviates' : ''}"${c.deviates ? ' data-deviates="1"' : ''}>${num(c.mean, 2)}${small(fmtMeanInterval(c.ci, locale))}</td>`).join('')}${testCell(row.test)}</tr>`);
         }
       } else {
         for (const row of part.rows) {
-          out.push(`<tr${row.differs ? ' class="differs"' : ''}><td>${e(row.text)}${row.differs ? ` <span class="few">(${e(strings.differs)})</span>` : ''}</td>${row.categories.map((c) => `<td>${catLabel(c)}</td>`).join('')}</tr>`);
+          out.push(`<tr${row.differs ? ' class="differs"' : ''}><td>${e(row.text)}${row.differs ? ` <span class="few">(${e(strings.differs)})</span>` : ''}</td>${row.categories.map((c) => `<td>${catLabel(c)}</td>`).join('')}${testCell(row.test)}</tr>`);
         }
       }
       out.push('</tbody></table>');
+      if (part.type === 'single' || part.type === 'multi') {
+        out.push(`<p class="meta">${e(shareBase(questionStats(survey, findQuestion(survey, part.questionId), responses), text))}</p>`);
+      }
+      const line = testLine(part, cmp.groups, text, locale);
+      if (line) out.push(`<p class="meta">${e(line)}</p>`);
     }
     out.push('</section>');
   }
@@ -174,22 +188,22 @@ export function buildReportHtml(data, strings, options) {
   // ── All questions ──
   out.push('<section data-section="questions">', `<h2>${e(strings.questionsTitle)}</h2>`);
   documentOrder(survey).forEach(({ question: q }) => {
-    const s = questionStats(survey, q, responses);
+    const s = withIntervals(questionStats(survey, q, responses));
     if (!s) return;
     out.push(`<article data-question-id="${e(q.id)}"><h3>${e(q.text)}</h3><p class="meta">${e(fill(strings.nResponses, { n: s.n }))}</p>`);
     if (s.type === 'single' || s.type === 'multi') {
-      out.push('<table><tbody>');
-      for (const o of s.options) out.push(`<tr><td>${e(o.text)}</td><td class="num">${o.count}</td><td class="num">${pct(o.share)}</td><td>${bar(o.share)}</td></tr>`);
-      out.push('</tbody></table>');
+      out.push(`<table><thead><tr><th></th><th></th><th></th><th>${e(strings.colCi)}</th><th></th></tr></thead><tbody>`);
+      for (const o of s.options) out.push(`<tr><td>${e(o.text)}</td><td class="num">${o.count}</td><td class="num">${pct(o.share)}</td><td class="num">${fmtShareInterval(o.ci) || '—'}</td><td>${bar(o.share)}</td></tr>`);
+      out.push('</tbody></table>', `<p class="meta">${e(shareBase(s, text))}</p>`);
       if (s.otherTexts.length) {
         out.push(`<p>${e(strings.other)}:</p><ul class="texts">`);
         for (const t of s.otherTexts) out.push(`<li>${e(t.text)}${who(t.recipientId)}</li>`);
         out.push('</ul>');
       }
     } else if (s.type === 'rating') {
-      out.push(`<table><thead><tr><th>${e(strings.colItem)}</th><th>${e(strings.colN)}</th><th>${e(strings.colMean)}</th><th>${e(strings.colMedian)}</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>${e(strings.colNa)}</th><th></th></tr></thead><tbody>`);
+      out.push(`<table><thead><tr><th>${e(strings.colItem)}</th><th>${e(strings.colN)}</th><th>${e(strings.colMean)}</th><th>${e(strings.colCi)}</th><th>${e(strings.colMedian)}</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>${e(strings.colNa)}</th><th></th></tr></thead><tbody>`);
       for (const r of s.rows) {
-        out.push(`<tr><td>${e(r.text)}</td><td class="num">${r.n}</td><td class="num">${num(r.mean, 2)}</td><td class="num">${num(r.median, 1)}</td>${r.dist.map((c) => `<td class="num">${c}</td>`).join('')}<td class="num">${r.na}</td><td>${bar(r.mean === null ? 0 : r.mean / 5)}</td></tr>`);
+        out.push(`<tr><td>${e(r.text)}</td><td class="num">${r.n}</td><td class="num">${num(r.mean, 2)}</td><td class="num">${fmtMeanInterval(r.ci, locale) || '—'}</td><td class="num">${num(r.median, 1)}</td>${r.dist.map((c) => `<td class="num">${c}</td>`).join('')}<td class="num">${r.na}</td><td>${bar(r.mean === null ? 0 : r.mean / 5)}</td></tr>`);
       }
       out.push('</tbody></table>');
     } else if (s.type === 'kano') {

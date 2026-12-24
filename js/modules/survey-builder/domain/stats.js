@@ -10,6 +10,7 @@
 
 import { documentOrder, findQuestion, isVisible, answerHasOption } from './conditions.js';
 import { isRecipientSent } from './recipients.js';
+import { adjusted, countsTest, ratingsTest, withIntervals } from './inference.js';
 import { evaluate, classify } from '../../../engines/kano-engine.js';
 import { ROLE } from '../../../core/datagrid/datagrid-roles.js';
 
@@ -241,7 +242,10 @@ export function freeTextSummary(survey, responses, responseKeys) {
 
 /**
  * Group comparison by one `single` question. Apply the filter
- * first (`filterResponses`), then pass the result here.
+ * first (`filterResponses`), then pass the result here. A `single` question
+ * has one test over those who answered it (`test` of the question); an option
+ * of a `multi`, a rating row and a Kano row have one each, adjusted after Holm
+ * within the question. A `multi` option is tested over the base of its share.
  * @param {object} survey
  * @param {object[]} responses
  * @param {string} groupByQuestionId
@@ -254,33 +258,46 @@ export function groupComparison(survey, responses, groupByQuestionId) {
     const members = responses.filter((r) => isVisible(gq, r.answers, survey) && r.answers?.[gq.id] === o.id);
     return { id: o.id, text: o.text, n: members.length, few: members.length < FEW_RESPONSES, members };
   });
+  const groupIds = groups.map((g) => g.id);
   const questions = [];
   for (const { question: q } of documentOrder(survey)) {
     if (q.id === gq.id || !COMPARED.includes(q.type)) continue;
     const overall = questionStats(survey, q, responses);
-    const per = groups.map((g) => questionStats(survey, q, g.members));
+    const per = groups.map((g) => withIntervals(questionStats(survey, q, g.members)));
     if (q.type === 'single' || q.type === 'multi') {
+      const multi = q.type === 'multi';
+      const tests = multi
+        ? adjusted(q.options.map((_o, i) => countsTest(groupIds, per.map((p) => [p.options[i].count, p.n - p.options[i].count]))))
+        : adjusted([countsTest(groupIds, per.map((p) => [...p.options.map((o) => o.count), p.otherCount]))]);
       questions.push({
         type: q.type, questionId: q.id, text: q.text,
-        options: q.options.map((o, i) => ({ id: o.id, text: o.text, shares: per.map((p) => p.options[i].share) })),
+        options: q.options.map((o, i) => ({
+          id: o.id, text: o.text, shares: per.map((p) => p.options[i].share), intervals: per.map((p) => p.options[i].ci),
+          ...(multi ? { test: tests[i] } : {}),
+        })),
+        ...(multi ? {} : { test: tests[0] }),
       });
     } else if (q.type === 'rating') {
+      const tests = adjusted(q.rows.map((_row, i) => ratingsTest(groupIds, per.map((p) => p.rows[i].dist))));
       questions.push({
         type: 'rating', questionId: q.id, text: q.text,
         rows: overall.rows.map((row, i) => ({
           id: row.id, text: row.text, overall: row.mean,
           cells: per.map((p) => {
             const m = p.rows[i].mean;
-            return { mean: m, deviates: m !== null && row.mean !== null && Math.abs(m - row.mean) >= DEVIATION - 1e-9 };
+            return { mean: m, ci: p.rows[i].ci, deviates: m !== null && row.mean !== null && Math.abs(m - row.mean) >= DEVIATION - 1e-9 };
           }),
+          test: tests[i],
         })),
       });
     } else {
+      const counts = (p, row) => Object.values(p.rows.find((x) => x.id === row.id)?.counts ?? {});
+      const tests = adjusted(q.rows.map((row) => countsTest(groupIds, per.map((p) => counts(p, row)))));
       questions.push({
         type: 'kano', questionId: q.id, text: q.text,
-        rows: q.rows.map((row) => {
+        rows: q.rows.map((row, i) => {
           const categories = per.map((p) => p.rows.find((x) => x.id === row.id)?.category ?? null);
-          return { id: row.id, text: row.text, categories, differs: new Set(categories.filter(Boolean)).size > 1 };
+          return { id: row.id, text: row.text, categories, differs: new Set(categories.filter(Boolean)).size > 1, test: tests[i] };
         }),
       });
     }

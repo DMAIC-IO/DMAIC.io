@@ -409,6 +409,10 @@
   font-weight: 600;
 }
 
+.survey-builder__cell--significant {
+  font-weight: 600;
+}
+
 .survey-builder__row--differs td {
   background: color-mix(in srgb, var(--color-warning) 12%, transparent);
 }

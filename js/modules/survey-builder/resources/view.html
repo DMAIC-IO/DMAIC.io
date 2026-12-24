@@ -504,6 +504,7 @@
                     <template x-for="g in groupHeads" :key="g.id">
                       <th x-text="g.label"></th>
                     </template>
+                    <th x-show="part.hasTests"><span data-help-key="modules.survey-builder.pValueHelp" x-text="t('report.colP')"></span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -514,8 +515,15 @@
                         <span class="survey-builder__hint" data-ref="note" x-text="row.note"></span>
                       </td>
                       <template x-for="c in row.cells" :key="c.key">
-                        <td data-ref="cell" :class="cellClass(c)" x-text="c.text"></td>
+                        <td :class="cellClass(c)">
+                          <span data-ref="cell" x-text="c.text"></span>
+                          <span class="survey-builder__hint" data-ref="cellCi" x-show="c.ci" x-text="c.ci"></span>
+                        </td>
                       </template>
+                      <td data-ref="test" x-show="part.hasTests" :class="testClass(row)">
+                        <span data-ref="p" x-text="row.p"></span>
+                        <span class="survey-builder__hint" data-ref="testNote" x-text="row.testNote"></span>
+                      </td>
                     </tr>
                   </template>
                 </tbody>
@@ -526,6 +534,8 @@
                 </div>
               </template>
               </div>
+              <p class="survey-builder__hint" data-ref="groupBase" x-show="part.base" x-text="part.base"></p>
+              <p class="survey-builder__counts" data-ref="testLine" x-text="part.testLine"></p>
             </div>
           </template>
         </section>
@@ -540,22 +550,25 @@
                 <div class="survey-builder__block-body" :class="sideClass(questionCharts(b))">
                   <div class="survey-builder__block-main" x-table-export:b="choiceTableExport">
                   <table class="dmike-table survey-builder__stats">
-                    <thead><tr><th><span data-help-key="modules.survey-builder.types.OptionStat.text" x-text="t('colOption')"></span></th><th><span data-help-key="modules.survey-builder.types.OptionStat.count" x-text="t('colCount')"></span></th><th><span data-help-key="modules.survey-builder.types.OptionStat.share" x-text="t('colShare')"></span></th></tr></thead>
+                    <thead><tr><th><span data-help-key="modules.survey-builder.types.OptionStat.text" x-text="t('colOption')"></span></th><th><span data-help-key="modules.survey-builder.types.OptionStat.count" x-text="t('colCount')"></span></th><th><span data-help-key="modules.survey-builder.types.OptionStat.share" x-text="t('colShare')"></span></th><th><span data-help-key="modules.survey-builder.types.OptionStat.ci" x-text="t('report.colCi')"></span></th></tr></thead>
                     <tbody>
                       <template x-for="o in optionRows(b)" :key="o.id">
                         <tr :data-option-id="o.id">
                           <td data-ref="option" x-text="o.text"></td>
                           <td data-ref="count" x-text="o.count"></td>
                           <td data-ref="share" x-text="o.share"></td>
+                          <td class="survey-builder__nowrap" data-ref="ci" x-text="o.ci"></td>
                         </tr>
                       </template>
                       <tr data-option-id="__other" x-show="hasOther(b)">
                         <td data-ref="option" x-text="t('answerOther')"></td>
                         <td data-ref="count" x-text="b.stats.otherCount"></td>
                         <td data-ref="share" x-text="otherShare(b)"></td>
+                        <td class="survey-builder__nowrap" data-ref="ci" x-text="otherInterval(b)"></td>
                       </tr>
                     </tbody>
                   </table>
+                  <p class="survey-builder__hint" data-ref="shareBase" x-text="shareBaseOf(b.key)"></p>
                   <div x-show="hasOtherTexts(b)">
                     <div class="survey-builder__subtitle" x-text="t('otherTitle')"></div>
                     <ul class="survey-builder__texts" data-ref="otherAnswers">
@@ -585,7 +598,7 @@
                     <thead>
                       <tr>
                         <th><span data-help-key="modules.survey-builder.types.StatRow.text" x-text="t('report.colItem')"></span></th><th><span data-help-key="modules.survey-builder.types.StatRow.n" x-text="t('report.colN')"></span></th>
-                        <th><span data-help-key="modules.survey-builder.types.StatRow.mean" x-text="t('report.colMean')"></span></th><th><span data-help-key="modules.survey-builder.types.StatRow.median" x-text="t('report.colMedian')"></span></th>
+                        <th><span data-help-key="modules.survey-builder.types.StatRow.mean" x-text="t('report.colMean')"></span></th><th><span data-help-key="modules.survey-builder.types.StatRow.ci" x-text="t('report.colCi')"></span></th><th><span data-help-key="modules.survey-builder.types.StatRow.median" x-text="t('report.colMedian')"></span></th>
                         <th><span data-help-key="modules.survey-builder.types.StatRow.dist" x-text="t('colDist')"></span></th><th><span data-help-key="modules.survey-builder.types.StatRow.na" x-text="t('report.colNa')"></span></th>
                       </tr>
                     </thead>
@@ -595,6 +608,7 @@
                           <td x-text="r.text"></td>
                           <td data-ref="n" x-text="r.n"></td>
                           <td data-ref="mean" x-text="r.mean"></td>
+                          <td class="survey-builder__nowrap" data-ref="ci" x-text="r.ci"></td>
                           <td data-ref="median" x-text="r.median"></td>
                           <td class="survey-builder__nowrap" data-ref="dist" x-text="r.dist"></td>
                           <td data-ref="na" x-text="r.na"></td>
