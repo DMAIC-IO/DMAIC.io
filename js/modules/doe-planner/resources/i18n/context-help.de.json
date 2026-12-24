@@ -574,7 +574,7 @@
     "completePhase": {
       "help": "Die aktive Phase abschließen: Plan und die Werte der ersten Zielgröße werden in der Phase gespeichert, danach beginnt je nach Entscheidung eine neue Phase oder das Projekt endet. Die Oberfläche fragt vorher nach; die API führt die Aktion ohne Rückfrage aus. Eine schon entschiedene Phase lehnt die Aktion ab.",
       "params": {
-        "decision": "recenter (neue Phase um den besten Versuchspunkt, Schrittweiten bleiben), repeat (neue Phase mit denselben Faktorstufen) oder stop (Projekt abschließen, keine weitere Phase).",
+        "decision": "recenter (neue Phase um den besten Lauf bei den Faktorstufen dieser Phase, Schrittweiten bleiben), repeat (neue Phase mit denselben Faktorstufen) oder stop (Projekt abschließen, keine weitere Phase).",
         "yValues": "Die Werte je Zielgröße und Lauf beim Abschluss, für die EVOP-Auswertung; null oder weggelassen speichert keine.",
         "command": "Das Kommando als ein Objekt mit decision und wahlweise yValues."
       }

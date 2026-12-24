@@ -21,7 +21,7 @@ import { activeTerms, isOptimal, modelTerms } from './design.js';
 import { configSignature, designSignature } from './signatures.js';
 import { experimentOf } from './experiment.js';
 import { designFor } from './generate.js';
-import { evaluateDesign, computeEVOPEffects, recenteredFactors } from './analysis.js';
+import { evaluateDesign, computeEVOPEffects, evopSetting, recenteredFactors } from './analysis.js';
 import { DESIGNS } from './designs/registry.js';
 import fracType from './designs/frac.js';
 import taguchiType from './designs/taguchi.js';
@@ -235,7 +235,7 @@ function openPhase(m, cycleNumber, doeName) {
 }
 
 /**
- * Opens the next phase: re-centered on the best run of all closed cycles, or with the same levels.
+ * Opens the next phase: re-centered on the best run at the levels of the phase just closed, or with the same levels.
  * @param {any} m @param {boolean} recenter
  * @returns {void}
  */
@@ -245,7 +245,7 @@ function startPhase(m, recenter) {
   let factors = plain(m.factors);
   const cycles = evopCycles(m);
   if (recenter && prev && prev.yValues && prev.yValues.length && m.design && cycles.length) {
-    factors = plain(recenteredFactors(m.factors, computeEVOPEffects(cycles).bestPointCoded));
+    factors = plain(recenteredFactors(m.factors, computeEVOPEffects(cycles, evopSetting(m.factors)).bestPointCoded));
   }
   m.doeName = `${m.projectName} - Phase ${n}`;
   m.factors = factors;

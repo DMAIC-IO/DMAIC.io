@@ -470,6 +470,7 @@ export { normalOrderStatistics };
  * @property {string[]} factorNames - Factor names
  * @property {string[]} [terms] - Canonical model terms of the cycle's design (modelTerms);
  *   default mains + all 2FI
+ * @property {string} [setting] - Factors and levels of the cycle (evopSetting); cycles without one count as run at the same levels
  */
 
 /**
@@ -490,9 +491,19 @@ export { normalOrderStatistics };
  * @property {number} cycleCount - Number of cycles processed
  * @property {number} totalRuns - Total number of runs across all cycles
  * @property {string} overallRecommendation - 'repeat' | 'recenter' | 'stop'
- * @property {string} bestPointDescription - Description of the best operating point
- * @property {number[]} bestPointCoded - Coded coordinates of the best point
+ * @property {string} bestPointDescription - Description of the best operating point; empty without one
+ * @property {number[]} bestPointCoded - Coded coordinates of the best point at the levels of the setting asked for; [] without one
  */
+
+/**
+ * The factors and levels a phase was run at, as a comparable key. Coded points of two phases
+ * mean the same settings only if their keys are equal.
+ * @param {Array<{ name?: string, levels?: Array<string|number> }>} factors
+ * @returns {string}
+ */
+export function evopSetting(factors) {
+  return JSON.stringify(factors.map(f => [f.name ?? '', (f.levels ?? []).map(l => decimalOr(l, String(l)))]));
+}
 
 /**
  * Compute cumulative EVOP effect table from multiple cycles.
@@ -502,10 +513,15 @@ export { normalOrderStatistics };
  * can separate, by the same rank rule as `analyzeResponse`: a level shift between
  * the phases enters neither. Aliased terms are reported, never dropped silently.
  *
+ * The best operating point is the highest run among the phases at one setting, after the level
+ * of its phase is taken out. Phases at other levels do not compete: their coded points mean
+ * other settings.
+ *
  * @param {EVOPCycleData[]} cycles - Array of completed cycles
+ * @param {string} [setting] - Setting of the best point (evopSetting); by default that of the last phase with a value
  * @returns {EVOPResult}
  */
-export function computeEVOPEffects(cycles) {
+export function computeEVOPEffects(cycles, setting) {
   if (!cycles || cycles.length === 0) {
     return { effects: [], aliasedTerms: [], residualDf: 0, cycleMean: 0, cycleCount: 0, totalRuns: 0,
              overallRecommendation: 'repeat', bestPointDescription: '', bestPointCoded: [] };
@@ -573,13 +589,20 @@ export function computeEVOPEffects(cycles) {
     withPhases: a.with.includes(PHASES),
   }));
 
-  // Find best operating point
-  let bestIdx = 0;
+  // Best operating point. The first of equal runs wins, rounding noise does not decide.
+  const wanted = setting ?? cycles[phaseOf[n - 1]].setting;
+  const candidates = allY.map((_v, i) => i).filter(i => cycles[phaseOf[i]].setting === wanted);
+  /** @type {(phase: number) => number} level of a phase relative to the first one */
+  const levelOf = phase => (ols && phases.includes(phase) ? ols.beta[1 + phases.indexOf(phase)] : 0);
+  // Without any term the runs of several phases cannot be told from the levels of the phases.
+  const comparable = ols !== null || new Set(candidates.map(i => phaseOf[i])).size === 1;
+  let bestIdx = -1;
   let bestVal = -Infinity;
-  for (let i = 0; i < n; i++) {
-    if (allY[i] > bestVal) { bestVal = allY[i]; bestIdx = i; }
+  for (const i of comparable ? candidates : []) {
+    const value = allY[i] - levelOf(phaseOf[i]);
+    if (value > bestVal + noise) { bestVal = value; bestIdx = i; }
   }
-  const bestPointCoded = allCoded[bestIdx] ? [...allCoded[bestIdx]] : [];
+  const bestPointCoded = bestIdx < 0 ? [] : [...allCoded[bestIdx]];
   const bestParts = bestPointCoded.map((v, fi) => {
     const name = factorNames[fi] || String.fromCharCode(65 + fi);
     return `${name}=${v > 0 ? '+' : v < 0 ? '\u2212' : '0'}`;

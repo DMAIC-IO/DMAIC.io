@@ -637,4 +637,30 @@ suite('doe-planner commands — EVOP', () => {
     assertEqual(s.projectPhases.length, 2);
     assert(JSON.stringify(s.factors[0].levels) !== JSON.stringify(['20', '40']), 'levels moved');
   });
+
+  test('a later recentering starts from the levels of the phase just closed', () => {
+    const s = planned();
+    s.options = { ...s.options, randomize: false };
+    s.factors[0].levels = ['95', '105'];
+    s.setProjectMode({ on: true });
+    s.regenerate();
+    s.completePhase({ decision: 'recenter', yValues: [[50, 50, 70, 70]] });
+    assertDeepEqual(s.factors[0].levels, ['100', '110'], 'phase 2 around 105');
+    s.regenerate();
+    // Phase 1 holds the highest value, at 105. Phase 2 is best at its low level, 100.
+    s.completePhase({ decision: 'recenter', yValues: [[62, 62, 60, 60]] });
+    assertDeepEqual(s.factors[0].levels, ['95', '105'], 'phase 3 around 100, not around 110');
+  });
+
+  test('recentering without a value in the phase keeps its levels', () => {
+    const s = planned();
+    s.options = { ...s.options, randomize: false };
+    s.setProjectMode({ on: true });
+    s.regenerate();
+    s.completePhase({ decision: 'recenter', yValues: [[50, 70, 50, 70]] });
+    s.regenerate();
+    const levels = JSON.stringify(s.factors.map((f) => f.levels));
+    s.completePhase({ decision: 'recenter', yValues: [[null, null, null, null]] });
+    assertEqual(JSON.stringify(s.factors.map((f) => f.levels)), levels);
+  });
 });

@@ -6,7 +6,7 @@
  * worksheet is only read through `readSheet` and `readColumn`.
  */
 import { checkConfig, designOf, plannedRuns } from './designs/registry.js';
-import { evaluateDesign, computeDispersionAnalysis, computeEVOPEffects } from './analysis.js';
+import { evaluateDesign, computeDispersionAnalysis, computeEVOPEffects, evopSetting } from './analysis.js';
 import { designSignature } from './signatures.js';
 import { actualRows, modelTerms, isOptimal, letter } from './design.js';
 import { runRows } from './runtable.js';
@@ -219,7 +219,7 @@ export function dispersionOf(m, src, staleness, progress) {
 /**
  * The closed phases with a design and values of the first response, as cycles of the EVOP effects.
  * @param {any} m planner model
- * @returns {Array<{ cycleNumber: number, codedMatrix: number[][], y: Array<number|null>, factorNames: string[], terms: string[] }>}
+ * @returns {Array<{ cycleNumber: number, codedMatrix: number[][], y: Array<number|null>, factorNames: string[], terms: string[], setting: string }>}
  */
 export function evopCycles(m) {
   return m.projectPhases
@@ -230,6 +230,7 @@ export function evopCycles(m) {
       y: ph.yValues[0] || [],
       factorNames: (ph.factors || []).map((f, i) => f.name || letter(i)),
       terms: modelTerms(ph, ph.design),
+      setting: evopSetting(ph.factors || []),
     }))
     .filter((c) => c.y.length > 0);
 }

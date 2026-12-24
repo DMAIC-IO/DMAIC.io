@@ -4,7 +4,7 @@
  * phases. Reference values: statsmodels OLS, tools/fixture-generator/evop_reference.py.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertClose, assertTrue } from '../../test-utils.js';
-import { computeEVOPEffects } from '../../../js/modules/doe-planner/domain/analysis.js';
+import { computeEVOPEffects, evopSetting } from '../../../js/modules/doe-planner/domain/analysis.js';
 import { evopCycles, evopOf } from '../../../js/modules/doe-planner/domain/read.js';
 
 const fixtures = await (await fetch(new URL('../../fixtures/doe/evop.fixtures.json', import.meta.url))).json();
@@ -132,6 +132,48 @@ suite('doe-planner evop effects: phases and error', () => {
     assertDeepEqual(summary.effects, []);
     // A×B is 1 in both runs and so goes with the mean, not with the phases.
     assertDeepEqual(summary.aliasedTerms.map((a) => [a.term, a.withPhases]), [['A', true], ['B', true], ['A×B', false]]);
+  });
+});
+
+suite('doe-planner evop effects: best operating point', () => {
+  const SQUARE = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
+  const at = (setting, y) => ({ cycleNumber: 1, codedMatrix: SQUARE, y, factorNames: ['A', 'B'], setting });
+  const best = (cycles, setting) => computeEVOPEffects(cycles, setting).bestPointCoded;
+
+  test('the level of a phase does not decide', () => {
+    // Phase 2 lies 10 higher: 63 is its highest value, but 56 lies further above its phase.
+    const cycles = [at('s', [50, 51, 50, 56]), at('s', [61, 63, 61, 62])];
+    assertDeepEqual(best(cycles), [1, 1]);
+    assertEqual(computeEVOPEffects(cycles).bestPointDescription, 'A=+, B=+');
+  });
+
+  test('a missing value does not shift the level of its phase', () => {
+    // True effects A = 4, B = 2, phase 2 lies 10 higher and lacks its best run.
+    assertDeepEqual(best([at('s', [47, 51, 49, 53]), at('s', [57, 61, 59, null])]), [1, 1]);
+  });
+
+  test('one phase: the run with the highest value', () => {
+    assertDeepEqual(best([at('s', [50, 58, 51, 56])]), [1, -1]);
+  });
+
+  test('phases at other levels do not compete', () => {
+    const cycles = [at('old', [50, 90, 50, 90]), at('new', [90, 91, 92, 91])];
+    assertDeepEqual(best(cycles), [-1, 1], 'the last phase');
+    assertDeepEqual(best(cycles, 'old'), [1, -1], 'the setting asked for');
+    assertDeepEqual(best(cycles, 'none'), [], 'no run at these levels');
+  });
+
+  test('no best point when the runs cannot be told from the phases', () => {
+    const single = (row, y) => ({ ...at('s', [y]), codedMatrix: [row] });
+    const r = computeEVOPEffects([single([-1, -1], 5), single([1, 1], 7)]);
+    assertDeepEqual([r.bestPointCoded, r.bestPointDescription], [[], '']);
+  });
+
+  test('the setting compares levels as numbers', () => {
+    const f = (...levels) => [{ name: 'A', levels }];
+    assertEqual(evopSetting(f('95', '105')), evopSetting(f('95.0', '105')));
+    assertTrue(evopSetting(f('95', '105')) !== evopSetting(f('100', '110')), 'other levels');
+    assertTrue(evopSetting(f('x', 'y')) !== evopSetting(f('x', 'z')), 'categorical levels');
   });
 });
 

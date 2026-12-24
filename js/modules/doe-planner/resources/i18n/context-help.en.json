@@ -574,7 +574,7 @@
     "completePhase": {
       "help": "Complete the active phase: the plan and the values of the first response are stored in the phase, then, depending on the decision, a new phase starts or the project ends. The UI asks first; the API runs the action without confirmation. A phase that is already decided rejects the action.",
       "params": {
-        "decision": "recenter (new phase around the best run, step sizes kept), repeat (new phase with the same factor levels) or stop (complete the project, no further phase).",
+        "decision": "recenter (new phase around the best run at the factor levels of this phase, step sizes kept), repeat (new phase with the same factor levels) or stop (complete the project, no further phase).",
         "yValues": "The values per response and run at closing, for the EVOP evaluation; null or omitted stores none.",
         "command": "The command as one object with decision and optionally yValues."
       }
