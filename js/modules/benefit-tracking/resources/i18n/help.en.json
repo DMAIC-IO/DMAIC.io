@@ -32,6 +32,11 @@
           "type": "definition",
           "term": "Bookings per month",
           "content": "Instead of a quantity per year, the proven quantity can be booked month by month. The bookings then replace the yearly value, the two are never added. 300, 200 and 400 parts in three months become 900 ÷ 3 × 12 = 3,600 parts per year; from twelve months on their sum counts."
+        },
+        {
+          "type": "definition",
+          "term": "Cautious value",
+          "content": "The benefit that is left if the true value lies at the unfavourable limit of the confidence interval. If something is to go down, that is the upper limit, if it is to go up, the lower one. The share is (baseline − limit) ÷ (baseline − current value); the realised quantity is multiplied by it."
         }
       ]
     },
@@ -46,6 +51,7 @@
             "Enter unit, value per unit and planned quantity per year.",
             "In Control, add the measured quantity, projected to one year.",
             "After that, book the quantity every month; this shows whether the benefit lasts.",
+            "Link the benefit to the goal in the project charter and read off the cautious value; if there is no confidence interval, the module says what is missing.",
             "Have quantities and values checked and record who confirmed them.",
             "Enter the project costs, one-off and running costs apart, and read off the payback."
           ]
@@ -57,7 +63,7 @@
       "blocks": [
         {
           "type": "pitfall",
-          "content": "A sample result varies. Be cautious: if the measurement is uncertain, enter the unfavourable limit of the confidence interval, not the best value."
+          "content": "A sample result varies. State the cautious value and its assumptions next to the measured benefit. It covers only the variation of the current value; differences between days or shifts and other changes in the same period are not in it."
         },
         {
           "type": "pitfall",

@@ -137,6 +137,11 @@
   padding-right: var(--spacing-sm);
 }
 
+.benefit-tracking__assumptions {
+  margin: var(--spacing-xs) 0 0;
+  padding-left: var(--spacing-lg);
+}
+
 .benefit-tracking__section {
   display: flex;
   flex-direction: column;

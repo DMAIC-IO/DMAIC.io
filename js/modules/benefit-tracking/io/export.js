@@ -2,7 +2,7 @@
  * D.Mike — Benefit tracking: exports.
  *
  * The lines with the totals of both kinds as a table, the costs with sums and
- * payback as another, the bookings per month as a third, the content with its results as a tree. Numbers stay numbers, a missing entry is empty. Pure;
+ * payback as another, the bookings per month and the cautious values as two more, the content with its results as a tree. Numbers stay numbers, a missing entry is empty. Pure;
  * `t` is the translator of the module.
  */
 import { summarize } from '../domain/summary.js';
@@ -12,6 +12,7 @@ import { monthIndex, monthlyResults, realizedQuantityOf } from '../domain/monthl
 /**
  * @typedef {import('../domain/model.types.js').StateModel} Model
  * @typedef {import('../domain/summary.js').Totals} Totals
+ * @typedef {import('../domain/cautious.js').Cautious} Cautious
  * @typedef {import('../../../core/table-export/descriptor.js').TableDescriptor} TableDescriptor
  * @typedef {(key: string, params?: Record<string, any>) => string} Translate
  */
@@ -102,6 +103,36 @@ export function bookingTable(m, t, benefitId) {
   };
 }
 
+/**
+ * The cautious values of the lines linked to a goal, with the totals; null without a link.
+ * @param {Model} m @param {Cautious} cautious @param {Translate} t @returns {TableDescriptor|null}
+ */
+export function cautiousTable(m, cautious, t) {
+  const linked = m.benefits.map((b, i) => ({ b, i, line: cautious.lines[i] })).filter(({ b }) => (b.goal ?? null) !== null);
+  if (linked.length === 0) return null;
+  /** @param {'hard'|'soft'} kind @param {string} key @returns {(string|number|null)[][]} no row for a kind without a link */
+  const total = (kind, key) => (linked.some(({ b }) => b.kind === kind) ? [[t(key), null, null, null, null, null, cautious[kind].amount]] : []);
+  return {
+    title: t('cautious'),
+    columns: [
+      { label: t('benefit'), type: 'text' },
+      { label: t('goalValue_baseline'), type: 'numeric' },
+      { label: t('goalValue_current'), type: 'numeric' },
+      { label: t('cautiousLimit'), type: 'numeric' },
+      { label: t('cautiousFactor'), type: 'numeric' },
+      { label: t('cautiousQuantity'), type: 'numeric' },
+      { label: t('exportCautious', { currency: m.currency }), type: 'numeric' },
+    ],
+    rows: [
+      ...linked.map(({ b, i, line }) => [
+        b.name.trim() || t('unnamedBenefit', { n: i + 1 }), line.baseline, line.current, line.limit, line.factor, line.quantity, line.amount,
+      ]),
+      ...total('hard', 'totalHard'),
+      ...total('soft', 'totalSoft'),
+    ],
+  };
+}
+
 /** A table as rows with a header; null without one. @param {TableDescriptor|null} table @returns {(string|number|null)[][]|null} */
 const withHeader = (table) => table && [table.columns.map((c) => c.label), .../** @type {(string|number|null)[][]} */ (table.rows)];
 
@@ -112,13 +143,13 @@ const withHeader = (table) => table && [table.columns.map((c) => c.label), .../*
 export function toRows(m, t) { return withHeader(benefitTable(m, t)); }
 
 /**
- * Benefits, bookings and costs as one sheet each; null without any line.
- * @param {Model} m @param {Translate} t @returns {Record<string, (string|number|null)[][]>|null}
+ * Benefits, bookings, cautious values and costs as one sheet each; null without any line.
+ * @param {Model} m @param {Cautious} cautious @param {Translate} t @returns {Record<string, (string|number|null)[][]>|null}
  */
-export function toSheets(m, t) {
+export function toSheets(m, cautious, t) {
   /** @type {Record<string, (string|number|null)[][]>} */
   const sheets = {};
-  for (const table of [benefitTable(m, t), bookingTable(m, t), costTable(m, t)]) {
+  for (const table of [benefitTable(m, t), bookingTable(m, t), cautiousTable(m, cautious, t), costTable(m, t)]) {
     const rows = withHeader(table);
     if (table && rows) sheets[table.title ?? ''] = rows;
   }
@@ -127,11 +158,11 @@ export function toSheets(m, t) {
 
 /**
  * Content and results for the JSON export.
- * @param {Model} m @returns {object}
+ * @param {Model} m @param {Cautious} cautious @returns {object}
  */
-export function toTree(m) {
+export function toTree(m, cautious) {
   const { currency, benefits, costs } = m;
   return JSON.parse(JSON.stringify({
-    currency, benefits, costs, summary: summarize(benefits), payback: computePayback(benefits, costs), monthly: monthlyResults(benefits),
+    currency, benefits, costs, summary: summarize(benefits), payback: computePayback(benefits, costs), monthly: monthlyResults(benefits), cautious,
   }));
 }

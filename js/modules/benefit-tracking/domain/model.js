@@ -4,7 +4,8 @@
  * One line per benefit: quantity per year times value per unit, planned and
  * realised, hard or soft; one line per project cost, one-off or per year.
  * A line may hold bookings per month; its realised quantity then comes from
- * them. Amounts, totals and the payback are derived. No DOM, no i18n.
+ * them. It may name the goal of a project charter it rests on, for the cautious
+ * value. Amounts, totals, payback and cautious value are derived. No DOM, no i18n.
  *
  * Stored: `{ _schema, currency, benefits, costs }`.
  */
@@ -15,6 +16,7 @@ import { uid } from '../../../core/uid.js';
 import { summarize } from './summary.js';
 import { computePayback } from './payback.js';
 import { monthIndex, monthOf, monthlyResults } from './monthly.js';
+import { computeCautious } from './cautious.js';
 
 /** Most lines a table takes. */
 export const MAX_BENEFITS = 50;
@@ -31,6 +33,9 @@ export const MAX_BOOKINGS = 120;
  * @typedef {import('./payback.js').Payback} Payback
  * @typedef {import('./payback.js').PaybackSide} PaybackSide
  * @typedef {import('./monthly.js').MonthlyResult} MonthlyResult
+ * @typedef {import('./cautious.js').Cautious} Cautious
+ * @typedef {import('./cautious.js').CautiousLine} CautiousLine
+ * @typedef {import('./cautious.js').CautiousTotal} CautiousTotal
  */
 
 /** @typedef {import('./monthly.js').Booking} Booking */
@@ -99,6 +104,8 @@ export class State extends defineModel({
         month: number({ integer: true, min: 1, max: 12 }),
         quantity: number({ nullable: true }),
       }), { maxCount: 120, optional: true }),
+      // Optional: the goal of a project charter the benefit rests on; absent without one.
+      goal: object({ instanceId: text(), goalId: text() }, { nullable: true, optional: true }),
     }), { maxCount: 50 }),
     /** the project costs in display order; null means not entered yet */
     costs: list(object({
@@ -182,6 +189,18 @@ export class State extends defineModel({
         if (rest.length > 0) benefit.bookings = rest; else delete benefit.bookings;
       },
     }),
+    linkGoal: command({
+      params: {
+        benefitId: idOf('benefits'),
+        instanceId: text({ nullable: true, nonEmpty: true }),
+        goalId: text({ nullable: true, nonEmpty: true }),
+      },
+      run({ benefitId, instanceId, goalId }) {
+        requireForm('goalId', goalId, (instanceId === null) === (goalId === null), 'instanceId and goalId together, or null for both');
+        const benefit = benefitOf(this, benefitId);
+        if (instanceId === null || goalId === null) delete benefit.goal; else benefit.goal = { instanceId, goalId };
+      },
+    }),
     addCost: command({
       returns: text(),
       run() {
@@ -215,5 +234,13 @@ export class State extends defineModel({
      * @returns {MonthlyResult[]}
      */
     monthly() { return monthlyResults(this.benefits); },
+    /**
+     * The realised benefit at the unfavourable limit of the confidence interval
+     * of the linked goal, per line and per kind.
+     * @this {import('./model.types.js').StateModel}
+     * @param {import('../../../core/source-reader.js').Source} src
+     * @returns {Cautious}
+     */
+    cautious(src) { return computeCautious(this.benefits, src); },
   },
 }) {}

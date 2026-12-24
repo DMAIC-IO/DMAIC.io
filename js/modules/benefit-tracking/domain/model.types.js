@@ -4,7 +4,7 @@
 /**
  * @typedef {object} StateFields
  * @property {'EUR'|'USD'} currency
- * @property {Array<{ id: string, name: string, kind: 'hard'|'soft', unit: string, unitValue: number|null, plannedQuantity: number|null, realizedQuantity: number|null, confirmedBy: string, bookings?: Array<{ id: string, year: number, month: number, quantity: number|null }> }>} benefits
+ * @property {Array<{ id: string, name: string, kind: 'hard'|'soft', unit: string, unitValue: number|null, plannedQuantity: number|null, realizedQuantity: number|null, confirmedBy: string, bookings?: Array<{ id: string, year: number, month: number, quantity: number|null }>, goal?: { instanceId: string, goalId: string }|null }>} benefits
  * @property {Array<{ id: string, name: string, recurrence: 'once'|'yearly', planned: number|null, actual: number|null }>} costs
  */
 
@@ -35,6 +35,13 @@
  */
 
 /**
+ * @typedef {object} LinkGoalCommand
+ * @property {string} benefitId
+ * @property {string|null} instanceId
+ * @property {string|null} goalId
+ */
+
+/**
  * @typedef {{}} AddCostCommand
  */
 
@@ -49,9 +56,10 @@
  *   removeBenefit(cmd: RemoveBenefitCommand): void,
  *   addBooking(cmd: AddBookingCommand): string,
  *   removeBooking(cmd: RemoveBookingCommand): void,
+ *   linkGoal(cmd: LinkGoalCommand): void,
  *   addCost(cmd: AddCostCommand): string,
  *   removeCost(cmd: RemoveCostCommand): void,
- *   execute(cmd: ({ type: 'addBenefit' } & AddBenefitCommand) | ({ type: 'removeBenefit' } & RemoveBenefitCommand) | ({ type: 'addBooking' } & AddBookingCommand) | ({ type: 'removeBooking' } & RemoveBookingCommand) | ({ type: 'addCost' } & AddCostCommand) | ({ type: 'removeCost' } & RemoveCostCommand)): unknown,
+ *   execute(cmd: ({ type: 'addBenefit' } & AddBenefitCommand) | ({ type: 'removeBenefit' } & RemoveBenefitCommand) | ({ type: 'addBooking' } & AddBookingCommand) | ({ type: 'removeBooking' } & RemoveBookingCommand) | ({ type: 'linkGoal' } & LinkGoalCommand) | ({ type: 'addCost' } & AddCostCommand) | ({ type: 'removeCost' } & RemoveCostCommand)): unknown,
  *   toJSON(): object,
  *   hasContent(): boolean,
  *   readonly context: import('../../../core/model.js').ModelContext,

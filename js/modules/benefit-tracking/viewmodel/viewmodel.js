@@ -11,6 +11,7 @@ import descriptor from '../module.js';
 import { UiState } from './state.js';
 import { chartersView } from './charters.js';
 import { bookingsView } from './bookings.js';
+import { cautiousView } from './cautious.js';
 import { State, MAX_BENEFITS, MAX_COSTS } from '../domain/model.js';
 import { benefitTable, costTable, toRows, toSheets, toTree } from '../io/export.js';
 
@@ -32,6 +33,7 @@ const NONE = '–';
  * @property {import('../domain/model.js').Summary} summary  amounts per line and totals per kind
  * @property {import('../domain/model.js').Payback} payback  costs and months until they are recovered
  * @property {import('../domain/model.js').MonthlyResult[]} monthly  what the bookings per month give, per line with a booked quantity
+ * @property {import('../domain/model.js').Cautious} cautious  the realised benefit at the unfavourable limit of the confidence interval
  */
 
 export default createModule({
@@ -43,10 +45,10 @@ export default createModule({
   exports: {
     fileName: 'benefit-tracking',
     table() { return toRows(this.model, this.t); },
-    tables() { return toSheets(this.model, this.t); },
-    tree() { return toTree(this.model); },
+    tables() { return toSheets(this.model, this.cautious, this.t); },
+    tree() { return toTree(this.model, this.cautious); },
   },
-  view: [chartersView, bookingsView, /** @type {import('./state.types.js').BenefitTrackingViewFn} */ ((ctx) => ({
+  view: [chartersView, bookingsView, cautiousView, /** @type {import('./state.types.js').BenefitTrackingViewFn} */ ((ctx) => ({
     /** @param {number|null} value @returns {string} */
     money(value) { return value === null ? NONE : formatCurrency(value, this.model.currency, ctx.i18n.getLanguage()); },
     /** @param {number|null} share @returns {string} */

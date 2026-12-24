@@ -3,7 +3,7 @@ import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../tes
 import { setFields } from '../../../js/core/model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
 import { MAX_BENEFITS, MAX_BOOKINGS, MAX_COSTS, State } from '../../../js/modules/benefit-tracking/domain/model.js';
-import { COSTS, FULL, bookings, withCost, withLine } from './fixtures.js';
+import { COSTS, FULL, GOAL, bookings, charterSource, withCost, withLine } from './fixtures.js';
 
 /** @param {() => any} fn @returns {any} the thrown error */
 function errorOf(fn) {
@@ -158,5 +158,27 @@ suite('Benefit tracking model', () => {
     assertEqual(summary.lines[0].realized, 9000);
     assertEqual(m.benefits[0].realizedQuantity, 3200);
     assertDeepEqual(evaluateDerived(load(FULL), /** @type {any} */ ({}), ['monthly']).monthly, []);
+  });
+
+  test('linkGoal sets and removes the goal; without one the line is stored as before', () => {
+    const m = load(FULL);
+    m.linkGoal({ benefitId: 'scrap', instanceId: 'pc', goalId: 'g1' });
+    assertDeepEqual(stored(m).benefits[0].goal, { instanceId: 'pc', goalId: 'g1' });
+    m.linkGoal({ benefitId: 'scrap', instanceId: null, goalId: null });
+    assertDeepEqual(stored(m), FULL);
+  });
+
+  test('linkGoal refuses half a link and an unknown line', () => {
+    const m = load(FULL);
+    assertEqual(errorOf(() => m.linkGoal({ benefitId: 'scrap', instanceId: 'pc', goalId: null })).param, 'goalId');
+    assertEqual(errorOf(() => m.linkGoal({ benefitId: 'nope', instanceId: 'pc', goalId: 'g1' })).param, 'benefitId');
+  });
+
+  test('the cautious value is derived and changes neither the summary nor the stored state', () => {
+    const m = load(withLine('scrap', { goal: { instanceId: 'pc', goalId: 'g1' } }));
+    const { cautious, summary } = evaluateDerived(m, charterSource({ pc: [GOAL] }), ['cautious', 'summary']);
+    assertEqual(cautious.lines[0].amount, 3200);
+    assertEqual(summary.hard.realized, 23300);
+    assertTrue(!JSON.stringify(m.toJSON()).includes('[31; 36]'), 'nothing copied from the charter');
   });
 });

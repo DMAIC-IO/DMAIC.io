@@ -25,7 +25,7 @@
         "help": "The saving per year the project aims at. For a benefit that was not planned, enter 0."
       },
       "realizedQuantity": {
-        "help": "The proven saving per year. If the measurement is uncertain, enter the cautious value, for example the unfavourable limit of the confidence interval. If something got worse, the value is negative."
+        "help": "The proven saving per year, as measured. The module calculates the cautious value from the confidence interval in the project charter; do not enter it here, or it is deducted twice. If something got worse, the value is negative."
       },
       "confirmedBy": {
         "help": "Who checked the realised quantity and the value, usually controlling."
@@ -43,6 +43,15 @@
         },
         "quantity": {
           "help": "The quantity of this month in the unit of the line. Empty means: not booked yet, the month does not count. If nothing was saved, enter 0."
+        }
+      },
+      "goal": {
+        "help": "The goal in the project charter this benefit rests on. Its confidence interval gives the cautious value. Empty means: no goal linked.",
+        "instanceId": {
+          "help": "The instance of the project charter."
+        },
+        "goalId": {
+          "help": "The id of the goal in the project charter."
         }
       }
     },
@@ -72,6 +81,9 @@
     },
     "monthly": {
       "help": "What the bookings per month give, one entry per line with a booked quantity."
+    },
+    "cautious": {
+      "help": "The realised benefit calculated with the unfavourable limit of the confidence interval instead of the measured value. Example: reduced from 38 to 33 minutes, interval 31 to 36. At the limit 36, 2 of 5 minutes are left, so 40 % of the quantity."
     }
   },
   "state": {
@@ -84,7 +96,7 @@
   },
   "actions": {
     "read": {
-      "help": "Returns currency, benefits, costs, the totals, the payback and the result of the monthly bookings."
+      "help": "Returns currency, benefits, costs, the totals, the payback, the result of the monthly bookings and the cautious values."
     },
     "addBenefit": {
       "help": "Appends an empty line for a hard benefit and returns its id. At most 50 lines.",
@@ -128,6 +140,15 @@
         "bookingId": "The id of the booking. An unknown id is an error.",
         "command": "The command as one object with benefitId and bookingId."
       }
+    },
+    "linkGoal": {
+      "help": "Links the benefit to a goal in the project charter or removes the link.",
+      "params": {
+        "benefitId": "The id of the line. An unknown id is an error.",
+        "instanceId": "The instance of the project charter; null removes the link.",
+        "goalId": "The id of the goal there; null together with instanceId.",
+        "command": "The command as one object with benefitId, instanceId and goalId."
+      }
     }
   },
   "types": {
@@ -167,6 +188,28 @@
       "to": "The latest booked month, as YYYY-MM.",
       "booked": "The sum of the quantities that count.",
       "perYear": "The quantity per year: the mean of the booked months times twelve."
+    },
+    "Cautious": {
+      "lines": "One entry per line, in the order of the table.",
+      "hard": "The cautious total of the hard benefits. A dash while a line with a money value has no cautious amount.",
+      "soft": "The cautious total of the soft benefits. A dash while a line with a money value has no cautious amount."
+    },
+    "CautiousLine": {
+      "id": "The id of the line.",
+      "status": "ok, or why there is no value: notLinked (no goal), goalUnread (project charter not loaded yet), goalMissing (goal deleted), valuesMissing (entries missing), valuesUnreadable (entries not readable), noDirection (target equals baseline), intervalMismatch (current value outside the interval), noImprovement (no improvement), quantityMissing (realised quantity missing).",
+      "missing": "The empty entries of the goal: baseline, current, target, interval.",
+      "unreadable": "The entries of the goal that are no number or no interval.",
+      "direction": "decrease (to be reduced) or increase (to be raised), from baseline and target.",
+      "baseline": "The baseline of the goal as the module reads it from the project charter.",
+      "current": "The current value of the goal as the module reads it from the project charter.",
+      "limit": "The limit of the confidence interval that leaves the least improvement: the upper one for a reduction, the lower one for an increase.",
+      "factor": "The improvement up to the unfavourable limit relative to the measured one. 0 % or less means: the improvement is not proven.",
+      "quantity": "Realised quantity times remaining share. A negative quantity stays as it is.",
+      "amount": "Cautious quantity times value per unit."
+    },
+    "CautiousTotal": {
+      "amount": "The sum of the cautious amounts, empty while one is missing.",
+      "open": "Lines with a value per unit but without a cautious amount."
     }
   },
   "tile": {

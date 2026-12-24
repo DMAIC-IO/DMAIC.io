@@ -29,3 +29,23 @@ export const withCost = (id, changes) => COSTS.map((c) => (c.id === id ? { ...c,
 
 /** Bookings from `[year, month, quantity]`, with ids `m1`, `m2`, … @param {...[number, number, number|null]} months @returns {any[]} */
 export const bookings = (...months) => months.map(([year, month, quantity], i) => ({ id: `m${i + 1}`, year, month, quantity }));
+
+/** A goal of the project charter that aims at a reduction. */
+export const GOAL = Object.freeze({
+  id: 'g1', description: 'Shorter delivery time', targetDate: '', metric: 'Minutes', baseline: '38', currentValue: '33', confidenceInterval: '[31; 36]', targetValue: '30', achievementLevel: 60,
+});
+
+/**
+ * A reader with project charters: goals per instance id, or an error code its read fails with.
+ * @param {Record<string, any[]|string>} charters @returns {any}
+ */
+export const charterSource = (charters) => ({
+  list: ({ modules } = /** @type {any} */ ({})) => (!modules || modules.includes('project-charter')
+    ? Object.keys(charters).map((instanceId) => ({ instanceId, moduleId: 'project-charter', phase: 'define' })) : []),
+  read: (/** @type {string} */ id) => {
+    const goals = charters[id];
+    if (!Array.isArray(goals)) throw Object.assign(new Error(goals ?? 'unknown_instance'), { code: goals ?? 'unknown_instance' });
+    return { goals };
+  },
+  ensureLoaded: async () => true,
+});

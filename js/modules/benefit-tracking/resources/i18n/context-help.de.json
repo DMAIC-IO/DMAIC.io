@@ -25,7 +25,7 @@
         "help": "Die Einsparung, die das Projekt je Jahr erreichen soll. Für einen Nutzen, der nicht geplant war, steht hier 0."
       },
       "realizedQuantity": {
-        "help": "Die nachgewiesene Einsparung je Jahr. Bei unsicherer Messung den vorsichtigen Wert eintragen, etwa die ungünstige Grenze des Vertrauensbereichs. Hat sich etwas verschlechtert, ist der Wert negativ."
+        "help": "Die nachgewiesene Einsparung je Jahr, wie gemessen. Den vorsichtigen Wert rechnet das Modul aus dem Konfidenzintervall im Projektauftrag; tragen Sie ihn hier nicht ein, sonst wird zweimal abgezogen. Hat sich etwas verschlechtert, ist der Wert negativ."
       },
       "confirmedBy": {
         "help": "Wer die realisierte Menge und den Wert geprüft hat, meist das Controlling."
@@ -43,6 +43,15 @@
         },
         "quantity": {
           "help": "Die Menge dieses Monats in der Einheit der Zeile. Leer heißt: noch nicht gebucht, der Monat zählt nicht mit. War nichts eingespart, gehört eine 0 hinein."
+        }
+      },
+      "goal": {
+        "help": "Das Ziel im Projektauftrag, auf dem dieser Nutzen beruht. Aus seinem Konfidenzintervall folgt der vorsichtige Wert. Leer heißt: kein Ziel verknüpft.",
+        "instanceId": {
+          "help": "Die Instanz des Projektauftrags."
+        },
+        "goalId": {
+          "help": "Die id des Ziels im Projektauftrag."
         }
       }
     },
@@ -72,6 +81,9 @@
     },
     "monthly": {
       "help": "Was die Buchungen je Monat ergeben, ein Eintrag je Zeile mit einer gebuchten Menge."
+    },
+    "cautious": {
+      "help": "Der realisierte Nutzen, gerechnet mit der ungünstigen Grenze des Konfidenzintervalls statt mit dem gemessenen Wert. Beispiel: von 38 auf 33 Minuten gesenkt, Intervall 31 bis 36. An der Grenze 36 bleiben 2 von 5 Minuten, also 40 % der Menge."
     }
   },
   "state": {
@@ -84,7 +96,7 @@
   },
   "actions": {
     "read": {
-      "help": "Liefert Währung, Nutzen, Kosten, die Summen, die Amortisation und das Ergebnis der Monatsbuchungen."
+      "help": "Liefert Währung, Nutzen, Kosten, die Summen, die Amortisation, das Ergebnis der Monatsbuchungen und die vorsichtigen Werte."
     },
     "addBenefit": {
       "help": "Hängt eine leere Zeile für einen harten Nutzen an und gibt ihre id zurück. Höchstens 50 Zeilen.",
@@ -128,6 +140,15 @@
         "bookingId": "Die id der Buchung. Eine unbekannte id ist ein Fehler.",
         "command": "Das Kommando als ein Objekt mit benefitId und bookingId."
       }
+    },
+    "linkGoal": {
+      "help": "Verknüpft den Nutzen mit einem Ziel im Projektauftrag oder löst die Verknüpfung.",
+      "params": {
+        "benefitId": "Die id der Zeile. Eine unbekannte id ist ein Fehler.",
+        "instanceId": "Die Instanz des Projektauftrags; null löst die Verknüpfung.",
+        "goalId": "Die id des Ziels dort; null zusammen mit instanceId.",
+        "command": "Das Kommando als ein Objekt mit benefitId, instanceId und goalId."
+      }
     }
   },
   "types": {
@@ -167,6 +188,28 @@
       "to": "Der letzte gebuchte Monat, als JJJJ-MM.",
       "booked": "Die Summe der Mengen, die zählen.",
       "perYear": "Die Menge je Jahr: der Mittelwert der gebuchten Monate mal zwölf."
+    },
+    "Cautious": {
+      "lines": "Ein Eintrag je Zeile, in der Reihenfolge der Tabelle.",
+      "hard": "Die vorsichtige Summe der harten Nutzen. Ein Strich, solange eine Zeile mit Geldwert keinen vorsichtigen Betrag hat.",
+      "soft": "Die vorsichtige Summe der weichen Nutzen. Ein Strich, solange eine Zeile mit Geldwert keinen vorsichtigen Betrag hat."
+    },
+    "CautiousLine": {
+      "id": "Die id der Zeile.",
+      "status": "ok, oder der Grund, warum es keinen Wert gibt: notLinked (kein Ziel), goalUnread (Projektauftrag noch nicht geladen), goalMissing (Ziel gelöscht), valuesMissing (Angaben fehlen), valuesUnreadable (Angaben nicht lesbar), noDirection (Zielwert gleich Ausgangswert), intervalMismatch (aktueller Wert außerhalb des Intervalls), noImprovement (keine Verbesserung), quantityMissing (realisierte Menge fehlt).",
+      "missing": "Die leeren Angaben des Ziels: baseline, current, target, interval.",
+      "unreadable": "Die Angaben des Ziels, die keine Zahl oder kein Intervall sind.",
+      "direction": "decrease (gesenkt wird) oder increase (gesteigert wird), aus Ausgangswert und Zielwert.",
+      "baseline": "Der Ausgangswert des Ziels, wie das Modul ihn aus dem Projektauftrag liest.",
+      "current": "Der aktuelle Wert des Ziels, wie das Modul ihn aus dem Projektauftrag liest.",
+      "limit": "Die Grenze des Konfidenzintervalls, bei der am wenigsten Verbesserung bleibt: die obere, wenn gesenkt werden soll, die untere, wenn gesteigert werden soll.",
+      "factor": "Die Verbesserung bis zur ungünstigen Grenze im Verhältnis zur gemessenen. 0 % oder weniger heißt: Die Verbesserung ist nicht belegt.",
+      "quantity": "Realisierte Menge mal verbleibender Anteil. Eine negative Menge bleibt, wie sie ist.",
+      "amount": "Vorsichtige Menge mal Wert je Einheit."
+    },
+    "CautiousTotal": {
+      "amount": "Die Summe der vorsichtigen Beträge, leer, solange einer fehlt.",
+      "open": "Zeilen mit Wert je Einheit, aber ohne vorsichtigen Betrag."
     }
   },
   "tile": {

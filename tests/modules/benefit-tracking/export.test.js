@@ -2,12 +2,15 @@
 import { suite, test, assertDeepEqual, assertEqual } from '../../test-utils.js';
 import { checkTableDescriptor } from '../../../js/core/table-export/descriptor.js';
 import { State } from '../../../js/modules/benefit-tracking/domain/model.js';
-import { benefitTable, bookingTable, costTable, toRows, toSheets, toTree } from '../../../js/modules/benefit-tracking/io/export.js';
-import { COSTS, FULL, bookings, withCost, withLine } from './fixtures.js';
+import { computeCautious } from '../../../js/modules/benefit-tracking/domain/cautious.js';
+import { benefitTable, bookingTable, cautiousTable, costTable, toRows, toSheets, toTree } from '../../../js/modules/benefit-tracking/io/export.js';
+import { COSTS, FULL, GOAL, bookings, charterSource, withCost, withLine } from './fixtures.js';
 
 const t = (/** @type {string} */ key, /** @type {any} */ p) => (p?.n ? `${key} ${p.n}` : p?.currency ? `${key} ${p.currency}` : key);
 /** @param {any} m @returns {any} */
 const model = (m) => State.fromJSON(structuredClone(m));
+/** The cautious values with one charter `pc`. @param {any} m */
+const cautious = (m) => computeCautious(m.benefits, charterSource({ pc: [GOAL] }));
 
 suite('Benefit tracking — exports', () => {
   test('a row per line, then the totals per kind, numbers as numbers', () => {
@@ -49,7 +52,7 @@ suite('Benefit tracking — exports', () => {
   });
 
   test('one sheet per table that has lines', () => {
-    const names = (/** @type {any} */ m) => { const s = toSheets(model(m), t); return s && Object.keys(s); };
+    const names = (/** @type {any} */ m) => { const s = toSheets(model(m), cautious(model(m)), t); return s && Object.keys(s); };
     assertDeepEqual(names({ ...FULL, costs: COSTS }), ['tableTitle', 'costs']);
     assertDeepEqual(names(FULL), ['tableTitle']);
     assertDeepEqual(names({ ...FULL, benefits: [], costs: COSTS }), ['costs']);
@@ -63,13 +66,26 @@ suite('Benefit tracking — exports', () => {
     assertDeepEqual(table?.rows, [['Less scrap', '2026-01', 'pcs', 300, 750], ['Less scrap', '2026-02', 'pcs', null, null]]);
     assertEqual(bookingTable(m, t, 'rework'), null);
     assertEqual(bookingTable(model(FULL), t), null);
-    assertDeepEqual(Object.keys(toSheets(m, t) ?? {}), ['tableTitle', 'bookings']);
+    assertDeepEqual(Object.keys(toSheets(m, cautious(m), t) ?? {}), ['tableTitle', 'bookings']);
     assertDeepEqual(benefitTable(m, t)?.rows[0].slice(5, 8), [3600, 10000, 9000]);
   });
 
+  test('cautious values are a table of the linked lines with a total per linked kind', () => {
+    const m = model(withLine('scrap', { goal: { instanceId: 'pc', goalId: 'g1' } }));
+    const table = cautiousTable(m, cautious(m), t);
+    checkTableDescriptor(table);
+    // The second hard line has a money value but no goal: the total stays open.
+    assertDeepEqual(table?.rows, [
+      ['Less scrap', 38, 33, 36, 0.4, 1280, 3200],
+      ['totalHard', null, null, null, null, null, null],
+    ]);
+    assertDeepEqual(Object.keys(toSheets(m, cautious(m), t) ?? {}), ['tableTitle', 'cautious']);
+    assertEqual(cautiousTable(model(FULL), cautious(model(FULL)), t), null);
+  });
+
   test('the tree holds content and results', () => {
-    const tree = /** @type {any} */ (toTree(model(FULL)));
-    assertDeepEqual(Object.keys(tree), ['currency', 'benefits', 'costs', 'summary', 'payback', 'monthly']);
+    const tree = /** @type {any} */ (toTree(model(FULL), cautious(model(FULL))));
+    assertDeepEqual(Object.keys(tree), ['currency', 'benefits', 'costs', 'summary', 'payback', 'monthly', 'cautious']);
     assertDeepEqual(tree.benefits, FULL.benefits);
     assertEqual(tree.summary.hard.planned, 23500);
   });

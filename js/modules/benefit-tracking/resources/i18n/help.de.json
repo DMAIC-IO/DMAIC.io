@@ -32,6 +32,11 @@
           "type": "definition",
           "term": "Buchungen je Monat",
           "content": "Statt einer Menge je Jahr lässt sich die nachgewiesene Menge Monat für Monat buchen. Die Buchungen ersetzen dann den Jahreswert, addiert wird nie. Aus 300, 200 und 400 Stück in drei Monaten werden 900 ÷ 3 × 12 = 3.600 Stück je Jahr; ab zwölf Monaten zählt ihre Summe."
+        },
+        {
+          "type": "definition",
+          "term": "Vorsichtiger Wert",
+          "content": "Der Nutzen, der bleibt, wenn der wahre Wert an der ungünstigen Grenze des Konfidenzintervalls liegt. Soll etwas sinken, ist das die obere Grenze, soll es steigen, die untere. Der Anteil ist (Ausgangswert − Grenze) ÷ (Ausgangswert − aktueller Wert); damit wird die realisierte Menge multipliziert."
         }
       ]
     },
@@ -46,6 +51,7 @@
             "Tragen Sie Einheit, Wert je Einheit und geplante Menge je Jahr ein.",
             "Ergänzen Sie in Control die gemessene Menge, auf ein Jahr hochgerechnet.",
             "Buchen Sie danach die Menge jeden Monat; so zeigt sich, ob der Nutzen bleibt.",
+            "Verknüpfen Sie den Nutzen mit dem Ziel im Projektauftrag und lesen Sie den vorsichtigen Wert ab; steht dort kein Konfidenzintervall, sagt das Modul, was fehlt.",
             "Lassen Sie Mengen und Werte prüfen und halten Sie fest, wer sie bestätigt hat.",
             "Erfassen Sie die Projektkosten, einmalige und laufende getrennt, und lesen Sie die Amortisation ab."
           ]
@@ -57,7 +63,7 @@
       "blocks": [
         {
           "type": "pitfall",
-          "content": "Ein Stichprobenergebnis schwankt. Rechnen Sie vorsichtig: Tragen Sie bei unsicherer Messung die ungünstige Grenze des Vertrauensbereichs ein, nicht den günstigsten Wert."
+          "content": "Ein Stichprobenergebnis schwankt. Nennen Sie neben dem gemessenen Nutzen den vorsichtigen Wert und seine Annahmen. Er berücksichtigt nur die Streuung des aktuellen Werts; Unterschiede zwischen Tagen oder Schichten und andere Änderungen im selben Zeitraum stecken nicht darin."
         },
         {
           "type": "pitfall",

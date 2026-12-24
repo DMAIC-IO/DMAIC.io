@@ -192,6 +192,86 @@
       </section>
     </template>
 
+    <template x-if="hasBenefits">
+      <section class="benefit-tracking__section" data-cautious>
+        <h3 class="benefit-tracking__title"><span data-help-key="modules.benefit-tracking.fields.cautious.help" x-text="t('cautious')"></span></h3>
+        <template x-if="hasNoGoals">
+          <p class="benefit-tracking__note" data-no-goals x-text="t('cautiousNoGoals')"></p>
+        </template>
+        <template x-if="hasGoals">
+          <div class="benefit-tracking__section">
+            <div class="benefit-tracking__scroll" x-table-export="cautiousTableExport">
+              <table class="dmike-table benefit-tracking__table">
+                <thead>
+                  <tr>
+                    <th class="benefit-tracking__col-name" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.fields.benefits.name.help" x-text="t('benefit')"></span></th>
+                    <th class="benefit-tracking__col-name" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.fields.benefits.goal.help" x-text="t('goal')"></span></th>
+                    <th class="benefit-tracking__number" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.types.CautiousLine.baseline" x-text="t('goalValue_baseline')"></span></th>
+                    <th class="benefit-tracking__number" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.types.CautiousLine.current" x-text="t('goalValue_current')"></span></th>
+                    <th class="benefit-tracking__number" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.types.CautiousLine.limit" x-text="t('cautiousLimit')"></span></th>
+                    <th class="benefit-tracking__number" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.types.CautiousLine.factor" x-text="t('cautiousFactor')"></span></th>
+                    <th class="benefit-tracking__number" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.types.CautiousLine.quantity" x-text="t('cautiousQuantity')"></span></th>
+                    <th class="benefit-tracking__number" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.types.CautiousLine.amount" x-text="t('cautiousAmount')"></span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template x-for="(b, i) in model.benefits" :key="b.id">
+                    <tr :data-cautious-line="b.id">
+                      <td x-text="b.name.trim() || benefitPlaceholder(i)"></td>
+                      <td>
+                        <select class="field field--sm field--ghost benefit-tracking__text" data-field="goal" data-help-key="modules.benefit-tracking.actions.linkGoal.help" :aria-label="t('goal')" @change="chooseGoal(b, $event)">
+                          <option value="" :selected="isLinkedGoal(b, '')" x-text="t('noGoal')"></option>
+                          <template x-if="isGoalGone(b)">
+                            <option :value="goalKey(b)" selected x-text="t('goalGone')"></option>
+                          </template>
+                          <template x-for="o in goalOptions" :key="o.key">
+                            <option :value="o.key" :selected="isLinkedGoal(b, o.key)" x-text="o.label"></option>
+                          </template>
+                        </select>
+                      </td>
+                      <td class="benefit-tracking__number" data-cell="baseline" x-text="cautiousNumber(b.id, 'baseline')"></td>
+                      <td class="benefit-tracking__number" data-cell="current" x-text="cautiousNumber(b.id, 'current')"></td>
+                      <td class="benefit-tracking__number" data-cell="limit" x-text="cautiousNumber(b.id, 'limit')"></td>
+                      <td class="benefit-tracking__number" data-cell="factor" x-text="cautiousFactor(b.id)"></td>
+                      <td class="benefit-tracking__number" data-cell="quantity" x-text="cautiousNumber(b.id, 'quantity')"></td>
+                      <td class="benefit-tracking__number" data-cell="amount" x-text="cautiousAmount(b.id)"></td>
+                    </tr>
+                  </template>
+                </tbody>
+                <tfoot>
+                  <template x-if="hasCautiousTotal('hard')">
+                    <tr class="benefit-tracking__total" data-cautious-total="hard">
+                      <th scope="row" colspan="7"><span data-help-key="modules.benefit-tracking.types.Cautious.hard" x-text="t('totalHard')"></span></th>
+                      <td class="benefit-tracking__number" data-cell="amount" x-text="cautiousTotal('hard')"></td>
+                    </tr>
+                  </template>
+                  <template x-if="hasCautiousTotal('soft')">
+                    <tr class="benefit-tracking__total" data-cautious-total="soft">
+                      <th scope="row" colspan="7"><span data-help-key="modules.benefit-tracking.types.Cautious.soft" x-text="t('totalSoft')"></span></th>
+                      <td class="benefit-tracking__number" data-cell="amount" x-text="cautiousTotal('soft')"></td>
+                    </tr>
+                  </template>
+                </tfoot>
+              </table>
+            </div>
+            <template x-for="n in cautiousNotes" :key="n.id">
+              <p class="benefit-tracking__note" role="status" :data-cautious-note="n.id" x-text="n.text"></p>
+            </template>
+            <p class="benefit-tracking__note" data-message="cautious-open" x-show="cautiousOpenText" x-text="cautiousOpenText"></p>
+            <div class="benefit-tracking__note" data-assumptions>
+              <p class="benefit-tracking__note" x-text="t('assumptions')"></p>
+              <ul class="benefit-tracking__assumptions">
+                <li x-text="t('assumptionProportional')"></li>
+                <li x-text="t('assumptionBaseline')"></li>
+                <li x-text="t('assumptionInterval')"></li>
+                <li x-text="t('assumptionLasting')"></li>
+              </ul>
+            </div>
+          </div>
+        </template>
+      </section>
+    </template>
+
     <section class="benefit-tracking__section" data-costs>
       <h3 class="benefit-tracking__title"><span data-help-key="modules.benefit-tracking.fields.costs.help" x-text="t('costs')"></span></h3>
       <template x-if="!hasCosts">

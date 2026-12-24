@@ -3,12 +3,14 @@
  * Amounts and totals, missing entries, rejections at the field, adding lines
  * and the texts of the project charter.
  */
-import { suite, test, assertEqual, assertTrue, fakeChartManager } from '../test-utils.js';
+import { suite, test, assertDeepEqual, assertEqual, assertTrue, fakeChartManager } from '../test-utils.js';
 import Alpine from '../../vendor/alpinejs/csp.js';
 import { registerCommandDirectives } from '../../js/core/command-directives.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
+import { registerReader } from '../../js/core/source.js';
+import { bumpWorksheetRevision } from '../../js/core/source-revisions.js';
 import mod from '../../js/modules/benefit-tracking/viewmodel/viewmodel.js';
-import { COSTS, FULL, bookings, withCost, withLine } from './benefit-tracking/fixtures.js';
+import { COSTS, FULL, GOAL, bookings, withCost, withLine } from './benefit-tracking/fixtures.js';
 
 const ID = 'benefit-tracking';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
@@ -66,8 +68,12 @@ async function mount(model, over = {}) {
   return mountNext(model, 'bt-1', over);
 }
 
-/** Mount without removing the instances already there. @param {object|null} model @param {string} instanceId @param {object} [over] */
-async function mountNext(model, instanceId, over = {}) {
+/**
+ * Mount without removing the instances already there.
+ * @param {object|null} model @param {string} instanceId
+ * @param {any} [over] context parts; `charters`: goals per project charter, read live
+ */
+async function mountNext(model, instanceId, { charters = {}, ...over } = {}) {
   const states = { [instanceId]: model ? { _schema: { name: ID, version: '1.0' }, ...structuredClone(model) } : null };
   const handlers = [];
   const notes = [];
@@ -78,17 +84,19 @@ async function mountNext(model, instanceId, over = {}) {
     off: (n, fn) => { const i = handlers.findIndex(([a, f]) => a === n && f === fn); if (i >= 0) handlers.splice(i, 1); },
     emit: (n, p) => { for (const [a, f] of [...handlers]) if (a === n) f(p); },
   };
+  const stateManager = {
+    getModuleState: (id) => states[id] ?? null,
+    setModuleState: (id, s) => { states[id] = s; },
+    getProjectCycle: () => 'dmaic',
+    get: (path) => (path === 'phases' ? { define: Object.keys(charters).map((id) => ({ instanceId: id, moduleId: 'project-charter' })) } : undefined),
+    getChartEdits: () => null,
+    setChartEdit: () => {},
+  };
+  registerReader(stateManager, (id) => ({ goals: charters[id] ?? [] }));
   const context = {
     instanceId,
-    instances: { list: () => [], read: async () => ({}), interact: async () => ({ ok: false, results: [] }) },
-    stateManager: {
-      getModuleState: (id) => states[id] ?? null,
-      setModuleState: (id, s) => { states[id] = s; },
-      getProjectCycle: () => 'dmaic',
-      get: () => undefined,
-      getChartEdits: () => null,
-      setChartEdit: () => {},
-    },
+    instances: { list: ({ modules } = {}) => (modules?.includes('project-charter') ? Object.keys(charters).map((id) => ({ instanceId: id, title: `Charter ${id}` })) : []), read: async () => ({}), interact: async () => ({ ok: false, results: [] }) },
+    stateManager,
     i18n: { t: (k) => k, tf: () => tr, getLanguage: () => 'de' },
     eventBus,
     chartManager: fakeChartManager(),
@@ -310,6 +318,70 @@ suite('benefit-tracking view — bookings per month', () => {
     assertEqual(h.text('[data-booking-result]'), tr('bookingsProjected', { n: 3, from: '01/2026', to: '03/2026', booked: '900', perYear: '3.600', unit: 'pcs' }));
     h.vm().model.removeBenefit({ benefitId: 'scrap' });
     await until(() => h.$('[data-booking]') === null && h.$('[data-ref="booking-benefit"]').value === '', 'closed');
+    unmountAll();
+  });
+});
+
+suite('benefit-tracking view — cautious value', () => {
+  const LINK = { instanceId: 'pc', goalId: 'g1' };
+  const cautious = (/** @type {string} */ id, /** @type {string} */ name) => `[data-cautious-line="${id}"] [data-cell="${name}"]`;
+  const select = (/** @type {string} */ id) => `[data-cautious-line="${id}"] [data-field="goal"]`;
+  const choose = (/** @type {any} */ el, /** @type {string} */ value) => { el.value = value; el.dispatchEvent(new Event('change', { bubbles: true })); };
+  const labels = (/** @type {any} */ el) => [...el.options].map((o) => o.textContent.trim());
+
+  test('without a goal in a charter the section says what is needed', async () => {
+    const h = await mount(FULL);
+    assertEqual(h.text('[data-no-goals]'), tr('cautiousNoGoals'));
+    assertEqual(h.$('[data-cautious] table'), null);
+    const empty = await mount(null);
+    assertEqual(empty.$('[data-cautious]'), null);
+    unmountAll();
+  });
+
+  test('choosing a goal shows limit, share and amount; removing it takes them away', async () => {
+    const h = await mount({ ...FULL, benefits: FULL.benefits.slice(0, 1) }, { charters: { pc: [GOAL] } });
+    assertEqual(h.$('[data-cautious-total]'), null);
+    assertDeepEqual(labels(h.$(select('scrap'))), [tr('noGoal'), 'Shorter delivery time']);
+    choose(h.$(select('scrap')), JSON.stringify(['pc', 'g1']));
+    await until(() => plain(h.text(cautious('scrap', 'amount'))) === '3.200,00 €', 'amount');
+    assertDeepEqual(['baseline', 'current', 'limit', 'quantity'].map((c) => h.text(cautious('scrap', c))), ['38', '33', '36', '1.280']);
+    assertEqual(plain(h.text(cautious('scrap', 'factor'))), '40,0 %');
+    assertEqual(plain(h.text('[data-cautious-total="hard"] [data-cell="amount"]')), '3.200,00 €');
+    assertEqual(plain(h.text(total('hard', 'realized'))), '8.000,00 €');
+    assertEqual(h.container.querySelectorAll('[data-assumptions] li').length, 4);
+    choose(h.$(select('scrap')), '');
+    await until(() => h.text(cautious('scrap', 'amount')) === '–', 'removed');
+    assertEqual('goal' in h.vm().model.toJSON().benefits[0], false);
+    unmountAll();
+  });
+
+  test('a stored link is selected; a missing interval is named and follows the charter', async () => {
+    const charters = { pc: [{ ...GOAL, confidenceInterval: '' }] };
+    const h = await mount(withLine('scrap', { goal: LINK }), { charters });
+    assertEqual(h.$(select('scrap')).selectedOptions[0].textContent.trim(), 'Shorter delivery time');
+    assertEqual(h.text('[data-cautious-note="scrap"]'), `Less scrap: ${tr('cautiousReason_valuesMissing', { entries: tr('goalValue_interval') })}`);
+    assertEqual(h.text(cautious('scrap', 'amount')), '–');
+    assertEqual(h.text('[data-message="cautious-open"]'), tr('cautiousOpen', { n: 2 }));
+    charters.pc = [{ ...GOAL }];
+    bumpWorksheetRevision('pc');
+    await until(() => plain(h.text(cautious('scrap', 'amount'))) === '3.200,00 €', 'live');
+    assertEqual(h.$('[data-cautious-note]'), null);
+    assertEqual(h.text('[data-message="cautious-open"]'), tr('cautiousOpen', { n: 1 }));
+    unmountAll();
+  });
+
+  test('a deleted goal keeps an option of its own and is named', async () => {
+    const h = await mount(withLine('scrap', { goal: LINK }), { charters: { pc: [] } });
+    assertEqual(h.$(select('scrap')).selectedOptions[0].textContent.trim(), tr('goalGone'));
+    assertEqual(h.text('[data-cautious-note="scrap"]'), `Less scrap: ${tr('cautiousReason_goalMissing')}`);
+    unmountAll();
+  });
+
+  test('an unproven improvement is said; several charters are told apart; an unnamed line has its placeholder', async () => {
+    const h = await mount(withLine('scrap', { goal: LINK, name: '' }), { charters: { pc: [{ ...GOAL, confidenceInterval: '[27; 39]' }], other: [{ ...GOAL, description: '', metric: '' }] } });
+    assertEqual(h.text('[data-cautious-note="scrap"]'), `${tr('unnamedBenefit', { n: 1 })}: ${tr('cautiousUnproven')}`);
+    assertEqual(h.text('[data-cautious-line="scrap"] td'), tr('unnamedBenefit', { n: 1 }));
+    assertDeepEqual(labels(h.$(select('rework'))), [tr('noGoal'), 'Charter pc: Shorter delivery time', `Charter other: ${tr('unnamedGoal', { n: 1 })}`]);
     unmountAll();
   });
 });

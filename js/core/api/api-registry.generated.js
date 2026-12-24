@@ -8377,6 +8377,41 @@ export const API_REGISTRY = {
           }
         }
       },
+      "linkGoal": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "linkGoal",
+        "keysHelp": "actions.linkGoal.params",
+        "keys": {
+          "benefitId": {
+            "type": "string",
+            "help": ""
+          },
+          "instanceId": {
+            "type": "string|null",
+            "help": "",
+            "rules": [
+              "nonEmpty"
+            ]
+          },
+          "goalId": {
+            "type": "string|null",
+            "help": "",
+            "rules": [
+              "nonEmpty"
+            ]
+          }
+        }
+      },
       "addCost": {
         "target": "model",
         "params": [
@@ -8422,7 +8457,7 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "benefits": {
-        "type": "Array<{ id: string, name: string, kind: 'hard'|'soft', unit: string, unitValue: number|null, plannedQuantity: number|null, realizedQuantity: number|null, confirmedBy: string, bookings?: Array<{ id: string, year: number, month: number, quantity: number|null }> }>",
+        "type": "Array<{ id: string, name: string, kind: 'hard'|'soft', unit: string, unitValue: number|null, plannedQuantity: number|null, realizedQuantity: number|null, confirmedBy: string, bookings?: Array<{ id: string, year: number, month: number, quantity: number|null }>, goal?: { instanceId: string, goalId: string }|null }>",
         "help": "",
         "bulk": false
       },
@@ -8610,6 +8645,96 @@ export const API_REGISTRY = {
           "perYear": {
             "type": "number",
             "help": "the quantity projected to 12 months"
+          }
+        }
+      },
+      "cautious": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "Cautious",
+        "keys": {
+          "lines": {
+            "type": "CautiousLine[]",
+            "help": "one entry per line, in display order",
+            "keysOf": "CautiousLine",
+            "keys": {
+              "id": {
+                "type": "string",
+                "help": "id of the line"
+              },
+              "status": {
+                "type": "'ok'|'notLinked'|'goalUnread'|'goalMissing'|'valuesMissing'|'valuesUnreadable'|'noDirection'|'intervalMismatch'|'noImprovement'|'quantityMissing'",
+                "help": "ok, or why there is no value"
+              },
+              "missing": {
+                "type": "Array<'baseline'|'current'|'target'|'interval'>",
+                "help": "entries of the goal that are empty"
+              },
+              "unreadable": {
+                "type": "Array<'baseline'|'current'|'target'|'interval'>",
+                "help": "entries of the goal that are no number or no interval"
+              },
+              "direction": {
+                "type": "'decrease'|'increase'|null",
+                "help": "what counts as an improvement, from baseline to target"
+              },
+              "baseline": {
+                "type": "number|null",
+                "help": "value at the start of the project"
+              },
+              "current": {
+                "type": "number|null",
+                "help": "value measured last"
+              },
+              "limit": {
+                "type": "number|null",
+                "help": "unfavourable limit of the interval"
+              },
+              "factor": {
+                "type": "number|null",
+                "help": "part of the improvement left at the limit"
+              },
+              "quantity": {
+                "type": "number|null",
+                "help": "cautious quantity per year"
+              },
+              "amount": {
+                "type": "number|null",
+                "help": "cautious amount per year"
+              }
+            }
+          },
+          "hard": {
+            "type": "CautiousTotal",
+            "help": "cautious total of the hard benefits",
+            "keysOf": "CautiousTotal",
+            "keys": {
+              "amount": {
+                "type": "number|null",
+                "help": "sum of the cautious amounts, null while a line has none"
+              },
+              "open": {
+                "type": "number",
+                "help": "lines with a value per unit but without a cautious amount"
+              }
+            }
+          },
+          "soft": {
+            "type": "CautiousTotal",
+            "help": "cautious total of the soft benefits",
+            "keysOf": "CautiousTotal",
+            "keys": {
+              "amount": {
+                "type": "number|null",
+                "help": "sum of the cautious amounts, null while a line has none"
+              },
+              "open": {
+                "type": "number",
+                "help": "lines with a value per unit but without a cautious amount"
+              }
+            }
           }
         }
       }
