@@ -11,4 +11,5 @@ export default {
     eightd: { phase: 'recognize' },
   },
   load: () => import('./viewmodel/viewmodel.js'),
+  tile: () => import('./tile/tile.js'),
 };

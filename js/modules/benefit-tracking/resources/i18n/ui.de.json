@@ -41,6 +41,16 @@
   "exportUnitValue": "Wert je Einheit ({currency})",
   "exportPlanned": "Geplant ({currency})",
   "exportRealized": "Realisiert ({currency})",
+  "tileEmpty": "Noch kein Nutzen erfasst.",
+  "tileIncomplete": "Unvollständige Zeilen: {n}",
+  "tileUnvalued": "Zeilen ohne Wert je Einheit: {n}",
+  "tile": {
+    "settings": {
+      "showSoft": {
+        "label": "Weichen Nutzen zeigen"
+      }
+    }
+  },
   "invariants": {
     "uniqueIds": "Jede Zeile braucht eine eigene, nicht leere id."
   }

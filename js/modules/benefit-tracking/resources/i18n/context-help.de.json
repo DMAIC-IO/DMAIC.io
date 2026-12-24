@@ -78,5 +78,12 @@
       "incomplete": "Zeilen, in denen die geplante oder die realisierte Menge fehlt.",
       "unvalued": "Zeilen ohne Wert je Einheit; sie stehen in keiner Summe."
     }
+  },
+  "tile": {
+    "settings": {
+      "showSoft": {
+        "help": "Zeigt neben dem harten auch den weichen Nutzen, in einer eigenen Spalte. Die beiden werden nie addiert."
+      }
+    }
   }
 }

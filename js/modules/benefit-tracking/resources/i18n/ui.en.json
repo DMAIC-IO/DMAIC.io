@@ -41,6 +41,16 @@
   "exportUnitValue": "Value per unit ({currency})",
   "exportPlanned": "Planned ({currency})",
   "exportRealized": "Realised ({currency})",
+  "tileEmpty": "No benefit entered yet.",
+  "tileIncomplete": "Incomplete lines: {n}",
+  "tileUnvalued": "Lines without a value per unit: {n}",
+  "tile": {
+    "settings": {
+      "showSoft": {
+        "label": "Show soft benefits"
+      }
+    }
+  },
   "invariants": {
     "uniqueIds": "Every line needs an id of its own that is not empty."
   }

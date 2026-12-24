@@ -133,3 +133,39 @@
 .benefit-tracking__table .benefit-tracking__total > th {
   text-align: left;
 }
+
+/* ── Dashboard tile ───────────────────────────────────────── */
+
+.benefit-tracking-tile__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.benefit-tracking-tile__table th,
+.benefit-tracking-tile__table td {
+  padding: var(--spacing-xs) 0 var(--spacing-xs) var(--spacing-sm);
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.benefit-tracking-tile__table th {
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-normal);
+}
+
+.benefit-tracking-tile__table th[scope="row"] {
+  padding-left: 0;
+  text-align: left;
+}
+
+.benefit-tracking-tile__share > td {
+  font-weight: var(--font-weight-semibold);
+}
+
+.benefit-tracking-tile__note {
+  margin: var(--spacing-xs) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}

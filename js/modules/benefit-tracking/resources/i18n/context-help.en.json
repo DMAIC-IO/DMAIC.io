@@ -78,5 +78,12 @@
       "incomplete": "Lines in which the planned or the realised quantity is missing.",
       "unvalued": "Lines without a value per unit; they are in no total."
     }
+  },
+  "tile": {
+    "settings": {
+      "showSoft": {
+        "help": "Shows the soft benefits next to the hard ones, in a column of their own. The two are never added together."
+      }
+    }
   }
 }

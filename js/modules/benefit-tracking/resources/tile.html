@@ -1,0 +1,38 @@
+<template x-if="empty">
+  <p class="dashboard-area__empty" x-text="t('tileEmpty')"></p>
+</template>
+<template x-if="!empty">
+  <div class="benefit-tracking-tile">
+    <table class="benefit-tracking-tile__table">
+      <thead>
+        <tr>
+          <td></td>
+          <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.types.Summary.hard" x-text="t('kind_hard')"></span></th>
+          <template x-if="showsSoft">
+            <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.types.Summary.soft" x-text="t('kind_soft')"></span></th>
+          </template>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-tile-row="planned">
+          <th scope="row"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.types.Totals.planned" x-text="t('planned')"></span></th>
+          <td x-text="hard.planned"></td>
+          <template x-if="showsSoft"><td x-text="soft.planned"></td></template>
+        </tr>
+        <tr data-tile-row="realized">
+          <th scope="row"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.types.Totals.realized" x-text="t('realized')"></span></th>
+          <td x-text="hard.realized"></td>
+          <template x-if="showsSoft"><td x-text="soft.realized"></td></template>
+        </tr>
+        <tr class="benefit-tracking-tile__share" data-tile-row="share">
+          <th scope="row"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.types.Totals.share" x-text="t('share')"></span></th>
+          <td x-text="hard.share"></td>
+          <template x-if="showsSoft"><td x-text="soft.share"></td></template>
+        </tr>
+      </tbody>
+    </table>
+    <template x-for="n in notes" :key="n.key">
+      <p class="benefit-tracking-tile__note" :data-note="n.key" x-text="n.text"></p>
+    </template>
+  </div>
+</template>
