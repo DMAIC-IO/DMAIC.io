@@ -46,6 +46,10 @@
               <button class="btn--segment" type="button" role="radio" :value="r.round" :data-round="r.round" :aria-label="roundLabel(r)" :title="roundLabel(r)" x-text="r.round"></button>
             </template>
           </div>
+          <span class="brainwriting__title"><span data-help-key="modules.brainwriting.state.timerLeft.help" x-text="t('timer')"></span></span>
+          <span class="brainwriting__timer" role="timer" data-timer :class="{ 'brainwriting__timer--over': isTimeUp }" :aria-label="t('timer')" x-text="timerText"></span>
+          <button class="btn btn--secondary btn--sm" type="button" data-action="toggle-timer" @click="toggleTimer()" x-text="timerAction"></button>
+          <button class="btn btn--secondary btn--sm" type="button" data-action="reset-timer" @click="resetTimer()" x-text="t('timerReset')"></button>
           <span class="brainwriting__note" x-text="t('roundRule')"></span>
         </div>
         <div class="brainwriting__sheets">

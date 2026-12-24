@@ -195,5 +195,10 @@
       "ideas": "The number of ideas in the group.",
       "points": "The points of all ideas in the group."
     }
+  },
+  "state": {
+    "timerLeft": {
+      "help": "Five minutes for the round. The timer keeps running in other tabs and phases and reports the end only while this module is open. You move on to the next round yourself. Reloading the page starts it over; it is not stored in the project."
+    }
   }
 }

@@ -300,6 +300,41 @@ suite('brainwriting view — points and groups', () => {
   });
 });
 
+suite('brainwriting view — timer', () => {
+  test('starts, holds, goes on after a remount, reports the end once and starts over', async () => {
+    const real = Date.now;
+    let ahead = 0;
+    Date.now = () => real() + ahead;
+    try {
+      let h = await mount(FULL);
+      const button = () => h.$('[data-action="toggle-timer"]');
+      assertDeepEqual([h.text('[data-timer]'), button().textContent], ['5:00', tr('timerStart')]);
+      button().click();
+      await until(() => button().textContent === tr('timerPause'), 'running');
+      ahead = 60_000;
+      await until(() => h.text('[data-timer]') === '4:00', 'one minute');
+      button().click();
+      ahead = 90_000;
+      await until(() => button().textContent === tr('timerStart'), 'held');
+      await settle();
+      assertEqual(h.text('[data-timer]'), '4:00');
+      button().click();
+      h = await mount(FULL);
+      ahead = 150_000;
+      await until(() => h.text('[data-timer]') === '3:00', 'goes on');
+      ahead = 400_000;
+      await until(() => h.notes.length === 1, 'end');
+      await new Promise((r) => setTimeout(r, 300));
+      assertDeepEqual([h.text('[data-timer]'), h.notes], ['0:00', [[tr('timeUp'), 'info']]]);
+      const other = await mountNext(FULL, 'bw-2');
+      assertEqual(other.text('[data-timer]'), '5:00');
+      h.$('[data-action="reset-timer"]').click();
+      await until(() => h.text('[data-timer]') === '5:00', 'reset');
+      assertEqual(button().textContent, tr('timerStart'));
+    } finally { Date.now = real; unmountAll(); }
+  });
+});
+
 suite('brainwriting view — hand-over', () => {
   /** A project with other instances: `list`, `read` and the stacks sent. @param {Record<string, any>} others @param {any} answer */
   const project = (others, answer) => {

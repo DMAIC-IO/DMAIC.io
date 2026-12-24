@@ -11,6 +11,8 @@ import { IDEAS_PER_ROUND, MAX_PARTICIPANTS, MIN_PARTICIPANTS, State } from '../d
 import { isWritten } from '../domain/rotation.js';
 import { pointsOf } from '../domain/votes.js';
 import { handoverTasks, handoverView } from './handover.js';
+import { UiState } from './state.js';
+import { timerView } from './timer.js';
 import { votesView } from './votes.js';
 import { ideaTable, participantName, toRows, toTree, writerName } from '../io/export.js';
 
@@ -35,6 +37,7 @@ import { ideaTable, participantName, toRows, toTree, writerName } from '../io/ex
 export default createModule({
   descriptor,
   Model: State,
+  State: UiState,
   history: true,
   asyncTasks: handoverTasks,
   /** @type {import('../../../core/template-module.js').ExportsDef<BrainwritingModel, {}>} */
@@ -43,7 +46,7 @@ export default createModule({
     table() { return toRows(this.model, this.t); },
     tree() { return toTree(this.model); },
   },
-  view: [handoverView, votesView, /** @type {import('../../../core/template-module.js').ViewFn<BrainwritingModel, {}>} */ ((ctx) => ({
+  view: [handoverView, votesView, timerView, /** @type {import('../../../core/template-module.js').ViewFn<BrainwritingModel, {}>} */ ((ctx) => ({
     tabs: ['collect', 'select'],
     /** @param {string} name @returns {string} a DOM id of this instance */
     fieldId(name) { return `brainwriting-${name}-${ctx.instanceId}`; },

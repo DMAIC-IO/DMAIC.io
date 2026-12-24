@@ -195,5 +195,10 @@
       "ideas": "Die Zahl der Ideen in der Gruppe.",
       "points": "Die Punkte aller Ideen der Gruppe."
     }
+  },
+  "state": {
+    "timerLeft": {
+      "help": "Fünf Minuten für die Runde. Die Uhr läuft auch in anderen Reitern und Phasen weiter und meldet das Ende nur, solange dieses Modul offen ist. Die Runde schalten Sie selbst weiter. Beim Neuladen der Seite beginnt sie von vorn; im Projekt wird sie nicht gespeichert."
+    }
   }
 }

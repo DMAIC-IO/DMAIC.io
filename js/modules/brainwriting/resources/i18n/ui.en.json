@@ -61,6 +61,11 @@
   "removeGroup": "Remove group",
   "maxGroups": "At most 30 groups",
   "groupSums": "Ideas: {ideas}, points: {points}",
+  "timer": "Timer",
+  "timerStart": "Start",
+  "timerPause": "Pause",
+  "timerReset": "Reset",
+  "timeUp": "The five minutes are over. Pass the sheets on.",
   "invariants": {
     "uniqueIds": "Every person and every idea needs an id of its own that is not empty.",
     "knownPlaces": "Every idea belongs on an existing sheet and in an existing round, at most 3 per sheet and round.",

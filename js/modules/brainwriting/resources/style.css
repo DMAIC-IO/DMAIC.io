@@ -67,6 +67,17 @@
   min-width: 36px;
 }
 
+.brainwriting__timer {
+  min-width: 4ch;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.brainwriting__timer--over {
+  color: var(--color-error);
+}
+
 /* ── Sheets ───────────────────────────────────────────────── */
 
 .brainwriting__sheets {
