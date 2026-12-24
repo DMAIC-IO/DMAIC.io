@@ -191,11 +191,12 @@ suite('heatmap: Viewmodel im Browser', () => {
     assertDeepEqual(JSON.parse(JSON.stringify(vm.statsTableExport())), {
       title: tr('statsTitle'),
       columns: [
-        { label: 'Schicht \\ Linie', type: 'text' },
-        { label: 'A', type: 'numeric' }, { label: 'B', type: 'numeric' }, { label: 'C', type: 'numeric' },
-        { label: tr('statTotal'), type: 'numeric' },
+        { key: 'level', label: 'Schicht \\ Linie', type: 'text' },
+        { key: 'x:A', label: 'A', type: 'numeric' }, { key: 'x:B', label: 'B', type: 'numeric' }, { key: 'x:C', label: 'C', type: 'numeric' },
+        { key: 'total', label: tr('statTotal'), type: 'numeric' },
       ],
       rows: [['W1', 2, 1, 0, 3], ['W2', 1, 1, 1, 3], [tr('statTotal'), 3, 2, 1, 6]],
+      link: { table: 'stats', params: {} },
     });
     const total = h.container.querySelector('table.heatmap-module__stats-table tbody tr:last-child');
     assertTrue(total.classList.contains('heatmap-module__stats-total'), 'Summenzeile ohne Klasse');

@@ -211,11 +211,12 @@ suite('bar: Viewmodel im Browser', () => {
     assertDeepEqual(JSON.parse(JSON.stringify(vm.statsTableExport())), {
       title: tr('statsTitle'),
       columns: [
-        { label: tr('statCategory'), type: 'text' },
-        { label: tr('statGroup'), type: 'text' },
-        { label: tr('statCount'), type: 'numeric' },
+        { key: 'category', label: tr('statCategory'), type: 'text' },
+        { key: 'group', label: tr('statGroup'), type: 'text' },
+        { key: 'count', label: tr('statCount'), type: 'numeric' },
       ],
       rows: [['A', 'W1', 2], ['B', 'W1', 1], ['C', 'W1', 0], ['A', 'W2', 1], ['B', 'W2', 1], ['C', 'W2', 1], [tr('statTotal'), null, 6]],
+      link: { table: 'stats', params: {} },
     });
     assertTrue(h.container.querySelector('[data-ref="stats-panel"] [x-table-export="statsTableExport"] table.bar-module__stats-table') !== null, 'Tabelle ohne x-table-export');
     const table = h.container.querySelector('[data-ref="stats-panel"] table.bar-module__stats-table');
@@ -276,7 +277,7 @@ suite('bar: Viewmodel im Browser', () => {
     ]);
     assertEqual(vm.showGroupCol, false);
     const exported = JSON.parse(JSON.stringify(vm.statsTableExport()));
-    assertDeepEqual(exported.columns, [{ label: tr('statCategory'), type: 'text' }, { label: tr('statMean'), type: 'numeric' }]);
+    assertDeepEqual(exported.columns, [{ key: 'category', label: tr('statCategory'), type: 'text' }, { key: 'mean', label: tr('statMean'), type: 'numeric' }]);
     assertEqual(exported.rows.length, 3);
     assertEqual(exported.rows[0][0], 'A');
     assertTrue(Math.abs(exported.rows[0][1] - 34 / 3) < 1e-9, `Rohwert statt Text erwartet: ${exported.rows[0][1]}`);

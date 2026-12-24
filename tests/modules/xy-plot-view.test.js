@@ -204,7 +204,8 @@ suite('xy-plot: Viewmodel im Browser', () => {
     const cells = [...table().querySelectorAll('tbody td')].map((c) => c.textContent.trim());
     assertDeepEqual(cells.slice(0, 4), ['Spalte 1', 'y = 0 + 1,9·x', '0,9627', '4']);
     const x = vm.fitTableExport();
-    assertEqual(x.columns.length, 5);
+    assertDeepEqual(x.columns.map((c) => c.key), ['series', 'intercept', 'slope', 'r2', 'n']);
+    assertDeepEqual(JSON.parse(JSON.stringify(x.link)), { table: 'fit', params: {} });
     assertEqual(x.rows[0][2], 1.9);
   });
 

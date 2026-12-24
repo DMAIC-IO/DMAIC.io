@@ -11,9 +11,11 @@ import { createModule } from '../../../core/template-module.js';
 import { sourceColumns, columnName } from '../../../core/source-columns.js';
 import { nameList } from '../../../core/name-list.js';
 import { formatNum, formatPct } from '../../../core/chart/chart-core.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { buildChartData, hasData, statsRows } from '../domain/chart-data.js';
+import { statsTable } from '../domain/tables.js';
 
 /** Chart type defaults the table swatches depend on. */
 const MAX_ITEMS = 20;
@@ -126,29 +128,8 @@ export default createModule({
       get statsTotal() { return formatNum(statsRows(this.chartData).grandTotal, null, lang()); },
       /** Kumulierter Anteil der Summe (100 %, ohne Summe 0 %), als Text. */
       get statsTotalPct() { return formatPct(statsRows(this.chartData).grandTotal > 0 ? 1 : 0, 1, lang()); },
-      /**
-       * Export descriptor of the stats table: categories in descending order
-       * plus the total row, raw values; the cumulative share stays on the
-       * 0–100 scale the "%" header names. Null without data.
-       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
-       */
-      statsTableExport() {
-        if (!this.hasData) return null;
-        const finite = (v) => (Number.isFinite(v) ? v : null);
-        const { rows, grandTotal } = statsRows(this.chartData);
-        /** @type {import('../../../core/table-export/descriptor.js').TableCell[][]} */
-        const out = rows.map((r) => [String(r.name), finite(r.value), finite(r.cumPct)]);
-        out.push([this.statsTotalLabel, finite(grandTotal), grandTotal > 0 ? 100 : 0]);
-        return {
-          title: this.t('statsTitle'),
-          columns: [
-            { label: this.t('statCategory'), type: 'text' },
-            { label: this.statsValueHeader, type: 'numeric' },
-            { label: this.t('statCumPct'), type: 'numeric' },
-          ],
-          rows: out,
-        };
-      },
+      /** The table for the table menu and for linked tables; null without data. */
+      statsTableExport() { return linkable(statsTable(this.model, this.stats, this.t), { table: 'stats', params: {} }); },
       /** Schlüssel der Editor-Einstellungen in den alten `chartEdits`. */
       get legacyEditKey() { return 'pareto'; },
       /**

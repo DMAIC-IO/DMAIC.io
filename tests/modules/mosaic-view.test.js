@@ -171,12 +171,13 @@ suite('mosaic: Viewmodel im Browser', () => {
     assertDeepEqual(JSON.parse(JSON.stringify(vm.statsTableExport())), {
       title: tr('statsTitle'),
       columns: [
-        { label: 'Werk \\ Status', type: 'text' },
-        { label: 'OK', type: 'numeric' },
-        { label: 'NIO', type: 'numeric' },
-        { label: tr('statTotal'), type: 'numeric' },
+        { key: 'category', label: 'Werk \\ Status', type: 'text' },
+        { key: 'group:OK', label: 'OK', type: 'numeric' },
+        { key: 'group:NIO', label: 'NIO', type: 'numeric' },
+        { key: 'total', label: tr('statTotal'), type: 'numeric' },
       ],
       rows: [['A', 2, 1, 3], ['B', 1, 1, 2], ['C', 0, 1, 1], [tr('statTotal'), 3, 3, 6]],
+      link: { table: 'stats', params: {} },
     });
     assertTrue(h.container.querySelector('[data-ref="stats-panel"] [x-table-export="statsTableExport"] table.mosaic-module__stats-table') !== null, 'Tabelle ohne x-table-export');
     assertEqual(vm.swatchStyle({ color: '#123456' }), 'background:#123456');

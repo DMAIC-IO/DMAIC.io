@@ -290,11 +290,12 @@ suite('pareto: Viewmodel im Browser', () => {
     assertDeepEqual(JSON.parse(JSON.stringify(vm.statsTableExport())), {
       title: tr('statsTitle'),
       columns: [
-        { label: tr('statCategory'), type: 'text' },
-        { label: tr('statSum'), type: 'numeric' },
-        { label: tr('statCumPct'), type: 'numeric' },
+        { key: 'category', label: tr('statCategory'), type: 'text' },
+        { key: 'sum', label: tr('statSum'), type: 'numeric' },
+        { key: 'cumPct', label: tr('statCumPct'), type: 'numeric' },
       ],
       rows: [['A', 34, (34 / 42.5) * 100], ['B', 7.5, (41.5 / 42.5) * 100], ['C', 1, 100], [tr('statTotal'), 42.5, 100]],
+      link: { table: 'stats', params: {} },
     });
     assertTrue(h.container.querySelector('[data-ref="stats-panel"] [x-table-export="statsTableExport"] table.pareto-module__stats-table') !== null, 'Tabelle ohne x-table-export');
     assertEqual(vm.swatchStyle({ color: '#123456' }), 'background:#123456');

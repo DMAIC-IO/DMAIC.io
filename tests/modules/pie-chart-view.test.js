@@ -173,11 +173,12 @@ suite('pie-chart: Viewmodel im Browser', () => {
     assertDeepEqual(JSON.parse(JSON.stringify(vm.statsTableExport())), {
       title: tr('statsTitle'),
       columns: [
-        { label: tr('statName'), type: 'text' },
-        { label: tr('statValue'), type: 'numeric' },
-        { label: tr('statPercent'), type: 'numeric' },
+        { key: 'name', label: tr('statName'), type: 'text' },
+        { key: 'value', label: tr('statValue'), type: 'numeric' },
+        { key: 'share', label: tr('statPercent'), type: 'numeric' },
       ],
       rows: [['Kratzer', 40.5, 40.5 / 60], ['Risse', 15, 15 / 60], ['Sonstige', 4.5, 4.5 / 60], [tr('statTotal'), 60, 1]],
+      link: { table: 'stats', params: {} },
     });
     assertTrue(h.container.querySelector('[data-ref="stats-panel"] [x-table-export="statsTableExport"] table.pie-chart__stats-table') !== null, 'Tabelle ohne x-table-export');
     assertEqual(vm.swatchStyle({ color: '#123456' }), 'background:#123456');

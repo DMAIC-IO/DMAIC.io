@@ -7,10 +7,12 @@
  */
 import { createModule } from '../../../core/template-module.js';
 import { nameList } from '../../../core/name-list.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { buildSeries, sourceColumns } from '../domain/series.js';
-import { chartLine, equationText, fitTable } from '../domain/fit.js';
+import { chartLine, equationText } from '../domain/fit.js';
+import { fitTable } from '../domain/tables.js';
 import { linearFit } from '../../../engines/linear-fit.js';
 import { formatNumber } from '../../../core/number-format.js';
 import { applyEdits } from '../../../widgets/chart-edits.js';
@@ -114,7 +116,7 @@ export default createModule({
         }));
       },
       /** Export der Tabelle zur Regressionsgerade mit den ungerundeten Zahlen. */
-      fitTableExport() { return this.fits ? fitTable(this.fits, this.t) : null; },
+      fitTableExport() { return linkable(fitTable(this.fits, this.t), { table: 'fit', params: {} }); },
       /** Schlüssel der Editor-Einstellungen in den alten `chartEdits`. */
       get legacyEditKey() { return 'scatter'; },
     };

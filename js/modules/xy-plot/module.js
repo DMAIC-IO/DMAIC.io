@@ -6,4 +6,5 @@ export default {
   phase: 'data',
   group: 'visualize',
   load: () => import('./viewmodel/viewmodel.js'),
+  tables: () => import('./domain/tables.js'),
 };

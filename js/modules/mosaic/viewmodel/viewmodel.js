@@ -9,9 +9,11 @@
 import { createModule } from '../../../core/template-module.js';
 import { sourceColumns, columnName } from '../../../core/source-columns.js';
 import { formatNumber } from '../../../core/number-format.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { buildCrossTab, totalsOf } from '../domain/crosstab.js';
+import { cornerLabel, statsTable } from '../domain/tables.js';
 
 export default createModule({
   descriptor,
@@ -44,10 +46,7 @@ export default createModule({
         };
       },
       /** Ecke der Kreuztabelle: „X-Spalte \ G-Spalte“. */
-      get statsCorner() {
-        const row = this.model.datasets[0];
-        return `${nameOf(row?.x ?? null) || this.t('statX')} \\ ${nameOf(row?.g ?? null) || this.t('statG')}`;
-      },
+      get statsCorner() { return cornerLabel(this.model, ctx.source, this.t); },
       /** Kopf je Gruppe: Name und Farbe. */
       get statsHeaders() { return this.crossTab.groups.map((g) => ({ name: g.name, color: g.color })); },
       /** Zeile je Kategorie: Häufigkeit je Gruppe und Summe, als Text. */
@@ -64,29 +63,8 @@ export default createModule({
       get statsColTotals() { return totalsOf(this.crossTab.groups, this.crossTab.categories.length).colTotals.map(num); },
       /** Gesamtsumme, als Text. */
       get statsGrandTotal() { return num(totalsOf(this.crossTab.groups, this.crossTab.categories.length).total); },
-      /**
-       * Export descriptor of the cross table: one row per category plus the
-       * total row, raw counts; null without data.
-       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
-       */
-      statsTableExport() {
-        if (!this.hasSeries) return null;
-        const { categories, groups } = this.crossTab;
-        const sums = totalsOf(groups, categories.length);
-        const count = (v) => (Number.isFinite(v) ? v : null);
-        /** @type {import('../../../core/table-export/descriptor.js').TableColumn[]} */
-        const columns = [
-          { label: this.statsCorner, type: 'text' },
-          ...groups.map((g) => ({ label: String(g.name), type: /** @type {'numeric'} */ ('numeric') })),
-          { label: this.t('statTotal'), type: 'numeric' },
-        ];
-        /** @type {import('../../../core/table-export/descriptor.js').TableCell[][]} */
-        const rows = categories.map((label, ci) => [
-          String(label), ...groups.map((g) => count(g.values[ci] || 0)), count(sums.rowTotals[ci]),
-        ]);
-        rows.push([this.t('statTotal'), ...sums.colTotals.map(count), count(sums.total)]);
-        return { title: this.t('statsTitle'), columns, rows };
-      },
+      /** The table for the table menu and for linked tables; null without data. */
+      statsTableExport() { return linkable(statsTable(this.stats, this.statsCorner, this.t), { table: 'stats', params: {} }); },
       /** Schlüssel der Editor-Einstellungen in den alten `chartEdits`. */
       get legacyEditKey() { return 'mosaic'; },
       /**

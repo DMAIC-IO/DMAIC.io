@@ -9,9 +9,11 @@
 import { createModule } from '../../../core/template-module.js';
 import { sourceColumns, columnName } from '../../../core/source-columns.js';
 import { formatNum } from '../../../core/chart/chart-core.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { buildGrid, hasGrid, totalsOf, additive } from '../domain/grid.js';
+import { cornerLabel, statsTable } from '../domain/tables.js';
 
 /**
  * Zeile der Kreuztabelle, als Text.
@@ -84,10 +86,7 @@ export default createModule({
       /** Ob die Tabelle Summen zeigt (Zählen oder Summe). */
       get showTotals() { return additive(this.model.datasets[0], this.model.aggregation); },
       /** Ecke der Tabelle: „G-Spalte \ X-Spalte“. */
-      get statsCorner() {
-        const row = this.model.datasets[0];
-        return `${nameOf(row?.g) || this.t('statG')} \\ ${nameOf(row?.x) || this.t('statX')}`;
-      },
+      get statsCorner() { return cornerLabel(this.model, ctx.source, this.t); },
       /** Köpfe der Tabelle: die Stufen der X-Spalte. */
       get statsHeaders() { return [...this.grid.xCategories]; },
       /** @returns {StatsRow[]} Zeile je Stufe der G-Spalte, Werte als Text. */
@@ -113,34 +112,8 @@ export default createModule({
         if (!this.hasData || !this.showTotals) return '';
         return formatNum(totalsOf(this.grid.cells).total, this.decimals, lang());
       },
-      /**
-       * Table export of the statistics table: raw cell values per G level and
-       * X level, plus row/column totals when the table shows them; empty cells
-       * become null. Null without data.
-       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
-       */
-      statsTableExport() {
-        if (!this.hasData) return null;
-        const { xCategories, yCategories, cells } = this.grid;
-        /** @param {unknown} v @returns {number|null} */
-        const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
-        const totals = this.showTotals ? totalsOf(cells) : null;
-        /** @type {import('../../../core/table-export/descriptor.js').TableColumn[]} */
-        const columns = [
-          { label: this.statsCorner, type: 'text' },
-          ...xCategories.map((x) => ({ label: String(x), type: /** @type {'numeric'} */ ('numeric') })),
-        ];
-        if (totals) columns.push({ label: this.t('statTotal'), type: 'numeric' });
-        /** @type {import('../../../core/table-export/descriptor.js').TableCell[][]} */
-        const rows = yCategories.map((label, yi) => {
-          /** @type {import('../../../core/table-export/descriptor.js').TableCell[]} */
-          const row = [String(label), ...cells[yi].map(num)];
-          if (totals) row.push(num(totals.rowTotals[yi]));
-          return row;
-        });
-        if (totals) rows.push([this.t('statTotal'), ...totals.colTotals.map(num), num(totals.total)]);
-        return { title: this.t('statsTitle'), columns, rows };
-      },
+      /** The table for the table menu and for linked tables; null without data. */
+      statsTableExport() { return linkable(statsTable(this.stats, this.statsCorner, this.t), { table: 'stats', params: {} }); },
       /** Schlüssel der Editor-Einstellungen in den alten `chartEdits`. */
       get legacyEditKey() { return 'heatmap'; },
     };

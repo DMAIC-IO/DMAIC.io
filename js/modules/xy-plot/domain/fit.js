@@ -1,5 +1,5 @@
 /**
- * D.Mike — XY plot: fitted line per series, its equation and its table. Pure.
+ * D.Mike — XY plot: fitted line per series, and its equation. Pure.
  */
 import { linearFit } from '../../../engines/linear-fit.js';
 import { formatNumber } from '../../../core/number-format.js';
@@ -38,22 +38,4 @@ const coefficient = (v, lang) => formatNumber(Number(v.toPrecision(DIGITS)), lan
  */
 export function equationText({ intercept, slope }, lang) {
   return `y = ${coefficient(intercept, lang).replace('-', '−')} ${slope < 0 ? '−' : '+'} ${coefficient(Math.abs(slope), lang)}·x`;
-}
-
-/**
- * Export of the table, raw numbers.
- * @param {readonly { name: string, n: number, intercept: number|null, slope: number|null, r2: number|null }[]} fits
- * @param {(key: string) => string} t
- * @returns {{ title: string, columns: { label: string, type: 'text'|'numeric' }[], rows: (string|number|null)[][] }}
- */
-export function fitTable(fits, t) {
-  return {
-    title: t('fitTitle'),
-    columns: [
-      { label: t('fitColSeries'), type: 'text' },
-      ...['fitColIntercept', 'fitColSlope'].map((k) => ({ label: t(k), type: /** @type {const} */ ('numeric') })),
-      { label: 'R²', type: 'numeric' }, { label: 'n', type: 'numeric' },
-    ],
-    rows: fits.map((f) => [f.name, f.intercept, f.slope, f.r2, f.n]),
-  };
 }
