@@ -36,7 +36,7 @@
 import ChartBase from '../chart-base.js';
 import { h } from '../../dom.js';
 import {
-  svgEl, svgText, resolveColor, formatNum, formatAxisTick, formatPct, dashArray, drawMarker, createPattern, getChartColors,
+  svgEl, svgText, formatNum, formatAxisTick, formatPct, dashArray, drawMarker, createPattern, getChartColors,
 } from '../chart-core.js';
 import {
   edSection, edCheckboxRow, edInlineNum, edRangeRow, edCaption,
@@ -293,7 +293,7 @@ export default class ParetoChart extends ChartBase {
     const cfg = this.config;
     const totalValue = items.grandTotal ?? items.reduce((s, d) => s + d.value, 0);
     const barWidth = Math.min(40, (plotArea.w / items.length) * 0.65);
-    const cumColor = resolveColor(cfg.cumulativeColor || CUM_COLOR);
+    const cumColor = this._color(cfg.cumulativeColor || CUM_COLOR);
 
     // Read theme colors
     const { primary: textPrimary, secondary: textSecondary } = this._textColors();
@@ -313,7 +313,7 @@ export default class ParetoChart extends ChartBase {
       const barH = yBase - yTop;
       if (barH <= 0) return;
 
-      const color = d.color ? resolveColor(d.color, this.container) : resolveColor('var(--color-chart-1)');
+      const color = d.color ? this._color(d.color) : this._color('var(--color-chart-1)');
       const opacity = d.opacity ?? defaultOpacity;
       const bx = cx - barWidth / 2;
 
@@ -321,7 +321,7 @@ export default class ParetoChart extends ChartBase {
         // Stacked segments — bottom-up, each segment owns its [yBot, yTop) band.
         let cum = 0;
         d.segments.forEach((seg) => {
-          const segColor = resolveColor(seg.color, this.container);
+          const segColor = this._color(seg.color);
           const segYTop = yScale(cum + seg.value);
           const segYBot = yScale(cum);
           const segH = segYBot - segYTop;
@@ -389,8 +389,8 @@ export default class ParetoChart extends ChartBase {
       svgEl('polyline', lineAttrs, plotGroup);
 
       // Cumulative dots
-      const dotFill = resolveColor(cfg.cumDotFill || cumColor);
-      const dotStroke = resolveColor(cfg.cumDotStroke || '#ffffff');
+      const dotFill = this._color(cfg.cumDotFill || cumColor);
+      const dotStroke = this._color(cfg.cumDotStroke || '#ffffff');
       const dotSW = cfg.cumDotStrokeWidth ?? 1.5;
       const dotR = cfg.cumDotSize ?? 3.5;
       const dotSymbol = cfg.cumDotSymbol || 'circle';
@@ -403,7 +403,7 @@ export default class ParetoChart extends ChartBase {
       const refVal = cfg.refLineValue ?? 80;
       if (refVal > 0) {
         const yRef = cumScale(refVal);
-        const refColor = resolveColor(cfg.refLineColor || cumColor);
+        const refColor = this._color(cfg.refLineColor || cumColor);
         const refAttrs = {
           x1: plotArea.x, y1: yRef,
           x2: plotArea.x + plotArea.w, y2: yRef,

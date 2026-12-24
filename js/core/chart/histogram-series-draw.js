@@ -10,18 +10,11 @@ import { h } from '../dom.js';
 import { seriesMoments } from './histogram-series.js';
 import { normalCDF } from '../../engines/math-utils.js';
 
-/** Fallback pattern line colour when the theme variable is unavailable. */
-const PATTERN_LINE_FALLBACK = 'rgba(0,0,0,0.5)';
-
 /**
- * Default pattern line colour: the theme's secondary text colour, so the
- * pattern stays visible in dark mode (read at render time, like chart-base).
- * @returns {string}
+ * Pattern line colour without one of its own: the theme's secondary text
+ * colour, so the pattern stays visible in dark mode.
  */
-function patternLineColor() {
-  const v = getComputedStyle(document.documentElement).getPropertyValue('--color-text-secondary').trim();
-  return v || PATTERN_LINE_FALLBACK;
-}
+const PATTERN_LINE_COLOR = 'var(--color-text-secondary)';
 /** Width reserved right of the plot for the Pareto %-axis. */
 export const PARETO_AXIS_W = 48;
 /** Cumulative line colour, same as types/pareto.js. */
@@ -47,7 +40,7 @@ export function drawSeriesBars(group, defs, uid, series, binData, xScale, yScale
     if (s.visible === false) return;
     const bins = binData.bins[si] || [];
     const patId = s.pattern ? `hist-pat-${uid}-${si}` : null;
-    if (patId) createPattern(defs, patId, { ...s, patternColor: s.patternColor || patternLineColor() });
+    if (patId) createPattern(defs, patId, { ...s, patternColor: s.patternColor || resolveColor(PATTERN_LINE_COLOR, group) });
     const bw = s.borderStyle === 'none' ? 0 : (s.borderWidth ?? 1);
     const da = dashArray(s.borderStyle, bw || 1);
     bins.forEach((b, bi) => {
@@ -57,7 +50,7 @@ export function drawSeriesBars(group, defs, uid, series, binData, xScale, yScale
       const y = yScale(b.count);
       const attrs = {
         x, y, width: w, height: Math.max(0, y0 - y),
-        fill: resolveColor(s.fillColor), stroke: resolveColor(s.borderColor), 'stroke-width': bw,
+        fill: resolveColor(s.fillColor, group), stroke: resolveColor(s.borderColor, group), 'stroke-width': bw,
         'data-series': si, 'data-bin': bi,
       };
       if (da !== 'none') attrs['stroke-dasharray'] = da;
@@ -139,7 +132,7 @@ export function drawNormalCurves(group, series, { binWidth, logWidth }, xScale, 
     }
     const d = points.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${xScale(x).toFixed(2)},${yScale(y).toFixed(2)}`).join('');
     svgEl('path', {
-      d, fill: 'none', stroke: resolveColor(s.borderColor), 'stroke-width': 2, 'data-normal': si,
+      d, fill: 'none', stroke: resolveColor(s.borderColor, group), 'stroke-width': 2, 'data-normal': si,
     }, group);
   });
 }
@@ -148,10 +141,10 @@ export function drawNormalCurves(group, series, { binWidth, logWidth }, xScale, 
  * Tooltip body for bin `bi`: range, then count and share per visible series,
  * then the cumulative share when the Pareto line is shown.
  * @param {{ series: object[], binData: object, bi: number, locale: string,
- *           t: (key: string) => string, cumPct?: number|null }} p
+ *           t: (key: string) => string, colorOf?: (value: string) => string, cumPct?: number|null }} p
  * @returns {HTMLElement}
  */
-export function binTooltip({ series, binData, bi, locale, t, cumPct = null }) {
+export function binTooltip({ series, binData, bi, locale, t, colorOf = resolveColor, cumPct = null }) {
   const first = series.findIndex((s, si) => s.visible !== false && binData.bins[si][bi]);
   const ref = binData.bins[first][bi];
   const rows = [h('div', null, `${t('range')}: ${formatNum(ref.xMin, 2, locale)} – ${formatNum(ref.xMax, 2, locale)}`)];
@@ -161,7 +154,7 @@ export function binTooltip({ series, binData, bi, locale, t, cumPct = null }) {
     const total = binData.bins[si].reduce((a, b) => a + b.count, 0);
     const share = total > 0 ? bin.count / total : 0;
     rows.push(h('div', null,
-      h('b', { style: `color:${resolveColor(s.borderColor)}` }, s.name),
+      h('b', { style: `color:${colorOf(s.borderColor)}` }, s.name),
       `: ${bin.count} (${formatPct(share, 1, locale)})`));
   });
   if (cumPct != null) rows.push(h('div', null, `${t('cumulative')}: ${formatPct(cumPct / 100, 1, locale)}`));
@@ -237,7 +230,7 @@ export function drawBoxStrip(svg, defs, uid, rows, xScale, pa, top) {
   rows.forEach(({ si, series, stats }, ri) => {
     const y = top + BOX_GAP + ri * (BOX_H + BOX_GAP);
     const cy = y + BOX_H / 2;
-    const stroke = resolveColor(series.borderColor);
+    const stroke = resolveColor(series.borderColor, svg);
     const box = svgEl('g', { 'data-box': si }, g);
     const line = (x1, y1, x2, y2, extra = {}) => svgEl('line', { x1, y1, x2, y2, stroke, 'stroke-width': 1.5, ...extra }, box);
     if (has(stats.q1)) line(at(stats.whiskerLo), cy, at(stats.q1), cy);
@@ -247,7 +240,7 @@ export function drawBoxStrip(svg, defs, uid, rows, xScale, pa, top) {
     const x1 = at(stats.q1);
     if (has(stats.q3) && at(stats.q3) >= x1) svgEl('rect', {
       x: x1, y, width: Math.max(1, at(stats.q3) - x1), height: BOX_H,
-      fill: resolveColor(series.fillColor), 'fill-opacity': 0.35, stroke, 'stroke-width': 1.5, 'data-box-iqr': '',
+      fill: resolveColor(series.fillColor, svg), 'fill-opacity': 0.35, stroke, 'stroke-width': 1.5, 'data-box-iqr': '',
     }, box);
     if (has(stats.median)) line(xScale(stats.median), y, xScale(stats.median), y + BOX_H, { 'stroke-width': 2.5, 'data-box-median': '' });
     const mx = xScale(stats.mean);
@@ -260,13 +253,13 @@ export function drawBoxStrip(svg, defs, uid, rows, xScale, pa, top) {
 
 /**
  * Tooltip body of one box.
- * @param {{ series: object, stats: object, locale: string, t: (key: string) => string }} p
+ * @param {{ series: object, stats: object, locale: string, t: (key: string) => string, colorOf: (value: string) => string }} p
  * @returns {HTMLElement}
  */
-export function boxTooltip({ series, stats, locale, t }) {
+export function boxTooltip({ series, stats, locale, t, colorOf }) {
   const f = (v) => formatNum(v, 3, locale);
   const rows = [
-    h('div', null, h('b', { style: `color:${resolveColor(series.borderColor)}` }, series.name)),
+    h('div', null, h('b', { style: `color:${colorOf(series.borderColor)}` }, series.name)),
     h('div', null, `n = ${stats.n}`),
     h('div', null, `Min: ${f(stats.min)}`),
     h('div', null, `Q1: ${f(stats.q1)}`),

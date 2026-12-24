@@ -17,7 +17,7 @@
 import ChartBase from '../chart-base.js';
 import { h } from '../../dom.js';
 import { formatNumber } from '../../number-format.js';
-import { svgEl, svgText, resolveColor, getChartColors, drawMarker } from '../chart-core.js';
+import { svgEl, svgText, getChartColors, drawMarker } from '../chart-core.js';
 import { edSection, edInlineNum, edCaption, setInvalid } from '../chart-editor.js';
 import { stackColumns, logStackColumns, dotLayout } from '../dot-stacks.js';
 
@@ -174,7 +174,7 @@ export default class DotPlotChart extends ChartBase {
     const slot = Math.abs(yScale(1) - yScale(0));
     const tickSize = this.config.tickSize || 11;
     const textColor = this._tickTextColor();
-    const lineColor = resolveColor('var(--color-border-primary)');
+    const lineColor = this._color('var(--color-border-primary)');
     // Rows lower than a line of text: only every n-th name, the tooltip has them all.
     const nameStep = Math.max(1, Math.ceil((tickSize + 1) / slot));
     const symbol = this.config.pointSymbol || 'circle';
@@ -186,8 +186,8 @@ export default class DotPlotChart extends ChartBase {
       const centre = yScale(rows.length - 1 - i);
       const base = centre + slot / 2;
       const { color, stroke } = this._colors(group, index);
-      const fill = resolveColor(color);
-      const border = resolveColor(stroke);
+      const fill = this._color(color);
+      const border = this._color(stroke);
       if (i < rows.length - 1) {
         svgEl('line', { class: 'chart-dot-plot__baseline', x1: plotArea.x, y1: base, x2: plotArea.x + plotArea.w, y2: base, stroke: lineColor, 'stroke-width': 1 }, plotGroup);
       }
@@ -270,7 +270,7 @@ export default class DotPlotChart extends ChartBase {
     const { color } = this._colors(row.group, row.index);
     return [{
       node: h('div', null,
-        h('b', { style: `color:${resolveColor(color)}` }, row.group.name || String(row.index + 1)),
+        h('b', { style: `color:${this._color(color)}` }, row.group.name || String(row.index + 1)),
         h('br'),
         stacks.exact ? num(col.at) : `${num(col.lo)} – ${num(col.hi)}`,
         h('br'),
@@ -278,7 +278,7 @@ export default class DotPlotChart extends ChartBase {
       ),
       px: this._xScale(col.at),
       py: top,
-      color: resolveColor(color),
+      color: this._color(color),
     }];
   }
 

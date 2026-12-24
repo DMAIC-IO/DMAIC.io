@@ -76,6 +76,22 @@ export function thinTickLabels(labels, positions, { fontSize, minGap = 4 }) {
   return [0];
 }
 
+/**
+ * Luminance of colours painted over each other in order, so a translucent
+ * colour mixes with what is below it.
+ * @param {...string} colors
+ * @returns {number}
+ */
+function paintedLuminance(...colors) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1;
+  canvas.height = 1;
+  const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d', { willReadFrequently: true }));
+  for (const c of colors) { ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); }
+  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+  return rgbLuminance([r, g, b]);
+}
+
 /** Abstract base class of all chart types: container, axes, grid, legend, title, zoom/pan, tooltip, crosshair, modebar, PNG/SVG export and cleanup. */
 export default class ChartBase {
   /**
@@ -144,6 +160,7 @@ export default class ChartBase {
     const renderImpl = this.render;
     this.render = (...args) => {
       try {
+        this._updateGround();
         const result = renderImpl.apply(this, args);
         this._renderErrorEl?.remove();
         this._renderErrorEl = null;
@@ -216,6 +233,13 @@ export default class ChartBase {
     // Card — outer flex row (chart + editor side by side)
     this._card = document.createElement('div');
     this._card.className = 'dmike-chart-card';
+
+    // Element whose scope the drawn colours are resolved in (see `_updateGround`).
+    // Stays in the page while the popout window is open, so variables a module
+    // sets on its container keep applying.
+    /** @private */
+    this._colorScope = document.createElement('div');
+    this._colorScope.hidden = true;
 
     // Wrapper (chart area)
     this._wrap = document.createElement('div');
@@ -298,6 +322,7 @@ export default class ChartBase {
     this._wrap.appendChild(this._svgWrap);
     if (showModebar) this._wrap.appendChild(this._modebarInstance.el);
     this._card.appendChild(this._wrap);
+    this._card.appendChild(this._colorScope);
     if (showModebar) this._card.appendChild(this._editorPanel);
     this.container.appendChild(this._card);
   }
@@ -503,7 +528,7 @@ export default class ChartBase {
     }, t, this.locale));
 
     // Series / groups section (built from chart-type descriptors)
-    const descriptors = this._getSeriesDescriptors();
+    const descriptors = this._editorDescriptors();
     this._seriesItemEls = [];
     const tm = (key) => {
       if (this.context && this.context.i18n) {
@@ -815,6 +840,23 @@ export default class ChartBase {
   }
 
   /**
+   * The series descriptors for the editor. On a light background of its own the
+   * swatches and the colour picker show the colours as drawn, not those of the page.
+   * @private
+   * @returns {any[]}
+   */
+  _editorDescriptors() {
+    const descriptors = this._getSeriesDescriptors();
+    if (this._colorScope.dataset.chartGround !== 'light') return descriptors;
+    const drawn = (/** @type {string} */ color) => (color ? this._color(color) : color);
+    return descriptors.map((d) => ({
+      ...d,
+      getColor: () => drawn(d.getColor()),
+      ...(typeof d.getStroke === 'function' && { getStroke: () => drawn(d.getStroke()) }),
+    }));
+  }
+
+  /**
    * Return series/group descriptors for the generic editor section.
    * Chart types override this to describe their series/groups.
    * @returns {Array<{index, getName, setName, getColor, setColor, isVisible, setVisible}>}
@@ -890,7 +932,7 @@ export default class ChartBase {
             if (pt.px !== undefined && pt.py !== undefined) {
               svgEl('circle', {
                 cx: pt.px, cy: pt.py, r: this.config.markerSize / 2 + 5,
-                fill: 'none', stroke: pt.color || 'var(--color-accent)', 'stroke-width': 2, opacity: 0.5,
+                fill: 'none', stroke: this._color(pt.color || 'var(--color-accent)'), 'stroke-width': 2, opacity: 0.5,
                 'pointer-events': 'none'
               }, this._highlightGroup);
             }
@@ -1761,6 +1803,64 @@ export default class ChartBase {
   }
 
   /**
+   * Resolve a colour for drawing, in the scope of the chart: variables of the
+   * module's container apply, and on a light background of its own the values of
+   * the light theme.
+   * @protected
+   * @param {string} value - CSS colour or custom property like `var(--color-accent)`
+   * @returns {string}
+   */
+  _color(value) {
+    return resolveColor(value, this._colorScope);
+  }
+
+  /**
+   * Theme variables the chart is drawn with: those of the page, on a light
+   * background of its own those of the light theme.
+   * @protected
+   * @returns {(prop: string) => string}
+   */
+  _themeVars() {
+    const light = this._colorScope.dataset.chartGround === 'light';
+    const styles = getComputedStyle(light ? this._colorScope : document.documentElement);
+    return (prop) => styles.getPropertyValue(prop).trim();
+  }
+
+  /**
+   * True when the chart has a background colour of its own (`config.bgColor`)
+   * from which the inverse text colour of `get` stands out better than its text colour.
+   * @private
+   * @param {(prop: string) => string} get - theme variables
+   * @returns {boolean}
+   */
+  _needsInverseText(get) {
+    const inverse = get('--color-text-inverse');
+    if (!this.config.bgColor || !inverse) return false;
+    const page = getComputedStyle(document.documentElement).getPropertyValue('--color-bg-primary').trim() || '#ffffff';
+    const bg = paintedLuminance(page, resolveColor(this.config.bgColor));
+    const primary = paintedLuminance(get('--color-text-primary') || '#1a1a2e');
+    return Math.abs(primary - bg) < Math.abs(paintedLuminance(inverse) - bg);
+  }
+
+  /**
+   * Note whether the chart stands on a light background of its own while the
+   * theme is dark. `[data-chart-ground="light"]` carries the light theme's
+   * variables (css/variables.css); it sits on the scope of `_color` and on the SVG,
+   * whose parts may be coloured by a stylesheet. Runs before every drawing.
+   * @private
+   */
+  _updateGround() {
+    if (!this._svg) return; // destroyed (late rAF from the constructor)
+    const styles = getComputedStyle(document.documentElement);
+    const get = (/** @type {string} */ prop) => styles.getPropertyValue(prop).trim();
+    const light = this._needsInverseText(get)
+      && paintedLuminance(get('--color-text-inverse')) < paintedLuminance(get('--color-text-primary'));
+    for (const el of [this._colorScope, this._svg]) {
+      if (light) el.dataset.chartGround = 'light'; else delete el.dataset.chartGround;
+    }
+  }
+
+  /**
    * Theme text colours of the chart. On an own background colour
    * (`config.bgColor`) that the theme's text does not stand out from, both
    * are the inverse text colour.
@@ -1768,25 +1868,12 @@ export default class ChartBase {
    * @returns {{ primary: string, secondary: string }}
    */
   _textColors() {
-    const styles = getComputedStyle(document.documentElement);
-    const get = (prop) => styles.getPropertyValue(prop).trim();
-    const primary = get('--color-text-primary') || '#1a1a2e';
-    const secondary = get('--color-text-secondary') || '#5a6270';
-    const inverse = get('--color-text-inverse');
-    if (!this.config.bgColor || !inverse) return { primary, secondary };
-    const canvas = document.createElement('canvas');
-    canvas.width = 1;
-    canvas.height = 1;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    // Painted in order, so a translucent colour mixes with what is below it.
-    const luminance = (...colors) => {
-      for (const c of colors) { ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); }
-      const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
-      return rgbLuminance([r, g, b]);
-    };
-    const bg = luminance(get('--color-bg-primary') || '#ffffff', resolveColor(this.config.bgColor));
-    const readable = Math.abs(luminance(primary) - bg) >= Math.abs(luminance(inverse) - bg);
-    return readable ? { primary, secondary } : { primary: inverse, secondary: inverse };
+    const get = this._themeVars();
+    if (this._needsInverseText(get)) {
+      const inverse = get('--color-text-inverse');
+      return { primary: inverse, secondary: inverse };
+    }
+    return { primary: get('--color-text-primary') || '#1a1a2e', secondary: get('--color-text-secondary') || '#5a6270' };
   }
 
   /**
@@ -1910,7 +1997,7 @@ export default class ChartBase {
     const dash = dashArray(frameStyle, width);
     svgEl('rect', {
       x: width / 2, y: width / 2, width: Math.max(0, size.w - width), height: Math.max(0, size.h - width),
-      fill: 'none', stroke: resolveColor(frameColor || 'var(--color-border-primary)'), 'stroke-width': width,
+      fill: 'none', stroke: this._color(frameColor || 'var(--color-border-primary)'), 'stroke-width': width,
       ...(dash === 'none' ? {} : { 'stroke-dasharray': dash }),
       'pointer-events': 'none', 'data-part': 'chart-frame',
     }, svg);
@@ -1935,8 +2022,7 @@ export default class ChartBase {
     svg.style.background = this.config.bgColor || '';
 
     // Read theme colors at render time
-    const styles = getComputedStyle(document.documentElement);
-    const get = (prop) => styles.getPropertyValue(prop).trim();
+    const get = this._themeVars();
     const gridColor = get('--color-border-secondary') || '#e8ebef';
     const axisColor = get('--color-border-primary') || '#c8cdd3';
     const { primary: textPrimary, secondary: textSecondary } = this._textColors();
@@ -2210,7 +2296,7 @@ export default class ChartBase {
       style: 'cursor:pointer'
     }, parent);
 
-    const lineAttrs = { ...attrs, stroke: resolveColor(line.color), 'stroke-width': line.width || 1.5, 'pointer-events': 'none' };
+    const lineAttrs = { ...attrs, stroke: this._color(line.color), 'stroke-width': line.width || 1.5, 'pointer-events': 'none' };
     const da = dashArray(line.dash, line.width);
     if (da !== 'none') lineAttrs['stroke-dasharray'] = da;
     svgEl('line', lineAttrs, parent);
@@ -2245,7 +2331,7 @@ export default class ChartBase {
     }
     svgEl('text', {
       x, y, 'text-anchor': anchor, 'font-size': `${fontSize}px`, 'font-weight': '600',
-      fill: resolveColor(line.color), stroke: this.config.bgColor ? resolveColor(this.config.bgColor) : (getComputedStyle(document.documentElement).getPropertyValue('--color-bg-primary').trim() || '#ffffff'), 'stroke-width': 3,
+      fill: this._color(line.color), stroke: this.config.bgColor ? resolveColor(this.config.bgColor) : (getComputedStyle(document.documentElement).getPropertyValue('--color-bg-primary').trim() || '#ffffff'), 'stroke-width': 3,
       'stroke-linejoin': 'round', 'paint-order': 'stroke', 'pointer-events': 'none',
       'data-ref-static-label': line.dir === 'h' ? 'h' : 'v',
     }, parent).textContent = line.label;
@@ -2280,10 +2366,10 @@ export default class ChartBase {
         id, gradientUnits: 'userSpaceOnUse', spreadMethod: 'pad',
         x1: fill.line.x1, y1: fill.line.y1, x2: fill.line.x2, y2: fill.line.y2,
       }, defs);
-      fill.stops.forEach((st) => svgEl('stop', { offset: st.offset, 'stop-color': resolveColor(st.color) }, grad));
+      fill.stops.forEach((st) => svgEl('stop', { offset: st.offset, 'stop-color': this._color(st.color) }, grad));
       paint = `url(#${id})`;
     } else {
-      paint = resolveColor(fill.color);
+      paint = this._color(fill.color);
     }
     svgEl('rect', {
       x: pa.x, y: pa.y, width: pa.w, height: pa.h, fill: paint,
@@ -2309,7 +2395,7 @@ export default class ChartBase {
       w = xScale(area.max) - x;
     }
     // Background fill
-    svgEl('rect', { x, y, width: w, height: rh, fill: resolveColor(area.color) }, parent);
+    svgEl('rect', { x, y, width: w, height: rh, fill: this._color(area.color) }, parent);
     // Pattern overlay
     if (area.pattern) {
       svgEl('rect', { x, y, width: w, height: rh, fill: `url(#area-pat-${this._uid}-${idx})` }, parent);
@@ -2469,7 +2555,7 @@ export default class ChartBase {
       labelKeys.push(labelKey);
       valueKeys.push(`l:${label}`);
       entries.push({
-        type: 'line', color: resolveColor(l.color), dash: l.dash, width: l.width,
+        type: 'line', color: this._color(l.color), dash: l.dash, width: l.width,
         label, key: l.key ?? labelKey, ...(l.key != null && { keyed: true }), source: l,
       });
     });
@@ -2478,7 +2564,7 @@ export default class ChartBase {
       const labelKey = `a:${a.label || ''}`;
       labelKeys.push(labelKey);
       valueKeys.push(labelKey);
-      entries.push({ type: 'rect', color: resolveColor(a.color), label, key: a.key ?? labelKey, ...(a.key != null && { keyed: true }), source: a });
+      entries.push({ type: 'rect', color: this._color(a.color), label, key: a.key ?? labelKey, ...(a.key != null && { keyed: true }), source: a });
     });
     const suffix = (keys) => {
       const seen = new Map();
@@ -2559,18 +2645,18 @@ export default class ChartBase {
       const y = ly + i * lineH;
       if (item.type === 'marker') {
         drawMarker(svg, item.symbol || 'circle', lx + 6, y + 7, 5,
-          resolveColor(item.color), resolveColor(item.stroke || 'rgba(255,255,255,1)'),
+          this._color(item.color), this._color(item.stroke || 'rgba(255,255,255,1)'),
           item.strokeWidth !== undefined ? item.strokeWidth : 1.5, {});
       } else if (item.type === 'line') {
         const lineAttrs = {
           x1: lx, y1: y + 7, x2: lx + 14, y2: y + 7,
-          stroke: resolveColor(item.color), 'stroke-width': item.width || 1.5
+          stroke: this._color(item.color), 'stroke-width': item.width || 1.5
         };
         const da = dashArray(item.dash, item.width);
         if (da !== 'none') lineAttrs['stroke-dasharray'] = da;
         svgEl('line', lineAttrs, svg);
       } else {
-        svgEl('rect', { x: lx, y: y + 1, width: 14, height: 12, fill: resolveColor(item.color), rx: 2 }, svg);
+        svgEl('rect', { x: lx, y: y + 1, width: 14, height: 12, fill: this._color(item.color), rx: 2 }, svg);
         // Optional pattern overlay: id of a <pattern> already defined in this svg.
         if (item.patternId) {
           svgEl('rect', { x: lx, y: y + 1, width: 14, height: 12, fill: `url(#${item.patternId})`, rx: 2, 'data-legend-pattern': '' }, svg);

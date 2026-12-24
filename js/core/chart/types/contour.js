@@ -25,7 +25,7 @@
 
 import ChartBase from '../chart-base.js';
 import { h } from '../../dom.js';
-import { svgEl, drawMarker, dashArray, resolveColor, formatNum } from '../chart-core.js';
+import { svgEl, drawMarker, dashArray, formatNum } from '../chart-core.js';
 import { edSection, edCheckboxRow, edRangeRow, edSelectRow, edMarkerSection, edCaption } from '../chart-editor.js';
 import { getColor } from '../color-schemes.js';
 import { roundTo } from '../../number-format.js';
@@ -108,7 +108,7 @@ export default class ContourChart extends ChartBase {
   /** @override — a faint dotted grid that stays subtle above the surface. */
   _gridLineAttrs(_gridColor) {
     return {
-      stroke: resolveColor('var(--color-text-primary)'),
+      stroke: this._color('var(--color-text-primary)'),
       'stroke-width': 1,
       'stroke-opacity': 0.15,
       'stroke-dasharray': '2 3',
@@ -217,8 +217,8 @@ export default class ContourChart extends ChartBase {
       const { px, py } = this._gridToPx(s, xScale, yScale);
       const scheme = cfg.colorScheme || 'viridis';
       const n = Math.max(1, Math.round(cfg.numLevels ?? CONTOUR_DEFAULTS.numLevels));
-      const labelFill = resolveColor('var(--color-text-primary)');
-      const halo = resolveColor('var(--color-bg-primary)');
+      const labelFill = this._color('var(--color-text-primary)');
+      const halo = this._color('var(--color-bg-primary)');
       for (const lv of contourLevels(s.zMin, s.zMax, n)) {
         const segs = contourSegments(s.grid, lv);
         if (!segs.length) continue;
@@ -254,8 +254,8 @@ export default class ContourChart extends ChartBase {
     const cfg = this.config;
     const r = (cfg.markerSize ?? CONTOUR_DEFAULTS.markerSize) / 2;
     if (!(r > 0)) return;
-    const fill = resolveColor(cfg.markerColor || CONTOUR_DEFAULTS.markerColor);
-    const stroke = resolveColor(cfg.markerStroke || CONTOUR_DEFAULTS.markerStroke);
+    const fill = this._color(cfg.markerColor || CONTOUR_DEFAULTS.markerColor);
+    const stroke = this._color(cfg.markerStroke || CONTOUR_DEFAULTS.markerStroke);
     const sw = cfg.markerStrokeWidth ?? CONTOUR_DEFAULTS.markerStrokeWidth;
     const da = dashArray(cfg.markerStrokeDash || 'solid', sw);
     const extra = { class: 'chart-contour-point' };

@@ -13,7 +13,7 @@
 import ChartBase from '../chart-base.js';
 import { h } from '../../dom.js';
 import { icon } from '../../icon.js';
-import { svgEl, resolveColor, formatNum, drawMarker, sampleLabels } from '../chart-core.js';
+import { svgEl, formatNum, drawMarker, sampleLabels } from '../chart-core.js';
 
 /** Run chart: a numeric series over the sample number with its median line. */
 export default class RunChartType extends ChartBase {
@@ -105,14 +105,14 @@ export default class RunChartType extends ChartBase {
     if (yMed >= plotArea.y && yMed <= plotArea.y + plotArea.h) {
       plotGroup.appendChild(svgEl('line', {
         x1: plotArea.x, y1: yMed, x2: plotArea.x + plotArea.w, y2: yMed,
-        stroke: resolveColor(this.config.medianColor), 'stroke-width': 1.5,
+        stroke: this._color(this.config.medianColor), 'stroke-width': 1.5,
         'stroke-dasharray': '6,4',
         'data-part': 'median',
       }));
       if (this.config.showMedianLabel) {
         const txt = svgEl('text', {
           x: plotArea.x - 4, y: yMed + 4,
-          fill: resolveColor(this.config.medianColor),
+          fill: this._color(this.config.medianColor),
           'font-size': 10, 'font-weight': 500, 'text-anchor': 'end',
           'data-part': 'median-label',
         });
@@ -137,7 +137,7 @@ export default class RunChartType extends ChartBase {
     if (pathD) {
       plotGroup.appendChild(svgEl('path', {
         d: pathD, fill: 'none',
-        stroke: resolveColor(this.config.lineColor), 'stroke-width': 1.8,
+        stroke: this._color(this.config.lineColor), 'stroke-width': 1.8,
         'data-part': 'line',
       }));
     }
@@ -161,12 +161,12 @@ export default class RunChartType extends ChartBase {
       const sym = this.config.pointSymbol || 'circle';
       const sizePx = this.config.pointSize ?? (this.config.pointRadius * 2);
       const r = sizePx / 2;
-      const stroke = this.config.pointStroke != null ? resolveColor(this.config.pointStroke) : 'none';
+      const stroke = this.config.pointStroke != null ? this._color(this.config.pointStroke) : 'none';
       const sw = this.config.pointStrokeWidth ?? 0;
       // Die ZEICHENREIHENFOLGE ist die Adresse eines Punktes — es gibt keine
       // andere. Sie ist nicht die Beobachtungsnummer: ein übersprungener Wert
       // (null, NaN) zeichnet keinen Punkt und verschiebt alles dahinter.
-      drawMarker(plotGroup, sym, x, y, r, resolveColor(color), stroke, sw, { 'data-part': 'point' });
+      drawMarker(plotGroup, sym, x, y, r, this._color(color), stroke, sw, { 'data-part': 'point' });
     }
   }
 
@@ -203,7 +203,7 @@ export default class RunChartType extends ChartBase {
         );
         results.push({
           node, px, py,
-          color: resolveColor(this.config.pointColor),
+          color: this._color(this.config.pointColor),
           dist,
         });
       }

@@ -26,7 +26,7 @@
 
 import ChartBase, { DEFAULT_MARGIN } from '../chart-base.js';
 import { h } from '../../dom.js';
-import { svgEl, svgText, resolveColor, formatNum, drawMarker, getChartColors } from '../chart-core.js';
+import { svgEl, svgText, formatNum, drawMarker, getChartColors } from '../chart-core.js';
 import { seriesStyle, styledSeriesDescriptors } from '../series-styles.js';
 import { levelKey } from '../legend-keys.js';
 
@@ -77,7 +77,7 @@ export default class GageRunChartType extends ChartBase {
   /** Resolved colour for appraiser index i. */
   _operatorColor(i) {
     const colors = getChartColors();
-    return resolveColor(this._styleAt(i).color || colors[i % colors.length]);
+    return this._color(this._styleAt(i).color || colors[i % colors.length]);
   }
 
   /** Symbol for appraiser index i. */
@@ -164,7 +164,7 @@ export default class GageRunChartType extends ChartBase {
     if (!panels.length) return;
 
     const panelW = plotArea.w / panels.length;
-    const dividerColor = resolveColor(this.config.dividerColor);
+    const dividerColor = this._color(this.config.dividerColor);
     const labelColor = this._textColors().secondary;
 
     // ── Part label band (above the plot area, therefore unclipped) ──
@@ -201,7 +201,7 @@ export default class GageRunChartType extends ChartBase {
     if (Number.isFinite(this.config.refValue)) {
       const yRef = yScale(this.config.refValue);
       if (yRef >= plotArea.y && yRef <= plotArea.y + plotArea.h) {
-        const refColor = resolveColor(this.config.refColor);
+        const refColor = this._color(this.config.refColor);
         svgEl('line', {
           x1: plotArea.x, y1: yRef, x2: plotArea.x + plotArea.w, y2: yRef,
           stroke: refColor, 'stroke-width': 1.5, 'stroke-dasharray': '6,4',

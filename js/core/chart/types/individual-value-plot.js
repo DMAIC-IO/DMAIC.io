@@ -27,7 +27,7 @@
 import ChartBase, { DEFAULT_MARGIN } from '../chart-base.js';
 import { h } from '../../dom.js';
 import {
-  svgEl, svgText, resolveColor, formatNum, getChartColors, drawMarker,
+  svgEl, svgText, formatNum, getChartColors, drawMarker,
 } from '../chart-core.js';
 import {
   edSection, edCheckboxRow, edRangeRow, edCaption,
@@ -196,7 +196,7 @@ export default class IndividualValuePlotChart extends ChartBase {
         svgEl('polyline', {
           points: pts.join(' '),
           fill: 'none',
-          stroke: resolveColor('var(--color-text-tertiary)'),
+          stroke: this._color('var(--color-text-tertiary)'),
           'stroke-width': 1,
           'stroke-dasharray': '4 3',
         }, plotGroup);
@@ -216,7 +216,7 @@ export default class IndividualValuePlotChart extends ChartBase {
         svgEl('line', {
           x1: plotArea.x, y1: yMean,
           x2: plotArea.x + plotArea.w, y2: yMean,
-          stroke: resolveColor('var(--color-text-secondary)'),
+          stroke: this._color('var(--color-text-secondary)'),
           'stroke-width': 1,
           'stroke-dasharray': '6 4',
         }, plotGroup);
@@ -231,12 +231,12 @@ export default class IndividualValuePlotChart extends ChartBase {
       this._groupStats.push(stats);
       if (!stats) continue;
 
-      const color = resolveColor(
+      const color = this._color(
         g.color || (cfg.pointColors && cfg.pointColors[origIdx])
           || chartColors[origIdx % chartColors.length]
           || 'var(--color-chart-1)'
       );
-      const stroke = resolveColor(
+      const stroke = this._color(
         g.stroke || (cfg.pointStrokes && cfg.pointStrokes[origIdx]) || color
       );
 
@@ -275,7 +275,7 @@ export default class IndividualValuePlotChart extends ChartBase {
         svgEl('polygon', {
           points: `${xM},${yM - dSize} ${xM + dSize},${yM} ${xM},${yM + dSize} ${xM - dSize},${yM}`,
           fill: color,
-          stroke: resolveColor('var(--color-bg-primary)'),
+          stroke: this._color('var(--color-bg-primary)'),
           'stroke-width': 1,
         }, plotGroup);
       }
@@ -304,7 +304,7 @@ export default class IndividualValuePlotChart extends ChartBase {
   _renderMeanCI(plotGroup, [lower, upper], x, yScale) {
     const drawable = (v) => this._isDrawable(v, 'y');
     if (!drawable(upper)) return;
-    const stroke = resolveColor('var(--color-text-primary)');
+    const stroke = this._color('var(--color-text-primary)');
     const y1 = yScale(drawable(lower) ? lower : this._axisEdgeMin('y'));
     svgEl('line', { class: 'chart-mean-ci', x1: x, y1, x2: x, y2: yScale(upper), stroke, 'stroke-width': 2 }, plotGroup);
     [lower, upper].filter(drawable).forEach((v) => svgEl('line', {
@@ -362,7 +362,7 @@ export default class IndividualValuePlotChart extends ChartBase {
     // On a log axis a mean <= 0 has no position; anchor at the cursor instead.
     const py = this._yScale(this._isDrawable(stats.mean, 'y') ? stats.mean : dataY);
     const chartColors = getChartColors();
-    const color = resolveColor(
+    const color = this._color(
       g.color || (this.config.pointColors && this.config.pointColors[origIdx])
         || chartColors[origIdx % chartColors.length]
         || 'var(--color-chart-1)'

@@ -282,11 +282,10 @@ suite('Pareto type — text on an own background colour', () => {
     if (before === undefined) delete root.dataset.theme; else root.dataset.theme = before;
     return out;
   };
-  const DARK = 'rgb(29, 29, 31)';
-
-  test('dark theme, light background: title and axis texts are dark', () => {
+  test('dark theme, light background: title and axis texts are those of the light theme', () => {
     const got = fills('dark', { bgColor: '#fff8e1' });
-    for (const k of Object.keys(got)) assertEqual(got[k], DARK, k);
+    assertEqual(got.T, 'rgb(29, 29, 31)');
+    for (const k of Object.keys(got)) assertEqual(got[k], fills('light', { bgColor: '#fff8e1' })[k], k);
   });
 
   test('light theme, dark background: title and axis texts are light', () => {

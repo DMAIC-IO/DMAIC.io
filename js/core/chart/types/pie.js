@@ -20,7 +20,7 @@
 import ChartBase from '../chart-base.js';
 import { h } from '../../dom.js';
 import {
-  svgEl, svgText, resolveColor, formatNum, formatPct, parseRGBA,
+  svgEl, svgText, formatNum, formatPct, parseRGBA,
 } from '../chart-core.js';
 import { CHART_COLORS } from '../chart-colors.js';
 import {
@@ -56,17 +56,6 @@ function arcPath(cx, cy, outerR, innerR, startAngle, endAngle) {
     return `M ${ox1} ${oy1} A ${outerR} ${outerR} 0 0 1 ${mx} ${my} A ${outerR} ${outerR} 0 0 1 ${ox1} ${oy1} Z`;
   }
   return `M ${cx} ${cy} L ${ox1} ${oy1} A ${outerR} ${outerR} 0 ${large} 1 ${ox2} ${oy2} Z`;
-}
-
-/**
- * Colour of a slice, resolved in the chart's scope: the label colour and the
- * hover shade are computed from it, and the exported SVG must not hold
- * `var(--…)`. Covers the shared palette (`--chart-*`) and the chart colour
- * sequence (`--color-chart-*`) alike.
- * @param {string} color @param {HTMLElement} host @returns {string}
- */
-function sliceColor(color, host) {
-  return color.includes('var(') ? resolveColor(color, host) : color;
 }
 
 function darken(rgbaString, amount) {
@@ -124,7 +113,9 @@ export default class PieChart extends ChartBase {
     const slices = (this.config.slices || []).map((s, i) => ({
       ...s,
       origIdx: i,
-      color: sliceColor(s.color || CHART_COLORS[i % CHART_COLORS.length], this.container),
+      // Resolved: the label colour and the hover shade are computed from it, and
+      // the exported SVG must not hold `var(--…)`.
+      color: this._color(s.color || CHART_COLORS[i % CHART_COLORS.length]),
     }));
     if (this.config.sortSlices === 'desc') slices.sort((a, b) => b.value - a.value);
     else if (this.config.sortSlices === 'asc') slices.sort((a, b) => a.value - b.value);
@@ -193,7 +184,7 @@ export default class PieChart extends ChartBase {
     }
 
     if (total === 0 || slices.length === 0) {
-      svgEl('circle', { cx, cy, r: outerR, fill: resolveColor('var(--color-border)') }, svg);
+      svgEl('circle', { cx, cy, r: outerR, fill: this._color('var(--color-border)') }, svg);
       this._arcs = [];
       if (cfg.showLegend) this._drawLegend(svg, this._piePlotArea(size, legendW), size, textSecondary);
       return;
@@ -220,7 +211,7 @@ export default class PieChart extends ChartBase {
     }
     this._arcs = arcs;
 
-    const strokeColor = resolveColor(cfg.strokeColor || 'rgba(255,255,255,1)');
+    const strokeColor = this._color(cfg.strokeColor || 'rgba(255,255,255,1)');
     const strokeWidth = cfg.strokeWidth ?? 2;
     const explodeDist = cfg.explodeDistance || 0;
 
@@ -301,7 +292,7 @@ export default class PieChart extends ChartBase {
             y1: cy + connR1 * Math.sin(arc.mid),
             x2: cx + connR2 * Math.cos(arc.mid),
             y2: cy + connR2 * Math.sin(arc.mid),
-            stroke: resolveColor('var(--color-border-secondary)'), 'stroke-width': 1,
+            stroke: this._color('var(--color-border-secondary)'), 'stroke-width': 1,
             'pointer-events': 'none',
           }, svg);
         }

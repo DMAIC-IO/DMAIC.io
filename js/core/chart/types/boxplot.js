@@ -14,7 +14,7 @@
 import ChartBase, { X_TICKS_BOTTOM } from '../chart-base.js';
 import { h } from '../../dom.js';
 import {
-  svgEl, svgText, resolveColor, formatNum, getChartColors, drawMarker
+  svgEl, svgText, formatNum, getChartColors, drawMarker
 } from '../chart-core.js';
 import {
   edSection, edCheckboxRow, edInlineNum,
@@ -220,10 +220,10 @@ export default class BoxplotChart extends ChartBase {
       this._groupStats.push(stats);
       if (!stats) continue;
 
-      const color = resolveColor(
+      const color = this._color(
         g.color || (cfg.boxColors && cfg.boxColors[origIdx]) || chartColors[origIdx % chartColors.length] || 'var(--color-chart-1)'
       );
-      const boxStroke = resolveColor(
+      const boxStroke = this._color(
         g.stroke || (cfg.boxStrokes && cfg.boxStrokes[origIdx]) || color
       );
       const boxSW = g.strokeWidth ?? (cfg.boxStrokeWidths && cfg.boxStrokeWidths[origIdx]) ?? 1.5;
@@ -288,7 +288,7 @@ export default class BoxplotChart extends ChartBase {
           const dSize = Math.min(halfSpan * 0.45, 5);
           svgEl('polygon', {
             points: `${groupCentre},${dM - dSize} ${groupCentre + dSize},${dM} ${groupCentre},${dM + dSize} ${groupCentre - dSize},${dM}`,
-            fill: color, stroke: resolveColor('var(--color-bg-primary)'), 'stroke-width': 0.8,
+            fill: color, stroke: this._color('var(--color-bg-primary)'), 'stroke-width': 0.8,
             'data-part': 'mean',
           }, plotGroup);
         }
@@ -296,8 +296,8 @@ export default class BoxplotChart extends ChartBase {
         if (cfg.showOutliers && stats.outliers.length) {
           const oSym = cfg.outlierSymbol || 'circle';
           const oR = (cfg.outlierSize ?? 6) / 2;
-          const oFill = cfg.outlierColor != null ? resolveColor(cfg.outlierColor) : 'none';
-          const oStroke = cfg.outlierStroke != null ? resolveColor(cfg.outlierStroke) : color;
+          const oFill = cfg.outlierColor != null ? this._color(cfg.outlierColor) : 'none';
+          const oStroke = cfg.outlierStroke != null ? this._color(cfg.outlierStroke) : color;
           const oSW = cfg.outlierStrokeWidth ?? 1.5;
           for (const ov of stats.outliers) {
             if (has(ov)) drawMarker(plotGroup, oSym, groupCentre, dataScale(ov), oR, oFill, oStroke, oSW, { 'data-part': 'outlier' });
@@ -358,7 +358,7 @@ export default class BoxplotChart extends ChartBase {
           const dSize = Math.min(halfSpan * 0.45, 5);
           svgEl('polygon', {
             points: `${dM},${yCentre - dSize} ${dM + dSize},${yCentre} ${dM},${yCentre + dSize} ${dM - dSize},${yCentre}`,
-            fill: color, stroke: resolveColor('var(--color-bg-primary)'), 'stroke-width': 0.8,
+            fill: color, stroke: this._color('var(--color-bg-primary)'), 'stroke-width': 0.8,
             'data-part': 'mean',
           }, plotGroup);
         }
@@ -366,8 +366,8 @@ export default class BoxplotChart extends ChartBase {
         if (cfg.showOutliers && stats.outliers.length) {
           const oSym = cfg.outlierSymbol || 'circle';
           const oR = (cfg.outlierSize ?? 6) / 2;
-          const oFill = cfg.outlierColor != null ? resolveColor(cfg.outlierColor) : 'none';
-          const oStroke = cfg.outlierStroke != null ? resolveColor(cfg.outlierStroke) : color;
+          const oFill = cfg.outlierColor != null ? this._color(cfg.outlierColor) : 'none';
+          const oStroke = cfg.outlierStroke != null ? this._color(cfg.outlierStroke) : color;
           const oSW = cfg.outlierStrokeWidth ?? 1.5;
           for (const ov of stats.outliers) {
             if (has(ov)) drawMarker(plotGroup, oSym, dataScale(ov), yCentre, oR, oFill, oStroke, oSW, { 'data-part': 'outlier' });
@@ -437,7 +437,7 @@ export default class BoxplotChart extends ChartBase {
     const px = isVertical ? this._xScale(idx) : this._dataPx(stats.median);
     const py = isVertical ? this._dataPx(stats.median) : this._yScale(idx);
     const chartColors = getChartColors();
-    const color = resolveColor(
+    const color = this._color(
       g.color || (this.config.boxColors && this.config.boxColors[origIdx]) || chartColors[origIdx % chartColors.length] || 'var(--color-chart-1)'
     );
 

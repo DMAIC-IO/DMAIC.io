@@ -5,6 +5,11 @@
    ============================================================ */
 
 /* ===== Light Theme (default) ===== */
+
+/* `[data-chart-ground="light"]`: a chart with a light background of its own
+   (`bgColor`) in the dark theme is drawn with these values
+   (core/chart/chart-base.js, `_updateGround`). */
+[data-chart-ground="light"],
 :root {
   /* Native controls (selects, date/time fields, scrollbars) follow the theme */
   color-scheme: light;

@@ -9,7 +9,7 @@
 import ChartBase from '../chart-base.js';
 import { h } from '../../dom.js';
 import {
-  svgEl, resolveColor, formatNum, getChartColors
+  svgEl, formatNum, getChartColors
 } from '../chart-core.js';
 import {
   edSection, edSelectRow, edCheckboxRow, edInlineNum, edRangeRow, edCaption,
@@ -401,8 +401,8 @@ export default class HistogramChart extends ChartBase {
     const { bins, binWidth } = resolved;
 
     const chartColors = getChartColors();
-    const barFill = resolveColor(this.config.barColor || chartColors[0] || 'var(--color-chart-1)');
-    const barStroke = resolveColor(this.config.barBorderColor || barFill);
+    const barFill = this._color(this.config.barColor || chartColors[0] || 'var(--color-chart-1)');
+    const barStroke = this._color(this.config.barBorderColor || barFill);
 
     // Store for tooltip
     this._bins = bins;
@@ -454,7 +454,7 @@ export default class HistogramChart extends ChartBase {
 
     // Normal curve overlays (auto-fit + explicit curves)
     for (const curve of this._getActiveNormalCurves()) {
-      const curveColor = resolveColor(curve.color);
+      const curveColor = this._color(curve.color);
       const points = [];
       const steps = 100;
       const cvMin = curve.mean - 4 * curve.stdDev;
@@ -477,7 +477,7 @@ export default class HistogramChart extends ChartBase {
         const attrs = {
           points: area.join(' '),
           class: 'chart-histogram__curve-area',
-          fill: resolveColor(range.color || curve.color),
+          fill: this._color(range.color || curve.color),
         };
         if (range.key) attrs['data-area'] = range.key;
         svgEl('polygon', attrs, plotGroup);
@@ -505,7 +505,7 @@ export default class HistogramChart extends ChartBase {
 
     // Arbitrary density curves, already in data and density units.
     this._getDensityCurves().forEach((curve, i) => {
-      const color = resolveColor(curve.color || chartColors[(i + 1) % chartColors.length] || 'var(--color-chart-2)');
+      const color = this._color(curve.color || chartColors[(i + 1) % chartColors.length] || 'var(--color-chart-2)');
       const points = curve.points.map(([v, d]) => (isHorizontal
         ? `${densityScale(d)},${valueScale(v)}`
         : `${valueScale(v)},${densityScale(d)}`));
@@ -660,9 +660,9 @@ export default class HistogramChart extends ChartBase {
       return this.config.series.map((s, index) => ({
         index,
         getName: () => s.name, setName: (v) => { s.name = v; },
-        getColor: () => resolveColor(s.fillColor), setColor: (c) => { s.fillColor = c; },
+        getColor: () => this._color(s.fillColor), setColor: (c) => { s.fillColor = c; },
         isVisible: () => s.visible !== false, setVisible: (v) => { s.visible = v; },
-        getStroke: () => resolveColor(s.borderColor), setStroke: (c) => { s.borderColor = c; },
+        getStroke: () => this._color(s.borderColor), setStroke: (c) => { s.borderColor = c; },
         getStrokeWidth: () => s.borderWidth ?? 1, setStrokeWidth: (v) => { s.borderWidth = v; },
       }));
     }
@@ -801,7 +801,7 @@ export default class HistogramChart extends ChartBase {
         const ri = Math.floor((py - this._stripTop - BOX_GAP / 2) / (BOX_H + BOX_GAP));
         const row = rows[ri];
         if (!row) return [];
-        return [{ node: boxTooltip({ series: row.series, stats: row.stats, locale: this.locale, t: (k) => this._th(k) }) }];
+        return [{ node: boxTooltip({ series: row.series, stats: row.stats, locale: this.locale, t: (k) => this._th(k), colorOf: (c) => this._color(c) }) }];
       }
     }
     const res = this._seriesBins;
@@ -815,7 +815,7 @@ export default class HistogramChart extends ChartBase {
     let top = 0;
     series.forEach((s, si) => { if (s.visible !== false && res.bins[si][bi]) top = Math.max(top, res.bins[si][bi].count); });
     if (dataY < 0 || dataY > top) return [];
-    return [{ node: binTooltip({ series, binData: res, bi, locale: this.locale, t: (k) => this._th(k), cumPct: this._paretoCumAt?.(bi) ?? null }) }];
+    return [{ node: binTooltip({ series, binData: res, bi, locale: this.locale, t: (k) => this._th(k), colorOf: (c) => this._color(c), cumPct: this._paretoCumAt?.(bi) ?? null }) }];
   }
 
   /** @override */
