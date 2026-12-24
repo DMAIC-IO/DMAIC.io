@@ -195,7 +195,9 @@ function appDir(t, files) {
   }
   return dir;
 }
-const MODEL = `import { defineModel, command, text, table, number } from '../../../core/model.js';
+/** From a module folder to `js/core`, for the sources written below. */
+const CORE = '../../../core';
+const MODEL = `import { defineModel, command, text, table, number } from '${CORE}/model.js';
 export const SHARED = { w: number({ min: 1 }) };
 export const M = defineModel({
   fields: { a: text(), hidden: text({ apiWrite: false }), t: table() },
@@ -208,7 +210,7 @@ test('the surface holds what a caller may write or call', async (t) => {
   const dir = appDir(t, {
     'js/modules/m/domain/model.js': MODEL,
     'js/modules/m/viewmodel/viewmodel.js': `import Alpine from 'no-such-package';
-import { command, text, oneOf } from '../../../core/model.js';
+import { command, text, oneOf } from '${CORE}/model.js';
 import { SHARED } from '../domain/model.js';
 const optional = { optional: true };
 const MODES = ['a', 'b'];

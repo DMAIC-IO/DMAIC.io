@@ -7,7 +7,7 @@
  * The first form compares with the old snapshot and stops at a break without an
  * exemption; then it writes `api-baseline.json` and empties
  * `api-compat-exemptions.mjs`. The second one reads the tag from Git and leaves
- * the exemptions alone. See docs/VERSIONING.md.
+ * the exemptions alone.
  */
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -36,7 +36,7 @@ export const readBaseline = (file) => parseBaseline(readFileSync(file, 'utf8'));
  */
 export function renewBaseline({ baseline, current, exemptions }) {
   if (baseline.version === current.version) {
-    throw new Error(`the snapshot already holds ${current.version}; raise VERSION in js/core/version.js first (docs/VERSIONING.md)`);
+    throw new Error(`the snapshot already holds ${current.version}; raise VERSION in js/core/version.js first`);
   }
   const found = checkCompat({ baseline: { ...baseline, version: current.version }, current, exemptions });
   if (found.length > 0) throw new Error(`calls that were valid in ${baseline.version} are rejected now:\n${found.join('\n')}`);

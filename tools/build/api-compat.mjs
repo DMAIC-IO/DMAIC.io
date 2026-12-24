@@ -357,7 +357,7 @@ export function compareSurfaces(was, now) {
 export function checkCompat({ baseline, current, exemptions }) {
   const out = [];
   if (baseline.version !== current.version) {
-    out.push(`api-baseline.json holds ${baseline.version}, the app is ${current.version} — run npm run api:baseline (docs/VERSIONING.md, release process)`);
+    out.push(`api-baseline.json holds ${baseline.version}, the app is ${current.version} — run npm run api:baseline as part of the release`);
   }
   const found = compareSurfaces(baseline, current);
   const exempt = new Set(exemptions.map((e) => e.id));
