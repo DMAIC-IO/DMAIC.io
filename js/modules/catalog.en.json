@@ -83,7 +83,7 @@
   "data-transformation": {
     "name": "Data Transformation",
     "description": "Transform data (Box-Cox, Johnson, Log, …) for normality",
-    "whenToUse": "When non-normal measurements should be transformed for a method that assumes normality — Box-Cox, Yeo-Johnson, Johnson, logarithm, square root, reciprocal, square — and the result is reused as a new column. Requires the measurements as a numeric column of a data collection (at least three values)."
+    "whenToUse": "When non-normal measurements should be transformed for a method that assumes normality — Box-Cox, Yeo-Johnson, Johnson, logarithm, square root, reciprocal, square — and the result is reused as a new column. Also when a column should be shifted by rows to remove a time lag. Requires the measurements as a numeric column of a data collection (at least three values)."
   },
   "deployment-flowchart": {
     "name": "Deployment Flowchart",

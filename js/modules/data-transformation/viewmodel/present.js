@@ -118,3 +118,28 @@ export function normRow(d, lang, t) {
 export function alphaLine(lang, t) {
   return `α = ${formatNumber(ALPHA, lang)} | H₀: ${t('h0Normal')}`;
 }
+
+/** Rows of the preview of a shift. */
+const PREVIEW_ROWS = 10;
+
+/**
+ * What a shift did: a sentence with the dropped values and the first rows
+ * before and after.
+ * @param {{ original: ReadonlyArray<number|null>, transformed: ReadonlyArray<number|null> }} series
+ * @param {number} rows @param {string} lang @param {(key: string, params?: Record<string, string>) => string} t
+ * @returns {{ text: string, rows: { row: number, orig: string, shifted: string }[] }}
+ */
+export function shiftView(series, rows, lang, t) {
+  /** @param {ReadonlyArray<number|null>} cells @returns {number} */
+  const count = (cells) => cells.filter((v) => v !== null).length;
+  /** @param {number|null} v @returns {string} */
+  const cell = (v) => (v === null ? '' : formatNumber(v, lang, { profile: 'input' }));
+  const params = {
+    rows: formatNumber(Math.abs(rows), lang),
+    dropped: formatNumber(count(series.original) - count(series.transformed), lang),
+  };
+  return {
+    text: rows === 0 ? t('shiftedNone') : t(rows > 0 ? 'shiftedDown' : 'shiftedUp', params),
+    rows: series.original.slice(0, PREVIEW_ROWS).map((v, i) => ({ row: i + 1, orig: cell(v), shifted: cell(series.transformed[i]) })),
+  };
+}

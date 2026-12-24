@@ -119,6 +119,20 @@
         </div>
       </div>
     </template>
+
+    <template x-if="isTF('shift')">
+      <div data-ref="param-panel">
+        <div class="dmike-split__section-title" x-text="t('parameters')"></div>
+        <div class="dt-param-group">
+          <div class="dt-param">
+            <label class="dt-param__label" data-help-key="modules.data-transformation.fields.shiftRows.help" x-text="t('paramShiftRows')"></label>
+            <input class="field field--num field--inline dt-param__number" data-param-key="rows" x-field="model.shiftRows">
+          </div>
+          <span class="dt-field-error" x-text="fieldError('model.shiftRows')"></span>
+          <p class="dt-param__note" x-text="t('shiftHint')"></p>
+        </div>
+      </div>
+    </template>
   </div>
 
   <div class="dmike-split__output" data-ref="output" x-async-task="analysis">
@@ -130,6 +144,27 @@
 
     <template x-if="!errorText && hasResults">
       <div>
+        <template x-if="shiftPreview">
+          <div data-ref="shift-preview">
+            <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('shiftPreview')"></span></div>
+            <p data-ref="shift-text" x-text="shiftPreview.text"></p>
+            <table class="dmike-table dt-stats-table">
+              <thead><tr>
+                <th x-text="t('shiftRow')"></th>
+                <th x-text="t('original')"></th>
+                <th x-text="t('shifted')"></th>
+              </tr></thead>
+              <tbody data-ref="shift-rows">
+                <template x-for="row in shiftPreview.rows" :key="row.row">
+                  <tr><td x-text="row.row"></td><td x-text="row.orig"></td><td x-text="row.shifted"></td></tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </template>
+
+        <template x-if="!isShifted">
+        <div>
         <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('charts')"></span></div>
         <div class="dt-results-grid">
           <div class="dt-chart-card">
@@ -192,6 +227,8 @@
           </div>
           <div class="dt-normality__alpha" x-text="alphaLine"></div>
         </div>
+        </div>
+        </template>
 
         <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('exportData')"></span></div>
         <div class="dt-export-box" data-ref="export-box" x-text="exportText"></div>

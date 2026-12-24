@@ -57,6 +57,8 @@ export const TRANSFORMS = Object.freeze([
   { id: 'sqrt', nameKey: 'tfSqrt', descKey: 'tfSqrtDesc', params: [] },
   { id: 'inverse', nameKey: 'tfInverse', descKey: 'tfInverseDesc', params: [] },
   { id: 'square', nameKey: 'tfSquare', descKey: 'tfSquareDesc', params: [] },
+  // Works on rows (domain/shift.js); its number of rows is the field `shiftRows`.
+  { id: 'shift', nameKey: 'tfShift', descKey: 'tfShiftDesc', params: [] },
 ]);
 
 /** Alle Kennungen in Registerreihenfolge. */

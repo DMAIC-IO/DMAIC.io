@@ -126,6 +126,11 @@
           "type": "definition",
           "term": "Johnson system (SU, SB, SL)",
           "content": "Family of very flexible transformations that can normalize almost any continuous distribution. Powerful but complex and hard to communicate — sensible when Box-Cox/Yeo-Johnson are not enough. SU fits unbounded data with heavy tails, SB data with a lower and an upper limit. Empty parameters are estimated for the chosen column."
+        },
+        {
+          "type": "definition",
+          "term": "Shift (lag)",
+          "content": "Moves the column by whole rows without changing the values. This has nothing to do with normality; it removes a time lag: if a setting takes effect one row later, shift its column down by 1, and cause and effect are in the same row. The rows must be in time order."
         }
       ]
     },

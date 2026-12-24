@@ -459,7 +459,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'data-transformation', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/data-transformation/domain/model.types.js').StateFields, 'currentTF'|'columnRef'|'params'|'histOrigEdits'|'histTransEdits'|'ppOrigEdits'|'ppTransEdits'>>> }} ModuleSet_dataTransformation
+ * @typedef {{ op: 'instance.set', id?: string, module: 'data-transformation', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/data-transformation/domain/model.types.js').StateFields, 'currentTF'|'columnRef'|'params'|'shiftRows'|'histOrigEdits'|'histTransEdits'|'ppOrigEdits'|'ppTransEdits'>>> }} ModuleSet_dataTransformation
  */
 
 /**

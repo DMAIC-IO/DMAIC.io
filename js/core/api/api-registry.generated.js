@@ -11623,7 +11623,7 @@ export const API_REGISTRY = {
     },
     "fields": {
       "currentTF": {
-        "type": "'boxcox'|'yeojohnson'|'johnson_su'|'johnson_sb'|'log'|'log10'|'sqrt'|'inverse'|'square'",
+        "type": "'boxcox'|'yeojohnson'|'johnson_su'|'johnson_sb'|'log'|'log10'|'sqrt'|'inverse'|'square'|'shift'",
         "help": "",
         "bulk": false
       },
@@ -11639,6 +11639,11 @@ export const API_REGISTRY = {
       },
       "params": {
         "type": "{ boxcox: { lambda: number|null }, yeojohnson: { lambda: number|null }, johnson_su: { gamma: number|null, delta: number|null, xi: number|null, lambdaJ: number|null }, johnson_sb: { gamma: number|null, delta: number|null, xi: number|null, lambdaJ: number|null } }",
+        "help": "",
+        "bulk": false
+      },
+      "shiftRows": {
+        "type": "number",
         "help": "",
         "bulk": false
       },
@@ -11858,6 +11863,7 @@ export const API_REGISTRY = {
       "currentTF",
       "columnRef",
       "params",
+      "shiftRows",
       "histOrigEdits",
       "histTransEdits",
       "ppOrigEdits",

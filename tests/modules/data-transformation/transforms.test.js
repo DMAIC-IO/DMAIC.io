@@ -17,8 +17,8 @@ function message(fn) {
 }
 
 suite('data-transformation Register', () => {
-  test('neun Transformationen in fester Reihenfolge, gleich der Liste von currentTF', () => {
-    assertEqual(TRANSFORM_IDS.join(','), 'boxcox,yeojohnson,johnson_su,johnson_sb,log,log10,sqrt,inverse,square');
+  test('zehn Transformationen in fester Reihenfolge, gleich der Liste von currentTF', () => {
+    assertEqual(TRANSFORM_IDS.join(','), 'boxcox,yeojohnson,johnson_su,johnson_sb,log,log10,sqrt,inverse,square,shift');
     assertDeepEqual([...State.schema.fields.currentTF.values], [...TRANSFORM_IDS]);
     assertDeepEqual([...LAMBDA_TRANSFORMS], ['boxcox', 'yeojohnson']);
   });

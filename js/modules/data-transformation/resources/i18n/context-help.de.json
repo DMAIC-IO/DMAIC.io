@@ -2,7 +2,7 @@
   "$schema": "../../../../../schemas/module-context-help.schema.json",
   "fields": {
     "currentTF": {
-      "help": "Die gewählte Transformation, eine der neun Kacheln: Box-Cox, Yeo-Johnson, Johnson SU, Johnson SB, Logarithmus, Log₁₀, Quadratwurzel, Inverse oder Quadrat. Die Rechnung folgt jeder Wahl sofort. Box-Cox bleibt gewählt, wenn die Spalte Werte ≤ 0 enthält; gerechnet wird dann mit Yeo-Johnson, dessen Kachel die Markierung „wirksam“ trägt."
+      "help": "Die gewählte Transformation, eine der zehn Kacheln: Box-Cox, Yeo-Johnson, Johnson SU, Johnson SB, Logarithmus, Log₁₀, Quadratwurzel, Inverse, Quadrat oder Verschieben. Die Rechnung folgt jeder Wahl sofort. Box-Cox bleibt gewählt, wenn die Spalte Werte ≤ 0 enthält; gerechnet wird dann mit Yeo-Johnson, dessen Kachel die Markierung „wirksam“ trägt."
     },
     "columnRef": {
       "help": "Die Datenspalte, die transformiert wird: eine numerische Spalte einer Datensammlung mit mindestens 3 Werten. Gezählt werden die Zahlen der Spalte, auch Text wie 2,5; leere und nicht numerische Zellen zählen nicht. Wird die Spalte gelöscht, bleibt die Wahl stehen und es wird nichts gerechnet."
@@ -52,6 +52,9 @@
         }
       }
     },
+    "shiftRows": {
+      "help": "Um wie viele Zeilen Verschieben die Spalte versetzt, Beschriftung Zeilen: eine ganze Zahl, Vorgabe 1. Positiv verschiebt nach unten, negativ nach oben, 0 kopiert die Spalte. Die Länge bleibt gleich: frei werdende Zeilen sind leer, hinausgeschobene Werte entfallen. Leere und nicht numerische Zellen behalten als leere Zellen ihre Zeile. Bleibt kein Wert übrig, nennt eine Meldung die Zeilenzahl der Spalte. Wirkt nur bei der Transformation Verschieben."
+    },
     "exampleWorksheetId": {
       "help": "Das Arbeitsblatt, das ein geladenes Beispiel angelegt hat; ein neues Beispiel räumt es ab."
     },
@@ -59,7 +62,7 @@
       "help": "Die Transformation, mit der gerechnet wird: die gewählte, außer Box-Cox auf einer Spalte mit mindestens 3 Werten, von denen einer ≤ 0 ist — dann Yeo-Johnson."
     },
     "activeParams": {
-      "help": "Die Pfade, die im aktuellen Stand wirken: params.<Transformation>.<Schlüssel> der wirksamen Transformation; leer bei Transformationen ohne Parameter. Geschrieben wird mit instance.set das ganze Feld params."
+      "help": "Die Pfade, die im aktuellen Stand wirken: params.<Transformation>.<Schlüssel> der wirksamen Transformation; bei Verschieben shiftRows; leer bei Transformationen ohne Parameter. Geschrieben wird mit instance.set das ganze Feld params."
     },
     "activeColumnSlots": {
       "help": "Die Spaltenfelder, die im aktuellen Stand wirken (immer columnRef)."
@@ -75,6 +78,9 @@
     },
     "norm": {
       "help": "Die beiden Zeilen des Normalitätstests (A², p und Urteil) vorher und nachher."
+    },
+    "shiftPreview": {
+      "help": "Nur bei Verschieben: ein Satz mit Richtung, Zeilen und Zahl der entfallenen Werte sowie die ersten zehn Zeilen vorher und nachher; sonst leer."
     },
     "exportText": {
       "help": "Die transformierten Werte, wie der Kasten und die Zwischenablage sie zeigen."
@@ -136,9 +142,9 @@
   },
   "types": {
     "Result": {
-      "n": "Zahl der Werte, Zeile n der Deskriptiven Statistik: die endlichen Zahlen der Quellspalte; leere und nicht numerische Zellen zählen nicht. Mit weniger als 3 Werten gibt es kein Ergebnis. Die Transformation erhält die Zahl der Werte.",
+      "n": "Zahl der Werte, Zeile n der Deskriptiven Statistik: die endlichen Zahlen der Quellspalte; leere und nicht numerische Zellen zählen nicht. Mit weniger als 3 Werten gibt es kein Ergebnis. Die Transformation erhält die Zahl der Werte; nur bei Verschieben können Werte entfallen, n zählt dann die Werte davor.",
       "transform": "Die Transformation, mit der das Ergebnis gerechnet wurde, eine der Kennungen von currentTF: die gewählte, außer Box-Cox auf Werten ≤ 0 — dann yeojohnson (wie effectiveTF).",
-      "params": "Die wirksamen Parameter dieser Rechnung, je Schlüssel wie unter params beschrieben: lambda bei Box-Cox und Yeo-Johnson; gamma, delta, xi und lambdaJ bei Johnson SU und Johnson SB (leere Felder als geschätzte Zahl); ein leeres Objekt bei Logarithmus, Log₁₀, Quadratwurzel, Inverse und Quadrat.",
+      "params": "Die wirksamen Parameter dieser Rechnung, je Schlüssel wie unter params beschrieben: lambda bei Box-Cox und Yeo-Johnson; gamma, delta, xi und lambdaJ bei Johnson SU und Johnson SB (leere Felder als geschätzte Zahl); rows bei Verschieben; ein leeres Objekt bei Logarithmus, Log₁₀, Quadratwurzel, Inverse und Quadrat.",
       "original": "Die Kennwerte der Quellspalte vor der Transformation, Spalte Original der Deskriptiven Statistik und Zeile Original des Normalitätstests.",
       "transformed": "Die Kennwerte der Reihe nach der Transformation mit den aktuellen Parametern, Spalte Transformiert der Deskriptiven Statistik und Zeile Transformiert des Normalitätstests."
     },

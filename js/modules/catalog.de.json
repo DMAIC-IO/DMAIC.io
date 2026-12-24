@@ -83,7 +83,7 @@
   "data-transformation": {
     "name": "Datentransformation",
     "description": "Daten transformieren (Box-Cox, Johnson, Log, …) für Normalverteilung",
-    "whenToUse": "Wenn nicht normalverteilte Messwerte für ein Verfahren mit Normalitätsannahme transformiert werden sollen — Box-Cox, Yeo-Johnson, Johnson, Logarithmus, Wurzel, Kehrwert, Quadrat — und das Ergebnis als neue Spalte weiterverwendet wird. Braucht die Messwerte als numerische Spalte (mindestens drei Werte) einer Datensammlung."
+    "whenToUse": "Wenn nicht normalverteilte Messwerte für ein Verfahren mit Normalitätsannahme transformiert werden sollen — Box-Cox, Yeo-Johnson, Johnson, Logarithmus, Wurzel, Kehrwert, Quadrat — und das Ergebnis als neue Spalte weiterverwendet wird. Auch wenn eine Spalte um Zeilen verschoben werden soll, um einen Zeitversatz auszugleichen. Braucht die Messwerte als numerische Spalte (mindestens drei Werte) einer Datensammlung."
   },
   "deployment-flowchart": {
     "name": "Deployment Flowchart",

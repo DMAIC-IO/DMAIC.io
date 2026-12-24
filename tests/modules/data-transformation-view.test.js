@@ -190,11 +190,11 @@ async function mount(instanceId, model, { keep = false, sheet = SHEET(), interac
 }
 
 suite('data-transformation: Viewmodel im Browser', () => {
-  test('leer: Box-Cox gewählt, neun Kacheln, λ-Block, keine Ausgabe; Klick wählt, Rückgängig stellt zurück', async () => {
+  test('leer: Box-Cox gewählt, zehn Kacheln, λ-Block, keine Ausgabe; Klick wählt, Rückgängig stellt zurück', async () => {
     const h = await mount('dt-1', null);
     assertEqual(h.vm().model.currentTF, 'boxcox');
     assertEqual(h.q('.dt-tf-grid').getAttribute('role'), 'radiogroup');
-    assertEqual(h.qa('.dt-tf-opt[role="radio"]').length, 9);
+    assertEqual(h.qa('.dt-tf-opt[role="radio"]').length, 10);
     assertDeepEqual(h.active(), ['boxcox']);
     assertTrue(h.num('lambda') !== null);
     assertEqual(h.num('lambda').value, '');

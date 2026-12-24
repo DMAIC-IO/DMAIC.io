@@ -2,7 +2,7 @@
   "$schema": "../../../../../schemas/module-context-help.schema.json",
   "fields": {
     "currentTF": {
-      "help": "The chosen transformation, one of the nine tiles: Box-Cox, Yeo-Johnson, Johnson SU, Johnson SB, Logarithm, Log₁₀, Square Root, Inverse or Square. The calculation follows every choice at once. Box-Cox stays chosen when the column contains values ≤ 0; the calculation then uses Yeo-Johnson, whose tile carries the mark “in effect”."
+      "help": "The chosen transformation, one of the ten tiles: Box-Cox, Yeo-Johnson, Johnson SU, Johnson SB, Logarithm, Log₁₀, Square Root, Inverse, Square or Shift. The calculation follows every choice at once. Box-Cox stays chosen when the column contains values ≤ 0; the calculation then uses Yeo-Johnson, whose tile carries the mark “in effect”."
     },
     "columnRef": {
       "help": "The data column that is transformed: a numeric column of a data collection with at least 3 values. The numbers of the column count, text such as 2.5 included; empty and non-numeric cells do not count. If the column is deleted, the choice stays and nothing is calculated."
@@ -52,6 +52,9 @@
         }
       }
     },
+    "shiftRows": {
+      "help": "By how many rows Shift moves the column, label Rows: an integer, default 1. Positive moves down, negative up, 0 copies the column. The length stays the same: freed rows are empty, values moved out are dropped. Empty and non-numeric cells keep their row as empty cells. If no value is left, a message names the number of rows of the column. Only has an effect with the transformation Shift."
+    },
     "exampleWorksheetId": {
       "help": "The worksheet a loaded example created; a new example removes it."
     },
@@ -59,7 +62,7 @@
       "help": "The transformation the calculation uses: the chosen one, except Box-Cox on a column with at least 3 values of which one is ≤ 0 — then Yeo-Johnson."
     },
     "activeParams": {
-      "help": "The paths that take effect in the current state: params.<transformation>.<key> of the effective transformation; empty for transformations without parameters. instance.set writes the whole field params."
+      "help": "The paths that take effect in the current state: params.<transformation>.<key> of the effective transformation; shiftRows for Shift; empty for transformations without parameters. instance.set writes the whole field params."
     },
     "activeColumnSlots": {
       "help": "The column fields that take effect in the current state (always columnRef)."
@@ -75,6 +78,9 @@
     },
     "norm": {
       "help": "The two rows of the normality test (A², p and verdict) before and after."
+    },
+    "shiftPreview": {
+      "help": "Only for Shift: a sentence with direction, rows and number of dropped values, and the first ten rows before and after; otherwise empty."
     },
     "exportText": {
       "help": "The transformed values as the box and the clipboard show them."
@@ -136,9 +142,9 @@
   },
   "types": {
     "Result": {
-      "n": "Number of values, row n of the Descriptive Statistics: the finite numbers of the source column; empty and non-numeric cells do not count. With fewer than 3 values there is no result. The transformation keeps the number of values.",
+      "n": "Number of values, row n of the Descriptive Statistics: the finite numbers of the source column; empty and non-numeric cells do not count. With fewer than 3 values there is no result. The transformation keeps the number of values; only Shift can drop values, n then counts the values before it.",
       "transform": "The transformation the result was computed with, one of the ids of currentTF: the chosen one, except Box-Cox on values ≤ 0 — then yeojohnson (like effectiveTF).",
-      "params": "The effective parameters of this calculation, keyed as described under params: lambda for Box-Cox and Yeo-Johnson; gamma, delta, xi and lambdaJ for Johnson SU and Johnson SB (empty fields as the estimated number); an empty object for Logarithm, Log₁₀, Square Root, Inverse and Square.",
+      "params": "The effective parameters of this calculation, keyed as described under params: lambda for Box-Cox and Yeo-Johnson; gamma, delta, xi and lambdaJ for Johnson SU and Johnson SB (empty fields as the estimated number); rows for Shift; an empty object for Logarithm, Log₁₀, Square Root, Inverse and Square.",
       "original": "The statistics of the source column before the transformation, column Original of the Descriptive Statistics and row Original of the normality test.",
       "transformed": "The statistics of the series after the transformation with the current parameters, column Transformed of the Descriptive Statistics and row Transformed of the normality test."
     },
