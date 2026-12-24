@@ -416,9 +416,9 @@ export class Router {
       phaseId: this._tiles.getActivePhase?.() ?? 'define',
     };
     const last = this._lastNonPageRoute;
-    const target = (last && (last.kind === 'phase' || last.kind === 'module'))
-      ? last
-      : phaseFallback;
+    // A module deleted since would leave the page open: its route is not applied.
+    const usable = last?.kind === 'phase' || (last?.kind === 'module' && !!findInstancePhase(this._sm, last.instanceId));
+    const target = usable ? last : phaseFallback;
     await this.navigate(target, { replace: true });
   }
 

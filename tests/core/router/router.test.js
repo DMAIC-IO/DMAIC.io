@@ -64,6 +64,23 @@ function harness(initialHash = '') {
 }
 
 suite('router/Router', () => {
+  test('a page closes to the phase when the module behind it was deleted', async () => {
+    const h = harness();
+    h.deps.stateManager.getActiveProjectId = () => 'ab12';
+    const r = new Router(h.deps);
+    const settings = h.deps.pages.get('settings');
+    const openPage = () => r.navigate({ kind: 'page', projectId: 'ab12', pageId: 'settings', sub: [] });
+    await r.navigate({ kind: 'module', projectId: 'ab12', instanceId: 'i1', sub: [] });
+    await openPage();
+    await r.navigateBackFromPage('settings');
+    assertEqual(h.fakeWin.location.hash, '#/project/ab12/module/i1');
+    await openPage();
+    h.deps.stateManager._phases.define = [];
+    await r.navigateBackFromPage('settings');
+    assertEqual(settings.shown, false);
+    assertEqual(h.fakeWin.location.hash, '#/project/ab12/phase/define');
+  });
+
   test('navigate(module): selects derived phase emits module:activated', async () => {
     const h = harness();
     const r = new Router(h.deps);
