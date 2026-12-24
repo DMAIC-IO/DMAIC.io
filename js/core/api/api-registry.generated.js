@@ -29823,7 +29823,7 @@ export const API_REGISTRY = {
     },
     "fields": {
       "risks": {
-        "type": "Array<{ id: string, name: string, category: 'solution'|'implementation'|'acceptance', probability: ''|'low'|'medium'|'high', impact: ''|'low'|'medium'|'high', measure: string, owner: string, status: 'open'|'closed' }>",
+        "type": "Array<{ id: string, name: string, category: 'solution'|'implementation'|'acceptance', probability: ''|'low'|'medium'|'high', impact: ''|'low'|'medium'|'high', measure: string, residualProbability?: ''|'low'|'medium'|'high', residualImpact?: ''|'low'|'medium'|'high', owner: string, status: 'open'|'closed' }>",
         "help": "",
         "bulk": false
       },
@@ -29846,6 +29846,10 @@ export const API_REGISTRY = {
               "level": {
                 "type": "Level|null",
                 "help": "null while a rating is missing"
+              },
+              "residual": {
+                "type": "Level|null",
+                "help": "level after the measure; null while one of its ratings is missing"
               },
               "deepen": {
                 "type": "'fmea'|'stakeholder-analysis'|null",

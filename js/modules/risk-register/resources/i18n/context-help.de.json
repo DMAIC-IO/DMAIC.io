@@ -19,7 +19,13 @@
         "help": "Wie stark der Projekterfolg leidet, wenn das Risiko eintritt. Der Strich heißt: noch nicht bewertet."
       },
       "measure": {
-        "help": "Was das Team tut, damit das Risiko unwahrscheinlicher wird oder weniger schadet. Danach Wahrscheinlichkeit und Auswirkung neu einschätzen."
+        "help": "Was das Team tut, damit das Risiko unwahrscheinlicher wird oder weniger schadet. Wie viel Risiko dann bleibt, steht unter „Nach der Maßnahme“."
+      },
+      "residualProbability": {
+        "help": "Wie wahrscheinlich das Risiko noch ist, wenn die Maßnahme umgesetzt ist. Darf fehlen; der Strich heißt: noch nicht bewertet."
+      },
+      "residualImpact": {
+        "help": "Wie stark der Projekterfolg dann noch leidet. Darf fehlen; der Strich heißt: noch nicht bewertet."
       },
       "owner": {
         "help": "Die Person, die sich um das Risiko kümmert. Besser ein Name als eine Abteilung."
@@ -67,6 +73,7 @@
     "RiskResult": {
       "id": "Die id des Risikos.",
       "level": "Ergibt sich aus Wahrscheinlichkeit und Auswirkung. Ein Strich heißt: Eine Bewertung fehlt. Ab der Stufe hoch steht darunter, wo sich ein genauerer Blick lohnt.",
+      "residual": "Das Restrisiko: die Stufe aus Wahrscheinlichkeit und Auswirkung nach der Maßnahme. Matrix und Kennzahlen zählen weiter die heutige Bewertung.",
       "deepen": "Das Werkzeug für den genaueren Blick: FMEA bei Lösung und Umsetzung, Stakeholder-Analyse bei Akzeptanz; nur bei offenen Risiken ab der Stufe hoch."
     },
     "Cell": {

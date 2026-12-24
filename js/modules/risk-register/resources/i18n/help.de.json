@@ -22,6 +22,11 @@
           "type": "definition",
           "term": "Unbewertetes Risiko",
           "content": "Ein Risiko, bei dem Wahrscheinlichkeit oder Auswirkung fehlt. Es zählt nicht als gering, sondern wird eigens genannt."
+        },
+        {
+          "type": "definition",
+          "term": "Restrisiko",
+          "content": "Das Risiko, das nach der Maßnahme bleibt. Es wird eigens geschätzt; Matrix und Kennzahlen zeigen weiter die Bewertung ohne Maßnahme. Bleibt die Stufe hoch, reicht die Maßnahme nicht."
         }
       ]
     },
@@ -36,7 +41,7 @@
             "Schätzen Sie Wahrscheinlichkeit und Auswirkung gemeinsam ein.",
             "Legen Sie je Risiko eine Maßnahme und eine verantwortliche Person fest, zuerst für Show-Stopper.",
             "Vertiefen Sie hohe Risiken: Lösung und Umsetzung in der FMEA, Akzeptanz in der Stakeholder-Analyse.",
-            "Bewerten Sie nach der Maßnahme neu und setzen Sie erledigte Risiken auf „erledigt“."
+            "Schätzen Sie, wie viel Risiko nach der Maßnahme bleibt. Ist sie umgesetzt, übernehmen Sie diese Werte als neue Bewertung; Risiken, die nicht mehr bestehen, setzen Sie auf „erledigt“."
           ]
         }
       ]

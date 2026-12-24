@@ -3,7 +3,7 @@
 
 /**
  * @typedef {object} StateFields
- * @property {Array<{ id: string, name: string, category: 'solution'|'implementation'|'acceptance', probability: ''|'low'|'medium'|'high', impact: ''|'low'|'medium'|'high', measure: string, owner: string, status: 'open'|'closed' }>} risks
+ * @property {Array<{ id: string, name: string, category: 'solution'|'implementation'|'acceptance', probability: ''|'low'|'medium'|'high', impact: ''|'low'|'medium'|'high', measure: string, residualProbability?: ''|'low'|'medium'|'high', residualImpact?: ''|'low'|'medium'|'high', owner: string, status: 'open'|'closed' }>} risks
  */
 
 /**

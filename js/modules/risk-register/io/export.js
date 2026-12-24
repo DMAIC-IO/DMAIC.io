@@ -2,7 +2,8 @@
  * D.Mike — Risk register: exports.
  *
  * The risks with their level as a table, the content with its assessment as a
- * tree. A missing rating is empty. Pure; `t` is the translator of the module.
+ * tree. A missing rating is empty; the residual columns appear once a risk has
+ * a residual rating. Pure; `t` is the translator of the module.
  */
 import { assess } from '../domain/assessment.js';
 
@@ -12,7 +13,7 @@ import { assess } from '../domain/assessment.js';
  * @typedef {(key: string, params?: Record<string, any>) => string} Translate
  */
 
-const COLUMNS = ['risk', 'category', 'probability', 'impact', 'level', 'measure', 'owner', 'status'];
+const RESIDUAL_COLUMNS = ['residualProbability', 'residualImpact', 'residualLevel'];
 
 /**
  * The visible lines; null without risks.
@@ -21,14 +22,17 @@ const COLUMNS = ['risk', 'category', 'probability', 'impact', 'level', 'measure'
 export function riskTable(m, t) {
   if (m.risks.length === 0) return null;
   const { lines } = assess(m.risks);
-  /** @param {string} prefix @param {string|null} value @returns {string} */
+  /** @param {string} prefix @param {string|null|undefined} value @returns {string} */
   const label = (prefix, value) => (value ? t(`${prefix}_${value}`) : '');
+  const withResidual = m.risks.some((r) => r.residualProbability || r.residualImpact);
   return {
     title: t('tableTitle'),
-    columns: COLUMNS.map((key) => ({ label: t(key), type: 'text' })),
+    columns: ['risk', 'category', 'probability', 'impact', 'level', 'measure', ...(withResidual ? RESIDUAL_COLUMNS : []), 'owner', 'status'].map((key) => ({ label: t(key), type: 'text' })),
     rows: m.risks.map((r, i) => [
       r.name.trim() || t('unnamedRisk', { n: i + 1 }), label('category', r.category), label('rating', r.probability), label('rating', r.impact),
-      label('level', lines[i].level), r.measure, r.owner, label('status', r.status),
+      label('level', lines[i].level), r.measure,
+      ...(withResidual ? [label('rating', r.residualProbability), label('rating', r.residualImpact), label('level', lines[i].residual)] : []),
+      r.owner, label('status', r.status),
     ]),
   };
 }

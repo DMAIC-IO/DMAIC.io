@@ -7,6 +7,8 @@
       "probability": "high",
       "impact": "high",
       "measure": "Mietofen für acht Wochen reservieren",
+      "residualProbability": "low",
+      "residualImpact": "medium",
       "owner": "Filialleitung",
       "status": "open"
     },
@@ -17,6 +19,8 @@
       "probability": "medium",
       "impact": "high",
       "measure": "Mit zwei Fahrern testen und ihre Vorschläge übernehmen",
+      "residualProbability": "low",
+      "residualImpact": "high",
       "owner": "Schichtleitung",
       "status": "open"
     },

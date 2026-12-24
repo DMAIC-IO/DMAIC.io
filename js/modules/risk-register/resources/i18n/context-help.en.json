@@ -19,7 +19,13 @@
         "help": "How much the success of the project suffers if the risk occurs. The dash means: not rated yet."
       },
       "measure": {
-        "help": "What the team does to make the risk less likely or less harmful. Rate probability and impact again afterwards."
+        "help": "What the team does to make the risk less likely or less harmful. How much risk remains then is shown under “After the measure”."
+      },
+      "residualProbability": {
+        "help": "How likely the risk still is once the measure is in place. May be missing; the dash means: not rated yet."
+      },
+      "residualImpact": {
+        "help": "How much the success of the project still suffers then. May be missing; the dash means: not rated yet."
       },
       "owner": {
         "help": "The person who takes care of the risk. A name is better than a department."
@@ -67,6 +73,7 @@
     "RiskResult": {
       "id": "The id of the risk.",
       "level": "Follows from probability and impact. A dash means: a rating is missing. From level high on, the line below says where a closer look pays off.",
+      "residual": "The residual risk: the level from probability and impact after the measure. Matrix and key figures keep counting the present rating.",
       "deepen": "The tool for the closer look: FMEA for solution and implementation, stakeholder analysis for acceptance; only for open risks from level high on."
     },
     "Cell": {

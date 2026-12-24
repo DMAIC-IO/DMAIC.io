@@ -20,6 +20,15 @@ suite('Risk register — exports', () => {
     ]);
   });
 
+  test('residual columns appear once a risk has a residual rating', () => {
+    const table = riskTable(model(withRisk('oven', { residualProbability: 'low', residualImpact: 'medium' })), t);
+    checkTableDescriptor(table);
+    assertDeepEqual(table?.columns.map((c) => c.label), ['risk', 'category', 'probability', 'impact', 'level', 'measure',
+      'residualProbability', 'residualImpact', 'residualLevel', 'owner', 'status']);
+    assertDeepEqual(table?.rows[0].slice(6, 9), ['rating_low', 'rating_medium', 'level_low']);
+    assertDeepEqual(table?.rows[1].slice(6, 9), ['', '', '']);
+  });
+
   test('the descriptor is valid; an unnamed risk gets its placeholder', () => {
     const table = riskTable(model(withRisk('drivers', { name: ' ' })), t);
     checkTableDescriptor(table);

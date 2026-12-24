@@ -60,6 +60,10 @@ export default createModule({
     levelOf(id) { return this.resultOf(id)?.level ?? ''; },
     /** @param {string} id @returns {string} */
     levelText(id) { return this.levelOf(id) ? this.levelName(this.levelOf(id)) : '–'; },
+    /** The level after the measure. @param {string} id @returns {string} */
+    residualOf(id) { return this.resultOf(id)?.residual ?? ''; },
+    /** @param {string} id @returns {string} */
+    residualText(id) { return this.residualOf(id) ? this.levelName(this.residualOf(id)) : '–'; },
     /** @param {string} id @returns {string} where to look closer; empty when not needed */
     deepenText(id) {
       const target = this.resultOf(id)?.deepen;

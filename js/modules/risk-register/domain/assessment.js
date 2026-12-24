@@ -3,7 +3,8 @@
  *
  * Probability and impact on the success of the project give one of four
  * levels. Numbers and matrix count open risks only. A risk without both
- * ratings has no level: it is counted as unrated, never as low.
+ * ratings has no level: it is counted as unrated, never as low. The residual
+ * level after the measure uses the same nine cells and enters no number.
  * Pure, no DOM, no i18n.
  */
 
@@ -17,6 +18,7 @@
  * @typedef {object} RiskResult
  * @property {string} id  id of the risk
  * @property {Level|null} level  null while a rating is missing
+ * @property {Level|null} residual  level after the measure; null while one of its ratings is missing
  * @property {'fmea'|'stakeholder-analysis'|null} deepen  the module for a closer look
  */
 
@@ -54,12 +56,18 @@ const LEVEL_BY_SUM = ['low', 'low', 'medium', 'high', 'showStopper'];
 /** @param {Rating} probability @param {Rating} impact @returns {Level} */
 const levelOf = (probability, impact) => LEVEL_BY_SUM[RATINGS.indexOf(probability) + RATINGS.indexOf(impact)];
 
+/**
+ * The level, or null while a rating is empty or missing.
+ * @param {''|Rating} [probability] @param {''|Rating} [impact] @returns {Level|null}
+ */
+const ratedLevel = (probability, impact) => (probability && impact ? levelOf(probability, impact) : null);
+
 /** @param {Risk} r @returns {RiskResult} */
 function resultOf(r) {
-  const level = r.probability === '' || r.impact === '' ? null : levelOf(r.probability, r.impact);
+  const level = ratedLevel(r.probability, r.impact);
   const serious = r.status === 'open' && (level === 'high' || level === 'showStopper');
   const target = r.category === 'acceptance' ? 'stakeholder-analysis' : 'fmea';
-  return { id: r.id, level, deepen: serious ? target : null };
+  return { id: r.id, level, residual: ratedLevel(r.residualProbability, r.residualImpact), deepen: serious ? target : null };
 }
 
 /**

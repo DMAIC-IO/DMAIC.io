@@ -22,6 +22,11 @@
           "type": "definition",
           "term": "Unrated risk",
           "content": "A risk missing the probability or the impact. It does not count as low but is named separately."
+        },
+        {
+          "type": "definition",
+          "term": "Residual risk",
+          "content": "The risk that remains after the measure. It is estimated separately; matrix and key figures keep showing the rating without the measure. If the level stays high, the measure is not enough."
         }
       ]
     },
@@ -36,7 +41,7 @@
             "Estimate probability and impact together.",
             "Agree on a measure and a responsible person per risk, show-stoppers first.",
             "Look closer at high risks: solution and implementation in the FMEA, acceptance in the stakeholder analysis.",
-            "Rate again after the measure and set risks that no longer exist to “closed”."
+            "Estimate how much risk remains after the measure. Once it is in place, adopt these values as the new rating; set risks that no longer exist to “closed”."
           ]
         }
       ]

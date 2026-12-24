@@ -169,6 +169,21 @@ suite('risk-register view — matrix and levels', () => {
   });
 });
 
+suite('risk-register view — residual risk', () => {
+  test('both selects give the residual level; the level before the measure stays', async () => {
+    const h = await mount(FULL);
+    assertEqual(h.$(field('oven', 'residualProbability')).value, '');
+    assertEqual(h.text(cell('oven', 'residual')), '–');
+    choose(h.$(field('oven', 'residualProbability')), 'low');
+    choose(h.$(field('oven', 'residualImpact')), 'high');
+    await until(() => h.text(cell('oven', 'residual')) === tr('level_medium'), 'residual level');
+    assertEqual(h.$(cell('oven', 'residual')).dataset.level, 'medium');
+    assertEqual(h.text(cell('oven', 'level')), tr('level_showStopper'));
+    assertDeepEqual(kpis(h), ['3', '1', '1', '1']);
+    unmountAll();
+  });
+});
+
 suite('risk-register view — risks', () => {
   test('without risks a sentence says what to do; adding one focuses its name', async () => {
     const h = await mount(null);

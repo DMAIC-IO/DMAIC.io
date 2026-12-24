@@ -42,6 +42,10 @@ export class State extends defineModel({
       probability: oneOf(['', 'low', 'medium', 'high']),
       impact: oneOf(['', 'low', 'medium', 'high']),
       measure: text(),
+      // Optional: a call or a project without them stays valid and unchanged;
+      // missing counts as not rated, like ''.
+      residualProbability: oneOf(['', 'low', 'medium', 'high'], { optional: true }),
+      residualImpact: oneOf(['', 'low', 'medium', 'high'], { optional: true }),
       owner: text(),
       status: oneOf(['open', 'closed']),
     }), { maxCount: 50 }),

@@ -50,7 +50,7 @@ suite('Risk register model', () => {
 
   test('unknown values are refused and change nothing', () => {
     const m = load(FULL);
-    for (const bad of [{ probability: 'extreme' }, { impact: 3 }, { category: 'cost' }, { status: 'done' }]) {
+    for (const bad of [{ probability: 'extreme' }, { impact: 3 }, { category: 'cost' }, { status: 'done' }, { residualImpact: 'extreme' }]) {
       errorOf(() => setFields(m, { risks: withRisk('oven', bad).risks }));
     }
     assertDeepEqual(stored(m), FULL);
@@ -66,6 +66,14 @@ suite('Risk register model', () => {
 
   test('the state survives storing and loading', () => {
     assertDeepEqual(stored(load(load(FULL).toJSON())), FULL);
+  });
+
+  test('the residual rating may be missing; written, it survives loading', () => {
+    assertTrue(!('residualProbability' in load(FULL).toJSON().risks[0]), 'not filled in');
+    const rated = withRisk('oven', { residualProbability: 'low', residualImpact: 'medium' });
+    const m = load(FULL);
+    setFields(m, { risks: rated.risks });
+    assertDeepEqual(stored(load(m.toJSON())), rated);
   });
 
   test('the assessment is derived', () => {

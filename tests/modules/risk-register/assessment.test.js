@@ -41,7 +41,7 @@ suite('Risk register — assessment', () => {
 
   test('a closed risk keeps its level but is in no number and needs no closer look', () => {
     const { lines, open, showStopper, unrated, cells } = assess([risk('high', 'high', { status: 'closed' }), risk('', '', { id: 'x', status: 'closed' })]);
-    assertDeepEqual(lines[0], { id: 'oven', level: 'showStopper', deepen: null });
+    assertDeepEqual(lines[0], { id: 'oven', level: 'showStopper', residual: null, deepen: null });
     assertDeepEqual([open, showStopper, unrated, cells.some((c) => c.count > 0)], [0, 0, 0, false]);
   });
 
@@ -51,5 +51,21 @@ suite('Risk register — assessment', () => {
     assertEqual(lineOf(withRisk('drivers', { category: 'solution' }), 'drivers')?.deepen, 'fmea');
     assertEqual(lineOf(withRisk('drivers', { probability: 'low' }), 'drivers')?.deepen, null);
     assertEqual(lineOf(FULL, 'season')?.deepen, null);
+  });
+
+  test('the residual level uses the same cells; missing or half rated it is null', () => {
+    const residual = (/** @type {object} */ more) => assess([risk('high', 'high', more)]).lines[0].residual;
+    assertEqual(residual({}), null);
+    assertEqual(residual({ residualProbability: 'low' }), null);
+    assertEqual(residual({ residualProbability: '', residualImpact: 'low' }), null);
+    for (const { probability, impact, level } of assess([]).cells) {
+      assertEqual(residual({ residualProbability: probability, residualImpact: impact }), level, `${probability}/${impact}`);
+    }
+  });
+
+  test('the residual rating changes no level, number, cell or hint', () => {
+    const plain = (/** @type {any} */ a) => ({ ...a, lines: a.lines.map((/** @type {any} */ l) => ({ ...l, residual: null })) });
+    const rated = withRisk('oven', { residualProbability: 'low', residualImpact: 'low' });
+    assertDeepEqual(plain(assess(rated.risks)), assess(FULL.risks));
   });
 });

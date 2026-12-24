@@ -73,6 +73,13 @@
               <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.risk-register.fields.risks.impact.help" x-text="t('impact')"></span></th>
               <th class="risk-register__col-level" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.risk-register.types.RiskResult.level" x-text="t('level')"></span></th>
               <th class="risk-register__col-text" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.risk-register.fields.risks.measure.help" x-text="t('measure')"></span></th>
+              <th scope="col">
+                <span class="context-help-anchor--overlay" data-help-key="modules.risk-register.types.RiskResult.residual" x-text="t('residual')"></span>
+                <span class="risk-register__residual">
+                  <span><span class="context-help-anchor--overlay" data-help-key="modules.risk-register.fields.risks.residualProbability.help" x-text="t('probability')"></span></span>
+                  <span><span class="context-help-anchor--overlay" data-help-key="modules.risk-register.fields.risks.residualImpact.help" x-text="t('impact')"></span></span>
+                </span>
+              </th>
               <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.risk-register.fields.risks.owner.help" x-text="t('owner')"></span></th>
               <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.risk-register.fields.risks.status.help" x-text="t('status')"></span></th>
               <td class="risk-register__col-delete"></td>
@@ -110,6 +117,23 @@
                   <span class="risk-register__deepen" data-cell="deepen" x-show="deepenText(r.id)" x-text="deepenText(r.id)"></span>
                 </td>
                 <td><textarea class="field field--sm field--ghost risk-register__text" rows="1" x-field="r.measure" data-help-key="" data-field="measure" :title="r.measure" :aria-label="t('measure')"></textarea></td>
+                <td>
+                  <div class="risk-register__residual">
+                    <select class="field field--sm field--ghost" x-field="r.residualProbability" data-help-key="" data-field="residualProbability" :title="t('residualProbability')" :aria-label="t('residualProbability')">
+                      <option value="" x-text="t('notRated')"></option>
+                      <option value="low" x-text="t('rating_low')"></option>
+                      <option value="medium" x-text="t('rating_medium')"></option>
+                      <option value="high" x-text="t('rating_high')"></option>
+                    </select>
+                    <select class="field field--sm field--ghost" x-field="r.residualImpact" data-help-key="" data-field="residualImpact" :title="t('residualImpact')" :aria-label="t('residualImpact')">
+                      <option value="" x-text="t('notRated')"></option>
+                      <option value="low" x-text="t('rating_low')"></option>
+                      <option value="medium" x-text="t('rating_medium')"></option>
+                      <option value="high" x-text="t('rating_high')"></option>
+                    </select>
+                    <span class="risk-register__level" data-cell="residual" :data-level="residualOf(r.id)" x-text="residualText(r.id)"></span>
+                  </div>
+                </td>
                 <td><input type="text" class="field field--sm field--ghost risk-register__owner" x-field="r.owner" data-help-key="" data-field="owner" :aria-label="t('owner')"></td>
                 <td>
                   <select class="field field--sm field--ghost" x-field="r.status" data-help-key="" data-field="status" :aria-label="t('status')">
