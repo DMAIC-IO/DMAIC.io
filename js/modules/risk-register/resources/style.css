@@ -104,20 +104,24 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Tints of the levels, shared by matrix and table. */
-.risk-register [data-level="low"] {
+/* Tints of the levels, shared by matrix, table and tile. */
+.risk-register [data-level="low"],
+.risk-register-tile [data-level="low"] {
   background: color-mix(in srgb, var(--color-success) 12%, transparent);
 }
 
-.risk-register [data-level="medium"] {
+.risk-register [data-level="medium"],
+.risk-register-tile [data-level="medium"] {
   background: color-mix(in srgb, var(--color-warning) 12%, transparent);
 }
 
-.risk-register [data-level="high"] {
+.risk-register [data-level="high"],
+.risk-register-tile [data-level="high"] {
   background: color-mix(in srgb, var(--color-error) 12%, transparent);
 }
 
-.risk-register [data-level="showStopper"] {
+.risk-register [data-level="showStopper"],
+.risk-register-tile [data-level="showStopper"] {
   background: color-mix(in srgb, var(--color-error) 25%, transparent);
   box-shadow: inset 0 0 0 1px var(--color-error);
 }
@@ -193,4 +197,70 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--spacing-sm);
+}
+
+/* ── Dashboard tile ───────────────────────────────────────── */
+
+.risk-register-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  font-size: var(--font-size-sm);
+}
+
+.risk-register-tile__figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs) var(--spacing-md);
+}
+
+.risk-register-tile__figure {
+  display: flex;
+  gap: var(--spacing-xs);
+  align-items: baseline;
+}
+
+.risk-register-tile__matrix {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-2xs);
+}
+
+.risk-register-tile__cell {
+  padding: var(--spacing-xs);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.risk-register-tile__urgent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.risk-register-tile__urgent > li {
+  display: flex;
+  gap: var(--spacing-sm);
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.risk-register-tile__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.risk-register-tile__level {
+  flex-shrink: 0;
+  padding: 0 var(--spacing-xs);
+  border-radius: var(--border-radius);
+}
+
+.risk-register-tile__note {
+  margin: 0;
+  color: var(--color-text-secondary);
 }

@@ -122,5 +122,15 @@
       "level": "The level of all risks in this cell.",
       "count": "The number of open risks in this cell."
     }
+  },
+  "tile": {
+    "settings": {
+      "showMatrix": {
+        "help": "Shows the matrix with the number of open risks per cell. Probability rises upwards, impact to the right."
+      },
+      "topN": {
+        "help": "How many open risks from level high on the tile names at most, show-stoppers first."
+      }
+    }
   }
 }

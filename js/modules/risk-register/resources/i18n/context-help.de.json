@@ -122,5 +122,15 @@
       "level": "Die Stufe aller Risiken in diesem Feld.",
       "count": "Die Zahl der offenen Risiken in diesem Feld."
     }
+  },
+  "tile": {
+    "settings": {
+      "showMatrix": {
+        "help": "Zeigt die Matrix mit der Zahl der offenen Risiken je Feld. Nach oben steigt die Wahrscheinlichkeit, nach rechts die Auswirkung."
+      },
+      "topN": {
+        "help": "Wie viele offene Risiken ab der Stufe hoch die Kachel höchstens nennt, Show-Stopper zuerst."
+      }
+    }
   }
 }

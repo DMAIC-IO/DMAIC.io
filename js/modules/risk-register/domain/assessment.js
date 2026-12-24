@@ -93,3 +93,15 @@ export function assess(risks) {
     unrated: count(null),
   };
 }
+
+/**
+ * The open risks from level high on, show-stoppers first, else in table order.
+ * @param {ReadonlyArray<Risk>} risks @param {number} max @returns {Array<{ id: string, index: number, level: Level }>}
+ *   `index`: position in the table
+ */
+export function urgentRisks(risks, max) {
+  const lines = risks.map((r, index) => ({ id: r.id, index, level: r.status === 'open' ? resultOf(r).level : null }));
+  /** @param {Level} level */
+  const of = (level) => lines.flatMap((l) => (l.level === level ? [{ ...l, level }] : []));
+  return [...of('showStopper'), ...of('high')].slice(0, max);
+}

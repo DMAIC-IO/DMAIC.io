@@ -12,4 +12,5 @@ export default {
     eightd: { phase: 'corrective', allowedPhases: ['corrective', 'implementation'] },
   },
   load: () => import('./viewmodel/viewmodel.js'),
+  tile: () => import('./tile/tile.js'),
 };

@@ -1,0 +1,35 @@
+<template x-if="empty">
+  <p class="dashboard-area__empty" x-text="t('tileEmpty')"></p>
+</template>
+<template x-if="!empty">
+  <div class="risk-register-tile">
+    <div class="risk-register-tile__figures">
+      <template x-for="f in figures" :key="f.key">
+        <div class="risk-register-tile__figure">
+          <strong :data-tile-figure="f.key" x-text="f.value"></strong>
+          <span class="context-help-anchor--overlay" :data-help-key="f.helpKey" x-text="f.label"></span>
+        </div>
+      </template>
+    </div>
+    <template x-if="showsMatrix">
+      <div class="risk-register-tile__matrix" role="group" :aria-label="t('matrixTitle')">
+        <template x-for="c in cells" :key="c.key">
+          <div class="risk-register-tile__cell" role="img" :data-tile-cell="c.key" :data-level="c.level" :title="c.label" :aria-label="c.label" x-text="c.count"></div>
+        </template>
+      </div>
+    </template>
+    <template x-if="hasUrgent">
+      <ol class="risk-register-tile__urgent" :aria-label="t('tileUrgent')">
+        <template x-for="r in urgent" :key="r.id">
+          <li>
+            <span class="risk-register-tile__name" :title="r.name" x-text="r.name"></span>
+            <span class="risk-register-tile__level" :data-level="r.level" x-text="r.levelText"></span>
+          </li>
+        </template>
+      </ol>
+    </template>
+    <template x-if="!hasUrgent">
+      <p class="risk-register-tile__note" x-text="t('tileNoUrgent')"></p>
+    </template>
+  </div>
+</template>

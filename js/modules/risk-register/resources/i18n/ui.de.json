@@ -57,6 +57,19 @@
   "handoverDone": "Aufgabenliste: {added} neu, {updated} angepasst, {unchanged} schon vorhanden.",
   "handoverKept": "Dort bearbeitet oder erledigt und deshalb nicht angepasst: {n}",
   "unrated": "Offene Risiken ohne vollständige Bewertung, nicht in der Matrix enthalten: {n}",
+  "tileEmpty": "Noch kein Risiko erfasst.",
+  "tileUrgent": "Dringendste Risiken",
+  "tileNoUrgent": "Kein offenes Risiko ab der Stufe hoch.",
+  "tile": {
+    "settings": {
+      "showMatrix": {
+        "label": "Matrix zeigen"
+      },
+      "topN": {
+        "label": "Anzahl der dringendsten Risiken"
+      }
+    }
+  },
   "invariants": {
     "uniqueIds": "Jedes Risiko braucht eine eigene, nicht leere id."
   }

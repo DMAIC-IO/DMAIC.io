@@ -57,6 +57,19 @@
   "handoverDone": "To-do list: {added} new, {updated} adjusted, {unchanged} already there.",
   "handoverKept": "Edited or done there and therefore not adjusted: {n}",
   "unrated": "Open risks without a complete rating, not included in the matrix: {n}",
+  "tileEmpty": "No risk entered yet.",
+  "tileUrgent": "Most urgent risks",
+  "tileNoUrgent": "No open risk from level high on.",
+  "tile": {
+    "settings": {
+      "showMatrix": {
+        "label": "Show matrix"
+      },
+      "topN": {
+        "label": "Number of most urgent risks"
+      }
+    }
+  },
   "invariants": {
     "uniqueIds": "Every risk needs an id of its own that is not empty."
   }
