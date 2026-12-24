@@ -614,12 +614,22 @@ export default class ScatterChart extends ChartBase {
     (this.config.series || []).forEach((s) => {
       // `name: ''` marks a helper line (diagonal, lower band edge): no entry.
       if (s.visible === false || s.name === '') return;
+      const line = s.connectLine;
+      // Drawn only as a line, without a marker colour: the legend shows the line.
+      const lineOnly = line?.show && s.markerSize === 0 && s.color === 'transparent';
       items.push({
-        type: 'marker',
-        color: s.color,
-        stroke: this._color(s.stroke || 'var(--color-text-primary)'),
-        strokeWidth: s.strokeWidth !== undefined ? s.strokeWidth : 1.5,
-        symbol: s.symbol || 'circle',
+        ...(lineOnly ? {
+          type: 'line',
+          color: this._color(line.color || s.color),
+          dash: line.dash,
+          width: line.width || DEFAULT_CONNECT_WIDTH,
+        } : {
+          type: 'marker',
+          color: s.color,
+          stroke: this._color(s.stroke || 'var(--color-text-primary)'),
+          strokeWidth: s.strokeWidth !== undefined ? s.strokeWidth : 1.5,
+          symbol: s.symbol || 'circle',
+        }),
         label: s.name || 'Series',
         // A series with a module key keeps its legend place and eye across renames;
         // the keys it had before (`legacyKeys`) still find what was stored under them.
