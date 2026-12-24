@@ -166,7 +166,8 @@ export function regressBiasVsReference(reference, measured, alpha = 0.05) {
 }
 
 /**
- * AIAG MSA 4th-edition KPIs for linearity study.
+ * AIAG MSA 4th-edition KPIs for linearity study. %Linearity is 100 · |slope| as
+ * in Minitab; only %Bias refers to the reference quantity PV.
  * @param {Array} perRef  Output of perReferenceStats.
  * @param {object} regression  Output of regressBiasVsReference.
  * @param {object} params  { pvMode, LSL, USL, sigmaP, alpha }
@@ -175,9 +176,7 @@ export function regressBiasVsReference(reference, measured, alpha = 0.05) {
 export function aiagKpis(perRef, regression, params) {
   const alpha = params.alpha ?? 0.05;
   const pv = pvValue(params);
-  const xs = perRef.map(p => p.xRef);
-  const range = Math.max(...xs) - Math.min(...xs);
-  const percentLinearity = pv > 0 ? 100 * Math.abs(regression.slope) * range / pv : Infinity;
+  const percentLinearity = 100 * Math.abs(regression.slope);
   const maxPercentBias = pv > 0 ? Math.max(...perRef.map(p => Math.abs(p.bias))) * 100 / pv : Infinity;
   const slopeSignificant = regression.pSlope < alpha;
   const interceptSignificant = regression.pIntercept < alpha;

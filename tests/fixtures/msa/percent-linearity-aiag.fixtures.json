@@ -17,6 +17,7 @@
   "test_cases": [
     {
       "id": "clean",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package r6qualitytools 1.0.1, gageLin: kpi.aiag.percentLinearity", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "5 refs x 10 reps, no drift, tiny random bias",
       "inputs": {
@@ -132,12 +133,13 @@
         ]
       },
       "expected": {
-        "kpi.aiag.percentLinearity": 0.07400289480807813,
+        "kpi.aiag.percentLinearity": 0.1110043422121172,
         "kpi.aiag.maxPercentBias": 0.055928551400979964
       }
     },
     {
       "id": "linear-drift",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package r6qualitytools 1.0.1, gageLin: kpi.aiag.percentLinearity", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "strong positive slope in bias",
       "inputs": {
@@ -253,7 +255,7 @@
         ]
       },
       "expected": {
-        "kpi.aiag.percentLinearity": 13.407336228141409,
+        "kpi.aiag.percentLinearity": 20.111004342212112,
         "kpi.aiag.maxPercentBias": 13.425499190340668
       }
     },
@@ -374,7 +376,7 @@
         ]
       },
       "expected": {
-        "kpi.aiag.percentLinearity": 0.07400289480808574,
+        "kpi.aiag.percentLinearity": 0.11100434221212874,
         "kpi.aiag.maxPercentBias": 0.4671658570073382
       }
     },
@@ -425,7 +427,7 @@
         ]
       },
       "expected": {
-        "kpi.aiag.percentLinearity": 0.026602745997863258,
+        "kpi.aiag.percentLinearity": 0.03990411899679488,
         "kpi.aiag.maxPercentBias": 0.1298282877180775
       }
     },
@@ -498,7 +500,7 @@
         ]
       },
       "expected": {
-        "kpi.aiag.percentLinearity": 0.2888385235353632,
+        "kpi.aiag.percentLinearity": 0.43325778530304493,
         "kpi.aiag.maxPercentBias": 0.2182217821790918
       }
     },
@@ -618,8 +620,150 @@
         ]
       },
       "expected": {
-        "kpi.aiag.percentLinearity": 0.49335263205385427,
+        "kpi.aiag.percentLinearity": 0.1110043422121172,
         "kpi.aiag.maxPercentBias": 0.3728570093398665
+      }
+    },
+    {
+      "id": "linearity_minitab",
+      "evidence": { "kind": "minitab", "source": "Minitab, Example of Gage Linearity and Bias Study, https://support.minitab.com/en-us/minitab/help-and-how-to/quality-and-process-improvement/measurement-system-analysis/how-to/gage-study/gage-linearity-and-bias-study/before-you-start/example/ (data: example of r6qualitytools gageLin): kpi.aiag.percentLinearity, kpi.aiag.maxPercentBias", "retrieved_at": "2026-12-24" },
+      "tier": "standard",
+      "description": "Five parts, twelve readings each, process variation 16.5368",
+      "reference": "Minitab, example of Gage Linearity and Bias Study",
+      "inputs": {
+        "reference": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "measured": [
+          2.7,
+          2.5,
+          2.4,
+          2.5,
+          2.7,
+          2.3,
+          2.5,
+          2.5,
+          2.4,
+          2.4,
+          2.6,
+          2.4,
+          5.1,
+          3.9,
+          4.2,
+          5,
+          3.8,
+          3.9,
+          3.9,
+          3.9,
+          3.9,
+          4,
+          4.1,
+          3.8,
+          5.8,
+          5.7,
+          5.9,
+          5.9,
+          6,
+          6.1,
+          6,
+          6.1,
+          6.4,
+          6.3,
+          6,
+          6.1,
+          7.6,
+          7.7,
+          7.8,
+          7.7,
+          7.8,
+          7.8,
+          7.8,
+          7.7,
+          7.8,
+          7.5,
+          7.6,
+          7.7,
+          9.1,
+          9.3,
+          9.5,
+          9.3,
+          9.4,
+          9.5,
+          9.5,
+          9.5,
+          9.6,
+          9.2,
+          9.3,
+          9.4
+        ],
+        "params": {
+          "pvMode": "sixSigma",
+          "sigmaP": 2.756133333333333,
+          "alpha": 0.05
+        }
+      },
+      "expected": {
+        "kpi.aiag.percentLinearity": 13.166666666666666,
+        "kpi.aiag.maxPercentBias": 3.729056810668731
       }
     }
   ]

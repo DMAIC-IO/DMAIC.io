@@ -7,7 +7,7 @@
         "help": "Die Bewertungsnorm, Beschriftung „Norm“: AIAG MSA oder VDA 5. Gerechnet werden beide; die Norm bestimmt Kacheln, Ampel und Deutung."
       },
       "pvMode": {
-        "help": "Die Bezugsgröße der Prozentwerte, Beschriftung „Bezugsstreuung“: die Toleranz oder 6 · σP."
+        "help": "Die Bezugsgröße von %Bias, Beschriftung „Bezugsstreuung“: die Toleranz oder 6 · σP."
       },
       "tolerance": {
         "help": "Die Toleranzgrenzen des Merkmals, untere und obere, je als Zahl oder leer; die untere muss kleiner als die obere sein.",
@@ -61,7 +61,7 @@
       "name": "Bezeichnung des untersuchten Merkmals, zum Beispiel „Schichtdicke“. Sie dient der Beschriftung und hat auf die Rechnung keinen Einfluss.",
       "unit": "Maßeinheit der Referenz- und Messwerte, zum Beispiel mm. Sie dient nur der Beschriftung.",
       "norm": "Bewertungsnorm: AIAG MSA bewertet %Linearität, größten %Bias und die Signifikanz von Steigung und Achsenabschnitt, VDA 5 bewertet den Eignungskennwert Q_MS_BI. Gerechnet werden beide; die Norm bestimmt Kacheln, Ampel und Deutung.",
-      "pvMode": "Bezugsgröße der Prozentwerte %Linearität und %Bias: die Toleranz T = OSG − USG oder die Prozessstreuung 6 · σP.",
+      "pvMode": "Bezugsgröße von %Bias: die Toleranz T = OSG − USG oder die Prozessstreuung 6 · σP.",
       "tolerance": "Die Toleranzgrenzen des Merkmals, untere und obere, je als Zahl oder leer; die untere muss kleiner als die obere sein.",
       "sigmaP": "Standardabweichung des Prozesses σP, als Zahl oder leer. Sie wirkt nur im Modus 6 · σP; die Bezugsgröße ist dann 6 · σP.",
       "alpha": "Signifikanzniveau der t-Tests je Referenzwert und für Steigung und Achsenabschnitt; es legt auch das Niveau der Konfidenzintervalle fest (1 − α). Zur Wahl stehen 0,01, 0,05 (üblich) und 0,1."
@@ -75,7 +75,7 @@
       "perReference": "Je Referenzwert ein Eintrag, aufsteigend sortiert, mit Mittelwert, Bias, t-Test und Ampel. Gefordert sind mindestens 5 verschiedene Referenzwerte mit je mindestens 3 Wiederholungen.",
       "regression": "Ausgleichsgerade der Einzelabweichungen (Messwert minus Referenzwert) über dem Referenzwert, nach der Methode der kleinsten Quadrate. Eine Steigung ungleich 0 heißt, dass sich der Bias über den Messbereich ändert.",
       "kpi": "Die Kennzahlen beider Normen, AIAG MSA und VDA 5; beide werden immer gerechnet.",
-      "pv": "Die Bezugsgröße, auf die sich %Linearität und %Bias beziehen.",
+      "pv": "Die Bezugsgröße, auf die sich %Bias bezieht. %Linearität hängt nicht von ihr ab.",
       "interpretation": "Die Deutung des Ergebnisses als Satz, abhängig von Norm und Ampelfarbe, mit den eingesetzten Kennzahlen.",
       "invalid": "Der Grund, wenn die Rechnung die Eingaben ablehnt: Textschlüssel und die Werte für den Fehlertext. Alle Kennzahlen fehlen dann."
     },
@@ -110,7 +110,7 @@
       "vda5": "Kennzahlen und Urteil nach VDA 5."
     },
     "KpiAiag": {
-      "percentLinearity": "%Linearität: Änderung des Bias über den Messbereich in Prozent der Bezugsgröße, 100 · |Steigung| · (größter − kleinster Referenzwert) / Bezugsgröße. Der größere Wert aus %Linearität und größtem %Bias entscheidet: bis 5 % annehmbar, bis 10 % bedingt annehmbar, darüber nicht annehmbar.",
+      "percentLinearity": "%Linearität: Änderung des Bias je Einheit des Referenzwerts in Prozent, 100 · |Steigung|, wie in Minitab. Messbereich und Bezugsgröße gehen nicht ein. Der größere Wert aus %Linearität und größtem %Bias entscheidet: bis 5 % annehmbar, bis 10 % bedingt annehmbar, darüber nicht annehmbar.",
       "maxPercentBias": "Größter %Bias über alle Referenzwerte: 100 · größter |Bias| / Bezugsgröße. Der größere Wert aus %Linearität und größtem %Bias entscheidet: bis 5 % annehmbar, bis 10 % bedingt annehmbar, darüber nicht annehmbar.",
       "slopeSignificant": "Wahr, wenn die Steigung signifikant von 0 abweicht (p < α). Dann ist das Urteil nach AIAG rot.",
       "interceptSignificant": "Wahr, wenn der Achsenabschnitt signifikant von 0 abweicht (p < α). Dann ist das Urteil nach AIAG rot.",

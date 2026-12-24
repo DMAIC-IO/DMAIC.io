@@ -7,7 +7,7 @@
         "help": "The assessment standard, label “Standard”: AIAG MSA or VDA 5. Both are computed; the standard decides the tiles, the traffic light and the interpretation."
       },
       "pvMode": {
-        "help": "The reference quantity of the percentages, label “Process variation basis”: the tolerance or 6 · σP."
+        "help": "The reference quantity of %bias, label “Process variation basis”: the tolerance or 6 · σP."
       },
       "tolerance": {
         "help": "The specification limits of the feature, lower and upper, each as a number or empty; the lower must be less than the upper.",
@@ -61,7 +61,7 @@
       "name": "Name of the studied feature, for example “coating thickness”. It labels the result and has no effect on the computation.",
       "unit": "Unit of the reference and measured values, for example mm. It is only used for labels.",
       "norm": "Assessment standard: AIAG MSA assesses %linearity, the largest %bias and the significance of slope and intercept; VDA 5 assesses the capability figure Q_MS_BI. Both are computed; the standard decides the tiles, the traffic light and the interpretation.",
-      "pvMode": "Reference quantity for the percentages %linearity and %bias: the tolerance T = USL − LSL or the process spread 6 · σP.",
+      "pvMode": "Reference quantity for %bias: the tolerance T = USL − LSL or the process spread 6 · σP.",
       "tolerance": "The specification limits of the feature, lower and upper, each as a number or empty; the lower must be less than the upper.",
       "sigmaP": "Process standard deviation σP, as a number or empty. It applies only in 6 · σP mode; the reference quantity is then 6 · σP.",
       "alpha": "Significance level of the t-tests per reference value and for slope and intercept; it also sets the level of the confidence intervals (1 − α). The choices are 0.01, 0.05 (usual) and 0.1."
@@ -75,7 +75,7 @@
       "perReference": "One entry per reference value, sorted ascending, with mean, bias, t-test and traffic light. At least 5 distinct reference values with at least 3 repeats each are required.",
       "regression": "Least-squares line of the individual deviations (measured minus reference value) over the reference value. A slope other than 0 means the bias changes over the measuring range.",
       "kpi": "The figures of both standards, AIAG MSA and VDA 5; both are always computed.",
-      "pv": "The reference quantity that %linearity and %bias refer to.",
+      "pv": "The reference quantity that %bias refers to. %Linearity does not depend on it.",
       "interpretation": "The interpretation of the result as a sentence, depending on standard and traffic-light colour, with the figures filled in.",
       "invalid": "The reason when the computation rejects the inputs: text key and the values for the error text. All figures are then missing."
     },
@@ -110,7 +110,7 @@
       "vda5": "Figures and verdict according to VDA 5."
     },
     "KpiAiag": {
-      "percentLinearity": "%Linearity: change of the bias over the measuring range in percent of the reference quantity, 100 · |slope| · (largest − smallest reference value) / reference quantity. The larger of %linearity and largest %bias decides: up to 5 % acceptable, up to 10 % conditionally acceptable, above that not acceptable.",
+      "percentLinearity": "%Linearity: change of the bias per unit of the reference value in percent, 100 · |slope|, as in Minitab. The measuring range and the reference quantity do not enter. The larger of %linearity and largest %bias decides: up to 5 % acceptable, up to 10 % conditionally acceptable, above that not acceptable.",
       "maxPercentBias": "Largest %bias over all reference values: 100 · largest |bias| / reference quantity. The larger of %linearity and largest %bias decides: up to 5 % acceptable, up to 10 % conditionally acceptable, above that not acceptable.",
       "slopeSignificant": "True when the slope differs significantly from 0 (p < α). The AIAG verdict is then red.",
       "interceptSignificant": "True when the intercept differs significantly from 0 (p < α). The AIAG verdict is then red.",

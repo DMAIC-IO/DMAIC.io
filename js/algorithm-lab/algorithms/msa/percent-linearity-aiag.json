@@ -7,7 +7,7 @@
   "category": "msa",
   "subcategory": "typ4",
   "status": "validated",
-  "version": "1.0.0",
+  "version": "1.1.0",
 
   "description": {
     "short": {
@@ -15,8 +15,8 @@
       "en": "AIAG KPI for the linearity of a measurement system across its entire range."
     },
     "long": {
-      "de": "Aus der Linearitäts-Regression (Steigung a) und dem Range der Referenzwerte wird %Lin = 100 · |a| · Range / PV berechnet. PV ist die Toleranz T = USL − LSL (oder 6·σ_P). Zusätzlich wird %Bias_max = 100 · max|b_i| / PV als zweite Kennzahl geliefert. Ampel: grün < 5 %, gelb 5–10 %, rot > 10 % oder signifikante Steigung/Achsenabschnitt.",
-      "en": "From the linearity regression (slope a) and the range of reference values, %Lin = 100 · |a| · Range / PV is computed. PV is the tolerance T = USL − LSL (or 6·σ_P). Additionally %Bias_max = 100 · max|b_i| / PV is reported. Traffic light: green < 5 %, yellow 5–10 %, red > 10 % or a significant slope/intercept."
+      "de": "Aus der Steigung a der Linearitäts-Regression wird %Lin = 100 · |a| berechnet, wie in Minitab. Zusätzlich wird %Bias_max = 100 · max|b_i| / PV als zweite Kennzahl geliefert; PV ist die Toleranz T = USL − LSL (oder 6·σ_P). Ampel: grün < 5 %, gelb 5–10 %, rot > 10 % oder signifikante Steigung/Achsenabschnitt.",
+      "en": "From the slope a of the linearity regression, %Lin = 100 · |a| is computed, as in Minitab. Additionally %Bias_max = 100 · max|b_i| / PV is reported; PV is the tolerance T = USL − LSL (or 6·σ_P). Traffic light: green < 5 %, yellow 5–10 %, red > 10 % or a significant slope/intercept."
     }
   },
 
@@ -24,10 +24,10 @@
     "formulas": [
       {
         "label": "%Linearität",
-        "latex": "\\%\\text{Lin} = 100 \\cdot \\frac{|a| \\cdot \\text{Range}(x_{\\text{ref}})}{\\text{PV}}",
+        "latex": "\\%\\text{Lin} = 100 \\cdot |a|",
         "description": {
-          "de": "AIAG-Definition: absoluter Steigungsbetrag mal Messbereich, normiert auf die Prozessvarianz",
-          "en": "AIAG definition: absolute slope times reference range, normalized by the process variation"
+          "de": "Betrag der Steigung in Prozent, Definition wie in Minitab",
+          "en": "Absolute slope in percent, defined as in Minitab"
         }
       },
       {
@@ -36,14 +36,6 @@
         "description": {
           "de": "Größter Einzel-Bias-Betrag über alle Referenzpunkte, normiert auf PV",
           "en": "Largest single-point bias across all references, normalized by PV"
-        }
-      },
-      {
-        "label": "Range",
-        "latex": "\\text{Range}(x_{\\text{ref}}) = \\max_i x_{\\text{ref},i} - \\min_i x_{\\text{ref},i}",
-        "description": {
-          "de": "Spannweite der Referenzwerte in der Studie",
-          "en": "Range of the reference values used in the study"
         }
       },
       {
@@ -67,8 +59,8 @@
     ],
     "limitations": [
       {
-        "de": "Bei sehr kleinem Range wird %Lin unterschätzt — der Test verliert an Aussagekraft",
-        "en": "For very small ranges %Lin is underestimated — the test loses discriminative power"
+        "de": "%Lin berücksichtigt weder Messbereich noch Toleranz — für die Wirkung auf die Toleranz den größten %Bias ansehen",
+        "en": "%Lin takes neither the measurement range nor the tolerance into account — look at the peak %Bias for the effect on the tolerance"
       },
       {
         "de": "AIAG-Ampelgrenzen 5/10 % sind Konvention — Kunden können strengere Grenzen fordern",
@@ -181,6 +173,16 @@
   },
 
   "changelog": [
+    {
+      "version": "1.1.0",
+      "date": "2026-12-24",
+      "type": "fix",
+      "description": {
+        "de": "%Linearität ist 100 · |Steigung| wie in Minitab, ohne Messbereich und PV",
+        "en": "%Linearity is 100 · |slope| as in Minitab, without the measurement range and PV"
+      },
+      "breaking": false
+    },
     {
       "version": "1.0.0",
       "date": "2026-07-16",

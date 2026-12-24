@@ -21,7 +21,7 @@
         {
           "type": "definition",
           "term": "Process Variation (PV)",
-          "content": "Reference figure used to normalize the linearity deviation. Two modes: *Tolerance* (PV = USL − LSL) for capability studies, or 6·$σ_{P}$ derived from ongoing process spread. AIAG prefers PV, VDA 5 always uses the tolerance."
+          "content": "Reference figure used to normalize the bias (%Bias). Two modes: *Tolerance* (PV = USL − LSL) for capability studies, or 6·$σ_{P}$ derived from ongoing process spread. AIAG prefers PV, VDA 5 always uses the tolerance."
         },
         {
           "type": "paragraph",
@@ -74,7 +74,7 @@
         {
           "type": "definition",
           "term": "AIAG %Linearity",
-          "content": "%Lin = 100 · |a| · Range($x_{ref}$) / PV. Range is the difference between the largest and smallest reference. PV is either the tolerance T = USL − LSL or 6·$σ_{P}$."
+          "content": "%Lin = 100 · |a| with the slope a of the regression line, as in Minitab. The value states by how many percent of a reference unit the bias changes per unit of the reference value. The measurement range and PV do not enter."
         },
         {
           "type": "definition",
