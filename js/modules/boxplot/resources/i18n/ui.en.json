@@ -5,6 +5,8 @@
   "whenToUse": "Compare the spread, median and outliers of one or more numeric columns, optionally split by a group.",
   "sectionData": "Data Source",
   "sectionOptions": "Options",
+  "confLevel": "Confidence level (%)",
+  "confLevelTooHigh": "No interval: the confidence level must be below 100%.",
   "showStats": "Statistics table",
   "chartTitle": "Boxplot",
   "xLabel": "Value",

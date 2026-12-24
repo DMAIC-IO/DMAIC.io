@@ -5,6 +5,11 @@
     <div class="boxplot__picker" data-ref="picker-wrap" data-help-key="" x-field="model.datasets"></div>
 
     <div class="dmike-split__section-title" x-text="t('sectionOptions')"></div>
+    <div class="field-group">
+      <label data-help-key="modules.boxplot.fields.confLevel.help" x-text="t('confLevel')"></label>
+      <input class="field field--num" data-ref="conf-level" x-field="model.confLevel">
+      <span class="field-hint field-hint--warn" data-ref="conf-level-note" x-show="confLevelTooHigh" x-text="t('confLevelTooHigh')"></span>
+    </div>
     <label class="field-check" data-help-key="modules.boxplot.fields.showStats.help">
       <input type="checkbox" data-ref="show-stats" x-model="model.showStats">
       <span x-text="t('showStats')"></span>

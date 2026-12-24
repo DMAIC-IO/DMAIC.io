@@ -29,6 +29,8 @@ export default createModule({
       },
       /** Die gezeichneten Boxen; leer auch bei einer Ausnahme im Gruppenbau. */
       get boxes() { return Array.isArray(this.groups) ? drawn(this.groups) : []; },
+      /** From 100 % on there is no interval; the model keeps such a level, stored projects may hold one. */
+      get confLevelTooHigh() { return this.model.confLevel >= 100; },
       get hasSeries() { return this.boxes.length > 0; },
       /** Names the series that have no box, whether or not others are drawn. */
       get errorText() {

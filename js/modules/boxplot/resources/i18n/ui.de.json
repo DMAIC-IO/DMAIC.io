@@ -5,6 +5,8 @@
   "whenToUse": "Streuung, Median und Ausreißer einer oder mehrerer numerischer Spalten vergleichen, optional nach einer Gruppe aufgeteilt.",
   "sectionData": "Datenquelle",
   "sectionOptions": "Optionen",
+  "confLevel": "Konfidenzniveau (%)",
+  "confLevelTooHigh": "Kein Intervall: Das Konfidenzniveau muss unter 100 % liegen.",
   "showStats": "Statistiktabelle",
   "chartTitle": "Boxplot",
   "xLabel": "Messwert",
