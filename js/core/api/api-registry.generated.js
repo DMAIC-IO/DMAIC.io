@@ -14542,7 +14542,15 @@ export const API_REGISTRY = {
           },
           "runsPerPlot": {
             "type": "number",
-            "help": "runs in each whole plot"
+            "help": "runs per whole plot, the average when they differ"
+          },
+          "minRuns": {
+            "type": "number",
+            "help": "runs of the smallest whole plot"
+          },
+          "maxRuns": {
+            "type": "number",
+            "help": "runs of the largest whole plot"
           },
           "errorDf": {
             "type": "number",
