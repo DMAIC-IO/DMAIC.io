@@ -3,7 +3,8 @@
  *
  * „Ist der Prozess fähig?“ — Cpk-Ampel, Ppk, PPM, n und ein kompaktes
  * Histogramm; mit einer anderen Verteilung steht Ppk an erster Stelle
- * (Widget `histogram-chart`). Form: createTile
+ * (Widget `histogram-chart`). Eine Zeile nennt Punkte außerhalb der
+ * Eingriffsgrenzen. Form: createTile
  * (core/template-tile.js); Einstellungen in settings.js, Markup in
  * resources/tile.html. Die Analyse ist das derived `analysis` des Models;
  * die Werte fürs Histogramm kommen über `ctx.source`.
@@ -55,6 +56,18 @@ export default createTile({
       get hint() {
         const a = analysisOf(this);
         return a && !a.empty ? [a.warning, a.hint].filter(Boolean).join(' ') || null : null;
+      },
+      /** What the control charts say; null without a result and for a process without a signal. */
+      get stability() {
+        const s = analysisOf(this)?.stability;
+        if (!s || s.status === 'stable') return null;
+        if (s.status === 'signals') {
+          return {
+            modifier: 'dashboard-capability__stability--warn',
+            text: this.t('tileStabilitySignals', { count: s.signals.length + s.signalsDispersion.length }),
+          };
+        }
+        return { modifier: '', text: this.t(s.chartType ? 'stabilitySingleGroup' : 'stabilityTooLarge') };
       },
       get metrics() {
         const r = analysisOf(this)?.result;

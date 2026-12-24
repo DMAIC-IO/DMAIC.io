@@ -128,6 +128,7 @@
   "controlChartXSubgroup": "Untergruppe",
   "stabilityOk": "Stabilität (Regelkarten): kein Punkt außerhalb der Eingriffsgrenzen.",
   "stabilitySignals": "Punkte außerhalb der Eingriffsgrenzen: {points}. Der Prozess ist womöglich nicht stabil; die Kennzahlen gelten nur für einen stabilen Prozess.",
+  "tileStabilitySignals": "Womöglich nicht stabil. Punkte außerhalb der Eingriffsgrenzen: {count}",
   "stabilityTooLarge": "Stabilität nicht prüfbar: Eine Untergruppe hat mehr als 25 Werte.",
   "stabilitySingleGroup": "Stabilität nicht prüfbar: Es gibt nur eine Untergruppe.",
   "formulaBoxcox": "Gerechnet wird mit transformierten Werten und Grenzen:",

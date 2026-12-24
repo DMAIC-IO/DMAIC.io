@@ -1654,11 +1654,14 @@ body.dev-area-open .dmaic-tiles {
   gap: var(--spacing-xs);
 }
 
-.dashboard-capability__hint {
+.dashboard-capability__hint,
+.dashboard-capability__stability {
   margin: 0;
   font-size: 11px;
   color: var(--color-text-tertiary);
 }
+
+.dashboard-capability__stability--warn { color: var(--color-warning); }
 
 /* Attribute capability tile */
 .dashboard-attr-cap {

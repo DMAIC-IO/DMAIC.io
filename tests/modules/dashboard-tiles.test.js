@@ -1401,6 +1401,41 @@ suite('dashboard tiles: process-capability', () => {
     assertTrue(hint.indexOf('warnNormal') < hint.indexOf('methodFallbackHint'), hint);
   });
 
+  test('stability: points beyond the limits are named as a warning, a stable process gets no line', async () => {
+    const outlier = [...CAP_VALUES, ...CAP_VALUES, 14];
+    const vm = capVm(capState(outlier, { lsl: 5, usl: 15 }));
+    assertEqual(vm.stability.modifier, 'dashboard-capability__stability--warn');
+    assertTrue(vm.stability.text.includes('tileStabilitySignals'), vm.stability.text);
+    assertEqual(capVm(capState(CAP_VALUES, { lsl: 9.5, usl: 10.5 })).stability, null);
+    assertEqual(capVm({}).stability, null);
+    const { host } = await renderCap(capState(outlier, { lsl: 5, usl: 15 }));
+    assertEqual(host.querySelector('.dashboard-capability__stability--warn').textContent, vm.stability.text);
+    host.remove();
+    const { host: calm } = await renderCap(capState(CAP_VALUES, { lsl: 9.5, usl: 10.5 }));
+    assertEqual(calm.querySelector('.dashboard-capability__stability'), null);
+    calm.remove();
+  });
+
+  test('stability: the line counts the points of both charts', () => {
+    const seen = [];
+    const spy = { t: (k) => k, getLanguage: () => 'de', tf: () => (k, params) => { if (k === 'tileStabilitySignals') seen.push(params); return k; } };
+    const state = capState([...CAP_VALUES, ...CAP_VALUES, 14], { lsl: 5, usl: 15 });
+    const vm = vmOf(capabilityTile, state, {}, { i18n: spy, stateManager: columnStateManager({}) });
+    assertEqual(vm.stability.text, 'tileStabilitySignals');
+    const { signals, signalsDispersion } = vm.analysis.stability;
+    assertTrue(signals.length > 0 && signalsDispersion.length > 0);
+    assertDeepEqual(seen.at(-1), { count: signals.length + signalsDispersion.length });
+  });
+
+  test('stability: what cannot be tested is said without a warning', () => {
+    const big = Array.from({ length: 60 }, (_, i) => 10 + ((i * 7) % 11) * 0.01);
+    const tooLarge = capVm(capState(big, { lsl: 9, usl: 11, subgroupMode: 'size', subgroupSize: 30 })).stability;
+    assertEqual(tooLarge.modifier, '');
+    assertTrue(tooLarge.text.includes('stabilityTooLarge'), tooLarge.text);
+    const single = capVm(capState(CAP_VALUES, { lsl: 9.5, usl: 10.5, subgroupMode: 'size', subgroupSize: 10 })).stability;
+    assertTrue(single.text.includes('stabilitySingleGroup'), single.text);
+  });
+
   test('showChart off: figures only, no chart', async () => {
     const { host, cm } = await renderCap(CAP_STATE, { showChart: false });
     assertEqual(cm.made.length, 0);
