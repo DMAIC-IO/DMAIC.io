@@ -48,6 +48,11 @@
       <div data-ref="whole-plot-select" data-help-key="" x-field="model.wholePlotRef" x-widget-exclude="wholePlotExclude"></div>
     </div>
 
+    <div class="field-group" data-ref="block-field" x-show="isPolynomial">
+      <label><span data-help-key="modules.regression.fields.blockRef.help" x-text="t('blockColumn')"></span></label>
+      <div data-ref="block-select" data-help-key="" x-field="model.blockRef" x-widget-exclude="blockExclude"></div>
+    </div>
+
     <div class="reg__selected-info" data-ref="selected-info">
       <span :class="selectedInfoClass" x-text="selectedInfoText"></span>
     </div>
@@ -385,10 +390,10 @@
                       <td x-text="row.f"></td><td :class="row.pSig" x-text="row.p"></td>
                     </tr>
                   </template>
-                  <template x-if="anova.splitPlot">
-                    <tr class="reg__tr--error" data-ref="whole-plot-error">
-                      <td x-text="t('sourceWholePlotError')"></td>
-                      <td x-text="anova.ssWp"></td><td x-text="anova.dfWp"></td><td x-text="anova.msWp"></td>
+                  <template x-for="row in anova.upperErrors" :key="row.key">
+                    <tr class="reg__tr--error" :data-ref="row.ref">
+                      <td x-text="row.label"></td>
+                      <td x-text="row.ss"></td><td x-text="row.df"></td><td x-text="row.ms"></td>
                       <td></td><td></td><td></td>
                     </tr>
                   </template>
@@ -425,10 +430,12 @@
                       <td x-text="row.f"></td><td :class="row.pSig" x-text="row.p"></td>
                     </tr>
                   </template>
-                  <tr class="reg__tr--error" data-ref="whole-plot-error">
-                    <td x-text="t('sourceWholePlotError')"></td><td x-text="anova.varWp"></td>
-                    <td></td><td></td><td></td><td></td>
-                  </tr>
+                  <template x-for="row in anova.upperErrors" :key="row.key">
+                    <tr class="reg__tr--error" :data-ref="row.ref">
+                      <td x-text="row.label"></td><td x-text="row.variance"></td>
+                      <td></td><td></td><td></td><td></td>
+                    </tr>
+                  </template>
                   <tr class="reg__tr--error">
                     <td x-text="anova.errorLabel"></td><td x-text="anova.varSp"></td>
                     <td></td><td></td><td></td><td></td>

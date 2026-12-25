@@ -545,6 +545,15 @@ suite('regression: Viewmodel im Browser', () => {
     assertTrue(sp.includes(tr('sourceSubplotError')) && sp.includes('4,195'));
   });
 
+  test('blocks: own field, a row in the ANOVA and a notice', async () => {
+    const h = await mount(saved({ ...CUBE, excludedTerms: excludedExcept(['A', 'B', 'C']), blockRef: ref('wp'), colRefs: ['B', 'C'].map(ref) }), { sheets: { [WS]: cubeSheet() } });
+    await until(() => h.q('[data-ref="block-error"]'));
+    assertTrue(h.q('[data-ref="block-field"]').style.display !== 'none');
+    assertTrue(text(h.q('[data-ref="block-error"]')).startsWith(tr('sourceBlocks')));
+    assertEqual(h.q('[data-ref="whole-plot-error"]'), null);
+    assertTrue(text(h.q('[data-ref="split-plot-notice"]')).includes(tr('blocksInfo')));
+  });
+
   test('a model without its lower-order terms: the reason, no chart', async () => {
     const h = await mount(saved({ ...CUBE, excludedTerms: excludedExcept(['A', 'A·B']), activeTab: 'effects' }), { sheets: { [WS]: cubeSheet() } });
     await until(() => h.q('[data-ref="effects-notice"]'));

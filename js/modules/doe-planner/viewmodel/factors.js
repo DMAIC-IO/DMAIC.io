@@ -127,7 +127,7 @@ export const factorsView = (ctx) => ({
     const keys = [sp.minRuns === sp.maxRuns ? 'splitPlotInfo' : 'splitPlotInfoSizes'];
     if (sp.errorDf < 1) keys.push('splitPlotNoError');
     keys.push('splitPlotPower');
-    if (this.model.options.replicates > 1) keys.push('splitPlotNoDispersion');
+    if (this.model.options.replicates > 1 && !this.isBlocked) keys.push('splitPlotNoDispersion');
     return keys.map((key) => ({ key, text: this.t(key, { plots: sp.wholePlots, runs: sp.maxRuns, min: sp.minRuns }) }));
   },
 

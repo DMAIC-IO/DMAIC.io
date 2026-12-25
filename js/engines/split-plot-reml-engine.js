@@ -23,9 +23,9 @@ import { appendBlock } from './variance-components-engine.js';
 import { fPValue, tPValue } from './math-utils.js';
 
 /** Share of a column below which it depends on the others, or of a contrast below which it counts as absent. */
-const RANK_TOL = 1e-8;
+export const RANK_TOL = 1e-8;
 /** Share of the total sum of squares below which there is no error to estimate. */
-const NO_NOISE = 1e-16;
+export const NO_NOISE = 1e-16;
 /** Search range and step for u = ln(1 + m·γ) with the largest whole plot size m; u falls to −∞ at the lower limit of γ. */
 const U_MIN = -14;
 const U_MAX = 23;
@@ -209,7 +209,7 @@ function bestRatio(d) {
  * @property {Matrix} cov - covariance of the coefficients, variances taken as known
  * @property {Matrix} covAdjusted - corrected for their estimation
  * @property {Matrix[]} P - per variance −XᵀV⁻¹GV⁻¹X
- * @property {Matrix} W - covariance of the two variances
+ * @property {Matrix} W - covariance of the variances
  */
 
 /**
@@ -256,7 +256,7 @@ function kenwardRoger(d, varW, varE, HInv) {
  * @param {KenwardRoger} kr @param {number[]} beta @param {Matrix} L - one row per contrast
  * @returns {{ f: number|null, df: number|null }} F and its denominator degrees of freedom; null without a test
  */
-function testContrasts(kr, beta, L) {
+export function testContrasts(kr, beta, L) {
   const none = { f: null, df: null };
   const l = L.length;
   const Lt = matTranspose(L);
@@ -270,8 +270,8 @@ function testContrasts(kr, beta, L) {
   const M = kr.P.map((P) => matMul(matMul(theta, kr.cov), matMul(P, kr.cov)));
   let a1 = 0;
   let a2 = 0;
-  for (const i of [0, 1]) {
-    for (const j of [0, 1]) {
+  for (let i = 0; i < M.length; i++) {
+    for (let j = 0; j < M.length; j++) {
       a1 += kr.W[i][j] * matTrace(M[i]) * matTrace(M[j]);
       a2 += kr.W[i][j] * matTrace(matMul(M[i], M[j]));
     }
@@ -310,7 +310,7 @@ function testWithin(d, beta, varE, L) {
  * @param {number[][]} X
  * @returns {{ basis: Float64Array[], RInv: Matrix }|null} null for dependent columns
  */
-function orthonormalize(X) {
+export function orthonormalize(X) {
   const p = X[0].length;
   /** @type {Float64Array[]} */
   const basis = [];

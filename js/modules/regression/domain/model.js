@@ -49,7 +49,7 @@ const clampFraction = (v) => Math.min(0.9999, Math.max(0.0001, v));
  * @property {string[]} excludedTerms  ausgeschlossene Terme
  * @property {boolean} [saturated]  so viele Koeffizienten wie Zeilen: keine Fehlerschätzung, keine Tests; fehlt sonst
  * @property {string[]} [missingLowerTerms]  fehlende Terme niedrigerer Ordnung zu Wechselwirkungen und Potenzen des Modells; fehlt, wenn keine fehlen
- * @property {SplitPlotState} [splitPlot]  Split-Plot-Auswertung, nur mit Whole-Plot-Spalte
+ * @property {SplitPlotState} [splitPlot]  Auswertung mit mehreren Fehlern, nur mit Whole-Plot- oder Blockspalte
  * @property {Centering} [centering]  zentrierte Einheiten von Koeffizienten und Termtests; bei Übernahme aus dem Versuchsplaner und Split-Plot mit Wechselwirkung oder Potenz, sonst nur mit `centerPredictors`
  * @property {Anova|null} anova  Varianzanalyse des Modells
  */
@@ -69,7 +69,7 @@ const clampFraction = (v) => Math.min(0.9999, Math.max(0.0001, v));
 
 /**
  * @typedef {object} SplitPlotState
- * @property {'missingWholePlot'|'singleRunPlots'|'singular'|'noSubplotError'|'notEstimable'|'hierarchy'|null} reason  warum es keine Tests gibt; leer mit Auswertung
+ * @property {'missingBlock'|'singleRunBlocks'|'tooFewBlocks'|'blocksAreWholePlots'|'noErrorDf'|'missingWholePlot'|'singleRunPlots'|'singular'|'noSubplotError'|'notEstimable'|'hierarchy'|null} reason  warum es keine Tests gibt; leer mit Auswertung
  * @property {string[]} missing  Terme, die dem Modell für die Varianzanalyse fehlen
  * @property {'reml'} [method]  gemischtes Modell bei nicht balancierten Daten; fehlt bei exakter Auswertung und ohne Auswertung
  */
@@ -90,6 +90,7 @@ const clampFraction = (v) => Math.min(0.9999, Math.max(0.0001, v));
  * @typedef {object} Anova
  * @property {AnovaRow} regression  Zeile Regression
  * @property {AnovaRow[]} terms  Zeile je Term
+ * @property {AnovaRow} [blockError]  Zeile Blöcke, nur mit Blockspalte
  * @property {AnovaRow} [wholePlotError]  Zeile Whole-Plot-Fehler, nur Split-Plot
  * @property {AnovaRow} error  Zeile Residuen, bei Split-Plot der Subplot-Fehler
  * @property {AnovaRow} total  Zeile Gesamt
@@ -103,14 +104,14 @@ const clampFraction = (v) => Math.min(0.9999, Math.max(0.0001, v));
  * @property {number|null} [ms]  mittlere Quadratsumme, fehlt in Gesamt
  * @property {number|null} [f]  F-Wert, nur Regression und Terme
  * @property {number|null} [p]  p-Wert, nur Regression und Terme
- * @property {'wholePlot'|'subplot'|'both'} [testedAgainst]  Fehler, gegen den der Term getestet ist, nur exakter Split-Plot
+ * @property {'wholePlot'|'subplot'|'block'|'residual'|'both'} [testedAgainst]  Fehler, gegen den der Term getestet ist, nur bei exakter Auswertung mit mehreren Fehlern
  * @property {number|null} [dfError]  Freiheitsgrade des Fehlers, nur Termzeilen des gemischten Modells
  * @property {number|null} [variance]  geschätzte Varianz, nur Fehlerzeilen des gemischten Modells
  */
 
 /**
  * @typedef {object} Effects
- * @property {'hierarchy'|'missingWholePlot'|'singleRunPlots'|'unbalanced'|'singular'|'noSubplotError'|'notEstimable'|null} reason  warum es keine Auswertung gibt; leer mit Auswertung
+ * @property {'missingBlock'|'singleRunBlocks'|'tooFewBlocks'|'blocksAreWholePlots'|'noErrorDf'|'hierarchy'|'missingWholePlot'|'singleRunPlots'|'unbalanced'|'singular'|'noSubplotError'|'notEstimable'|null} reason  warum es keine Auswertung gibt; leer mit Auswertung
  * @property {string[]} missing  Terme, die dem Modell dafür fehlen
  * @property {string[]} omitted  Terme, die kein einzelner Effekt eines Fehlers sind
  * @property {EffectGroup[]} groups  Effekte je Fehler
@@ -118,7 +119,7 @@ const clampFraction = (v) => Math.min(0.9999, Math.max(0.0001, v));
 
 /**
  * @typedef {object} EffectGroup
- * @property {'residual'|'wholePlot'|'subplot'} error  Fehler, gegen den die Effekte stehen
+ * @property {'residual'|'wholePlot'|'subplot'|'block'} error  Fehler, gegen den die Effekte stehen
  * @property {'t'|'lenth'} method  t-Werte oder Effekte mit der Grenze nach Lenth
  * @property {'tooFewEffects'|'lenthDesign'|'noNoise'|null} reason  warum es keine Grenze gibt; leer mit Grenze
  * @property {number|null} df  Freiheitsgrade der Grenze
@@ -202,6 +203,7 @@ const clampFraction = (v) => Math.min(0.9999, Math.max(0.0001, v));
  * @property {Array<{ instanceId: string, sheetId: string, columnId: string }>} colRefs  Faktorspalten als X
  * @property {{ instanceId: string, sheetId: string, columnId: string }} yRef  Antwortspalte als Y
  * @property {{ instanceId: string, sheetId: string, columnId: string }} [wholePlotRef]  Whole-Plot-Spalte, nur Split-Plot
+ * @property {{ instanceId: string, sheetId: string, columnId: string }} [blockRef]  Blockspalte, nur bei Replikationen als Blöcken
  * @property {string[]} designTerms  geplante Terme (kanonische ids)
  * @property {{ experimentId: string, sourceColumn: string, transform: 'identity'|'mean'|'lnvar' }} source  Planer, Antwortspalte und Variante
  */
@@ -221,6 +223,7 @@ export class State extends defineModel({
     colRefs: list(columnRef({ nullable: false, types: X_COLUMN_TYPES, minCount: 1 }), { default: [] }),
     yRef: columnRef({ types: COLUMN_TYPES, minCount: 1 }),
     wholePlotRef: columnRef({ types: ['numeric', 'text'], minCount: 1 }),
+    blockRef: columnRef({ types: ['numeric', 'text'], minCount: 1 }),
     regType: oneOf(['polynomial', 'exponential', 'logarithmic', 'power'], { default: 'polynomial' }),
     polyDegree: oneOf([1, 2, 3], { default: 1 }),
     centerPredictors: oneOf(['none', 'mean', 'middle'], { default: 'none' }),
@@ -317,6 +320,7 @@ export class State extends defineModel({
         colRefs: list(columnRef({ nullable: false })),
         yRef: columnRef({ nullable: false }),
         wholePlotRef: columnRef({ nullable: false, optional: true }),
+        blockRef: columnRef({ nullable: false, optional: true }),
         designTerms: list(text({ nonEmpty: true })),
         source: object({
           experimentId: text({ nonEmpty: true }),
@@ -333,16 +337,19 @@ export class State extends defineModel({
        * und Termen von vorher.
        * @param {ImportArgs} p
        */
-      run({ colRefs, yRef, wholePlotRef, designTerms, source }) {
+      run({ colRefs, yRef, wholePlotRef, blockRef, designTerms, source }) {
         const keys = colRefs.map(refKey);
         requireForm('colRefs', colRefs, keys.length > 0 && new Set(keys).size === keys.length, 'at least one column, each once');
         requireForm('yRef', yRef, !keys.includes(refKey(yRef)), 'a column that is not among colRefs');
         requireForm('wholePlotRef', wholePlotRef, !wholePlotRef || ![...keys, refKey(yRef)].includes(refKey(wholePlotRef)), 'a column that is neither among colRefs nor yRef');
+        const taken = [...keys, refKey(yRef), ...(wholePlotRef ? [refKey(wholePlotRef)] : [])];
+        requireForm('blockRef', blockRef, !blockRef || !taken.includes(refKey(blockRef)), 'a column that is neither among colRefs nor yRef nor wholePlotRef');
         const bad = designTerms.find((t) => parseTermId(t) == null);
         requireForm('designTerms', bad ?? designTerms, bad === undefined, 'term ids like M0, Q1, I0_1');
         this.colRefs = colRefs;
         this.yRef = yRef;
         this.wholePlotRef = wholePlotRef ?? null;
+        this.blockRef = blockRef ?? null;
         this.regType = 'polynomial';
         this.excludedTerms = [];
         this.designNotice = null;

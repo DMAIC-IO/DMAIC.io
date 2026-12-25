@@ -515,6 +515,18 @@
             <label class="doe__input-label" data-help-key="modules.doe-planner.fields.options.replicates.help" x-text="t('optReplicates')"></label>
             <input class="field doe__replicates-input" data-help-key="" x-field="model.options.replicates" />
           </div>
+          <template x-if="showBlockOption">
+            <label class="field-check">
+              <input type="checkbox" class="doe__block-check" :checked="isBlocked" @change="blockReplicatesChanged($event)" />
+              <span data-help-key="modules.doe-planner.fields.options.blockReplicates.help" x-text="t('optBlockReplicates')"></span>
+            </label>
+          </template>
+          <template x-if="blockProblem">
+            <p class="doe__split-plot-problem" role="status" x-text="blockProblem"></p>
+          </template>
+          <template x-for="note in blockNotes" :key="note.key">
+            <p class="doe__split-plot-note" x-text="note.text"></p>
+          </template>
         </div>
 
         <template x-if="isType('bb')">

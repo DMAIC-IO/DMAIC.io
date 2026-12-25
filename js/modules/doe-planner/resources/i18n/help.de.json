@@ -136,7 +136,7 @@
         {
           "type": "definition",
           "term": "Ein Datenpunkt statt mehrerer",
-          "content": "Ein einzelner Wert pro Versuchsbedingung liefert keinen Rausch-Schätzer. Entweder mindestens zwei {{term:replikat|Replikate}} oder Zentralpunkte, sonst bleibt die reine Streuung unbekannt."
+          "content": "Ein einzelner Wert pro Versuchsbedingung liefert keinen Rausch-Schätzer. Entweder mindestens zwei {{term:replikat|Replikate}} oder Zentralpunkte, sonst bleibt die reine Streuung unbekannt. Laufen die Replikate an verschiedenen Tagen oder mit verschiedenen Chargen, „Jede Replikation ist ein Block“ wählen: Dann verfälschen Unterschiede zwischen den Tagen die Effekte nicht."
         },
         {
           "type": "definition",

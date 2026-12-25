@@ -144,10 +144,25 @@ const centeredColumn = (t) => ({ key: 'centeredAt', label: t('centeredColumn'), 
 const numeric = (key, label) => ({ key, label, type: 'numeric' });
 
 /**
- * i18n key of the error a term of a split-plot model is tested against.
+ * i18n key of the error a term of a model with several errors is tested against.
  * @type {Readonly<Record<string, string>>}
  */
-export const ERROR_NAMES = Object.freeze({ wholePlot: 'sourceWholePlotError', subplot: 'sourceSubplotError', both: 'testedAgainstBoth' });
+export const ERROR_NAMES = Object.freeze({
+  wholePlot: 'sourceWholePlotError', subplot: 'sourceSubplotError', both: 'testedAgainstBoth', block: 'sourceBlocks', residual: 'sourceResiduals',
+});
+
+/**
+ * The errors above the last one: differences between blocks and between whole plots.
+ * @param {any} a an `anovaOf`
+ * @returns {Array<{ key: 'blockError'|'wholePlotError', name: string, row: any }>} empty with a single error
+ */
+export const upperErrors = (a) => [
+  ...(a.blockError ? [{ key: /** @type {const} */ ('blockError'), name: ERROR_NAMES.block, row: a.blockError }] : []),
+  ...(a.wholePlotError ? [{ key: /** @type {const} */ ('wholePlotError'), name: ERROR_NAMES.wholePlot, row: a.wholePlotError }] : []),
+];
+
+/** i18n key of the last error. @param {any} a an `anovaOf` @returns {string} */
+export const lastErrorName = (a) => (a.wholePlotError ? ERROR_NAMES.subplot : ERROR_NAMES.residual);
 
 /**
  * The ANOVA table: regression, its terms, residuals and total. A split-plot
@@ -160,12 +175,12 @@ export const ERROR_NAMES = Object.freeze({ wholePlot: 'sourceWholePlotError', su
 export function anovaTable(r, t) {
   const a = anovaOf(r);
   if (!a) return null;
-  const wp = a.wholePlotError;
+  const upper = upperErrors(a);
   const points = a.terms.length > 0 ? centeringPoints(r, t) : '';
   if (r.splitPlot?.mixed) return mixedTable(r, a, points, t);
   const row = (/** @type {string} */ label, /** @type {any} */ x) => [
     label, ...[x.ss, x.df, x.ms].map(finiteOrNull),
-    ...(wp ? [x.testedAgainst ? t(ERROR_NAMES[x.testedAgainst]) : null] : []),
+    ...(upper.length > 0 ? [x.testedAgainst ? t(ERROR_NAMES[x.testedAgainst]) : null] : []),
     ...[x.f, x.p].map(finiteOrNull),
     ...(points ? [x.term ? points : null] : []),
   ];
@@ -174,22 +189,22 @@ export function anovaTable(r, t) {
     columns: [
       { key: 'source', label: t('source'), type: 'text' },
       numeric('ss', 'SS'), numeric('df', 'DF'), numeric('ms', 'MS'),
-      ...(wp ? [/** @type {TableColumn} */ ({ key: 'testedAgainst', label: t('testedAgainst'), type: 'text' })] : []),
+      ...(upper.length > 0 ? [/** @type {TableColumn} */ ({ key: 'testedAgainst', label: t('testedAgainst'), type: 'text' })] : []),
       numeric('f', 'F'), numeric('p', t('pValue')),
       ...(points ? [centeredColumn(t)] : []),
     ],
     rows: [
       row(t('sourceRegression'), a.regression),
       ...a.terms.map((x) => row(x.term, x)),
-      ...(wp ? [row(t('sourceWholePlotError'), wp)] : []),
-      row(t(wp ? 'sourceSubplotError' : 'sourceResiduals'), { ss: a.error.ss, df: a.error.df, ms: a.error.ms }),
+      ...upper.map((e) => row(t(e.name), e.row)),
+      row(t(lastErrorName(a)), { ss: a.error.ss, df: a.error.df, ms: a.error.ms }),
       row(t('sourceTotal'), { ss: a.total.ss, df: a.total.df }),
     ],
   };
 }
 
 /**
- * The table of a mixed model: the tests of the terms, then both variances.
+ * The table of a mixed model: the tests of the terms, then the variances.
  * @param {any} r @param {any} a its `anovaOf` @param {string} points @param {T} t
  * @returns {TableDescriptor}
  */
@@ -207,8 +222,8 @@ function mixedTable(r, a, points, t) {
     ],
     rows: [
       ...a.terms.map((/** @type {any} */ x) => row(x.term, x)),
-      row(t('sourceWholePlotError'), a.wholePlotError),
-      row(t('sourceSubplotError'), a.error),
+      ...upperErrors(a).map((e) => row(t(e.name), e.row)),
+      row(t(lastErrorName(a)), a.error),
     ],
   };
 }

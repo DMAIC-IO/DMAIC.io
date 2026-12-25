@@ -31,7 +31,7 @@ const ORTHOGONAL = 1e-8;
 /**
  * The effects judged against one error.
  * @typedef {object} EffectGroup
- * @property {'residual'|'wholePlot'|'subplot'} error
+ * @property {'residual'|'wholePlot'|'subplot'|'block'} error
  * @property {'t'|'lenth'} method
  * @property {'tooFewEffects'|'lenthDesign'|'noNoise'|null} reason  why there is no limit
  * @property {number|null} df  degrees of freedom of the error; with Lenth's method a third of the number of effects
@@ -42,7 +42,7 @@ const ORTHOGONAL = 1e-8;
 
 /**
  * @typedef {object} Effects
- * @property {'hierarchy'|'missingWholePlot'|'singleRunPlots'|'unbalanced'|'singular'|'noSubplotError'|'notEstimable'|null} reason  why there are no groups
+ * @property {'unbalanced'|import('./split-plot.js').Reason|null} reason  why there are no groups
  * @property {string[]} missing  terms the model needs, only with `hierarchy`
  * @property {string[]} omitted  terms that are not one single effect of one error
  * @property {EffectGroup[]} groups
@@ -143,7 +143,8 @@ export function effectsOf(r, alpha) {
   };
   /** @type {Array<[EffectGroup['error'], ErrorTerm, Contrast[]]>} */
   const errors = splitPlot
-    ? [['wholePlot', splitPlot.anova.wholePlotError, contrasts.wp], ['subplot', splitPlot.anova.subplotError, contrasts.sp]]
+    ? [[splitPlot.blocks ? 'block' : 'wholePlot', splitPlot.anova.wholePlotError, contrasts.wp],
+      [splitPlot.blocks ? 'residual' : 'subplot', splitPlot.anova.subplotError, contrasts.sp]]
     : [['residual', { ss: r.SSE, df: r.dfRes, ms: r.MSE }, contrasts.residual]];
   const groups = errors.filter(([, , own]) => own.length > 0).map(([error, own, list]) => groupOf(error, own, list, o));
   return { reason: null, missing: [], omitted, groups };
@@ -161,10 +162,11 @@ export const hasLenthLimit = (effects) => Boolean(effects?.groups.some((g) => g.
  * @param {any} spec @param {any[]} generatedTerms terms of the degree
  * @param {{ columns: Record<string, any[]>, y: number[] }} data used rows
  * @param {Array<string|number|null>|null} wholePlots whole plot of each used row, `null` without split-plot
+ * @param {Array<string|number|null>|null} [blocks] block of each used row, `null` without blocks
  * @returns {boolean}
  */
-export function lenthApplies(spec, generatedTerms, data, wholePlots) {
-  const splitPlot = wholePlots ? splitPlotOf(spec, generatedTerms, data, wholePlots) : undefined;
+export function lenthApplies(spec, generatedTerms, data, wholePlots, blocks = null) {
+  const splitPlot = wholePlots || blocks ? splitPlotOf(spec, generatedTerms, data, wholePlots, blocks) : undefined;
   // The level does not matter: a limit exists for every one or for none.
   return hasLenthLimit(effectsOf({ spec, generatedTerms, data, splitPlot, SSE: 0, dfRes: 0, MSE: null }, 0.05));
 }

@@ -360,6 +360,7 @@ export class State extends defineModel({
       randomize: boolean({ default: true }),
       centerPoints: boolean(),
       replicates: number({ integer: true, min: 1, max: 10, default: 1 }),
+      blockReplicates: boolean({ optional: true }),
       alphaType: oneOf(['rotatable', 'face-centered', 'spherical']),
       ccdCenterPoints: number({ integer: true, min: 1, max: 100, default: 3 }),
       bbCenterPoints: number({ integer: true, min: 1, max: 100, default: 3 }),
@@ -383,6 +384,7 @@ export class State extends defineModel({
       runOrder: list(number({ integer: true })),
       replicateIds: list(number({ integer: true })),
       wholePlotIds: list(number({ integer: true }), { optional: true }),
+      blockIds: list(number({ integer: true }), { optional: true }),
       resolution: text(),
       p: number({ integer: true, min: 0 }),
       designType: oneOf(['full', 'frac', 'pb', 'ccd', 'bb', 'taguchi', 'dopt', 'aopt', 'gopt']),
@@ -404,6 +406,7 @@ export class State extends defineModel({
       runOrderColumnId: text({ nullable: true }),
       stdOrderColumnId: text({ nullable: true }),
       wholePlotColumnId: text({ optional: true }),
+      blockColumnId: text({ optional: true }),
       designSignature: text({ nullable: true }),
       snapshot: object({
         name: text(),
@@ -446,6 +449,7 @@ export class State extends defineModel({
         randomize: boolean({ default: true }),
         centerPoints: boolean(),
         replicates: number({ integer: true, min: 1, max: 10, default: 1 }),
+        blockReplicates: boolean({ optional: true }),
         alphaType: oneOf(['rotatable', 'face-centered', 'spherical']),
         ccdCenterPoints: number({ integer: true, min: 1, max: 100, default: 3 }),
         bbCenterPoints: number({ integer: true, min: 1, max: 100, default: 3 }),
@@ -461,6 +465,7 @@ export class State extends defineModel({
         runOrder: list(number({ integer: true })),
         replicateIds: list(number({ integer: true })),
         wholePlotIds: list(number({ integer: true }), { optional: true }),
+        blockIds: list(number({ integer: true }), { optional: true }),
         resolution: text(),
         p: number({ integer: true, min: 0 }),
         designType: oneOf(['full', 'frac', 'pb', 'ccd', 'bb', 'taguchi', 'dopt', 'aopt', 'gopt']),
@@ -478,6 +483,7 @@ export class State extends defineModel({
         runOrderColumnId: text({ nullable: true }),
         stdOrderColumnId: text({ nullable: true }),
         wholePlotColumnId: text({ optional: true }),
+        blockColumnId: text({ optional: true }),
         designSignature: text({ nullable: true }),
         snapshot: object({
           name: text(),
@@ -898,7 +904,8 @@ export class State extends defineModel({
      * Why the configuration yields no design: 'tooFewFactors', 'duplicateFactorNames', 'incompleteFactor',
      * 'noResponse', 'unnamedResponse', 'noDesignType', 'twoLevelOnly', 'noResolution', 'noPBDesign',
      * 'pbUnavailable', 'bbUnavailable', 'noTaguchiArray', 'tooFewOptimalRuns' or 'source-not-found'; for a split-plot design
-     * 'allFactorsHard', 'splitPlotDesignType' or 'splitPlotSmallPlots'; null while valid.
+     * 'allFactorsHard', 'splitPlotDesignType' or 'splitPlotSmallPlots'; for replicates as blocks
+     * 'blocksNeedReplicates', 'blocksDesignType' or 'blocksProject'; null while valid.
      * @param {import('../../../core/source-reader.js').Source} src reader of the worksheets
      * @this {import('./model.types.js').StateModel}
      * @returns {string|null}

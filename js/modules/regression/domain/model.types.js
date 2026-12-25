@@ -6,6 +6,7 @@
  * @property {{ instanceId: string, sheetId?: string, columnId: string }[]} colRefs
  * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} yRef
  * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} wholePlotRef
+ * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} blockRef
  * @property {'polynomial'|'exponential'|'logarithmic'|'power'} regType
  * @property {1|2|3} polyDegree
  * @property {'none'|'mean'|'middle'} centerPredictors
@@ -51,6 +52,7 @@
  * @property {{ instanceId: string, sheetId?: string, columnId: string }[]} colRefs
  * @property {{ instanceId: string, sheetId?: string, columnId: string }} yRef
  * @property {{ instanceId: string, sheetId?: string, columnId: string }} [wholePlotRef]
+ * @property {{ instanceId: string, sheetId?: string, columnId: string }} [blockRef]
  * @property {string[]} designTerms
  * @property {{ experimentId: string, sourceColumn: string, transform: 'identity'|'mean'|'lnvar' }} source
  */

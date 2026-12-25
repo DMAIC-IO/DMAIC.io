@@ -9,7 +9,7 @@
 import { formatNumber, formatPercent, roundTo, decimalSeparator } from '../../../core/number-format.js';
 import { anovaOf } from '../domain/analyze.js';
 import { dependsOnCenter } from '../domain/centering.js';
-import { coefficientRows, ERROR_NAMES } from '../domain/tables.js';
+import { coefficientRows, ERROR_NAMES, lastErrorName, upperErrors } from '../domain/tables.js';
 
 /** @typedef {(key: string, params?: object) => string} T */
 
@@ -125,12 +125,14 @@ export function anovaView(r, alpha, lang, t) {
   if (!a) return null;
   const reg = sigClasses(a.regression.p, alpha);
   const int = (/** @type {number|null|undefined} */ v) => (v == null ? '' : formatNumber(v, lang));
-  const wp = a.wholePlotError;
+  const upper = upperErrors(a);
   return {
-    splitPlot: Boolean(wp), mixed: Boolean(r.splitPlot?.mixed),
-    varWp: wp ? fmt(wp.variance, lang) : '', varSp: fmt(a.error.variance, lang),
-    errorLabel: t(wp ? 'sourceSubplotError' : 'sourceResiduals'),
-    ssWp: wp ? fmt(wp.ss, lang) : '', dfWp: wp ? int(wp.df) : '', msWp: wp ? fmt(wp.ms, lang) : '',
+    splitPlot: upper.length > 0, mixed: Boolean(r.splitPlot?.mixed),
+    varSp: fmt(a.error.variance, lang), errorLabel: t(lastErrorName(a)),
+    upperErrors: upper.map(({ key, name, row }) => ({
+      key, ref: key === 'blockError' ? 'block-error' : 'whole-plot-error', label: t(name),
+      ss: fmt(row.ss, lang), df: int(row.df), ms: fmt(row.ms, lang), variance: fmt(row.variance, lang),
+    })),
     regRowClass: reg.trClass, pSig: reg.pSig,
     ssr: fmt(a.regression.ss, lang), dfReg: int(a.regression.df), msr: fmt(a.regression.ms, lang),
     fstat: fmt(a.regression.f, lang), fp: fmtP(a.regression.p, lang),
@@ -242,10 +244,27 @@ export function designNoticeLines(n, t) {
 export function splitPlotLines(r, t) {
   const sp = r?.splitPlot;
   if (!sp) return [];
-  if (sp.reason) return [t(`splitPlotReason_${sp.reason}`, { terms: sp.missing.join(', ') })];
+  if (sp.reason) return [t(`${sp.blocks ? 'blockReason' : 'splitPlotReason'}_${sp.reason}`, { terms: sp.missing.join(', ') })];
+  if (sp.blocks) return blockLines(sp, t);
   const lines = [t(sp.mixed ? 'splitPlotInfoReml' : 'splitPlotInfo')];
   if ((sp.mixed ? sp.mixed.wholePlotErrorDf : sp.anova.wholePlotError.df) < 1) lines.push(t('splitPlotNoWholePlotError'));
   if (sp.mixed?.variances.wholePlot < 0) lines.push(t('splitPlotNegativeVariance'));
+  return lines;
+}
+
+/**
+ * What to know about the tests of a model with random blocks.
+ * @param {any} sp its split-plot analysis @param {T} t
+ * @returns {string[]}
+ */
+function blockLines(sp, t) {
+  if (sp.blocks === 'nested') {
+    const { block, wholePlot } = sp.mixed.variances;
+    return [t('blocksInfoWholePlots'), ...(block < 0 ? [t('blocksNegativeVariance')] : []), ...(wholePlot < 0 ? [t('splitPlotNegativeVariance')] : [])];
+  }
+  const lines = [t(sp.mixed ? 'blocksInfoReml' : 'blocksInfo')];
+  if ((sp.mixed ? sp.mixed.wholePlotErrorDf : sp.anova.wholePlotError.df) < 1) lines.push(t('blocksNoBlockError'));
+  if (sp.mixed?.variances.wholePlot < 0) lines.push(t('blocksNegativeVariance'));
   return lines;
 }
 
@@ -294,7 +313,8 @@ const FEW_DF = 2;
  */
 export function effectsLines(e, t, r) {
   if (!e) return [];
-  if (e.reason) return [t(`${EFFECTS_REASONS.includes(e.reason) ? 'effectsReason' : 'splitPlotReason'}_${e.reason}`, { terms: e.missing.join(', ') })];
+  const other = r?.splitPlot?.blocks ? 'blockReason' : 'splitPlotReason';
+  if (e.reason) return [t(`${EFFECTS_REASONS.includes(e.reason) ? 'effectsReason' : other}_${e.reason}`, { terms: e.missing.join(', ') })];
   const same = Boolean(r && (r.centering?.points.length > 0 || !dependsOnCenter(r.spec)));
   const centered = r?.centering?.reference === 'mean' ? 'effectsCenteredMean' : 'effectsCentered';
   return [...(e.omitted.length > 0 ? [t('effectsOmitted', { terms: e.omitted.join(', ') })] : []), t(same ? centered : 'effectsCenteredOnly')];

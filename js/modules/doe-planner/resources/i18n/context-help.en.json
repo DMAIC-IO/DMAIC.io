@@ -48,6 +48,9 @@
       "replicates": {
         "help": "Replication repeats the entire design 1:1. Each factor combination is run multiple times under identical conditions.\n\nBenefits:\n• Provides an independent estimate of pure error (repeatability)\n• Increases statistical power for detecting effects\n• Enables lack-of-fit testing for the regression model\n\nRule of thumb:\n• 1 replicate = no replication (screening phase, limited budget)\n• 2 replicates = standard for confirmatory experiments\n• 3+ replicates = high-precision studies or noisy processes\n\nHow often each run is repeated, integer from 1 to 10. Replicates estimate the experimental variation and make the dispersion analysis possible."
       },
+      "blockReplicates": {
+        "help": "Treats every replicate as a block: runs that take place under the same conditions, for example on one day, with one batch or on one machine. Runs are shuffled within a block only; differences between blocks then do not distort the effects and do not count as error in the Regression. Needs at least 2 replicates; not for optimal designs and not in EVOP projects."
+      },
       "alphaType": {
         "help": "The axial distance α of the central composite design: rotatable (equal prediction quality in all directions), face-centered (α = 1, three levels per factor) or spherical (α = √k)."
       },
@@ -111,6 +114,9 @@
       "wholePlotIds": {
         "help": "The whole plot number per run; absent without a hard-to-change factor."
       },
+      "blockIds": {
+        "help": "The block number per run; absent when the replicates are no blocks."
+      },
       "resolution": {
         "help": "The resolution: III, IV, V, Full, CCD and so on; empty without."
       },
@@ -167,6 +173,9 @@
       },
       "wholePlotColumnId": {
         "help": "The whole plot column; absent without a hard-to-change factor."
+      },
+      "blockColumnId": {
+        "help": "The block column; absent when the replicates are no blocks."
       },
       "designSignature": {
         "help": "The signature of the design when the sheet was created; when it differs from the design, the sheet becomes stale."
@@ -254,7 +263,7 @@
       "help": "Whether the configuration yields a design. A valid design is built by itself after about a second."
     },
     "invalidReason": {
-      "help": "Why no design is built yet: too few factors, duplicate factor names, an incomplete factor, no or an unnamed response, no design type, multi-level factors with a two-level design type, a missing selection of the design type or too few runs in the optimal design. A valid plan has no reason. With hard-to-change factors also: all factors hard to change, a design type other than full or fractional factorial, CCD or Box-Behnken, or only one run per whole plot."
+      "help": "Why no design is built yet: too few factors, duplicate factor names, an incomplete factor, no or an unnamed response, no design type, multi-level factors with a two-level design type, a missing selection of the design type or too few runs in the optimal design. A valid plan has no reason. With hard-to-change factors also: all factors hard to change, a design type other than full or fractional factorial, CCD or Box-Behnken, or only one run per whole plot. With replicates as blocks also: a single replicate, an optimal design type or an EVOP project."
     },
     "summary": {
       "help": "Planned runs including replicates, resolution and runs of the generated design."
@@ -669,7 +678,7 @@
     "Run": {
       "run": "Run number in run order; the run of setRunValue.",
       "std": "Standard order.",
-      "block": "Block.",
+      "block": "Block; always 1 when the replicates are no blocks.",
       "replicate": "Replicate.",
       "wholePlot": "Whole plot; only in a split-plot design.",
       "factors": "Setting per factor name.",

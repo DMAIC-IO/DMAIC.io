@@ -32,6 +32,7 @@ import { noticeBasis, readCol } from './columns.js';
  * @property {Array<{ instanceId: string, sheetId: string, columnId: string }>} factorRefs  Faktorspalten
  * @property {{ instanceId: string, sheetId: string, columnId: string }} yRef  Antwortspalte
  * @property {{ instanceId: string, sheetId: string, columnId: string }} [wholePlotRef]  whole plot column of a split-plot design
+ * @property {{ instanceId: string, sheetId: string, columnId: string }} [blockRef]  block column of a plan in blocks
  * @property {string[]} designTerms  geplante Terme (kanonisch)
  * @property {string} experimentId  Planer-Instanz
  * @property {string} sourceColumn  Spalten-id der Antwort
@@ -60,7 +61,7 @@ export function experimentOptions(experiments) {
         .sort(compareTermIds);
     const expLabel = exp.name || `DoE ${expId.slice(0, 6)}`;
     (exp.responseColumns || []).forEach((/** @type {any} */ resp, /** @type {number} */ i) => {
-      const base = { factorRefs, designTerms, experimentId: expId, ...(tags.wholePlot ? { wholePlotRef: at(tags.wholePlot) } : {}) };
+      const base = { factorRefs, designTerms, experimentId: expId, ...(tags.wholePlot ? { wholePlotRef: at(tags.wholePlot) } : {}), ...(tags.block ? { blockRef: at(tags.block) } : {}) };
       out.push({ ...base, key: `${expId}|raw|${i}`, label: `${expLabel} — ${resp.name}`, yRef: at(resp.columnId), sourceColumn: resp.columnId, transform: 'identity' });
       if (resp.meanColumnId) {
         out.push({ ...base, key: `${expId}|mean|${i}`, label: `${expLabel} — ${resp.name} (Mean)`, yRef: at(resp.meanColumnId), sourceColumn: resp.meanColumnId, transform: 'mean' });
@@ -97,9 +98,10 @@ const orderOf = (id) => {
  * @param {any[]} predictors  in der Folge der X
  * @param {{ columns: Record<string, any[]>, y: number[] }} data  gefilterte Zeilen
  * @param {Array<string|number|null>|null} [wholePlots]  whole plot of each row, split-plot only
+ * @param {Array<string|number|null>|null} [blocks]  block of each row, random blocks only
  * @returns {Preset}
  */
-export function designPreset(designTerms, predictors, data, wholePlots = null) {
+export function designPreset(designTerms, predictors, data, wholePlots = null, blocks = null) {
   const names = predictors.map((p) => p.id);
   /** @type {string[]} */
   const wanted = [];
@@ -114,7 +116,7 @@ export function designPreset(designTerms, predictors, data, wholePlots = null) {
   }
   const n = data.y.length;
   const planned = estimate(wanted, predictors, data);
-  const full = saturatedModel(planned, wanted, predictors, data, wholePlots);
+  const full = saturatedModel(planned, wanted, predictors, data, wholePlots, blocks);
   const { degree, generated, terms, aliased, width, used } = full ?? planned;
   const kept = [...terms];
   let columns = used;
@@ -178,14 +180,14 @@ function estimate(wanted, predictors, data) {
  * unreplicated 2^3, which then completes the model.
  * @param {Estimate} planned @param {string[]} wanted
  * @param {any[]} predictors @param {{ columns: Record<string, any[]>, y: number[] }} data
- * @param {Array<string|number|null>|null} wholePlots
+ * @param {Array<string|number|null>|null} wholePlots @param {Array<string|number|null>|null} blocks
  * @returns {Estimate|null} `null` when the planned model has to do
  */
-function saturatedModel(planned, wanted, predictors, data, wholePlots) {
+function saturatedModel(planned, wanted, predictors, data, wholePlots, blocks) {
   const n = data.y.length;
   const judged = (/** @type {Estimate} */ e) => {
     const terms = e.generated.filter((/** @type {any} */ g) => e.terms.includes(g.id));
-    return e.used === n && lenthApplies({ predictors, terms }, e.generated, data, wholePlots);
+    return e.used === n && lenthApplies({ predictors, terms }, e.generated, data, wholePlots, blocks);
   };
   if (planned.used === n) return judged(planned) ? planned : null;
   if (planned.used !== n - 1) return null;
@@ -203,7 +205,7 @@ function saturatedModel(planned, wanted, predictors, data, wholePlots) {
  * die Vorgabe nicht, sie blieb offen).
  * @param {string[]} designTerms
  * @param {import('../../../core/source-reader.js').Source} src
- * @param {{ colRefs: readonly any[], yRef: any, wholePlotRef?: any }} refs
+ * @param {{ colRefs: readonly any[], yRef: any, wholePlotRef?: any, blockRef?: any }} refs
  * @returns {Preset|null}
  */
 export function presetFromColumns(designTerms, src, refs) {
@@ -214,7 +216,9 @@ export function presetFromColumns(designTerms, src, refs) {
   if (data.y.length < 3) return null;
   const wpCol = refs.wholePlotRef ? readCol(src, refs.wholePlotRef) : null;
   if (refs.wholePlotRef && !wpCol) return null;
-  return designPreset(designTerms, predictors, data, wpCol ? wholePlotsOf(wpCol, rows) : null);
+  const blockCol = refs.blockRef ? readCol(src, refs.blockRef) : null;
+  if (refs.blockRef && !blockCol) return null;
+  return designPreset(designTerms, predictors, data, wpCol ? wholePlotsOf(wpCol, rows) : null, blockCol ? wholePlotsOf(blockCol, rows) : null);
 }
 
 /**
@@ -227,6 +231,7 @@ export function importArgsOf(o) {
     colRefs: o.factorRefs.map((r) => ({ ...r })),
     yRef: { ...o.yRef },
     ...(o.wholePlotRef ? { wholePlotRef: { ...o.wholePlotRef } } : {}),
+    ...(o.blockRef ? { blockRef: { ...o.blockRef } } : {}),
     designTerms: [...o.designTerms],
     source: { experimentId: o.experimentId, sourceColumn: o.sourceColumn, transform: o.transform },
   };
@@ -238,14 +243,14 @@ export function importArgsOf(o) {
  * `fullModel` (gesättigt, nach Lenth beurteilt);
  * `null`, solange keine offen ist, die Form kein Polynom ist oder die Daten
  * sie nicht tragen (Spalte fehlt, unter drei Zeilen) — dann bleibt sie offen.
- * @param {{ pendingDesignTerms: readonly string[], regType: string, colRefs: readonly any[], yRef: any, wholePlotRef?: any }} model
+ * @param {{ pendingDesignTerms: readonly string[], regType: string, colRefs: readonly any[], yRef: any, wholePlotRef?: any, blockRef?: any }} model
  * @param {import('../../../core/source-reader.js').Source} src
  * @returns {{ fullModel: boolean, fields: { polyDegree: 1|2|3, excludedTerms: string[], designNotice: { aliased: Array<{ term: string, with: string[] }>, saturated: string[], basis: string }, pendingDesignTerms: string[] } }|null}
  */
 export function pendingPresetFields(model, src) {
   const terms = model.pendingDesignTerms;
   if (!terms || terms.length === 0 || model.regType !== 'polynomial') return null;
-  const p = presetFromColumns([...terms], src, { colRefs: model.colRefs, yRef: model.yRef, wholePlotRef: model.wholePlotRef });
+  const p = presetFromColumns([...terms], src, { colRefs: model.colRefs, yRef: model.yRef, wholePlotRef: model.wholePlotRef, blockRef: model.blockRef });
   if (!p) return null;
   return {
     fullModel: p.fullModel,

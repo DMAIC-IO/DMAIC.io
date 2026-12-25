@@ -115,6 +115,7 @@ const ADDED_WITHOUT_BUMP = {
   regression: [
     { since: '2.11.0', fields: { wholePlotRef: null } },
     { since: '2.12.0', fields: { effectsParetoEdits: {}, effectsNormalEdits: {}, centerPredictors: 'none', residualType: 'plain' } },
+    { since: '2.15.0', fields: { blockRef: null } },
   ],
 };
 

@@ -16,6 +16,7 @@ import fracType from '../domain/designs/frac.js';
 import bbType from '../domain/designs/bb.js';
 import taguchiType from '../domain/designs/taguchi.js';
 import { correlatedPB, isOptimal } from '../domain/design.js';
+import { setFields } from '../../../core/model.js';
 import { readSheet } from '../../../core/source-columns.js';
 
 /** The design-type modules with their own helpers (the registry type knows only the common ones). */
@@ -35,6 +36,9 @@ const DESIGN_TYPES = Object.freeze([
   { key: 'aopt', formula: 'A-Opt' },
   { key: 'gopt', formula: 'G-Opt' },
 ]);
+
+/** Reasons of an invalid plan that come from its blocks. */
+const BLOCK_REASONS = Object.freeze(['blocksNeedReplicates', 'blocksDesignType', 'blocksProject']);
 
 /** Text of a recommendation per type. */
 const REC_KEYS = Object.freeze({ full: 'recFull', frac: 'recFrac', pb: 'recPB', bb: 'recBB', taguchi: 'recTaguchi' });
@@ -115,6 +119,38 @@ export const designView = (ctx) => ({
 
   /** @returns {string} */
   get recommendationLabel() { return this.recommendation ? this.t(`design_${this.recommendation}`) : ''; },
+
+  // ── Blocks ────────────────────────────────────────────────
+
+  /** @returns {boolean} every replicate is to be a block */
+  get isBlocked() { return this.model.options.blockReplicates === true; },
+
+  /** @returns {boolean} the option has a use, or is on and needs to be seen */
+  get showBlockOption() { return this.isBlocked || (this.model.options.replicates > 1 && !this.isOptimal && !this.model.projectMode); },
+
+  /**
+   * Turns blocks on, or takes the option away again.
+   * @param {Event} event change of the checkbox
+   * @returns {void}
+   */
+  blockReplicatesChanged(event) {
+    const { blockReplicates: _old, ...rest } = JSON.parse(JSON.stringify(this.model.options));
+    const on = /** @type {HTMLInputElement} */ (event.target).checked;
+    setFields(this.model, { options: on ? { ...rest, blockReplicates: true } : rest });
+  },
+
+  /** Why the replicates cannot be blocks; '' without such a reason. @returns {string} */
+  get blockProblem() {
+    return BLOCK_REASONS.includes(this.invalidReason ?? '') ? this.t(`blockReason_${this.invalidReason}`) : '';
+  },
+
+  /** What to know about the blocks of the current design. @returns {Array<{ key: string, text: string }>} */
+  get blockNotes() {
+    const ids = this.pending ? null : this.model.design?.blockIds;
+    if (!ids) return [];
+    const blocks = new Set(ids).size;
+    return ['blocksInfo', 'blocksPower', 'blocksNoDispersion'].map((key) => ({ key, text: this.t(key, { blocks, runs: ids.length / blocks }) }));
+  },
 
   // ── The type's own choice ─────────────────────────────────
 

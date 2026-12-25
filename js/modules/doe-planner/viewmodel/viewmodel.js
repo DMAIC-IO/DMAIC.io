@@ -283,6 +283,7 @@ export default createModule({
             runOrderColumnId: idAt(ids.runOrder),
             stdOrderColumnId: idAt(ids.stdOrder),
             ...(ids.wholePlot === undefined ? {} : { wholePlotColumnId: idAt(ids.wholePlot) }),
+            ...(design.blockIds ? { blockColumnId: idAt(ids.block) } : {}),
             designSignature: designSignature({ design: stored, factors }),
             snapshot: snapshotOf({ doeName: m.doeName, designType: m.designType, factors, responses, options: plain(m.options) }, stored),
           },

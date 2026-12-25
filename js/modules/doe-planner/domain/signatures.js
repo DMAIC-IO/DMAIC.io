@@ -33,7 +33,8 @@ function isBlankFactor(f) {
  * type, type parameters, options, seed and the source worksheet. A blank
  * new factor does not count. The response names count only for an optimal
  * design built on a source worksheet: its response seeds are matched to
- * the source columns by name.
+ * the source columns by name. Blocks count only when they are on, so
+ * signatures stored before the option existed stay valid.
  * @param {any} m planner model
  * @returns {string}
  */
@@ -46,7 +47,7 @@ export function configSignature(m) {
     selectedRes: m.selectedRes ? [m.selectedRes.k, m.selectedRes.runs] : null,
     selectedPBIdx: m.selectedPBIdx,
     options: [o.randomize, o.centerPoints, o.replicates, o.alphaType, o.ccdCenterPoints, o.bbCenterPoints,
-      o.taguchiArray, o.optimalRuns, o.optimalActiveTerms, o.forbiddenVertices],
+      o.taguchiArray, o.optimalRuns, o.optimalActiveTerms, o.forbiddenVertices, ...(o.blockReplicates === true ? ['blocks'] : [])],
     source: m.sourceWorksheet ? `${m.sourceWorksheet.instanceId}::${m.sourceWorksheet.sheetId}` : null,
     seed: m.seed ?? 0,
     responses: withSource ? m.responses.map((r) => r.name) : null,
@@ -67,5 +68,6 @@ export function designSignature(m) {
     factors: m.factors.filter((f) => !isBlankFactor(f)).map(factorKey),
     coded: m.design.codedMatrix,
     ...(m.design.wholePlotIds ? { wholePlots: m.design.wholePlotIds } : {}),
+    ...(m.design.blockIds ? { blocks: m.design.blockIds } : {}),
   });
 }

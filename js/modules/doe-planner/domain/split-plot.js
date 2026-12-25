@@ -10,7 +10,7 @@ import { fractionalFactorial, SPLIT_PLOT_TYPES } from '../../../engines/doe-plan
 import { wholePlotErrorDf, MIN_PLOT_SIZE } from '../../../engines/split-plot-engine.js';
 import { termValue } from '../../../engines/doe-terms.js';
 import { OK, fail } from './designs/check.js';
-import { modelTerms } from './design.js';
+import { isOptimal, modelTerms } from './design.js';
 
 /**
  * Positions of the hard-to-change factors.
@@ -51,6 +51,20 @@ export function splitPlotCheck(m) {
 }
 
 /**
+ * Whether the replicates can be blocks; without the option it passes. An
+ * optimal design can grow by runs that belong to no block, and the effects over
+ * the phases of a project have no block term.
+ * @param {any} m planner model
+ * @returns {{ ok: boolean, reason: string|null }}
+ */
+export function blockCheck(m) {
+  if (m.options.blockReplicates !== true) return OK;
+  if (m.projectMode) return fail('blocksProject');
+  if (isOptimal(m)) return fail('blocksDesignType');
+  return m.options.replicates < 2 ? fail('blocksNeedReplicates') : OK;
+}
+
+/**
  * The whole plots of the current design.
  * @param {any} m planner model
  * @param {boolean} pending the design does not belong to the configuration
@@ -61,7 +75,11 @@ export function splitPlotOf(m, pending) {
   const ids = m.design?.wholePlotIds;
   if (pending || !ids) return null;
   const terms = modelTerms(m, m.design);
-  const X = m.design.codedMatrix.map((/** @type {number[]} */ row) => [1, ...terms.map((id) => termValue(id, row))]);
+  // Differences between blocks are no whole plot error.
+  const blocks = [...new Set(/** @type {number[]} */ (m.design.blockIds ?? []))];
+  const X = m.design.codedMatrix.map((/** @type {number[]} */ row, /** @type {number} */ i) => [
+    1, ...terms.map((id) => termValue(id, row)), ...blocks.map((b) => (m.design.blockIds[i] === b ? 1 : 0)),
+  ]);
   /** @type {Map<number, number>} */
   const sizes = new Map();
   for (const id of ids) sizes.set(id, (sizes.get(id) ?? 0) + 1);

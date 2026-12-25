@@ -29,6 +29,9 @@ export const REASON_TABS = Object.freeze({
   'source-not-found': 'design',
   splitPlotDesignType: 'design',
   splitPlotSmallPlots: 'design',
+  blocksNeedReplicates: 'design',
+  blocksDesignType: 'design',
+  blocksProject: 'design',
 });
 
 /** Text key per reason; an incomplete factor has its own texts. */
@@ -49,6 +52,9 @@ const REASON_TEXTS = Object.freeze({
   'source-not-found': 'missing_sourceNotFound',
   splitPlotDesignType: 'splitPlotReason_splitPlotDesignType',
   splitPlotSmallPlots: 'splitPlotReason_splitPlotSmallPlots',
+  blocksNeedReplicates: 'blockReason_blocksNeedReplicates',
+  blocksDesignType: 'blockReason_blocksDesignType',
+  blocksProject: 'blockReason_blocksProject',
 });
 
 /** @type {import('./state.types.js').DoePlannerViewFn} */

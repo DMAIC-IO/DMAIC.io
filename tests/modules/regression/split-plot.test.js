@@ -162,7 +162,7 @@ suite('regression split-plot: mixed model of unbalanced data', () => {
     assertDeepEqual(d.columns.map((/** @type {any} */ c) => c.key), ['source', 'variance', 'df', 'dfError', 'f', 'p', 'centeredAt']);
     assertDeepEqual(d.rows.slice(-2).map((/** @type {any[]} */ r) => r[0]), ['sourceWholePlotError', 'sourceSubplotError']);
     const v = /** @type {any} */ (anovaView(fit, 0.05, 'en', t));
-    assertDeepEqual([v.mixed, v.varWp, v.varSp, v.termRows[0].dfError], [true, '8.9614', '0.8824', '4.00']);
+    assertDeepEqual([v.mixed, v.upperErrors[0].variance, v.varSp, v.termRows[0].dfError], [true, '8.9614', '0.8824', '4.00']);
     assertDeepEqual(splitPlotLines(fit, t), ['splitPlotInfoReml']);
     assertTrue(!tabsOf(fit, t).some((x) => x.id === 'ss-pie'), 'no sums of squares');
     assertDeepEqual(ssItemsOf(fit, t), []);
@@ -276,7 +276,7 @@ suite('regression split-plot: display, tables, saved model', () => {
   test('ANOVA view and table: both error rows and the error of each term', () => {
     const fit = fitOf();
     const v = /** @type {any} */ (anovaView(fit, 0.05, 'en', t));
-    assertDeepEqual([v.splitPlot, v.dfWp, v.dfRes, v.errorLabel, v.fp], [true, '4', '13', 'sourceSubplotError', '–']);
+    assertDeepEqual([v.splitPlot, v.upperErrors[0].df, v.dfRes, v.errorLabel, v.fp], [true, '4', '13', 'sourceSubplotError', '–']);
     assertEqual(v.termRows[0].testedAgainst, 'sourceWholePlotError');
     const d = /** @type {any} */ (anovaTable(fit, t));
     checkTableDescriptor(d);

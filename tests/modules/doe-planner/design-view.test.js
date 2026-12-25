@@ -182,3 +182,35 @@ suite('doe-planner design: reads the worksheets through ctx.source', () => {
     assertEqual(partOf(designView(ctx), { model: gone }).sourceRowCount, 0);
   });
 });
+
+suite('doe-planner design: replicates as blocks', () => {
+  const check = (h) => h.$('.doe__block-check');
+  const notes = (h) => h.$$('.doe__split-plot-note').map((el) => el.textContent);
+
+  test('the option appears with replicates, makes blocks and explains them', async () => {
+    const h = await ready(plan());
+    assertEqual(check(h), null);
+    const input = h.$('.doe__replicates-input');
+    typeIn(input, '2');
+    await h.done();
+    assertEqual(check(h).checked, false);
+    assertEqual(h.vm().model.design.blockIds, undefined);
+    check(h).click();
+    await h.done();
+    const { model } = h.vm();
+    assertEqual(model.options.blockReplicates, true);
+    assertDeepEqual([...new Set(model.design.blockIds)].sort(), [1, 2]);
+    assert(notes(h).includes(de('blocksInfo', { blocks: 2, runs: 4 })), notes(h).join('|'));
+    assert(notes(h).includes(de('blocksNoDispersion')));
+    check(h).click();
+    await h.done();
+    assertEqual('blockReplicates' in h.vm().model.toJSON().options, false);
+    assertEqual(notes(h).length, 0);
+  });
+
+  test('one replicate with blocks: the reason, and the option stays visible', async () => {
+    const h = await ready(plan({ options: { ...plan().options, replicates: 1, blockReplicates: true } }));
+    assert(check(h).checked);
+    assertEqual(h.$('.doe__split-plot-problem').textContent, de('blockReason_blocksNeedReplicates'));
+  });
+});

@@ -48,6 +48,9 @@
       "replicates": {
         "help": "Replikation wiederholt den gesamten Versuchsplan 1:1. Jede Faktorkombination wird unter identischen Bedingungen mehrfach durchgeführt.\n\nVorteile:\n• Liefert eine unabhängige Schätzung des reinen Fehlers (Wiederholbarkeit)\n• Erhöht die statistische Power zur Effekterkennung\n• Ermöglicht einen Lack-of-Fit-Test für das Regressionsmodell\n\nFaustregel:\n• 1 Replikation = keine Wiederholung (Screening-Phase, begrenztes Budget)\n• 2 Replikationen = Standard für bestätigende Versuche\n• 3+ Replikationen = Hochpräzisionsstudien oder verrauschte Prozesse\n\nWie oft jeder Lauf wiederholt wird, ganze Zahl von 1 bis 10. Wiederholungen schätzen die Versuchsstreuung und machen die Dispersionsanalyse möglich."
       },
+      "blockReplicates": {
+        "help": "Fasst jede Replikation als Block auf: Läufe, die unter gleichen Bedingungen stattfinden, zum Beispiel an einem Tag, mit einer Charge oder an einer Maschine. Die Läufe werden nur innerhalb eines Blocks gemischt; Unterschiede zwischen den Blöcken verfälschen die Effekte dann nicht und zählen in der Regression nicht zum Fehler. Braucht mindestens 2 Replikationen; nicht bei optimalen Plänen und nicht in EVOP-Projekten."
+      },
       "alphaType": {
         "help": "Der Sternpunktabstand α des Central-Composite-Plans: rotatable (gleiche Vorhersagegüte in alle Richtungen), face-centered (α = 1, drei Stufen je Faktor) oder spherical (α = √k)."
       },
@@ -111,6 +114,9 @@
       "wholePlotIds": {
         "help": "Die Nummer des Whole Plots je Lauf; fehlt ohne schwer änderbaren Faktor."
       },
+      "blockIds": {
+        "help": "Die Nummer des Blocks je Lauf; fehlt, wenn die Replikationen keine Blöcke sind."
+      },
       "resolution": {
         "help": "Die Auflösung: III, IV, V, Full, CCD und so weiter; leer ohne."
       },
@@ -167,6 +173,9 @@
       },
       "wholePlotColumnId": {
         "help": "Die Spalte der Whole Plots; fehlt ohne schwer änderbaren Faktor."
+      },
+      "blockColumnId": {
+        "help": "Die Spalte der Blöcke; fehlt, wenn die Replikationen keine Blöcke sind."
       },
       "designSignature": {
         "help": "Die Signatur des Plans beim Anlegen des Blatts; weicht sie vom Plan ab, veraltet das Blatt."
@@ -254,7 +263,7 @@
       "help": "Ob die Konfiguration einen Plan ergibt. Ein gültiger Plan entsteht nach etwa einer Sekunde von selbst."
     },
     "invalidReason": {
-      "help": "Warum noch kein Plan entsteht: zu wenige Faktoren, doppelte Faktornamen, ein unvollständiger Faktor, keine oder eine unbenannte Zielgröße, kein Plantyp, mehrstufige Faktoren bei einem zweistufigen Plantyp, eine fehlende typeigene Auswahl oder zu wenige Läufe im optimalen Plan. Bei einem gültigen Plan gibt es keinen Grund. Bei schwer änderbaren Faktoren außerdem: alle Faktoren schwer änderbar, ein anderer Plantyp als voll- oder teilfaktoriell, CCD oder Box-Behnken, oder nur ein Lauf je Whole Plot."
+      "help": "Warum noch kein Plan entsteht: zu wenige Faktoren, doppelte Faktornamen, ein unvollständiger Faktor, keine oder eine unbenannte Zielgröße, kein Plantyp, mehrstufige Faktoren bei einem zweistufigen Plantyp, eine fehlende typeigene Auswahl oder zu wenige Läufe im optimalen Plan. Bei einem gültigen Plan gibt es keinen Grund. Bei schwer änderbaren Faktoren außerdem: alle Faktoren schwer änderbar, ein anderer Plantyp als voll- oder teilfaktoriell, CCD oder Box-Behnken, oder nur ein Lauf je Whole Plot. Bei Replikationen als Blöcken außerdem: nur eine Replikation, ein optimaler Plantyp oder ein EVOP-Projekt."
     },
     "summary": {
       "help": "Geplante Läufe mit Wiederholungen, Auflösung und Läufe des erzeugten Plans."
@@ -669,7 +678,7 @@
     "Run": {
       "run": "Laufnummer in Laufreihenfolge; der run von setRunValue.",
       "std": "Standardreihenfolge.",
-      "block": "Block.",
+      "block": "Block; immer 1, wenn die Replikationen keine Blöcke sind.",
       "replicate": "Wiederholung.",
       "wholePlot": "Whole Plot; nur in einem Split-Plot-Plan.",
       "factors": "Einstellung je Faktorname.",

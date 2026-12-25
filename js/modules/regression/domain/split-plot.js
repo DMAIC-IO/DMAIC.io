@@ -6,47 +6,69 @@
  * keeps the ordinary fit and has exact tests (`engines/split-plot-engine.js`).
  * Unbalanced data is fitted by a mixed model (`engines/split-plot-reml-engine.js`);
  * then coefficients, equation and prediction come from it too.
+ *
+ * Blocks are a random factor as well. Alone they take the place of the whole
+ * plots in the same two engines; together with whole plots there are three
+ * errors and always a mixed model (`engines/nested-reml-engine.js`).
  */
 import { compileModelSpec, fitFromSpec } from '../../../engines/regression-engine.js';
 import { analyzeSplitPlot } from '../../../engines/split-plot-engine.js';
 import { analyzeSplitPlotReml } from '../../../engines/split-plot-reml-engine.js';
+import { analyzeNestedReml } from '../../../engines/nested-reml-engine.js';
 import { tInv } from '../../../engines/math-utils.js';
 import { centeredColumns, centeringOf } from './centering.js';
 
 /** @typedef {import('../../../engines/regression-engine.js').Term} Term */
 
+/** @typedef {'missingWholePlot'|'missingBlock'|'singleRunPlots'|'singleRunBlocks'|'tooFewBlocks'|'blocksAreWholePlots'|'singular'|'noSubplotError'|'noErrorDf'|'notEstimable'|'hierarchy'} Reason */
+
 /**
- * The analysis, or why there is none.
+ * The analysis, or why there is none. `anova` and `mixed` name the block variance and error
+ * `wholePlot` when there are blocks only.
  * @typedef {object} SplitPlot
- * @property {'missingWholePlot'|'singleRunPlots'|'singular'|'noSubplotError'|'notEstimable'|'hierarchy'|null} reason  null with an analysis
+ * @property {Reason|null} reason  null with an analysis
+ * @property {'only'|'nested'} [blocks]  random blocks, without or with whole plots; missing without blocks
  * @property {string[]} missing  terms the model needs for the ANOVA, only with `hierarchy`
  * @property {import('../../../engines/split-plot-engine.js').SplitPlotResult|null} anova  exact analysis of balanced data, in the units of the coefficient table
- * @property {import('../../../engines/split-plot-reml-engine.js').SplitPlotRemlResult|null} mixed  mixed model of unbalanced data, in the same units
+ * @property {import('../../../engines/split-plot-reml-engine.js').SplitPlotRemlResult|import('../../../engines/nested-reml-engine.js').NestedRemlResult|null} mixed  mixed model of unbalanced data, and of blocks with whole plots, in the same units
  */
+
+/** What a reason of the engines means when the groups are blocks. @type {Record<string, Reason>} */
+const BLOCK_REASONS = Object.freeze({ singleRunPlots: 'singleRunBlocks', noSubplotError: 'noErrorDf' });
 
 /**
  * The split-plot analysis of a model.
  * @param {{ predictors: any[], terms: Term[] }} spec the fitted model
  * @param {Term[]} allTerms terms of the degree
  * @param {{ columns: Record<string, any[]>, y: number[] }} data used rows
- * @param {Array<string|number|null>} wholePlots whole plot of each used row
+ * @param {Array<string|number|null>|null} wholePlots whole plot of each used row, `null` with blocks only
+ * @param {Array<string|number|null>|null} [blocks] block of each used row, `null` without blocks
  * @returns {SplitPlot}
  */
-export function splitPlotOf(spec, allTerms, data, wholePlots) {
-  const none = { missing: [], anova: null, mixed: null };
-  if (wholePlots.some((w) => w === null)) return { ...none, reason: 'missingWholePlot' };
-  const plots = /** @type {Array<string|number>} */ (wholePlots);
+export function splitPlotOf(spec, allTerms, data, wholePlots, blocks = null) {
+  /** @type {Omit<SplitPlot, 'reason'>} */
+  const none = { missing: [], anova: null, mixed: null, ...(blocks ? { blocks: wholePlots ? 'nested' : 'only' } : {}) };
+  if (blocks?.some((b) => b === null)) return { ...none, reason: 'missingBlock' };
+  if (wholePlots?.some((w) => w === null)) return { ...none, reason: 'missingWholePlot' };
+  if (blocks && new Set(blocks).size < 2) return { ...none, reason: 'tooFewBlocks' };
+  const groups = /** @type {Array<string|number>} */ (wholePlots ?? blocks);
   const centering = centeringOf(spec, allTerms, data.columns);
   if (centering && centering.missing.length > 0) return { ...none, reason: 'hierarchy', missing: centering.missing };
 
   const columns = centering ? centeredColumns(spec.predictors, data.columns) : data.columns;
   const { X, blockMap } = compileModelSpec(spec, { columns });
-  const input = { X, y: data.y, blocks: blockMap, wholePlots: plots };
+  if (blocks && wholePlots) {
+    const nested = analyzeNestedReml({ X, y: data.y, terms: blockMap, blocks: /** @type {Array<string|number>} */ (blocks), wholePlots: groups });
+    return nested.ok === false ? { ...none, reason: nested.reason } : { ...none, reason: null, mixed: nested };
+  }
+  /** @param {Reason} reason @returns {SplitPlot} the engines know one group of runs, here it is a block */
+  const failed = (reason) => ({ ...none, reason: (blocks && BLOCK_REASONS[reason]) || reason });
+  const input = { X, y: data.y, blocks: blockMap, wholePlots: groups };
   const anova = analyzeSplitPlot(input);
   if (anova.ok !== false) return { ...none, reason: null, anova };
-  if (anova.reason !== 'unbalanced') return { ...none, reason: anova.reason };
+  if (anova.reason !== 'unbalanced') return failed(anova.reason);
   const mixed = analyzeSplitPlotReml(input);
-  return mixed.ok === false ? { ...none, reason: mixed.reason } : { ...none, reason: null, mixed };
+  return mixed.ok === false ? failed(mixed.reason) : { ...none, reason: null, mixed };
 }
 
 /**
@@ -85,7 +107,7 @@ export function withSplitPlot(poly, splitPlot) {
  * original units, equation, prediction, fitted values, residuals and R². What
  * assumes a single error variance is empty.
  * @param {any} poly result of the ordinary fit
- * @param {import('../../../engines/split-plot-reml-engine.js').SplitPlotRemlResult} mixed
+ * @param {{ fitted: number[] }} mixed
  * @returns {Record<string, any>}
  */
 function mixedFit(poly, mixed) {

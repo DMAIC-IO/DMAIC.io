@@ -14,7 +14,7 @@
       "help": "Der Grad des Polynoms, 1, 2 oder 3, voreingestellt 1: Grad 1 nimmt nur die Haupteffekte, Grad 2 zusätzlich Quadrate und Wechselwirkungen, Grad 3 dazu kubische Terme und höhere Wechselwirkungen. Ein Grad ist nur wählbar, wenn es mehr gepaarte Zeilen als Terme gibt; sonst ist er gesperrt, und der Hinweis unter der Auswahl nennt die nötige Zahl. Wirkt nur beim Regressionstyp Polynom."
     },
     "centerPredictors": {
-      "help": "Verschiebt stetige Einflussgrößen für die Tests auf einen Bezugspunkt: „mean“ ist der Mittelwert der verwerteten Zeilen, „middle“ die Mitte zwischen kleinstem und größtem Wert, „none“ (Voreinstellung) lässt Originaleinheiten. Ohne Zentrieren gilt der Test eines Haupteffekts mit Wechselwirkung oder Quadrat bei 0 der anderen Einflussgrößen, oft weit außerhalb der Daten; das kann einen wichtigen Haupteffekt unauffällig aussehen lassen. Gleichung, Vorhersage und R² ändern sich nicht. Fehlt ein Term niedrigerer Ordnung, bleibt es bei Originaleinheiten, und ein Hinweis nennt ihn. Kategoriale Einflussgrößen werden nicht verschoben. Wirkt nur beim Regressionstyp Polynom; Modelle aus dem Versuchsplaner und Split-Plot-Modelle rechnen immer mit der Bereichsmitte."
+      "help": "Verschiebt stetige Einflussgrößen für die Tests auf einen Bezugspunkt: „mean“ ist der Mittelwert der verwerteten Zeilen, „middle“ die Mitte zwischen kleinstem und größtem Wert, „none“ (Voreinstellung) lässt Originaleinheiten. Ohne Zentrieren gilt der Test eines Haupteffekts mit Wechselwirkung oder Quadrat bei 0 der anderen Einflussgrößen, oft weit außerhalb der Daten; das kann einen wichtigen Haupteffekt unauffällig aussehen lassen. Gleichung, Vorhersage und R² ändern sich nicht. Fehlt ein Term niedrigerer Ordnung, bleibt es bei Originaleinheiten, und ein Hinweis nennt ihn. Kategoriale Einflussgrößen werden nicht verschoben. Wirkt nur beim Regressionstyp Polynom; Modelle aus dem Versuchsplaner und Modelle mit Whole Plots oder Blöcken rechnen immer mit der Bereichsmitte."
     },
     "confLevel": {
       "help": "Das Konfidenzniveau als Anteil zwischen 0 und 1, also 0,95 statt 95; das Eingabefeld zeigt es in Prozent. Es bestimmt die Konfidenzgrenzen der Koeffizienten, das Konfidenz- und das Vorhersageband im Diagramm und das Prognoseintervall. Voreingestellt ist das Konfidenzniveau des Projekts; es ist unabhängig vom Signifikanzniveau, beide werden getrennt gesetzt."
@@ -53,7 +53,7 @@
       "help": "Die Koeffiziententabelle ist nach p-Wert sortiert, höchster zuerst; sonst in der Reihenfolge der Terme."
     },
     "residualType": {
-      "help": "Welche Residuen die Reiter Residuen, Reihenfolge, Q-Q-Plot und Histogramm zeigen: „plain“ (Voreinstellung) die einfachen e = y − ŷ, „standardized“ e / (s·√(1 − h)) mit der Hebelwirkung h der Zeile, wie die standardisierten Residuen in Minitab. Zeilen weit außen im X-Bereich ziehen das Modell zu sich und wirken mit einfachen Residuen unauffällig. Werte über 2 oder unter −2 sind ungewöhnlich. Eine Zeile mit h = 1 hat kein standardisiertes Residuum und fehlt im Diagramm. Der Q-Q-Plot teilt einfache Residuen nur durch ihre Standardabweichung. Nicht bei Split-Plot-Modellen, weil sie zwei Fehler haben."
+      "help": "Welche Residuen die Reiter Residuen, Reihenfolge, Q-Q-Plot und Histogramm zeigen: „plain“ (Voreinstellung) die einfachen e = y − ŷ, „standardized“ e / (s·√(1 − h)) mit der Hebelwirkung h der Zeile, wie die standardisierten Residuen in Minitab. Zeilen weit außen im X-Bereich ziehen das Modell zu sich und wirken mit einfachen Residuen unauffällig. Werte über 2 oder unter −2 sind ungewöhnlich. Eine Zeile mit h = 1 hat kein standardisiertes Residuum und fehlt im Diagramm. Der Q-Q-Plot teilt einfache Residuen nur durch ihre Standardabweichung. Nicht bei Modellen mit Whole Plots oder Blöcken, weil sie mehrere Fehler haben."
     },
     "showCI": {
       "help": "Das Konfidenzband im Regressionsdiagramm eines Modells mit einem numerischen X. Bei Exponentiell und Potenz wird es auf der ln-Skala gerechnet und zurücktransformiert, deshalb liegt es oben weiter von der Kurve weg als unten."
@@ -65,10 +65,10 @@
       "help": "Die Kennung des Beispielblatts, aus dem dieses Modul geladen wurde; leer, wenn es nicht aus einem Beispiel stammt."
     },
     "effectsParetoEdits": {
-      "help": "Die Einstellungen aus dem Diagramm-Editor des Paretos der Effekte, je Fehler: residual, bei Split-Plot-Versuchen wholePlot und subplot."
+      "help": "Die Einstellungen aus dem Diagramm-Editor des Paretos der Effekte, je Fehler: residual, bei Split-Plot-Versuchen wholePlot und subplot, bei Blöcken block und residual."
     },
     "effectsNormalEdits": {
-      "help": "Die Einstellungen aus dem Diagramm-Editor des Normalplots der Effekte, je Fehler: residual, bei Split-Plot-Versuchen wholePlot und subplot."
+      "help": "Die Einstellungen aus dem Diagramm-Editor des Normalplots der Effekte, je Fehler: residual, bei Split-Plot-Versuchen wholePlot und subplot, bei Blöcken block und residual."
     },
     "mainEffectsEdits": {
       "help": "Die Einstellungen aus dem Diagramm-Editor je Haupteffekte-Diagramm, unter seiner Nummer ab 0. Gezählt werden die X in der Reihenfolge von colRefs; ein X ohne Term im Modell und ein X, das in einer Wechselwirkung des Modells steht, hat kein Diagramm und zählt nicht mit. Die Terme stehen in terms, die ausgeschlossenen in excludedTerms. Ein Diagramm ohne Änderung hat keinen Eintrag."
@@ -129,6 +129,9 @@
     },
     "wholePlotRef": {
       "help": "Die Spalte mit der Nummer des Whole Plots je Lauf, für Versuche mit schwer änderbaren Faktoren (Split-Plot); Zahlen oder Text. Mit ihr testet das Modul jeden Term gegen den Whole-Plot- oder den Subplot-Fehler. Ohne sie gilt ein gemeinsamer Fehler. Wirkt nur beim Typ Polynom; die Übernahme aus einem Split-Plot-Versuchsplan füllt sie aus."
+    },
+    "blockRef": {
+      "help": "Die Spalte mit der Nummer des Blocks je Lauf; Zahlen oder Text. Ein Block sind Läufe unter gleichen Bedingungen, zum Beispiel ein Tag oder eine Charge. Unterschiede zwischen den Blöcken zählen dann nicht zum Fehler der Faktoren. Die Blöcke gelten als zufällige Auswahl. Zusammen mit einer Whole-Plot-Spalte liegen die Whole Plots in den Blöcken. Wirkt nur beim Typ Polynom; die Übernahme aus einem Versuchsplan mit Blöcken füllt sie aus."
     }
   },
   "actions": {
@@ -136,18 +139,19 @@
       "help": "Zeigt den Reiter Effekte."
     },
     "importExperiment": {
-      "help": "Übernimmt eine Antwort eines Versuchsplans: Faktoren als X, Antwort als Y, Polynom ohne ausgeschlossene Terme, dazu Quelle und geplante Terme als offene Vorgabe. Grad, ausgeschlossene Terme und Hinweis der Vorgabe rechnet das Modul, sobald es mit lesbaren Daten angezeigt ist. Die fertigen Angaben je Option liefert die Liste der angebotenen Übernahmen. Ein Split-Plot-Versuch bringt seine Whole-Plot-Spalte mit.",
+      "help": "Übernimmt eine Antwort eines Versuchsplans: Faktoren als X, Antwort als Y, Polynom ohne ausgeschlossene Terme, dazu Quelle und geplante Terme als offene Vorgabe. Grad, ausgeschlossene Terme und Hinweis der Vorgabe rechnet das Modul, sobald es mit lesbaren Daten angezeigt ist. Die fertigen Angaben je Option liefert die Liste der angebotenen Übernahmen. Ein Split-Plot-Versuch bringt seine Whole-Plot-Spalte mit. Ein Versuch mit Blöcken bringt seine Blockspalte mit.",
       "params": {
         "colRefs": "Die Faktorspalten als Bezüge, mindestens eine, jede einmal.",
         "yRef": "Die Antwortspalte als Bezug; nicht unter den Faktorspalten.",
         "designTerms": "Die geplanten Terme als kanonische ids (M0, Q1, I0_1).",
         "source": "Planer-Instanz, Spalten-id der Antwort und Variante (identity, mean oder lnvar).",
         "command": "Das Kommando als ein Objekt mit colRefs, yRef, designTerms und source.",
-        "wholePlotRef": "Die Whole-Plot-Spalte als Bezug, nur bei einem Split-Plot-Versuch; weder unter den Faktorspalten noch die Antwortspalte."
+        "wholePlotRef": "Die Whole-Plot-Spalte als Bezug, nur bei einem Split-Plot-Versuch; weder unter den Faktorspalten noch die Antwortspalte.",
+        "blockRef": "Die Blockspalte als Bezug, nur bei einem Versuch mit Blöcken; weder unter den Faktorspalten noch die Antwort- oder Whole-Plot-Spalte."
       }
     },
     "releaseImport": {
-      "help": "Löst die Übernahme eines Versuchsplans: Quelle, Hinweis und offene Vorgabe entfallen, Spalten und Einstellungen bleiben. Sinnvoll, wenn die X-Spalten nicht mehr die Faktoren des Plans sind. Haupteffekte mit Wechselwirkung oder Quadrat werden danach bei 0 der anderen Einflussgrößen getestet statt in der Bereichsmitte; mit „Einflussgrößen zentrieren“ lässt sich das selbst wählen. Mit Whole-Plot-Spalte bleibt es bei der Bereichsmitte. Danach gespeicherte Modelle tragen keinen Bezug zum Versuch mehr.",
+      "help": "Löst die Übernahme eines Versuchsplans: Quelle, Hinweis und offene Vorgabe entfallen, Spalten und Einstellungen bleiben. Sinnvoll, wenn die X-Spalten nicht mehr die Faktoren des Plans sind. Haupteffekte mit Wechselwirkung oder Quadrat werden danach bei 0 der anderen Einflussgrößen getestet statt in der Bereichsmitte; mit „Einflussgrößen zentrieren“ lässt sich das selbst wählen. Mit Whole-Plot- oder Blockspalte bleibt es bei der Bereichsmitte. Danach gespeicherte Modelle tragen keinen Bezug zum Versuch mehr.",
       "params": {
         "command": "Das Kommando als ein leeres Objekt; es nimmt keine Angaben."
       }
@@ -197,17 +201,17 @@
       "R2": "Bestimmtheitsmaß R² = 1 − SSE/SST: der Anteil der Streuung von Y, den das Modell erklärt, von 0 bis 1. Die Kachel ist ab 0,8 grün und ab 0,5 gelb, darunter rot.",
       "adjR2": "Korrigiertes Bestimmtheitsmaß, Kachel Adj. R²: 1 − (1 − R²) · (n − 1)/(n − p) mit p Koeffizienten einschließlich Achsenabschnitt. Es sinkt, wenn ein Term mehr Freiheitsgrad kostet, als er erklärt, und taugt deshalb zum Vergleich von Modellen. Die Kachel übernimmt die Farbe von R².",
       "R2pred": "Vorhergesagtes Bestimmtheitsmaß, Kachel R²(prog): 1 − PRESS/SST, wobei PRESS die Summe der quadrierten Leave-one-out-Residuen eᵢ/(1 − hᵢᵢ) ist. Es misst, wie gut das Modell neue Daten vorhersagt; liegt es deutlich unter R², deutet das auf Überanpassung. Leer, wenn ein Punkt Hebelwert 1 hat (hᵢᵢ = 1, z. B. bei nur zwei verschiedenen X-Werten, von denen einer nur einmal vorkommt): für ihn gibt es keine Vorhersage ohne ihn selbst.",
-      "Se": "Standardfehler der Regression, Kachel Std.-Fehler: S = √MSE, die typische Abweichung der Beobachtungen vom Modell, in den Einheiten von Y. Leer bei Split-Plot, dort gibt es zwei Fehler.",
-      "Fstat": "F-Statistik des Gesamtmodells, F = MSR/MSE aus der Zeile Regression der ANOVA-Tabelle; 0, wenn MSE 0 ist. Die Kachel zeigt zwei Nachkommastellen. Leer bei Split-Plot.",
-      "fPVal": "p-Wert des F-Tests, Kachel p-Wert (F): die Wahrscheinlichkeit für ein mindestens so großes F, wenn alle Koeffizienten außer dem Achsenabschnitt 0 wären, aus der F-Verteilung mit den Freiheitsgraden von Regression und Residuen. Unter α gilt das Modell als signifikant und die Kachel ist grün, unter 2α gelb. 1, wenn das Modell keinen Freiheitsgrad hat oder MSE 0 ist. Leer bei Split-Plot.",
+      "Se": "Standardfehler der Regression, Kachel Std.-Fehler: S = √MSE, die typische Abweichung der Beobachtungen vom Modell, in den Einheiten von Y. Leer bei Split-Plot und bei Blöcken, dort gibt es mehrere Fehler.",
+      "Fstat": "F-Statistik des Gesamtmodells, F = MSR/MSE aus der Zeile Regression der ANOVA-Tabelle; 0, wenn MSE 0 ist. Die Kachel zeigt zwei Nachkommastellen. Leer bei Split-Plot und bei Blöcken.",
+      "fPVal": "p-Wert des F-Tests, Kachel p-Wert (F): die Wahrscheinlichkeit für ein mindestens so großes F, wenn alle Koeffizienten außer dem Achsenabschnitt 0 wären, aus der F-Verteilung mit den Freiheitsgraden von Regression und Residuen. Unter α gilt das Modell als signifikant und die Kachel ist grün, unter 2α gelb. 1, wenn das Modell keinen Freiheitsgrad hat oder MSE 0 ist. Leer bei Split-Plot und bei Blöcken.",
       "dw": "Durbin-Watson-Statistik Σ(eᵢ − eᵢ₋₁)²/SSE über die Residuen in Datenreihenfolge, zwischen 0 und 4: um 2 keine Autokorrelation, unter 1,5 positive, über 2,5 negative. 0, wenn SSE 0 ist; die Kachel zeigt drei Nachkommastellen.",
       "coefficients": "Die Koeffiziententabelle, eine Zeile je geschätztem Koeffizienten: beim Polynom zuerst Intercept, dann die Terme; bei Exponentiell und Potenz ln(a) und b, bei Logarithmisch Intercept und ln(x) — jeweils die Koeffizienten der Geraden auf der ln-Skala.",
       "excludedTerms": "Die Terme, die aus dem Polynom herausgenommen sind, von Hand oder wegen Vermengung, jeweils als Termname ohne Stufe.",
       "anova": "Die Varianzanalyse des Modells mit den Zeilen Regression, je Term, Residuen und Gesamt; dieselben Zahlen wie in der ANOVA-Tabelle. Bei Exponentiell, Logarithmisch und Potenz gibt es eine Termzeile für die Steigung (b bzw. ln(x)) auf der ln-Skala, wie in Minitab.",
       "saturated": "Das Modell ist gesättigt: Es hat so viele Koeffizienten wie verwertete Zeilen. Ohne Freiheitsgrad für den Fehler sind Standardfehler, F, p, Konfidenzgrenzen, korrigiertes und vorhergesagtes R² und Durbin-Watson leer. Fehlt bei allen anderen Modellen.",
       "missingLowerTerms": "Terme niedrigerer Ordnung, die dem Modell zu seinen Wechselwirkungen und Potenzen fehlen, etwa A bei A·B. Die übrigen Koeffizienten und p-Werte hängen dann vom Nullpunkt der Einflussgrößen ab. Fehlt, wenn keine fehlen.",
-      "splitPlot": "Stand der Split-Plot-Auswertung; nur mit gewählter Spalte Whole Plot.",
-      "centering": "Zentrierte Einheiten der Koeffizienten und Termtests: Stetige Faktoren zählen ab ihrem Bezugspunkt, die Gleichung bleibt in Originaleinheiten. Bei Modellen aus dem Versuchsplaner und Split-Plot-Modellen mit einer Wechselwirkung oder Potenz, sonst nur mit der Einstellung „Einflussgrößen zentrieren“."
+      "splitPlot": "Stand der Split-Plot-Auswertung; nur mit gewählter Spalte Whole Plot oder Blöcke.",
+      "centering": "Zentrierte Einheiten der Koeffizienten und Termtests: Stetige Faktoren zählen ab ihrem Bezugspunkt, die Gleichung bleibt in Originaleinheiten. Bei Modellen aus dem Versuchsplaner und Modellen mit Whole Plots oder Blöcken mit einer Wechselwirkung oder Potenz, sonst nur mit der Einstellung „Einflussgrößen zentrieren“."
     },
     "Coefficient": {
       "term": "Der Name des Koeffizienten: Intercept, ein Spaltenname oder ein Quadrat- oder Wechselwirkungsterm. Ein kategorialer Prädiktor bekommt je Stufe eine eigene Zeile, deren Name die Stufe trägt; Ein- und Ausschließen geht über den Termnamen ohne Stufe.",
@@ -223,6 +227,7 @@
       "regression": "Die Zeile Regression: die vom Modell erklärte Streuung SSR mit dem F-Test des Gesamtmodells; Freiheitsgrade gleich der Zahl der Koeffizienten, den konstanten Term nicht mitgezählt (bei Polynom und Logarithmisch der Achsenabschnitt, bei Exponentiell und Potenz der Vorfaktor a).",
       "terms": "Je Term eine eingerückte Zeile. Rechnet das Polynom mit Termblöcken, ist es die Typ-III-Zerlegung je Termblock: die Quadratsumme, die der Block zusätzlich zu allen anderen erklärt, mit dem F-Test des Blocks. Sonst eine Zeile je Koeffizient mit SS = t² · MSE und einem Freiheitsgrad; bei Exponentiell, Logarithmisch und Potenz die eine Zeile der Steigung. Steht über der Koeffiziententabelle „Zentriert bei“, gilt der Test für die Bezugspunkte der anderen Faktoren.",
       "error": "Die Zeile Residuen: die unerklärte Streuung SSE mit n − p Freiheitsgraden und MSE = SSE/(n − p). Bei Split-Plot heißt die Zeile Subplot-Fehler und enthält nur die Streuung innerhalb der Whole Plots.",
+      "blockError": "Die Zeile Blöcke: die Unterschiede zwischen den Blöcken. Sie zählen nicht zum Fehler der Terme, die sich innerhalb der Blöcke ändern. Nur mit Blockspalte.",
       "total": "Die Zeile Gesamt: die gesamte Streuung SST = Σ(yᵢ − ȳ)² mit n − 1 Freiheitsgraden, die Summe aus Regression und Residuen.",
       "wholePlotError": "Die Zeile Whole-Plot-Fehler: die Streuung zwischen den Whole Plots, die das Modell nicht erklärt. Gegen sie werden die schwer änderbaren Faktoren getestet. Nur bei Split-Plot."
     },
@@ -233,9 +238,9 @@
       "ms": "Mittlere Quadratsumme der Zeile, Spalte MS = SS/DF. Fehlt in der Zeile Gesamt.",
       "f": "F-Wert der Zeile, Spalte F: MS der Zeile geteilt durch MS der Residuen. Nur in der Zeile Regression und in den Termzeilen. Bei Split-Plot steht im Nenner der Fehler, gegen den der Term getestet ist, und die Zeile Regression hat keinen F-Wert.",
       "p": "p-Wert des F-Tests der Zeile, aus der F-Verteilung mit DF der Zeile und DF der Residuen; unter α wird die Zeile als signifikant hervorgehoben. Nur in der Zeile Regression und in den Termzeilen; leer, wo sich kein p-Wert berechnen lässt. Steht über der Koeffiziententabelle „Zentriert bei“, gilt der Test für die Bezugspunkte der anderen Faktoren.",
-      "testedAgainst": "Der Fehler, gegen den der Term getestet ist: Whole-Plot-Fehler, Subplot-Fehler oder beide, wenn der Term teils zwischen und teils in den Whole Plots liegt. Nur in den Termzeilen und nur bei Split-Plot.",
-      "dfError": "Freiheitsgrade des Fehlers, gegen den der Term getestet ist, nach Kenward und Roger; sie müssen nicht ganzzahlig sein. Nur in den Termzeilen eines Split-Plot-Modells mit nicht balancierten Daten.",
-      "variance": "Geschätzte Varianz: zwischen den Whole Plots (Zeile Whole-Plot-Fehler) und innerhalb (Zeile Subplot-Fehler). Die erste kann negativ sein, wenn die Whole Plots weniger streuen als erwartet. Nur bei Split-Plot mit nicht balancierten Daten; Quadratsummen gibt es dort nicht."
+      "testedAgainst": "Der Fehler, gegen den der Term getestet ist: Whole-Plot-Fehler, Subplot-Fehler oder beide, wenn der Term teils zwischen und teils in den Whole Plots liegt. Nur in den Termzeilen und nur bei Split-Plot. Bei Blöcken ohne Whole Plots: Blöcke, Residuen oder beide.",
+      "dfError": "Freiheitsgrade des Fehlers, gegen den der Term getestet ist, nach Kenward und Roger; sie müssen nicht ganzzahlig sein. Nur in den Termzeilen eines Split-Plot-Modells mit nicht balancierten Daten oder eines Modells mit Blöcken und Whole Plots.",
+      "variance": "Geschätzte Varianz: zwischen den Whole Plots (Zeile Whole-Plot-Fehler) und innerhalb (Zeile Subplot-Fehler). Die erste kann negativ sein, wenn die Whole Plots weniger streuen als erwartet. Mit Blöcken dazu die Varianz zwischen den Blöcken (Zeile Blöcke). Nur bei Split-Plot oder Blöcken mit nicht balancierten Daten und bei Blöcken mit Whole Plots; Quadratsummen gibt es dort nicht."
     },
     "DesignNotice": {
       "aliased": "Die Terme, die der Versuchsplan nicht von anderen trennen kann und die deshalb ausgeschlossen wurden, je mit den Termen, mit denen sie vermengt sind.",
@@ -246,13 +251,13 @@
       "with": "Die Terme, mit denen er vermengt ist."
     },
     "Effects": {
-      "reason": "Warum es keine Auswertung der Effekte gibt: Dem Modell fehlen Terme niedrigerer Ordnung (hierarchy), oder die Split-Plot-Auswertung ist nicht möglich. Leer mit Auswertung.",
+      "reason": "Warum es keine Auswertung der Effekte gibt: Dem Modell fehlen Terme niedrigerer Ordnung (hierarchy), oder die Auswertung mit Whole Plots oder Blöcken ist nicht möglich. Leer mit Auswertung.",
       "missing": "Die Terme, die zu den Wechselwirkungen oder Potenzen des Modells fehlen; nur beim Grund hierarchy.",
-      "omitted": "Die Terme, die nicht gezeigt werden: Sie bestehen aus mehreren Koeffizienten (kategorial mit drei oder mehr Stufen) oder mischen beide Split-Plot-Fehler.",
-      "groups": "Die Effekte je Fehler: eine Gruppe bei gewöhnlichen Modellen, bis zu zwei bei Split-Plot."
+      "omitted": "Die Terme, die nicht gezeigt werden: Sie bestehen aus mehreren Koeffizienten (kategorial mit drei oder mehr Stufen) oder mischen beide Fehler.",
+      "groups": "Die Effekte je Fehler: eine Gruppe bei gewöhnlichen Modellen, bis zu zwei bei Split-Plot oder Blöcken."
     },
     "EffectGroup": {
-      "error": "Der Fehler, gegen den die Effekte stehen: Residuen (residual), Whole-Plot-Fehler oder Subplot-Fehler.",
+      "error": "Der Fehler, gegen den die Effekte stehen: Residuen (residual), Whole-Plot-Fehler, Subplot-Fehler oder Blöcke (block).",
       "method": "t: t-Werte, wenn der Fehler Freiheitsgrade hat. lenth: Effekte in Einheiten von Y mit der Grenze nach Lenth, wenn er keine hat.",
       "reason": "Warum es keine Grenze gibt: weniger als drei Effekte für Lenth (tooFewEffects), kein vollständiger zweistufiger, orthogonaler Plan (lenthDesign) oder Daten ohne Streuung (noNoise). Leer mit Grenze.",
       "df": "Freiheitsgrade der Grenze: die des Fehlers, nach Lenth ein Drittel der Zahl der Effekte.",
@@ -286,7 +291,8 @@
       "yRef": "Die Antwortspalte als Bezug.",
       "designTerms": "Die geplanten Terme als kanonische ids.",
       "source": "Planer-Instanz, Spalten-id der Antwort und Variante.",
-      "wholePlotRef": "Die Whole-Plot-Spalte als Bezug, nur bei einem Split-Plot-Versuch."
+      "wholePlotRef": "Die Whole-Plot-Spalte als Bezug, nur bei einem Split-Plot-Versuch.",
+      "blockRef": "Die Blockspalte als Bezug, nur bei einem Versuch mit Blöcken."
     },
     "Predictor": {
       "id": "Die Kennung der Eingabe.",
@@ -313,7 +319,7 @@
       "updatedAt": "Zeitpunkt des letzten Speicherns."
     },
     "SplitPlotState": {
-      "reason": "Warum es keine Tests gibt: missingWholePlot (Werte in der Spalte Whole Plot fehlen), singleRunPlots (nur ein Lauf je Whole Plot), singular (Terme nicht trennbar), noSubplotError (kein Freiheitsgrad für den Subplot-Fehler), notEstimable (Varianzen nicht schätzbar) oder hierarchy (Terme niedrigerer Ordnung fehlen im Modell). Leer, wenn die Auswertung vorliegt.",
+      "reason": "Warum es keine Tests gibt: missingWholePlot (Werte in der Spalte Whole Plot fehlen), singleRunPlots (nur ein Lauf je Whole Plot), singular (Terme nicht trennbar), noSubplotError (kein Freiheitsgrad für den Subplot-Fehler), notEstimable (Varianzen nicht schätzbar), hierarchy (Terme niedrigerer Ordnung fehlen im Modell); mit Blockspalte auch missingBlock (Werte in der Spalte Blöcke fehlen), tooFewBlocks (nur ein Block), singleRunBlocks (nur ein Lauf je Block), blocksAreWholePlots (ein Whole Plot je Block) und noErrorDf (kein Freiheitsgrad für den Fehler innerhalb der Blöcke). Leer, wenn die Auswertung vorliegt.",
       "missing": "Die Terme, die für die Varianzanalyse wieder ins Modell müssen, weil eine Wechselwirkung oder Potenz auf ihnen aufbaut; sonst eine leere Liste.",
       "method": "„reml“: Die Daten sind nicht balanciert, deshalb rechnet ein gemischtes Modell mit REML und Freiheitsgraden nach Kenward und Roger; auch Koeffizienten, Gleichung und Vorhersage stammen daraus. Fehlt bei balancierten Daten, die exakt ausgewertet werden, und ohne Auswertung."
     },

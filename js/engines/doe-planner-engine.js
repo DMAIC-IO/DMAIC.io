@@ -16,7 +16,7 @@
  *   - G-Optimal (coordinate exchange, minimizes max leverage)
  */
 
-import { wholePlotOrder } from './split-plot-engine.js';
+import { wholePlotOrder, blockOrder } from './split-plot-engine.js';
 
 /** Design types that can have hard-to-change factors. */
 export const SPLIT_PLOT_TYPES = Object.freeze(['full', 'frac', 'ccd', 'bb']);
@@ -1241,6 +1241,7 @@ export function formatValue(value, decimals = 2) {
  * @property {string} resolution - Resolution label (e.g. 'Full', 'IV', 'III', 'CCD')
  * @property {number} p - Number of generators (for fractional)
  * @property {string} designType - Design type key
+ * @property {number[]} [blockIds] - Block of each run (1-based), only when the replicates are blocks
  * @property {number[]} [wholePlotIds] - Whole plot of each run (1-based, in run
  *   order); only for split-plot designs
  */
@@ -1260,6 +1261,7 @@ export function formatValue(value, decimals = 2) {
  * @param {string} [opts.taguchiArray] - Explicit Taguchi OA name (e.g. 'L8')
  * @param {number} [opts.optimalRuns] - Number of runs for optimal designs
  * @param {boolean} [opts.optimalQuadratic=false] - Include quadratic terms for optimal designs
+ * @param {boolean} [opts.blockReplicates] - Every replicate is a block: runs are shuffled within it only
  * @param {number[]} [opts.hardToChange] - Indices of hard-to-change factors; any
  *   makes a split-plot design (full and fractional factorials without center points)
  * @param {number} [opts.seed]
@@ -1443,13 +1445,14 @@ export function generateDesign(factors, opts) {
 
   /** @type {number[]|null} */
   let wholePlotIds = null;
+  const inBlocks = opts.blockReplicates === true && nReplicates > 1;
 
   // Randomize
-  if (hard.length > 0) {
+  if (hard.length > 0 || inBlocks) {
     // Center runs are a whole plot of their own; axial runs of a hard factor stand alone.
     const factorialSizes = opts.centerPoints ? 'atLeastTwo' : 'equal';
     const sizes = ['full', 'frac'].includes(opts.designType) ? factorialSizes : 'any';
-    const plan = wholePlotOrder(coded, hard, replicateIds, opts.randomize ? createRng(seed) : null, sizes);
+    const plan = (inBlocks ? blockOrder : wholePlotOrder)(coded, hard, replicateIds, opts.randomize ? createRng(seed) : null, sizes);
     const pick = (list) => plan.order.map((i) => list[i]);
     coded = pick(coded);
     stdOrder.splice(0, stdOrder.length, ...pick(stdOrder));
@@ -1501,6 +1504,7 @@ export function generateDesign(factors, opts) {
     p,
     designType: opts.designType,
     ...(wholePlotIds ? { wholePlotIds } : {}),
+    ...(inBlocks ? { blockIds: [...replicateIds] } : {}),
   };
 }
 

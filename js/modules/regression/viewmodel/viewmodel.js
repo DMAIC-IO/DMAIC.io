@@ -26,7 +26,7 @@ import { State } from '../domain/model.js';
 import { analyze, activeResultOf, activeXOf, degreeAvailability, predictAt, DEGREES, readInputs, canCenter, fitsWith } from '../domain/analyze.js';
 import { canStandardize } from '../domain/residuals.js';
 import { refKey } from '../domain/columns.js';
-import { anovaTable, coefficientTable, centeringPoints } from '../domain/tables.js';
+import { anovaTable, coefficientTable, centeringPoints, ERROR_NAMES } from '../domain/tables.js';
 import { plannerExperiments, buildRecord } from '../domain/record.js';
 import { experimentOptions, importArgsOf, pendingPresetFields } from '../domain/design-preset.js';
 import { UiState } from './state.js';
@@ -288,7 +288,7 @@ export default createModule({
       get bandsDisabled() { return this.bandsReason !== null; },
       /** Hover text of the disabled band checkboxes; empty when they work. */
       get bandsTitle() {
-        const key = { multiX: 'bandsUnavailableMultiX', categorical: 'bandsUnavailableCategorical', saturated: 'bandsUnavailableSaturated', splitPlot: 'bandsUnavailableSplitPlot' }[/** @type {string} */ (this.bandsReason)];
+        const key = { multiX: 'bandsUnavailableMultiX', categorical: 'bandsUnavailableCategorical', saturated: 'bandsUnavailableSaturated', splitPlot: this.fit?.splitPlot?.blocks ? 'bandsUnavailableBlocks' : 'bandsUnavailableSplitPlot' }[/** @type {string} */ (this.bandsReason)];
         return key ? this.t(key) : '';
       },
       /** Note that the statistics are on the ln scale; empty when not transformed. */
@@ -309,7 +309,9 @@ export default createModule({
       /** Die X schließen sich im Y-Wähler aus. */
       get yExclude() { return this.model.colRefs.map((r) => plain(r)); },
       /** The chosen X and Y cannot be the whole plot column. */
-      get wholePlotExclude() { return [...this.model.colRefs, this.model.yRef].filter(Boolean).map((r) => plain(r)); },
+      get wholePlotExclude() { return [...this.model.colRefs, this.model.yRef, this.model.blockRef].filter(Boolean).map((r) => plain(r)); },
+      /** Columns that cannot be the blocks. */
+      get blockExclude() { return [...this.model.colRefs, this.model.yRef, this.model.wholePlotRef].filter(Boolean).map((r) => plain(r)); },
       /** Hinweis zur Spaltenwahl. */
       get selectedInfoText() {
         const n = this.model.colRefs.length;
@@ -611,7 +613,7 @@ export default createModule({
           const pareto = effectsParetoConfig(g, this.fit, this.t, lang());
           const normal = effectsNormalConfig(g, this.fit, this.t);
           return [g.error, {
-            heading: g.error === 'residual' ? '' : this.t(g.error === 'wholePlot' ? 'sourceWholePlotError' : 'sourceSubplotError'),
+            heading: g.error === 'residual' && groups.length === 1 ? '' : this.t(ERROR_NAMES[g.error]),
             lines: effectGroupLines(g, this.model.alpha, this.t, lang()),
             hasPareto: pareto !== null, pareto: pareto ?? { categories: [], groups: [] },
             hasNormal: normal !== null, normal: normal ?? { series: [] },

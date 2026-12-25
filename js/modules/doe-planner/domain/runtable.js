@@ -97,7 +97,7 @@ export function buildRunTable(model, t) {
   const cols = [
     { id: '__run', name: t('colRunOrder'), type: 'numeric', values: [...order], format: { decimals: 0 }, meta: lockMeta('run-order') },
     { id: '__std', name: t('colStdOrder'), type: 'numeric', values: [...stdOrder], format: { decimals: 0 }, meta: lockMeta('group-id') },
-    { id: '__blk', name: t('colBlock'), type: 'numeric', values: new Array(nRuns).fill(1), format: { decimals: 0 }, meta: lockMeta('block-column') },
+    { id: '__blk', name: t('colBlock'), type: 'numeric', values: design.blockIds ? [...design.blockIds] : new Array(nRuns).fill(1), format: { decimals: 0 }, meta: lockMeta('block-column') },
     { id: '__rep', name: t('colReplicate'), type: 'numeric', values: [...replicateIds], format: { decimals: 0 }, meta: lockMeta('replicate-id') },
     ...(hasWholePlots(model) ? [{ id: '__wp', name: t('colWholePlot'), type: 'numeric', values: [...design.wholePlotIds], format: { decimals: 0 }, meta: lockMeta('whole-plot-id') }] : []),
   ];

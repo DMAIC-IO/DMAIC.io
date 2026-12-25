@@ -196,6 +196,8 @@ export function dispersionOf(m, src, staleness, progress) {
   if (type && !type.dispersion) return null;
   // Runs of one whole plot are no independent replicates.
   if (m.design.wholePlotIds) return null;
+  // The variance over blocks would contain the differences between them.
+  if (m.design.blockIds) return null;
   const values = /** @type {Array<Array<number|null>>} */ (responseValues(m, src));
   if (!values.length) return null;
   const idx = Math.min(m.analysisResponseIdx, values.length - 1);

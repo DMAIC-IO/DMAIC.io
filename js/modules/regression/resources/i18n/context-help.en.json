@@ -14,7 +14,7 @@
       "help": "The polynomial degree, 1, 2 or 3, default 1: degree 1 takes only the main effects, degree 2 adds squares and interactions, degree 3 adds cubic terms and higher interactions. A degree can only be chosen when there are more paired rows than terms; otherwise it is locked and the hint below the selection gives the number needed. Only used with the polynomial regression type."
     },
     "centerPredictors": {
-      "help": "Moves continuous predictors to a reference point for the tests: “mean” is the mean of the used rows, “middle” the middle between the smallest and the largest value, “none” (default) keeps original units. Without centering, the test of a main effect with an interaction or a square holds at 0 of the other predictors, often far outside the data; an important main effect can then look insignificant. Equation, prediction and R² do not change. If a lower-order term is missing, original units stay and a notice names it. Categorical predictors are not moved. Only used with the polynomial regression type; models from the DoE planner and split-plot models always use the middle of the range."
+      "help": "Moves continuous predictors to a reference point for the tests: “mean” is the mean of the used rows, “middle” the middle between the smallest and the largest value, “none” (default) keeps original units. Without centering, the test of a main effect with an interaction or a square holds at 0 of the other predictors, often far outside the data; an important main effect can then look insignificant. Equation, prediction and R² do not change. If a lower-order term is missing, original units stay and a notice names it. Categorical predictors are not moved. Only used with the polynomial regression type; models from the DoE planner and models with whole plots or blocks always use the middle of the range."
     },
     "confLevel": {
       "help": "The confidence level as a fraction between 0 and 1, so 0.95 instead of 95; the input field shows it in percent. It sets the confidence limits of the coefficients, the confidence and prediction bands in the chart and the prediction interval. The default is the project confidence level; it is independent of the significance level, the two are set separately."
@@ -53,7 +53,7 @@
       "help": "The coefficient table is sorted by p-value, highest first; otherwise in term order."
     },
     "residualType": {
-      "help": "Which residuals the tabs Residuals, Order, Q-Q Plot and Histogram show: “plain” (default) the plain e = y − ŷ, “standardized” e / (s·√(1 − h)) with the leverage h of the row, as the standardized residuals in Minitab. Rows far out in the X range pull the model towards themselves and look inconspicuous with plain residuals. Values above 2 or below −2 are unusual. A row with h = 1 has no standardized residual and is missing in the chart. The Q-Q plot divides plain residuals only by their standard deviation. Not for split-plot models, because they have two errors."
+      "help": "Which residuals the tabs Residuals, Order, Q-Q Plot and Histogram show: “plain” (default) the plain e = y − ŷ, “standardized” e / (s·√(1 − h)) with the leverage h of the row, as the standardized residuals in Minitab. Rows far out in the X range pull the model towards themselves and look inconspicuous with plain residuals. Values above 2 or below −2 are unusual. A row with h = 1 has no standardized residual and is missing in the chart. The Q-Q plot divides plain residuals only by their standard deviation. Not for models with whole plots or blocks, because they have several errors."
     },
     "showCI": {
       "help": "The confidence band in the regression chart of a model with one numeric X. For exponential and power it is computed on the ln scale and transformed back, so it lies further from the curve above than below."
@@ -65,10 +65,10 @@
       "help": "The id of the example sheet this module was loaded from; empty when it does not come from an example."
     },
     "effectsParetoEdits": {
-      "help": "The chart editor settings of the Pareto of the effects, per error: residual, for split-plot experiments wholePlot and subplot."
+      "help": "The chart editor settings of the Pareto of the effects, per error: residual, for split-plot experiments wholePlot and subplot, with blocks block and residual."
     },
     "effectsNormalEdits": {
-      "help": "The chart editor settings of the normal plot of the effects, per error: residual, for split-plot experiments wholePlot and subplot."
+      "help": "The chart editor settings of the normal plot of the effects, per error: residual, for split-plot experiments wholePlot and subplot, with blocks block and residual."
     },
     "mainEffectsEdits": {
       "help": "The settings from the chart editor per main effects chart, under its number counted from 0. The X are counted in the order of colRefs; an X without a term in the model and an X that is part of an interaction in the model have no chart and are not counted. The terms are in terms, the excluded ones in excludedTerms. A chart without changes has no entry."
@@ -129,6 +129,9 @@
     },
     "wholePlotRef": {
       "help": "The column with the whole plot number of each run, for experiments with hard-to-change factors (split-plot); numbers or text. With it the module tests every term against the whole plot error or the subplot error. Without it there is one common error. Works only for the polynomial type; the takeover from a split-plot plan fills it in."
+    },
+    "blockRef": {
+      "help": "The column with the block number of each run; numbers or text. A block is a set of runs under the same conditions, for example a day or a batch. Differences between blocks then do not count as error of the factors. The blocks count as a random selection. Together with a whole plot column the whole plots lie within the blocks. Works only for the polynomial type; the takeover from a plan with blocks fills it in."
     }
   },
   "actions": {
@@ -136,18 +139,19 @@
       "help": "Shows the Effects tab."
     },
     "importExperiment": {
-      "help": "Takes over a response of a DoE plan: factors as X, response as Y, polynomial without excluded terms, plus the source and the planned terms as a pending preset. The module computes degree, excluded terms and notice of the preset as soon as it is shown with readable data. The list of offered takeovers carries the ready arguments of each option. A split-plot experiment brings its whole plot column along.",
+      "help": "Takes over a response of a DoE plan: factors as X, response as Y, polynomial without excluded terms, plus the source and the planned terms as a pending preset. The module computes degree, excluded terms and notice of the preset as soon as it is shown with readable data. The list of offered takeovers carries the ready arguments of each option. A split-plot experiment brings its whole plot column along. An experiment with blocks brings its block column along.",
       "params": {
         "colRefs": "The factor columns as references, at least one, each once.",
         "yRef": "The response column as a reference; not among the factor columns.",
         "designTerms": "The planned terms as canonical ids (M0, Q1, I0_1).",
         "source": "Planner instance, column id of the response and variant (identity, mean or lnvar).",
         "command": "The command as one object with colRefs, yRef, designTerms and source.",
-        "wholePlotRef": "The whole plot column as a reference, only for a split-plot experiment; neither among the factor columns nor the response column."
+        "wholePlotRef": "The whole plot column as a reference, only for a split-plot experiment; neither among the factor columns nor the response column.",
+        "blockRef": "The block column as a reference, only for an experiment with blocks; neither among the factor columns nor the response or whole plot column."
       }
     },
     "releaseImport": {
-      "help": "Releases the takeover of a DoE plan: source, notice and pending preset are dropped, columns and settings stay. Useful when the X columns are no longer the factors of the plan. Main effects with an interaction or a square are then tested at 0 of the other predictors instead of the middle of the range; “Center Predictors” lets you choose that yourself. With a whole plot column the middle of the range stays. Models saved afterwards no longer refer to the experiment.",
+      "help": "Releases the takeover of a DoE plan: source, notice and pending preset are dropped, columns and settings stay. Useful when the X columns are no longer the factors of the plan. Main effects with an interaction or a square are then tested at 0 of the other predictors instead of the middle of the range; “Center Predictors” lets you choose that yourself. With a whole plot or block column the middle of the range stays. Models saved afterwards no longer refer to the experiment.",
       "params": {
         "command": "The command as an empty object; it takes no arguments."
       }
@@ -197,17 +201,17 @@
       "R2": "Coefficient of determination R² = 1 − SSE/SST: the share of the variation in Y the model explains, from 0 to 1. The tile is green from 0.8 and yellow from 0.5, red below.",
       "adjR2": "Adjusted coefficient of determination, tile Adj. R²: 1 − (1 − R²) · (n − 1)/(n − p) with p coefficients including the intercept. It drops when a term costs more degrees of freedom than it explains, so it suits comparing models. The tile takes the colour of R².",
       "R2pred": "Predicted coefficient of determination, tile R²(pred): 1 − PRESS/SST, where PRESS is the sum of the squared leave-one-out residuals eᵢ/(1 − hᵢᵢ). It measures how well the model predicts new data; well below R² it points to overfitting. Empty when a point has leverage 1 (hᵢᵢ = 1, e.g. with only two distinct X values, one of which occurs once): there is no prediction for it without itself.",
-      "Se": "Standard error of the regression, tile Std. Error: S = √MSE, the typical deviation of the observations from the model, in the units of Y. Empty for split-plot, which has two errors.",
-      "Fstat": "F statistic of the overall model, F = MSR/MSE from the Regression row of the ANOVA table; 0 when MSE is 0. The tile shows two decimals. Empty for split-plot.",
-      "fPVal": "p-value of the F test, tile p-value (F): the probability of an F at least this large if all coefficients except the intercept were 0, from the F distribution with the degrees of freedom of regression and residuals. Below α the model counts as significant and the tile is green, below 2α yellow. 1 when the model has no degree of freedom or MSE is 0. Empty for split-plot.",
+      "Se": "Standard error of the regression, tile Std. Error: S = √MSE, the typical deviation of the observations from the model, in the units of Y. Empty for split-plot and with blocks, which have several errors.",
+      "Fstat": "F statistic of the overall model, F = MSR/MSE from the Regression row of the ANOVA table; 0 when MSE is 0. The tile shows two decimals. Empty for split-plot and with blocks.",
+      "fPVal": "p-value of the F test, tile p-value (F): the probability of an F at least this large if all coefficients except the intercept were 0, from the F distribution with the degrees of freedom of regression and residuals. Below α the model counts as significant and the tile is green, below 2α yellow. 1 when the model has no degree of freedom or MSE is 0. Empty for split-plot and with blocks.",
       "dw": "Durbin-Watson statistic Σ(eᵢ − eᵢ₋₁)²/SSE over the residuals in data order, between 0 and 4: around 2 no autocorrelation, below 1.5 positive, above 2.5 negative. 0 when SSE is 0; the tile shows three decimals.",
       "coefficients": "The coefficient table, one row per estimated coefficient: for the polynomial first Intercept, then the terms; for exponential and power ln(a) and b, for logarithmic Intercept and ln(x) — the coefficients of the straight line on the ln scale.",
       "excludedTerms": "The terms left out of the polynomial, by hand or because of aliasing, each as term name without level.",
       "anova": "The analysis of variance of the model with the rows Regression, one per term, Residuals and Total; the same numbers as in the ANOVA table. For exponential, logarithmic and power there is one term row for the slope (b or ln(x)) on the ln scale, as in Minitab.",
       "saturated": "The model is saturated: it has as many coefficients as rows used. Without error degrees of freedom the standard errors, F, p, confidence limits, adjusted and predicted R² and Durbin-Watson are empty. Missing for all other models.",
       "missingLowerTerms": "Lower-order terms the model lacks for its interactions and powers, such as A with A·B. The other coefficients and p values then depend on the zero point of the predictors. Absent when none are missing.",
-      "splitPlot": "State of the split-plot analysis; only with a chosen Whole Plot column.",
-      "centering": "Centered units of the coefficients and term tests: continuous factors count from their reference point, the equation stays in original units. For models from the DoE planner and split-plot models with an interaction or a power, otherwise only with the setting “Center Predictors”."
+      "splitPlot": "State of the split-plot analysis; only with a chosen Whole Plot or Blocks column.",
+      "centering": "Centered units of the coefficients and term tests: continuous factors count from their reference point, the equation stays in original units. For models from the DoE planner and models with whole plots or blocks with an interaction or a power, otherwise only with the setting “Center Predictors”."
     },
     "Coefficient": {
       "term": "The coefficient name: Intercept, a column name or a square or interaction term. A categorical predictor gets one row per level, whose name carries the level; including and excluding uses the term name without level.",
@@ -223,6 +227,7 @@
       "regression": "The Regression row: the variation SSR explained by the model, with the F test of the overall model; degrees of freedom equal to the number of coefficients, not counting the constant term (the intercept for polynomial and logarithmic, the prefactor a for exponential and power).",
       "terms": "One indented row per term. When the polynomial is fitted with term blocks, this is the Type III decomposition per term block: the sum of squares the block explains in addition to all others, with the F test of the block. Otherwise one row per coefficient with SS = t² · MSE and one degree of freedom; for exponential, logarithmic and power the single row of the slope. If the line “Centered at” stands above the coefficient table, the test holds for the reference points of the other factors.",
       "error": "The Residuals row: the unexplained variation SSE with n − p degrees of freedom and MSE = SSE/(n − p). For split-plot the row is called Subplot error and holds only the variation within whole plots.",
+      "blockError": "The Blocks row: the differences between blocks. They do not count as error of the terms that change within the blocks. Only with a block column.",
       "total": "The Total row: the total variation SST = Σ(yᵢ − ȳ)² with n − 1 degrees of freedom, the sum of Regression and Residuals.",
       "wholePlotError": "The Whole plot error row: the variation between whole plots the model does not explain. The hard-to-change factors are tested against it. Only for split-plot."
     },
@@ -233,9 +238,9 @@
       "ms": "Mean square of the row, column MS = SS/DF. Missing in the Total row.",
       "f": "F value of the row, column F: MS of the row divided by MS of the residuals. Only in the Regression row and the term rows. For split-plot the denominator is the error the term is tested against, and the Regression row has no F value.",
       "p": "p-value of the F test of the row, from the F distribution with the DF of the row and the DF of the residuals; below α the row is highlighted as significant. Only in the Regression row and the term rows; empty where no p-value can be computed. If the line “Centered at” stands above the coefficient table, the test holds for the reference points of the other factors.",
-      "testedAgainst": "The error the term is tested against: whole plot error, subplot error, or both when the term lies partly between and partly within whole plots. Only in the term rows and only for split-plot.",
-      "dfError": "Degrees of freedom of the error the term is tested against, after Kenward and Roger; they need not be whole numbers. Only in the term rows of a split-plot model of unbalanced data.",
-      "variance": "Estimated variance: between the whole plots (row whole plot error) and within them (row subplot error). The first can be negative if the whole plots scatter less than expected. Only for split-plot with unbalanced data; there are no sums of squares then."
+      "testedAgainst": "The error the term is tested against: whole plot error, subplot error, or both when the term lies partly between and partly within whole plots. Only in the term rows and only for split-plot. With blocks without whole plots: blocks, residuals or both.",
+      "dfError": "Degrees of freedom of the error the term is tested against, after Kenward and Roger; they need not be whole numbers. Only in the term rows of a split-plot model of unbalanced data or of a model with blocks and whole plots.",
+      "variance": "Estimated variance: between the whole plots (row whole plot error) and within them (row subplot error). The first can be negative if the whole plots scatter less than expected. With blocks also the variance between the blocks (row Blocks). Only for split-plot or blocks with unbalanced data and for blocks with whole plots; there are no sums of squares then."
     },
     "DesignNotice": {
       "aliased": "The terms the experimental design cannot separate from others and that were therefore excluded, each with the terms it is aliased with.",
@@ -246,13 +251,13 @@
       "with": "The terms it is aliased with."
     },
     "Effects": {
-      "reason": "Why the effects are not analysed: the model lacks lower-order terms (hierarchy), or the split-plot analysis is not possible. Empty with an analysis.",
+      "reason": "Why the effects are not analysed: the model lacks lower-order terms (hierarchy), or the analysis with whole plots or blocks is not possible. Empty with an analysis.",
       "missing": "The terms missing for the interactions or powers of the model; only with the reason hierarchy.",
-      "omitted": "The terms that are not shown: they consist of several coefficients (categorical with three or more levels) or mix both split-plot errors.",
-      "groups": "The effects per error: one group for ordinary models, up to two for split-plot."
+      "omitted": "The terms that are not shown: they consist of several coefficients (categorical with three or more levels) or mix both errors.",
+      "groups": "The effects per error: one group for ordinary models, up to two for split-plot or blocks."
     },
     "EffectGroup": {
-      "error": "The error the effects are judged against: residuals (residual), whole plot error or subplot error.",
+      "error": "The error the effects are judged against: residuals (residual), whole plot error, subplot error or blocks (block).",
       "method": "t: t values, when the error has degrees of freedom. lenth: effects in units of Y with Lenth's limit, when it has none.",
       "reason": "Why there is no limit: fewer than three effects for Lenth's method (tooFewEffects), not a complete two-level orthogonal design (lenthDesign), or data without noise (noNoise). Empty with a limit.",
       "df": "Degrees of freedom of the limit: those of the error, with Lenth's method a third of the number of effects.",
@@ -286,7 +291,8 @@
       "yRef": "The response column as a reference.",
       "designTerms": "The planned terms as canonical ids.",
       "source": "Planner instance, column id of the response and variant.",
-      "wholePlotRef": "The whole plot column as a reference, only for a split-plot experiment."
+      "wholePlotRef": "The whole plot column as a reference, only for a split-plot experiment.",
+      "blockRef": "The block column as a reference, only for an experiment with blocks."
     },
     "Predictor": {
       "id": "The id of the input.",
@@ -313,7 +319,7 @@
       "updatedAt": "Time of the last save."
     },
     "SplitPlotState": {
-      "reason": "Why there are no tests: missingWholePlot (values are missing in the Whole Plot column), singleRunPlots (only one run per whole plot), singular (terms cannot be separated), noSubplotError (no degree of freedom for the subplot error), notEstimable (variances cannot be estimated) or hierarchy (lower-order terms are missing in the model). Empty when the analysis exists.",
+      "reason": "Why there are no tests: missingWholePlot (values are missing in the Whole Plot column), singleRunPlots (only one run per whole plot), singular (terms cannot be separated), noSubplotError (no degree of freedom for the subplot error), notEstimable (variances cannot be estimated), hierarchy (lower-order terms are missing in the model); with a block column also missingBlock (values are missing in the Blocks column), tooFewBlocks (only one block), singleRunBlocks (only one run per block), blocksAreWholePlots (one whole plot per block) and noErrorDf (no degree of freedom for the error within blocks). Empty when the analysis exists.",
       "missing": "The terms that have to be in the model again for the analysis of variance because an interaction or power builds on them; otherwise an empty list.",
       "method": "“reml”: the data are not balanced, so a mixed model with REML and degrees of freedom after Kenward and Roger is used; coefficients, equation and prediction come from it too. Missing for balanced data, which is analysed exactly, and without an analysis."
     },

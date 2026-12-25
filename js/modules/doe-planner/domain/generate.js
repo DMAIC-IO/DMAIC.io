@@ -91,6 +91,7 @@ export function designFor(m, source) {
     randomize: o.randomize,
     centerPoints: o.centerPoints,
     replicates: o.replicates,
+    blockReplicates: o.blockReplicates === true,
     alphaType: o.alphaType,
     ccdCenterPoints: o.ccdCenterPoints,
     bbCenterPoints: o.bbCenterPoints,
@@ -112,6 +113,7 @@ export function designFor(m, source) {
     p: d.p,
     designType: d.designType,
     ...(d.wholePlotIds ? { wholePlotIds: d.wholePlotIds } : {}),
+    ...(d.blockIds ? { blockIds: d.blockIds } : {}),
   };
 }
 

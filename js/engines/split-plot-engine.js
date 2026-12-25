@@ -31,7 +31,7 @@ const PURE_TOL = 1e-8;
  * @param {() => number} rng
  * @returns {void}
  */
-function shuffle(list, rng) {
+export function shuffle(list, rng) {
   for (let i = list.length - 1; i > 0; i--) {
     const j = Math.min(i, Math.floor(rng() * (i + 1)));
     [list[i], list[j]] = [list[j], list[i]];
@@ -75,6 +75,39 @@ export function wholePlotOrder(coded, hard, replicateIds, rng = null, sizes = 'e
     for (const rows of list) shuffle(rows, rng);
   }
   return { order: list.flat(), wholePlotIds: list.flatMap((rows, w) => rows.map(() => w + 1)) };
+}
+
+/**
+ * The run order of a design whose replicates are blocks. The blocks stay in
+ * order; with `rng` the runs are shuffled within each block, in a split-plot
+ * design first its whole plots and then the runs within them.
+ *
+ * @param {number[][]} coded - coded design matrix, one row per run
+ * @param {number[]} hard - indices of the hard-to-change factors, [] without whole plots
+ * @param {number[]} replicateIds - replicate of each run
+ * @param {(() => number)|null} [rng] - random numbers in [0, 1]
+ * @param {'equal'|'atLeastTwo'|'any'} [sizes] - allowed sizes of the whole plots, see `wholePlotOrder`
+ * @returns {{ order: number[], wholePlotIds: number[]|null }} row indices in run order and the whole
+ *   plot of each run, numbered through all blocks; null without hard factors
+ */
+export function blockOrder(coded, hard, replicateIds, rng = null, sizes = 'equal') {
+  /** @type {number[]} */
+  const order = [];
+  /** @type {number[]} */
+  const wholePlotIds = [];
+  for (const id of new Set(replicateIds)) {
+    const rows = replicateIds.flatMap((r, i) => (r === id ? [i] : []));
+    if (hard.length === 0) {
+      if (rng) shuffle(rows, rng);
+      order.push(...rows);
+      continue;
+    }
+    const before = wholePlotIds.length === 0 ? 0 : wholePlotIds[wholePlotIds.length - 1];
+    const plan = wholePlotOrder(rows.map((i) => coded[i]), hard, rows.map(() => id), rng, sizes);
+    order.push(...plan.order.map((i) => rows[i]));
+    wholePlotIds.push(...plan.wholePlotIds.map((w) => before + w));
+  }
+  return { order, wholePlotIds: hard.length === 0 ? null : wholePlotIds };
 }
 
 // ─── Analysis ──────────────────────────────────────────────────────

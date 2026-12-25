@@ -136,7 +136,7 @@
         {
           "type": "definition",
           "term": "One data point per run",
-          "content": "A single value per condition provides no noise estimate. Use at least two {{term:replikat|replicates}} or center points, otherwise pure variation remains unknown."
+          "content": "A single value per condition provides no noise estimate. Use at least two {{term:replikat|replicates}} or center points, otherwise pure variation remains unknown. If the replicates run on different days or with different batches, choose “Every replicate is a block”: differences between the days then do not distort the effects."
         },
         {
           "type": "definition",
