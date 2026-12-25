@@ -6801,6 +6801,305 @@ export const API_REGISTRY = {
       "validExpanded"
     ]
   },
+  "affinity-diagram": {
+    "available": true,
+    "schema": true,
+    "actions": {
+      "read": {
+        "params": [
+          {
+            "name": "options",
+            "type": "object",
+            "optional": true,
+            "help": "`{ fields?: string[], rows?: { from: number, to: number } }`"
+          }
+        ],
+        "returns": "ApiRead",
+        "help": "Den vollständigen Lesezustand dieser Instanz liefern."
+      },
+      "addCards": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string[]",
+        "help": "",
+        "keysOf": "addCards",
+        "keysHelp": "actions.addCards.params",
+        "keys": {
+          "text": {
+            "type": "string",
+            "help": "",
+            "rules": [
+              "trim",
+              "nonEmpty"
+            ]
+          },
+          "groupId": {
+            "type": "string|null",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "removeCard": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeCard",
+        "keysHelp": "actions.removeCard.params",
+        "keys": {
+          "cardId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "moveCard": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "moveCard",
+        "keysHelp": "actions.moveCard.params",
+        "keys": {
+          "cardId": {
+            "type": "string",
+            "help": ""
+          },
+          "groupId": {
+            "type": "string|null",
+            "help": ""
+          },
+          "to": {
+            "type": "number",
+            "help": ""
+          }
+        }
+      },
+      "addGroup": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addGroup",
+        "keysHelp": "actions.addGroup.params",
+        "keys": {}
+      },
+      "removeGroup": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeGroup",
+        "keysHelp": "actions.removeGroup.params",
+        "keys": {
+          "groupId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "recordHandover": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "recordHandover",
+        "keysHelp": "actions.recordHandover.params",
+        "keys": {
+          "groupId": {
+            "type": "string",
+            "help": ""
+          },
+          "instanceId": {
+            "type": "string",
+            "help": "",
+            "rules": [
+              "nonEmpty"
+            ]
+          },
+          "vocId": {
+            "type": "string",
+            "help": "",
+            "rules": [
+              "nonEmpty"
+            ]
+          },
+          "needId": {
+            "type": "string",
+            "help": "",
+            "rules": [
+              "nonEmpty"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "toVocTree": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "toVocTree",
+        "keysHelp": "asyncTasks.toVocTree.params",
+        "keys": {},
+        "task": "toVocTree",
+        "op": "start",
+        "helpKey": "asyncTasks.toVocTree.help"
+      },
+      "toVocTree.cancel": {
+        "target": "asyncTask",
+        "task": "toVocTree",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.toVocTree.cancel.help"
+      }
+    },
+    "fields": {
+      "topic": {
+        "type": "string",
+        "help": "",
+        "bulk": false
+      },
+      "cards": {
+        "type": "{ id: string, text: string, groupId?: string }[]",
+        "help": "",
+        "bulk": false
+      },
+      "groups": {
+        "type": "{ id: string, name: string }[]",
+        "help": "",
+        "bulk": false
+      },
+      "handovers": {
+        "type": "{ groupId: string, instanceId: string, vocId: string, needId: string, text: string }[]",
+        "help": "",
+        "bulk": false
+      },
+      "summary": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "Summary",
+        "keys": {
+          "cards": {
+            "type": "number",
+            "help": "cards with a text"
+          },
+          "grouped": {
+            "type": "number",
+            "help": "of these, the ones in a group"
+          },
+          "ungrouped": {
+            "type": "number",
+            "help": "of these, the ones without a group"
+          },
+          "groups": {
+            "type": "number",
+            "help": "groups, with or without a name"
+          },
+          "ready": {
+            "type": "number",
+            "help": "groups with a name and a card, which can be handed over"
+          },
+          "perGroup": {
+            "type": "GroupCount[]",
+            "help": "one entry per group, in display order",
+            "keysOf": "GroupCount",
+            "keys": {
+              "groupId": {
+                "type": "string",
+                "help": "id of the group"
+              },
+              "cards": {
+                "type": "number",
+                "help": "cards with a text in the group"
+              }
+            }
+          }
+        }
+      },
+      "asyncTasks": {
+        "type": "object",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      }
+    },
+    "asyncTasks": [
+      {
+        "name": "toVocTree",
+        "auto": false,
+        "params": []
+      }
+    ],
+    "viewFields": [],
+    "settable": [
+      "topic",
+      "cards",
+      "groups"
+    ],
+    "invariants": [
+      "uniqueIds",
+      "uniqueGroupIds",
+      "knownGroups"
+    ]
+  },
   "attribute-capability": {
     "available": true,
     "schema": true,
@@ -39463,4 +39762,4 @@ export const API_REGISTRY = {
 };
 
 /** Abdeckung als Zahl: n von m Modulen über die API verfügbar. */
-export const API_COVERAGE = {"total":85,"available":85};
+export const API_COVERAGE = {"total":86,"available":86};

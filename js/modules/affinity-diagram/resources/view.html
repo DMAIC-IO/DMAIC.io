@@ -1,0 +1,85 @@
+<section class="module-container affinity-diagram" x-data="affinityDiagram">
+  <div class="module-container__body affinity__body">
+    <div class="dmike-kpi-strip">
+      <div class="dmike-kpi">
+        <div class="dmike-kpi-value" data-kpi="cards" x-text="summary.cards"></div>
+        <div class="dmike-kpi-label" data-help-key="modules.affinity-diagram.types.Summary.cards" x-text="t('kpiCards')"></div>
+      </div>
+      <div class="dmike-kpi">
+        <div class="dmike-kpi-value" data-kpi="grouped" x-text="summary.grouped"></div>
+        <div class="dmike-kpi-label" data-help-key="modules.affinity-diagram.types.Summary.grouped" x-text="t('kpiGrouped')"></div>
+      </div>
+      <div class="dmike-kpi">
+        <div class="dmike-kpi-value" data-kpi="ungrouped" x-text="summary.ungrouped"></div>
+        <div class="dmike-kpi-label" data-help-key="modules.affinity-diagram.types.Summary.ungrouped" x-text="t('kpiUngrouped')"></div>
+      </div>
+      <div class="dmike-kpi">
+        <div class="dmike-kpi-value" data-kpi="groups" x-text="summary.groups"></div>
+        <div class="dmike-kpi-label" data-help-key="modules.affinity-diagram.types.Summary.groups" x-text="t('kpiGroups')"></div>
+      </div>
+    </div>
+
+    <div class="affinity__section">
+      <label class="affinity__title" :for="fieldId('topic')"><span data-help-key="modules.affinity-diagram.fields.topic.help" x-text="t('topic')"></span></label>
+      <textarea class="field affinity__text" rows="1" :id="fieldId('topic')" x-model="model.topic" data-help-key="" data-field="topic" :placeholder="t('topicPlaceholder')"></textarea>
+    </div>
+
+    <form class="affinity__section" x-command-form="addCards" data-help-key="">
+      <label class="affinity__title" :for="fieldId('new')"><span data-help-key="modules.affinity-diagram.actions.addCards.help" x-text="t('newCards')"></span></label>
+      <div class="affinity__add">
+        <textarea class="field affinity__text" rows="1" :id="fieldId('new')" x-param="text" data-help-key="" data-action="new-cards" :placeholder="t('newCardsPlaceholder')" @keydown.enter="submitOnEnter($event)"></textarea>
+        <button class="btn btn--secondary btn--sm" type="submit" data-action="add-cards" data-help-key="" x-text="t('addCards')"></button>
+      </div>
+    </form>
+
+    <p class="affinity__note" data-empty x-show="isEmpty" x-text="t('emptyState')"></p>
+
+    <div class="affinity__board">
+      <section class="affinity__box affinity__box--ungrouped" data-box="ungrouped" :data-reorder-group="ungroupedKey" :data-reorder-group-label="t('ungrouped')" :aria-label="t('ungrouped')">
+        <header class="affinity__box-head">
+          <h3 class="affinity__title"><span data-help-key="modules.affinity-diagram.fields.cards.help" x-text="t('ungrouped')"></span></h3>
+        </header>
+        <template x-for="(c, i) in ungroupedCards" :key="c.id">
+          <div class="affinity__card dmike-del-btn-host" :class="cardClass(ungroupedKey, i)" :data-id="c.id" :data-card="c.id" :data-reorder-index="i">
+            <button class="dmike-table__grip affinity__grip" type="button" data-help-key="" :aria-label="t('gripLabel')" :title="t('gripLabel')"></button>
+            <textarea class="field field--sm field--ghost affinity__text" rows="1" x-model="c.text" data-help-key="" data-field="card" :aria-label="t('card')"></textarea>
+            <button class="dmike-del-btn" type="button" data-action="remove-card" data-help-key=""
+                    :title="t('removeCard')" x-command="removeCard" :data-arg-card-id="c.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
+          </div>
+        </template>
+      </section>
+
+      <div class="affinity__section">
+        <h3 class="affinity__title"><span data-help-key="modules.affinity-diagram.fields.groups.name.help" x-text="t('kpiGroups')"></span></h3>
+        <div class="affinity__groups">
+          <template x-for="(g, n) in model.groups" :key="g.id">
+            <section class="affinity__box" :data-box="g.id" :data-group="g.id" :data-reorder-group="keyOf(g.id)" :data-reorder-group-label="groupLabel(g.id)" :aria-label="groupLabel(g.id)">
+              <header class="affinity__box-head dmike-del-btn-host">
+                <textarea class="field field--sm affinity__text affinity__name" rows="1" x-model="g.name" data-help-key="" data-field="group-name" :placeholder="groupPlaceholder(n)" :aria-label="groupPlaceholder(n)" @keydown.enter.prevent></textarea>
+                <span class="affinity__count" data-count x-text="countOf(g.id)"></span>
+                <button class="dmike-del-btn" type="button" data-action="remove-group" data-help-key=""
+                        :title="t('removeGroup')" x-command="removeGroup" :data-arg-group-id="g.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
+              </header>
+              <template x-for="(c, i) in cardsOf(g.id)" :key="c.id">
+                <div class="affinity__card dmike-del-btn-host" :class="cardClass(keyOf(g.id), i)" :data-id="c.id" :data-card="c.id" :data-reorder-index="i">
+                  <button class="dmike-table__grip affinity__grip" type="button" data-help-key="" :aria-label="t('gripLabel')" :title="t('gripLabel')"></button>
+                  <textarea class="field field--sm field--ghost affinity__text" rows="1" x-model="c.text" data-help-key="" data-field="card" :aria-label="t('card')"></textarea>
+                  <button class="dmike-del-btn" type="button" data-action="remove-card" data-help-key=""
+                          :title="t('removeCard')" x-command="removeCard" :data-arg-card-id="c.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
+                </div>
+              </template>
+            </section>
+          </template>
+          <button class="btn btn--secondary btn--sm context-help-anchor--overlay affinity__add-group" type="button" data-action="add-group" data-help-key="modules.affinity-diagram.actions.addGroup.help"
+                  :disabled="isGroupBlocked" :title="groupTitle" @click="addGroupAndFocus()" x-text="t('addGroup')"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="affinity__actions">
+      <button class="btn btn--secondary btn--sm context-help-anchor--overlay" type="button" data-action="to-voc-tree" data-help-key="modules.affinity-diagram.asyncTasks.toVocTree.help"
+              :disabled="isHandoverLocked" :title="handoverBlocked" @click="handOver()" x-text="t('toVocTree')"></button>
+      <span class="affinity__note" role="status" data-message="left-behind" x-text="leftBehindText"></span>
+    </div>
+  </div>
+</section>

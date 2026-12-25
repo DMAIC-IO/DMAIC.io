@@ -1,0 +1,56 @@
+{
+  "id": "affinitaetsdiagramm",
+  "category": "methodology",
+  "title": {
+    "de": "Affinitätsdiagramm",
+    "en": "Affinity diagram"
+  },
+  "short": {
+    "de": "Ordnet viele einzelne Aussagen nach Zusammengehörigkeit und gibt jeder Gruppe einen Namen.",
+    "en": "Sorts many single statements by what belongs together and names every group."
+  },
+  "definition": {
+    "de": [
+      {
+        "type": "paragraph",
+        "text": "Ein **Affinitätsdiagramm** macht aus vielen ungeordneten Aussagen wenige Themen. Das Team legt Aussagen zusammen, die dasselbe meinen, und benennt die Gruppen danach. Es geht auf die KJ-Methode von Jirō Kawakita zurück."
+      },
+      {
+        "type": "note",
+        "text": "Das Diagramm ordnet, es gewichtet nicht: Die Zahl der Aussagen je Gruppe sagt nichts über ihre Bedeutung."
+      }
+    ],
+    "en": [
+      {
+        "type": "paragraph",
+        "text": "An **affinity diagram** turns many unsorted statements into a few themes. The team puts statements together that mean the same thing and names the groups afterwards. It goes back to the KJ method of Jirō Kawakita."
+      },
+      {
+        "type": "note",
+        "text": "The diagram sorts, it does not weight: the number of statements per group says nothing about their importance."
+      }
+    ]
+  },
+  "aliases": {
+    "de": [
+      "KJ-Methode"
+    ],
+    "en": [
+      "KJ method"
+    ]
+  },
+  "seeAlso": [
+    "voc",
+    "brainwriting"
+  ],
+  "modules": [
+    "affinity-diagram"
+  ],
+  "algoLab": [],
+  "sources": [
+    {
+      "label": "Kawakita, J. — The Original KJ Method, Kawakita Research Institute, 1991",
+      "url": null
+    }
+  ]
+}

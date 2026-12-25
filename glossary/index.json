@@ -1101,6 +1101,11 @@
       "file": "terms/kano-fragebogen.json"
     },
     {
+      "id": "affinitaetsdiagramm",
+      "category": "methodology",
+      "file": "terms/affinitaetsdiagramm.json"
+    },
+    {
       "id": "brainwriting",
       "category": "methodology",
       "file": "terms/brainwriting.json"

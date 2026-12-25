@@ -277,6 +277,12 @@ export const HELP_ANCHOR_EXEMPTIONS = {
     { name: 'actions.removeCost', reason: 'delete button per row; a question mark per row would be noise' },
     { name: 'fields.benefits', reason: 'the table itself; every column heading is anchored' },
   ],
+  'affinity-diagram': [
+    { name: 'actions.removeCard', reason: 'delete button per card; a question mark per card would be noise' },
+    { name: 'actions.removeGroup', reason: 'delete button per group; a question mark per group would be noise' },
+    { name: 'actions.moveCard', reason: 'drag handle per card, no label; its title says what it does' },
+    { name: 'fields.groups', reason: 'the boxes themselves; the heading explains the names (fields.groups.name)' },
+  ],
   brainwriting: [
     { name: 'actions.removeIdea', reason: 'delete button per idea; a question mark per idea would be noise' },
     { name: 'actions.removeParticipant', reason: 'delete button per person; a question mark per person would be noise' },

@@ -5,6 +5,11 @@
     "description": "Kette aus Aktivitäten und Entscheidungen mit Nacharbeits-Bögen",
     "whenToUse": "Wenn ein Ablauf aus Aktivitäten und Ja/Nein-Entscheidungen mit Nacharbeits-Schleifen abgebildet werden soll — nicht für eine reine Verkettung ohne Verzweigungen (dafür reicht Process Map)."
   },
+  "affinity-diagram": {
+    "name": "Affinitätsdiagramm",
+    "description": "Einzelne Aussagen sammeln, nach Zusammengehörigkeit gruppieren und die Gruppen als Bedürfnisse in den VoC-Baum übernehmen",
+    "whenToUse": "Wenn viele einzelne Aussagen vorliegen, etwa aus Interviews, Reklamationen oder Umfragen, und daraus wenige klare Themen werden sollen — nicht zum Finden neuer Lösungsideen, dafür ist das Brainwriting da."
+  },
   "attribute-capability": {
     "name": "Attributive Prozessfähigkeit",
     "description": "Fähigkeit aus Zähldaten — Fehleranteil, Fehler je Einheit, PPM, Ausbeute, Prozess-Z",

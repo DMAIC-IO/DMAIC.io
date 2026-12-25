@@ -5,6 +5,11 @@
     "description": "Chain of activities and decisions with rework loops",
     "whenToUse": "When a process is a chain of activities and yes/no decisions with rework loops — not for a plain chain without branches (Process Map covers that)."
   },
+  "affinity-diagram": {
+    "name": "Affinity Diagram",
+    "description": "Collect single statements, group the ones that belong together and take the groups over as needs into the VoC tree",
+    "whenToUse": "When there are many single statements, for example from interviews, complaints or surveys, and they should become a few clear themes — not for finding new ideas for a solution, use brainwriting for that."
+  },
   "attribute-capability": {
     "name": "Attribute Capability",
     "description": "Capability from counts — share defective, defects per unit, PPM, yield, process Z",

@@ -1,0 +1,144 @@
+/* D.Mike — Affinity Diagram Module */
+
+.affinity__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+/* The body scrolls as a whole; a scrolling child would otherwise be squeezed. */
+.affinity__body > * {
+  flex-shrink: 0;
+}
+
+.affinity__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.affinity__title {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.affinity__note {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.affinity-diagram textarea.affinity__text {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 28px;
+  max-height: 160px;
+  overflow-y: auto;
+  resize: none;
+  field-sizing: content;
+}
+
+.affinity__add,
+.affinity__actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  align-items: center;
+}
+
+/* ── Board ────────────────────────────────────────────────── */
+
+.affinity__board {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(0, 3fr);
+  gap: var(--spacing-md);
+}
+
+.affinity__groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--spacing-md);
+  align-content: start;
+}
+
+.affinity__box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-height: 120px;
+  padding: var(--spacing-sm);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--border-radius);
+  background: var(--color-bg-secondary);
+}
+
+.affinity__box--ungrouped {
+  border-style: dashed;
+}
+
+.affinity__box[data-gesture-drop-target] {
+  border-color: var(--color-accent);
+  background: var(--color-bg-tertiary);
+}
+
+.affinity__box-head {
+  display: flex;
+  gap: var(--spacing-xs);
+  align-items: center;
+  min-height: 28px;
+}
+
+.affinity__box-head .affinity__name {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.affinity__count {
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+}
+
+.affinity__card {
+  display: flex;
+  gap: var(--spacing-2xs);
+  align-items: center;
+  padding: var(--spacing-2xs) var(--spacing-xs);
+  border: 1px solid var(--color-border-secondary);
+  border-radius: var(--border-radius);
+  background: var(--color-bg-elevated);
+}
+
+.affinity__card[data-gesture-dragging] {
+  opacity: 0.5;
+}
+
+.affinity__card--drop-at {
+  box-shadow: 0 -2px 0 0 var(--color-accent);
+}
+
+.affinity__card textarea.affinity__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.affinity__grip {
+  flex-shrink: 0;
+  user-select: none;
+  touch-action: none; /* stylelint-disable-line plugin/no-unsupported-browser-features -- desktop only (ADR design/desktop-only): only keeps touch screens from scrolling while dragging */
+}
+
+.affinity__card:hover .affinity__grip {
+  opacity: 1;
+}
+
+.affinity__card .dmike-del-btn,
+.affinity__box-head .dmike-del-btn {
+  flex-shrink: 0;
+}
+
+.affinity__add-group {
+  place-self: start;
+}

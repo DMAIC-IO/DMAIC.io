@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Was erwarten unsere Kunden von der Pizza-Lieferung?": "What do our customers expect from the pizza delivery?",
+    "Pizza ist beim Auspacken noch heiß": "Pizza is still hot when unpacked",
+    "Lieferung kommt zur zugesagten Zeit": "Delivery arrives at the promised time",
+    "Ich weiß jederzeit, wo meine Bestellung ist": "I always know where my order is",
+    "Die Pizza war nur noch lauwarm": "The pizza was only lukewarm",
+    "Der Käse war schon fest": "The cheese had already set",
+    "Beim letzten Mal war der Karton kalt": "Last time the box was cold",
+    "Zugesagt waren 30 Minuten, es wurden 50": "30 minutes were promised, it took 50",
+    "Freitags kommt das Essen immer zu spät": "On Fridays the food is always late",
+    "Eine Stunde warten ist zu lang": "Waiting for an hour is too long",
+    "Niemand hat Bescheid gesagt, dass es später wird": "Nobody told me it would be later",
+    "Am Telefon konnte keiner sagen, wo der Fahrer ist": "Nobody on the phone could say where the driver was",
+    "Ich würde gern mit Karte an der Tür zahlen": "I would like to pay by card at the door",
+    "Die Getränke fehlten": "The drinks were missing"
+  }
+}

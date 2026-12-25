@@ -110,6 +110,7 @@
   "coltype.date": "lucide:calendar",
   "coltype.time": "lucide:clock",
   "module.activity-flowchart": "lucide:git-fork",
+  "module.affinity-diagram": "lucide:sticky-note",
   "module.attribute-capability": "lucide:square-check",
   "module.attribute-control-chart": "lucide:activity",
   "module.attribute-test": "lucide:percent",
