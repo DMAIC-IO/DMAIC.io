@@ -1367,12 +1367,12 @@
       "broken": "The self-test could not be run.",
       "finished": "Computed on {when}",
       "cancelled": "The run was cancelled. What is missing is listed as “not run”.",
-      "caseLine": "Test cases with an independent expected value: {reference} of {referenceTotal} passed. Other test cases, compared with values from our own calculation: {other} of {otherTotal} passed.",
+      "caseLine": "Test cases with an independent expected value: {reference} of {referenceTotal} passed. Other test cases, without evidence of an independent source: {other} of {otherTotal} passed.",
       "outsideLine": "The self-test does not check {n} further procedures of the app. The record names them.",
       "total": "Total",
       "ofTotal": "{n} of {total}",
       "casesReference": "With an independent expected value",
-      "casesOther": "With an expected value from our own calculation or an expected error",
+      "casesOther": "Others, without evidence of an independent source",
       "result": {
         "passed": "Passed",
         "failed": "Failed",
@@ -1382,7 +1382,7 @@
       "resultLong": {
         "passed": "Passed: all test cases agree, at least one has an independent expected value",
         "failed": "Failed: at least one test case deviates",
-        "noReference": "No independent reference: compared with values from our own calculation only",
+        "noReference": "No independent reference: all test cases agree, but no expected value has evidence of an independent source",
         "notRun": "Not run or not run completely"
       },
       "kind": {
@@ -1441,10 +1441,10 @@
         "deviationsText": "The computed value is on the left of the sign ≠, the expected value on the right.",
         "notRunTitle": "Checks that did not run",
         "noReferenceTitle": "Procedures without an independent expected value",
-        "noReferenceText": "These procedures do not count as passed, even if all their test cases agree: their expected values come from our own calculation.",
+        "noReferenceText": "These procedures do not count as passed, even if all their test cases agree: none of their expected values has evidence of an independent source here.",
         "proceduresTitle": "Results per procedure",
         "referencesTitle": "Test cases with an independent expected value",
-        "referencesText": "If the source names individual quantities, only those come from it. Further quantities compared in the same test case come from our own calculation.",
+        "referencesText": "If the source names individual quantities, only those come from it. Further quantities compared in the same test case have no evidence of an independent source.",
         "outsideTitle": "Procedures the self-test does not check",
         "outsideText": "These procedures of the app have no entry in the Algorithm Lab. Their checks run during development only.",
         "methodTitle": "How the comparison was made",

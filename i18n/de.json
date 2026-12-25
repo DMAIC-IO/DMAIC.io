@@ -1367,12 +1367,12 @@
       "broken": "Der Selbsttest ließ sich nicht ausführen.",
       "finished": "Gerechnet am {when}",
       "cancelled": "Der Lauf wurde abgebrochen. Was fehlt, steht unter „nicht gelaufen“.",
-      "caseLine": "Prüffälle mit unabhängigem Sollwert: {reference} von {referenceTotal} bestanden. Übrige Prüffälle, verglichen mit Werten aus eigener Rechnung: {other} von {otherTotal} bestanden.",
+      "caseLine": "Prüffälle mit unabhängigem Sollwert: {reference} von {referenceTotal} bestanden. Übrige Prüffälle, ohne Nachweis einer unabhängigen Quelle: {other} von {otherTotal} bestanden.",
       "outsideLine": "{n} weitere Verfahren der App prüft der Selbsttest nicht. Das Protokoll nennt sie.",
       "total": "Gesamt",
       "ofTotal": "{n} von {total}",
       "casesReference": "Mit unabhängigem Sollwert",
-      "casesOther": "Mit Sollwert aus eigener Rechnung oder erwarteter Fehlermeldung",
+      "casesOther": "Übrige, ohne Nachweis einer unabhängigen Quelle",
       "result": {
         "passed": "Bestanden",
         "failed": "Nicht bestanden",
@@ -1382,7 +1382,7 @@
       "resultLong": {
         "passed": "Bestanden: alle Prüffälle stimmen überein, mindestens einer hat einen unabhängigen Sollwert",
         "failed": "Nicht bestanden: mindestens ein Prüffall weicht ab",
-        "noReference": "Ohne unabhängige Referenz: verglichen nur mit Werten aus eigener Rechnung",
+        "noReference": "Ohne unabhängige Referenz: alle Prüffälle stimmen überein, aber für keinen Sollwert ist eine unabhängige Quelle nachgewiesen",
         "notRun": "Nicht oder nicht vollständig gelaufen"
       },
       "kind": {
@@ -1441,10 +1441,10 @@
         "deviationsText": "Links vom Zeichen ≠ steht der berechnete Wert, rechts der Sollwert.",
         "notRunTitle": "Nicht gelaufene Prüfungen",
         "noReferenceTitle": "Verfahren ohne unabhängigen Sollwert",
-        "noReferenceText": "Diese Verfahren zählen nicht als bestanden, auch wenn alle ihre Prüffälle übereinstimmen: Ihre Sollwerte stammen aus eigener Rechnung.",
+        "noReferenceText": "Diese Verfahren zählen nicht als bestanden, auch wenn alle ihre Prüffälle übereinstimmen: Für keinen ihrer Sollwerte ist hier eine unabhängige Quelle nachgewiesen.",
         "proceduresTitle": "Ergebnisse je Verfahren",
         "referencesTitle": "Prüffälle mit unabhängigem Sollwert",
-        "referencesText": "Nennt die Quelle einzelne Größen, stammen nur diese von dort. Weitere verglichene Größen desselben Prüffalls kommen aus eigener Rechnung. Die Quellenangaben sind englisch.",
+        "referencesText": "Nennt die Quelle einzelne Größen, stammen nur diese von dort. Für weitere verglichene Größen desselben Prüffalls ist keine unabhängige Quelle nachgewiesen. Die Quellenangaben sind englisch.",
         "outsideTitle": "Verfahren, die der Selbsttest nicht prüft",
         "outsideText": "Diese Verfahren der App haben keinen Eintrag im Algorithm Lab. Ihre Prüfungen laufen nur bei der Entwicklung.",
         "methodTitle": "Wie verglichen wurde",

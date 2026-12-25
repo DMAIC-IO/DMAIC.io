@@ -12,7 +12,7 @@ import { algoPlainName } from '../lab-text.js';
 import { readAppBuild, readPlatform } from './environment.js';
 import { OUTSIDE_LAB } from './outside-lab.js';
 import { recordHtml } from './record-html.js';
-import { toleranceText } from './record-sections.js';
+import { shareText, toleranceText } from './record-sections.js';
 import { RESULTS, figuresOf, runSelfTest, totalsOf } from './runner.js';
 
 /** @type {Record<import('./runner.js').ProcedureResult, { icon: string, tone: string }>} */
@@ -117,13 +117,13 @@ export function createSelfTestComponent({
       if (!this.hasRecord || !record) return [];
       return record.procedures.map((p) => {
         const f = figuresOf(p);
-        const of = (/** @type {{ passed: number, total: number }} */ n) => this.s('ofTotal', { n: n.passed, total: n.total });
+        const t = (/** @type {string} */ key, /** @type {object} */ params) => this.s(key, params);
         return {
           id: p.id, name: algoPlainName(p, this.lang), result: f.result, resultText: this.s(`result.${f.result}`),
           icon: LOOK[f.result].icon, tone: LOOK[f.result].tone,
-          reference: of(f.reference), other: of(f.other), failed: f.all.failed,
+          reference: shareText(f.reference, t), other: shareText(f.other, t), failed: f.all.failed,
           sources: f.kinds.map((k) => this.s(`kind.${k}`)).join(', ') || '–',
-          tolerance: f.tolerances.map((x) => toleranceText(x, (k, v) => this.s(k, v))).join('; ') || '–',
+          tolerance: f.tolerances.map((x) => toleranceText(x, t)).join('; ') || '–',
         };
       }).sort((a, b) => RESULTS.indexOf(a.result) - RESULTS.indexOf(b.result));
     },

@@ -40,7 +40,7 @@ export function nextTask() {
 
 /**
  * A case before it ran. Independent is a case whose expected values come from
- * another source; a case without `evidence` compares with our own values.
+ * another source; a case without `evidence` is a regression test.
  * @param {object} fixtures @param {object} tc @returns {CaseRecord}
  */
 function openCase(fixtures, tc) {

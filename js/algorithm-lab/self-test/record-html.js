@@ -18,9 +18,10 @@ h2 { font-size: 16px; margin: 28px 0 8px; break-after: avoid; }
 p { max-width: 90ch; margin: 0 0 8px; }
 table { border-collapse: collapse; width: 100%; margin: 0 0 12px; }
 table.facts, table.narrow { width: auto; min-width: 50%; }
-th, td { border: 1px solid #d0d7de; padding: 4px 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+th, td { border: 1px solid #d0d7de; padding: 4px 8px; text-align: left; vertical-align: top; overflow-wrap: break-word; }
 th { background: #f6f8fa; font-weight: 600; overflow-wrap: normal; }
-td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.num { white-space: nowrap; }
 ul { columns: 2; margin: 0 0 12px; padding-left: 20px; }
 tr, li { break-inside: avoid; }
 @media print { main { max-width: none; padding: 0; } th { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }

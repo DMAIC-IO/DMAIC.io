@@ -42,6 +42,15 @@ export function toleranceText({ relative, absolute }, t) {
     absolute > 0 ? t('toleranceAbsolute', { value: absolute.toExponential() }) : ''].filter(Boolean).join(' / ');
 }
 
+/**
+ * "3 of 3", or a dash where there is no case of the kind.
+ * @param {{ passed: number, total: number }} n @param {(key: string, params?: object) => string} t
+ * @returns {string}
+ */
+export function shareText({ passed, total }, t) {
+  return total === 0 ? '–' : t('ofTotal', { n: passed, total });
+}
+
 /** What went wrong in a case. @param {CaseRecord} k @param {Context} c */
 const reasonOf = (k, c) => (k.key ? c.caseText(k.key) : k.details);
 
@@ -115,8 +124,7 @@ const section = {
       numeric: [2, 3, 4],
       rows: c.record.procedures.map((p) => {
         const f = figuresOf(p);
-        const of = (/** @type {typeof f.all} */ n) => c.t('ofTotal', { n: n.passed, total: n.total });
-        return [nameOf(p, c), c.t(`result.${resultOf(p)}`), of(f.reference), of(f.other), String(f.all.failed),
+        return [nameOf(p, c), c.t(`result.${resultOf(p)}`), shareText(f.reference, c.t), shareText(f.other, c.t), String(f.all.failed),
           f.kinds.map((k) => c.t(`kind.${k}`)).join(', ') || '–', f.tolerances.map((x) => toleranceText(x, c.t)).join('; ') || '–'];
       }),
     }],
@@ -127,7 +135,7 @@ const section = {
     blocks: [{ text: c.t('record.referencesText') }, {
       head: [c.t('col.procedure'), c.t('col.case'), c.t('col.source'), c.t('col.compared'), c.t('col.tolerance'), c.t('col.result')],
       rows: c.record.procedures.flatMap((p) => p.cases.filter((k) => k.evidence).map((k) => [
-        nameOf(p, c), k.id, `${c.t(`kind.${k.evidence?.kind}`)}: ${k.evidence?.source}`, c.day(k.evidence?.retrieved_at ?? ''),
+        nameOf(p, c), k.id, k.evidence?.source ?? '', c.day(k.evidence?.retrieved_at ?? ''),
         k.tolerance ? toleranceText(k.tolerance, c.t) : '–', c.t(`result.${k.status}`)])),
     }],
   }),
