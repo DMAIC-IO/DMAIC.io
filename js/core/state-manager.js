@@ -400,11 +400,12 @@ export class StateManager {
 
   /**
    * Revision der Projektstruktur (Instanzliste, Phasenzuordnung): ein Hash
-   * über `phases`. Dieselbe Regel wie `getModuleRevision`.
+   * über `phases`. Dieselbe Regel wie `getModuleRevision`. Gemerkte
+   * Tabellenstände (`tableSnapshots`) gehören nicht zur Struktur.
    * @returns {number}
    */
   getStructureRevision() {
-    return cyrb53(JSON.stringify(this._state.phases ?? {}));
+    return cyrb53(JSON.stringify(this._state.phases ?? {}, (key, value) => (key === 'tableSnapshots' ? undefined : value)));
   }
 
   /**

@@ -1419,7 +1419,8 @@
     "coreTasks": {
       "tableToWorksheet": { "label": "Table to worksheet" },
       "linkTable": { "label": "Link table" },
-      "pinTable": { "label": "Pin table" }
+      "pinTable": { "label": "Pin table" },
+      "snapshotTable": { "label": "Evaluate table state" }
     },
     "tableExport": {
       "button": "Table functions",
@@ -1453,6 +1454,56 @@
         "value": { "label": "Single value", "help": "Shows one number of the table in large type on a tile, for example Cpk." },
         "row": { "label": "Row", "help": "The tile finds the row again by its name. Rows with the same name are therefore not offered. If the row is renamed later, the tile says so instead of showing another value." },
         "column": { "label": "Column", "help": "The column the number comes from. Only columns with numbers are offered." }
+      },
+      "snapshot": {
+        "help": "Remembers the table as it is now. Later the same menu item shows per cell what has changed since, for example before and after an improvement. There is one state per table. Filters and selections apply as they are set now.",
+        "remember": "Remember state",
+        "compare": "Compare with {date} …",
+        "title": "{name}: comparison",
+        "done": "State of ‘{name}’ remembered. Compare it from the same menu.",
+        "deleted": "State of ‘{name}’ deleted.",
+        "tooLarge": "The state was not remembered: the remembered states of this project need too much space together. Delete another state and try again.",
+        "noResult": "The table has no result at the moment.",
+        "replace": "Replace state",
+        "delete": "Delete state",
+        "replaceAsk": "Replace the state of {date} with the table as it is now? The earlier state will be lost.",
+        "summary": "State of {date}: {changes}.",
+        "none": "nothing has changed",
+        "noneFound": "nothing has changed in the rows compared",
+        "otherRows": "The state of {date} cannot be compared: the table names its rows differently now. The earlier settings bring the comparison back.",
+        "ambiguous": "Not compared, because several rows have the same name: {names}.",
+        "language": {
+          "de": "The state was remembered in German, so the table is shown in German here.",
+          "en": "The state was remembered in English, so the table is shown in English here."
+        },
+        "before": "before {value}",
+        "beforeDiff": "before {value} ({diff})",
+        "state": {
+          "added": "new",
+          "removed": "gone"
+        },
+        "counts": {
+          "values": {
+            "one": "1 value changed",
+            "many": "{n} values changed"
+          },
+          "rowsAdded": {
+            "one": "1 row new",
+            "many": "{n} rows new"
+          },
+          "rowsRemoved": {
+            "one": "1 row gone",
+            "many": "{n} rows gone"
+          },
+          "columnsAdded": {
+            "one": "1 column new",
+            "many": "{n} columns new"
+          },
+          "columnsRemoved": {
+            "one": "1 column gone",
+            "many": "{n} columns gone"
+          }
+        }
       },
       "xlsx": "Excel (.xlsx)",
       "csv": "CSV",

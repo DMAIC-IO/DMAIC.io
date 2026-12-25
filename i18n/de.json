@@ -1419,7 +1419,8 @@
     "coreTasks": {
       "tableToWorksheet": { "label": "Tabelle ins Arbeitsblatt" },
       "linkTable": { "label": "Tabelle verknüpfen" },
-      "pinTable": { "label": "Tabelle anheften" }
+      "pinTable": { "label": "Tabelle anheften" },
+      "snapshotTable": { "label": "Tabellenstand auswerten" }
     },
     "tableExport": {
       "button": "Tabellenfunktionen",
@@ -1453,6 +1454,56 @@
         "value": { "label": "Einzelner Wert", "help": "Zeigt eine Zahl aus der Tabelle groß auf einer Kachel, zum Beispiel den Cpk." },
         "row": { "label": "Zeile", "help": "Die Kachel findet die Zeile an ihrem Namen wieder. Zeilen mit gleichem Namen stehen deshalb nicht zur Wahl. Wird die Zeile später umbenannt, sagt die Kachel das, statt einen anderen Wert zu zeigen." },
         "column": { "label": "Spalte", "help": "Die Spalte, aus der die Zahl kommt. Zur Wahl stehen nur Spalten mit Zahlen." }
+      },
+      "snapshot": {
+        "help": "Merkt sich die Tabelle, wie sie jetzt ist. Später zeigt derselbe Menüpunkt je Zelle, was sich seitdem geändert hat, zum Beispiel vor und nach einer Verbesserung. Je Tabelle gibt es einen Stand. Filter und Auswahl gelten so, wie sie jetzt eingestellt sind.",
+        "remember": "Stand merken",
+        "compare": "Mit Stand vom {date} vergleichen …",
+        "title": "{name}: Vergleich",
+        "done": "Stand von ‚{name}‘ gemerkt. Vergleichen geht über dasselbe Menü.",
+        "deleted": "Stand von ‚{name}‘ gelöscht.",
+        "tooLarge": "Der Stand wurde nicht gemerkt: Die gemerkten Stände dieses Projekts brauchen zusammen zu viel Platz. Lösche einen anderen Stand und versuche es noch einmal.",
+        "noResult": "Die Tabelle hat gerade kein Ergebnis.",
+        "replace": "Stand ersetzen",
+        "delete": "Stand löschen",
+        "replaceAsk": "Den Stand vom {date} durch die Tabelle von jetzt ersetzen? Der bisherige Stand geht verloren.",
+        "summary": "Stand vom {date}: {changes}.",
+        "none": "nichts hat sich geändert",
+        "noneFound": "bei den verglichenen Zeilen hat sich nichts geändert",
+        "otherRows": "Der Stand vom {date} lässt sich nicht vergleichen: Die Tabelle benennt ihre Zeilen inzwischen anders. Zurück geht es mit den früheren Einstellungen.",
+        "ambiguous": "Nicht verglichen, weil mehrere Zeilen denselben Namen haben: {names}.",
+        "language": {
+          "de": "Der Stand wurde auf Deutsch gemerkt, darum steht die Tabelle hier auf Deutsch.",
+          "en": "Der Stand wurde auf Englisch gemerkt, darum steht die Tabelle hier auf Englisch."
+        },
+        "before": "vorher {value}",
+        "beforeDiff": "vorher {value} ({diff})",
+        "state": {
+          "added": "neu",
+          "removed": "weggefallen"
+        },
+        "counts": {
+          "values": {
+            "one": "1 Wert geändert",
+            "many": "{n} Werte geändert"
+          },
+          "rowsAdded": {
+            "one": "1 Zeile neu",
+            "many": "{n} Zeilen neu"
+          },
+          "rowsRemoved": {
+            "one": "1 Zeile weggefallen",
+            "many": "{n} Zeilen weggefallen"
+          },
+          "columnsAdded": {
+            "one": "1 Spalte neu",
+            "many": "{n} Spalten neu"
+          },
+          "columnsRemoved": {
+            "one": "1 Spalte weggefallen",
+            "many": "{n} Spalten weggefallen"
+          }
+        }
       },
       "xlsx": "Excel (.xlsx)",
       "csv": "CSV",

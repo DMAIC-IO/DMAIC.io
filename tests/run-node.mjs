@@ -152,6 +152,7 @@ const SKIP = new Set([
   'core/table-export-target-dialog.test.js',
   'core/table-link-chart-fields.test.js',
   'core/table-pin-fields.test.js',
+  'core/table-snapshot-flow.test.js',
   'core/table-to-svg.test.js',
   'core/field-directive.test.js',
   'core/field-errors.test.js',

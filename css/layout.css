@@ -360,6 +360,48 @@ html.is-nightly body {
   margin-bottom: var(--spacing-md);
 }
 
+/* Comparison with a remembered state (js/core/table-snapshot/compare.html). */
+.table-compare__summary,
+.table-compare__note {
+  margin: 0 0 var(--spacing-sm);
+}
+
+.table-compare__note {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.table-compare__scroll {
+  overflow-x: auto;
+}
+
+.dmike-table th.table-compare__num,
+.table-compare__num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.dmike-table td.table-compare__cell--changed {
+  background: var(--color-accent-light);
+}
+
+.table-compare__before,
+.table-compare__state {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: normal;
+}
+
+.table-compare__state {
+  font-style: italic;
+}
+
+.dmike-table .table-compare--removed,
+.dmike-table .table-compare--removed td {
+  color: var(--color-text-tertiary);
+}
+
 /* Target dialog of the table export (js/core/table-export/target-dialog.html). */
 .table-export-target {
   display: flex;

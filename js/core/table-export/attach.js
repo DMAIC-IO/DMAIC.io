@@ -3,7 +3,8 @@
  *
  * One button in a narrow last header cell of the table opens a menu: copy, to
  * a worksheet as a snapshot or linked, also with a chart (core tasks), to the
- * dashboard, or as an xlsx, csv or json file (runExport). The table itself is read from `read()` at click time,
+ * dashboard, remember its state and compare with it later, or as an xlsx, csv
+ * or json file (runExport). The table itself is read from `read()` at click time,
  * never cached.
  *
  * The menu is a manual popover: hosts are often horizontally scrolling panels,
@@ -22,6 +23,7 @@ import { tableToWorksheet, worksheetBlocked } from './worksheet-flow.js';
 import { chartFromTable, linkTable, TABLE_TASKS } from '../table-link/link-flow.js';
 import { chartChoices } from '../table-link/chart-stack.js';
 import { pinTable } from '../table-pin/pin-flow.js';
+import { compareTable, rememberTable, snapshotItem } from '../table-snapshot/snapshot-flow.js';
 
 /** Inlined template key of the menu. */
 export const MENU_TEMPLATE = 'js/core/table-export/menu.html';
@@ -59,7 +61,10 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
   const linkRow = rowOf('link');
   const chartRow = rowOf('chart');
   const pinRow = rowOf('pin');
-  for (const b of items) b.textContent = t(b.getAttribute('data-table-export-label'));
+  const snapshotRow = rowOf('snapshot');
+  // Beside the text: a help mark may be added to the item.
+  const snapshotText = /** @type {HTMLElement} */ (snapshotRow.querySelector('[data-ref="snapshot-text"]'));
+  for (const el of menu.querySelectorAll('[data-table-export-label]')) el.textContent = t(el.getAttribute('data-table-export-label'));
 
   // The button lives in a narrow last header cell of the host's table, so it
   // never covers a column heading. Tables render late (x-if, x-for, widgets
@@ -99,6 +104,16 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
   /** @param {HTMLElement} el @param {string|null} title */
   const setTitle = (el, title) => { if (title) el.title = title; else el.removeAttribute('title'); };
 
+  /** Remember without a state, else compare; a completed project only compares. */
+  const refreshSnapshot = (link) => {
+    const { text, stored } = snapshotItem(ui, link);
+    const locked = isReadOnly(host) && !stored;
+    snapshotText.textContent = text;
+    item('snapshot').disabled = locked;
+    setTitle(item('snapshot'), locked ? t('common.tableExport.readOnly') : null);
+    return stored;
+  };
+
   const refreshButton = () => {
     let d = null;
     try { d = read(); } catch { /* shown as empty */ }
@@ -113,6 +128,11 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
     else if (!menu.contains(chartRow)) linkRow.after(chartRow);
     if (!d?.link) pinRow.remove();
     else if (!menu.contains(pinRow)) rowOf('xlsx').before(pinRow);
+    if (!d?.link) snapshotRow.remove();
+    else {
+      if (!menu.contains(snapshotRow)) rowOf('xlsx').before(snapshotRow);
+      refreshSnapshot(d.link);
+    }
   };
   const refreshWrites = () => {
     const reason = worksheetBlocked({ ui, readOnly: isReadOnly(host), tasks: TABLE_TASKS });
@@ -149,6 +169,7 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
   };
   const onViewportChange = () => close();
   const open = () => {
+    refreshButton();
     refreshWrites();
     menu.hidden = false;
     if (canPopover) menu.showPopover();
@@ -225,7 +246,11 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
     } else if (fmt === 'link') void linkTable({ ...flow, title: descriptor.title, link });
     else if (fmt === 'chart') void chartFromTable({ ...flow, descriptor: linked, link });
     else if (fmt === 'pin') void pinTable({ ui, descriptor: linked, link, refocus, isGone: () => destroyed });
-    else if (fmt === 'copy') void copy(descriptor).finally(refocus);
+    else if (fmt === 'snapshot') {
+      const args = { ui, title: linked.title, link, readOnly: () => isReadOnly(host), refocus, isGone: () => destroyed };
+      if (refreshSnapshot(link)) void compareTable(args);
+      else void rememberTable(args).finally(refocus);
+    } else if (fmt === 'copy') void copy(descriptor).finally(refocus);
     else if (FILE_FORMATS.has(fmt)) void exportFile(fmt, descriptor).finally(refocus);
   };
   /** @param {KeyboardEvent} e */

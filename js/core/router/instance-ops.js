@@ -144,8 +144,8 @@ export function refusalMessage(err, moduleId, t) {
 
 /**
  * Duplicate an instance: a new instance of the same module, inserted into the
- * same phase directly after the original, with a deep copy of its state and
- * chart edits. Cross-instance references inside the state stay as they are.
+ * same phase directly after the original, with a deep copy of its state, chart
+ * edits and remembered table states. Cross-instance references inside the state stay as they are.
  * Refused in a completed project and for singleton modules; no phase check
  * (the original already sits in that phase). `unknownInstance` for an id
  * that is in no phase. The phase's `order` is renumbered to match.
@@ -188,6 +188,7 @@ export function duplicateInstance(stateManager, moduleRegistry, eventBus, instan
   items.splice(index + 1, 0, {
     instanceId: newId, moduleId: original.moduleId, order: 0, state: {},
     customName: copyName(original.customName ?? null, original.moduleId),
+    ...(original.tableSnapshots ? { tableSnapshots: structuredClone(original.tableSnapshots) } : {}),
   });
   // `instances.list()` sorts by `order`: renumber so it agrees with the tabs.
   const renumbered = items.map((record, i) => (record.order === i ? record : { ...record, order: i }));

@@ -127,11 +127,18 @@ const sorted = (v) => (v && typeof v === 'object' && !Array.isArray(v)
   ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v);
 
 /**
+ * Data as a text that does not depend on the order of its keys.
+ * @param {any} v
+ * @returns {string}
+ */
+export const stableText = (v) => JSON.stringify(sorted(v));
+
+/**
  * Whether two pins show the same.
  * @param {Pin} a @param {Pin} b
  * @returns {boolean}
  */
 export function samePin(a, b) {
-  const text = (/** @type {Pin} */ { source, table, params, lang, value }) => JSON.stringify(sorted({ source, table, params, lang, value }));
+  const text = (/** @type {Pin} */ { source, table, params, lang, value }) => stableText({ source, table, params, lang, value });
   return text(a) === text(b);
 }
