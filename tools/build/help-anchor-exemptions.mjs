@@ -170,7 +170,6 @@ export const HELP_ANCHOR_EXEMPTIONS = {
     { name: 'actions.calcSS', reason: 'jede Kennwerttaste ist an ihrem Satz unter types.CapabilityKey verankert' },
     { name: 'actions.addDataValue', reason: 'kein Bedienelement; die Oberfläche übernimmt den Wert der Eingabezeile über addData' },
     { name: 'actions.addSSDataValue', reason: 'kein Bedienelement; die Oberfläche übernimmt den Wert der Eingabezeile über addSSData' },
-    { name: 'fields.mode', reason: 'der Bereich ist die Reiterleiste; verankert ist sie an switchMode' },
     { name: 'fields.expression', reason: 'die Eingabezeile steht in der Anzeige ohne Beschriftung; verankert sind die Tasten, die sie schreiben' },
     { name: 'fields.lastResult', reason: 'das Ergebnis steht in der Anzeige ohne Beschriftung; verankert sind = und die Kennwerttasten' },
     { name: 'fields.memory', reason: 'der Speicher zeigt nur das Kennzeichen M; verankert sind MS und MR' },
