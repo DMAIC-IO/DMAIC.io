@@ -13,7 +13,14 @@ import { commitWorksheetWrite, worksheetWrite } from '../worksheet-write.js';
 import { uniqueName, worksheetCells } from '../table-export/to-worksheet.js';
 import { evaluateTable } from './evaluate.js';
 import { linkMeta } from './link-meta.js';
+import { appendedFormat } from './link-plan.js';
 import { chartActions, isChartOf } from './chart-stack.js';
+
+/**
+ * Empty columns of a new sheet, filled first. They show the shortest form
+ * already; a format would also fix their role, which follows the values.
+ */
+const START_COLUMNS = 5;
 
 /**
  * @typedef {{ sourceInstanceId: string, link: import('./linkable.js').TableLink, lang: string,
@@ -46,8 +53,10 @@ export function createLinkTableTask(services) {
       descriptor.columns.forEach((c, i) => {
         const columnName = uniqueName(taken, c.label);
         taken.push(columnName);
+        const cells = worksheetCells(descriptor, i, yesNo);
         builder.column({
-          name: columnName, role: c.role, meta: linkMeta(ref, c.key, sourceTitle, 'ok'), ...worksheetCells(descriptor, i, yesNo),
+          name: columnName, role: c.role, meta: linkMeta(ref, c.key, sourceTitle, 'ok'), ...cells,
+          ...(i < START_COLUMNS ? {} : appendedFormat(cells)),
         });
       });
       const ctx = {

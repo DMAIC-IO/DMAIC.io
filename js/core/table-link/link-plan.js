@@ -18,6 +18,19 @@ function trimmed(values) {
   return values.slice(0, n);
 }
 
+/**
+ * Format of a numeric column that a link appends. Whole numbers get the
+ * shortest form: "280" instead of "280.000000", and a later 0.5 still shows as
+ * 0.5. Any other column keeps the default of the worksheet, because the
+ * shortest form of 1/3 has 16 digits.
+ * @param {{ type: string, values: any[] }} column
+ * @returns {{ format?: object }} empty for the default
+ */
+export function appendedFormat({ type, values }) {
+  const filled = trimmed(values).filter((v) => (v ?? null) !== null);
+  return type === 'numeric' && filled.length > 0 && filled.every(Number.isInteger) ? { format: {} } : {};
+}
+
 /** @param {any[]} a @param {any[]} b @returns {boolean} equal apart from empty cells at the end */
 function sameValues(a, b) {
   const x = trimmed(a);
@@ -68,7 +81,8 @@ export function planLinkUpdate({ instanceId, sheetId, columns, ref, descriptor, 
       const name = uniqueName(names, c.label);
       names.push(name);
       const columnId = { $from: WRITE_ID, path: `value.${entries.length}` };
-      entries.push({ to: 'append', name, ...worksheetCells(descriptor, i, yesNo) });
+      const cells = worksheetCells(descriptor, i, yesNo);
+      entries.push({ to: 'append', name, ...cells, ...appendedFormat(cells) });
       if (c.role) metas.push(call('setColumnRole', { columnId, role: c.role }));
       metas.push(call('setColumnMeta', { columnId, meta: linkMeta(ref, c.key, sourceTitle, state) }));
     });
