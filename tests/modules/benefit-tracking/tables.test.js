@@ -4,6 +4,7 @@ import tables from '../../../js/modules/benefit-tracking/domain/tables.js';
 import { State } from '../../../js/modules/benefit-tracking/domain/model.js';
 import { derivedReader } from '../../../js/core/derived.js';
 import { valueChoices } from '../../../js/core/table-pin/pins.js';
+import { compareTables } from '../../../js/core/table-snapshot/compare.js';
 import { checkLinkable } from '../../helpers/row-names.js';
 import { COSTS, FULL, GOAL, bookings, charterSource, withCost, withLine } from './fixtures.js';
 
@@ -48,6 +49,22 @@ suite('Benefit tracking — linkable tables', () => {
     assertDeepEqual(valueChoices(/** @type {any} */ (table))?.rows.map((r) => r.benefit), ['Less scrap', 'Fewer calls', 'totalHard', 'totalSoft']);
     assertEqual(names(build('costs', { ...FULL, costs: withCost('scale', { name: '' }) }))[0], null);
     assertEqual(names(build('cautious', withLine('scrap', { name: '', goal: { instanceId: 'pc', goalId: 'g1' } })))[0], null);
+  });
+
+  test('lines that share a name, or have none, are neither compared nor offered as a single value', () => {
+    for (const name of ['Twin', ' ']) {
+      const cell = name.trim() || null;
+      const benefits = structuredClone(FULL);
+      const costs = { ...structuredClone(FULL), costs: structuredClone(COSTS) };
+      for (const list of [benefits.benefits, costs.costs]) { list[0].name = name; list[1].name = name; }
+      for (const before of /** @type {any[]} */ ([build('benefits', benefits), build('costs', costs)])) {
+        const after = { ...before, rows: [before.rows[1], before.rows[0], ...before.rows.slice(2)] };
+        const out = compareTables(before, after);
+        assertDeepEqual(out?.ambiguous, [[cell]]);
+        assertDeepEqual([out?.counts.values, out?.counts.rowsAdded, out?.counts.rowsRemoved], [0, 0, 0]);
+        assertTrue(!valueChoices(before)?.rows.some((r) => Object.values(r)[0] === cell));
+      }
+    }
   });
 
   test('costs with sums and payback', () => {

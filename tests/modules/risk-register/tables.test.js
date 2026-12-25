@@ -1,9 +1,10 @@
 /** Risk register: the linkable risk list (domain/tables.js) — keys, row names and what a link leaves empty. */
-import { suite, test, assertDeepEqual, assertEqual } from '../../test-utils.js';
+import { suite, test, assertDeepEqual, assertEqual, assertTrue } from '../../test-utils.js';
 import tables from '../../../js/modules/risk-register/domain/tables.js';
 import { State } from '../../../js/modules/risk-register/domain/model.js';
 import { derivedReader } from '../../../js/core/derived.js';
-import { rowKeys } from '../../../js/core/table-pin/pins.js';
+import { rowKeys, valueChoices } from '../../../js/core/table-pin/pins.js';
+import { compareTables } from '../../../js/core/table-snapshot/compare.js';
 import { checkLinkable } from '../../helpers/row-names.js';
 import { sheetSource } from '../../helpers/sheet-source.js';
 import { FULL, withRisk } from './fixtures.js';
@@ -35,6 +36,24 @@ suite('Risk register — linkable risk list', () => {
   test('a risk is named by its text alone: a new level or status is the same row, a position is no name', () => {
     assertDeepEqual(rowKeys(/** @type {any} */ (build(FULL))), ['risk']);
     assertEqual(build(withRisk('drivers', { name: ' ' }))?.rows[1][0], null);
+  });
+
+  test('risks that share a name, or have none, are neither compared nor offered as a single value', () => {
+    const named = (/** @type {string} */ name) => {
+      const state = structuredClone(FULL);
+      state.risks[0].name = name;
+      state.risks[1].name = name;
+      return /** @type {any} */ (build(state));
+    };
+    for (const name of ['Twin', ' ']) {
+      const cell = name.trim() || null;
+      const before = named(name);
+      const after = { ...before, rows: [before.rows[1], before.rows[0], ...before.rows.slice(2)] };
+      const out = compareTables(before, after);
+      assertDeepEqual(out?.ambiguous, [[cell]]);
+      assertDeepEqual([out?.counts.values, out?.counts.rowsAdded, out?.counts.rowsRemoved], [0, 0, 0]);
+      assertTrue(!valueChoices(before)?.rows.some((r) => r.risk === cell));
+    }
   });
 
   test('without risks there is no table', () => {
