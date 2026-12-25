@@ -3,9 +3,10 @@
  * Trennzeichenerkennung und quote-aware Zerlegung für den CSV-Import im
  * Worksheet und im Datenimport. DOM-frei, läuft auch im node-Runner.
  */
-import { suite, test, assertEqual, assertDeepEqual } from '../test-utils.js';
+import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-utils.js';
 import { detectDelimiter, readCsvRecords } from '../../js/core/parser/csv.js';
-import { formatCellValue, formatGridNumber, parseNumeric, parseCellInput } from '../../js/core/datagrid/datagrid-utils.js';
+import { gridCsv } from '../../js/core/datagrid/table/export.js';
+import { formatCellValue, formatGridLossless, formatGridNumber, parseNumeric, parseCellInput } from '../../js/core/datagrid/datagrid-utils.js';
 
 suite('detectDelimiter', () => {
   const cases = [
@@ -71,6 +72,29 @@ suite('Datentabelle — Zahlen nach App-Sprache anzeigen und lesen', () => {
     assertEqual(formatCellValue({ type: 'numeric', format: {} }, 24.5, 'en'), '24.5');
     assertEqual(formatCellValue({ type: 'currency', format: { decimals: 2 } }, 24.5, 'de'), '24,50 €');
     assertEqual(formatCellValue({ type: 'percent', format: {} }, 24.5, 'de'), '24,5 %');
+  });
+  test('a tiny value never looks like zero at the default of six decimals', () => {
+    const cell = (v, lang = 'en', type = 'numeric') => formatCellValue({ type, format: { decimals: 6 } }, v, lang);
+    assertEqual(cell(1.2e-12), '1.2e-12');
+    assertEqual(cell(1.2e-12, 'de'), '1,2e-12');
+    assertEqual(cell(-1.23456789e-9), '-1.235e-9');
+    assertEqual(cell(5e-7), '5e-7', '(5e-7).toFixed(6) is 0.000000');
+    assertEqual(cell(1.2e-12, 'de', 'currency'), '1,2e-12 €');
+    assertEqual(cell(1.2e-12, 'de', 'percent'), '1,2e-12 %');
+  });
+  test('editor and clipboard keep the full tiny value, the CSV export its output', () => {
+    assertEqual(formatGridLossless(1.23456789e-12, null, 'en'), '1.23456789e-12');
+    const csv = gridCsv([{ name: 'p', format: { decimals: 6 } }], { rowCount: 1, columns: [[1.2e-12]] }, 'en');
+    assertTrue(csv.includes('0.000000') && !csv.includes('e-'), csv);
+  });
+  test('zero, visible values and fewer decimals keep their display', () => {
+    const cell = (v, decimals) => formatCellValue({ type: 'numeric', format: { decimals } }, v, 'en');
+    assertEqual(cell(0, 6), '0.000000');
+    assertEqual(cell(6e-7, 6), '0.000001');
+    assertEqual(cell(0.0000012, 6), '0.000001');
+    assertEqual(cell(0.05, 6), '0.050000');
+    assertEqual(cell(1.2e-12, 5), '0.00000');
+    assertEqual(cell(0.4, 0), '0');
   });
   test('e-Schreibweise bleibt bei sechs gültigen Stellen', () => {
     assertEqual(formatGridNumber(1e-7, null, 'de'), '1,00000e-7');

@@ -199,7 +199,7 @@
         "sheetId": "The id of the sheet, listed under sheets in the read state. An inactive sheet is written without bringing it into view.",
         "columnId": "The id of the column, as read().columns[].id names it.",
         "key": "The format key: decimals, dateFormat or timeFormat — fitting the column type.",
-        "value": "decimals: whole number from 0 to 6; dateFormat: dd.MM.yyyy, yyyy-MM-dd, dd/MM/yyyy, MM/dd/yyyy or d. MMMM yyyy; timeFormat: HH:mm or HH:mm:ss. null restores the type's default.",
+        "value": "decimals: whole number from 0 to 6 (at 6, a value that would look like zero is shown in exponent notation, such as 1.2e-12); dateFormat: dd.MM.yyyy, yyyy-MM-dd, dd/MM/yyyy, MM/dd/yyyy or d. MMMM yyyy; timeFormat: HH:mm or HH:mm:ss. null restores the type's default.",
         "command": "The command as one object with sheetId, columnId, key and value."
       }
     },

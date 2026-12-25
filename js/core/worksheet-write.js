@@ -29,7 +29,7 @@
  * Rein bzw. DOM-frei: kein DOM, kein `window`.
  */
 import { inferRole, isRoleValidForType } from './datagrid/datagrid-roles.js';
-import { COLUMN_TYPES, START_ROW_COUNT } from './datagrid/datagrid-utils.js';
+import { COLUMN_TYPES, DEFAULT_DECIMALS, START_ROW_COUNT } from './datagrid/datagrid-utils.js';
 import { findOwnPhase } from './instance-handoff.js';
 import { uniqueSheetName } from './worksheet-sheets.js';
 import { worksheetReadable } from './worksheet-columns.js';
@@ -292,7 +292,7 @@ export function worksheetWrite() {
  * @returns {object}
  */
 export function defaultColumnFormat(type, discrete) {
-  return type === 'text' ? {} : { decimals: discrete ? 0 : 6 };
+  return type === 'text' ? {} : { decimals: discrete ? 0 : DEFAULT_DECIMALS };
 }
 
 /**

@@ -199,7 +199,7 @@
         "sheetId": "Die id des Blatts; die Liste steht im Lesezustand unter sheets. Ein inaktives Blatt wird beschrieben, ohne es sichtbar zu machen.",
         "columnId": "Die id der Spalte, wie read().columns[].id sie nennt.",
         "key": "Der Format-Schlüssel: decimals, dateFormat oder timeFormat — passend zum Spaltentyp.",
-        "value": "decimals: ganze Zahl von 0 bis 6; dateFormat: dd.MM.yyyy, yyyy-MM-dd, dd/MM/yyyy, MM/dd/yyyy oder d. MMMM yyyy; timeFormat: HH:mm oder HH:mm:ss. null stellt die Vorgabe des Typs her.",
+        "value": "decimals: ganze Zahl von 0 bis 6 (bei 6 steht ein Wert, der sonst wie null aussähe, in Exponentenschreibweise, etwa 1,2e-12); dateFormat: dd.MM.yyyy, yyyy-MM-dd, dd/MM/yyyy, MM/dd/yyyy oder d. MMMM yyyy; timeFormat: HH:mm oder HH:mm:ss. null stellt die Vorgabe des Typs her.",
         "command": "Das Kommando als ein Objekt mit sheetId, columnId, key und value."
       }
     },
