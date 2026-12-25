@@ -1,14 +1,14 @@
 /**
  * D.Mike — Conjugate Bayes models (bayes-conjugate-engine.js)
  *
- * Normal-normal with known standard error, beta-binomial, and the difference
- * of two independent beta posteriors. Closed formulas and one-dimensional
+ * Normal-normal with known standard error, beta-binomial, gamma-Poisson, and the
+ * difference of two independent beta posteriors. Closed formulas and one-dimensional
  * integration, no simulation. Pure functions, no DOM, no i18n; inputs are
  * assumed valid. Checked against the R package RBesT.
  *
  * Intervals are central: the same probability lies on both sides.
  */
-import { betaIncomplete, lnBeta } from './math-utils.js';
+import { betaIncomplete, lnBeta, lnGamma, lnGammaincTails } from './math-utils.js';
 import { normalCdfPrecise, normalUpperTailPrecise, normalQuantilePrecise } from './normal-precise.js';
 
 /**
@@ -22,6 +22,7 @@ import { normalCdfPrecise, normalUpperTailPrecise, normalQuantilePrecise } from 
  * @property {number} pLess
  */
 /** @typedef {Posterior & { a: number, b: number }} BetaPosterior  a, b: shapes of the posterior */
+/** @typedef {Posterior & { a: number, b: number }} GammaPosterior  a: shape, b: rate of the posterior */
 
 /** Widest grid step in t: the integrand is analytic for |Im t| < π. */
 const MAX_STEP = 0.4;
@@ -61,6 +62,40 @@ export function betaPosterior({ x, n, a: priorA, b: priorB, level, reference = 0
 }
 
 /**
+ * The proportion that is not exceeded with probability `level`.
+ * @param {{ a: number, b: number }} p @param {number} level @returns {number}
+ */
+export function betaUpperLimit({ a, b }, level) {
+  return 1 - betaQuantile(1 - level, b, a);
+}
+
+/**
+ * Gamma prior with shape a and rate b, and x events in an exposure of n.
+ * b = 0 is the flat (a = 1) or the Jeffreys (a = ½) prior on the rate.
+ * @param {{ x: number, n: number, a: number, b: number, level: number, reference?: number }} input
+ * @returns {GammaPosterior}
+ */
+export function gammaPosterior({ x, n, a: priorA, b: priorB, level, reference = 0 }) {
+  const a = priorA + x;
+  const b = priorB + n;
+  const tail = (1 - level) / 2;
+  const at = reference > 0 ? lnGammaincTails(a, reference * b) : { lower: -Infinity, upper: 0 };
+  return {
+    a, b, mean: a / b, sd: Math.sqrt(a) / b,
+    lower: gammaQuantile(tail, a, 'lower') / b, upper: gammaQuantile(tail, a, 'upper') / b,
+    pGreater: Math.exp(at.upper), pLess: Math.exp(at.lower),
+  };
+}
+
+/**
+ * The rate that is not exceeded with probability `level`.
+ * @param {{ a: number, b: number }} g @param {number} level @returns {number}
+ */
+export function gammaUpperLimit({ a, b }, level) {
+  return gammaQuantile(1 - level, a, 'upper') / b;
+}
+
+/**
  * The difference p − q of two independent beta posteriors.
  * @param {{ a: number, b: number }} p @param {{ a: number, b: number }} q @param {number} level
  * @returns {Posterior}
@@ -92,6 +127,14 @@ export function normalPdf(x, mean, sd) {
  */
 export function betaPdf(x, a, b) {
   return Math.exp((a - 1) * Math.log(x) + (b - 1) * Math.log1p(-x) - lnBeta(a, b));
+}
+
+/**
+ * Density of Gamma(a, b) with rate b for x > 0.
+ * @param {number} x @param {number} a @param {number} b @returns {number}
+ */
+export function gammaPdf(x, a, b) {
+  return Math.exp(a * Math.log(b) + (a - 1) * Math.log(x) - b * x - lnGamma(a));
 }
 
 /**
@@ -129,6 +172,29 @@ function betaQuantile(p, a, b) {
     const mid = (lo + hi) / 2;
     if (mid === lo || mid === hi) break;
     if (betaIncomplete(mid, a, b) < p) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+/**
+ * The x at which the given tail of Gamma(a, 1) has probability p; bisection
+ * down to the resolution of a double.
+ * @param {number} p @param {number} a @param {'lower'|'upper'} tail @returns {number}
+ */
+function gammaQuantile(p, a, tail) {
+  const lnP = Math.log(p);
+  /** Whether x lies below the quantile. @param {number} x */
+  const below = (x) => {
+    const lnTail = lnGammaincTails(a, x)[tail];
+    return tail === 'lower' ? lnTail < lnP : lnTail > lnP;
+  };
+  let lo = 0;
+  let hi = a + 1;
+  while (below(hi)) { lo = hi; hi *= 2; }
+  for (let i = 0; i < 1100; i++) {
+    const mid = (lo + hi) / 2;
+    if (mid === lo || mid === hi) break;
+    if (below(mid)) lo = mid; else hi = mid;
   }
   return (lo + hi) / 2;
 }

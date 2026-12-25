@@ -3,14 +3,24 @@
  * (bayes/conjugate.fixtures.json), plus symmetry, limits and densities.
  */
 import { suite, test, assertAlmostEqual, assertTrue } from '../test-utils.js';
-import { normalPosterior, betaPosterior, betaDifference, normalPdf, betaPdf } from '../../js/engines/bayes-conjugate-engine.js';
+import {
+  normalPosterior, betaPosterior, betaDifference, betaUpperLimit, gammaPosterior, gammaUpperLimit, normalPdf, betaPdf, gammaPdf,
+} from '../../js/engines/bayes-conjugate-engine.js';
+import { poissonRateCI } from '../../js/engines/attribute-test-engine.js';
 
 const fixture = await (await fetch(new URL('../fixtures/bayes/conjugate.fixtures.json', import.meta.url))).json();
 
 /** @param {any} i inputs of a case */
 function compute(i) {
   if (i.kind === 'normal') return normalPosterior(i);
-  if (i.kind === 'beta') return betaPosterior(i);
+  if (i.kind === 'beta') {
+    const p = betaPosterior(i);
+    return { ...p, limit: betaUpperLimit(p, i.level) };
+  }
+  if (i.kind === 'gamma') {
+    const p = gammaPosterior(i);
+    return { ...p, limit: gammaUpperLimit(p, i.level) };
+  }
   const prior = { a: i.a, b: i.b, level: i.level };
   return betaDifference(betaPosterior({ x: i.x1, n: i.n1, ...prior }), betaPosterior({ x: i.x2, n: i.n2, ...prior }), i.level);
 }
@@ -74,7 +84,37 @@ suite('bayes-conjugate-engine — properties', () => {
     assertAlmostEqual(again.pGreater, 0.025, 1e-10);
   });
 
+  test('0 of n, uniform prior: the one-sided limit in closed form', () => {
+    assertAlmostEqual(betaUpperLimit(post(0, 30), 0.95), 1 - 0.05 ** (1 / 31), 1e-13);
+    const g = gammaPosterior({ x: 0, n: 30, a: 1, b: 0, level: 0.95 });
+    assertAlmostEqual(gammaUpperLimit(g, 0.95), -Math.log(0.05) / 30, 1e-13);
+  });
+
+  test('flat prior: the one-sided limit is the exact Poisson limit', () => {
+    // The two-sided 90 % interval leaves 5 % above its upper bound.
+    for (const x of [0, 1, 7, 240]) {
+      const g = gammaPosterior({ x, n: 12.5, a: 1, b: 0, level: 0.95 });
+      const exact = poissonRateCI(x, 12.5, 0.9).upper;
+      assertAlmostEqual(gammaUpperLimit(g, 0.95), exact, exact * 1e-9, `x = ${x}`);
+    }
+  });
+
+  test('gamma: another unit scales the rate and keeps the probability', () => {
+    const at = (f) => gammaPosterior({ x: 4, n: 25 * f, a: 0.5, b: 0, level: 0.95, reference: 0.2 / f });
+    assertAlmostEqual(at(100).upper * 100, at(1).upper, 1e-12);
+    assertAlmostEqual(at(100).pLess, at(1).pLess, 1e-13);
+  });
+
+  test('gamma: small tails keep their digits, the probabilities add up to 1', () => {
+    const r = gammaPosterior({ x: 0, n: 100, a: 1, b: 0, level: 0.95, reference: 1 });
+    assertAlmostEqual(r.pGreater / Math.exp(-100), 1, 1e-10);
+    assertAlmostEqual(r.pGreater + r.pLess, 1, 1e-15);
+    assertAlmostEqual(gammaPosterior({ x: 0, n: 100, a: 1, b: 0, level: 0.95, reference: 0 }).pGreater, 1, 0);
+  });
+
   test('densities', () => {
+    assertAlmostEqual(gammaPdf(0.5, 1, 2), 2 * Math.exp(-1), 1e-14);
+    assertAlmostEqual(gammaPdf(2, 3, 1), 2 * Math.exp(-2), 1e-14);
     assertAlmostEqual(normalPdf(1, 1, 2), 1 / (2 * Math.sqrt(2 * Math.PI)), 1e-15);
     assertAlmostEqual(betaPdf(0.3, 1, 1), 1, 1e-12);
     assertAlmostEqual(betaPdf(0.5, 2, 2), 1.5, 1e-12);

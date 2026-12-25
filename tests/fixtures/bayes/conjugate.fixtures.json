@@ -52,6 +52,7 @@
         "sd": 0.0519653915629028,
         "lower": 0.0840086998031613,
         "upper": 0.285876286731559,
+        "limit": 0.265275358319737,
         "pGreater": 0.935705006493587
       }
     },
@@ -132,6 +133,7 @@
         "sd": 0.0222688730185227,
         "lower": 1.62318612234644e-05,
         "upper": 0.0796781738172599,
+        "limit": 0.0615167245573008,
         "pGreater": 0.268905335470388
       }
     },
@@ -153,6 +155,7 @@
         "sd": 0.0434333220866327,
         "lower": 0.83890238478092,
         "upper": 0.998795116551636,
+        "limit": 0.997560442740331,
         "pGreater": 0.890581010868488
       }
     },
@@ -174,6 +177,7 @@
         "sd": 0.0172270464707234,
         "lower": 0.00646914680511198,
         "upper": 0.0608000797660108,
+        "limit": 0.0509881974018214,
         "pGreater": 0.106981159286873
       }
     },
@@ -255,6 +259,144 @@
         "lower": -0.1410494575527,
         "upper": 0.268425214644557,
         "pGreater": 0.588828702813631
+      }
+    },
+    {
+      "id": "beta_even_odds_rare",
+      "tier": "standard",
+      "description": "0 of 30, prior with its median at 0.001",
+      "inputs": {
+        "kind": "beta",
+        "x": 0,
+        "n": 30,
+        "a": 1,
+        "b": 692.8005491785,
+        "reference": 0.001,
+        "level": 0.95
+      },
+      "expected": {
+        "mean": 0.00138159607800102,
+        "sd": 0.00137968858705902,
+        "lower": 3.50267644511719e-05,
+        "upper": 0.00509059128825476,
+        "limit": 0.00413604107192483,
+        "pGreater": 0.485215483631543
+      }
+    },
+    {
+      "id": "gamma_flat_prior",
+      "evidence": { "kind": "r", "source": "R package RBesT 1.12.2, postmix, qmix, pmix and pmixdiff (tools/fixture-generator/bayes_conjugate_reference.R)", "retrieved_at": "2026-12-25" },
+      "tier": "standard",
+      "description": "3 events in 250.5 units, flat prior, against 0.02",
+      "inputs": {
+        "kind": "gamma",
+        "x": 3,
+        "n": 250.5,
+        "a": 1,
+        "b": 0,
+        "reference": 0.02,
+        "level": 0.95
+      },
+      "expected": {
+        "mean": 0.0159680638722554,
+        "sd": 0.00798403193612771,
+        "lower": 0.00435075997455617,
+        "upper": 0.0349990940907876,
+        "limit": 0.03095272067039,
+        "pLess": 0.736375017126162,
+        "pGreater": 0.263624982873838
+      }
+    },
+    {
+      "id": "gamma_zero_events_flat",
+      "tier": "standard",
+      "description": "0 events in 1200 hours, flat prior, against 0.001",
+      "inputs": {
+        "kind": "gamma",
+        "x": 0,
+        "n": 1200,
+        "a": 1,
+        "b": 0,
+        "reference": 0.001,
+        "level": 0.95
+      },
+      "expected": {
+        "mean": 0.000833333333333333,
+        "sd": 0.000833333333333333,
+        "lower": 2.10981733202416e-05,
+        "upper": 0.00307406621176161,
+        "limit": 0.00249644356129499,
+        "pLess": 0.698805788087798,
+        "pGreater": 0.301194211912202
+      }
+    },
+    {
+      "id": "gamma_zero_events_jeffreys",
+      "tier": "standard",
+      "description": "0 events in 40 units, Jeffreys prior, against 0.01",
+      "inputs": {
+        "kind": "gamma",
+        "x": 0,
+        "n": 40,
+        "a": 0.5,
+        "b": 0,
+        "reference": 0.01,
+        "level": 0.9
+      },
+      "expected": {
+        "mean": 0.0124999999999997,
+        "sd": 0.0176776695296632,
+        "lower": 4.91517500002428e-05,
+        "upper": 0.0480182352586753,
+        "limit": 0.0338192931761918,
+        "pLess": 0.628906630477308,
+        "pGreater": 0.371093369522692
+      }
+    },
+    {
+      "id": "gamma_even_odds",
+      "tier": "standard",
+      "description": "12 events in 80 units, prior with its median at 0.2",
+      "inputs": {
+        "kind": "gamma",
+        "x": 12,
+        "n": 80,
+        "a": 1,
+        "b": 3.46573590279973,
+        "reference": 0.2,
+        "level": 0.95
+      },
+      "expected": {
+        "mean": 0.155752535569077,
+        "sd": 0.043197981021372,
+        "lower": 0.0829316655048101,
+        "upper": 0.251140001600032,
+        "limit": 0.232940728547064,
+        "pLess": 0.848816294574797,
+        "pGreater": 0.151183705425203
+      }
+    },
+    {
+      "id": "gamma_many_events",
+      "tier": "standard",
+      "description": "5210 events in 1000 units, flat prior, against 5",
+      "inputs": {
+        "kind": "gamma",
+        "x": 5210,
+        "n": 1000,
+        "a": 1,
+        "b": 0,
+        "reference": 5,
+        "level": 0.99
+      },
+      "expected": {
+        "mean": 5.21099999999999,
+        "sd": 0.0721872564930902,
+        "lower": 5.02693657133779,
+        "upper": 5.39881994938967,
+        "limit": 5.38040185469871,
+        "pLess": 0.00154454596791935,
+        "pGreater": 0.998455454032081
       }
     }
   ]
