@@ -1,0 +1,143 @@
+<section class="module-container project-closure" x-data="projectClosure">
+  <div class="module-container__body closure__body">
+    <div class="dmike-kpi-strip">
+      <div class="dmike-kpi">
+        <div class="dmike-kpi-value" data-kpi="done" x-text="summary.done"></div>
+        <div class="dmike-kpi-label" data-help-key="modules.project-closure.types.Summary.done" x-text="t('status_done')"></div>
+      </div>
+      <div class="dmike-kpi">
+        <div class="dmike-kpi-value" data-kpi="open" x-text="summary.open"></div>
+        <div class="dmike-kpi-label" data-help-key="modules.project-closure.types.Summary.open" x-text="t('status_open')"></div>
+      </div>
+      <div class="dmike-kpi">
+        <div class="dmike-kpi-value" data-kpi="notApplicable" x-text="summary.notApplicable"></div>
+        <div class="dmike-kpi-label" data-help-key="modules.project-closure.types.Summary.notApplicable" x-text="t('status_notApplicable')"></div>
+      </div>
+      <div class="dmike-kpi">
+        <div class="dmike-kpi-value" data-kpi="topics" x-text="summary.topics"></div>
+        <div class="dmike-kpi-label" data-help-key="modules.project-closure.types.Summary.topics" x-text="t('topics')"></div>
+      </div>
+    </div>
+
+    <div class="closure__names">
+      <div class="closure__section">
+        <label class="closure__title" :for="fieldId('subject')"><span data-help-key="modules.project-closure.fields.subject.help" x-text="t('subject')"></span></label>
+        <input type="text" class="field" :id="fieldId('subject')" x-model="model.subject" data-help-key="" data-field="subject" :placeholder="t('subjectPlaceholder')">
+      </div>
+      <div class="closure__section">
+        <label class="closure__title" :for="fieldId('by')"><span data-help-key="modules.project-closure.fields.handedOverBy.help" x-text="t('handedOverBy')"></span></label>
+        <input type="text" class="field" :id="fieldId('by')" x-model="model.handedOverBy" data-help-key="" data-field="handedOverBy">
+      </div>
+      <div class="closure__section">
+        <label class="closure__title" :for="fieldId('owner')"><span data-help-key="modules.project-closure.fields.processOwner.help" x-text="t('processOwner')"></span></label>
+        <input type="text" class="field" :id="fieldId('owner')" x-model="model.processOwner" data-help-key="" data-field="processOwner">
+      </div>
+    </div>
+
+    <section class="closure__section">
+      <h3 class="closure__title"><span data-help-key="modules.project-closure.fields.points.help" x-text="t('checklist')"></span></h3>
+      <p class="closure__note" data-empty x-show="!hasPoints" x-text="t('noPoints')"></p>
+      <template x-if="hasPoints">
+        <div x-table-export="checklistTableExport">
+          <table class="dmike-table closure__table">
+            <thead>
+              <tr>
+                <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.project-closure.fields.points.text.help" x-text="t('point')"></span></th>
+                <th class="closure__col-status" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.project-closure.fields.points.status.help" x-text="t('status')"></span></th>
+                <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.project-closure.fields.points.note.help" x-text="t('note')"></span></th>
+                <th class="closure__col-delete"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="p in model.points" :key="p.id">
+                <tr class="dmike-del-btn-host" :data-point="p.id" :data-status="statusOf(p.id)">
+                  <td>
+                    <template x-if="isOwn(p)">
+                      <textarea class="field field--sm field--ghost closure__text" rows="1" x-model="p.text" data-help-key="" data-field="point" :aria-label="t('point')"></textarea>
+                    </template>
+                    <template x-if="!isOwn(p)">
+                      <span class="closure__provided" data-provided x-text="textOf(p)"></span>
+                    </template>
+                  </td>
+                  <td>
+                    <select class="field field--sm field--ghost" x-field="p.status" data-help-key="" data-field="status" :aria-label="t('status')">
+                      <option value="open" x-text="t('status_open')"></option>
+                      <option value="done" x-text="t('status_done')"></option>
+                      <option value="notApplicable" x-text="t('status_notApplicable')"></option>
+                    </select>
+                  </td>
+                  <td><textarea class="field field--sm field--ghost closure__text" rows="1" x-model="p.note" data-help-key="" data-field="note" :placeholder="notePlaceholder(p.id)" :aria-label="t('note')"></textarea></td>
+                  <td class="closure__col-delete">
+                    <button class="dmike-del-btn" type="button" data-action="remove-point" data-help-key=""
+                            :title="t('removePoint')" x-command="removePoint" :data-arg-point-id="p.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </template>
+      <form class="closure__add" x-command-form="addPoint" data-help-key="">
+        <input type="text" class="field field--sm" x-param="text" data-help-key="" data-action="new-point" :placeholder="t('newPoint')" :aria-label="t('newPoint')">
+        <button class="btn btn--secondary btn--sm context-help-anchor--overlay" type="submit" data-action="add-point" data-help-key="modules.project-closure.actions.addPoint.help"
+                :disabled="isPointsFull" :title="pointsTitle" x-text="t('add')"></button>
+      </form>
+    </section>
+
+    <section class="closure__section">
+      <h3 class="closure__title"><span data-help-key="modules.project-closure.fields.acceptance.help" x-text="t('acceptance')"></span></h3>
+      <div class="closure__actions">
+        <label class="closure__note" :for="fieldId('date')" x-show="!isAccepted"><span data-help-key="modules.project-closure.state.acceptDate.help" x-text="t('acceptDate')"></span></label>
+        <input type="date" class="field field--sm closure__date" :id="fieldId('date')" data-field="acceptDate" data-help-key="" x-show="!isAccepted" :value="acceptDate" @change="acceptDateChanged($event)">
+        <button class="btn btn--primary btn--sm context-help-anchor--overlay" type="button" data-action="accept" data-help-key="modules.project-closure.actions.accept.help"
+                x-show="!isAccepted" :disabled="isAcceptLocked" :title="acceptTitle"
+                x-command="accept" :data-arg-date="acceptDate" x-text="t('accept')"></button>
+        <span class="closure__note" role="status" data-message="obstacle" x-show="!isAccepted" x-text="obstacleText"></span>
+        <span data-message="accepted" x-show="isAccepted" x-text="acceptedText"></span>
+        <button class="btn btn--secondary btn--sm context-help-anchor--overlay" type="button" data-action="revoke" data-help-key="modules.project-closure.actions.revokeAcceptance.help"
+                x-show="isAccepted" x-command="revokeAcceptance" x-text="t('revoke')"></button>
+      </div>
+      <p class="closure__warning" role="status" data-message="outdated" x-show="isOutdated" x-text="outdatedText"></p>
+    </section>
+
+    <section class="closure__section">
+      <h3 class="closure__title"><span data-help-key="modules.project-closure.fields.topics.help" x-text="t('topics')"></span></h3>
+      <template x-if="hasTopics">
+        <div x-table-export="topicTableExport">
+          <table class="dmike-table closure__table">
+            <thead>
+              <tr>
+                <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.project-closure.fields.topics.text.help" x-text="t('topic')"></span></th>
+                <th class="closure__col-person" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.project-closure.fields.topics.person.help" x-text="t('person')"></span></th>
+                <th class="closure__col-due" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.project-closure.fields.topics.due.help" x-text="t('due')"></span></th>
+                <th class="closure__col-delete"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="x in model.topics" :key="x.id">
+                <tr class="dmike-del-btn-host" :data-topic="x.id">
+                  <td><textarea class="field field--sm field--ghost closure__text" rows="1" x-model="x.text" data-help-key="" data-field="topic" :aria-label="t('topic')"></textarea></td>
+                  <td><input type="text" class="field field--sm field--ghost" x-model="x.person" data-help-key="" data-field="person" :aria-label="t('person')"></td>
+                  <td><input type="date" class="field field--sm field--ghost" x-model.blur.enter="x.due" data-help-key="" data-field="due" :aria-label="t('due')"></td>
+                  <td class="closure__col-delete">
+                    <button class="dmike-del-btn" type="button" data-action="remove-topic" data-help-key=""
+                            :title="t('removeTopic')" x-command="removeTopic" :data-arg-topic-id="x.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </template>
+      <form class="closure__add" x-command-form="addTopic" data-help-key="">
+        <input type="text" class="field field--sm" x-param="text" data-help-key="" data-action="new-topic" :placeholder="t('newTopic')" :aria-label="t('newTopic')">
+        <button class="btn btn--secondary btn--sm context-help-anchor--overlay" type="submit" data-action="add-topic" data-help-key="modules.project-closure.actions.addTopic.help"
+                :disabled="isTopicsFull" :title="topicsTitle" x-text="t('add')"></button>
+      </form>
+      <div class="closure__actions">
+        <button class="btn btn--secondary btn--sm context-help-anchor--overlay" type="button" data-action="to-todo" data-help-key="modules.project-closure.asyncTasks.toTodo.help"
+                :disabled="isHandoverLocked" :title="handoverBlocked" @click="handOver()" x-text="t('toTodo')"></button>
+      </div>
+    </section>
+  </div>
+</section>

@@ -1,0 +1,65 @@
+{
+  "$schema": "../../../../../schemas/module-help.schema.json",
+  "sections": {
+    "methodology": {
+      "title": "Method",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "An improvement project is over when the new process runs without the project team. For that, somebody has to take over the process who is responsible for it permanently: the {{term:prozesseigner}}."
+        },
+        {
+          "type": "definition",
+          "term": "Checklist",
+          "content": "Statements that should be true before the hand-over. Nine are provided, you can add your own. What does not fit is removed or marked as not applicable with a reason."
+        },
+        {
+          "type": "definition",
+          "term": "Acceptance",
+          "content": "The process owner agrees to take over. The app records name and date; the signature goes on the hand-over record."
+        },
+        {
+          "type": "definition",
+          "term": "Open topics",
+          "content": "Ideas and remaining work that no longer belong to the project. With a person and a due date they go to the task list."
+        }
+      ]
+    },
+    "example": {
+      "title": "Procedure",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Write down what is handed over and who takes it over.",
+            "Go through the checklist together with the process owner and note for every point that is done where the evidence is.",
+            "Collect open topics, each with a person, and hand them to the task list.",
+            "Record the acceptance as soon as no point is open.",
+            "Export the hand-over record as HTML, print it and have it signed."
+          ]
+        }
+      ]
+    },
+    "pitfalls": {
+      "title": "Limits and pitfalls",
+      "blocks": [
+        {
+          "type": "pitfall",
+          "content": "A control chart in the project does not mean that somebody keeps the chart. Ask the process owner who fills it in and when."
+        },
+        {
+          "type": "pitfall",
+          "content": "A result right after the change can be chance or initial enthusiasm. Measure long enough before you tick the first point."
+        },
+        {
+          "type": "pitfall",
+          "content": "Open topics are no substitute for open points. What the process owner needs to run the process belongs in the checklist."
+        },
+        {
+          "type": "pitfall",
+          "content": "The recorded acceptance is a note, not an electronic signature."
+        }
+      ]
+    }
+  }
+}

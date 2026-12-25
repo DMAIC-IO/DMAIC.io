@@ -1061,6 +1061,11 @@
       "file": "terms/swimlane.json"
     },
     {
+      "id": "prozesseigner",
+      "category": "methodology",
+      "file": "terms/prozesseigner.json"
+    },
+    {
       "id": "lessons-learned",
       "category": "methodology",
       "file": "terms/lessons-learned.json"

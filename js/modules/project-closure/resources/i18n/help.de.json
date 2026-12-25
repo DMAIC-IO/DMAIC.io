@@ -1,0 +1,65 @@
+{
+  "$schema": "../../../../../schemas/module-help.schema.json",
+  "sections": {
+    "methodology": {
+      "title": "Methodik",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "Ein Verbesserungsprojekt ist zu Ende, wenn der neue Ablauf ohne das Projektteam läuft. Dafür muss jemand den Prozess übernehmen, der ihn auch dauerhaft verantwortet: der {{term:prozesseigner}}."
+        },
+        {
+          "type": "definition",
+          "term": "Checkliste",
+          "content": "Aussagen, die vor der Übergabe stimmen sollen. Neun sind vorgegeben, eigene kommen dazu. Was nicht passt, wird entfernt oder mit Grund als nicht zutreffend markiert."
+        },
+        {
+          "type": "definition",
+          "term": "Abnahme",
+          "content": "Der Prozesseigner stimmt der Übernahme zu. Die App hält Name und Datum fest; unterschrieben wird auf dem Übergabeprotokoll."
+        },
+        {
+          "type": "definition",
+          "term": "Offene Themen",
+          "content": "Ideen und Restarbeiten, die nicht mehr zum Projekt gehören. Mit Person und Termin gehen sie in die Aufgabenliste."
+        }
+      ]
+    },
+    "example": {
+      "title": "Vorgehen",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Schreiben Sie auf, was übergeben wird und wer es übernimmt.",
+            "Gehen Sie die Checkliste gemeinsam mit dem Prozesseigner durch und notieren Sie zu jedem erledigten Punkt, wo der Nachweis steht.",
+            "Sammeln Sie offene Themen, jedes mit einer Person, und übergeben Sie sie an die Aufgabenliste.",
+            "Tragen Sie die Abnahme ein, sobald kein Punkt mehr offen ist.",
+            "Exportieren Sie das Übergabeprotokoll als HTML, drucken Sie es und lassen Sie es unterschreiben."
+          ]
+        }
+      ]
+    },
+    "pitfalls": {
+      "title": "Grenzen und Fallstricke",
+      "blocks": [
+        {
+          "type": "pitfall",
+          "content": "Ein Regelkarten-Modul im Projekt heißt nicht, dass jemand die Karte führt. Fragen Sie den Prozesseigner, wer sie wann ausfüllt."
+        },
+        {
+          "type": "pitfall",
+          "content": "Ein Ergebnis direkt nach der Umstellung kann Zufall oder Anfangsschwung sein. Messen Sie lange genug, bevor Sie den ersten Punkt abhaken."
+        },
+        {
+          "type": "pitfall",
+          "content": "Offene Themen ersetzen keine offenen Punkte. Was der Prozesseigner für den Betrieb braucht, gehört in die Checkliste."
+        },
+        {
+          "type": "pitfall",
+          "content": "Die eingetragene Abnahme ist eine Notiz und keine elektronische Unterschrift."
+        }
+      ]
+    }
+  }
+}

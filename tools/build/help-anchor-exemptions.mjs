@@ -283,6 +283,10 @@ export const HELP_ANCHOR_EXEMPTIONS = {
     { name: 'actions.moveCard', reason: 'drag handle per card, no label; its title says what it does' },
     { name: 'fields.groups', reason: 'the boxes themselves; the heading explains the names (fields.groups.name)' },
   ],
+  'project-closure': [
+    { name: 'actions.removePoint', reason: 'delete button per point; a question mark per point would be noise' },
+    { name: 'actions.removeTopic', reason: 'delete button per topic; a question mark per topic would be noise' },
+  ],
   brainwriting: [
     { name: 'actions.removeIdea', reason: 'delete button per idea; a question mark per idea would be noise' },
     { name: 'actions.removeParticipant', reason: 'delete button per person; a question mark per person would be noise' },

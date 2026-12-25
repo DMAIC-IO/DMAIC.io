@@ -280,6 +280,11 @@
     "description": "Project mandate: problem statement and measurable goals",
     "whenToUse": "At the start of a project, to record the problem, measurable goals and the project organisation — the basis every later phase refers to."
   },
+  "project-closure": {
+    "name": "Project Closure",
+    "description": "Settle what is missing before the project ends, have the process owner accept the process and hand open topics to the task list",
+    "whenToUse": "When the improvement is running and the process is to pass into the responsibility of the process owner — not for recording experience, use lessons learned for that."
+  },
   "raci-matrix": {
     "name": "RACI Matrix",
     "description": "Responsibility Assignment Matrix: roles per activity and stakeholder",

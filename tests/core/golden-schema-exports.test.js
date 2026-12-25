@@ -133,6 +133,7 @@ const ADDED_WITHOUT_BUMP = {
  */
 const ADDED_SINCE_GOLDEN = {
   'affinity-diagram': '2.15.0',
+  'project-closure': '2.15.0',
 };
 
 /** The modules the newest golden has to carry. @returns {string[]} */

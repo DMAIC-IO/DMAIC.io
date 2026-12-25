@@ -28303,6 +28303,334 @@ export const API_REGISTRY = {
       "noCycles"
     ]
   },
+  "project-closure": {
+    "available": true,
+    "schema": true,
+    "actions": {
+      "read": {
+        "params": [
+          {
+            "name": "options",
+            "type": "object",
+            "optional": true,
+            "help": "`{ fields?: string[], rows?: { from: number, to: number } }`"
+          }
+        ],
+        "returns": "ApiRead",
+        "help": "Den vollständigen Lesezustand dieser Instanz liefern."
+      },
+      "addPoint": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addPoint",
+        "keysHelp": "actions.addPoint.params",
+        "keys": {
+          "text": {
+            "type": "string",
+            "help": "",
+            "rules": [
+              "trim",
+              "nonEmpty"
+            ]
+          }
+        }
+      },
+      "removePoint": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removePoint",
+        "keysHelp": "actions.removePoint.params",
+        "keys": {
+          "pointId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "accept": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "accept",
+        "keysHelp": "actions.accept.params",
+        "keys": {
+          "date": {
+            "type": "string",
+            "help": "",
+            "rules": [
+              "date"
+            ]
+          }
+        }
+      },
+      "revokeAcceptance": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "revokeAcceptance",
+        "keysHelp": "actions.revokeAcceptance.params",
+        "keys": {}
+      },
+      "addTopic": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addTopic",
+        "keysHelp": "actions.addTopic.params",
+        "keys": {
+          "text": {
+            "type": "string",
+            "help": "",
+            "rules": [
+              "trim",
+              "nonEmpty"
+            ]
+          }
+        }
+      },
+      "removeTopic": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeTopic",
+        "keysHelp": "actions.removeTopic.params",
+        "keys": {
+          "topicId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "recordHandover": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "recordHandover",
+        "keysHelp": "actions.recordHandover.params",
+        "keys": {
+          "topicId": {
+            "type": "string",
+            "help": ""
+          },
+          "instanceId": {
+            "type": "string",
+            "help": "",
+            "rules": [
+              "nonEmpty"
+            ]
+          },
+          "itemId": {
+            "type": "string",
+            "help": "",
+            "rules": [
+              "nonEmpty"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "help": ""
+          },
+          "person": {
+            "type": "string",
+            "help": ""
+          },
+          "due": {
+            "type": "string",
+            "help": "",
+            "rules": [
+              "date"
+            ]
+          }
+        }
+      },
+      "toTodo": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "toTodo",
+        "keysHelp": "asyncTasks.toTodo.params",
+        "keys": {},
+        "task": "toTodo",
+        "op": "start",
+        "helpKey": "asyncTasks.toTodo.help"
+      },
+      "toTodo.cancel": {
+        "target": "asyncTask",
+        "task": "toTodo",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.toTodo.cancel.help"
+      }
+    },
+    "fields": {
+      "subject": {
+        "type": "string",
+        "help": "",
+        "bulk": false
+      },
+      "handedOverBy": {
+        "type": "string",
+        "help": "",
+        "bulk": false
+      },
+      "processOwner": {
+        "type": "string",
+        "help": "",
+        "bulk": false
+      },
+      "points": {
+        "type": "Array<{ id: string, key: ''|'goal'|'benefit'|'controlPlan'|'reaction'|'documents'|'training'|'access'|'lessons'|'team', text: string, status: 'open'|'done'|'notApplicable', note: string }>",
+        "help": "",
+        "bulk": false
+      },
+      "acceptance": {
+        "type": "{ date: string, processOwner: string }|null",
+        "help": "",
+        "bulk": false
+      },
+      "topics": {
+        "type": "{ id: string, text: string, person: string, due: string }[]",
+        "help": "",
+        "bulk": false
+      },
+      "handovers": {
+        "type": "{ topicId: string, instanceId: string, itemId: string, text: string, person: string, due: string }[]",
+        "help": "",
+        "bulk": false
+      },
+      "summary": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "Summary",
+        "keys": {
+          "total": {
+            "type": "number",
+            "help": "all points"
+          },
+          "done": {
+            "type": "number",
+            "help": "points that are done"
+          },
+          "open": {
+            "type": "number",
+            "help": "points that are open"
+          },
+          "notApplicable": {
+            "type": "number",
+            "help": "points that do not apply"
+          },
+          "unexplained": {
+            "type": "number",
+            "help": "points that do not apply and give no reason"
+          },
+          "topics": {
+            "type": "number",
+            "help": "open topics with a text"
+          },
+          "state": {
+            "type": "'open'|'ready'|'accepted'|'outdated'",
+            "help": "where the closure stands"
+          }
+        }
+      },
+      "asyncTasks": {
+        "type": "object",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      }
+    },
+    "asyncTasks": [
+      {
+        "name": "toTodo",
+        "auto": false,
+        "params": []
+      }
+    ],
+    "viewFields": [],
+    "settable": [
+      "subject",
+      "handedOverBy",
+      "processOwner",
+      "points",
+      "topics"
+    ],
+    "invariants": [
+      "uniquePointIds",
+      "uniqueKeys",
+      "uniqueTopicIds"
+    ]
+  },
   "raci-matrix": {
     "available": true,
     "schema": true,
@@ -39762,4 +40090,4 @@ export const API_REGISTRY = {
 };
 
 /** Abdeckung als Zahl: n von m Modulen über die API verfügbar. */
-export const API_COVERAGE = {"total":86,"available":86};
+export const API_COVERAGE = {"total":87,"available":87};

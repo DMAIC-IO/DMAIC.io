@@ -165,6 +165,7 @@
   "module.process-capability": "lucide:chart-column",
   "module.process-map": "lucide:git-branch",
   "module.project-charter": "lucide:clipboard-check",
+  "module.project-closure": "lucide:handshake",
   "module.raci-matrix": "lucide:users",
   "module.random-generator": "lucide:dices",
   "module.rare-event-chart": "lucide:activity",
