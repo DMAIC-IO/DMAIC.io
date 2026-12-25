@@ -30,6 +30,7 @@ import { defaultActiveTerms, termValue, compareTermIds, parseTermId } from '../.
 
 import { decimalOr } from '../../../core/parse-decimal.js';
 import { computeVIF } from '../../../engines/vif-engine.js';
+import { errorDegreesOfFreedom, coefficientVariances } from '../../../engines/split-plot-power-engine.js';
 import { computeDesignEfficiency } from '../../../engines/design-efficiency-engine.js';
 import { GENERATORS } from './tables.js';
 import { fractionGenerators } from './designs/fraction.js';
@@ -162,10 +163,19 @@ export { computeDesignEfficiency };
  */
 
 /**
+ * @typedef {object} PowerOptions
+ * @property {string[]} [terms] - canonical model terms without the intercept
+ * @property {Array<[number, number]>} [excludedInteractions]
+ * @property {number} [dfError]
+ * @property {number} [variance]
+ */
+
+/**
  * Compute the statistical power to detect an effect of a given size.
  *
  * Exact noncentral F (matches Minitab):
- *   λ = n × (delta/sigma)^2 / 4   (noncentrality parameter for one main effect)
+ *   λ = (delta/sigma)^2 / 4 / v   (v = variance of the coefficient in units of the error)
+ *   In a two-level design with orthogonal columns v = 1/n, so λ = n × (delta/sigma)^2 / 4.
  *   F_crit = F⁻¹(1 − α; 1, df_error)
  *   Power = P(F > F_crit | F ~ F(1, df_error, λ))
  * A saturated model (df_error ≤ 0) has no error term; power is then null.
@@ -174,9 +184,11 @@ export { computeDesignEfficiency };
  * @param {number} k - Number of factors
  * @param {number[]} effectSizes - Array of effect sizes (delta/sigma) to evaluate
  * @param {number} [alpha=0.05] - Significance level
- * @param {Array<[number, number]>|{terms: string[]}} [excludedOrOpts] - Legacy: 2FI pairs
+ * @param {Array<[number, number]>|PowerOptions} [excludedOrOpts] - Legacy: 2FI pairs
  *   to omit from the mains + 2FI model. Options form: `{ terms }` — canonical
- *   model terms without the intercept; p = terms.length + 1
+ *   model terms without the intercept; p = terms.length + 1. `dfError` replaces n − p
+ *   where whole plots or blocks take part of it; `variance` is the variance of the
+ *   coefficient in units of the error, default 1/n as in a two-level design
  * @returns {PowerResult[]}
  */
 export function computePowerAnalysis(n, k, effectSizes = [0.5, 1.0, 1.5, 2.0], alpha = 0.05, excludedOrOpts) {
@@ -186,7 +198,7 @@ export function computePowerAnalysis(n, k, effectSizes = [0.5, 1.0, 1.5, 2.0], a
   // df_error = n - p (where p = number of model terms)
   // F = MS_effect / MS_error
 
-  const opts = /** @type {{ terms?: string[], excludedInteractions?: Array<[number, number]> }} */ ((excludedOrOpts && !Array.isArray(excludedOrOpts))
+  const opts = /** @type {PowerOptions} */ ((excludedOrOpts && !Array.isArray(excludedOrOpts))
     ? excludedOrOpts
     : { excludedInteractions: excludedOrOpts });
   const p = Array.isArray(opts.terms)
@@ -196,13 +208,13 @@ export function computePowerAnalysis(n, k, effectSizes = [0.5, 1.0, 1.5, 2.0], a
       { interactions: true, excludedInteractions: opts.excludedInteractions },
     ).termNames.length;
   const dfEffect = 1;
-  const dfError = n - p;
+  const dfError = opts.dfError ?? n - p;
 
   // Saturated model: no residual df, so no F-test and no power.
   const fCrit = dfError > 0 ? fDistQuantile(1 - alpha, dfEffect, dfError) : null;
 
   return effectSizes.map(es => {
-    const lambda = n * es * es / 4;
+    const lambda = opts.variance === undefined ? n * es * es / 4 : es * es / 4 / opts.variance;
     const power = fCrit === null
       ? null
       : 1 - noncentralFCDF(fCrit, dfEffect, dfError, lambda);
@@ -238,9 +250,73 @@ export function powerDisplay(power) {
  * @property {{ aliases: object[], generatorStrings: string[], definingRelation: string[] }} aliasStructure
  * @property {{ term: string, vif: number }[]} vif
  * @property {import('../../../engines/design-efficiency-engine.js').DesignEfficiency} efficiency
- * @property {PowerResult[]} power
+ * @property {PowerResult[]} power - for a main effect tested against the error between runs
+ * @property {PowerGroup[]} [powerGroups] - all kinds of terms and errors, only if their power differs
  * @property {Array<{ id: string, with: string[] }>} aliasedTerms - Model terms the design cannot estimate
  */
+
+/**
+ * Power of the terms that share one error and one precision.
+ * @typedef {object} PowerGroup
+ * @property {'run'|'wholePlot'} error - what the terms are tested against
+ * @property {Array<'main'|'interaction'|'quadratic'>} kinds - kinds of terms with this power
+ * @property {string[]} terms - canonical ids
+ * @property {number} [varianceRatio] - assumed variance between whole plots over the one between runs; whole plots only
+ * @property {PowerResult[]} rows - for the least precise term of a kind; the effect is twice the coefficient
+ */
+
+/** Effect sizes of the power table, in multiples of the standard deviation between runs. */
+const POWER_EFFECTS = Object.freeze([0.5, 1.0, 1.5, 2.0, 3.0]);
+
+/** Kinds of terms in the order of the power table, with the tag of `parseTermId`. */
+const POWER_KINDS = Object.freeze(/** @type {const} */ ([['main', 'main'], ['interaction', 'ix'], ['quadratic', 'quad']]));
+
+/** Relative difference below which two variances or powers count as equal. */
+const SAME = 1e-9;
+
+/**
+ * Power per error and kind of terms, from the model matrix the design really has. Runs in the middle carry nothing
+ * for a main effect, so the number of runs alone would promise too much. Terms that are constant within every whole
+ * plot are tested against the whole plot error. Kinds with equal power share a group.
+ * @param {number[][]} codedMatrix
+ * @param {string[]} terms - estimable canonical terms
+ * @param {number} alpha
+ * @param {{ wholePlotIds?: number[]|null, blockIds?: number[]|null, varianceRatio?: number }} runs
+ * @returns {PowerGroup[]} whole plots first; empty for a singular model
+ */
+function powerGroups(codedMatrix, terms, alpha, { wholePlotIds = null, blockIds = null, varianceRatio = 1 }) {
+  const n = codedMatrix.length;
+  const X = codedMatrix.map((row) => [1, ...terms.map((id) => termValue(id, row))]);
+  const df = errorDegreesOfFreedom(X, { wholePlots: wholePlotIds, blocks: blockIds });
+  const variances = coefficientVariances(X, wholePlotIds, varianceRatio, blockIds);
+  if (!variances) return [];
+  /** @type {Map<number, number>} */
+  const first = new Map();
+  wholePlotIds?.forEach((w, i) => { if (!first.has(w)) first.set(w, i); });
+  const between = terms.map((_, j) => wholePlotIds !== null
+    && X.every((row, i) => row[j + 1] === X[/** @type {number} */ (first.get(wholePlotIds[i]))][j + 1]));
+
+  /** @type {PowerGroup[]} */
+  const groups = [];
+  for (const error of /** @type {const} */ (['wholePlot', 'run'])) {
+    const dfError = error === 'run' ? df.within : df.wholePlot ?? 0;
+    for (const [kind, tag] of POWER_KINDS) {
+      const own = terms.flatMap((id, j) => (between[j] === (error === 'wholePlot') && parseTermId(id)?.kind === tag ? [j] : []));
+      if (!own.length) continue;
+      const variance = Math.max(...own.map((j) => variances[j + 1]));
+      // Two orthogonal levels: the closed form n·δ²/4, free of the rounding of the inverse.
+      const exact = Math.abs(variance * n - 1) < SAME ? {} : { variance };
+      const rows = computePowerAnalysis(n, codedMatrix[0].length, [...POWER_EFFECTS], alpha, { terms, dfError, ...exact });
+      const ids = own.map((j) => terms[j]);
+      const same = groups.find((g) => g.error === error && g.rows.every((r, i) => Math.abs((r.power ?? 0) - (rows[i].power ?? 0)) < SAME));
+      if (same) {
+        same.kinds.push(kind);
+        same.terms.push(...ids);
+      } else groups.push({ error, kinds: [kind], terms: ids, ...(error === 'wholePlot' ? { varianceRatio } : {}), rows });
+    }
+  }
+  return groups;
+}
 
 /** Two-sided significance level of the EVOP error limit, per effect. */
 const EVOP_ALPHA = 0.05;
@@ -280,18 +356,27 @@ function estimableModel(codedMatrix, terms, phaseColumns = []) {
  * @param {string[]} [opts.terms] - Canonical model terms (designModelTerms);
  *   default mains + all 2FI. Only the estimable subset (estimableTerms) enters
  *   VIF / efficiency / power; the rest is reported as `aliasedTerms`.
+ * @param {number[]|null} [opts.wholePlotIds] - whole plot of each run; the power then has two errors
+ * @param {number[]|null} [opts.blockIds] - block of each run; blocks cost degrees of freedom
+ * @param {number} [opts.varianceRatio] - assumed variance between whole plots over the one between runs, default 1
  * @returns {DesignEvaluation}
  */
 export function evaluateDesign(codedMatrix, k, p, designType, alpha = 0.05, opts = {}) {
-  const n = codedMatrix.length;
   const { terms, aliased } = estimableModel(codedMatrix, opts.terms);
 
   const aliasStructure = computeAliasStructure(k, p, designType, designType === 'frac' ? fractionGenerators(codedMatrix, p) : null);
   const vif = computeVIF(codedMatrix, { terms });
   const efficiency = computeDesignEfficiency(codedMatrix, { terms });
-  const power = computePowerAnalysis(n, k, [0.5, 1.0, 1.5, 2.0, 3.0], alpha, { terms });
+  const groups = powerGroups(codedMatrix, terms, alpha, opts);
 
-  return { aliasStructure, vif, efficiency, power, aliasedTerms: aliased };
+  return {
+    aliasStructure,
+    vif,
+    efficiency,
+    power: groups.find((g) => g.error === 'run')?.rows ?? [],
+    ...(groups.length > 1 ? { powerGroups: groups } : {}),
+    aliasedTerms: aliased,
+  };
 }
 
 // ═══════════════════════════════════════════════════════════════════════

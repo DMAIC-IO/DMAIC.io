@@ -14995,7 +14995,7 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "options": {
-        "type": "{ randomize: boolean, centerPoints: boolean, replicates: number, blockReplicates?: boolean, blocksPerReplicate?: number, alphaType: 'rotatable'|'face-centered'|'spherical', ccdCenterPoints: number, bbCenterPoints: number, taguchiArray: string, optimalRuns: number, optimalActiveTerms: string[]|null, forbiddenVertices: Array<Array<number|null>> }",
+        "type": "{ randomize: boolean, centerPoints: boolean, replicates: number, blockReplicates?: boolean, blocksPerReplicate?: number, wholePlotVarianceRatio?: number|null, alphaType: 'rotatable'|'face-centered'|'spherical', ccdCenterPoints: number, bbCenterPoints: number, taguchiArray: string, optimalRuns: number, optimalActiveTerms: string[]|null, forbiddenVertices: Array<Array<number|null>> }",
         "help": "",
         "bulk": false
       },
@@ -15053,7 +15053,7 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "projectPhases": {
-        "type": "Array<{ cycleNumber: number, doeName: string, factors: Array<{ id: number, name: string, unit: string, kind: 'continuous'|'categorical', levels: string[], hardToChange?: boolean }>, responses: { name: string, unit: string }[], designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt', options: { randomize: boolean, centerPoints: boolean, replicates: number, blockReplicates?: boolean, blocksPerReplicate?: number, alphaType: 'rotatable'|'face-centered'|'spherical', ccdCenterPoints: number, bbCenterPoints: number, taguchiArray: string, optimalRuns: number, optimalActiveTerms: string[]|null, forbiddenVertices: Array<Array<number|null>> }, design: { codedMatrix: number[][], actualMatrix: string[][], stdOrder: number[], runOrder: number[], replicateIds: number[], wholePlotIds?: number[], blockIds?: number[], resolution: string, p: number, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt', sourceResponseSeeds?: Array<Array<number|null>>, sourceRowCount?: number, configSignature: string }|null, worksheetRef: { instanceId: string, sheetId: string, factorColumnIds: string[], responseColumnIds: string[], meanColumnIds: string[], lnVarColumnIds: string[], runOrderColumnId: string|null, stdOrderColumnId: string|null, wholePlotColumnId?: string, blockColumnId?: string, designSignature: string|null, snapshot: { name: string, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt'|null, factors: Array<{ name: string, kind: 'continuous'|'categorical', unit: string|null, levels: string[]|null }>, plannedTerms: { linear: boolean, terms: string[], blockColumn: boolean }, aliasing: { aliases: { term: string, aliasedWith: string[] }[], generatorStrings: string[], definingRelation: string[] }|null, centerPointRows: number[], replicateGroups: number[][], responses: Array<{ name: string, unit: string|null }> }|null }|null, decision: 'recenter'|'repeat'|'stop'|null, completedAt: string|null, yValues: Array<Array<number|null>>|null, selectedRes?: { k: number, runs: number, res: string, p: number }|null, selectedPBIdx?: number|null, sourceWorksheet?: { instanceId: string, sheetId: string }|null, seed?: number }>",
+        "type": "Array<{ cycleNumber: number, doeName: string, factors: Array<{ id: number, name: string, unit: string, kind: 'continuous'|'categorical', levels: string[], hardToChange?: boolean }>, responses: { name: string, unit: string }[], designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt', options: { randomize: boolean, centerPoints: boolean, replicates: number, blockReplicates?: boolean, blocksPerReplicate?: number, wholePlotVarianceRatio?: number|null, alphaType: 'rotatable'|'face-centered'|'spherical', ccdCenterPoints: number, bbCenterPoints: number, taguchiArray: string, optimalRuns: number, optimalActiveTerms: string[]|null, forbiddenVertices: Array<Array<number|null>> }, design: { codedMatrix: number[][], actualMatrix: string[][], stdOrder: number[], runOrder: number[], replicateIds: number[], wholePlotIds?: number[], blockIds?: number[], resolution: string, p: number, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt', sourceResponseSeeds?: Array<Array<number|null>>, sourceRowCount?: number, configSignature: string }|null, worksheetRef: { instanceId: string, sheetId: string, factorColumnIds: string[], responseColumnIds: string[], meanColumnIds: string[], lnVarColumnIds: string[], runOrderColumnId: string|null, stdOrderColumnId: string|null, wholePlotColumnId?: string, blockColumnId?: string, designSignature: string|null, snapshot: { name: string, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt'|null, factors: Array<{ name: string, kind: 'continuous'|'categorical', unit: string|null, levels: string[]|null }>, plannedTerms: { linear: boolean, terms: string[], blockColumn: boolean }, aliasing: { aliases: { term: string, aliasedWith: string[] }[], generatorStrings: string[], definingRelation: string[] }|null, centerPointRows: number[], replicateGroups: number[][], responses: Array<{ name: string, unit: string|null }> }|null }|null, decision: 'recenter'|'repeat'|'stop'|null, completedAt: string|null, yValues: Array<Array<number|null>>|null, selectedRes?: { k: number, runs: number, res: string, p: number }|null, selectedPBIdx?: number|null, sourceWorksheet?: { instanceId: string, sheetId: string }|null, seed?: number }>",
         "help": "",
         "bulk": false,
         "omit": [
@@ -15126,7 +15126,36 @@ export const API_REGISTRY = {
           },
           "power": {
             "type": "Array<{ effectSize: number, power: number|null, dfError: number }>",
-            "help": "per effect size, power null without error degrees of freedom"
+            "help": "per effect size, for the least precise main effect; power null without error degrees of freedom. In a split-plot design for the factors that change from run to run"
+          },
+          "powerGroups": {
+            "type": "PowerGroup[]",
+            "help": "power per error and kind of terms, only if it differs",
+            "optional": true,
+            "keysOf": "PowerGroup",
+            "keys": {
+              "error": {
+                "type": "'run'|'wholePlot'",
+                "help": "tested against the error between runs or between whole plots"
+              },
+              "kinds": {
+                "type": "Array<'main'|'interaction'|'quadratic'>",
+                "help": "kinds of terms with this power"
+              },
+              "terms": {
+                "type": "string[]",
+                "help": "these terms as letters (\"A\", \"AB\", \"A²\")"
+              },
+              "varianceRatio": {
+                "type": "number",
+                "help": "assumed variance between whole plots over the one between runs; whole plots only",
+                "optional": true
+              },
+              "rows": {
+                "type": "Array<{ effectSize: number, power: number|null, dfError: number }>",
+                "help": "per effect size, for the least precise term; power null without degrees of freedom"
+              }
+            }
           }
         }
       },

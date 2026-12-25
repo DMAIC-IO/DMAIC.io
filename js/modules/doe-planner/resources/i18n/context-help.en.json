@@ -54,6 +54,9 @@
       "blocksPerReplicate": {
         "help": "Splits every replicate into this many blocks when it does not fit into one day or one batch: 2, 4, 8 and so on, up to 64. In return some interactions coincide with the differences between the blocks and can no longer be estimated; the plan names them. Main effects are always kept, two-factor interactions as far as possible. With center points every block gets 3. Only for full and fractional factorial designs with two levels per factor and without hard-to-change factors; wins over blockReplicates."
       },
+      "wholePlotVarianceRatio": {
+        "help": "The assumed ratio of the variance between whole plots to the variance between runs, a number from 0 to 1000; 1 when absent. Only for the power, mainly of the hard-to-change factors: the higher, the lower. Changes neither the design nor the analysis."
+      },
       "alphaType": {
         "help": "The axial distance α of the central composite design: rotatable (equal prediction quality in all directions), face-centered (α = 1, three levels per factor) or spherical (α = √k)."
       },
@@ -670,7 +673,15 @@
       "efficiency": "D-, A- and G-efficiency in percent, condition number and largest leverage.",
       "vif": "VIF measures how much a coefficient's variance is inflated due to correlation with other predictors. VIF=1 = perfectly orthogonal. VIF>5 = concerning → adjust the design (add more runs or choose a higher resolution). VIF>10 = severe multicollinearity → fundamentally change the design, or drop the confounded terms from the model during regression analysis.\n\nVariance inflation factor per model term; 1 means independent, above 10 strongly confounded.",
       "alias": "Shows which effects are confounded (aliased) in a fractional factorial design. Aliased effects cannot be estimated independently.\n\nGenerators and, per term, the terms it is confounded with; absent without confounding.",
-      "power": "Statistical power: probability of detecting an effect of a given size. Power ≥ 80% is generally considered adequate.\n\nPower per effect size; empty without error degrees of freedom."
+      "power": "Statistical power: probability of detecting an effect of a given size. Power ≥ 80% is generally considered adequate.\n\nPower per effect size; empty without error degrees of freedom.\n\nThe values hold for the least precise main effect; runs in the middle add nothing to it. With hard-to-change factors they hold for the other factors. Degrees of freedom that blocks and whole plots cost are taken off.",
+      "powerGroups": "The power per error and kind of terms; absent if it is the same for all terms."
+    },
+    "PowerGroup": {
+      "error": "What the terms are tested against: run (error between runs) or wholePlot (whole plot error of the hard-to-change factors).",
+      "kinds": "The kinds of terms with this power: main (main effects), interaction (interactions), quadratic (quadratic terms).",
+      "terms": "The terms of the group as letters, for example A, AB or A².",
+      "varianceRatio": "The assumed ratio of the variance between whole plots to the variance between runs; only for wholePlot.",
+      "rows": "Power per effect size for the least precise term; empty without degrees of freedom for the error. The effect is twice the coefficient."
     },
     "SplitPlot": {
       "wholePlots": "The number of whole plots.",

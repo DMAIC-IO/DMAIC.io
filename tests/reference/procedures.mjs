@@ -20,6 +20,7 @@ export const PROCEDURES = [
   { id: 'area-between-edges', engine: 'area-between', fixtures: fx('regression/area-between') },
   { id: 'split-plot', engine: 'split-plot-engine', fixtures: fx('doe/split-plot') },
   { id: 'split-plot-reml', engine: 'split-plot-reml-engine', fixtures: fx('doe/split-plot-reml') },
+  { id: 'split-plot-power', engine: 'split-plot-power-engine', fixtures: fx('doe/split-plot-power') },
   { id: 'block-confounding', engine: 'block-confounding-engine', fixtures: fx('doe/block-confounding') },
   { id: 'fraction-catalogue', engine: null, fixtures: fx('doe/fraction-catalogue') }, // table in doe-planner/domain/tables.js
   { id: 'nested-reml', engine: 'nested-reml-engine', fixtures: fx('doe/nested-reml') },

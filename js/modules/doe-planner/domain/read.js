@@ -9,9 +9,11 @@ import { checkConfig, designOf, plannedRuns } from './designs/registry.js';
 import { evaluateDesign, computeDispersionAnalysis, computeEVOPEffects, evopSetting } from './analysis.js';
 import { designSignature } from './signatures.js';
 import { actualRows, modelTerms, isOptimal, letter } from './design.js';
+import { varianceRatioOf } from './split-plot.js';
 import { runRows } from './runtable.js';
 import { numberOf } from './source.js';
 import { readSheet, readColumn } from '../../../core/source-columns.js';
+import { parseTermId } from '../../../engines/doe-terms.js';
 
 /**
  * The reader of the worksheets (`core/source.js`).
@@ -102,17 +104,26 @@ export function summaryOf(m, pending) {
   };
 }
 
+/** @param {string} id canonical term @returns {string} its factors as letters: "A", "AB", "A²" */
+function termLetters(id) {
+  const { kind = '', factors = [] } = parseTermId(id) ?? {};
+  return factors.map(letter).join('') + (kind === 'quad' ? '²' : '');
+}
+
 /**
  * Evaluation of the design in its read form: efficiency, VIF, aliasing, power.
  * @param {any} m planner model
  * @param {boolean} pending
  * @returns {{ efficiency: object|null, vif: object[], alias: { generators: string[],
- *   aliases: Array<{ term: string, aliasedWith: string[] }> }|null, power: object[] }|null} null without a current design
+ *   aliases: Array<{ term: string, aliasedWith: string[] }> }|null, power: object[],
+ *   powerGroups?: object[] }|null} null without a current design
  */
 export function evaluationOf(m, pending) {
   if (pending || !m.design) return null;
   const d = m.design;
-  const ev = evaluateDesign(d.codedMatrix, m.factors.length, d.p, d.designType, 0.05, { terms: modelTerms(m, d) });
+  const ev = evaluateDesign(d.codedMatrix, m.factors.length, d.p, d.designType, 0.05, {
+    terms: modelTerms(m, d), wholePlotIds: d.wholePlotIds, blockIds: d.blockIds, varianceRatio: varianceRatioOf(m),
+  });
   const al = ev.aliasStructure;
   return {
     efficiency: ev.efficiency ?? null,
@@ -122,6 +133,7 @@ export function evaluationOf(m, pending) {
       aliases: (al.aliases || []).map((a) => ({ term: a.term, aliasedWith: [...a.aliasedWith] })),
     } : null,
     power: ev.power ?? [],
+    ...(ev.powerGroups ? { powerGroups: ev.powerGroups.map((g) => ({ ...g, terms: g.terms.map(termLetters) })) } : {}),
   };
 }
 

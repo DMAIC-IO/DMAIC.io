@@ -54,6 +54,9 @@
       "blocksPerReplicate": {
         "help": "Verteilt jede Replikation auf so viele Blöcke, wenn sie nicht an einem Tag oder mit einer Charge zu schaffen ist: 2, 4, 8 und so weiter, bis 64. Dafür fallen einige Wechselwirkungen mit den Unterschieden zwischen den Blöcken zusammen und sind nicht mehr schätzbar; der Plan nennt sie. Haupteffekte bleiben immer erhalten, Zweifach-Wechselwirkungen so weit wie möglich. Mit Zentralpunkten bekommt jeder Block 3. Nur bei voll- und teilfaktoriellen Plänen mit zwei Stufen je Faktor und ohne schwer änderbare Faktoren; geht vor blockReplicates."
       },
+      "wholePlotVarianceRatio": {
+        "help": "Das angenommene Verhältnis der Varianz zwischen Whole Plots zur Varianz zwischen Läufen, eine Zahl von 0 bis 1000; ohne Angabe gilt 1. Nur für die Power, vor allem der schwer änderbaren Faktoren: je höher, desto geringer. Ändert weder den Plan noch die Auswertung."
+      },
       "alphaType": {
         "help": "Der Sternpunktabstand α des Central-Composite-Plans: rotatable (gleiche Vorhersagegüte in alle Richtungen), face-centered (α = 1, drei Stufen je Faktor) oder spherical (α = √k)."
       },
@@ -670,7 +673,15 @@
       "efficiency": "D-, A- und G-Effizienz in Prozent, Konditionszahl und größte Hebelwirkung.",
       "vif": "VIF misst, wie stark ein Effekt durch Korrelation mit anderen Effekten aufgeblasen wird. VIF=1 = perfekt orthogonal. VIF>5 = problematisch → Design anpassen (mehr Runs hinzufügen oder höhere Auflösung wählen). VIF>10 = starke Multikollinearität → Design grundlegend ändern oder konfundierte Terme bei der späteren Regressionsanalyse gezielt aus dem Modell entfernen.\n\nVarianzinflationsfaktor je Modellterm; 1 heißt unabhängig, über 10 stark vermengt.",
       "alias": "Zeigt, welche Effekte im teilfaktoriellen Plan nicht voneinander trennbar sind. Vermengte Effekte können nicht unabhängig geschätzt werden.\n\nGeneratoren und je Term die Terme, mit denen er vermengt ist; fehlt ohne Vermengung.",
-      "power": "Statistische Power: Wahrscheinlichkeit, einen Effekt gegebener Größe zu erkennen. Power >= 80% gilt als ausreichend.\n\nTrennschärfe je Effektgröße; ohne Freiheitsgrade für den Fehler bleibt sie leer."
+      "power": "Statistische Power: Wahrscheinlichkeit, einen Effekt gegebener Größe zu erkennen. Power >= 80% gilt als ausreichend.\n\nTrennschärfe je Effektgröße; ohne Freiheitsgrade für den Fehler bleibt sie leer.\n\nDie Werte gelten für den Haupteffekt, der sich am ungenauesten schätzen lässt; Läufe in der Mitte tragen dazu nichts bei. Mit schwer änderbaren Faktoren gelten sie für die übrigen Faktoren. Freiheitsgrade, die Blöcke und Whole Plots kosten, sind abgezogen.",
+      "powerGroups": "Die Power je Fehler und Termart; fehlt, wenn sie für alle Terme gleich ist."
+    },
+    "PowerGroup": {
+      "error": "Wogegen die Terme geprüft werden: run (Fehler zwischen Läufen) oder wholePlot (Whole-Plot-Fehler der schwer änderbaren Faktoren).",
+      "kinds": "Die Termarten mit dieser Power: main (Haupteffekte), interaction (Wechselwirkungen), quadratic (quadratische Terme).",
+      "terms": "Die Terme der Gruppe als Buchstaben, zum Beispiel A, AB oder A².",
+      "varianceRatio": "Das angenommene Verhältnis der Varianz zwischen Whole Plots zur Varianz zwischen Läufen; nur bei wholePlot.",
+      "rows": "Power je Effektgröße für den Term, der sich am ungenauesten schätzen lässt; leer ohne Freiheitsgrade für den Fehler. Der Effekt ist das Doppelte des Koeffizienten."
     },
     "SplitPlot": {
       "wholePlots": "Die Zahl der Whole Plots.",

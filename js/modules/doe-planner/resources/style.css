@@ -1451,11 +1451,29 @@
 }
 
 /* --- Power Table --- */
+.doe__power-part + .doe__power-part {
+  margin-top: var(--spacing-md);
+}
+
+.doe__power-part-title {
+  margin: 0 0 var(--spacing-xs);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.doe__variance-ratio-input {
+  max-width: 120px;
+}
+
 .doe__power-table {
   border-collapse: collapse;
   font-size: var(--font-size-sm);
   width: 100%;
   max-width: 400px;
+}
+
+.doe__power-table--kinds {
+  max-width: 800px;
 }
 
 .doe__power-table th {
@@ -1469,6 +1487,16 @@
 .doe__power-table td {
   padding: var(--spacing-xs) var(--spacing-sm);
   border-bottom: var(--border-width) solid var(--color-border-secondary);
+}
+
+.doe__power-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.doe__power-value {
+  min-width: 3.2em;
 }
 
 .doe__power-bar {
@@ -1486,11 +1514,11 @@
 }
 
 .doe__power-good .doe__power-bar-fill { background: var(--color-success); }
-.doe__power-good td:nth-child(2) { color: var(--color-success-text); font-weight: var(--font-weight-semibold); }
+.doe__power-good .doe__power-value { color: var(--color-success-text); font-weight: var(--font-weight-semibold); }
 .doe__power-ok .doe__power-bar-fill { background: var(--color-warning); }
-.doe__power-ok td:nth-child(2) { color: var(--doe-power-ok); }
+.doe__power-ok .doe__power-value { color: var(--doe-power-ok); }
 .doe__power-low .doe__power-bar-fill { background: var(--color-error); }
-.doe__power-low td:nth-child(2) { color: var(--doe-power-low); }
+.doe__power-low .doe__power-value { color: var(--doe-power-low); }
 
 
 /* ===== EVOP Mode ===== */

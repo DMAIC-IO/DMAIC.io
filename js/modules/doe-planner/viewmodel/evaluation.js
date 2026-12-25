@@ -12,6 +12,7 @@
  */
 import { formatNumber } from '../../../core/number-format.js';
 import { powerDisplay } from '../domain/analysis.js';
+import { hardFactors, DEFAULT_VARIANCE_RATIO } from '../domain/split-plot.js';
 
 /**
  * One efficiency card.
@@ -24,12 +25,23 @@ import { powerDisplay } from '../domain/analysis.js';
  */
 
 /**
- * One row of the power table.
- * @typedef {object} PowerRow
- * @property {string} effectSize
- * @property {string} power percent or a dash
+ * One power in the table.
+ * @typedef {object} PowerCell
+ * @property {string} text percent or a dash
  * @property {string} rating class
  * @property {number} width bar width in percent
+ */
+
+/**
+ * The power against one error.
+ * @typedef {object} PowerTable
+ * @property {string} key
+ * @property {string} title '' for the only table
+ * @property {string} desc
+ * @property {string} missing why there is no power; '' with one
+ * @property {string} cls wider with several power columns
+ * @property {string[]} columns headers of the power columns, one per group of kinds
+ * @property {Array<{ effectSize: string, cells: PowerCell[] }>} rows
  */
 
 /**
@@ -43,9 +55,8 @@ import { powerDisplay } from '../domain/analysis.js';
  * @property {boolean} hasAlias
  * @property {string[]} aliasGenerators
  * @property {Array<{ term: string, aliasedWith: string }>} aliasRows
- * @property {PowerRow[]} powerRows
- * @property {boolean} powerSaturated
- * @property {string} powerDesc
+ * @property {PowerTable[]} powerTables one, or two in a split-plot design
+ * @property {string} powerNote what the columns of the tables mean; '' while every table has a single one
  */
 
 /** @param {number} v @returns {string} rating class of an efficiency in percent */
@@ -111,7 +122,13 @@ export const evaluationView = (ctx) => ({
   get hasVif() { return Boolean(this.shownAssessment && (this.shownAssessment.vifMain.length || this.shownAssessment.vifInter.length)); },
 
   /** @returns {boolean} */
-  get hasPower() { return Boolean(this.shownAssessment && this.shownAssessment.powerRows.length); },
+  get hasPower() { return Boolean(this.shownAssessment && this.shownAssessment.powerTables.length); },
+
+  /** @returns {boolean} the power depends on the assumed variance between whole plots */
+  get showVarianceRatio() { return hardFactors(this.model).length > 0; },
+
+  /** @returns {string} the assumption that holds while the field is empty */
+  get varianceRatioDefault() { return formatNumber(DEFAULT_VARIANCE_RATIO, ctx.context.language); },
 
   /** @returns {string} */
   get generatorsLabel() { return `${this.t('generators')}:`; },
@@ -138,8 +155,34 @@ export const evaluationView = (ctx) => ({
       });
       const vifRow = (/** @type {{ term: string, vif: number }} */ v) => ({ term: v.term, vif: num(v.vif, 2), rating: vifClass(v.vif) });
       const al = ev.alias;
-      const power = ev.power;
       const runs = this.model.design ? this.model.design.runOrder.length : '?';
+      const termName = (/** @type {string} */ w) => (w.endsWith('²') ? `${this.interactionName(w[0])}²` : this.interactionName(w));
+      /** @type {any[]} */
+      const groups = ev.powerGroups ?? (ev.power.length ? [{ error: 'run', kinds: ['main'], terms: [], rows: ev.power }] : []);
+      const split = groups.some((g) => g.error === 'wholePlot');
+      const table = (/** @type {'run'|'wholePlot'} */ error, /** @type {string} */ title, /** @type {string} */ desc, /** @type {string} */ missing) => {
+        const own = groups.filter((g) => g.error === error);
+        if (!own.length) return [];
+        const several = own.length > 1;
+        const { rows } = own[0];
+        return [{
+          key: error,
+          title: split ? this.t(title) : '',
+          desc: this.t(desc, { n: runs, dfError: rows[0].dfError ?? '?', alpha: formatNumber(0.05, lang), terms: own.flatMap((g) => g.terms).map(termName).join(', ') }),
+          missing: rows[0].power === null ? this.t(missing) : '',
+          cls: several ? 'doe__power-table--kinds' : '',
+          columns: several ? own.map((g) => g.kinds.map((/** @type {string} */ k) => this.t(`powerKind_${k}`)).join(', ')) : [this.t('power')],
+          rows: rows.map((/** @type {any} */ row, /** @type {number} */ i) => ({
+            effectSize: formatNumber(row.effectSize, lang),
+            cells: own.map((g) => powerDisplay(g.rows[i].power)),
+          })),
+        }];
+      };
+      const quadratic = groups.some((g) => g.kinds.includes('quadratic'));
+      const powerTables = [
+        ...table('wholePlot', 'powerHardTitle', 'powerHardDesc', 'powerNoPlotError'),
+        ...table('run', 'powerOtherTitle', 'powerDesc', 'powerSaturated'),
+      ];
       return {
         cards: eff ? [card('dEff', eff.dEfficiency), card('aEff', eff.aEfficiency), card('gEff', eff.gEfficiency)] : [],
         condNum: eff ? num(eff.conditionNumber, 1) : '',
@@ -149,16 +192,8 @@ export const evaluationView = (ctx) => ({
         hasAlias: Boolean(al && (al.aliases.length > 0 || al.generators.length > 0)),
         aliasGenerators: al ? [...al.generators] : [],
         aliasRows: al ? al.aliases.map((a) => ({ term: a.term, aliasedWith: a.aliasedWith.join(', ') })) : [],
-        powerRows: power.map((row) => {
-          const d = powerDisplay(row.power);
-          return { effectSize: formatNumber(row.effectSize, lang), power: d.text, rating: d.rating, width: d.width };
-        }),
-        powerSaturated: power.length > 0 && power[0].power === null,
-        powerDesc: this.t('powerDesc', {
-          n: runs,
-          dfError: power[0] && power[0].dfError !== null && power[0].dfError !== undefined ? power[0].dfError : '?',
-          alpha: formatNumber(0.05, lang),
-        }),
+        powerTables,
+        powerNote: powerTables.some((p) => p.columns.length > 1) ? this.t(quadratic ? 'powerKindsQuadratic' : 'powerKinds') : '',
       };
     },
   },

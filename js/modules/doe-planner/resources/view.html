@@ -686,22 +686,34 @@
                         <h4 class="doe__eval-heading">
                           <span data-help-key="modules.doe-planner.types.Evaluation.power" x-text="t('powerTitle')"></span>
                         </h4>
-                        <p class="doe__eval-note" x-text="shownAssessment.powerDesc"></p>
-                        <template x-if="shownAssessment.powerSaturated">
-                          <p class="doe__eval-note" x-text="t('powerSaturated')"></p>
+                        <template x-if="showVarianceRatio">
+                          <div class="field-group">
+                            <label class="doe__input-label" data-help-key="modules.doe-planner.fields.options.wholePlotVarianceRatio.help" x-text="t('varianceRatio')"></label>
+                            <input class="field doe__variance-ratio-input" data-help-key="" :placeholder="varianceRatioDefault" x-field="model.options.wholePlotVarianceRatio" />
+                            <p class="doe__eval-note" x-text="t('varianceRatioNote')"></p>
+                          </div>
                         </template>
-                        <table class="doe__power-table">
-                          <thead><tr><th><span data-help-key="modules.doe-planner.types.DoeColumns.effectSize" x-text="t('effectSize')"></span></th><th><span data-help-key="modules.doe-planner.types.DoeColumns.power" x-text="t('power')"></span></th><th></th></tr></thead>
-                          <tbody>
-                            <template x-for="(row, pi) in shownAssessment.powerRows" :key="pi">
-                              <tr :class="row.rating">
-                                <td x-text="row.effectSize"></td>
-                                <td x-text="row.power"></td>
-                                <td><div class="doe__power-bar"><div class="doe__power-bar-fill" :style="barStyle(row.width)"></div></div></td>
-                              </tr>
-                            </template>
-                          </tbody>
-                        </table>
+                        <template x-if="shownAssessment.powerNote"><p class="doe__eval-note" x-text="shownAssessment.powerNote"></p></template>
+                        <template x-for="table in shownAssessment.powerTables" :key="table.key">
+                          <div class="doe__power-part">
+                            <template x-if="table.title"><h5 class="doe__power-part-title" x-text="table.title"></h5></template>
+                            <p class="doe__eval-note" x-text="table.desc"></p>
+                            <template x-if="table.missing"><p class="doe__eval-note" x-text="table.missing"></p></template>
+                            <table class="doe__power-table" :class="table.cls">
+                              <thead><tr><th><span data-help-key="modules.doe-planner.types.DoeColumns.effectSize" x-text="t('effectSize')"></span></th><template x-for="(name, ci) in table.columns" :key="ci"><th><span data-help-key="modules.doe-planner.types.DoeColumns.power" x-text="name"></span></th></template></tr></thead>
+                              <tbody>
+                                <template x-for="(row, pi) in table.rows" :key="pi">
+                                  <tr>
+                                    <td x-text="row.effectSize"></td>
+                                    <template x-for="(cell, ci) in row.cells" :key="ci">
+                                      <td :class="cell.rating"><div class="doe__power-cell"><span class="doe__power-value" x-text="cell.text"></span><div class="doe__power-bar"><div class="doe__power-bar-fill" :style="barStyle(cell.width)"></div></div></div></td>
+                                    </template>
+                                  </tr>
+                                </template>
+                              </tbody>
+                            </table>
+                          </div>
+                        </template>
                       </div>
                     </template>
                   </div>

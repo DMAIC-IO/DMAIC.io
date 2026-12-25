@@ -268,7 +268,20 @@ function startPhase(m, recenter) {
  * @property {{ generators: string[], aliases: Array<{ term: string, aliasedWith: string[] }> }|null} alias
  *   generators and aliases of a fractional design, null without aliasing
  * @property {Array<{ effectSize: number, power: number|null, dfError: number }>} power per effect size,
- *   power null without error degrees of freedom
+ *   for the least precise main effect; power null without error degrees of freedom. In a split-plot design for the
+ *   factors that change from run to run
+ * @property {PowerGroup[]} [powerGroups] power per error and kind of terms, only if it differs
+ */
+
+/**
+ * Power of the terms that share one error and one precision.
+ * @typedef {object} PowerGroup
+ * @property {'run'|'wholePlot'} error tested against the error between runs or between whole plots
+ * @property {Array<'main'|'interaction'|'quadratic'>} kinds kinds of terms with this power
+ * @property {string[]} terms these terms as letters ("A", "AB", "A²")
+ * @property {number} [varianceRatio] assumed variance between whole plots over the one between runs; whole plots only
+ * @property {Array<{ effectSize: number, power: number|null, dfError: number }>} rows per effect size, for the least
+ *   precise term; power null without degrees of freedom
  */
 
 /**
@@ -372,6 +385,7 @@ export class State extends defineModel({
       replicates: number({ integer: true, min: 1, max: 10, default: 1 }),
       blockReplicates: boolean({ optional: true }),
       blocksPerReplicate: number({ integer: true, min: 2, max: 64, optional: true }),
+      wholePlotVarianceRatio: number({ min: 0, max: 1000, nullable: true, optional: true }),
       alphaType: oneOf(['rotatable', 'face-centered', 'spherical']),
       ccdCenterPoints: number({ integer: true, min: 1, max: 100, default: 3 }),
       bbCenterPoints: number({ integer: true, min: 1, max: 100, default: 3 }),
@@ -462,6 +476,7 @@ export class State extends defineModel({
         replicates: number({ integer: true, min: 1, max: 10, default: 1 }),
         blockReplicates: boolean({ optional: true }),
         blocksPerReplicate: number({ integer: true, min: 2, max: 64, optional: true }),
+        wholePlotVarianceRatio: number({ min: 0, max: 1000, nullable: true, optional: true }),
         alphaType: oneOf(['rotatable', 'face-centered', 'spherical']),
         ccdCenterPoints: number({ integer: true, min: 1, max: 100, default: 3 }),
         bbCenterPoints: number({ integer: true, min: 1, max: 100, default: 3 }),

@@ -195,7 +195,6 @@ export const designView = (ctx) => ({
       if (rest > 0) notes.push(note('blocksLostHigherMore', { terms: named(b.higher.slice(0, HIGHER_SHOWN)), more: rest }));
       else if (b.higher.length) notes.push(note('blocksLostHigher', { terms: named(b.higher) }));
     }
-    notes.push(note('blocksPower'));
     if (this.model.options.replicates > 1) notes.push(note('blocksNoDispersion'));
     return notes;
   },

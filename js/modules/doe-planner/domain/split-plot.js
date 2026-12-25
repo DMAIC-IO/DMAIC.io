@@ -21,6 +21,15 @@ export function hardFactors(m) {
   return m.factors.flatMap((f, i) => (f.hardToChange === true ? [i] : []));
 }
 
+/** The assumed variance between whole plots over the one between runs, unless the plan states another. */
+export const DEFAULT_VARIANCE_RATIO = 1;
+
+/**
+ * @param {{ options: { wholePlotVarianceRatio?: number } }} m planner model
+ * @returns {number} assumed variance between whole plots over the one between runs
+ */
+export const varianceRatioOf = (m) => m.options.wholePlotVarianceRatio ?? DEFAULT_VARIANCE_RATIO;
+
 /**
  * Runs per whole plot of the chosen fraction.
  * @param {any} m planner model of type frac with a resolution
