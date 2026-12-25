@@ -57,6 +57,20 @@ suite('process-capability: density curve', () => {
       assertAlmostEqual(Math.max(...points.map((p) => p[1])), top, top * 0.01);
     });
   }
+  /** Area under the curve per decade, f(x) · x · ln 10 over log₁₀ x. */
+  const logArea = (points) => area(points.map(([x, y]) => [Math.log10(x), y * x * Math.LN10]));
+  for (const id of Object.keys(FITS)) {
+    test(`${id}: the places for a log axis cover the same range and share of values`, () => {
+      const { points, logPoints } = densityCurve(fitted(id), '');
+      assertTrue(logPoints.length >= 200 && logPoints.flat().every(Number.isFinite), 'points');
+      assertTrue(logPoints.slice(1).every(([x], i) => x > logPoints[i][0]), 'ascending');
+      assertDeepEqual([logPoints[0][0], logPoints.at(-1)[0]], [points[0][0], points.at(-1)[0]]);
+      assertAlmostEqual(logArea(logPoints), 1, 0.01);
+    });
+  }
+  test('Box-Cox on a log axis: area 1 as well', () => {
+    assertAlmostEqual(logArea(densityCurve(transformed(0, { ...LIMITS, usl: 120 }), '').logPoints), 1, 0.01);
+  });
   test('the normal evaluation has no curve of its own', () => {
     assertEqual(densityCurve({ evaluation: 'normal' }, ''), null);
   });

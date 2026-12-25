@@ -16,7 +16,7 @@ import {
 } from '../chart-editor.js';
 import { binAll, binAllLog, seriesMoments, cumulativePercent, computeBoxStats } from '../histogram-series.js';
 import {
-  drawSeriesBars, drawNormalCurves, normalPeak, normalCurveLog, binTooltip, drawPareto, PARETO_AXIS_W, PARETO_COLOR,
+  drawSeriesBars, drawNormalCurves, normalPeak, normalCurveLog, logPlaces, binTooltip, drawPareto, PARETO_AXIS_W, PARETO_COLOR,
   stripHeight, drawBoxStrip, boxTooltip, BOX_H, BOX_GAP,
 } from '../histogram-series-draw.js';
 
@@ -118,6 +118,41 @@ function normalPdf(x, mean, stdDev) {
   return Math.exp(-0.5 * z * z) / (stdDev * Math.sqrt(2 * Math.PI));
 }
 
+/**
+ * Where the density per decade of a normal distribution, x · f(x), is highest:
+ * the positive root of x² − mean · x − stdDev² = 0.
+ * @param {number} mean
+ * @param {number} stdDev
+ * @returns {number} > 0
+ */
+function logPeakPlace(mean, stdDev) {
+  const root = Math.hypot(mean, 2 * stdDev);
+  // For a negative mean the difference would lose its digits.
+  return mean >= 0 ? (mean + root) / 2 : (2 * stdDev * stdDev) / (root - mean);
+}
+
+/**
+ * Bins for a log10 axis: the rule applied to the logarithms, so the bins are
+ * equally wide on the axis. Values <= 0 are in no bin, but count in the
+ * total: the density per decade is a share of all values, like the curves.
+ * @param {number[]} data
+ * @param {string} method - see `computeBinCount`
+ * @param {number|null} manualCount
+ * @returns {{ bins: { x0: number, x1: number, count: number, density: number }[], binWidth: number }|null}
+ *   `binWidth` in decades; null without a positive value
+ */
+function buildLogBins(data, method, manualCount) {
+  const logs = data.filter((v) => v > 0).map(Math.log10);
+  if (!logs.length) return null;
+  // One value has no spread, which the rules by spread need.
+  const count = computeBinCount(logs, logs.length < 2 && method !== 'manual' ? 'sturges' : method, manualCount);
+  const { bins, binWidth } = buildBins(logs, count);
+  return {
+    binWidth,
+    bins: bins.map((b) => ({ x0: 10 ** b.x0, x1: 10 ** b.x1, count: b.count, density: b.count / (data.length * binWidth) })),
+  };
+}
+
 /** Histogram: automatic or given bins, optional normal curve, specification limits; with `config.series` several series on shared bins. */
 export default class HistogramChart extends ChartBase {
   /** Chart-level settings the editor writes (persisted for module charts). */
@@ -147,7 +182,11 @@ export default class HistogramChart extends ChartBase {
       normalCurves: [],
       // Arbitrary density curves [{ points: [[x, density], …], color?, label?, clipAboveBars? }];
       // clipAboveBars: the curve may leave the plot at the top instead of flattening the bars
+      // logPoints: the same curve with places for a log axis (density still per unit)
       densityCurves: [],
+      // Offer a log10 x axis for `data` (vertical only). Off by default: residuals and
+      // other values around 0 have no place there. The density is then per decade.
+      allowLogX: false,
       // Series path (histogram module) — used only when series is a non-empty array
       series: null,
       binWidth: null,
@@ -224,6 +263,7 @@ export default class HistogramChart extends ChartBase {
     }
     const data = this.config.data || [];
     if (!data.length) return null;
+    if (this._axisScaleType('x') === 'log10') return buildLogBins(data, this.config.binMethod, this.config.binCount);
     return buildBins(data, computeBinCount(data, this.config.binMethod, this.config.binCount));
   }
 
@@ -232,23 +272,32 @@ export default class HistogramChart extends ChartBase {
     return Array.isArray(this.config.series) && this.config.series.length > 0;
   }
 
-  /**
-   * @override Only the series path builds its classes for the scale; given
-   * bins and density curves of the data path stay linear.
-   */
-  _logAxes() {
-    return { x: this._isSeriesMode(), y: false };
+  /** The data path may switch to a log axis: allowed by the module, vertical, no given bins. */
+  _isLogData() {
+    const { allowLogX, orientation, bins } = this.config;
+    return allowLogX === true && orientation !== 'horizontal' && !(Array.isArray(bins) && bins.length);
   }
 
-  /** @override Values of the visible series. */
+  /** @override Both paths build their classes for the scale; given bins stay linear. */
+  _logAxes() {
+    return { x: this._isSeriesMode() || this._isLogData(), y: false };
+  }
+
+  /** @override Values of the visible series, or the data. */
   _axisValues(axis) {
-    if (axis !== 'x' || !this._isSeriesMode()) return null;
+    if (axis !== 'x') return null;
+    if (!this._isSeriesMode()) return this._isLogData() ? this.config.data || [] : null;
     return this.config.series.filter((s) => s.visible !== false).flatMap((s) => s.values || []);
   }
 
-  /** @override The classes and the drawn boxes span the log axis, not the values inside them. */
+  /**
+   * @override The classes and the drawn boxes span the log axis, not the values
+   * inside them. Curves do not widen it: the tail of a normal curve towards 0
+   * would add decades that hold nothing.
+   */
   _axisExtentValues(axis) {
-    if (axis !== 'x' || !this._isSeriesMode()) return null;
+    if (axis !== 'x') return null;
+    if (!this._isSeriesMode()) return (this._isLogData() && this._resolveBins()?.bins.flatMap((b) => [b.x0, b.x1])) || null;
     const { globalMin, globalMax } = this._resolveSeriesBins();
     return [globalMin, globalMax, ...this._stripRows().flatMap(({ stats }) => [stats.q1, stats.median, stats.q3, stats.mean])];
   }
@@ -298,17 +347,20 @@ export default class HistogramChart extends ChartBase {
     let denMax = 0;
     for (const bin of bins) denMax = Math.max(denMax, bin.density);
     const denMaxBars = denMax;
+    const log = this._axisScaleType('x') === 'log10';
 
     // Include normal curve peaks (auto-fit + explicit curves)
     for (const curve of this._getActiveNormalCurves()) {
-      denMax = Math.max(denMax, normalPdf(curve.mean, curve.mean, curve.stdDev));
+      const top = log ? logPeakPlace(curve.mean, curve.stdDev) : curve.mean;
+      denMax = Math.max(denMax, this._shownDensity(top, normalPdf(top, curve.mean, curve.stdDev)));
       valMin = Math.min(valMin, curve.mean - 4 * curve.stdDev);
       valMax = Math.max(valMax, curve.mean + 4 * curve.stdDev);
     }
     const clipAt = denMaxBars * CLIP_ABOVE_BARS;
     for (const curve of this._getDensityCurves()) {
       for (const [v, d] of curve.points) {
-        denMax = Math.max(denMax, curve.clipAboveBars ? Math.min(d, clipAt) : d);
+        const shown = this._shownDensity(v, d);
+        denMax = Math.max(denMax, curve.clipAboveBars ? Math.min(shown, clipAt) : shown);
         valMin = Math.min(valMin, v);
         valMax = Math.max(valMax, v);
       }
@@ -318,6 +370,17 @@ export default class HistogramChart extends ChartBase {
     return this.config.orientation === 'horizontal'
       ? { xMin: 0, xMax: denMax, yMin: valMin, yMax: valMax }
       : { xMin: valMin, xMax: valMax, yMin: 0, yMax: denMax };
+  }
+
+  /**
+   * A density per unit as the axis shows it: on a log axis per decade,
+   * f(x) · x · ln 10, so that areas under bars and curves stay shares.
+   * @param {number} v
+   * @param {number} density
+   * @returns {number}
+   */
+  _shownDensity(v, density) {
+    return this._axisScaleType('x') === 'log10' ? density * v * Math.LN10 : density;
   }
 
   /** Index of the single visible series when the Pareto line applies, else -1. */
@@ -453,15 +516,21 @@ export default class HistogramChart extends ChartBase {
     }
 
     // Normal curve overlays (auto-fit + explicit curves)
+    const isLog = this._axisScaleType('x') === 'log10';
+    const toPoint = (v, d) => (isHorizontal
+      ? `${densityScale(d)},${valueScale(v)}`
+      : `${valueScale(v)},${densityScale(this._shownDensity(v, d))}`);
     for (const curve of this._getActiveNormalCurves()) {
       const curveColor = this._color(curve.color);
-      const points = [];
       const steps = 100;
-      const cvMin = curve.mean - 4 * curve.stdDev;
-      const cvMax = curve.mean + 4 * curve.stdDev;
-      const toPoint = (v, d) => (isHorizontal
-        ? `${densityScale(d)},${valueScale(v)}`
-        : `${valueScale(v)},${densityScale(d)}`);
+      let cvMin = curve.mean - 4 * curve.stdDev;
+      let cvMax = curve.mean + 4 * curve.stdDev;
+      // On a log axis the curve runs over the axis and ends at its edges.
+      if (isLog) {
+        cvMin = Math.max(cvMin, xTick.min);
+        cvMax = Math.min(cvMax, xTick.max);
+        if (!(cvMin < cvMax)) continue;
+      }
 
       // Shaded ranges under the curve, clipped to its ±4σ span.
       for (const range of curve.shade || []) {
@@ -483,15 +552,10 @@ export default class HistogramChart extends ChartBase {
         svgEl('polygon', attrs, plotGroup);
       }
 
-      for (let i = 0; i <= steps; i++) {
-        const v = cvMin + (cvMax - cvMin) * i / steps;
-        const d = normalPdf(v, curve.mean, curve.stdDev);
-        if (isHorizontal) {
-          points.push(`${densityScale(d)},${valueScale(v)}`);
-        } else {
-          points.push(`${valueScale(v)},${densityScale(d)}`);
-        }
-      }
+      const places = isLog
+        ? logPlaces([curve.mean], curve.stdDev, cvMin, cvMax)
+        : Array.from({ length: steps + 1 }, (_, i) => cvMin + (cvMax - cvMin) * i / steps);
+      const points = places.map((v) => toPoint(v, normalPdf(v, curve.mean, curve.stdDev)));
 
       const attrs = {
         points: points.join(' '),
@@ -506,9 +570,7 @@ export default class HistogramChart extends ChartBase {
     // Arbitrary density curves, already in data and density units.
     this._getDensityCurves().forEach((curve, i) => {
       const color = this._color(curve.color || chartColors[(i + 1) % chartColors.length] || 'var(--color-chart-2)');
-      const points = curve.points.map(([v, d]) => (isHorizontal
-        ? `${densityScale(d)},${valueScale(v)}`
-        : `${valueScale(v)},${densityScale(d)}`));
+      const points = curve.points.map(([v, d]) => toPoint(v, d));
       svgEl('polyline', {
         points: points.join(' '),
         class: 'chart-histogram__density-curve',
@@ -520,14 +582,18 @@ export default class HistogramChart extends ChartBase {
   }
 
   /**
-   * Valid entries of `densityCurves`: at least two finite [x, density] points.
+   * Valid entries of `densityCurves`: at least two finite [x, density] points;
+   * on a log axis the curve's `logPoints` (else its `points`), positive x only.
    * @returns {{points: Array<[number, number]>, color?: string, label?: string}[]}
    */
   _getDensityCurves() {
     const list = Array.isArray(this.config.densityCurves) ? this.config.densityCurves : [];
+    const log = this._axisScaleType('x') === 'log10';
+    const from = log ? 0 : -Infinity;
     return list
       .filter((c) => c && Array.isArray(c.points))
-      .map((c) => ({ ...c, points: c.points.filter((pt) => Array.isArray(pt) && Number.isFinite(pt[0]) && Number.isFinite(pt[1])) }))
+      .map((c) => ({ ...c, points: log && Array.isArray(c.logPoints) ? c.logPoints : c.points }))
+      .map((c) => ({ ...c, points: c.points.filter((pt) => Array.isArray(pt) && Number.isFinite(pt[0]) && pt[0] > from && Number.isFinite(pt[1])) }))
       .filter((c) => c.points.length >= 2);
   }
 
@@ -829,7 +895,7 @@ export default class HistogramChart extends ChartBase {
 
     for (const bin of bins) {
       if (valCoord >= bin.x0 && valCoord < bin.x1 && denCoord >= 0 && denCoord <= bin.density) {
-        const midVal = (bin.x0 + bin.x1) / 2;
+        const midVal = this._axisScaleType('x') === 'log10' ? Math.sqrt(bin.x0 * bin.x1) : (bin.x0 + bin.x1) / 2;
         const halfDen = bin.density / 2;
         const px = isHorizontal ? this._xScale(halfDen) : this._xScale(midVal);
         const py = isHorizontal ? this._yScale(midVal) : this._yScale(halfDen);

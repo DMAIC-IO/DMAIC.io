@@ -239,7 +239,7 @@ suite('distribution-fit: Normalitätskarten', () => {
 suite('distribution-fit: Histogramm', () => {
   test('Konfiguration wie in der Altform (ohne binMethod: Vorgabe des Typs)', () => {
     assertDeepEqual(histogramConfig([1, 2, 3], t), {
-      title: 'histogram', data: [1, 2, 3], showNormalCurve: true,
+      title: 'histogram', data: [1, 2, 3], allowLogX: true, showNormalCurve: true,
       barColor: 'var(--color-chart-1)', normalCurveColor: 'var(--color-chart-2)', showLegend: false,
     });
   });

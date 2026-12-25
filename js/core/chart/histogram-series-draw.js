@@ -77,6 +77,27 @@ export function normalPeak(values, binWidth) {
 }
 
 /**
+ * Places of a bell curve on a log axis: evenly spaced there, and dense within
+ * ±4 s of every centre, so that a narrow peak is not missed.
+ * @param {number[]} centres
+ * @param {number} sd - standard deviation, > 0
+ * @param {number} from - left end, > 0
+ * @param {number} to - right end
+ * @returns {number[]} ascending
+ */
+export function logPlaces(centres, sd, from, to) {
+  const xs = [];
+  for (let i = 0; i <= CURVE_STEPS; i++) xs.push(from * (to / from) ** (i / CURVE_STEPS));
+  for (const centre of centres) {
+    for (let k = -40; k <= 40; k++) {
+      const x = centre + (sd * k) / 10;
+      if (x > from && x < to) xs.push(x);
+    }
+  }
+  return xs.sort((a, b) => a - b);
+}
+
+/**
  * Points of a series' normal curve on a log axis: for every x the number of
  * values the normal distribution expects in a class of the drawn width
  * centred on x. Dense around the mean, so that a narrow peak is not missed.
@@ -90,16 +111,8 @@ export function normalCurveLog(values, logWidth, from, to) {
   const { n, mean, sd } = seriesMoments(values);
   if (n < 2 || !(sd > 0)) return [];
   const half = 10 ** (logWidth / 2);
-  const xs = [];
-  for (let i = 0; i <= CURVE_STEPS; i++) xs.push(from * (to / from) ** (i / CURVE_STEPS));
   // The flanks lie where a class edge meets the bell: around mean / half and mean * half.
-  for (const centre of [mean / half, mean, mean * half]) {
-    for (let k = -40; k <= 40; k++) {
-      const x = centre + (sd * k) / 10;
-      if (x > from && x < to) xs.push(x);
-    }
-  }
-  return xs.sort((a, b) => a - b)
+  return logPlaces([mean / half, mean, mean * half], sd, from, to)
     .map((x) => [x, n * (normalCDF(x * half, mean, sd) - normalCDF(x / half, mean, sd))]);
 }
 

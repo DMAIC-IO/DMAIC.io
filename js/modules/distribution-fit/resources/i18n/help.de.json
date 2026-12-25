@@ -6,7 +6,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "content": "Die Verteilungstests (Distribution Fitting) prüfen, welche statistische Verteilung am besten zu einem gegebenen Datensatz passt. Das Modul testet 7 Verteilungen: Normal, Log-Normal, Weibull, Exponential und Gamma (stetig) sowie Poisson und Binomial (diskret)."
+          "content": "Die Verteilungstests (Distribution Fitting) prüfen, welche statistische Verteilung am besten zu einem gegebenen Datensatz passt. Das Modul testet 7 Verteilungen: Normal, Log-Normal, Weibull, Exponential und Gamma (stetig) sowie Poisson und Binomial (diskret). Reichen die Werte über mehrere Zehnerpotenzen, hilft die logarithmische X-Achse im Diagramm-Editor des Histogramms: Balken und Kurve zeigen dann die Dichte je Zehnerpotenz, die Tests bleiben gleich."
         },
         {
           "type": "heading",

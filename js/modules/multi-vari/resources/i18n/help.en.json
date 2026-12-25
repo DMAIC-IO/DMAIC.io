@@ -15,7 +15,7 @@
         {
           "type": "definition",
           "term": "Factor order",
-          "content": "Position 1 sits on the x axis and is also the outermost nesting level, position 2 becomes the series (colour and symbol), position 3 the panel column, position 4 the panel row. Layout and model follow the same order, so the picture and the numbers cannot drift apart."
+          "content": "Position 1 sits on the x axis and is also the outermost nesting level, position 2 becomes the series (colour and symbol), position 3 the panel column, position 4 the panel row. Layout and model follow the same order, so the picture and the numbers cannot drift apart. If the measurements span several powers of ten, “Logarithmic y axis (log₁₀)” makes the small differences visible too."
         },
         {
           "type": "definition",

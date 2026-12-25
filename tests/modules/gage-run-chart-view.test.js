@@ -234,7 +234,7 @@ suite('gage-run-chart: Viewmodel im Browser', () => {
     assertEqual(out.points.length, 15);
     assertDeepEqual(plain(out.points[0]), { part: '1', operator: 'A', value: 10.02 });
     assertDeepEqual(plain(out.activeColumnSlots), ['part', 'operator', 'measurement']);
-    assertDeepEqual(plain(out.activeParams), ['refValue', 'partsPerRow', 'connectWithin', 'showOperatorMean', 'gageInfo']);
+    assertDeepEqual(plain(out.activeParams), ['refValue', 'partsPerRow', 'connectWithin', 'showOperatorMean', 'logY', 'gageInfo']);
   });
 
   test('ohne Bezugswert: Gesamtmittel, Beschriftung Mittelwert, Spanne; leere Kopfzeile ausgeblendet', async () => {

@@ -100,6 +100,7 @@ export default createTile({
         const density = densityCurve(r, '');
         return {
           data: inputValues(this.model, sourceColumns(ctx.source)),
+          allowLogX: true,
           showNormalCurve: r.evaluation === 'normal',
           densityCurves: density ? [density] : [], // always set: chart updates merge, a missing key would keep the last curve
           barColor: 'var(--color-accent)',

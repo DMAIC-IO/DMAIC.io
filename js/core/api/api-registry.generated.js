@@ -16630,6 +16630,11 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "logY": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "gageInfo": {
         "type": "Record<'name'|'date'|'reporter'|'tolerance'|'misc', string>",
         "help": "",
@@ -16764,6 +16769,7 @@ export const API_REGISTRY = {
       "partsPerRow",
       "connectWithin",
       "showOperatorMean",
+      "logY",
       "gageInfo",
       "runStripEdits"
     ],
@@ -25065,6 +25071,11 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "logY": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "exampleWorksheetId": {
         "type": "string|null",
         "help": "",
@@ -25331,6 +25342,7 @@ export const API_REGISTRY = {
       "connectMeans",
       "showGroupMean",
       "showRefLine",
+      "logY",
       "exampleWorksheetId",
       "stripEdits"
     ],

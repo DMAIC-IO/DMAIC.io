@@ -12,8 +12,10 @@ export default chartWidget({
     data: list(number(), opt), bins: list(object({ x0: number(), x1: number(), count: number() }), opt),
     orientation: oneOf(['vertical', 'horizontal'], opt), binWidth: number({ ...opt, nullable: true, exclusiveMin: 0 }),
     binMethod: oneOf(['sturges', 'scott', 'freedman-diaconis', 'manual'], ed), binCount: number({ ...ed, nullable: true, integer: true, min: 1 }),
-    // Density curves of the module, points as [x, density].
-    densityCurves: list(object({ points: list(list(number())), color: text(opt), label: text(opt), clipAboveBars: boolean(opt) }), opt),
+    // Offers a log10 x axis for `data`.
+    allowLogX: boolean(opt),
+    // Density curves of the module, points as [x, density]; logPoints: places for a log axis.
+    densityCurves: list(object({ points: list(list(number())), logPoints: list(list(number()), opt), color: text(opt), label: text(opt), clipAboveBars: boolean(opt) }), opt),
     showNormalCurve: boolean(ed), pareto: boolean(ed), boxplotStrip: boolean(ed), barGap: number({ ...ed, min: 0 }),
     barColor: color({ ...ed, nullable: true }), barBorderColor: color({ ...ed, nullable: true }), normalCurveColor: color({ ...ed, nullable: true }),
   },

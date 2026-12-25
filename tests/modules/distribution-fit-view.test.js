@@ -152,7 +152,7 @@ suite('distribution-fit: Viewmodel im Browser', () => {
       ['Binomial', 'Exponential', 'Gamma', 'Log-Normal', 'Normal', 'Poisson', 'Weibull'], 'auto bei Ganzzahlen: stetig und diskret');
     assertDeepEqual(vm.rankRows.map((r) => r.isBest), [true, false, false, false, false, false, false]);
     assertDeepEqual(plain(vm.histogram), {
-      title: tr('histogram'), data: VALUES, showNormalCurve: true,
+      title: tr('histogram'), data: VALUES, allowLogX: true, showNormalCurve: true,
       barColor: 'var(--color-chart-1)', normalCurveColor: 'var(--color-chart-2)', showLegend: false,
     });
     assertEqual(vm.legacyEditKey, 'histogram');

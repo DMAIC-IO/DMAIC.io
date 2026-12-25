@@ -2,7 +2,7 @@
  * D.Mike — Messverlaufsdiagramm: Model.
  *
  * Gespeichert werden die Teile-, Prüfer- und Messwertspalte, der Bezugswert
- * (`null` = Gesamtmittel), die Teile je Streifen, die zwei Schalter der
+ * (`null` = Gesamtmittel), die Teile je Streifen, die drei Schalter der
  * Darstellung und die Kopfzeile des Messmittels. Inhalt sind auch die
  * Editor-Einstellungen je Streifen. Ansicht: das Beispielblatt. Ergebnis und
  * Punkte liefern die Ableitungen aus Model und Arbeitsblatt; die Engine läuft je
@@ -36,7 +36,7 @@ export const GAGE_INFO_KEYS = ['name', 'date', 'reporter', 'tolerance', 'misc'];
 const COLUMN_SLOTS = Object.freeze(['part', 'operator', 'measurement']);
 
 /** Die Parameterfelder; alle wirken immer. */
-const PARAMS = Object.freeze(['refValue', 'partsPerRow', 'connectWithin', 'showOperatorMean', 'gageInfo']);
+const PARAMS = Object.freeze(['refValue', 'partsPerRow', 'connectWithin', 'showOperatorMean', 'logY', 'gageInfo']);
 
 export const State = defineModel({
   version: '1.0',
@@ -52,6 +52,7 @@ export const State = defineModel({
     }),
     connectWithin: boolean({ default: true }),
     showOperatorMean: boolean({ default: true }),
+    logY: boolean({ default: false }),
     gageInfo: record(GAGE_INFO_KEYS, text()),
     runStripEdits: map(number({ integer: true, min: 0 }), GageRunChart.edits()),
   },

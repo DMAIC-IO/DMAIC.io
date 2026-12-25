@@ -11,6 +11,7 @@ import {
   totalSdValue, totalPercentValue, isUnbalanced, hasClampedTerm,
 } from '../domain/analysis.js';
 import { formatNumber } from '../../../core/number-format.js';
+import { logStripRange } from '../../../core/chart/strip-range.js';
 import { readInputs } from '../domain/inputs.js';
 import { termLabel } from '../domain/tables.js';
 
@@ -144,17 +145,27 @@ export function analysisRun(compute = analyze) {
 const legacyEditKey = (i) => (i === 0 ? LEGACY_EDIT_KEY : `${LEGACY_EDIT_KEY}#${i + 1}`);
 
 /**
+ * The positive range over all strips for the log axis.
+ * @param {Result} result
+ * @returns {ReturnType<typeof logStripRange>}
+ */
+const logRangeOf = (result) => logStripRange(result.strips
+  .flatMap((s) => s.panels.flatMap((p) => p.groups.flatMap((g) => g.series.map((x) => x.values)))));
+
+/**
  * Konfiguration je Diagrammstreifen. Alle Streifen teilen y-Domäne und
  * Referenzlinie; nur der letzte trägt die X-Beschriftung. Über einer
  * Größengrenze (`renderable === false`) gibt es keine Streifen.
  * @param {Result|null} result
- * @param {{ showPoints: boolean, connectMeans: boolean, showGroupMean: boolean, showRefLine: boolean, yLabel: string, refLabel: string }} opts
+ * @param {{ showPoints: boolean, connectMeans: boolean, showGroupMean: boolean, showRefLine: boolean, logY: boolean, yLabel: string, refLabel: string }} opts
  * @returns {Array<{ key: string, legacyEditKey: string, config: object }>}
  */
 export function buildStrips(result, opts) {
   if (!result || result.renderable === false) return [];
   const axisName = result.factorNames[0] || '';
   const last = result.strips.length - 1;
+  const range = opts.logY ? logRangeOf(result) : null;
+  const logY = range?.usable === true;
   return result.strips.map((strip, i) => ({
     key: String(strip.idx),
     legacyEditKey: legacyEditKey(i),
@@ -170,8 +181,9 @@ export function buildStrips(result, opts) {
       rowLabel: strip.rowLevel,
       refValue: opts.showRefLine ? result.grandMean : null,
       refLabel: opts.refLabel,
-      sharedYMin: result.yMin,
-      sharedYMax: result.yMax,
+      sharedYMin: logY ? range.min : result.yMin,
+      sharedYMax: logY ? range.max : result.yMax,
+      logY,
       showPoints: opts.showPoints,
       connectMeans: opts.connectMeans,
       showGroupMean: opts.showGroupMean,
@@ -202,12 +214,17 @@ export const pct = (v, lang) => (Number.isFinite(v) ? formatNumber(v, lang, { de
 export const intOrDash = (v) => dashInt(v);
 
 /**
- * Warnkennungen der Engines plus `droppedRows`, wenn Zeilen verworfen wurden.
- * @param {Result|null} result @returns {string[]}
+ * Warnkennungen der Engines plus `droppedRows`, wenn Zeilen verworfen wurden,
+ * plus what a log axis leaves out (`logSkipped`, `logNoPositive`).
+ * @param {Result|null} result @param {boolean} [logY] @returns {string[]}
  */
-export function warningCodes(result) {
+export function warningCodes(result, logY = false) {
   if (!result) return [];
-  return result.droppedRows > 0 ? [...result.warnings, 'droppedRows'] : result.warnings;
+  const codes = result.droppedRows > 0 ? [...result.warnings, 'droppedRows'] : result.warnings;
+  if (!logY || result.renderable === false) return codes;
+  const { usable, skipped } = logRangeOf(result);
+  if (!usable) return [...codes, 'logNoPositive'];
+  return skipped > 0 ? [...codes, 'logSkipped'] : codes;
 }
 
 /**
@@ -216,6 +233,7 @@ export function warningCodes(result) {
  */
 export function warningText(result, code, t) {
   if (code === 'droppedRows') return t('warnDroppedRows', { count: result?.droppedRows ?? 0 });
+  if (code === 'logSkipped') return t('warn_logSkipped', { count: result ? logRangeOf(result).skipped : 0 });
   const limit = (result?.limits || []).find((l) => l.code === code);
   if (limit) return t(`warn_${code}`, { col: limit.column, count: limit.count, max: limit.max });
   return t(`warn_${code}`);

@@ -15,7 +15,7 @@ import { spySource } from '../../helpers/sheet-source.js';
 import { State } from '../../../js/modules/multi-vari/domain/model.js';
 import { readInputs, readSourceColumn } from '../../../js/modules/multi-vari/domain/inputs.js';
 import {
-  analysisRun, buildStrips, errorTextOf, fmt, pct, vcView, warningText, RERUN_DELAY, factorTableDescriptor,
+  analysisRun, buildStrips, errorTextOf, fmt, pct, vcView, warningCodes, warningText, RERUN_DELAY, factorTableDescriptor,
 } from '../../../js/modules/multi-vari/viewmodel/present.js';
 
 /** Leser über ein reaktives Blatt `cols` (Spalten-Id → Werte); read hängt an jeder Spalte. */
@@ -131,7 +131,7 @@ function resultWith(count, extra = {}) {
 }
 
 const display = (over = {}) => ({
-  showPoints: true, connectMeans: true, showGroupMean: true, showRefLine: true,
+  showPoints: true, connectMeans: true, showGroupMean: true, showRefLine: true, logY: false,
   yLabel: 'Messwert', refLabel: 'Gesamtmittel', ...over,
 });
 
@@ -183,6 +183,30 @@ suite('Multi-Vari Viewmodel — Streifen', () => {
     assertEqual(s.config.showPoints, false);
     assertEqual(s.config.showLegend, true);
     assertTrue(typeof s.key === 'string');
+  });
+
+  /** Two strips; the second one holds the values ≤ 0. */
+  const withValues = (a, b) => {
+    const strip = (idx, values) => ({ idx, rowLevel: `R${idx}`, panels: [{ panelLevel: 'P', groups: [{ level: 'L', mean: 1, series: [{ level: 's1', values, mean: 1 }] }] }] });
+    return resultWith(2, { strips: [strip(0, a), strip(1, b)] });
+  };
+
+  test('log axis: all strips share the positive range of all values', () => {
+    const range = (r, over) => buildStrips(r, display(over)).map((s) => [s.config.logY, s.config.sharedYMin, s.config.sharedYMax]);
+    const r = withValues([2, 700], [-4, 0.5]);
+    assertDeepEqual(range(r, { logY: true }), [[true, 0.5, 700], [true, 0.5, 700]]);
+    assertDeepEqual(range(r), [[false, 1, 9], [false, 1, 9]]);
+    assertDeepEqual(range(withValues([-2], [0]), { logY: true }), [[false, 1, 9], [false, 1, 9]]);
+  });
+
+  test('log axis: the hints name what is not drawn', () => {
+    const r = withValues([2, 700], [-4, 0]);
+    assertDeepEqual(warningCodes(r, true), ['logSkipped']);
+    assertDeepEqual(warningCodes(r), []);
+    assertEqual(warningText(r, 'logSkipped', t), 'warn_logSkipped{"count":2}');
+    assertDeepEqual(warningCodes(withValues([-2], [0]), true), ['logNoPositive']);
+    assertDeepEqual(warningCodes(withValues([2], [3]), true), []);
+    assertDeepEqual(warningCodes({ ...r, renderable: false }, true), []);
   });
 
   test('mit showRefLine: false ist refValue null', () => {

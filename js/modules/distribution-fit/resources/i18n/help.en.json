@@ -6,7 +6,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "content": "Distribution fitting tests which statistical distribution best matches a given dataset. This module tests 7 distributions: Normal, Log-Normal, Weibull, Exponential, and Gamma (continuous) plus Poisson and Binomial (discrete)."
+          "content": "Distribution fitting tests which statistical distribution best matches a given dataset. This module tests 7 distributions: Normal, Log-Normal, Weibull, Exponential, and Gamma (continuous) plus Poisson and Binomial (discrete). If the values span several powers of ten, the logarithmic x axis in the chart editor of the histogram helps: bars and curve then show the density per power of ten, the tests stay the same."
         },
         {
           "type": "heading",

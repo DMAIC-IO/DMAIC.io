@@ -46,7 +46,7 @@
         {
           "type": "definition",
           "term": "Andere Verteilung wählen",
-          "content": "Unter „Auswertung“ stehen Lognormal-, Weibull-, Exponential- und Gammaverteilung. Das Modul passt die gewählte Verteilung an die Daten an und rechnet Pp, Ppk und PPM aus ihren Quantilen (0,135 %, Median, 99,865 %; ISO 22514). Das Urteil richtet sich dann nach Ppk. Cp, Cpk und Konfidenzintervalle gibt es nicht, weil diese Methode keine Streuung innerhalb der Untergruppen kennt."
+          "content": "Unter „Auswertung“ stehen Lognormal-, Weibull-, Exponential- und Gammaverteilung. Das Modul passt die gewählte Verteilung an die Daten an und rechnet Pp, Ppk und PPM aus ihren Quantilen (0,135 %, Median, 99,865 %; ISO 22514). Das Urteil richtet sich dann nach Ppk. Cp, Cpk und Konfidenzintervalle gibt es nicht, weil diese Methode keine Streuung innerhalb der Untergruppen kennt. Im Diagramm-Editor des Histogramms gibt es für schiefe Daten eine logarithmische X-Achse; Balken und Kurve zeigen dann die Dichte je Zehnerpotenz, die Kennzahlen bleiben gleich."
         },
         {
           "type": "definition",

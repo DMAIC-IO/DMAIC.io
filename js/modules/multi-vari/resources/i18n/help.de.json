@@ -15,7 +15,7 @@
         {
           "type": "definition",
           "term": "Reihenfolge der Einflussgrößen",
-          "content": "Position 1 liegt auf der X-Achse und bildet zugleich die äußerste Schachtelungsebene, Position 2 wird zur Serie (Farbe und Symbol), Position 3 zur Panel-Spalte, Position 4 zur Panel-Zeile. Layout und Modell folgen derselben Reihenfolge — Bild und Zahlen können deshalb nicht auseinanderlaufen."
+          "content": "Position 1 liegt auf der X-Achse und bildet zugleich die äußerste Schachtelungsebene, Position 2 wird zur Serie (Farbe und Symbol), Position 3 zur Panel-Spalte, Position 4 zur Panel-Zeile. Layout und Modell folgen derselben Reihenfolge — Bild und Zahlen können deshalb nicht auseinanderlaufen. Reichen die Messwerte über mehrere Zehnerpotenzen, macht „Logarithmische Y-Achse (log₁₀)“ auch die kleinen Unterschiede sichtbar."
         },
         {
           "type": "definition",

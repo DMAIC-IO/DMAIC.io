@@ -65,7 +65,7 @@ export default createModule({
         const m = this.model;
         return buildStrips(this.result, {
           showPoints: m.showPoints, connectMeans: m.connectMeans, showGroupMean: m.showGroupMean,
-          showRefLine: m.showRefLine, yLabel: this.measurementName, refLabel: this.t('refMean'),
+          showRefLine: m.showRefLine, logY: m.logY, yLabel: this.measurementName, refLabel: this.t('refMean'),
         });
       },
       /** Das Diagramm wird gezeichnet (keine Größengrenze überschritten). */
@@ -112,7 +112,7 @@ export default createModule({
       },
 
       /** Warnkennungen samt übersprungener Zeilen. */
-      get warningCodes() { return warningCodes(this.result); },
+      get warningCodes() { return warningCodes(this.result, this.model.logY); },
       /** Es gibt Warnungen. */
       get hasWarnings() { return this.warningCodes.length > 0; },
       /**

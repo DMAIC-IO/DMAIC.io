@@ -205,6 +205,7 @@ export function histogramConfig(values, t) {
   return {
     title: t('histogram'),
     data: values,
+    allowLogX: true,
     showNormalCurve: true,
     barColor: 'var(--color-chart-1)',
     normalCurveColor: 'var(--color-chart-2)',

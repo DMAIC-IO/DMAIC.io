@@ -72,7 +72,7 @@ export default createModule({
       },
       /** Die Hinweise als Text; leer ohne Ergebnis. */
       get warningTexts() {
-        return this.hasResult ? warningTextsOf(this.analysis, this.t) : [];
+        return this.hasResult ? warningTextsOf(this.analysis, this.t, this.model.logY) : [];
       },
       /** Es gibt Hinweise. */
       get hasWarnings() { return this.warningTexts.length > 0; },

@@ -15,6 +15,7 @@
   "partsPerRow": "Parts per row",
   "connectWithin": "Connect repeat measurements",
   "showOperatorMean": "Operator mean per part",
+  "logY": "Logarithmic y axis (log₁₀)",
   "gageInfo_name": "Gage name:",
   "gageInfo_date": "Date of study:",
   "gageInfo_reporter": "Reported by:",
@@ -30,6 +31,8 @@
   "statGrandMean": "Mean {v}",
   "statSpan": "Range {min} – {max}",
   "warn_unbalanced": "Unbalanced design — not every part × operator combination has the same number of measurements.",
+  "warn_logSkipped": "{count} measurement(s) ≤ 0 are missing on the logarithmic axis; means and result include them.",
+  "warn_logNoPositive": "No measurement above 0: the y axis stays linear.",
   "warnDroppedRows": "{count} row(s) skipped: empty part or non-numeric measurement.",
   "errNoData": "No usable measurements in the selected columns."
 }

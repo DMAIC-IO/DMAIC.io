@@ -42,13 +42,31 @@ function places(result, from, to) {
 }
 
 /**
+ * Places of the curve on a log axis: evenly spaced there, and across the core
+ * of the density. Without a positive start the data hold values the density
+ * has none for; it then starts where nearly all of it does.
+ * @param {any} result @param {number} from @param {number} to
+ * @returns {number[]} ascending
+ */
+function logPlaces(result, from, to) {
+  const [low, high] = coreOf(result);
+  const first = from > 0 ? from : result.quantiles?.low ?? 0;
+  if (!(first > 0 && to > first)) return [];
+  const start = Math.max(first, low), end = Math.min(to, high);
+  const all = spread(Math.log10(first), Math.log10(to)).map((u) => 10 ** u);
+  all[0] = first;
+  all[all.length - 1] = to;
+  return [...new Set(end > start ? [...all, ...spread(start, end)] : all)].sort((a, b) => a - b);
+}
+
+/**
  * Density of the evaluation in the original unit across data and limits: the
  * fitted distribution, or the normal density of the Box-Cox scale turned back.
  * A limit at or below 0 is outside of both and does not widen the curve. Below
  * shape 1 the density has no bound towards 0, so the axis follows the bars.
  * @param {any} result result of the analysis
  * @param {string} label name of the curve in the legend
- * @returns {{ points: number[][], color: string, label: string, clipAboveBars: boolean }|null} `null` for `normal`, which has its own curve
+ * @returns {{ points: number[][], logPoints: number[][], color: string, label: string, clipAboveBars: boolean }|null} `null` for `normal`, which has its own curve
  */
 export function densityCurve(result, label) {
   if (!result || result.evaluation === 'normal') return null;
@@ -58,8 +76,8 @@ export function densityCurve(result, label) {
   const density = tr
     ? (/** @type {number} */ x) => normalDensity(boxCox(x, tr.lambda), tr.xbar, tr.s) * boxCoxDerivative(x, tr.lambda)
     : distributionFunctions(result.evaluation, result.fitParams).pdf;
-  const points = places(result, from, to).map((x) => [x, density(x)]).filter((p) => p.every(Number.isFinite));
-  return { points, color: 'var(--color-info)', label, clipAboveBars: true };
+  const curve = (/** @type {number[]} */ xs) => xs.map((x) => [x, density(x)]).filter((p) => p.every(Number.isFinite));
+  return { points: curve(places(result, from, to)), logPoints: curve(logPlaces(result, from, to)), color: 'var(--color-info)', label, clipAboveBars: true };
 }
 
 /**

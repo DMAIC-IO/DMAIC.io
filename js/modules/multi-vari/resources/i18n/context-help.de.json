@@ -31,6 +31,9 @@
     "showRefLine": {
       "help": "Anzeigeschalter: Referenzlinie des Gesamtmittelwerts zeichnen. Ändert nur das Diagramm, nicht das Ergebnis."
     },
+    "logY": {
+      "help": "Ob die senkrechte Achse aller Diagrammzeilen logarithmisch ist (log₁₀); sie haben immer dieselbe Skala und denselben Bereich. Sinnvoll, wenn die Messwerte über mehrere Zehnerpotenzen reichen. Werte ≤ 0 werden nicht gezeichnet, ein Hinweis nennt ihre Zahl; ohne positiven Wert bleibt die Achse linear. Mittelwerte bleiben die der Originalwerte. Voreingestellt aus; ändert nur das Diagramm, nicht das Ergebnis."
+    },
     "exampleWorksheetId": {
       "help": "Die id des Beispiel-Arbeitsblatts, aus dem dieses Modul befüllt wurde; null, wenn keines geladen wurde."
     },

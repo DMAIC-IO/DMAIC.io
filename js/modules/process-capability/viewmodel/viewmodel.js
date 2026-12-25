@@ -515,6 +515,7 @@ export default createModule({
         const density = densityCurve(r, this.evaluationName);
         return {
           data: this.values,
+          allowLogX: true,
           showNormalCurve: r.evaluation === 'normal',
           densityCurves: density ? [density] : [], // always set: chart updates merge, a missing key would keep the last curve
           barColor: 'var(--color-accent)',

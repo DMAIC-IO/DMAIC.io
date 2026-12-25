@@ -22,6 +22,9 @@
     "showOperatorMean": {
       "help": "Ob je Teil und Prüfer der Mittelwert der Wiederholmessungen als kurze Marke gezeichnet wird. Voreingestellt an; reine Darstellung."
     },
+    "logY": {
+      "help": "Ob die senkrechte Achse aller Streifen logarithmisch ist (log₁₀); sie haben immer dieselbe Skala und denselben Bereich. Sinnvoll, wenn die Messwerte über mehrere Zehnerpotenzen reichen. Werte ≤ 0 werden nicht gezeichnet, ein Hinweis nennt ihre Zahl; ohne positiven Wert bleibt die Achse linear. Mittelwerte bleiben die der Originalwerte. Voreingestellt aus; ändert nur das Diagramm, nicht das Ergebnis."
+    },
     "gageInfo": {
       "help": "Die Kopfzeile über dem Diagramm, je Zeile unter ihrem Schlüssel (name, date, reporter, tolerance, misc) als freier Text; leer bleibt die Zeile weg. Geschrieben wird sie als ganzes Objekt mit allen fünf Schlüsseln. Kein Einfluss auf die Rechnung.",
       "name": {
@@ -62,7 +65,7 @@
       "help": "Je Messwert eine Zeile in Feldfolge: { part, operator, value }, Teil und Prüfer als Text; leer ohne Ergebnis. read({ fields: ['points'] }) liefert sie vollständig."
     },
     "activeParams": {
-      "help": "Die Parameterfelder, die instance.set im aktuellen Zustand annimmt: immer refValue, partsPerRow, connectWithin, showOperatorMean und gageInfo."
+      "help": "Die Parameterfelder, die instance.set im aktuellen Zustand annimmt: immer refValue, partsPerRow, connectWithin, showOperatorMean, logY und gageInfo."
     },
     "activeColumnSlots": {
       "help": "Die Spaltenfelder, die instance.set im aktuellen Zustand annimmt: part, operator, measurement."

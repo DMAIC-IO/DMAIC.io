@@ -100,6 +100,8 @@ const ADDED_WITHOUT_BUMP = {
   'attribute-capability': [{ since: '2.15.0', fields: { bayesView: false, bayesPrior: 'uniform', bayesChart: {} } }],
   'attribute-test': [{ since: '2.15.0', fields: { bayesView: false, bayesPrior: 'uniform', bayesChart: {} } }],
   brainwriting: [{ since: '2.14.0', fields: { pointsPerPerson: 5, groups: [], voterId: '', sort: 'entry' } }],
+  'gage-run-chart': [{ since: '2.15.0', fields: { logY: false } }],
+  'multi-vari': [{ since: '2.15.0', fields: { logY: false } }],
   fmea: [{ since: '2.14.0', fields: { elements: [] } }],
   'data-transformation': [{ since: '2.13.0', fields: { shiftRows: 1 } }],
   correlation: [{ since: '2.13.0', fields: { lagAnalysis: false, maxLag: null, ccfEdits: {} } }],

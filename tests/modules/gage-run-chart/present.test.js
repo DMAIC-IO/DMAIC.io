@@ -77,6 +77,14 @@ suite('gage-run-chart: Presenter — Hinweise', () => {
     assertDeepEqual(warningTextsOf(A, T), ['warn_unbalanced', 'warnDroppedRows(count=1)']);
   });
 
+  test('log axis: values ≤ 0 are counted, without a positive one the axis stays linear', () => {
+    const of = (measurements) => analyze({ parts: [1, 1, 2, 2], operators: null, measurements });
+    assertDeepEqual(warningTextsOf(of([1, -2, 0, 4]), T, true), ['warn_logSkipped(count=2)']);
+    assertDeepEqual(warningTextsOf(of([1, -2, 0, 4]), T), []);
+    assertDeepEqual(warningTextsOf(of([1, 2, 3, 4]), T, true), []);
+    assertDeepEqual(warningTextsOf(of([-1, -2, 0, -4]), T, true), ['warn_logNoPositive']);
+  });
+
   test('ohne Hinweise leer', () => {
     const full = analyze({ parts: [1, 1, 2, 2], operators: null, measurements: [1, 2, 3, 4] });
     assertDeepEqual(warningTextsOf(full, T), []);
@@ -97,13 +105,24 @@ suite('gage-run-chart: Presenter — Streifen', () => {
         { part: '2', series: [{ operator: 'A', values: [10.12, 10.1], mean: 10.11 }, { operator: 'B', values: [10.14], mean: 10.14 }] },
       ],
       operators: ['A', 'B'], refValue: 10.5, refLabel: 'refCustom',
-      showOperatorMean: false, connectWithin: false, sharedYMin: 9.98, sharedYMax: 10.26,
+      showOperatorMean: false, connectWithin: false, logY: false, sharedYMin: 9.98, sharedYMax: 10.26,
     });
     assertEqual(last.xLabel, 'Teil');
     assertEqual(last.showXLabel, true);
     assertDeepEqual(last.panels.map((p) => p.part), ['3', '4']);
     assertEqual(last.sharedYMin, first.sharedYMin);
     assertEqual(last.refValue, first.refValue);
+  });
+
+  test('log axis: all strips share the positive range of all values', () => {
+    const a = analyze({ parts: [1, 1, 2, 2], operators: null, measurements: [-1, 3, 500, 0] });
+    const model = { ...MODEL, partsPerRow: 1, logY: true };
+    const strips = runStripsOf(a, model, NAMES, T);
+    assertEqual(strips.length, 2);
+    for (const { config } of strips) assertDeepEqual([config.logY, config.sharedYMin, config.sharedYMax], [true, 3, 500]);
+    const none = analyze({ parts: [1, 1, 2, 2], operators: null, measurements: [-1, -3, -5, 0] });
+    const [s] = runStripsOf(none, model, NAMES, T);
+    assertDeepEqual([s.config.logY, s.config.sharedYMin, s.config.sharedYMax], [false, none.yMin, none.yMax]);
   });
 
   test('ohne eigenen Bezugswert liegt die Linie auf dem Gesamtmittel', () => {

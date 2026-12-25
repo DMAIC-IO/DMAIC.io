@@ -8,7 +8,7 @@
  * i18n.
  *
  * Gespeichert: `{ _schema, measurement, factors, modelForm, estimator,
- * showPoints, connectMeans, showGroupMean, showRefLine, exampleWorksheetId }`.
+ * showPoints, connectMeans, showGroupMean, showRefLine, logY, exampleWorksheetId }`.
  * Die Zeilenzahl sichert die Invariante `factorCount` — beim Laden repariert,
  * beim Schreiben abgelehnt. `moveFactor.toIdx` ist der ENDINDEX.
  */
@@ -37,6 +37,7 @@ export class State extends defineModel({
     connectMeans: boolean({ default: true }),
     showGroupMean: boolean({ default: true }),
     showRefLine: boolean({ default: true }),
+    logY: boolean({ default: false }),
     exampleWorksheetId: text({ nullable: true }),
     stripEdits: map(number({ integer: true, min: 0 }), MultiVariChart.edits()),
   },

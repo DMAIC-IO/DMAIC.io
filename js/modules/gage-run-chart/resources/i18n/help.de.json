@@ -39,7 +39,7 @@
         },
         {
           "type": "paragraph",
-          "content": "Bei vielen Prüfeinheiten bricht die Darstellung in mehrere Zeilen um. Alle Zeilen teilen sich dieselbe Y-Skala und dieselbe Referenzlinie, sind also direkt vergleichbar. Über „Prüfeinheiten je Zeile\" lässt sich der Umbruch steuern."
+          "content": "Bei vielen Prüfeinheiten bricht die Darstellung in mehrere Zeilen um. Alle Zeilen teilen sich dieselbe Y-Skala und dieselbe Referenzlinie, sind also direkt vergleichbar. Über „Prüfeinheiten je Zeile\" lässt sich der Umbruch steuern. Reichen die Messwerte über mehrere Zehnerpotenzen, macht „Logarithmische Y-Achse (log₁₀)“ auch die kleinen Unterschiede sichtbar."
         },
         {
           "type": "paragraph",

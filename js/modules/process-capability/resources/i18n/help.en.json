@@ -46,7 +46,7 @@
         {
           "type": "definition",
           "term": "Choosing another distribution",
-          "content": "“Evaluation” offers the lognormal, Weibull, exponential and gamma distributions. The module fits the chosen distribution to the data and computes Pp, Ppk and PPM from its quantiles (0.135 %, median, 99.865 %; ISO 22514). The verdict then follows Ppk. There is no Cp, Cpk or confidence interval, because this method knows no spread within subgroups."
+          "content": "“Evaluation” offers the lognormal, Weibull, exponential and gamma distributions. The module fits the chosen distribution to the data and computes Pp, Ppk and PPM from its quantiles (0.135 %, median, 99.865 %; ISO 22514). The verdict then follows Ppk. There is no Cp, Cpk or confidence interval, because this method knows no spread within subgroups. For skewed data the chart editor of the histogram offers a logarithmic x axis; bars and curve then show the density per power of ten, the indices stay the same."
         },
         {
           "type": "definition",

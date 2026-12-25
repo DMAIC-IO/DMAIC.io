@@ -22,6 +22,9 @@
     "showOperatorMean": {
       "help": "Whether the mean of the repeat measurements per part and operator is drawn as a short tick. On by default; display only."
     },
+    "logY": {
+      "help": "Whether the vertical axis of all strips is logarithmic (log₁₀); they always share scale and range. Useful when the measurements span several powers of ten. Values ≤ 0 are not drawn, a hint gives their number; without a positive value the axis stays linear. Means stay those of the original values. Off by default; changes only the chart, not the result."
+    },
     "gageInfo": {
       "help": "The header above the chart, each line under its key (name, date, reporter, tolerance, misc) as free text; left empty, the line is omitted. It is written as a whole object with all five keys. No effect on the computation.",
       "name": {
@@ -62,7 +65,7 @@
       "help": "One row per measurement in panel order: { part, operator, value }, part and operator as text; empty without a result. read({ fields: ['points'] }) returns them in full."
     },
     "activeParams": {
-      "help": "The parameter fields instance.set accepts in the current state: always refValue, partsPerRow, connectWithin, showOperatorMean and gageInfo."
+      "help": "The parameter fields instance.set accepts in the current state: always refValue, partsPerRow, connectWithin, showOperatorMean, logY and gageInfo."
     },
     "activeColumnSlots": {
       "help": "The column fields instance.set accepts in the current state: part, operator, measurement."

@@ -28,6 +28,7 @@ import ChartBase, { DEFAULT_MARGIN } from '../chart-base.js';
 import { h } from '../../dom.js';
 import { svgEl, svgText, formatNum, drawMarker, getChartColors } from '../chart-core.js';
 import { seriesStyle, styledSeriesDescriptors } from '../series-styles.js';
+import { brokenPath } from '../strip-range.js';
 import { levelKey } from '../legend-keys.js';
 
 /** Symbol sequence cycled per appraiser, mirroring Minitab's default. */
@@ -58,6 +59,8 @@ export default class GageRunChartType extends ChartBase {
       /** Shared y-domain across all strips of the same chart. */
       sharedYMin: null,
       sharedYMax: null,
+      /** Log10 y axis; `sharedYMin`/`sharedYMax` are then the positive range of all strips. */
+      logY: false,
 
       pointSize: 6,
       pointStrokeWidth: 0,
@@ -156,6 +159,22 @@ export default class GageRunChartType extends ChartBase {
     return { xMin: 0, xMax: Math.max(1, panels.length), yMin, yMax };
   }
 
+  /**
+   * @override One scale for all strips of the figure: the module sets `logY`
+   * and the positive range of all strips; the editor of a strip offers none.
+   */
+  _computeScaleType(axis) {
+    const { logY, sharedYMin, sharedYMax } = this.config;
+    return axis === 'y' && logY === true && sharedYMin > 0 && sharedYMax > 0 ? 'log10' : 'linear';
+  }
+
+  /** @override The shared range and the reference line span the log axis. */
+  _axisExtentValues(axis) {
+    if (axis !== 'y') return null;
+    const { sharedYMin, sharedYMax, refValue } = this.config;
+    return [sharedYMin, sharedYMax, refValue];
+  }
+
   // ── Rendering ─────────────────────────────────────────────────────
 
   /** @override */
@@ -198,7 +217,7 @@ export default class GageRunChartType extends ChartBase {
     });
 
     // ── Reference line across the whole strip ──
-    if (Number.isFinite(this.config.refValue)) {
+    if (this._isDrawable(this.config.refValue, 'y')) {
       const yRef = yScale(this.config.refValue);
       if (yRef >= plotArea.y && yRef <= plotArea.y + plotArea.h) {
         const refColor = this._color(this.config.refColor);
@@ -236,20 +255,19 @@ export default class GageRunChartType extends ChartBase {
         const symbol = this._operatorSymbol(group[0].opIndex);
 
         if (this.config.connectWithin && group.length > 1) {
-          const d = group
-            .map((s, idx) => `${idx === 0 ? 'M' : 'L'}${s.x},${yScale(s.value)}`)
-            .join('');
-          svgEl('path', {
+          // A value <= 0 on a log axis interrupts the line.
+          const d = brokenPath(group.map(s => ({ x: s.x, y: this._isDrawable(s.value, 'y') ? yScale(s.value) : NaN })));
+          if (d) svgEl('path', {
             d, fill: 'none', stroke: color, 'stroke-width': this.config.lineWidth,
           }, plotGroup);
         }
 
         if (this.config.showOperatorMean && group.length > 1) {
           const mean = group.reduce((sum, s) => sum + s.value, 0) / group.length;
-          const yMean = yScale(mean);
+          const yMean = this._isDrawable(mean, 'y') ? yScale(mean) : NaN;
           const half = Math.max(4, (panelW / (slots.length + 1)) * 0.6);
           const xMid = (group[0].x + group[group.length - 1].x) / 2;
-          svgEl('line', {
+          if (Number.isFinite(yMean)) svgEl('line', {
             x1: xMid - half, y1: yMean, x2: xMid + half, y2: yMean,
             stroke: color, 'stroke-width': 1, 'stroke-dasharray': '3,2',
           }, plotGroup);
@@ -257,6 +275,7 @@ export default class GageRunChartType extends ChartBase {
 
         const r = this.config.pointSize / 2;
         for (const slot of group) {
+          if (!this._isDrawable(slot.value, 'y')) continue;
           drawMarker(plotGroup, symbol, slot.x, yScale(slot.value), r,
             color, 'none', this.config.pointStrokeWidth);
         }
@@ -298,7 +317,7 @@ export default class GageRunChartType extends ChartBase {
       const slots = this._layoutPanel(panel, pa.x + i * panelW, panelW);
       for (const slot of slots) {
         const style = this._styleAt(slot.opIndex);
-        if (style.visible === false) continue;
+        if (style.visible === false || !this._isDrawable(slot.value, 'y')) continue;
         const sy = this._yScale(slot.value);
         const dist = Math.hypot(slot.x - px, sy - py);
         if (dist > proximityPx * 2) continue;

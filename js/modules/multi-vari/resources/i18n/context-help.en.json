@@ -31,6 +31,9 @@
     "showRefLine": {
       "help": "Display switch: draw the grand-mean reference line. Changes only the chart, not the result."
     },
+    "logY": {
+      "help": "Whether the vertical axis of all chart rows is logarithmic (log₁₀); they always share scale and range. Useful when the measurements span several powers of ten. Values ≤ 0 are not drawn, a hint gives their number; without a positive value the axis stays linear. Means stay those of the original values. Off by default; changes only the chart, not the result."
+    },
     "exampleWorksheetId": {
       "help": "The id of the example worksheet this module was filled from; null if none was loaded."
     },

@@ -883,7 +883,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'gage-run-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/gage-run-chart/domain/model.types.js').StateFields, 'part'|'operator'|'measurement'|'refValue'|'partsPerRow'|'connectWithin'|'showOperatorMean'|'gageInfo'|'runStripEdits'>>> }} ModuleSet_gageRunChart
+ * @typedef {{ op: 'instance.set', id?: string, module: 'gage-run-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/gage-run-chart/domain/model.types.js').StateFields, 'part'|'operator'|'measurement'|'refValue'|'partsPerRow'|'connectWithin'|'showOperatorMean'|'logY'|'gageInfo'|'runStripEdits'>>> }} ModuleSet_gageRunChart
  */
 
 /**
@@ -1387,7 +1387,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'multi-vari', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/multi-vari/domain/model.types.js').StateFields, 'measurement'|'factors'|'modelForm'|'estimator'|'showPoints'|'connectMeans'|'showGroupMean'|'showRefLine'|'exampleWorksheetId'|'stripEdits'>>> }} ModuleSet_multiVari
+ * @typedef {{ op: 'instance.set', id?: string, module: 'multi-vari', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/multi-vari/domain/model.types.js').StateFields, 'measurement'|'factors'|'modelForm'|'estimator'|'showPoints'|'connectMeans'|'showGroupMean'|'showRefLine'|'logY'|'exampleWorksheetId'|'stripEdits'>>> }} ModuleSet_multiVari
  */
 
 /**

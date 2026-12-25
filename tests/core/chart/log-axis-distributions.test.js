@@ -46,6 +46,9 @@ suite('log axis: which charts offer it', () => {
       [DotPlot, { groups }, { x: true, y: false }],
       [Histogram, { series: [series(SKEWED)] }, { x: true, y: false }],
       [Histogram, { data: SKEWED }, { x: false, y: false }],
+      [Histogram, { data: SKEWED, allowLogX: true }, { x: true, y: false }],
+      [Histogram, { data: SKEWED, allowLogX: true, orientation: 'horizontal' }, { x: false, y: false }],
+      [Histogram, { data: SKEWED, allowLogX: true, bins: [{ x0: 0, x1: 5, count: 3 }] }, { x: false, y: false }],
     ];
     for (const [Type, cfg, expected] of cases) {
       const m = mount(Type, cfg);
@@ -214,6 +217,108 @@ suite('log axis: histogram', () => {
     const m = mount(Histogram, { series: [series([-3, -2, -1, 0])], axisFormat: LOG_X });
     assertTrue(bars(m).length > 0);
     clean(m, 'fallback');
+    m.done();
+  });
+});
+
+suite('log axis: histogram with density curves (data path)', () => {
+  const bars = (m) => [...m.host.querySelectorAll('.chart-histogram__bar')];
+  /** Spread like a lognormal distribution with μ = 1, σ = 0.8 (Box-Muller on a grid). */
+  const LOGNORMAL = Array.from({ length: 400 }, (_, i) => {
+    const u = (i + 0.5) / 400;
+    const v = ((i * 0.6180339887) % 1);
+    return Math.exp(1 + 0.8 * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v));
+  });
+  const pdf = (x) => Math.exp(-0.5 * ((Math.log(x) - 1) / 0.8) ** 2) / (x * 0.8 * Math.sqrt(2 * Math.PI));
+  const curve = () => {
+    const logPoints = Array.from({ length: 300 }, (_, i) => 10 ** (-2 + (i * 4.5) / 299)).map((x) => [x, pdf(x)]);
+    return { points: [[0.01, pdf(0.01)], [300, pdf(300)]], logPoints, label: 'fit' };
+  };
+  /** Area below a polyline: decades × density per decade. */
+  const areaOf = (m, line) => {
+    const pts = line.getAttribute('points').trim().split(/\s+/).map((p) => p.split(',').map(Number))
+      .map(([x, y]) => [Math.log10(m.chart._xScaleInv(x)), m.chart._yScaleInv(y)]);
+    return pts.slice(1).reduce((sum, [x, y], i) => sum + ((x - pts[i][0]) * (y + pts[i][1])) / 2, 0);
+  };
+  const cfg = (extra) => ({ data: LOGNORMAL, allowLogX: true, axisFormat: LOG_X, ...extra });
+
+  test('bars and curve of a distribution both enclose 1', () => {
+    const m = mount(Histogram, cfg({ densityCurves: [curve()] }));
+    assertEqual(m.chart._axisScaleType('x'), 'log10');
+    const { bins, binWidth } = m.chart._resolveBins();
+    assertAlmostEqual(bins.reduce((sum, b) => sum + b.density * binWidth, 0), 1, 1e-9);
+    assertAlmostEqual(areaOf(m, m.host.querySelector('.chart-histogram__density-curve')), 1, 0.02);
+    const widths = bars(m).map((b) => num(b, 'width'));
+    for (const w of widths) assertAlmostEqual(w, widths[0], 1);
+    clean(m, 'lognormal');
+    m.done();
+  });
+
+  test('the normal curve encloses 1 where the distribution is positive', () => {
+    const data = Array.from({ length: 200 }, (_, i) => 50 + 10 * Math.sin(i) + 5 * Math.sin(i * 2.3));
+    const { mean, sd } = (() => {
+      const mu = data.reduce((a, b) => a + b, 0) / data.length;
+      return { mean: mu, sd: Math.sqrt(data.reduce((a, b) => a + (b - mu) ** 2, 0) / (data.length - 1)) };
+    })();
+    const m = mount(Histogram, cfg({ data, axisRange: { xMin: 10, xMax: 100 }, normalCurves: [{ mean, stdDev: sd, label: 'n' }] }));
+    const line = [...m.host.querySelectorAll('polyline')][0];
+    assertAlmostEqual(areaOf(m, line), 1, 0.02);
+    m.done();
+  });
+
+  test('values ≤ 0 count in n: the bars enclose the share of the positive ones', () => {
+    const m = mount(Histogram, cfg({ data: [-3, 0, ...SKEWED], showNormalCurve: true }));
+    const { bins, binWidth } = m.chart._resolveBins();
+    assertAlmostEqual(bins.reduce((sum, b) => sum + b.density * binWidth, 0), SKEWED.length / (SKEWED.length + 2), 1e-9);
+    clean(m, 'values ≤ 0');
+    m.done();
+  });
+
+  test('a curve without logPoints is drawn from its positive points', () => {
+    const m = mount(Histogram, cfg({ densityCurves: [{ points: [[-1, 0.1], [0, 0.2], [1, 0.3], [5, 0.1], [20, 0.01]] }] }));
+    assertEqual(m.host.querySelector('.chart-histogram__density-curve').getAttribute('points').trim().split(/\s+/).length, 3);
+    clean(m, 'points');
+    m.done();
+  });
+
+  test('without permission, or without a positive value, the axis stays linear', () => {
+    for (const extra of [{ allowLogX: false }, { data: [-3, -2, -1, 0] }]) {
+      const m = mount(Histogram, cfg({ showNormalCurve: true, ...extra }));
+      assertEqual(m.chart._axisScaleType('x'), 'linear');
+      clean(m, 'linear');
+      m.done();
+    }
+  });
+
+  test('one positive value and equal values: classes over the axis', () => {
+    for (const data of [[5], [5, 5, 5], [-1, 5]]) {
+      const m = mount(Histogram, cfg({ data, showNormalCurve: true }));
+      assertTrue(bars(m).length > 0);
+      clean(m, JSON.stringify(data));
+      m.done();
+    }
+  });
+
+  test('back to linear gives the picture from before', () => {
+    /** Every element with its attributes and own text; ids are new with each drawing. */
+    const picture = (m) => [...m.host.querySelectorAll('.dmike-chart-svg-wrap svg *')].map((el) => [
+      el.tagName,
+      ...[...el.attributes].filter((x) => x.name !== 'id').map((x) => `${x.name}=${x.value.replace(/url\([^)]*\)/g, 'url()')}`).sort(),
+      el.children.length ? '' : el.textContent,
+    ].join(' '));
+    // Fixed size: the test host grows with the first drawing.
+    const extra = { densityCurves: [curve()], showNormalCurve: true, axisFormat: null, chartWidth: 700, chartHeight: 300 };
+    const m = mount(Histogram, cfg({ ...extra, allowLogX: false }));
+    const before = picture(m);
+    m.chart.config.allowLogX = true;
+    m.chart.config.axisFormat = LOG_X;
+    m.chart.render();
+    assertTrue(picture(m).join() !== before.join(), 'the log axis changes the picture');
+    m.chart.config.axisFormat = null;
+    m.chart.render();
+    const after = picture(m);
+    before.forEach((el, i) => assertTrue(after[i] === el, `element ${i}: ${el} → ${after[i]}`));
+    assertEqual(after.length, before.length);
     m.done();
   });
 });
