@@ -183,6 +183,27 @@ suite('doe-planner design: reads the worksheets through ctx.source', () => {
   });
 });
 
+suite('doe-planner design: fractions stored with a resolution stated too high', () => {
+  const stored = async () => (await (await fetch(new URL('./fixtures/stored-fractions-2.14.0.json', import.meta.url))).json()).projects;
+  test('a notice per case, none for a correct plan', async () => {
+    const button = de('reshuffle');
+    const [v, iv, right] = await stored();
+    const text = async (p) => (await mount(p.state)).$('.doe__pb-flaw')?.textContent;
+    assertEqual(await text(v), de('fracInteractionsAliasedNote', { stated: 'V', actual: 'IV', groups: 'F1 · F2 · F3 · F7; F1 · F2 · F4 · F8; F3 · F4 · F7 · F8', button }));
+    const groups = [[1, 2, 5], [1, 3, 6], [1, 7, 8], [2, 3, 7], [2, 6, 8], [3, 5, 8], [5, 6, 7]].map((g) => g.map((f) => `F${f}`).join(' · ')).join('; ');
+    assertEqual(await text(iv), de('fracMainAliasedNote', { stated: 'IV', actual: 'III', groups, button }));
+    assertEqual(await text(right), undefined);
+  });
+  test('the alias list is that of the stored runs, made anew that of the new ones', async () => {
+    const h = await mount((await stored())[1].state);
+    assertEqual(h.vm().aliasDetail.generators[0], 'F5 = F1 · F2');
+    h.$('.doe__reshuffle-btn').click();
+    await h.done();
+    assertEqual(h.$('.doe__pb-flaw'), null);
+    assertEqual(h.vm().aliasDetail.generators[0], 'F5 = F1 · F2 · F3');
+  });
+});
+
 suite('doe-planner design: blocks', () => {
   const select = (h) => h.$('.doe__blocks-select');
   const values = (h) => [...select(h).options].map((o) => o.value);

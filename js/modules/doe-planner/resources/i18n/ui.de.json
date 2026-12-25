@@ -117,6 +117,8 @@
   "pbTitle": "Plackett-Burman (Aufl. III)",
   "pbSelectPrompt": "Bitte wählen",
   "pbCorrelatedNote": "Dieser Plan stammt aus einer älteren Version und ist nicht orthogonal: Einige Faktoren lassen sich nicht sauber voneinander trennen. Noch nicht gefahren? Dann erzeuge ihn im Reiter „Design“ mit „{button}“ neu. Schon gefahren? Dann bleibt er mit der Regression auswertbar, nur ungenauer.",
+  "fracMainAliasedNote": "Dieser Plan stammt aus einer älteren Version. Er hat nur Auflösung {actual}, angegeben war {stated}: Haupteffekte sind mit Zweifach-Wechselwirkungen vermengt. Noch nicht gefahren? Dann erzeuge ihn im Reiter „Design“ mit „{button}“ neu. Schon gefahren? Er bleibt auswertbar, aber hinter einem auffälligen Haupteffekt kann auch eine Wechselwirkung stecken. Sichere wichtige Effekte mit Bestätigungsläufen ab. Betroffene Gruppen, in jeder ist jeder Faktor mit dem Produkt der beiden anderen vermengt: {groups}.",
+  "fracInteractionsAliasedNote": "Dieser Plan stammt aus einer älteren Version. Er hat nur Auflösung {actual}, angegeben war {stated}: Einige Zweifach-Wechselwirkungen sind miteinander vermengt. Haupteffekte sind nicht betroffen. Noch nicht gefahren? Dann erzeuge ihn im Reiter „Design“ mit „{button}“ neu. Schon gefahren? Er bleibt auswertbar, aber eine auffällige Zweifach-Wechselwirkung kann auch von der sein, mit der sie vermengt ist. Betroffene Gruppen, in jeder sind je zwei Faktoren mit den beiden anderen vermengt: {groups}.",
   "pbMainEffectsHint": "Der Plan ist für Haupteffekte gedacht: Nur sie gehen in die Bewertung des Plans und in die Regression ein. Eine vermutete Wechselwirkung nimmst du dort unter den Termen dazu.",
   "factors": "Faktoren",
   "factor": "Faktor",

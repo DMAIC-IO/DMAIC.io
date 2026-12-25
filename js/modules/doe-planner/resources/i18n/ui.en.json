@@ -117,6 +117,8 @@
   "pbTitle": "Plackett-Burman (Res. III)",
   "pbSelectPrompt": "Please select",
   "pbCorrelatedNote": "This design comes from an older version and is not orthogonal: some factors cannot be separated cleanly. Not run yet? Then make it anew on the \"Design\" tab with \"{button}\". Already run? It can still be analyzed with the Regression, only less precisely.",
+  "fracMainAliasedNote": "This design comes from an older version. It has only resolution {actual}, stated was {stated}: main effects are aliased with two-factor interactions. Not run yet? Then make it anew on the \"Design\" tab with \"{button}\". Already run? It can still be analyzed, but a clear main effect may in fact be an interaction. Confirm important effects with further runs. Groups concerned, in each every factor is aliased with the product of the other two: {groups}.",
+  "fracInteractionsAliasedNote": "This design comes from an older version. It has only resolution {actual}, stated was {stated}: some two-factor interactions are aliased with each other. Main effects are not affected. Not run yet? Then make it anew on the \"Design\" tab with \"{button}\". Already run? It can still be analyzed, but a clear two-factor interaction may in fact be the one it is aliased with. Groups concerned, in each any two factors are aliased with the other two: {groups}.",
   "pbMainEffectsHint": "The design is meant for main effects: only they enter the evaluation of the design and the Regression. Include a suspected interaction there among the terms.",
   "factors": "Factors",
   "factor": "Factor",

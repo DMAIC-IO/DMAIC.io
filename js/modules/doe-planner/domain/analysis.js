@@ -32,6 +32,7 @@ import { decimalOr } from '../../../core/parse-decimal.js';
 import { computeVIF } from '../../../engines/vif-engine.js';
 import { computeDesignEfficiency } from '../../../engines/design-efficiency-engine.js';
 import { GENERATORS } from './tables.js';
+import { fractionGenerators } from './designs/fraction.js';
 
 // ─── Alias Structure ────────────────────────────────────────────────
 
@@ -42,9 +43,10 @@ import { GENERATORS } from './tables.js';
  * @param {number} k - Total number of factors
  * @param {number} p - Number of generators
  * @param {string} designType - 'full', 'frac', 'pb', 'ccd'
+ * @param {number[][]|null} [ownGenerators] - generators of an existing design; default those of new designs
  * @returns {{ aliases: { term: string, aliasedWith: string[] }[], generatorStrings: string[], definingRelation: string[] }}
  */
-export function computeAliasStructure(k, p, designType) {
+export function computeAliasStructure(k, p, designType, ownGenerators = null) {
   // Full factorial: no aliases
   if (designType === 'full' || p === 0) {
     return { aliases: [], generatorStrings: [], definingRelation: [] };
@@ -53,7 +55,7 @@ export function computeAliasStructure(k, p, designType) {
   const letters = Array.from({ length: k }, (_, i) => String.fromCharCode(65 + i));
   const base = k - p;
   const key = `${k}-${p}`;
-  const gens = GENERATORS[key];
+  const gens = ownGenerators ?? GENERATORS[key];
 
   if (!gens) {
     return { aliases: [], generatorStrings: ['(unknown generators)'], definingRelation: [] };
@@ -284,7 +286,7 @@ export function evaluateDesign(codedMatrix, k, p, designType, alpha = 0.05, opts
   const n = codedMatrix.length;
   const { terms, aliased } = estimableModel(codedMatrix, opts.terms);
 
-  const aliasStructure = computeAliasStructure(k, p, designType);
+  const aliasStructure = computeAliasStructure(k, p, designType, designType === 'frac' ? fractionGenerators(codedMatrix, p) : null);
   const vif = computeVIF(codedMatrix, { terms });
   const efficiency = computeDesignEfficiency(codedMatrix, { terms });
   const power = computePowerAnalysis(n, k, [0.5, 1.0, 1.5, 2.0, 3.0], alpha, { terms });

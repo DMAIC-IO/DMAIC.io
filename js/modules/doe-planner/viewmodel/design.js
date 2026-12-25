@@ -15,6 +15,7 @@ import { PB_DESIGNS, ALL_RUNS, K_RANGE, BOX_BEHNKEN } from '../domain/tables.js'
 import fracType from '../domain/designs/frac.js';
 import bbType from '../domain/designs/bb.js';
 import taguchiType from '../domain/designs/taguchi.js';
+import { fractionGenerators, overstatedResolution } from '../domain/designs/fraction.js';
 import { correlatedPB, isOptimal, letter } from '../domain/design.js';
 import { blocksPerReplicate, possibleSplits } from '../domain/blocks.js';
 import { setFields } from '../../../core/model.js';
@@ -240,6 +241,15 @@ export const designView = (ctx) => ({
     return !this.pending && correlatedPB(this.model.design) ? this.t('pbCorrelatedNote', { button: this.t('reshuffle') }) : '';
   },
 
+  /** What is wrong with a stored fraction whose resolution was stated too high; '' for a correct one or while a new one is due. @returns {string} */
+  get fracFlawText() {
+    const flaw = this.pending ? null : overstatedResolution(this.model.design);
+    if (!flaw) return '';
+    const groups = flaw.words.map((w) => this.interactionName(w.map(letter).join(''))).join('; ');
+    return this.t(flaw.actual === 'III' ? 'fracMainAliasedNote' : 'fracInteractionsAliasedNote',
+      { stated: flaw.stated, actual: flaw.actual, groups, button: this.t('reshuffle') });
+  },
+
   /** @returns {typeof PB_DESIGNS} */
   get pbDesigns() { return PB_DESIGNS; },
 
@@ -328,10 +338,14 @@ export const designView = (ctx) => ({
       }));
     },
     /**
-     * Generators, defining relation and aliases of the chosen fraction; null without.
+     * Generators, defining relation and aliases of the chosen fraction, for a current design its own; null without.
      * @returns {{ generators: string[], defining: string[], aliases: Array<{ term: string, aliasedWith: string }> }|null}
      */
-    resAlias() { return frac.aliasDetail(this.model); },
+    resAlias() {
+      const { design } = this.model;
+      const own = !this.pending && design?.designType === 'frac' ? fractionGenerators(design.codedMatrix, design.p) : null;
+      return frac.aliasDetail(this.model, own);
+    },
     /**
      * The Taguchi arrays that fit the factors.
      * @returns {Array<{ name: string, runs: number, maxFactors: number }>}

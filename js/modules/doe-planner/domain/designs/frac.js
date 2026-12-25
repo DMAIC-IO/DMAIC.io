@@ -18,7 +18,7 @@ const RES_CLASS = {
  *   cellClass: function(number, number, object): string,
  *   cellData: function(number, number, ('k'|'runs'|'res'|'p'), object): ?(number|string),
  *   cellLabel: function(number, number, function(string): string): string,
- *   aliasDetail: function(object): ?{generators: string[], defining: string[], aliases: Array<{term: string, aliasedWith: string}>},
+ *   aliasDetail: function(object, (number[][]|null)=): ?{generators: string[], defining: string[], aliases: Array<{term: string, aliasedWith: string}>},
  * }} FracDesign
  */
 
@@ -89,13 +89,14 @@ const frac = {
   /**
    * Generators, defining relation and aliases of the selected resolution, in factor names.
    * @param {object} model
+   * @param {number[][]|null} [ownGenerators] generators of the current design; without one those of a new design
    * @returns {?{generators: string[], defining: string[], aliases: Array<{term: string, aliasedWith: string}>}}
    */
-  aliasDetail(model) {
+  aliasDetail(model, ownGenerators = null) {
     const s = model.selectedRes;
     if (!s || s.res === 'Full') return null;
     const { k, p } = s;
-    const alias = computeAliasStructure(k, p, 'frac');
+    const alias = computeAliasStructure(k, p, 'frac', ownGenerators);
     if (!alias || (alias.generatorStrings.length === 0 && alias.aliases.length === 0)) return null;
     const nameMap = {};
     for (let i = 0; i < k; i++) {
