@@ -7,6 +7,7 @@ import Alpine from '../../../vendor/alpinejs/csp.js';
 import { registerCommandDirectives } from '../../../js/core/command-directives.js';
 import { registerFieldDirective } from '../../../js/core/field-directive.js';
 import { registerAsyncTaskDirectives } from '../../../js/core/async-task-directives.js';
+import { registerWidgetDirective } from '../../../js/core/widget-directive.js';
 import { WIDGETS } from '../../../js/widgets/registry.js';
 import { WIDGET_I18N } from '../../widget-i18n.js';
 import mod from '../../../js/modules/control-plan/viewmodel/viewmodel.js';
@@ -29,6 +30,7 @@ async function prepare() {
     registerCommandDirectives(Alpine);
     registerAsyncTaskDirectives(Alpine, { i18n: WIDGET_I18N });
     registerFieldDirective(Alpine, { i18n: WIDGET_I18N, widgets: WIDGETS });
+    registerWidgetDirective(Alpine, { i18n: WIDGET_I18N, widgets: WIDGETS });
     if (!Alpine.version) Alpine.start();
     prepared = true;
   }

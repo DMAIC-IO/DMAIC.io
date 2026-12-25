@@ -10,6 +10,7 @@ import { suite, test, assertEqual, assertTrue, assertDeepEqual, fakeChartManager
 import Alpine from '../../../vendor/alpinejs/csp.js';
 import { registerCommandDirectives } from '../../../js/core/command-directives.js';
 import { registerFieldDirective } from '../../../js/core/field-directive.js';
+import { registerWidgetDirective } from '../../../js/core/widget-directive.js';
 import { WIDGETS } from '../../../js/widgets/registry.js';
 import { WIDGET_I18N } from '../../widget-i18n.js';
 import mod from '../../../js/modules/control-plan/viewmodel/viewmodel.js';
@@ -31,6 +32,7 @@ async function prepare() {
   if (!prepared) {
     registerCommandDirectives(Alpine);
     registerFieldDirective(Alpine, { i18n: WIDGET_I18N, widgets: WIDGETS });
+    registerWidgetDirective(Alpine, { i18n: WIDGET_I18N, widgets: WIDGETS });
     if (!Alpine.version) Alpine.start();
     prepared = true;
   }
