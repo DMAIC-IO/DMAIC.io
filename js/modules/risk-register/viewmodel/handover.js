@@ -29,12 +29,12 @@ export const handoverTasks = {
       const { services, instanceId: registerId } = this._ui;
       const { instances } = services;
       const { risks, handovers } = plain({ risks: this.model.risks, handovers: this.model.handovers });
-      const failText = this.t('handoverFailed');
-      const lists = await readEntries(instances, TODO, 'items', 'handOverMeasures', failText);
+      const texts = { failed: this.t('handoverFailed'), notSaved: this.t('handoverNotSaved') };
+      const lists = await readEntries(instances, TODO, 'items', 'handOverMeasures', texts);
       const todoId = lists[0]?.instanceId ?? null;
       const plan = planTasks({ risks, handovers, lists });
       const stack = taskStack({ plan, todoId, registerId });
-      const results = stack.length > 0 ? await send(instances, stack, 'handOverMeasures', failText) : [];
+      const results = stack.length > 0 ? await send(instances, stack, 'handOverMeasures', texts) : [];
       /** @param {string} outcome @returns {number} */
       const count = (outcome) => plan.filter((p) => p.outcome === outcome).length;
       const newList = results.find((r) => r.id === 'list')?.result?.instanceId;

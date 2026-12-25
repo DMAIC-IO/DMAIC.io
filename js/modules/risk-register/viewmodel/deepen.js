@@ -36,17 +36,17 @@ export const deepenTasks = {
       const riskName = risk.name.trim();
       if (riskName === '') throw userError(this.t('deepenNeedsName'));
       const name = target === 'fmea' ? riskName : this.t('stakeholderName', { risk: riskName });
-      const failText = this.t('deepenFailed');
+      const texts = { failed: this.t('deepenFailed'), notSaved: this.t('deepenNotSaved') };
 
-      const lists = await readEntries(instances, target, TARGETS[/** @type {import('../domain/deepen.js').Target} */ (target)].field, 'deepenRisk', failText);
+      const lists = await readEntries(instances, target, TARGETS[/** @type {import('../domain/deepen.js').Target} */ (target)].field, 'deepenRisk', texts);
       const found = existingEntry({ riskId, target, name, risks, handovers, lists });
       if (found) {
         const { mark, ...entry } = found;
-        if (mark) await send(instances, [markStep(registerId, { riskId, target, ...entry, text: name })], 'deepenRisk', failText);
+        if (mark) await send(instances, [markStep(registerId, { riskId, target, ...entry, text: name })], 'deepenRisk', texts);
         return { ...entry, created: false };
       }
       const instanceId = lists[0]?.instanceId ?? null;
-      const results = await send(instances, deepenStack({ risk, target, name, instanceId, registerId }), 'deepenRisk', failText);
+      const results = await send(instances, deepenStack({ risk, target, name, instanceId, registerId }), 'deepenRisk', texts);
       /** @param {string} id @returns {any} */
       const resultOf = (id) => results.find((r) => r.id === id)?.result;
       return { instanceId: instanceId ?? resultOf('module')?.instanceId, entryId: resultOf('entry')?.value, created: true };

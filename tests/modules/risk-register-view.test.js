@@ -285,6 +285,34 @@ suite('risk-register view — measures to the task list', () => {
   });
 });
 
+/** Click with a stack that ran but was not saved; gives the messages. @param {any} h @param {any} el */
+async function clickUnsaved(h, el) {
+  const { warn, error } = console;
+  console.warn = () => {};
+  console.error = () => {};
+  try {
+    el.click();
+    await until(() => h.notes.length === 1, 'message');
+  } finally { Object.assign(console, { warn, error }); }
+  return h.notes;
+}
+
+suite('risk-register view — handed over, but not saved', () => {
+  const UNSAVED = { ok: false, error: 'flush_failed', results: [] };
+
+  test('measures: the message does not claim that nothing was changed', async () => {
+    const h = await mount(FULL, { instances: targets('todo', 'items', {}, UNSAVED).instances });
+    assertDeepEqual(await clickUnsaved(h, h.$('[data-action="hand-over"]')), [[UI.handoverNotSaved, 'error']]);
+    unmountAll();
+  });
+
+  test('closer look: the same', async () => {
+    const h = await mount(FULL, { instances: targets('fmea', 'risks', { F: [] }, UNSAVED).instances });
+    assertDeepEqual(await clickUnsaved(h, h.$(cell('oven', 'deepen'))), [[UI.deepenNotSaved, 'error']]);
+    unmountAll();
+  });
+});
+
 suite('risk-register view — closer look in another module', () => {
   test('adds the entry in the first FMEA and opens it', async () => {
     const p = targets('fmea', 'risks', { F: [] }, { ok: true, results: [{ id: 'entry', result: { value: 'f1' } }] });
