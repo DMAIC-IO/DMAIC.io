@@ -6,6 +6,11 @@
       <input class="field lab__search" type="text"
              x-model="search"
              :placeholder="t('lab.search')" :aria-label="t('lab.search')">
+      <button type="button" class="btn btn--secondary btn--sm lab__self-test-open" :class="selfTestOpen && 'lab__self-test-open--active'"
+              :aria-pressed="selfTestOpen ? 'true' : 'false'" @click="openSelfTest()">
+        <span class="icon icon--sm" data-icon="action.run" aria-hidden="true"></span>
+        <span x-text="t('lab.selfTest.open')"></span>
+      </button>
     </div>
     <div class="lab__sidebar-nav">
       <template x-for="cat in visibleCategories" :key="cat.id">
@@ -36,7 +41,7 @@
   <!-- ── Content ───────────────────────────────────────── -->
   <div class="lab__content">
     <!-- Overview (no algo selected) -->
-    <div class="lab__tab-content" x-show="!selectedAlgo">
+    <div class="lab__tab-content" x-show="!selectedAlgo && !selfTestOpen">
       <div class="lab__overview">
         <h2 class="lab__overview-title" x-text="t('lab.overview.title')"></h2>
         <div class="lab__overview-stats">
@@ -62,6 +67,74 @@
             </button>
           </template>
         </div>
+      </div>
+    </div>
+
+    <!-- Self-test (stays mounted: a run goes on while other entries are read) -->
+    <div class="lab__tab-content" x-show="selfTestOpen">
+      <div class="lab__self-test" x-data="labSelfTest">
+        <h2 class="lab__overview-title" x-text="s('title')"></h2>
+        <p class="lab__self-test-text" x-text="s('about')"></p>
+        <p class="lab__self-test-text" x-text="s('limits')"></p>
+        <p class="lab__self-test-text" x-text="s('privacy')"></p>
+
+        <div class="lab__self-test-actions">
+          <button type="button" class="btn btn--primary" data-self-test="start" x-show="!running" @click="start()" x-text="startLabel"></button>
+          <button type="button" class="btn btn--secondary" data-self-test="cancel" x-show="running" @click="cancel()" x-text="s('cancel')"></button>
+          <button type="button" class="btn btn--secondary" data-self-test="save" x-show="hasRecord" @click="saveRecord()" x-text="s('save')"></button>
+          <span class="lab__self-test-note" x-show="hasRecord" x-text="s('saveHint')"></span>
+        </div>
+
+        <div class="lab__self-test-run" x-show="running">
+          <progress class="lab__self-test-progress" max="100" :value="percent" :aria-label="s('progressLabel')"></progress>
+          <span x-text="progressText"></span>
+          <span class="lab__self-test-note" x-text="currentName"></span>
+        </div>
+        <div class="lab__error" role="alert" x-show="broken" x-text="s('broken')"></div>
+
+        <template x-if="hasRecord">
+          <div data-self-test="result">
+            <p class="lab__self-test-note" role="status" x-text="finishedText"></p>
+            <p class="lab__self-test-text" x-show="wasCancelled" x-text="s('cancelled')"></p>
+            <div class="lab__self-test-cards">
+              <template x-for="card in cards" :key="card.id">
+                <div class="lab__stat-card" :data-result="card.id">
+                  <div class="lab__stat-value" :class="'lab__self-test-tone--' + card.tone" x-text="card.value"></div>
+                  <div class="lab__stat-label" x-text="card.label"></div>
+                </div>
+              </template>
+            </div>
+            <p class="lab__self-test-text" x-text="caseLine"></p>
+            <p class="lab__self-test-text" x-text="outsideLine"></p>
+            <table class="lab__test-table lab__self-test-table">
+              <thead><tr>
+                <th scope="col" x-text="s('col.procedure')"></th>
+                <th scope="col" x-text="s('col.result')"></th>
+                <th scope="col" class="lab__self-test-num" x-text="s('col.referencePassed')"></th>
+                <th scope="col" class="lab__self-test-num" x-text="s('col.otherPassed')"></th>
+                <th scope="col" class="lab__self-test-num" x-text="s('col.failed')"></th>
+                <th scope="col" x-text="s('col.sources')"></th>
+                <th scope="col" x-text="s('col.tolerance')"></th>
+              </tr></thead>
+              <tbody>
+                <template x-for="row in rows" :key="row.id">
+                  <tr :data-procedure="row.id" :data-result="row.result">
+                    <td><button type="button" class="plain-button lab__self-test-link" @click="navigate(row.id, 'validation')" x-text="row.name"></button></td>
+                    <td class="lab__self-test-result" :class="'lab__self-test-tone--' + row.tone">
+                      <span class="icon icon--sm icon--text" :data-icon="row.icon" aria-hidden="true"></span>
+                      <span x-text="row.resultText"></span>
+                    </td>
+                    <td class="lab__self-test-num" x-text="row.reference"></td>
+                    <td class="lab__self-test-num" x-text="row.other"></td>
+                    <td class="lab__self-test-num" x-text="row.failed"></td>
+                    <td x-text="row.sources"></td>
+                    <td x-text="row.tolerance"></td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </template>
       </div>
     </div>
 

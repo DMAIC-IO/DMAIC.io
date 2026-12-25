@@ -180,6 +180,51 @@ export function matchesExpectedError(error, expected) {
   return Boolean(error) && error.name === expected.type && error.message.includes(expected.message_contains);
 }
 
+/**
+ * @typedef {object} CaseResult
+ * @property {boolean} pass
+ * @property {'allMatch'|'errorExpected'|'errorOther'|'errorMissing'|'errorUnexpected'|null} key
+ *   text below `lab.validation`; `null` when `details` says it all
+ * @property {string} details mismatches with their paths, without words
+ * @property {number} duration in ms
+ * @property {any} error what the algorithm threw, or null
+ */
+
+/**
+ * The tolerance in effect for a test case.
+ * @param {object} fixtures @param {object} tc
+ * @returns {{ absolute: number, relative: number }}
+ */
+export function toleranceOf(fixtures, tc) {
+  return tc.tolerance_override ? fixtures.tolerances.overrides[tc.tolerance_override] : fixtures.tolerances.default;
+}
+
+/**
+ * Run one test case and compare it: the tab Validation and the self-test.
+ * @param {function} fn from {@link buildFunction}
+ * @param {object} algo @param {object} fixtures @param {object} tc
+ * @returns {CaseResult}
+ */
+export function runCase(fn, algo, fixtures, tc) {
+  const start = performance.now();
+  let result = null, error = null;
+  try { result = fn(...mapArgs(algo, prepareInputs(tc.inputs))); }
+  catch (e) { error = e; }
+  const duration = performance.now() - start;
+
+  let pass = false, details = '', key = null;
+  if (tc.expected_error) {
+    pass = matchesExpectedError(error, tc.expected_error);
+    key = pass ? 'errorExpected' : error ? 'errorOther' : 'errorMissing';
+  } else if (error) {
+    key = 'errorUnexpected';
+  } else if (tc.expected) {
+    ({ pass, details } = checkExpected(result, tc.expected, toleranceOf(fixtures, tc)));
+    if (pass) key = 'allMatch';
+  }
+  return { pass, key, details, duration, error };
+}
+
 /** Parse "1, 2; 3\n4" → [1,2,3,4]; throws on a non-numeric token. */
 export function parseNumberArray(raw) {
   if (!raw) return [];

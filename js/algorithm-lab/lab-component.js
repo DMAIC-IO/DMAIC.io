@@ -6,19 +6,12 @@
 import { renderFormula, renderCode } from './lab-renderer.js';
 import { labInlineNodes } from './lab-inline.js';
 import { messageText } from './lab-messages.js';
-import { buildFunction, prepareInputs, mapArgs, checkExpected, matchesExpectedError } from './lab-exec.js';
-import { stripTermTokens, stripRefTokens } from '../core/markdown-parser.js';
+import { buildFunction, runCase } from './lab-exec.js';
+import { algoPlainName, locValue } from './lab-text.js';
 import { SOURCES } from './lab-data.generated.js';
 
 const TABS = ['docs', 'source', 'validation', 'tryit', 'history'];
 const TIERS = ['standard', 'edge', 'stress', 'robustness'];
-
-function locValue(value, lang) {
-  if (value == null) return '';
-  if (typeof value === 'string') return value;
-  if (typeof value === 'object') return value[lang] ?? value.en ?? value.de ?? '';
-  return String(value);
-}
 
 /**
  * @param {object} deps
@@ -33,6 +26,7 @@ export function createLabComponent({ registry, i18n, eventBus }) {
     search: '',
     lang: i18n.getLanguage(),
     selectedAlgo: null,
+    selfTestOpen: false,
     activeTab: 'docs',
     // source tab
     sourceCode: '',
@@ -64,7 +58,7 @@ export function createLabComponent({ registry, i18n, eventBus }) {
     // Algorithm display name as PLAIN text: glossary `{{term:…}}` and citation
     // `{{ref:…}}` tokens flatten to their label. The interactive link belongs
     // in the docs body, not in a sidebar button / heading / search key.
-    algoName(algo) { return stripRefTokens(stripTermTokens(this.loc(algo?.name))); },
+    algoName(algo) { return algoPlainName(algo, this.lang); },
 
     async _buildCategories() {
       // Keep ALL categories (including empty ones) so the overview shows a card
@@ -111,10 +105,15 @@ export function createLabComponent({ registry, i18n, eventBus }) {
     // ── Navigation ──
     async navigate(algoId, tab = 'docs') {
       this.selectedAlgo = await registry.getAlgorithm(algoId);
+      this.selfTestOpen = false;
       // ensure the containing category is open
       const cat = this.categories.find(c => c.algos.some(a => a.id === algoId));
       if (cat) cat.open = true;
       await this.setTab(tab);
+    },
+    openSelfTest() {
+      this.selectedAlgo = null;
+      this.selfTestOpen = true;
     },
     async setTab(tab) {
       this.activeTab = tab;
@@ -216,25 +215,7 @@ export function createLabComponent({ registry, i18n, eventBus }) {
       this.vRunning = false;
     },
     _runOne(fn, tc, row) {
-      const tol = tc.tolerance_override
-        ? this.fixtures.tolerances.overrides[tc.tolerance_override]
-        : this.fixtures.tolerances.default;
-      const start = performance.now();
-      let result = null, error = null;
-      try { result = fn(...mapArgs(this.selectedAlgo, prepareInputs(tc.inputs))); }
-      catch (e) { error = e; }
-      const duration = performance.now() - start;
-
-      let pass = false, details = '', key = null;
-      if (tc.expected_error) {
-        pass = matchesExpectedError(error, tc.expected_error);
-        key = pass ? 'errorExpected' : error ? 'errorOther' : 'errorMissing';
-      } else if (error) {
-        key = 'errorUnexpected';
-      } else if (tc.expected) {
-        ({ pass, details } = checkExpected(result, tc.expected, tol));
-        if (pass) key = 'allMatch';
-      }
+      const { pass, key, details, duration, error } = runCase(fn, this.selectedAlgo, this.fixtures, tc);
       if (error && !pass) console.warn(`[algorithm-lab] test case ${tc.id}`, error);
       const message = key && { key: `lab.validation.${key}` };
       return { ...row, status: pass ? 'pass' : 'fail', message, details, duration };

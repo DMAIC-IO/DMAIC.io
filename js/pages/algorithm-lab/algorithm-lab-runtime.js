@@ -1,6 +1,6 @@
 /**
  * D.Mike — Algorithm-Lab runtime (algorithm-lab-runtime.js)
- * Everything the Lab needs once it opens: registry, the two Alpine
+ * Everything the Lab needs once it opens: registry, the three Alpine
  * components and the imperative mount. Loaded through createPage's `load`
  * hook as its own chunk, so lab-data.generated.js (~2.6 MB) stays out of the
  * start path. The shell (algorithm-lab.js) only wires button and overlay.
@@ -11,8 +11,9 @@ import { LabRegistry } from '../../algorithm-lab/lab-registry.js';
 import { updatePrismTheme } from '../../algorithm-lab/lab-renderer.js';
 import { createLabComponent } from '../../algorithm-lab/lab-component.js';
 import { createTryItComponent } from '../../algorithm-lab/lab-tryit-component.js';
+import { createSelfTestComponent } from '../../algorithm-lab/self-test/self-test-component.js';
 
-// Shared registry for both components; the Lab is mounted once per session.
+// Shared registry for all components; the Lab is mounted once per session.
 const registry = new LabRegistry();
 
 /**
@@ -24,6 +25,8 @@ export const components = {
     createLabComponent({ registry, i18n: ctx.i18n, eventBus: ctx.eventBus }),
   labTryIt: (ctx) =>
     createTryItComponent({ registry, i18n: ctx.i18n, eventBus: ctx.eventBus }),
+  labSelfTest: (ctx) =>
+    createSelfTestComponent({ registry, i18n: ctx.i18n, eventBus: ctx.eventBus }),
 };
 
 /**

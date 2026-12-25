@@ -8,15 +8,9 @@ import {
   buildFunction, mapArgs, getByPath, compare, matchesExpectedError,
   parseNumberArray, parseStringArray, setByPath, parseCsvNumbers,
 } from './lab-exec.js';
+import { locValue } from './lab-text.js';
 
 const MODES = ['manual', 'fixture', 'csv'];
-
-function locValue(value, lang) {
-  if (value == null) return '';
-  if (typeof value === 'string') return value;
-  if (typeof value === 'object') return value[lang] ?? value.en ?? value.de ?? '';
-  return String(value);
-}
 
 /**
  * Builds the nested Alpine component of the Algorithm Lab's Try-It panel: input
