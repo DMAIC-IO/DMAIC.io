@@ -128,8 +128,9 @@
   padding-left: calc(var(--spacing-sm) + var(--fmea-level, 0) * var(--spacing-lg));
 }
 
+/* Two steps: the grip moves the name of the element in by about one. */
 .fmea__structure-table .fmea__function-cell {
-  padding-left: calc(var(--spacing-sm) + (var(--fmea-level, 0) + 1) * var(--spacing-lg));
+  padding-left: calc(var(--spacing-sm) + (var(--fmea-level, 0) + 2) * var(--spacing-lg));
 }
 
 .fmea__element-name {

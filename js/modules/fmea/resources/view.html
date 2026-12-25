@@ -313,7 +313,7 @@
               <div class="field-group">
                 <label :for="riskFieldId(risk, 'effect')" data-help-key="modules.fmea.fields.risks.effect.help" x-text="t('effect')"></label>
                 <textarea class="field" name="effect" :id="riskFieldId(risk, 'effect')" :placeholder="t('effectPlaceholder')" x-model="risk.effect"></textarea>
-                <div class="fmea__net-link" x-show="hasNetOptions(risk, 'effectFunctionId')">
+                <div class="field-group fmea__net-link" x-show="hasNetOptions(risk, 'effectFunctionId')">
                   <label :for="riskFieldId(risk, 'effectFunctionId')" data-help-key="modules.fmea.fields.risks.effectFunctionId.help" x-text="t('functionAbove')"></label>
                   <select class="field field--sm" name="effectFunctionId" :id="riskFieldId(risk, 'effectFunctionId')" @change="netLinkChosen(risk, 'effectFunctionId', $event)">
                     <option value="" :selected="isNetLink(risk, 'effectFunctionId', '')" x-text="t('noFunction')"></option>
@@ -327,7 +327,7 @@
               <div class="field-group">
                 <label :for="riskFieldId(risk, 'cause')" data-help-key="modules.fmea.fields.risks.cause.help" x-text="t('cause')"></label>
                 <textarea class="field" name="cause" :id="riskFieldId(risk, 'cause')" :placeholder="t('causePlaceholder')" x-model="risk.cause"></textarea>
-                <div class="fmea__net-link" x-show="hasNetOptions(risk, 'causeFunctionId')">
+                <div class="field-group fmea__net-link" x-show="hasNetOptions(risk, 'causeFunctionId')">
                   <label :for="riskFieldId(risk, 'causeFunctionId')" data-help-key="modules.fmea.fields.risks.causeFunctionId.help" x-text="t('functionBelow')"></label>
                   <select class="field field--sm" name="causeFunctionId" :id="riskFieldId(risk, 'causeFunctionId')" @change="netLinkChosen(risk, 'causeFunctionId', $event)">
                     <option value="" :selected="isNetLink(risk, 'causeFunctionId', '')" x-text="t('noFunction')"></option>
