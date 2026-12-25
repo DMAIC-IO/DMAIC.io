@@ -32,7 +32,7 @@ suite('doe-planner split replicates — rules', () => {
     assertEqual(reason({ ...FRAC_5_1, split: 4 }), null);
   });
   test('every other plan is refused with its reason', () => {
-    for (const designType of ['ccd', 'bb', 'taguchi']) assertEqual(reason({ designType }), 'blocksTwoLevelOnly', designType);
+    assertEqual(reason({ designType: 'taguchi' }), 'blocksTwoLevelOnly');
     assertEqual(reason({ levels: ['1', '2', '3'] }), 'blocksTwoLevelOnly');
     assertEqual(reason({ hard: [0] }), 'blocksHardFactors');
     assertEqual(reason({ split: 3 }), 'blocksNotPossible');
@@ -46,7 +46,7 @@ suite('doe-planner split replicates — rules', () => {
     assertDeepEqual(possibleSplits(plan({ options: { centerPoints: true } })), [{ blocks: 2, runs: 7 }, { blocks: 4, runs: 5 }]);
     assertDeepEqual(possibleSplits(plan(FRAC_5_1)).map((s) => s.blocks), [2, 4]);
     assertDeepEqual(possibleSplits(plan({ hard: [0] })), []);
-    assertDeepEqual(possibleSplits(plan({ designType: 'ccd' })), []);
+    assertDeepEqual(possibleSplits(plan({ designType: 'taguchi' })), []);
   });
 });
 

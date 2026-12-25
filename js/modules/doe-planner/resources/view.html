@@ -546,7 +546,7 @@
 
         <template x-if="isType('bb')">
           <div class="field-group">
-            <label class="doe__input-label" data-help-key="modules.doe-planner.fields.options.bbCenterPoints.help" x-text="t('bbCenterPoints')"></label>
+            <label class="doe__input-label" data-help-key="modules.doe-planner.fields.options.bbCenterPoints.help" x-text="bbCenterLabel"></label>
             <input class="field doe__bb-cp-input" data-help-key="" x-field="model.options.bbCenterPoints" />
           </div>
         </template>
@@ -559,10 +559,11 @@
                 <option value="rotatable" x-text="t('alphaRotatable')"></option>
                 <option value="face-centered" x-text="t('alphaFaceCentered')"></option>
                 <option value="spherical" x-text="t('alphaSpherical')"></option>
+                <option value="orthogonal" x-text="t('alphaOrthogonal')"></option>
               </select>
             </div>
             <div class="field-group">
-              <label class="doe__input-label" data-help-key="modules.doe-planner.fields.options.ccdCenterPoints.help" x-text="t('ccdCenterPoints')"></label>
+              <label class="doe__input-label" data-help-key="modules.doe-planner.fields.options.ccdCenterPoints.help" x-text="ccdCenterLabel"></label>
               <input class="field doe__ccd-cp-input" data-help-key="" x-field="model.options.ccdCenterPoints" />
             </div>
           </div>

@@ -132,6 +132,29 @@ suite('doe-planner power — blocks', () => {
   });
 });
 
+suite('doe-planner power — orthogonal blocks of response surface designs', () => {
+  // Expected: R, pf(qf(.95, 1, df), 1, df, delta^2 / 4 / variance) with df and variances of lm with blocks.
+  const surface = (designType, k, options) => {
+    const m = State.fromJSON({
+      ...plain(base), designType,
+      factors: Array.from({ length: k }, (_, j) => ({ id: j + 1, name: `F${j + 1}`, unit: '', kind: 'continuous', levels: ['10', '20'] })),
+      responses: [{ name: 'Y', unit: '' }],
+      options: { ...base.options, alphaType: 'orthogonal', ...options },
+    });
+    m.regenerate();
+    const { power, powerGroups } = read(m).evaluation;
+    return { df: power[0].dfError, groups: (powerGroups ?? []).map((g) => [g.kinds.join('+'), percent(g.rows)]) };
+  };
+  test('central composite in 6, 6 and 8 runs: blocks take 2 of 10 degrees of freedom', () => {
+    assertDeepEqual(surface('ccd', 3, { blocksPerReplicate: 3, ccdCenterPoints: 2 }),
+      { df: 8, groups: [['main', [36, 67, 89]], ['interaction', [24, 46, 70]], ['quadratic', [36, 67, 89]]] });
+  });
+  test('Box-Behnken in three blocks of 11 runs', () => {
+    assertDeepEqual(surface('bb', 4, { blocksPerReplicate: 3, bbCenterPoints: 3 }),
+      { df: 16, groups: [['main', [37, 68, 90]], ['interaction', [16, 29, 47]], ['quadratic', [25, 49, 73]]] });
+  });
+});
+
 suite('doe-planner power — stored split-plot designs of 2.14.0', () => {
   for (const { state, evaluation } of SPLIT_PLOTS) {
     test(`${state.doeName}: only the power changes`, () => {

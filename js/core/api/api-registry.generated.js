@@ -14995,7 +14995,7 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "options": {
-        "type": "{ randomize: boolean, centerPoints: boolean, replicates: number, blockReplicates?: boolean, blocksPerReplicate?: number, wholePlotVarianceRatio?: number|null, alphaType: 'rotatable'|'face-centered'|'spherical', ccdCenterPoints: number, bbCenterPoints: number, taguchiArray: string, optimalRuns: number, optimalActiveTerms: string[]|null, forbiddenVertices: Array<Array<number|null>> }",
+        "type": "{ randomize: boolean, centerPoints: boolean, replicates: number, blockReplicates?: boolean, blocksPerReplicate?: number, wholePlotVarianceRatio?: number|null, alphaType: 'rotatable'|'face-centered'|'spherical'|'orthogonal', ccdCenterPoints: number, bbCenterPoints: number, taguchiArray: string, optimalRuns: number, optimalActiveTerms: string[]|null, forbiddenVertices: Array<Array<number|null>> }",
         "help": "",
         "bulk": false
       },
@@ -15053,7 +15053,7 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "projectPhases": {
-        "type": "Array<{ cycleNumber: number, doeName: string, factors: Array<{ id: number, name: string, unit: string, kind: 'continuous'|'categorical', levels: string[], hardToChange?: boolean }>, responses: { name: string, unit: string }[], designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt', options: { randomize: boolean, centerPoints: boolean, replicates: number, blockReplicates?: boolean, blocksPerReplicate?: number, wholePlotVarianceRatio?: number|null, alphaType: 'rotatable'|'face-centered'|'spherical', ccdCenterPoints: number, bbCenterPoints: number, taguchiArray: string, optimalRuns: number, optimalActiveTerms: string[]|null, forbiddenVertices: Array<Array<number|null>> }, design: { codedMatrix: number[][], actualMatrix: string[][], stdOrder: number[], runOrder: number[], replicateIds: number[], wholePlotIds?: number[], blockIds?: number[], resolution: string, p: number, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt', sourceResponseSeeds?: Array<Array<number|null>>, sourceRowCount?: number, configSignature: string }|null, worksheetRef: { instanceId: string, sheetId: string, factorColumnIds: string[], responseColumnIds: string[], meanColumnIds: string[], lnVarColumnIds: string[], runOrderColumnId: string|null, stdOrderColumnId: string|null, wholePlotColumnId?: string, blockColumnId?: string, designSignature: string|null, snapshot: { name: string, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt'|null, factors: Array<{ name: string, kind: 'continuous'|'categorical', unit: string|null, levels: string[]|null }>, plannedTerms: { linear: boolean, terms: string[], blockColumn: boolean }, aliasing: { aliases: { term: string, aliasedWith: string[] }[], generatorStrings: string[], definingRelation: string[] }|null, centerPointRows: number[], replicateGroups: number[][], responses: Array<{ name: string, unit: string|null }> }|null }|null, decision: 'recenter'|'repeat'|'stop'|null, completedAt: string|null, yValues: Array<Array<number|null>>|null, selectedRes?: { k: number, runs: number, res: string, p: number }|null, selectedPBIdx?: number|null, sourceWorksheet?: { instanceId: string, sheetId: string }|null, seed?: number }>",
+        "type": "Array<{ cycleNumber: number, doeName: string, factors: Array<{ id: number, name: string, unit: string, kind: 'continuous'|'categorical', levels: string[], hardToChange?: boolean }>, responses: { name: string, unit: string }[], designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt', options: { randomize: boolean, centerPoints: boolean, replicates: number, blockReplicates?: boolean, blocksPerReplicate?: number, wholePlotVarianceRatio?: number|null, alphaType: 'rotatable'|'face-centered'|'spherical'|'orthogonal', ccdCenterPoints: number, bbCenterPoints: number, taguchiArray: string, optimalRuns: number, optimalActiveTerms: string[]|null, forbiddenVertices: Array<Array<number|null>> }, design: { codedMatrix: number[][], actualMatrix: string[][], stdOrder: number[], runOrder: number[], replicateIds: number[], wholePlotIds?: number[], blockIds?: number[], resolution: string, p: number, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt', sourceResponseSeeds?: Array<Array<number|null>>, sourceRowCount?: number, configSignature: string }|null, worksheetRef: { instanceId: string, sheetId: string, factorColumnIds: string[], responseColumnIds: string[], meanColumnIds: string[], lnVarColumnIds: string[], runOrderColumnId: string|null, stdOrderColumnId: string|null, wholePlotColumnId?: string, blockColumnId?: string, designSignature: string|null, snapshot: { name: string, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt'|null, factors: Array<{ name: string, kind: 'continuous'|'categorical', unit: string|null, levels: string[]|null }>, plannedTerms: { linear: boolean, terms: string[], blockColumn: boolean }, aliasing: { aliases: { term: string, aliasedWith: string[] }[], generatorStrings: string[], definingRelation: string[] }|null, centerPointRows: number[], replicateGroups: number[][], responses: Array<{ name: string, unit: string|null }> }|null }|null, decision: 'recenter'|'repeat'|'stop'|null, completedAt: string|null, yValues: Array<Array<number|null>>|null, selectedRes?: { k: number, runs: number, res: string, p: number }|null, selectedPBIdx?: number|null, sourceWorksheet?: { instanceId: string, sheetId: string }|null, seed?: number }>",
         "help": "",
         "bulk": false,
         "omit": [
@@ -15201,7 +15201,17 @@ export const API_REGISTRY = {
           },
           "runsPerBlock": {
             "type": "number",
-            "help": "runs per block"
+            "help": "runs per block, the average when they differ"
+          },
+          "minRuns": {
+            "type": "number",
+            "help": "runs of the smallest block, only when they differ",
+            "optional": true
+          },
+          "maxRuns": {
+            "type": "number",
+            "help": "runs of the largest block, only when they differ",
+            "optional": true
           },
           "twoFactor": {
             "type": "string[]",

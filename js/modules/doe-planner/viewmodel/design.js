@@ -17,7 +17,9 @@ import bbType from '../domain/designs/bb.js';
 import taguchiType from '../domain/designs/taguchi.js';
 import { fractionGenerators, overstatedResolution } from '../domain/designs/fraction.js';
 import { correlatedPB, isOptimal, letter } from '../domain/design.js';
-import { blocksPerReplicate, possibleSplits } from '../domain/blocks.js';
+import { blocksPerReplicate, isSplitCcd, isSurface, possibleSplits, requiredAlpha } from '../domain/blocks.js';
+import { ccdAlpha } from '../../../engines/doe-planner-engine.js';
+import { formatNumber } from '../../../core/number-format.js';
 import { setFields } from '../../../core/model.js';
 import { readSheet } from '../../../core/source-columns.js';
 
@@ -40,7 +42,8 @@ const DESIGN_TYPES = Object.freeze([
 ]);
 
 /** Reasons of an invalid plan that come from its blocks. */
-const BLOCK_REASONS = Object.freeze(['blocksNeedReplicates', 'blocksDesignType', 'blocksProject', 'blocksTwoLevelOnly', 'blocksHardFactors', 'blocksNotPossible']);
+const BLOCK_REASONS = Object.freeze(['blocksNeedReplicates', 'blocksDesignType', 'blocksProject', 'blocksTwoLevelOnly', 'blocksHardFactors', 'blocksNotPossible',
+  'blocksContinuousOnly', 'blocksNoOrthogonal', 'blocksNeedAlpha', 'alphaNeedsBlocks']);
 
 /** Longer interactions listed by name; the rest is counted. */
 const HIGHER_SHOWN = 12;
@@ -149,8 +152,13 @@ export const designView = (ctx) => ({
     const fixed = !this.isOptimal && !this.model.projectMode;
     if ((replicates > 1 && fixed) || this.blockChoice === 'replicate') out.push({ value: 'replicate', label: this.t('blocksReplicate') });
     const splits = this.splits;
-    for (const { blocks, runs } of splits) {
-      out.push({ value: String(blocks), label: this.t(replicates > 1 ? 'blocksSplitReplicates' : 'blocksSplit', { blocks, runs }) });
+    for (const s of splits) {
+      const label = s.starRuns
+        ? this.t(replicates > 1 ? 'blocksSplitCcdReplicates' : 'blocksSplitCcd', { ...s, cube: s.blocks - 1, alpha: this.alphaText(s.alpha ?? 0) })
+        : this.t(replicates > 1 ? 'blocksSplitReplicates' : 'blocksSplit', { blocks: s.blocks, runs: s.runs });
+      const { ccdCenterPoints, bbCenterPoints } = this.model.options;
+      const center = this.model.designType === 'ccd' ? ccdCenterPoints : bbCenterPoints;
+      out.push({ value: String(s.blocks), label: isSurface(this.model) ? this.t('blocksSplitCenter', { split: label, center }) : label });
     }
     if (chosen > 1 && !splits.some((s) => s.blocks === chosen)) out.push({ value: String(chosen), label: this.t('blocksSplitOnly', { blocks: chosen }) });
     return out;
@@ -179,8 +187,32 @@ export const designView = (ctx) => ({
 
   /** Why the plan cannot have its blocks; '' without such a reason. @returns {string} */
   get blockProblem() {
-    return BLOCK_REASONS.includes(this.invalidReason ?? '') ? this.t(`blockReason_${this.invalidReason}`) : '';
+    return BLOCK_REASONS.includes(this.invalidReason ?? '') ? this.t(`blockReason_${this.invalidReason}`, this.blockReasonParams) : '';
   },
+
+  /** @param {number} alpha @returns {string} an axial distance in the app language */
+  alphaText(alpha) { return formatNumber(alpha, ctx.context.language, { decimals: 2 }); },
+
+  /** The numbers in the reasons: axial distance needed and chosen, center points per block and in all. @returns {Record<string, string|number>} */
+  get blockReasonParams() {
+    if (this.invalidReason !== 'blocksNeedAlpha') return {};
+    const { alphaType, ccdCenterPoints: center, replicates } = this.model.options;
+    return {
+      alpha: this.alphaText(requiredAlpha(this.model)),
+      chosen: this.alphaText(ccdAlpha(this.model.factors.length, /** @type {any} */ (alphaType))),
+      center,
+      total: center * blocksPerReplicate(this.model) * replicates,
+    };
+  },
+
+  /** @returns {boolean} the center points of the type count per block */
+  get centerPointsPerBlock() { return isSurface(this.model) && blocksPerReplicate(this.model) > 1; },
+
+  /** @returns {string} */
+  get ccdCenterLabel() { return this.t(this.centerPointsPerBlock ? 'centerPointsPerBlock' : 'ccdCenterPoints'); },
+
+  /** @returns {string} */
+  get bbCenterLabel() { return this.t(this.centerPointsPerBlock ? 'centerPointsPerBlock' : 'bbCenterPoints'); },
 
   /** What to know about the blocks of the current design. @returns {Array<{ key: string, text: string }>} */
   get blockNotes() {
@@ -188,9 +220,14 @@ export const designView = (ctx) => ({
     if (!b) return [];
     const note = (/** @type {string} */ key, /** @type {Record<string, any>} */ params = {}) => ({ key, text: this.t(key, params) });
     const named = (/** @type {string[]} */ words) => words.map((w) => this.interactionName(w)).join(', ');
-    const notes = [note('blocksInfo', { blocks: b.blocks, runs: b.runsPerBlock })];
-    if (blocksPerReplicate(this.model) > 1) {
+    const runs = b.minRuns ? `${b.minRuns}–${b.maxRuns}` : b.runsPerBlock;
+    const notes = [note('blocksInfo', { blocks: b.blocks, runs })];
+    if (isSplitCcd(this.model)) notes.push(note('blocksInfoCcd', { alpha: this.alphaText(requiredAlpha(this.model)) }));
+    if (this.centerPointsPerBlock) notes.push(note('blocksOrthogonal'));
+    else if (blocksPerReplicate(this.model) > 1) {
       notes.push(b.twoFactor.length ? note('blocksLostTwoFactor', { terms: named(b.twoFactor) }) : note('blocksKeepTwoFactor'));
+    }
+    if (blocksPerReplicate(this.model) > 1) {
       const rest = b.higher.length - HIGHER_SHOWN;
       if (rest > 0) notes.push(note('blocksLostHigherMore', { terms: named(b.higher.slice(0, HIGHER_SHOWN)), more: rest }));
       else if (b.higher.length) notes.push(note('blocksLostHigher', { terms: named(b.higher) }));
@@ -318,7 +355,7 @@ export const designView = (ctx) => ({
   computed: {
     /**
      * The splits of a replicate into blocks this plan can have.
-     * @returns {Array<{ blocks: number, runs: number }>}
+     * @returns {import('../domain/blocks.js').Split[]}
      */
     splits() { return possibleSplits(this.model); },
     /**

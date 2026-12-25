@@ -136,7 +136,7 @@
         {
           "type": "definition",
           "term": "Ein Datenpunkt statt mehrerer",
-          "content": "Ein einzelner Wert pro Versuchsbedingung liefert keinen Rausch-Schätzer. Entweder mindestens zwei {{term:replikat|Replikate}} oder Zentralpunkte, sonst bleibt die reine Streuung unbekannt. Laufen die Replikate an verschiedenen Tagen oder mit verschiedenen Chargen, „Jede Replikation ist ein Block“ wählen: Dann verfälschen Unterschiede zwischen den Tagen die Effekte nicht. Passt schon eine Replikation nicht in einen Tag, lässt sie sich auf mehrere Blöcke verteilen; der Plan sagt, welche Wechselwirkungen dadurch nicht mehr schätzbar sind."
+          "content": "Ein einzelner Wert pro Versuchsbedingung liefert keinen Rausch-Schätzer. Entweder mindestens zwei {{term:replikat|Replikate}} oder Zentralpunkte, sonst bleibt die reine Streuung unbekannt. Laufen die Replikate an verschiedenen Tagen oder mit verschiedenen Chargen, „Jede Replikation ist ein Block“ wählen: Dann verfälschen Unterschiede zwischen den Tagen die Effekte nicht. Passt schon eine Replikation nicht in einen Tag, lässt sie sich auf mehrere Blöcke verteilen; der Plan sagt, welche Wechselwirkungen dadurch nicht mehr schätzbar sind. CCD und Box-Behnken lassen sich so verteilen, dass kein Effekt verfälscht wird; der Planer nennt den nötigen Abstand der Sternpunkte und die Zentrumspunkte je Block."
         },
         {
           "type": "definition",

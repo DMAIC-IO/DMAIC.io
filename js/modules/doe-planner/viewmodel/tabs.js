@@ -35,6 +35,10 @@ export const REASON_TABS = Object.freeze({
   blocksTwoLevelOnly: 'design',
   blocksHardFactors: 'design',
   blocksNotPossible: 'design',
+  blocksContinuousOnly: 'design',
+  blocksNoOrthogonal: 'design',
+  blocksNeedAlpha: 'design',
+  alphaNeedsBlocks: 'design',
 });
 
 /** Text key per reason; an incomplete factor has its own texts. */
@@ -61,6 +65,10 @@ const REASON_TEXTS = Object.freeze({
   blocksTwoLevelOnly: 'blockReason_blocksTwoLevelOnly',
   blocksHardFactors: 'blockReason_blocksHardFactors',
   blocksNotPossible: 'blockReason_blocksNotPossible',
+  blocksContinuousOnly: 'blockReason_blocksContinuousOnly',
+  blocksNoOrthogonal: 'blockReason_blocksNoOrthogonal',
+  blocksNeedAlpha: 'blockReason_blocksNeedAlpha',
+  alphaNeedsBlocks: 'blockReason_alphaNeedsBlocks',
 });
 
 /** @type {import('./state.types.js').DoePlannerViewFn} */
@@ -89,7 +97,7 @@ export const tabsView = () => ({
       const open = factors.findIndex((f) => f.levels.length < 2 || f.levels[0] === '' || f.levels[f.levels.length - 1] === '');
       return this.t('missing_factorLevels', { factor: letter(open) });
     }
-    return this.t(/** @type {Record<string, string>} */ (REASON_TEXTS)[reason] ?? 'configIncomplete');
+    return this.t(/** @type {Record<string, string>} */ (REASON_TEXTS)[reason] ?? 'configIncomplete', this.blockReasonParams);
   },
 
   /**

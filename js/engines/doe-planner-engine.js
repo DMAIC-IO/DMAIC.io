@@ -18,6 +18,7 @@
 
 import { wholePlotOrder, blockOrder } from './split-plot-engine.js';
 import { splitReplicate, splitBlockOrder } from './block-confounding-engine.js';
+import { orthogonalAlpha, centralCompositeBlocks, boxBehnkenBlocks } from './response-surface-blocks-engine.js';
 import { parseDecimalInput, decimalOr } from '../core/parse-decimal.js';
 import { GENERATORS, PB_SEEDS, BOX_BEHNKEN, TAGUCHI } from '../modules/doe-planner/domain/tables.js';
 import {
@@ -30,6 +31,9 @@ export const SPLIT_PLOT_TYPES = Object.freeze(['full', 'frac', 'ccd', 'bb']);
 
 /** Design types whose replicates can be split into blocks, with factors at two levels. */
 export const SPLIT_REPLICATE_TYPES = Object.freeze(['full', 'frac']);
+
+/** Design types whose replicates can be split into orthogonal blocks, with continuous factors. */
+export const SPLIT_SURFACE_TYPES = Object.freeze(['ccd', 'bb']);
 
 /** Center points the general option adds, per replicate or per block of a split replicate. */
 export const CENTER_POINTS = 3;
@@ -234,13 +238,14 @@ export function ccdAlpha(k, type = 'rotatable') {
  * @param {number} k - Number of factors
  * @param {object} [opts]
  * @param {'rotatable'|'face-centered'|'spherical'} [opts.alphaType='rotatable']
+ * @param {number} [opts.alpha] - axial distance; wins over `alphaType`
  * @param {number} [opts.centerPoints=3] - Number of center points
  * @returns {number[][]} Array of run rows (coded)
  */
 export function centralComposite(k, opts = {}) {
   const alphaType = opts.alphaType || 'rotatable';
   const nCenter = opts.centerPoints ?? 3;
-  const alpha = ccdAlpha(k, alphaType);
+  const alpha = opts.alpha ?? ccdAlpha(k, alphaType);
 
   // Factorial part
   const fact = fullFactorial2k(k);
@@ -1262,15 +1267,17 @@ export function formatValue(value, decimals = 2) {
  * @param {boolean} [opts.randomize=true]
  * @param {boolean} [opts.centerPoints=false]
  * @param {number} [opts.replicates=1] - Number of full replicates (1 = no replication)
- * @param {'rotatable'|'face-centered'|'spherical'} [opts.alphaType='rotatable']
- * @param {number} [opts.ccdCenterPoints=3]
- * @param {number} [opts.bbCenterPoints=3] - Center points for Box-Behnken
+ * @param {'rotatable'|'face-centered'|'spherical'|'orthogonal'} [opts.alphaType='rotatable'] - `orthogonal` only with
+ *   `blocksPerReplicate`
+ * @param {number} [opts.ccdCenterPoints=3] - Center points; in every block with `blocksPerReplicate`
+ * @param {number} [opts.bbCenterPoints=3] - Center points for Box-Behnken; in every block with `blocksPerReplicate`
  * @param {string} [opts.taguchiArray] - Explicit Taguchi OA name (e.g. 'L8')
  * @param {number} [opts.optimalRuns] - Number of runs for optimal designs
  * @param {boolean} [opts.optimalQuadratic=false] - Include quadratic terms for optimal designs
  * @param {boolean} [opts.blockReplicates] - Every replicate is a block: runs are shuffled within it only
  * @param {number} [opts.blocksPerReplicate] - Splits every replicate of a two-level full or fractional
- *   factorial into this many blocks (a power of two); wins over `blockReplicates`
+ *   factorial into this many blocks (a power of two), or a central composite or Box-Behnken design into orthogonal
+ *   blocks; wins over `blockReplicates`
  * @param {number[]} [opts.hardToChange] - Indices of hard-to-change factors; any
  *   makes a split-plot design (full and fractional factorials without center points)
  * @param {number} [opts.seed]
@@ -1287,6 +1294,9 @@ export function generateDesign(factors, opts) {
   let coded;
   let resLabel;
   let p = 0;
+  const blocksPerReplicate = opts.blocksPerReplicate ?? 1;
+  const surfaceSplit = blocksPerReplicate > 1 && SPLIT_SURFACE_TYPES.includes(opts.designType) ? surfaceInBlocks(factors, opts) : null;
+  if (opts.alphaType === 'orthogonal' && opts.designType === 'ccd' && !surfaceSplit) throw new Error('An orthogonal axial distance needs blocks');
 
   // Deterministic seed derived from design parameters so identical inputs
   // always produce identical outputs.  Uses a simple hash: the seed only
@@ -1328,7 +1338,9 @@ export function generateDesign(factors, opts) {
       // falls through to the original generator unchanged.
       const contFactors = factors.filter(f => f.kind !== 'categorical');
       const hasCategorical = contFactors.length !== k;
-      if (hasCategorical) {
+      if (surfaceSplit) {
+        coded = surfaceSplit.coded;
+      } else if (hasCategorical) {
         if (contFactors.length < 2) {
           throw new Error('CCD with categorical factors requires at least 2 continuous factors');
         }
@@ -1350,7 +1362,9 @@ export function generateDesign(factors, opts) {
     case 'bb': {
       const contFactors = factors.filter(f => f.kind !== 'categorical');
       const hasCategorical = contFactors.length !== k;
-      if (hasCategorical) {
+      if (surfaceSplit) {
+        coded = surfaceSplit.coded;
+      } else if (hasCategorical) {
         if (contFactors.length < 3) {
           throw new Error('Box-Behnken with categorical factors requires at least 3 continuous factors');
         }
@@ -1427,8 +1441,8 @@ export function generateDesign(factors, opts) {
       resLabel = 'Full';
   }
 
-  const blocksPerReplicate = opts.blocksPerReplicate ?? 1;
-  const blockOf = blocksPerReplicate > 1 ? blocksOfReplicate(coded, blocksPerReplicate, opts.designType, hard) : null;
+  const blockOf = surfaceSplit?.blockOf
+    ?? (blocksPerReplicate > 1 ? blocksOfReplicate(coded, blocksPerReplicate, opts.designType, hard) : null);
 
   // Add center points (except types that already include them or don't support them)
   if (opts.centerPoints && !['ccd', 'bb', 'taguchi', 'dopt', 'aopt', 'gopt'].includes(opts.designType)) {
@@ -1466,7 +1480,7 @@ export function generateDesign(factors, opts) {
   // Randomize
   if (blockOf) {
     const plan = splitBlockOrder(replicateIds.map((_, i) => blockOf[i % baseRunCount]), replicateIds, blocksPerReplicate,
-      opts.randomize ? createRng(seed) : null);
+      opts.randomize ? createRng(seed) : null, opts.designType === 'ccd');
     const pick = (list) => plan.order.map((i) => list[i]);
     coded = pick(coded);
     stdOrder.splice(0, stdOrder.length, ...pick(stdOrder));
@@ -1531,6 +1545,45 @@ export function generateDesign(factors, opts) {
     ...(wholePlotIds ? { wholePlotIds } : {}),
     ...(blockIds ? { blockIds } : {}),
   };
+}
+
+/**
+ * A replicate of a central composite or Box-Behnken design in orthogonal blocks.
+ * @param {Factor[]} factors
+ * @param {object} opts - options of `generateDesign` with `blocksPerReplicate`
+ * @returns {{ coded: number[][], blockOf: number[] }} runs with the center points of every block, and the block of each
+ * @throws {Error} when the design has no such blocks, or another axial distance is asked for
+ */
+function surfaceInBlocks(factors, opts) {
+  const k = factors.length;
+  const blocks = opts.blocksPerReplicate;
+  if (opts.hardToChange?.length > 0 || factors.some((f) => f.kind === 'categorical')) {
+    throw new Error('Orthogonal blocks need continuous factors, none of them hard to change');
+  }
+  const ccd = opts.designType === 'ccd';
+  const perBlock = (ccd ? opts.ccdCenterPoints : opts.bbCenterPoints) ?? CENTER_POINTS;
+  const split = ccd ? centralCompositeBlocks(fullFactorial2k(k), blocks) : boxBehnkenBlocks(BOX_BEHNKEN[k] ?? [], k, blocks);
+  if (!split) throw new Error(`This design has no ${blocks} orthogonal blocks`);
+  const alpha = orthogonalAlpha(k, blocks, perBlock);
+  if (ccd && !isOrthogonalAlpha(k, opts.alphaType, blocks, perBlock)) throw new Error(`Orthogonal blocks need an axial distance of ${alpha}`);
+  const centerPoints = perBlock * blocks;
+  return {
+    coded: ccd ? centralComposite(k, { alpha, centerPoints }) : boxBehnken(k, { centerPoints }),
+    blockOf: [...split.blockOf, ...Array.from({ length: centerPoints }, (_, i) => i % blocks)],
+  };
+}
+
+/**
+ * Whether an axial distance fits orthogonal blocks: chosen as such, or equal to it by chance.
+ * @param {number} k - Number of factors
+ * @param {string|undefined} alphaType
+ * @param {number} blocks - blocks per replicate
+ * @param {number} centerPoints - center points in every block
+ * @returns {boolean}
+ */
+export function isOrthogonalAlpha(k, alphaType, blocks, centerPoints) {
+  if (alphaType === 'orthogonal') return true;
+  return Math.abs(ccdAlpha(k, /** @type {any} */ (alphaType ?? 'rotatable')) - orthogonalAlpha(k, blocks, centerPoints)) < 1e-9;
 }
 
 /**

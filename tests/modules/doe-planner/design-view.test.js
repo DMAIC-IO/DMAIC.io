@@ -130,8 +130,8 @@ suite('doe-planner design: general options', () => {
   test('randomise and center points bind; replicates and CCD settings through the field', async () => {
     const h = await mount(plan({ designType: 'ccd' }));
     assertEqual(h.$$('.doe__center-check').length, 0, 'no general center points for ccd');
-    // Help badges as before: title, randomise, replicates, alpha, ccd center points, new seed.
-    assertEqual(inputBadges(h.container)['fields.options'], 1 + 1 + 1 + 2 + 1);
+    // Help badges: title, randomise, replicates, blocks, alpha, ccd center points, new seed.
+    assertEqual(inputBadges(h.container)['fields.options'], 1 + 1 + 1 + 1 + 2 + 1);
     assert(['.doe__replicates-input', '.doe__alpha-type-select', '.doe__ccd-cp-input'].every((q) => h.$(q).getAttribute('data-help-key') === ''), 'no badge on the inputs');
     h.$('.doe__randomize-check').click();
     await settle();
@@ -256,5 +256,40 @@ suite('doe-planner design: blocks', () => {
     const h = await ready(plan({ options: { ...plan().options, blocksPerReplicate: 8 } }));
     assertEqual(select(h).value, '8');
     assertEqual(h.$('.doe__split-plot-problem').textContent, de('blockReason_blocksNotPossible'));
+  });
+
+  test('central composite: the needed axial distance and center points are named before a design exists', async () => {
+    const options = { ...plan().options, alphaType: 'rotatable', ccdCenterPoints: 2 };
+    const h = await ready(plan({ designType: 'ccd', factors: threeFactors(), options }));
+    const alpha = '1,63';
+    assertDeepEqual(values(h), ['none', '2', '3']);
+    const split = de('blocksSplitCcd', { blocks: 3, cube: 2, runs: 6, starRuns: 8, alpha });
+    assertEqual(select(h).options[2].textContent, de('blocksSplitCenter', { split, center: 2 }));
+    await choose(h, '3');
+    assertEqual(h.$('.doe__split-plot-problem').textContent, de('blockReason_blocksNeedAlpha', { alpha, chosen: '1,68', center: 2, total: 6 }));
+    assertEqual(h.vm().model.options.alphaType, 'rotatable', 'nothing is changed silently');
+    assertEqual(h.vm().invalidReason, 'blocksNeedAlpha');
+    const alphaSelect = h.$$('select').find((el) => [...el.options].some((o) => o.value === 'orthogonal'));
+    alphaSelect.value = 'orthogonal';
+    alphaSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    await h.done();
+    const { model } = h.vm();
+    assertEqual(model.options.alphaType, 'orthogonal');
+    assertEqual(model.design.codedMatrix.length, 20);
+    for (const text of [de('blocksInfo', { blocks: 3, runs: '6–8' }), de('blocksInfoCcd', { alpha }), de('blocksOrthogonal')]) {
+      assert(notes(h).includes(text), notes(h).join('|'));
+    }
+    assert(h.$$('.doe__input-label').some((el) => el.textContent === de('centerPointsPerBlock')));
+  });
+
+  test('Box-Behnken: runs and center points per block stand in the choice', async () => {
+    const factors = [...threeFactors(), { ...threeFactors()[2], id: 99, name: 'Vierter' }];
+    const h = await ready(plan({ designType: 'bb', factors, options: { ...plan().options, bbCenterPoints: 3 } }));
+    assertDeepEqual(values(h), ['none', '3']);
+    assertEqual(select(h).options[1].textContent, de('blocksSplitCenter', { split: de('blocksSplit', { blocks: 3, runs: 11 }), center: 3 }));
+    await choose(h, '3');
+    assertEqual(h.vm().model.design.codedMatrix.length, 33);
+    assert(notes(h).includes(de('blocksOrthogonal')), notes(h).join('|'));
+    assert(!notes(h).includes(de('blocksKeepTwoFactor')));
   });
 });

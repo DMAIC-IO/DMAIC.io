@@ -52,19 +52,19 @@
         "help": "Treats every replicate as a block: runs that take place under the same conditions, for example on one day, with one batch or on one machine. Runs are shuffled within a block only; differences between blocks then do not distort the effects and do not count as error in the Regression. Needs at least 2 replicates; not for optimal designs and not in EVOP projects."
       },
       "blocksPerReplicate": {
-        "help": "Splits every replicate into this many blocks when it does not fit into one day or one batch: 2, 4, 8 and so on, up to 64. In return some interactions coincide with the differences between the blocks and can no longer be estimated; the plan names them. Main effects are always kept, two-factor interactions as far as possible. With center points every block gets 3. Only for full and fractional factorial designs with two levels per factor and without hard-to-change factors; wins over blockReplicates."
+        "help": "Splits every replicate into this many blocks when it does not fit into one day or one batch: 2, 4, 8 and so on, up to 64. In return some interactions coincide with the differences between the blocks and can no longer be estimated; the plan names them. Main effects are always kept, two-factor interactions as far as possible. With center points every block gets 3. This holds for full and fractional factorial designs with two levels per factor. In CCD and Box-Behnken designs the blocks are orthogonal and no effect of the quadratic model is lost: in a CCD 2, 3, 5 and so on (cube points in 1, 2, 4 blocks and one block with the star points), where alphaType must be orthogonal or give the same distance; in a Box-Behnken design 3 with 4 factors, 2 with 5, 5 with 6 and 3 with 7. Continuous factors only, in a CCD with two levels. Never with hard-to-change factors; wins over blockReplicates."
       },
       "wholePlotVarianceRatio": {
         "help": "The assumed ratio of the variance between whole plots to the variance between runs, a number from 0 to 1000; 1 when absent. Only for the power, mainly of the hard-to-change factors: the higher, the lower. Changes neither the design nor the analysis."
       },
       "alphaType": {
-        "help": "The axial distance α of the central composite design: rotatable (equal prediction quality in all directions), face-centered (α = 1, three levels per factor) or spherical (α = √k)."
+        "help": "The axial distance α of the central composite design: rotatable (equal prediction quality in all directions), face-centered (α = 1, three levels per factor), spherical (α = √k) or orthogonal (the distance at which blocks distort no effect; it follows from factors, blocks and center points). orthogonal needs several blocks per replicate."
       },
       "ccdCenterPoints": {
-        "help": "The number of center points in the central composite design, integer from 1 to 100."
+        "help": "The number of center points in the central composite design, integer from 1 to 100; with several blocks per replicate the number in every block."
       },
       "bbCenterPoints": {
-        "help": "The number of center points in the Box-Behnken design, integer from 1 to 100."
+        "help": "The number of center points in the Box-Behnken design, integer from 1 to 100; with several blocks per replicate the number in every block."
       },
       "taguchiArray": {
         "help": "The name of the chosen Taguchi array, e.g. L4, L8 or L9. Without a choice, or when it no longer fits the factors, the smallest fitting array is used. Set it with selectTaguchi."
@@ -269,7 +269,7 @@
       "help": "Whether the configuration yields a design. A valid design is built by itself after about a second."
     },
     "invalidReason": {
-      "help": "Why no design is built yet: too few factors, duplicate factor names, an incomplete factor, no or an unnamed response, no design type, multi-level factors with a two-level design type, a missing selection of the design type or too few runs in the optimal design. A valid plan has no reason. With hard-to-change factors also: all factors hard to change, a design type other than full or fractional factorial, CCD or Box-Behnken, or only one run per whole plot. With replicates as blocks also: a single replicate, an optimal design type or an EVOP project. With several blocks per replicate also: a design other than a two-level full or fractional factorial, a hard-to-change factor, or a number of blocks the design cannot have."
+      "help": "Why no design is built yet: too few factors, duplicate factor names, an incomplete factor, no or an unnamed response, no design type, multi-level factors with a two-level design type, a missing selection of the design type or too few runs in the optimal design. A valid plan has no reason. With hard-to-change factors also: all factors hard to change, a design type other than full or fractional factorial, CCD or Box-Behnken, or only one run per whole plot. With replicates as blocks also: a single replicate, an optimal design type or an EVOP project. With several blocks per replicate also: a design other than a two-level full or fractional factorial, a hard-to-change factor, or a number of blocks the design cannot have; in CCD and Box-Behnken designs categorical factors, in a CCD also a factor with more than two levels or a distance of the star points that does not fit orthogonal blocks. The alpha type orthogonal without such blocks is a reason as well."
     },
     "summary": {
       "help": "Planned runs including replicates, resolution and runs of the generated design."
@@ -314,7 +314,7 @@
       "help": "Generators, defining relation and aliases of the chosen fractional design, with the factor names. Display only."
     },
     "splits": {
-      "help": "The possible splits of a replicate into blocks, each with the number of blocks (blocks) and the runs per block (runs); empty when the design allows none. Chosen with options.blocksPerReplicate. Display only."
+      "help": "The possible splits of a replicate into blocks, each with the number of blocks (blocks) and the runs per block (runs), in a CCD those of a cube block, with the runs of the star block (starRuns) and the distance the star points need (alpha); empty when the design allows none. Chosen with options.blocksPerReplicate. Display only."
     },
     "taguchiCandidates": {
       "help": "The Taguchi arrays that fit the factors and their levels. Display only."
@@ -692,7 +692,9 @@
     },
     "Blocking": {
       "blocks": "The number of blocks over all replicates.",
-      "runsPerBlock": "The runs per block.",
+      "runsPerBlock": "The runs per block, the average when they differ.",
+      "minRuns": "The runs of the smallest block; absent when all are equal.",
+      "maxRuns": "The runs of the largest block; absent when all are equal.",
       "twoFactor": "Two-factor interactions that can no longer be estimated, as factor letters (AB); empty when every replicate is one whole block.",
       "higher": "Interactions of three factors that can no longer be estimated, and longer ones where a block difference has no shorter one."
     },

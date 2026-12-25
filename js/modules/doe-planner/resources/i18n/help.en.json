@@ -136,7 +136,7 @@
         {
           "type": "definition",
           "term": "One data point per run",
-          "content": "A single value per condition provides no noise estimate. Use at least two {{term:replikat|replicates}} or center points, otherwise pure variation remains unknown. If the replicates run on different days or with different batches, choose “Every replicate is a block”: differences between the days then do not distort the effects. If even one replicate does not fit into a day, it can be split into several blocks; the plan says which interactions can no longer be estimated because of that."
+          "content": "A single value per condition provides no noise estimate. Use at least two {{term:replikat|replicates}} or center points, otherwise pure variation remains unknown. If the replicates run on different days or with different batches, choose “Every replicate is a block”: differences between the days then do not distort the effects. If even one replicate does not fit into a day, it can be split into several blocks; the plan says which interactions can no longer be estimated because of that. Central composite and Box-Behnken designs can be split so that no effect is distorted; the planner names the axial distance and the center points per block they need."
         },
         {
           "type": "definition",

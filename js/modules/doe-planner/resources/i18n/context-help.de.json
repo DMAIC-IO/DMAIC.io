@@ -52,19 +52,19 @@
         "help": "Fasst jede Replikation als Block auf: Läufe, die unter gleichen Bedingungen stattfinden, zum Beispiel an einem Tag, mit einer Charge oder an einer Maschine. Die Läufe werden nur innerhalb eines Blocks gemischt; Unterschiede zwischen den Blöcken verfälschen die Effekte dann nicht und zählen in der Regression nicht zum Fehler. Braucht mindestens 2 Replikationen; nicht bei optimalen Plänen und nicht in EVOP-Projekten."
       },
       "blocksPerReplicate": {
-        "help": "Verteilt jede Replikation auf so viele Blöcke, wenn sie nicht an einem Tag oder mit einer Charge zu schaffen ist: 2, 4, 8 und so weiter, bis 64. Dafür fallen einige Wechselwirkungen mit den Unterschieden zwischen den Blöcken zusammen und sind nicht mehr schätzbar; der Plan nennt sie. Haupteffekte bleiben immer erhalten, Zweifach-Wechselwirkungen so weit wie möglich. Mit Zentralpunkten bekommt jeder Block 3. Nur bei voll- und teilfaktoriellen Plänen mit zwei Stufen je Faktor und ohne schwer änderbare Faktoren; geht vor blockReplicates."
+        "help": "Verteilt jede Replikation auf so viele Blöcke, wenn sie nicht an einem Tag oder mit einer Charge zu schaffen ist: 2, 4, 8 und so weiter, bis 64. Dafür fallen einige Wechselwirkungen mit den Unterschieden zwischen den Blöcken zusammen und sind nicht mehr schätzbar; der Plan nennt sie. Haupteffekte bleiben immer erhalten, Zweifach-Wechselwirkungen so weit wie möglich. Mit Zentralpunkten bekommt jeder Block 3. Das gilt bei voll- und teilfaktoriellen Plänen mit zwei Stufen je Faktor. Bei CCD und Box-Behnken sind die Blöcke orthogonal, kein Effekt des quadratischen Modells geht verloren: beim CCD 2, 3, 5 und so weiter (Würfelpunkte in 1, 2, 4 Blöcken und ein Block mit den Sternpunkten), dazu muss alphaType orthogonal sein oder denselben Abstand ergeben; bei Box-Behnken 3 bei 4 Faktoren, 2 bei 5, 5 bei 6 und 3 bei 7. Nur stetige Faktoren, beim CCD mit zwei Stufen. Nie mit schwer änderbaren Faktoren; geht vor blockReplicates."
       },
       "wholePlotVarianceRatio": {
         "help": "Das angenommene Verhältnis der Varianz zwischen Whole Plots zur Varianz zwischen Läufen, eine Zahl von 0 bis 1000; ohne Angabe gilt 1. Nur für die Power, vor allem der schwer änderbaren Faktoren: je höher, desto geringer. Ändert weder den Plan noch die Auswertung."
       },
       "alphaType": {
-        "help": "Der Sternpunktabstand α des Central-Composite-Plans: rotatable (gleiche Vorhersagegüte in alle Richtungen), face-centered (α = 1, drei Stufen je Faktor) oder spherical (α = √k)."
+        "help": "Der Sternpunktabstand α des Central-Composite-Plans: rotatable (gleiche Vorhersagegüte in alle Richtungen), face-centered (α = 1, drei Stufen je Faktor), spherical (α = √k) oder orthogonal (der Abstand, bei dem Blöcke keinen Effekt verfälschen; er folgt aus Faktoren, Blöcken und Zentralpunkten). orthogonal braucht mehrere Blöcke je Replikation."
       },
       "ccdCenterPoints": {
-        "help": "Die Zahl der Zentralpunkte im Central-Composite-Plan, ganze Zahl von 1 bis 100."
+        "help": "Die Zahl der Zentralpunkte im Central-Composite-Plan, ganze Zahl von 1 bis 100; bei mehreren Blöcken je Replikation die Zahl in jedem Block."
       },
       "bbCenterPoints": {
-        "help": "Die Zahl der Zentralpunkte im Box-Behnken-Plan, ganze Zahl von 1 bis 100."
+        "help": "Die Zahl der Zentralpunkte im Box-Behnken-Plan, ganze Zahl von 1 bis 100; bei mehreren Blöcken je Replikation die Zahl in jedem Block."
       },
       "taguchiArray": {
         "help": "Der Name des gewählten Taguchi-Arrays, z. B. L4, L8 oder L9. Ohne Auswahl oder wenn es nicht mehr zu den Faktoren passt, gilt das kleinste passende Array. Setzen über selectTaguchi."
@@ -269,7 +269,7 @@
       "help": "Ob die Konfiguration einen Plan ergibt. Ein gültiger Plan entsteht nach etwa einer Sekunde von selbst."
     },
     "invalidReason": {
-      "help": "Warum noch kein Plan entsteht: zu wenige Faktoren, doppelte Faktornamen, ein unvollständiger Faktor, keine oder eine unbenannte Zielgröße, kein Plantyp, mehrstufige Faktoren bei einem zweistufigen Plantyp, eine fehlende typeigene Auswahl oder zu wenige Läufe im optimalen Plan. Bei einem gültigen Plan gibt es keinen Grund. Bei schwer änderbaren Faktoren außerdem: alle Faktoren schwer änderbar, ein anderer Plantyp als voll- oder teilfaktoriell, CCD oder Box-Behnken, oder nur ein Lauf je Whole Plot. Bei Replikationen als Blöcken außerdem: nur eine Replikation, ein optimaler Plantyp oder ein EVOP-Projekt. Bei mehreren Blöcken je Replikation außerdem: ein anderer als ein zweistufiger voll- oder teilfaktorieller Plan, ein schwer änderbarer Faktor oder eine Zahl von Blöcken, die der Plan nicht hergibt."
+      "help": "Warum noch kein Plan entsteht: zu wenige Faktoren, doppelte Faktornamen, ein unvollständiger Faktor, keine oder eine unbenannte Zielgröße, kein Plantyp, mehrstufige Faktoren bei einem zweistufigen Plantyp, eine fehlende typeigene Auswahl oder zu wenige Läufe im optimalen Plan. Bei einem gültigen Plan gibt es keinen Grund. Bei schwer änderbaren Faktoren außerdem: alle Faktoren schwer änderbar, ein anderer Plantyp als voll- oder teilfaktoriell, CCD oder Box-Behnken, oder nur ein Lauf je Whole Plot. Bei Replikationen als Blöcken außerdem: nur eine Replikation, ein optimaler Plantyp oder ein EVOP-Projekt. Bei mehreren Blöcken je Replikation außerdem: ein anderer als ein zweistufiger voll- oder teilfaktorieller Plan, ein schwer änderbarer Faktor oder eine Zahl von Blöcken, die der Plan nicht hergibt; bei CCD und Box-Behnken kategoriale Faktoren, beim CCD auch ein Faktor mit mehr als zwei Stufen oder ein Abstand der Sternpunkte, der nicht zu orthogonalen Blöcken passt. Der Alpha-Typ orthogonal ohne solche Blöcke ist ebenfalls ein Grund."
     },
     "summary": {
       "help": "Geplante Läufe mit Wiederholungen, Auflösung und Läufe des erzeugten Plans."
@@ -314,7 +314,7 @@
       "help": "Generatoren, definierende Relation und Vermengungen des gewählten teilfaktoriellen Plans, mit den Faktornamen. Reine Darstellung."
     },
     "splits": {
-      "help": "Die möglichen Aufteilungen einer Replikation in Blöcke, je mit Blockzahl (blocks) und Läufen je Block (runs); leer, wenn der Plan keine zulässt. Gewählt wird mit options.blocksPerReplicate. Reine Darstellung."
+      "help": "Die möglichen Aufteilungen einer Replikation in Blöcke, je mit Blockzahl (blocks) und Läufen je Block (runs), beim CCD Läufen je Würfelblock, dazu die Läufe des Sternblocks (starRuns) und der nötige Abstand der Sternpunkte (alpha); leer, wenn der Plan keine zulässt. Gewählt wird mit options.blocksPerReplicate. Reine Darstellung."
     },
     "taguchiCandidates": {
       "help": "Die Taguchi-Arrays, die zu den Faktoren und ihren Stufen passen. Reine Darstellung."
@@ -692,7 +692,9 @@
     },
     "Blocking": {
       "blocks": "Die Zahl der Blöcke über alle Replikationen.",
-      "runsPerBlock": "Die Läufe je Block.",
+      "runsPerBlock": "Die Läufe je Block; sind sie verschieden groß, der Durchschnitt.",
+      "minRuns": "Die Läufe des kleinsten Blocks; fehlt, wenn alle gleich groß sind.",
+      "maxRuns": "Die Läufe des größten Blocks; fehlt, wenn alle gleich groß sind.",
       "twoFactor": "Zweifach-Wechselwirkungen, die nicht mehr schätzbar sind, als Buchstaben der Faktoren (AB); leer, wenn jede Replikation ein ganzer Block ist.",
       "higher": "Wechselwirkungen aus drei Faktoren, die nicht mehr schätzbar sind, und längere, wo ein Blockunterschied keiner kürzeren entspricht."
     },

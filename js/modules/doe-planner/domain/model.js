@@ -339,7 +339,9 @@ function startPhase(m, recenter) {
  * The blocks of a design and what they give up.
  * @typedef {object} Blocking
  * @property {number} blocks blocks over all replicates
- * @property {number} runsPerBlock runs per block
+ * @property {number} runsPerBlock runs per block, the average when they differ
+ * @property {number} [minRuns] runs of the smallest block, only when they differ
+ * @property {number} [maxRuns] runs of the largest block, only when they differ
  * @property {string[]} twoFactor two-factor interactions that cannot be estimated, as letters ("AB")
  * @property {string[]} higher interactions of three factors, and of more where a block effect has no shorter one
  */
@@ -386,7 +388,7 @@ export class State extends defineModel({
       blockReplicates: boolean({ optional: true }),
       blocksPerReplicate: number({ integer: true, min: 2, max: 64, optional: true }),
       wholePlotVarianceRatio: number({ min: 0, max: 1000, nullable: true, optional: true }),
-      alphaType: oneOf(['rotatable', 'face-centered', 'spherical']),
+      alphaType: oneOf(['rotatable', 'face-centered', 'spherical', 'orthogonal']),
       ccdCenterPoints: number({ integer: true, min: 1, max: 100, default: 3 }),
       bbCenterPoints: number({ integer: true, min: 1, max: 100, default: 3 }),
       taguchiArray: text(),
@@ -477,7 +479,7 @@ export class State extends defineModel({
         blockReplicates: boolean({ optional: true }),
         blocksPerReplicate: number({ integer: true, min: 2, max: 64, optional: true }),
         wholePlotVarianceRatio: number({ min: 0, max: 1000, nullable: true, optional: true }),
-        alphaType: oneOf(['rotatable', 'face-centered', 'spherical']),
+        alphaType: oneOf(['rotatable', 'face-centered', 'spherical', 'orthogonal']),
         ccdCenterPoints: number({ integer: true, min: 1, max: 100, default: 3 }),
         bbCenterPoints: number({ integer: true, min: 1, max: 100, default: 3 }),
         taguchiArray: text(),
@@ -933,7 +935,9 @@ export class State extends defineModel({
      * 'pbUnavailable', 'bbUnavailable', 'noTaguchiArray', 'tooFewOptimalRuns' or 'source-not-found'; for a split-plot design
      * 'allFactorsHard', 'splitPlotDesignType' or 'splitPlotSmallPlots'; for replicates as blocks
      * 'blocksNeedReplicates', 'blocksDesignType' or 'blocksProject', for several blocks per replicate also
-     * 'blocksTwoLevelOnly', 'blocksHardFactors' or 'blocksNotPossible'; null while valid.
+     * 'blocksTwoLevelOnly', 'blocksHardFactors' or 'blocksNotPossible', in a central composite or Box-Behnken design
+     * 'blocksContinuousOnly', 'blocksNoOrthogonal' or 'blocksNeedAlpha'; for an orthogonal axial distance without
+     * such blocks 'alphaNeedsBlocks'; null while valid.
      * @param {import('../../../core/source-reader.js').Source} src reader of the worksheets
      * @this {import('./model.types.js').StateModel}
      * @returns {string|null}

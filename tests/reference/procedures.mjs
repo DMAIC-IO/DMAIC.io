@@ -22,6 +22,7 @@ export const PROCEDURES = [
   { id: 'split-plot-reml', engine: 'split-plot-reml-engine', fixtures: fx('doe/split-plot-reml') },
   { id: 'split-plot-power', engine: 'split-plot-power-engine', fixtures: fx('doe/split-plot-power') },
   { id: 'block-confounding', engine: 'block-confounding-engine', fixtures: fx('doe/block-confounding') },
+  { id: 'response-surface-blocks', engine: 'response-surface-blocks-engine', fixtures: fx('doe/response-surface-blocks') },
   { id: 'fraction-catalogue', engine: null, fixtures: fx('doe/fraction-catalogue') }, // table in doe-planner/domain/tables.js
   { id: 'fraction-aliases', engine: null, fixtures: fx('doe/fraction-aliases') }, // computed in doe-planner/domain/analysis.js
   { id: 'nested-reml', engine: 'nested-reml-engine', fixtures: fx('doe/nested-reml') },

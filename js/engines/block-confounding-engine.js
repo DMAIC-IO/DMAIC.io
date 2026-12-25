@@ -184,17 +184,20 @@ export function splitReplicate(coded, blocks) {
  * @param {number[]} replicateIds - replicate (1, 2, …) of each run
  * @param {number} blocks - blocks per replicate
  * @param {(() => number)|null} [rng] - random numbers in [0, 1]
+ * @param {boolean} [lastStays] - the last block of a replicate keeps its place, such as star points that follow the cube
  * @returns {{ order: number[], blockIds: number[] }} row indices in run order, and the block of each run in
  *   that order, numbered through all replicates
  */
-export function splitBlockOrder(blockOf, replicateIds, blocks, rng = null) {
+export function splitBlockOrder(blockOf, replicateIds, blocks, rng = null, lastStays = false) {
   /** @type {number[]} */
   const order = [];
   /** @type {number[]} */
   const blockIds = [];
   for (const [position, replicate] of [...new Set(replicateIds)].entries()) {
     const parts = Array.from({ length: blocks }, (_, b) => b);
+    const last = lastStays ? parts.splice(-1) : [];
     if (rng) shuffle(parts, rng);
+    parts.push(...last);
     parts.forEach((part, i) => {
       const rows = blockOf.flatMap((b, r) => (b === part && replicateIds[r] === replicate ? [r] : []));
       if (rng) shuffle(rows, rng);
