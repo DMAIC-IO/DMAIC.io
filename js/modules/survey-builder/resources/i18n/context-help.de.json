@@ -26,6 +26,9 @@
         "hint": {
           "help": "Ein Erklärtext unter der Überschrift."
         },
+        "whenMode": {
+          "help": "Ob eine Bedingung genügt oder alle zutreffen müssen. Ohne Bedingung erscheint der Abschnitt oder die Frage immer. Auf eine ausgeblendete oder unbeantwortete Frage trifft keine Bedingung zu, auch „enthält nicht“ nicht."
+        },
         "questions": {
           "help": "Die Fragen des Abschnitts in ihrer Reihenfolge.",
           "text": {
@@ -268,11 +271,12 @@
       }
     },
     "setConditions": {
-      "help": "Bestimmt, wann ein Abschnitt oder eine Frage erscheint: sobald bei einer früheren Einfach- oder Mehrfachauswahl eine der genannten Optionen gewählt wurde. Jede Bedingung genügt für sich; ohne Bedingung erscheint er immer.",
+      "help": "Bestimmt, wann ein Abschnitt oder eine Frage erscheint. Eine Bedingung trifft zu, wenn die Antwort auf eine frühere Einfach- oder Mehrfachauswahl eine der genannten Optionen enthält, verneint, wenn sie keine davon enthält. Eine ausgeblendete oder unbeantwortete Frage erfüllt keine von beiden. Je nach mode genügt eine Bedingung oder es müssen alle zutreffen; ohne Bedingung erscheint der Abschnitt oder die Frage immer.",
       "params": {
         "nodeId": "Der Abschnitt oder die Frage.",
-        "conditions": "Je Bedingung { questionId, optionIds }: eine frühere Einfach- oder Mehrfachauswahl und mindestens eine ihrer Optionen; [] entfernt alle Bedingungen.",
-        "command": "Das Kommando als ein Objekt mit nodeId und conditions."
+        "conditions": "Je Bedingung { questionId, optionIds, not }: eine frühere Einfach- oder Mehrfachauswahl und mindestens eine ihrer Optionen; not: true (optional) verneint die Bedingung. [] entfernt alle Bedingungen.",
+        "mode": "any (eine Bedingung genügt, auch ohne Angabe) oder all (alle müssen zutreffen).",
+        "command": "Das Kommando als ein Objekt mit nodeId, conditions und mode (optional)."
       }
     },
     "markExported": {
@@ -475,7 +479,10 @@
       "help": "Der ausgewählte Abschnitt im Entwurf, leer ohne Auswahl. Rein eine Ansicht; sie wird nicht gespeichert."
     },
     "conditionDraft": {
-      "help": "Der Entwurf einer neuen Bedingung für den gewählten Abschnitt oder die gewählte Frage: Quelle und Optionen. setConditions übernimmt sie. Rein eine Ansicht; sie wird nicht gespeichert."
+      "help": "Der Entwurf einer neuen Bedingung für den gewählten Abschnitt oder die gewählte Frage: Quelle, Vergleich und Optionen. setConditions übernimmt sie. Rein eine Ansicht; sie wird nicht gespeichert."
+    },
+    "conditionMode": {
+      "help": "Wie die Bedingungen im Entwurf zusammenwirken: any oder all. setConditions übernimmt es. Rein eine Ansicht; sie wird nicht gespeichert."
     },
     "expandedResponses": {
       "help": "Die ids der Antworten, deren Einzelheiten aufgeklappt sind. Rein eine Ansicht; sie wird nicht gespeichert."

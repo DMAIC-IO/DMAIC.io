@@ -8,6 +8,7 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, assertThrows } from '../../test-utils.js';
 import { confirmOf } from '../../../js/core/model.js';
+import { SurveyModel } from '../../../js/modules/survey-builder/domain/model.js';
 import { MIXED, EXAMPLE, copy, load, expected, both, swapId, canon, frozen } from './cases.js';
 
 /** @param {() => void} fn @returns {any} the thrown error */
@@ -303,6 +304,40 @@ suite('survey-builder commands — conditions', () => {
     const r = both('setConditions s2', MIXED, (l) => l.setConditions('s2', []), (m) => m.setConditions({ nodeId: 's2', conditions: [] }));
     assertDeepEqual(r.got, r.want);
     assertEqual(r.m.survey.sections[1].when, null);
+  });
+
+  test('mode and not are stored only when they differ from the default; without mode the conditions combine as any', () => {
+    const m = load(MIXED);
+    const c1 = { questionId: 'q1', optionIds: ['o1'] };
+    const c2 = { questionId: 'q2', optionIds: ['m1'] };
+    assertEqual(m.setConditions({ nodeId: 'q3', conditions: [c1, { ...c2, not: true }], mode: 'all' }), 2);
+    assertDeepEqual(copy(m.question('q3').when), [c1, { ...c2, not: true }]);
+    assertEqual(m.question('q3').whenMode, 'all');
+    const json = m.toJSON();
+    assertDeepEqual(SurveyModel.fromJSON(copy(json)).toJSON(), json);
+    m.setConditions({ nodeId: 'q3', conditions: [c1, { ...c2, not: false }] });
+    assertDeepEqual(copy(m.question('q3').when), [c1, c2]);
+    assertEqual('whenMode' in m.question('q3'), false);
+    m.setConditions({ nodeId: 's2', conditions: [c1], mode: 'all' });
+    assertEqual(m.section('s2').whenMode, 'all');
+    m.setConditions({ nodeId: 's2', conditions: [], mode: 'all' });
+    assertEqual('whenMode' in m.section('s2'), false);
+  });
+
+  test('an unknown mode is rejected', () => {
+    const m = load(MIXED);
+    assertEqual(thrown(() => m.setConditions({ nodeId: 'q3', conditions: [], mode: 'none' }))?.param, 'mode');
+  });
+
+  test('changing the type keeps the mode; the mode goes with the last condition', () => {
+    const m = load(MIXED);
+    m.setConditions({ nodeId: 'q3', conditions: [{ questionId: 'q1', optionIds: ['o1'], not: true }, { questionId: 'q2', optionIds: ['m1'] }], mode: 'all' });
+    m.changeQuestionType({ questionId: 'q3', type: 'text' });
+    assertEqual(m.question('q3').whenMode, 'all');
+    m.removeQuestion({ questionId: 'q1' });
+    assertEqual(m.question('q3').whenMode, 'all');
+    m.removeQuestion({ questionId: 'q2' });
+    assertDeepEqual([m.question('q3').when, 'whenMode' in m.question('q3')], [null, false]);
   });
 });
 

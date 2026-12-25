@@ -4,7 +4,8 @@
 /**
  * @typedef {object} UiState
  * @property {string|null} selectedSectionId
- * @property {{ key: string, questionId: string, optionIds: string[] }[]} conditionDraft
+ * @property {{ key: string, questionId: string, optionIds: string[], not: boolean }[]} conditionDraft
+ * @property {'any'|'all'} conditionMode
  * @property {string[]} expandedResponses
  * @property {boolean} rankingOpen
  * @property {string[]} vocSelected

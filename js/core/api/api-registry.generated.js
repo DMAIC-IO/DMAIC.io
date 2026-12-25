@@ -33509,8 +33509,13 @@ export const API_REGISTRY = {
             "help": ""
           },
           "conditions": {
-            "type": "{ questionId: string, optionIds: string[] }[]",
+            "type": "{ questionId: string, optionIds: string[], not?: boolean }[]",
             "help": ""
+          },
+          "mode": {
+            "type": "'any'|'all'",
+            "help": "",
+            "optional": true
           }
         }
       },
@@ -34040,7 +34045,7 @@ export const API_REGISTRY = {
     },
     "fields": {
       "survey": {
-        "type": "{ id: string, version: number, lang: 'de'|'en', title: string, intro: string, contact: string, anonymous: boolean, sections: Array<{ id: string, title: string, hint: string, when: { questionId: string, optionIds: string[] }[]|null, questions: Array<{ id: string, type: 'single'|'multi'|'rating'|'kano'|'text'|'info', text: string, hint: string, required: boolean, when: { questionId: string, optionIds: string[] }[]|null, options?: { id: string, text: string, group?: string }[], rows?: { id: string, text: string }[], other?: boolean, noAnswer?: boolean, importance?: boolean, multiline?: boolean }> }> }",
+        "type": "{ id: string, version: number, lang: 'de'|'en', title: string, intro: string, contact: string, anonymous: boolean, sections: Array<{ id: string, title: string, hint: string, when: { questionId: string, optionIds: string[], not?: boolean }[]|null, whenMode?: 'any'|'all', questions: Array<{ id: string, type: 'single'|'multi'|'rating'|'kano'|'text'|'info', text: string, hint: string, required: boolean, when: { questionId: string, optionIds: string[], not?: boolean }[]|null, whenMode?: 'any'|'all', options?: { id: string, text: string, group?: string }[], rows?: { id: string, text: string }[], other?: boolean, noAnswer?: boolean, importance?: boolean, multiline?: boolean }> }> }",
         "help": "",
         "bulk": false
       },

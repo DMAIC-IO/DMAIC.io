@@ -83,7 +83,7 @@ function dedupe(items, seen = new Set()) {
  * Nur die gültigen Bedingungen eines Knotens: Quelle eine frühere Ein- oder
  * Mehrfachauswahl, Optionen dieser Quelle, mindestens eine. Sonst null.
  * @param {any} survey @param {string} nodeId @param {unknown} when
- * @returns {Array<{ questionId: string, optionIds: string[] }>|null}
+ * @returns {Array<{ questionId: string, optionIds: string[], not?: boolean }>|null}
  */
 function validWhen(survey, nodeId, when) {
   if (!Array.isArray(when)) return null;
@@ -94,7 +94,7 @@ function validWhen(survey, nodeId, when) {
     if (!src) continue;
     const known = new Set(src.options.map((o) => o.id));
     const optionIds = (Array.isArray(c.optionIds) ? c.optionIds : []).filter((id) => known.has(id));
-    if (optionIds.length) out.push({ questionId: src.id, optionIds });
+    if (optionIds.length) out.push({ ...c, optionIds });
   }
   return out.length ? out : null;
 }
@@ -108,6 +108,7 @@ export function cleanConditions(survey) {
   for (const node of [...survey.sections, ...questionsOf(survey)]) {
     const before = Array.isArray(node.when) ? node.when.length : 0;
     node.when = validWhen(survey, node.id, node.when);
+    if (node.when === null) delete node.whenMode;
     removed += before - (node.when ? node.when.length : 0);
   }
   return removed;
@@ -120,17 +121,19 @@ export function cleanConditions(survey) {
  */
 function shapedQuestion(q) {
   const base = emptyQuestion(q.type, q.id);
+  /** @type {Record<string, any>} */
   const out = { ...base, text: q.text, hint: q.hint, required: q.required, when: q.when };
   for (const k of ['options', 'rows', 'other', 'noAnswer', 'importance', 'multiline']) {
     if (k in base && q[k] !== undefined) out[k] = q[k];
   }
+  if (q.whenMode !== undefined) out.whenMode = q.whenMode;
   return out;
 }
 
-/** @param {Record<string, any>} q @returns {boolean} genau die typeigenen Schlüssel */
+/** @param {Record<string, any>} q @returns {boolean} genau die typeigenen Schlüssel; `whenMode` darf fehlen */
 function hasOwnShape(q) {
   const want = Object.keys(emptyQuestion(q.type, q.id)).sort();
-  return JSON.stringify(Object.keys(q).sort()) === JSON.stringify(want);
+  return JSON.stringify(Object.keys(q).filter((k) => k !== 'whenMode').sort()) === JSON.stringify(want);
 }
 
 /** @param {any} survey @param {any} ui @returns {boolean} Filter auf eine vorhandene Frage, Gruppierung auf eine Einfachauswahl */
@@ -174,14 +177,16 @@ export class SurveyModel extends defineModel({
         id: text(),
         title: text(),
         hint: text(),
-        when: list(object({ questionId: text(), optionIds: list(text()) }), { nullable: true }),
+        when: list(object({ questionId: text(), optionIds: list(text()), not: boolean({ optional: true }) }), { nullable: true }),
+        whenMode: oneOf(['any', 'all'], { optional: true }),
         questions: list(object({
           id: text(),
           type: oneOf(['single', 'multi', 'rating', 'kano', 'text', 'info']),
           text: text(),
           hint: text(),
           required: boolean(),
-          when: list(object({ questionId: text(), optionIds: list(text()) }), { nullable: true }),
+          when: list(object({ questionId: text(), optionIds: list(text()), not: boolean({ optional: true }) }), { nullable: true }),
+          whenMode: oneOf(['any', 'all'], { optional: true }),
           options: list(object({ id: text(), text: text(), group: text({ optional: true }) }), { optional: true }),
           rows: list(object({ id: text(), text: text() }), { optional: true }),
           other: boolean({ optional: true }),
@@ -378,7 +383,7 @@ export class SurveyModel extends defineModel({
         if (q.type === type) return { removedConditions: 0 };
         const sec = this.sectionOf(questionId);
         const i = sec.questions.findIndex((x) => x.id === questionId);
-        sec.questions[i] = { ...emptyQuestion(type, q.id), text: q.text, hint: q.hint, required: q.required, when: q.when };
+        sec.questions[i] = { ...emptyQuestion(type, q.id), text: q.text, hint: q.hint, required: q.required, when: q.when, ...(q.whenMode ? { whenMode: q.whenMode } : {}) };
         if (this.ui.groupBy === questionId && type !== 'single') this.ui = { ...this.ui, groupBy: null };
         this.dirtyStructure = true;
         return { removedConditions: cleanConditions(this.survey) };
@@ -439,9 +444,13 @@ export class SurveyModel extends defineModel({
 
     // ── Bedingungen ───────────────────────────────────────
     setConditions: command({
-      params: { nodeId: text(), conditions: list(object({ questionId: text(), optionIds: list(text()) })) },
+      params: {
+        nodeId: text(),
+        conditions: list(object({ questionId: text(), optionIds: list(text()), not: boolean({ optional: true }) })),
+        mode: oneOf(['any', 'all'], { optional: true }),
+      },
       returns: number({ integer: true }),
-      run({ nodeId, conditions }) {
+      run({ nodeId, conditions, mode = 'any' }) {
         const ids = [...this.survey.sections.map((s) => s.id), ...questionsOf(this.survey).map((q) => q.id)];
         requireKnownId('nodeId', nodeId, ids);
         const sources = availableSources(this.survey, nodeId);
@@ -452,7 +461,10 @@ export class SurveyModel extends defineModel({
           c.optionIds.forEach((id, j) => requireKnownId(`conditions[${i}].optionIds[${j}]`, id, options));
         });
         const node = this.section(nodeId) ?? this.question(nodeId);
-        node.when = validWhen(this.survey, nodeId, conditions);
+        // Only what differs from the default is stored: without AND and NOT the questionnaire keeps its earlier form.
+        node.when = validWhen(this.survey, nodeId, conditions
+          .map(({ questionId, optionIds, not }) => ({ questionId, optionIds, ...(not ? { not } : {}) })));
+        if (mode === 'all' && node.when) node.whenMode = mode; else delete node.whenMode;
         this.dirtyStructure = true;
         return node.when ? node.when.length : 0;
       },

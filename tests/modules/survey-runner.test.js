@@ -27,9 +27,8 @@ suite('survey-runner — self-contained source', () => {
 suite('survey-runner — shared condition cases', () => {
   for (const c of CONDITION_CASES) {
     test(c.name, () => {
-      const node = c.nodeId.startsWith('s')
-        ? c.survey.sections.find((s) => s.id === c.nodeId)
-        : documentOrder(c.survey).find((e) => e.question.id === c.nodeId).question;
+      const node = c.survey.sections.find((s) => s.id === c.nodeId)
+        ?? documentOrder(c.survey).find((e) => e.question.id === c.nodeId).question;
       assertEqual(logic(c.survey).isVisible(node, c.answers), c.expected);
     });
   }

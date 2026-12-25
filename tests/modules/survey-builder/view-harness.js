@@ -192,6 +192,18 @@ export async function mount(model = null, { confirm = true, chartManager = null,
   };
 }
 
+/**
+ * An exported questionnaire without the source of its runner. The frozen files
+ * hold the runner of their time; the current one has gained AND and NOT. That
+ * both decide alike is checked in release-2.14.0.test.js.
+ * @param {string} html @returns {string}
+ */
+export function withoutRunner(html) {
+  const out = html.replace(/\(function runSurvey[\s\S]*\}\)\(read\('survey-def'\)/, "(RUNNER)(read('survey-def')");
+  if (out === html) throw new Error('no runner found in the exported file');
+  return out;
+}
+
 /** Types into a field and fires `input` and `change`. */
 export function typeIn(el, v) {
   el.value = v;

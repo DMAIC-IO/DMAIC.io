@@ -38,7 +38,7 @@
         },
         {
           "type": "paragraph",
-          "content": "Eine Einfachauswahl-Frage zur Kundengruppe am Anfang lohnt sich doppelt: Sie steuert über Bedingungen, welche Abschnitte jemand sieht, und sie ist später die Grundlage für den Gruppenvergleich. Bedingungen verweisen immer auf Antworten weiter vorn; ausgeblendete Fragen sind nie Pflicht."
+          "content": "Eine Einfachauswahl-Frage zur Kundengruppe am Anfang lohnt sich doppelt: Sie steuert über Bedingungen, welche Abschnitte jemand sieht, und sie ist später die Grundlage für den Gruppenvergleich. Eine Bedingung prüft, ob eine Antwort bestimmte Optionen enthält oder nicht enthält; bei mehreren Bedingungen genügt eine, oder es müssen alle zutreffen. Eine unbeantwortete oder ausgeblendete Frage erfüllt keine Bedingung, auch „enthält nicht“ nicht. Bedingungen verweisen immer auf Antworten weiter vorn; ausgeblendete Fragen sind nie Pflicht."
         },
         {
           "type": "paragraph",

@@ -26,6 +26,9 @@
         "hint": {
           "help": "An explanation below the heading."
         },
+        "whenMode": {
+          "help": "Whether one condition suffices or all must hold. Without a condition the section or question always appears. No condition holds for a hidden or unanswered question, not even \"does not contain\"."
+        },
         "questions": {
           "help": "The questions of the section in their order.",
           "text": {
@@ -268,11 +271,12 @@
       }
     },
     "setConditions": {
-      "help": "Decides when a section or question appears: as soon as one of the named options was chosen in an earlier single or multiple choice question. Each condition suffices on its own; without a condition it always appears.",
+      "help": "Decides when a section or question appears. A condition holds when the answer to an earlier single or multiple choice question contains one of the named options, negated when it contains none of them. A hidden or unanswered question fulfils neither. Depending on mode one condition suffices or all must hold; without a condition the section or question always appears.",
       "params": {
         "nodeId": "The section or question.",
-        "conditions": "Per condition { questionId, optionIds }: an earlier single or multiple choice question and at least one of its options; [] removes all conditions.",
-        "command": "The command as one object with nodeId and conditions."
+        "conditions": "Per condition { questionId, optionIds, not }: an earlier single or multiple choice question and at least one of its options; not: true (optional) negates the condition. [] removes all conditions.",
+        "mode": "any (one condition suffices, also when omitted) or all (all must hold).",
+        "command": "The command as one object with nodeId, conditions and mode (optional)."
       }
     },
     "markExported": {
@@ -475,7 +479,10 @@
       "help": "The selected section in the draft, empty without selection. A pure view; it is not saved."
     },
     "conditionDraft": {
-      "help": "The draft of a new condition for the selected section or question: source and options. setConditions takes it over. A pure view; it is not saved."
+      "help": "The draft of a new condition for the selected section or question: source, comparison and options. setConditions takes it over. A pure view; it is not saved."
+    },
+    "conditionMode": {
+      "help": "How the conditions of the draft combine: any or all. setConditions takes it over. A pure view; it is not saved."
     },
     "expandedResponses": {
       "help": "The ids of the responses whose details are expanded. A pure view; it is not saved."

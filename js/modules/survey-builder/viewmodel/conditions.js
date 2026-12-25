@@ -24,14 +24,14 @@ const RELOAD_AFTER = new Set([
 ]);
 
 /**
- * @typedef {{ key: string, questionId: string, optionIds: string[] }} DraftRow
- * @typedef {{ questionId: string, optionIds: string[] }} Condition
+ * @typedef {{ key: string, questionId: string, optionIds: string[], not: boolean }} DraftRow
+ * @typedef {{ questionId: string, optionIds: string[], not?: boolean }} Condition
  */
 
 /** @param {DraftRow[]} rows @returns {Condition[]} the complete rows as conditions */
 const complete = (rows) => rows
   .filter((c) => c.questionId && c.optionIds.length > 0)
-  .map((c) => ({ questionId: c.questionId, optionIds: [...c.optionIds] }));
+  .map((c) => ({ questionId: c.questionId, optionIds: [...c.optionIds], ...(c.not ? { not: true } : {}) }));
 
 /** @type {import('./state.types.js').SurveyBuilderViewFn} */
 export const conditionsView = (ctx) => {
@@ -79,7 +79,8 @@ export const conditionsView = (ctx) => {
       const id = this.condNodeId;
       const node = id ? this.nodeOf(id) : null;
       const when = node && Array.isArray(node.when) ? node.when : [];
-      this.state.conditionDraft = when.map((c) => ({ key: uid(), questionId: c.questionId, optionIds: [...c.optionIds] }));
+      this.state.conditionDraft = when.map((c) => ({ key: uid(), questionId: c.questionId, optionIds: [...c.optionIds], not: c.not === true }));
+      this.state.conditionMode = node?.whenMode ?? 'any';
     },
 
     /** @param {string} id @returns {any} the section or question with this id, or null */
@@ -107,9 +108,28 @@ export const conditionsView = (ctx) => {
     /** @param {string} key @param {string} optionId @returns {boolean} */
     condOptionChecked(key, optionId) { return Boolean(this.condRow(key)?.optionIds.includes(optionId)); },
 
+    /** @param {DraftRow} c @returns {boolean} the row is negated */
+    isNegated(c) { return c.not; },
+
+    /** @param {string} mode @returns {boolean} the conditions combine this way */
+    isCondMode(mode) { return this.state.conditionMode === mode; },
+
+    /** How the conditions combine. @param {Event} $event */
+    setCondMode($event) {
+      this.state.conditionMode = /** @type {HTMLSelectElement} */ ($event.target).value === 'all' ? 'all' : 'any';
+      this.commitConditions();
+    },
+
+    /** „contains“ or „does not contain“. @param {string} key @param {Event} $event */
+    setCondNot(key, $event) {
+      const not = /** @type {HTMLSelectElement} */ ($event.target).value === 'not';
+      this.state.conditionDraft = this.state.conditionDraft.map((c) => (c.key === key ? { ...c, not } : c));
+      this.commitConditions();
+    },
+
     /** An empty row. */
     addCondition() {
-      this.state.conditionDraft = [...this.state.conditionDraft, { key: uid(), questionId: '', optionIds: [] }];
+      this.state.conditionDraft = [...this.state.conditionDraft, { key: uid(), questionId: '', optionIds: [], not: false }];
     },
 
     /** The source of a row; its options start empty. @param {string} key @param {Event} $event */
@@ -142,10 +162,12 @@ export const conditionsView = (ctx) => {
       if (!nodeId) return;
       const node = this.nodeOf(nodeId);
       const conditions = complete(this.state.conditionDraft);
-      if (JSON.stringify(conditions) === JSON.stringify(node.when ?? [])) return;
+      const mode = this.state.conditionMode;
+      const stored = complete((node.when ?? []).map((/** @type {Condition} */ c) => ({ key: '', ...c, not: c.not === true })));
+      if (JSON.stringify(conditions) === JSON.stringify(stored) && (conditions.length === 0 || mode === (node.whenMode ?? 'any'))) return;
       committing = true;
       try {
-        this.model.setConditions({ nodeId, conditions });
+        this.model.setConditions({ nodeId, conditions, ...(mode === 'all' ? { mode } : {}) });
       } catch (err) {
         console.warn('[survey-builder] setConditions failed', err);
         ctx.notify(this.t('commandFailed'), 'error');

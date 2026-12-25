@@ -38,7 +38,7 @@
         },
         {
           "type": "paragraph",
-          "content": "A single-choice question about the customer group at the start pays off twice: through conditions it controls which sections someone sees, and later it is the basis of the group comparison. Conditions always refer to answers further up; hidden questions are never required."
+          "content": "A single-choice question about the customer group at the start pays off twice: through conditions it controls which sections someone sees, and later it is the basis of the group comparison. A condition checks whether an answer contains certain options or does not contain them; with several conditions either one suffices or all must hold. An unanswered or hidden question fulfils no condition, not even \"does not contain\". Conditions always refer to answers further up; hidden questions are never required."
         },
         {
           "type": "paragraph",

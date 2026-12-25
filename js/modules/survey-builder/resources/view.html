@@ -192,7 +192,13 @@
           <div class="dmike-split__section-title"><span data-help-key="modules.survey-builder.actions.setConditions.help" x-text="t('conditionsTitle')"></span></div>
           <p class="survey-builder__hint" x-show="!hasCondSources" x-text="t('conditionsNone')"></p>
           <div x-show="hasCondSources">
-            <p class="survey-builder__hint" x-text="t('conditionsHint')"></p>
+            <label class="survey-builder__cond-mode">
+              <span data-help-key="modules.survey-builder.fields.survey.sections.whenMode.help" x-text="t('conditionsHint')"></span>
+              <select class="field" data-ref="conditionMode" @change="setCondMode($event)">
+                <option value="any" :selected="isCondMode('any')" x-text="t('conditionModeAny')"></option>
+                <option value="all" :selected="isCondMode('all')" x-text="t('conditionModeAll')"></option>
+              </select>
+            </label>
             <template x-for="c in state.conditionDraft" :key="c.key">
               <div class="survey-builder__condition" data-ref="condition">
                 <select class="field" data-field="source" @change="setCondSource(c.key, $event)">
@@ -200,6 +206,10 @@
                   <template x-for="src in condSources" :key="src.id">
                     <option :value="src.id" :selected="isCondSource(c, src)" x-text="sourceLabel(src)"></option>
                   </template>
+                </select>
+                <select class="field survey-builder__cond-operator" data-field="operator" :aria-label="t('conditionOperator')" @change="setCondNot(c.key, $event)">
+                  <option value="has" :selected="!isNegated(c)" x-text="t('conditionHas')"></option>
+                  <option value="not" :selected="isNegated(c)" x-text="t('conditionHasNot')"></option>
                 </select>
                 <div class="survey-builder__cond-options">
                   <template x-for="opt in condOptions(c.key)" :key="opt.id">

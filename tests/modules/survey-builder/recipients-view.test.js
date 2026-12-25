@@ -8,7 +8,7 @@
  * (entries `recipientFile.example.<lang>`).
  */
 import { suite, test, assert, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
-import { mount, stored, settle, until, typeIn, de, helpEntry } from './view-harness.js';
+import { mount, stored, settle, until, typeIn, de, helpEntry, withoutRunner } from './view-harness.js';
 import { loadTexts } from '../../../js/modules/survey-builder/viewmodel/texts.js';
 
 /** @param {string} path relative to this file @returns {Promise<any>} */
@@ -137,7 +137,7 @@ suite('survey-builder recipients: unnamed', () => {
 
 suite('survey-builder recipients: file', () => {
   for (const lang of ['de', 'en']) {
-    test(`buildRecipientFile of the example in ${lang} is the earlier file; the recipient is sent with the current version`, async () => {
+    test(`buildRecipientFile of the example in ${lang} is the earlier file but for the runner; the recipient is sent with the current version`, async () => {
       const json = example();
       json.survey.lang = lang;
       json.dirtyStructure = lang === 'de';
@@ -147,7 +147,7 @@ suite('survey-builder recipients: file', () => {
       const want = ORACLES[`recipientFile.example.${lang}`];
       assertEqual(out.value.fileName, want.fileName);
       assertEqual(out.value.mimeType, 'text/html;charset=utf-8');
-      assert(out.value.content === want.content, 'content differs from the earlier file');
+      assert(withoutRunner(out.value.content) === withoutRunner(want.content), 'content differs from the earlier file');
       const m = h.vm().model;
       assertEqual(m.survey.version, want.version);
       const r = m.recipients.find((x) => x.id === 'rec-2');

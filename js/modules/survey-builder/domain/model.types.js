@@ -3,7 +3,7 @@
 
 /**
  * @typedef {object} SurveyModelFields
- * @property {{ id: string, version: number, lang: 'de'|'en', title: string, intro: string, contact: string, anonymous: boolean, sections: Array<{ id: string, title: string, hint: string, when: { questionId: string, optionIds: string[] }[]|null, questions: Array<{ id: string, type: 'single'|'multi'|'rating'|'kano'|'text'|'info', text: string, hint: string, required: boolean, when: { questionId: string, optionIds: string[] }[]|null, options?: { id: string, text: string, group?: string }[], rows?: { id: string, text: string }[], other?: boolean, noAnswer?: boolean, importance?: boolean, multiline?: boolean }> }> }} survey
+ * @property {{ id: string, version: number, lang: 'de'|'en', title: string, intro: string, contact: string, anonymous: boolean, sections: Array<{ id: string, title: string, hint: string, when: { questionId: string, optionIds: string[], not?: boolean }[]|null, whenMode?: 'any'|'all', questions: Array<{ id: string, type: 'single'|'multi'|'rating'|'kano'|'text'|'info', text: string, hint: string, required: boolean, when: { questionId: string, optionIds: string[], not?: boolean }[]|null, whenMode?: 'any'|'all', options?: { id: string, text: string, group?: string }[], rows?: { id: string, text: string }[], other?: boolean, noAnswer?: boolean, importance?: boolean, multiline?: boolean }> }> }} survey
  * @property {Array<{ id: string, name: string, organisation: string, group: string, email: string, note: string, sentAt: string|null, sentVersion: number|null }>} recipients
  * @property {Array<{ id: string, surveyVersion: number, recipientId: string|null, viaRecipient: boolean, submittedAt: string, answers: Record<string, { option?: string, ids?: string[], other?: string|null, ratings?: Record<string, 1|2|3|4|5|'na'>, kano?: Record<string, { f: number|null, d: number|null, w: number|null }>, text?: string }> }>} responses
  * @property {string[]} answeredRecipientIds
@@ -123,7 +123,8 @@
 /**
  * @typedef {object} SetConditionsCommand
  * @property {string} nodeId
- * @property {{ questionId: string, optionIds: string[] }[]} conditions
+ * @property {{ questionId: string, optionIds: string[], not?: boolean }[]} conditions
+ * @property {'any'|'all'} [mode]
  */
 
 /**

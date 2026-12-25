@@ -9,7 +9,7 @@
  * `surveyFile.example.<lang>`).
  */
 import { suite, test, assert, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
-import { mount, stored, settle, until, pick, de, helpEntry } from './view-harness.js';
+import { mount, stored, settle, until, pick, de, helpEntry, withoutRunner } from './view-harness.js';
 import { loadTexts } from '../../../js/modules/survey-builder/viewmodel/texts.js';
 
 /** @param {string} path relative to this file @returns {Promise<any>} */
@@ -232,6 +232,52 @@ suite('survey-builder draft: conditions', () => {
   });
 });
 
+suite('survey-builder draft: AND and NOT', () => {
+  test('mode and comparison reach the model and come back with the selection', async () => {
+    const h = await mount(linked());
+    selectQuestion(h, 'q2');
+    await settle();
+    pick(h.$('[data-ref="condition"] [data-field="operator"]'), 'not');
+    await settle();
+    assertDeepEqual(h.calls('setConditions'), [{ nodeId: 'q2', conditions: [{ questionId: 'q1', optionIds: ['o2'], not: true }] }]);
+    pick(h.$('[data-ref="conditionMode"]'), 'all');
+    await settle();
+    assertEqual(h.vm().model.question('q2').whenMode, 'all');
+    selectQuestion(h, 'q3');
+    await settle();
+    assertEqual(h.$('[data-ref="conditionMode"]').value, 'any');
+    selectQuestion(h, 'q2');
+    await settle();
+    assertEqual(h.$('[data-ref="conditionMode"]').value, 'all');
+    assertEqual(h.$('[data-ref="condition"] [data-field="operator"]').value, 'not');
+    pick(h.$('[data-ref="conditionMode"]'), 'any');
+    pick(h.$('[data-ref="condition"] [data-field="operator"]'), 'has');
+    await settle();
+    assertDeepEqual(JSON.parse(JSON.stringify(h.vm().model.question('q2'))), linked().survey.sections[0].questions[1], 'the earlier form again');
+  });
+
+  test('the mode alone, without a condition, changes nothing', async () => {
+    const h = await mount(linked());
+    selectQuestion(h, 'q3');
+    await settle();
+    pick(h.$('[data-ref="conditionMode"]'), 'all');
+    await settle();
+    assertEqual(h.calls('setConditions').length, 0);
+    assertEqual(h.vm().model.dirtyStructure, false);
+  });
+
+  test('conditions that rule each other out give a warning', async () => {
+    const h = await mount(linked());
+    const c = (id) => ({ questionId: 'q1', optionIds: [id] });
+    h.vm().model.setConditions({ nodeId: 'q3', conditions: [c('o1'), c('o2')], mode: 'all' });
+    await settle();
+    assertDeepEqual(h.vm().warnings.map((w) => w.text), [de('warnNeverShown', { node: 'Wünsche' })]);
+    h.vm().model.setConditions({ nodeId: 'q3', conditions: [c('o1'), c('o2')] });
+    await settle();
+    assertDeepEqual(h.vm().warnings, []);
+  });
+});
+
 suite('survey-builder draft: questionnaire', () => {
   test('warnings as before: empty section, question without text, choice without options', async () => {
     const h = await mount(stored({
@@ -256,7 +302,7 @@ suite('survey-builder draft: questionnaire', () => {
   });
 
   for (const lang of ['en', 'de']) {
-    test(`buildSurveyFile of the example in ${lang} (app in German) is the earlier file, character for character`, async () => {
+    test(`buildSurveyFile of the example in ${lang} (app in German) is the earlier file, character for character but for the runner`, async () => {
       const json = JSON.parse(JSON.stringify(EXAMPLE));
       json.survey.lang = lang;
       const h = await mount(json);
@@ -265,7 +311,7 @@ suite('survey-builder draft: questionnaire', () => {
       const want = ORACLES[`surveyFile.example.${lang}`];
       assertEqual(out.value.fileName, want.fileName);
       assertEqual(out.value.mimeType, 'text/html;charset=utf-8');
-      assert(out.value.content === want.content, 'content differs from the earlier file');
+      assert(withoutRunner(out.value.content) === withoutRunner(want.content), 'content differs from the earlier file');
       assertEqual(h.vm().model.survey.version, want.version);
       assertEqual(h.vm().model.exportedOnce, true);
       if (lang === 'en') {

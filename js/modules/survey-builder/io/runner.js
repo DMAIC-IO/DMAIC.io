@@ -95,12 +95,24 @@ export function runSurvey(def, strings, opts) {
     return false;
   }
 
-  function holds(when, answers, path) {
+  // An option or a text under "Other" is given.
+  function isGiven(answer) {
+    if (answer == null) return false;
+    if (typeof answer === 'string') return answer !== '';
+    return (Array.isArray(answer.ids) && answer.ids.length > 0) || Boolean(answer.other);
+  }
+
+  function holds(node, answers, path) {
+    const when = node.when;
     if (!Array.isArray(when) || when.length === 0) return true;
-    return when.some((c) => {
+    const one = (c) => {
       const src = byId[c.questionId];
-      return Boolean(src) && visibleOnPath(src, answers, path) && hasOption(answers[c.questionId], c.optionIds || []);
-    });
+      const ids = c.optionIds || [];
+      if (!src || ids.length === 0 || !visibleOnPath(src, answers, path)) return false;
+      const answer = answers[c.questionId];
+      return c.not === true ? isGiven(answer) && !hasOption(answer, ids) : hasOption(answer, ids);
+    };
+    return node.whenMode === 'all' ? when.every(one) : when.some(one);
   }
 
   // A node met again on its own path (hand-edited cycle) counts as hidden.
@@ -109,9 +121,9 @@ export function runSurvey(def, strings, opts) {
     const next = path.concat(node.id);
     if (!Array.isArray(node.questions)) {
       const sec = sectionOf[node.id];
-      if (sec && !holds(sec.when, a, next)) return false;
+      if (sec && !holds(sec, a, next)) return false;
     }
-    return holds(node.when, a, next);
+    return holds(node, a, next);
   }
 
   function isVisible(node, answers) {

@@ -161,6 +161,23 @@
   margin-bottom: var(--spacing-sm);
 }
 
+.survey-builder__cond-mode {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin: var(--spacing-xs) 0 var(--spacing-sm);
+  font-size: var(--font-size-sm);
+}
+
+.survey-builder__cond-mode > .field {
+  flex: 1;
+}
+
+.survey-builder__cond-operator {
+  flex: none;
+  width: auto;
+}
+
 .survey-builder__cond-options {
   flex: 1;
 }
