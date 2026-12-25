@@ -6,6 +6,7 @@
  * lists the worksheets of the phases. `partContext` gives a view part alone
  * a context whose `ctx.data` throws. Help badges are counted per input section.
  */
+import { settle } from '../../test-utils.js';
 import Alpine from '../../../vendor/alpinejs/csp.js';
 import mod from '../../../js/modules/doe-planner/viewmodel/viewmodel.js';
 import { State } from '../../../js/modules/doe-planner/domain/model.js';
@@ -25,7 +26,7 @@ const ID = 'doe-planner';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
 export const PLANNER = 'doe-1';
 export const flush = () => new Promise((r) => setTimeout(r, 0));
-export const settle = async () => { for (let i = 0; i < 6; i++) await flush(); };
+export { settle };
 const mounted = [];
 let prepared = false;
 let HTML = '';

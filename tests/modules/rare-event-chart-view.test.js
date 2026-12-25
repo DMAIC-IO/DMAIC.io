@@ -9,7 +9,7 @@
  * Fehlerkasten bei Überlauf, den Fall „referenzierte Spalte gelöscht“ und das
  * Altprojekt mit der Übernahme alter chartEdits beim Einhängen.
  */
-import { suite, test, assertEqual, assertTrue, assertDeepEqual, assertDeepClose } from '../test-utils.js';
+import { suite, test, assertEqual, assertTrue, assertDeepEqual, assertDeepClose, settle } from '../test-utils.js';
 import Alpine from '../../vendor/alpinejs/csp.js';
 import mod from '../../js/modules/rare-event-chart/viewmodel/viewmodel.js';
 import { State } from '../../js/modules/rare-event-chart/domain/model.js';
@@ -26,8 +26,6 @@ import { TAGE, TAGE_SEIT, COUNTS, LEGACY_RESULT, EXAMPLE_RESULT, COUNTS_RESULT }
 const ID = 'rare-event-chart';
 const INST = 'rec-1';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
-const flush = () => new Promise((r) => setTimeout(r, 0));
-const settle = async () => { for (let i = 0; i < 6; i++) await flush(); };
 const mounted = [];
 let prepared = false;
 let UI = null;

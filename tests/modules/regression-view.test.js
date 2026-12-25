@@ -11,7 +11,7 @@
  * der angezeigten Instanz im Schritt des Imports, ohne Daten offen).
  */
 import { twoCubed, excludedExcept } from '../helpers/two-cubed.js';
-import { suite, test, assertEqual, assertTrue, assertDeepEqual, assertAlmostEqual } from '../test-utils.js';
+import { suite, test, assertEqual, assertTrue, assertDeepEqual, assertAlmostEqual, settle } from '../test-utils.js';
 import Alpine from '../../vendor/alpinejs/csp.js';
 import { registerCommandDirectives } from '../../js/core/command-directives.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
@@ -30,8 +30,6 @@ const ID = 'regression';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
 const WS = 'ws1';
 const INST = 'reg-1';
-const flush = () => new Promise((r) => setTimeout(r, 0));
-const settle = async () => { for (let i = 0; i < 6; i++) await flush(); };
 /** Wartet, bis `ok()` gilt; höchstens zwei Sekunden. @param {() => boolean} ok */
 async function until(ok) {
   for (let i = 0; i < 200 && !ok(); i++) await new Promise((r) => setTimeout(r, 10));
@@ -351,6 +349,7 @@ suite('regression: Viewmodel im Browser', () => {
     // Kollineare X: Grund und Knopf „Term ausschließen“.
     setFields(vm.model, { colRefs: [ref('a'), ref('a2')], polyDegree: 1 });
     await until(() => h.q('[data-action="exclude-aliased"]') !== null);
+    await settle();
     assertTrue(text(h.q('[data-ref="error-box"]')) !== '');
     assertEqual(h.q('[data-ref="results"]').style.display, 'none');
     const term = h.q('[data-action="exclude-aliased"]').getAttribute('data-arg-term');
@@ -516,6 +515,7 @@ suite('regression: Viewmodel im Browser', () => {
     });
     await until(() => vm.model.activeTab === 'effects' && groupsIn(h).length === 1);
     await until(() => ['effectsPareto', 'effectsNormal'].every((k) => h.charts.some((c) => c.config.title === tr(k))));
+    await settle();
     assertEqual(h.qa('[data-tab-content="effects"] .widget-root--error').length, 0);
     assertEqual(vm.model.polyDegree, 3);
     assertTrue(text(groupsIn(h)[0]).includes('3,67'));

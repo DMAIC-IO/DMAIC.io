@@ -8,7 +8,7 @@
  * Standardlösung auf einen fehlenden Schlüssel, Vormerkung über das
  * Kästchen, ids je Instanz und das Altprojekt ohne Verlaufsschritt.
  */
-import { suite, test, assertEqual, assertTrue, assertDeepEqual, fakeChartManager } from '../test-utils.js';
+import { suite, test, assertEqual, assertTrue, assertDeepEqual, fakeChartManager, settle, toggled } from '../test-utils.js';
 import Alpine from '../../vendor/alpinejs/csp.js';
 import { registerCommandDirectives } from '../../js/core/command-directives.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
@@ -20,17 +20,6 @@ import { setFields } from '../../js/core/model.js';
 
 const ID = 'triz-sufield';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
-const flush = () => new Promise((r) => setTimeout(r, 0));
-/** Alpine shows an `x-show` element in the next frame (a timer in a hidden page), which can be late on a busy machine. */
-const frame = () => new Promise((r) => { (document.visibilityState === 'visible' ? requestAnimationFrame : setTimeout)(() => r(undefined)); });
-const settle = async () => { for (let i = 0; i < 6; i++) await flush(); await frame(); await flush(); };
-/** The browser reports `toggle` of a `<details>` in a task of its own, so wait for the event. @param {Element} el @param {() => void} act */
-const toggled = async (el, act) => {
-  const event = new Promise((r) => { el.addEventListener('toggle', r, { once: true }); });
-  act();
-  await event;
-  await settle();
-};
 /** @type {HTMLElement[]} */
 const mounted = [];
 let prepared = false;

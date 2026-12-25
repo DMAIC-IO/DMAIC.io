@@ -10,7 +10,7 @@
  * Umsortieren per Alt+Pfeil an beiden Griffen, zwei Instanzen mit gleichen
  * Schritt-ids und die Exporte.
  */
-import { suite, test, assertEqual, assertTrue, assertDeepEqual, fakeChartManager } from '../../test-utils.js';
+import { suite, test, assertEqual, assertTrue, assertDeepEqual, fakeChartManager, settle } from '../../test-utils.js';
 import Alpine from '../../../vendor/alpinejs/csp.js';
 import { registerCommandDirectives } from '../../../js/core/command-directives.js';
 import { registerFieldDirective } from '../../../js/core/field-directive.js';
@@ -23,8 +23,6 @@ import mod from '../../../js/modules/makigami/viewmodel/viewmodel.js';
 const ID = 'makigami';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
 const LEGACY_A = '5b1c7d20-3e4f-4a51-9c62-0d7e8f9a1b01';
-const flush = () => new Promise((r) => setTimeout(r, 0));
-const settle = async () => { for (let i = 0; i < 6; i++) await flush(); };
 /** Wartet, bis `ok()` gilt; höchstens zwei Sekunden. @param {() => boolean} ok */
 async function until(ok) {
   for (let i = 0; i < 200 && !ok(); i++) await new Promise((r) => setTimeout(r, 10));

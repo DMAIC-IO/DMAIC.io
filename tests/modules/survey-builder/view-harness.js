@@ -6,7 +6,7 @@
  * the app. Dialog answers, notifications and `command:executed` events are
  * recorded.
  */
-import { fakeChartManager } from '../../test-utils.js';
+import { fakeChartManager, settle } from '../../test-utils.js';
 import Alpine from '../../../vendor/alpinejs/csp.js';
 import mod from '../../../js/modules/survey-builder/viewmodel/viewmodel.js';
 import { SurveyModel } from '../../../js/modules/survey-builder/domain/model.js';
@@ -22,8 +22,7 @@ import { WIDGET_I18N } from '../../widget-i18n.js';
 const ID = 'survey-builder';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
 export const INSTANCE = 'sb-1';
-export const flush = () => new Promise((r) => setTimeout(r, 0));
-export const settle = async () => { for (let i = 0; i < 6; i++) await flush(); };
+export { settle };
 /** Waits until `ok()` holds; two seconds at most. @param {() => boolean} ok */
 export async function until(ok) {
   for (let i = 0; i < 200 && !ok(); i++) await new Promise((r) => setTimeout(r, 10));

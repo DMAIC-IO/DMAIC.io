@@ -12,7 +12,7 @@
  * Teilkarte.
  */
 import { todayISO } from '../../js/core/local-date.js';
-import { suite, test, assert, assertEqual, assertTrue, assertDeepEqual, assertDeepClose } from '../test-utils.js';
+import { suite, test, assert, assertEqual, assertTrue, assertDeepEqual, assertDeepClose, settle } from '../test-utils.js';
 import Alpine from '../../vendor/alpinejs/csp.js';
 import mod from '../../js/modules/control-chart/viewmodel/viewmodel.js';
 import { State } from '../../js/modules/control-chart/domain/model.js';
@@ -31,8 +31,6 @@ import { LEGACY as LEGACY_FIXTURE, LEGACY_XBAR as LEGACY_XBAR_FIXTURE } from './
 const ID = 'control-chart';
 const INST = 'cc-1';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
-const flush = () => new Promise((r) => setTimeout(r, 0));
-const settle = async () => { for (let i = 0; i < 6; i++) await flush(); };
 const mounted = [];
 let prepared = false;
 let UI = null;

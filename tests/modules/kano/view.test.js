@@ -8,7 +8,7 @@
  * Diagramm samt altem Editor-Eintrag ohne Verlaufsschritt und zwei
  * Instanzen.
  */
-import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../../test-utils.js';
+import { suite, test, assertEqual, assertTrue, assertDeepEqual, settle } from '../../test-utils.js';
 import Alpine from '../../../vendor/alpinejs/csp.js';
 import { registerCommandDirectives } from '../../../js/core/command-directives.js';
 import { registerFieldDirective } from '../../../js/core/field-directive.js';
@@ -25,8 +25,6 @@ import mod from '../../../js/modules/kano/viewmodel/viewmodel.js';
 const ID = 'kano';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
 const INST = 'kano-1';
-const flush = () => new Promise((r) => setTimeout(r, 0));
-const settle = async () => { for (let i = 0; i < 6; i++) await flush(); };
 /** Wartet, bis `ok()` gilt; höchstens zwei Sekunden. @param {() => boolean} ok */
 async function until(ok) {
   for (let i = 0; i < 200 && !ok(); i++) await new Promise((r) => setTimeout(r, 10));

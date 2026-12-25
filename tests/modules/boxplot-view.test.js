@@ -5,7 +5,7 @@
  * Fall „referenzierte Spalte gelöscht“ und das Altprojekt mit der Übernahme
  * alter chartEdits beim Einhängen.
  */
-import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../test-utils.js';
+import { suite, test, assertEqual, assertTrue, assertDeepEqual, settle } from '../test-utils.js';
 import Alpine from '../../vendor/alpinejs/csp.js';
 import mod from '../../js/modules/boxplot/viewmodel/viewmodel.js';
 import { State } from '../../js/modules/boxplot/domain/model.js';
@@ -22,8 +22,6 @@ import { CHART_COLORS } from '../../js/core/chart/chart-colors.js';
 const ID = 'boxplot';
 const INST = 'bp-1';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
-const flush = () => new Promise((r) => setTimeout(r, 0));
-const settle = async () => { for (let i = 0; i < 6; i++) await flush(); };
 const mounted = [];
 let prepared = false;
 let UI = null;

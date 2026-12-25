@@ -4,7 +4,7 @@
  * before, the structure table, starting and linking a risk, deleting with
  * undo, and the table exports. Also the risk list and taking over process steps.
  */
-import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../../test-utils.js';
+import { suite, test, assertEqual, assertTrue, assertDeepEqual, settle } from '../../test-utils.js';
 import Alpine from '../../../vendor/alpinejs/csp.js';
 import { registerAsyncTaskDirectives } from '../../../js/core/async-task-directives.js';
 import { registerCommandDirectives } from '../../../js/core/command-directives.js';
@@ -16,8 +16,6 @@ import mod from '../../../js/modules/fmea/viewmodel/viewmodel.js';
 
 const ID = 'fmea';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
-const flush = () => new Promise((r) => setTimeout(r, 0));
-const settle = async () => { for (let i = 0; i < 6; i++) await flush(); };
 /** @type {HTMLElement[]} */
 const mounted = [];
 let prepared = false;
