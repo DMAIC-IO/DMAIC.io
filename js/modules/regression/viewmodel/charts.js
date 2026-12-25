@@ -213,6 +213,12 @@ export function histogramConfig(r, t, type = 'plain') {
   };
 }
 
+/** A significance level without rounding noise and trailing zeros. @param {number} alpha @param {string} lang @returns {string} */
+export const alphaText = (alpha, lang) => {
+  const rounded = Number(alpha.toPrecision(6));
+  return formatNumber(rounded, lang, { decimals: String(rounded).split('.')[1]?.length ?? 0 });
+};
+
 /** Colours of effects above and below the limit. */
 const EFFECT_COLORS = Object.freeze({ significant: 'var(--color-chart-1)', other: 'var(--color-text-tertiary)' });
 
@@ -220,15 +226,16 @@ const EFFECT_COLORS = Object.freeze({ significant: 'var(--color-chart-1)', other
 
 /**
  * Pareto of the effects of one error: their sizes in descending order and the
- * limit as a line.
+ * limit as a line. With `p` the scale is −log₁₀ of the p-value and the line is
+ * labelled with α, because its height means nothing by itself.
  * @param {EffectGroup} g @param {any} r @param {T} t @param {string} lang
  * @returns {object|null} `null` without effects
  */
 export function effectsParetoConfig(g, r, t, lang) {
   if (g.effects.length === 0) return null;
-  const yLabel = g.method === 't' ? '|t|' : t('effectsSizeLabel', { y: r._nameY || 'Y' });
+  const yLabel = g.method === 'p' ? t('effectsPLabel') : g.method === 't' ? '|t|' : t('effectsSizeLabel', { y: r._nameY || 'Y' });
   return {
-    title: t('effectsPareto'), yLabel, ...CELL_SIZES, showLegend: false, categoryGap: 0.35, numericCategories: false,
+    title: t(g.method === 'p' ? 'effectsParetoP' : 'effectsPareto'), yLabel, ...CELL_SIZES, showLegend: false, categoryGap: 0.35, numericCategories: false,
     categories: g.effects.map((e) => e.term),
     groups: [{
       name: yLabel, values: g.effects.map((e) => Math.abs(e.value)),
@@ -236,7 +243,8 @@ export function effectsParetoConfig(g, r, t, lang) {
     }],
     moduleRefLines: g.limit === null ? [] : [{
       key: 'l:limit', dir: 'h', value: g.limit, dash: 'dash', width: 1.5, color: 'var(--color-error)',
-      label: formatNumber(g.limit, lang, { decimals: 2 }),
+      ...(g.method === 'p' ? { showLabel: true } : {}),
+      label: g.method === 'p' ? `α = ${alphaText(10 ** -g.limit, lang)}` : formatNumber(g.limit, lang, { decimals: 2 }),
     }],
   };
 }
@@ -245,10 +253,10 @@ export function effectsParetoConfig(g, r, t, lang) {
  * Normal plot of the effects of one error: noise lies on the line through 0,
  * real effects lie beside it.
  * @param {EffectGroup} g @param {any} r @param {T} t
- * @returns {object|null} `null` with fewer than three effects
+ * @returns {object|null} `null` with fewer than three effects, and with `p`: p-values have no sign
  */
 export function effectsNormalConfig(g, r, t) {
-  if (g.effects.length < MIN_EFFECTS) return null;
+  if (g.method === 'p' || g.effects.length < MIN_EFFECTS) return null;
   const quantiles = normalOrderStatistics(g.effects.length);
   const points = [...g.effects].sort((a, b) => a.value - b.value).map((e, i) => ({ ...e, q: quantiles[i] }));
   /** @param {'significant'|'other'} key @param {string} symbol @param {typeof points} own @param {boolean} labelled */

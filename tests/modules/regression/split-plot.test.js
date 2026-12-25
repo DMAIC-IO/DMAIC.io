@@ -166,8 +166,24 @@ suite('regression split-plot: mixed model of unbalanced data', () => {
     assertDeepEqual(splitPlotLines(fit, t), ['splitPlotInfoReml']);
     assertTrue(!tabsOf(fit, t).some((x) => x.id === 'ss-pie'), 'no sums of squares');
     assertDeepEqual(ssItemsOf(fit, t), []);
-    assertDeepEqual(effectsOf(fit, 0.05)?.reason, 'unbalanced');
-    assertDeepEqual(effectsLines(effectsOf(fit, 0.05), t, fit), ['effectsReason_unbalanced:{"terms":""}']);
+  });
+
+  test('effects by p-value: the p-values of lme4 against α, no term left out', () => {
+    const fit = fitOf({}, missingRun());
+    const e = /** @type {any} */ (effectsOf(fit, 0.05));
+    assertDeepEqual([e.reason, e.omitted, e.groups.length], [null, [], 1]);
+    const [g] = e.groups;
+    assertDeepEqual([g.error, g.method, g.reason, g.df, g.pse], ['mixed', 'p', null, null, null]);
+    assertClose(g.limit, 1.3010299956639813, 1e-12);
+    assertEqual(g.effects.length, expected.terms.length);
+    for (const x of expected.terms) {
+      const bar = g.effects.find((/** @type {any} */ b) => b.term.replace('·', '') === x.id);
+      close(10 ** -bar.value, x.p, `${x.id} p`);
+      assertEqual(bar.significant, x.p < 0.05, x.id);
+    }
+    const sizes = g.effects.map((/** @type {any} */ b) => b.value);
+    assertDeepEqual(sizes, [...sizes].sort((a, b) => b - a));
+    assertDeepEqual(effectsLines(e, t, fit), ['effectsCentered']);
   });
 
   test('a negative whole plot variance is named', () => {

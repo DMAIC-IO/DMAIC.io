@@ -65,7 +65,7 @@
       "help": "The id of the example sheet this module was loaded from; empty when it does not come from an example."
     },
     "effectsParetoEdits": {
-      "help": "The chart editor settings of the Pareto of the effects, per error: residual, for split-plot experiments wholePlot and subplot, with blocks block and residual."
+      "help": "The chart editor settings of the Pareto of the effects, per error: residual, for split-plot experiments wholePlot and subplot, with blocks block and residual; for a mixed model mixed."
     },
     "effectsNormalEdits": {
       "help": "The chart editor settings of the normal plot of the effects, per error: residual, for split-plot experiments wholePlot and subplot, with blocks block and residual."
@@ -257,17 +257,17 @@
       "groups": "The effects per error: one group for ordinary models, up to two for split-plot or blocks."
     },
     "EffectGroup": {
-      "error": "The error the effects are judged against: residuals (residual), whole plot error, subplot error or blocks (block).",
-      "method": "t: t values, when the error has degrees of freedom. lenth: effects in units of Y with Lenth's limit, when it has none.",
+      "error": "The error the effects are judged against: residuals (residual), whole plot error, subplot error or blocks (block). Mixed model (mixed): every term against its own error.",
+      "method": "t: t values, when the error has degrees of freedom. lenth: effects in units of Y with Lenth's limit, when it has none. p: −log₁₀ of the p-value with the limit −log₁₀(α), for a mixed model.",
       "reason": "Why there is no limit: fewer than three effects for Lenth's method (tooFewEffects), not a complete two-level orthogonal design (lenthDesign), or data without noise (noNoise). Empty with a limit.",
-      "df": "Degrees of freedom of the limit: those of the error, with Lenth's method a third of the number of effects.",
+      "df": "Degrees of freedom of the limit: those of the error, with Lenth's method a third of the number of effects. Empty with method p.",
       "limit": "The limit: an effect whose size lies above it stands out from the noise at the chosen α.",
       "pse": "Lenth's pseudo standard error, estimated from the median of the small effects; only with Lenth's method.",
       "effects": "The effects of the group by descending size; empty with the reasons lenthDesign and noNoise."
     },
     "Effect": {
       "term": "The name of the term.",
-      "value": "The t value or, with Lenth's method, the effect in units of Y (high minus low level), with its sign. It holds for the middle of the other factors, with tests at the mean for their mean.",
+      "value": "The t value or, with Lenth's method, the effect in units of Y (high minus low level), with its sign. It holds for the middle of the other factors, with tests at the mean for their mean. With method p: −log₁₀ of the p-value, without a sign; 2 means p = 0.01.",
       "significant": "The size lies above the limit; empty without a limit."
     },
     "FitError": {

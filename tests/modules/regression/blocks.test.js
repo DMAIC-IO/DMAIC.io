@@ -10,7 +10,7 @@ import { anovaTable, coefficientTable } from '../../../js/modules/regression/dom
 import { experimentOptions, importArgsOf } from '../../../js/modules/regression/domain/design-preset.js';
 import { effectsOf } from '../../../js/modules/regression/domain/effects.js';
 import { buildRecord } from '../../../js/modules/regression/domain/record.js';
-import { anovaView, splitPlotLines, tabsOf } from '../../../js/modules/regression/viewmodel/present.js';
+import { anovaView, effectsLines, splitPlotLines, tabsOf } from '../../../js/modules/regression/viewmodel/present.js';
 import { bandsUnavailable, ssItemsOf } from '../../../js/modules/regression/viewmodel/charts.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
 import { checkTableDescriptor } from '../../../js/core/table-export/descriptor.js';
@@ -193,6 +193,24 @@ suite('regression blocks: display', () => {
     assertDeepEqual(e.groups.map((/** @type {any} */ g) => [g.error, g.method, g.df]), [['residual', 't', 22]]);
     const a = caseOf('blocks-only').expected.terms.find((/** @type {any} */ x) => x.id === 'A');
     near(e.groups[0].effects.find((/** @type {any} */ x) => x.term === 'A').value ** 2, a.f, 't² of A');
+  });
+});
+
+suite('regression blocks: effects by p-value', () => {
+  test('blocks with whole plots: every term against α', () => {
+    const [g] = /** @type {any} */ (effectsOf(fitOf(sheetOf('cube-hard-factor'), NESTED), 0.05)).groups;
+    assertEqual(g.error, 'mixed');
+    for (const x of caseOf('cube-hard-factor').expected.terms) {
+      near(10 ** -g.effects.find((/** @type {any} */ b) => b.term.replace('·', '') === x.id).value, x.p, `${x.id} p`);
+    }
+  });
+
+  test('a term without a test is named, a p-value of 0 keeps a finite bar', () => {
+    const r = { spec: { terms: [{}] }, data: {}, splitPlot: { reason: null, mixed: { terms: [{ id: 'A', p: null }, { id: 'B', p: 0 }, { id: 'C', p: 1 }] } } };
+    const e = /** @type {any} */ (effectsOf(r, 0.05));
+    assertDeepEqual(e.omitted, ['A']);
+    assertDeepEqual(e.groups[0].effects.map((/** @type {any} */ b) => [b.term, Number.isFinite(b.value), b.significant]), [['B', true, true], ['C', true, false]]);
+    assertDeepEqual(effectsLines(e, t).slice(0, 1), ['effectsOmittedP:{"terms":"A"}']);
   });
 });
 

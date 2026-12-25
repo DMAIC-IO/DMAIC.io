@@ -119,8 +119,8 @@ const clampFraction = (v) => Math.min(0.9999, Math.max(0.0001, v));
 
 /**
  * @typedef {object} EffectGroup
- * @property {'residual'|'wholePlot'|'subplot'|'block'} error  Fehler, gegen den die Effekte stehen
- * @property {'t'|'lenth'} method  t-Werte oder Effekte mit der Grenze nach Lenth
+ * @property {'residual'|'wholePlot'|'subplot'|'block'|'mixed'} error  Fehler, gegen den die Effekte stehen; mixed: jeder Term gegen seinen eigenen
+ * @property {'t'|'lenth'|'p'} method  t-Werte oder Effekte mit der Grenze nach Lenth
  * @property {'tooFewEffects'|'lenthDesign'|'noNoise'|null} reason  warum es keine Grenze gibt; leer mit Grenze
  * @property {number|null} df  Freiheitsgrade der Grenze
  * @property {number|null} limit  Grenze der Beträge

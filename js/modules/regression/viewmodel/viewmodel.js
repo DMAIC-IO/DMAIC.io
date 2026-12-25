@@ -613,7 +613,7 @@ export default createModule({
           const pareto = effectsParetoConfig(g, this.fit, this.t, lang());
           const normal = effectsNormalConfig(g, this.fit, this.t);
           return [g.error, {
-            heading: g.error === 'residual' && groups.length === 1 ? '' : this.t(ERROR_NAMES[g.error]),
+            heading: g.error === 'mixed' || (g.error === 'residual' && groups.length === 1) ? '' : this.t(ERROR_NAMES[g.error]),
             lines: effectGroupLines(g, this.model.alpha, this.t, lang()),
             hasPareto: pareto !== null, pareto: pareto ?? { categories: [], groups: [] },
             hasNormal: normal !== null, normal: normal ?? { series: [] },

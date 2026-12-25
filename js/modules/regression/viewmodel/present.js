@@ -6,6 +6,7 @@
  * Zahlen kommen aus dem vollen Ergebnis der Rechnung (`analyze.js`); hier
  * wird nur formatiert, sortiert und mit Klassen versehen. Kein DOM.
  */
+import { alphaText } from './charts.js';
 import { formatNumber, formatPercent, roundTo, decimalSeparator } from '../../../core/number-format.js';
 import { anovaOf } from '../domain/analyze.js';
 import { dependsOnCenter } from '../domain/centering.js';
@@ -316,8 +317,10 @@ export function effectsLines(e, t, r) {
   const other = r?.splitPlot?.blocks ? 'blockReason' : 'splitPlotReason';
   if (e.reason) return [t(`${EFFECTS_REASONS.includes(e.reason) ? 'effectsReason' : other}_${e.reason}`, { terms: e.missing.join(', ') })];
   const same = Boolean(r && (r.centering?.points.length > 0 || !dependsOnCenter(r.spec)));
+  // Terms of several columns are shown there, and no term is left out for mixing errors.
+  const omitted = e.groups[0]?.method === 'p' ? 'effectsOmittedP' : 'effectsOmitted';
   const centered = r?.centering?.reference === 'mean' ? 'effectsCenteredMean' : 'effectsCentered';
-  return [...(e.omitted.length > 0 ? [t('effectsOmitted', { terms: e.omitted.join(', ') })] : []), t(same ? centered : 'effectsCenteredOnly')];
+  return [...(e.omitted.length > 0 ? [t(omitted, { terms: e.omitted.join(', ') })] : []), t(same ? centered : 'effectsCenteredOnly')];
 }
 
 /**
@@ -327,6 +330,7 @@ export function effectsLines(e, t, r) {
  */
 export function effectGroupLines(g, alpha, t, lang) {
   if (g.reason) return [t(`effectsReason_${g.reason}`)];
+  if (g.method === 'p') return [t('effectsLimitP', { alpha: alphaText(alpha, lang) }), t('effectsScaleP')];
   const limit = fmt(g.limit, lang);
   const decimals = String(roundTo(alpha * 100, 2)).split('.')[1]?.length ?? 0;
   const level = formatPercent(alpha, lang, decimals);

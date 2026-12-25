@@ -2,11 +2,11 @@
 /** @typedef {import('../../../widgets/widget-props.types.js').WidgetProps} WidgetProps */
 /** @type {NonNullable<typeof import('./viewmodel.js').default['__view']>} */ const vm = /** @type {any} */ (null);
 /** @type {NonNullable<typeof import('./viewmodel.js').default['__asyncTasks']>} */ const tasks = /** @type {any} */ (null);
-/** @type {WidgetProps['scatter-chart']['config']} */ export const b0 = vm.scatterChart; // resources/view.html:240 x-widget-config
-/** @type {WidgetProps['scatter-chart']['config']} */ export const b1 = vm.residualsChart; // resources/view.html:285 x-widget-config
-/** @type {WidgetProps['scatter-chart']['config']} */ export const b2 = vm.orderChart; // resources/view.html:292 x-widget-config
-/** @type {WidgetProps['scatter-chart']['config']} */ export const b3 = vm.qqChart; // resources/view.html:299 x-widget-config
-/** @type {WidgetProps['histogram-chart']['config']} */ export const b4 = vm.histogramChart; // resources/view.html:306 x-widget-config
-/** @type {WidgetProps['pie-chart']['config']} */ export const b5 = vm.pieChart; // resources/view.html:325 x-widget-config
-/** @type {WidgetProps['bar-chart']['config']} */ export const b6 = vm.barChart; // resources/view.html:328 x-widget-config
-/** @type {import('../../../core/async-task.js').AsyncTaskDef} */ export const b7 = tasks.saveAsModel; // resources/view.html:220 x-async-task
+/** @type {WidgetProps['scatter-chart']['config']} */ export const b0 = vm.scatterChart; // resources/view.html:245 x-widget-config
+/** @type {WidgetProps['scatter-chart']['config']} */ export const b1 = vm.residualsChart; // resources/view.html:290 x-widget-config
+/** @type {WidgetProps['scatter-chart']['config']} */ export const b2 = vm.orderChart; // resources/view.html:297 x-widget-config
+/** @type {WidgetProps['scatter-chart']['config']} */ export const b3 = vm.qqChart; // resources/view.html:304 x-widget-config
+/** @type {WidgetProps['histogram-chart']['config']} */ export const b4 = vm.histogramChart; // resources/view.html:311 x-widget-config
+/** @type {WidgetProps['pie-chart']['config']} */ export const b5 = vm.pieChart; // resources/view.html:330 x-widget-config
+/** @type {WidgetProps['bar-chart']['config']} */ export const b6 = vm.barChart; // resources/view.html:333 x-widget-config
+/** @type {import('../../../core/async-task.js').AsyncTaskDef} */ export const b7 = tasks.saveAsModel; // resources/view.html:225 x-async-task

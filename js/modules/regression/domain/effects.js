@@ -24,17 +24,17 @@ const ORTHOGONAL = 1e-8;
  * One effect of the model.
  * @typedef {object} Effect
  * @property {string} term
- * @property {number} value  signed; t or, with Lenth's method, the effect in units of Y
+ * @property {number} value  t or, with Lenth's method, the effect in units of Y, both signed; with `p` −log₁₀ of the p-value
  * @property {boolean|null} significant  `null` without a limit
  */
 
 /**
  * The effects judged against one error.
  * @typedef {object} EffectGroup
- * @property {'residual'|'wholePlot'|'subplot'|'block'} error
- * @property {'t'|'lenth'} method
+ * @property {'residual'|'wholePlot'|'subplot'|'block'|'mixed'} error  `mixed`: every term has the error of its own
+ * @property {'t'|'lenth'|'p'} method
  * @property {'tooFewEffects'|'lenthDesign'|'noNoise'|null} reason  why there is no limit
- * @property {number|null} df  degrees of freedom of the error; with Lenth's method a third of the number of effects
+ * @property {number|null} df  degrees of freedom of the error; with Lenth's method a third of the number of effects, `null` with `p`
  * @property {number|null} limit
  * @property {number|null} pse  pseudo standard error, only with Lenth's method
  * @property {Effect[]} effects  by descending size; empty with `lenthDesign` and `noNoise`
@@ -103,6 +103,26 @@ function groupOf(error, own, contrasts, { alpha, n, ssTotal, orthogonal }) {
 }
 
 /**
+ * The effects of a mixed model. Every term has an error and degrees of freedom
+ * of its own, so there is no common limit for t; the p-values have one, α.
+ * @param {Array<{ id: string, p: number|null }>} terms @param {number} alpha
+ * @returns {Effects}
+ */
+function mixedEffects(terms, alpha) {
+  /** @type {Effect[]} */
+  const effects = [];
+  /** @type {string[]} */
+  const omitted = [];
+  for (const { id, p } of terms) {
+    if (p === null || !Number.isFinite(p)) omitted.push(id);
+    // A p-value below the smallest number is 0; its bar stays finite.
+    else effects.push({ term: id, value: Math.max(0, -Math.log10(Math.max(p, Number.MIN_VALUE))), significant: p < alpha });
+  }
+  effects.sort((a, b) => b.value - a.value);
+  return { reason: null, missing: [], omitted, groups: [{ error: 'mixed', method: 'p', reason: null, df: null, limit: -Math.log10(alpha), pse: null, effects }] };
+}
+
+/**
  * The effects of a fitted polynomial.
  * @param {any} r full result of the fit @param {number} alpha significance level
  * @returns {Effects|null} `null` without a polynomial or without terms
@@ -113,8 +133,7 @@ export function effectsOf(r, alpha) {
   /** @param {any} reason @param {string[]} [missing] @returns {Effects} */
   const none = (reason, missing = []) => ({ reason, missing: [...missing], omitted: [], groups: [] });
   if (splitPlot?.reason) return none(splitPlot.reason, splitPlot.missing);
-  // In a mixed model every term has degrees of freedom of its own: no common limit.
-  if (splitPlot?.mixed) return none('unbalanced');
+  if (splitPlot?.mixed) return mixedEffects(splitPlot.mixed.terms, alpha);
   const missing = missingLowerTerms(spec.terms, r.generatedTerms, spec.predictors);
   if (missing.length > 0) return none('hierarchy', missing);
 

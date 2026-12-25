@@ -545,6 +545,24 @@ suite('regression: Viewmodel im Browser', () => {
     assertTrue(sp.includes(tr('sourceSubplotError')) && sp.includes('4,195'));
   });
 
+  test('mixed model: one chart by p-value with α at the line, no normal plot', async () => {
+    const sheet = cubeSheet();
+    const { columns } = sheet.sheets[0].state;
+    const wp = columns.find((c) => c.id === 'wp');
+    const y = columns.find((c) => c.id === 'y');
+    wp.values = [1, 1, 2, 2, 3, 3, 4, 4];
+    y.values = y.values.map((v, i) => (i === 7 ? null : v));
+    const h = await mount(saved({ ...CUBE, colRefs: ['A', 'C'].map(ref), wholePlotRef: ref('wp'), excludedTerms: excludedExcept(['A', 'C']), activeTab: 'effects' }), { sheets: { [WS]: sheet } });
+    await until(() => groupsIn(h).length === 1);
+    assertTrue(text(groupsIn(h)[0]).includes(tr('effectsScaleP')));
+    const byP = () => h.charts.find((c) => c.config.title === tr('effectsParetoP'));
+    await until(() => byP());
+    const chart = byP();
+    assertEqual(chart.config.yLabel, tr('effectsPLabel'));
+    assertEqual(chart.config.moduleRefLines[0].label, 'α = 0,05');
+    assertTrue(!h.charts.some((c) => c.config.title === tr('effectsNormal')));
+  });
+
   test('blocks: own field, a row in the ANOVA and a notice', async () => {
     const h = await mount(saved({ ...CUBE, excludedTerms: excludedExcept(['A', 'B', 'C']), blockRef: ref('wp'), colRefs: ['B', 'C'].map(ref) }), { sheets: { [WS]: cubeSheet() } });
     await until(() => h.q('[data-ref="block-error"]'));

@@ -65,7 +65,7 @@
       "help": "Die Kennung des Beispielblatts, aus dem dieses Modul geladen wurde; leer, wenn es nicht aus einem Beispiel stammt."
     },
     "effectsParetoEdits": {
-      "help": "Die Einstellungen aus dem Diagramm-Editor des Paretos der Effekte, je Fehler: residual, bei Split-Plot-Versuchen wholePlot und subplot, bei Blöcken block und residual."
+      "help": "Die Einstellungen aus dem Diagramm-Editor des Paretos der Effekte, je Fehler: residual, bei Split-Plot-Versuchen wholePlot und subplot, bei Blöcken block und residual; bei einem gemischten Modell mixed."
     },
     "effectsNormalEdits": {
       "help": "Die Einstellungen aus dem Diagramm-Editor des Normalplots der Effekte, je Fehler: residual, bei Split-Plot-Versuchen wholePlot und subplot, bei Blöcken block und residual."
@@ -257,17 +257,17 @@
       "groups": "Die Effekte je Fehler: eine Gruppe bei gewöhnlichen Modellen, bis zu zwei bei Split-Plot oder Blöcken."
     },
     "EffectGroup": {
-      "error": "Der Fehler, gegen den die Effekte stehen: Residuen (residual), Whole-Plot-Fehler, Subplot-Fehler oder Blöcke (block).",
-      "method": "t: t-Werte, wenn der Fehler Freiheitsgrade hat. lenth: Effekte in Einheiten von Y mit der Grenze nach Lenth, wenn er keine hat.",
+      "error": "Der Fehler, gegen den die Effekte stehen: Residuen (residual), Whole-Plot-Fehler, Subplot-Fehler oder Blöcke (block). Gemischtes Modell (mixed): jeder Term gegen seinen eigenen Fehler.",
+      "method": "t: t-Werte, wenn der Fehler Freiheitsgrade hat. lenth: Effekte in Einheiten von Y mit der Grenze nach Lenth, wenn er keine hat. p: −log₁₀ des p-Werts mit der Grenze −log₁₀(α), bei einem gemischten Modell.",
       "reason": "Warum es keine Grenze gibt: weniger als drei Effekte für Lenth (tooFewEffects), kein vollständiger zweistufiger, orthogonaler Plan (lenthDesign) oder Daten ohne Streuung (noNoise). Leer mit Grenze.",
-      "df": "Freiheitsgrade der Grenze: die des Fehlers, nach Lenth ein Drittel der Zahl der Effekte.",
+      "df": "Freiheitsgrade der Grenze: die des Fehlers, nach Lenth ein Drittel der Zahl der Effekte. Beim Verfahren p leer.",
       "limit": "Die Grenze: Ein Effekt, dessen Betrag darüber liegt, hebt sich beim gewählten α vom Rauschen ab.",
       "pse": "Der Pseudo-Standardfehler nach Lenth, aus dem Median der kleinen Effekte geschätzt; nur nach Lenth.",
       "effects": "Die Effekte der Gruppe, absteigend nach Betrag; leer bei den Gründen lenthDesign und noNoise."
     },
     "Effect": {
       "term": "Der Name des Terms.",
-      "value": "Der t-Wert oder, nach Lenth, der Effekt in Einheiten von Y (hohe minus niedrige Stufe), mit Vorzeichen. Er gilt für die Mitte der anderen Faktoren, bei Tests am Mittelwert für deren Mittelwert.",
+      "value": "Der t-Wert oder, nach Lenth, der Effekt in Einheiten von Y (hohe minus niedrige Stufe), mit Vorzeichen. Er gilt für die Mitte der anderen Faktoren, bei Tests am Mittelwert für deren Mittelwert. Beim Verfahren p: −log₁₀ des p-Werts, ohne Vorzeichen; 2 heißt p = 0,01.",
       "significant": "Der Betrag liegt über der Grenze; leer ohne Grenze."
     },
     "FitError": {

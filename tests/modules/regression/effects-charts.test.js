@@ -39,6 +39,17 @@ suite('regression: Pareto of the effects', () => {
     assertEqual(/** @type {any} */ (effectsParetoConfig(group({ method: 't', pse: null }), R, t, 'de')).yLabel, '|t|');
   });
 
+  test('p-values: the axis names the scale, the line carries α and not its height', () => {
+    const p = (/** @type {number} */ alpha) => group({ error: 'mixed', method: 'p', df: null, pse: null, limit: -Math.log10(alpha), effects: [{ term: 'A', value: 3, significant: true }, { term: 'B', value: 1, significant: false }, { term: 'C', value: 0, significant: false }] });
+    const c = /** @type {any} */ (effectsParetoConfig(p(0.05), R, t, 'de'));
+    assertDeepEqual([c.title, c.yLabel, c.groups[0].name], ['effectsParetoP', 'effectsPLabel', 'effectsPLabel']);
+    assertDeepEqual([c.moduleRefLines[0].label, c.moduleRefLines[0].showLabel], ['α = 0,05', true]);
+    assertEqual(/** @type {any} */ (effectsParetoConfig(p(0.001), R, t, 'en')).moduleRefLines[0].label, 'α = 0.001');
+    assertDeepEqual(checkValue(barChart.props.config, 'config', c), c);
+    assertEqual(effectsNormalConfig(p(0.05), R, t), null, 'p-values have no sign');
+    assertDeepEqual(effectGroupLines(p(0.05), 0.05, t, 'de'), ['effectsLimitP:{"alpha":"0,05"}', 'effectsScaleP']);
+  });
+
   test('without a limit no line; without effects no chart', () => {
     assertDeepEqual(/** @type {any} */ (effectsParetoConfig(group(NO_LIMIT), R, t, 'de')).moduleRefLines, []);
     assertEqual(effectsParetoConfig(group({ reason: 'noNoise', limit: null, effects: [] }), R, t, 'de'), null);
