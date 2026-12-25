@@ -46,6 +46,11 @@
   outline: none;
 }
 
+/* A display of its own beats the browser's rule for `hidden`. */
+.btn[hidden] {
+  display: none;
+}
+
 /* Niedrige Spezifität: jede Variante unten überschreibt die Fläche. */
 .btn:where(:hover:not(:disabled, .btn--disabled)) {
   background: var(--btn-secondary-bg-hover);
