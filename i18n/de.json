@@ -1921,7 +1921,9 @@
             "value": "Y-Wert, bis zu dem die Fläche reicht.",
             "xMin": "Linker Rand der Fläche auf der X-Achse; leer heißt ab dem Beginn der Linie.",
             "xMax": "Rechter Rand der Fläche auf der X-Achse; leer heißt bis zum Ende der Linie.",
-            "zone": "Wo gefärbt wird: überall zwischen beiden Grenzen, nur wo die Datenreihe darüber oder darunter liegt, oder beides in zwei Farben."
+            "zone": "Wo gefärbt wird: überall zwischen beiden Grenzen, nur wo die Datenreihe darüber oder darunter liegt, oder beides in zwei Farben.",
+            "pattern": "Schraffur über der Farbe der Fläche; „—“ heißt ohne Muster. So bleiben Flächen auch ohne Farbe unterscheidbar, etwa im Schwarz-Weiß-Druck. Die Linien haben die Farbe der Fläche ohne deren Transparenz: Ist die Farbe ganz durchsichtig, bleibt nur die Schraffur.",
+            "patternBelow": "Schraffur des Teils, in dem die Datenreihe unter der zweiten Grenze liegt; „—“ heißt ohne Muster."
           },
           "title": "Flächen",
           "add": "Fläche hinzufügen",
@@ -1938,6 +1940,9 @@
             "below": "Nur darunter",
             "split": "Darüber/darunter"
           },
+          "pattern": "Muster",
+          "patternAbove": "Muster darüber",
+          "patternBelow": "Muster darunter",
           "colorAbove": "Darüber",
           "colorBelow": "Darunter",
           "problems": {
@@ -2472,7 +2477,10 @@
             "help": "Klassen absteigend nach Häufigkeit sortieren, mit Summenlinie."
           },
           "pattern": {
-            "help": "Füllmuster der Balken (Name des Musters); leer heißt keins."
+            "help": "Füllmuster der Balken oder der Fläche: / \\ x - | + oder . (schräg, Kreuz, waagerecht, senkrecht, Gitter, Punkte). Bei Balken heißt leer keins, bei einer Fläche fehlt der Schlüssel dann."
+          },
+          "patternBelow": {
+            "help": "Füllmuster des unteren Teils einer Fläche bei zone split; fehlt der Schlüssel, bleibt der Teil einfarbig."
           },
           "patternColor": {
             "help": "Farbe des Füllmusters."

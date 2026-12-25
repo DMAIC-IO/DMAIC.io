@@ -8,7 +8,7 @@ import ChartBase from '../chart-base.js';
 import { h } from '../../dom.js';
 import {
   svgEl, drawMarker, dashArray, resolveError,
-  dataExtent, formatNum, createPattern, getChartColors
+  dataExtent, formatNum, createPattern, getChartColors, opaqueColor
 } from '../chart-core.js';
 import { edCaption, edCheckboxRow, edRangeRow, edSelectRow } from '../chart-editor.js';
 import { openColorPicker } from '../../color-picker.js';
@@ -263,8 +263,19 @@ export default class ScatterChart extends ChartBase {
       .filter(({ fill }) => !fill.hidden && !this._fillProblem(fill));
   }
 
+  /**
+   * Id of the hatching of an area, unique per chart.
+   * @private
+   * @param {number} index - of the area in `config.fills`
+   * @param {boolean} [lower] - the part below of zone 'split'
+   * @returns {string}
+   */
+  _fillPatternId(index, lower = false) {
+    return `fill-pat-${this._uid}-${index}${lower ? '-below' : ''}`;
+  }
+
   /** @override Filled areas and shape rectangles, below grid, lines and markers. */
-  _renderUnderlay(group, xScale, yScale, plotArea) {
+  _renderUnderlay(group, xScale, yScale, plotArea, defs) {
     const top = plotArea.y;
     const bottom = plotArea.y + plotArea.h;
     const edge = (key) => this._lineSegments(findSeries(this.config.series, key), xScale, yScale);
@@ -281,11 +292,21 @@ export default class ScatterChart extends ChartBase {
       const areas = fillPolygons(edge(fill.series), second(fill), fillRange(fill).map(xAt));
       ['above', 'below'].forEach((zone) => {
         if (fill.zone !== zone && (fill.zone === 'above' || fill.zone === 'below')) return;
-        const color = zone === 'below' && fill.zone === 'split' ? fill.colorBelow || fill.color : fill.color;
-        areas[zone].forEach((points) => svgEl('polygon', {
-          class: 'chart-fill', 'data-fill': index, 'data-zone': zone,
-          points: points.map((p) => p.join(',')).join(' '), fill: this._color(color), stroke: 'none',
-        }, group));
+        const lower = zone === 'below' && fill.zone === 'split';
+        const color = this._color(lower ? fill.colorBelow || fill.color : fill.color);
+        const pattern = lower ? fill.patternBelow : fill.pattern;
+        const patternId = pattern && areas[zone].length ? this._fillPatternId(index, lower) : null;
+        // Areas of zone 'all' share one pattern for both sides.
+        if (patternId && !defs.querySelector(`#${patternId}`)) createPattern(defs, patternId, { pattern, patternColor: opaqueColor(color) });
+        areas[zone].forEach((polygon) => {
+          const points = polygon.map((p) => p.join(',')).join(' ');
+          svgEl('polygon', { class: 'chart-fill', 'data-fill': index, 'data-zone': zone, points, fill: color, stroke: 'none' }, group);
+          if (patternId) {
+            svgEl('polygon', {
+              class: 'chart-fill-pattern', 'data-fill': index, 'data-zone': zone, points, fill: `url(#${patternId})`, stroke: 'none',
+            }, group);
+          }
+        });
       });
     });
     this._renderShapes(group, ['rect'], xScale, yScale);
@@ -637,8 +658,11 @@ export default class ScatterChart extends ChartBase {
         ...(s.key != null && Array.isArray(s.legacyKeys) && { legacyKeys: s.legacyKeys.map((k) => `s:${k}`) }),
       });
     });
-    this._drawnFills().filter(({ fill }) => fill.label).forEach(({ fill }) => {
-      items.push({ type: 'rect', color: fill.color, label: fill.label, kind: 'f' });
+    this._drawnFills().filter(({ fill }) => fill.label).forEach(({ fill, index }) => {
+      items.push({
+        type: 'rect', color: fill.color, label: fill.label, kind: 'f',
+        ...(fill.pattern && { patternId: this._fillPatternId(index) }),
+      });
     });
     return items;
   }

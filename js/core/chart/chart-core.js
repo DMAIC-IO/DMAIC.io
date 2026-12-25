@@ -634,6 +634,18 @@ export function resolveError(mode, baseVal, errVal, direction) {
 // ── Hatch Patterns ──────────────────────────────────────────────────
 
 /**
+ * A resolved colour without its transparency, for hatching over a fill of the
+ * same colour. A colour without a readable alpha comes back as it is.
+ * @param {string} color
+ * @returns {string}
+ */
+export function opaqueColor(color) {
+  const c = String(color).trim();
+  if (/^#[0-9a-f]{8}$/i.test(c)) return c.slice(0, 7);
+  return /^rgba?\(\s*\d+\s*,/i.test(c) ? rgbaStr({ ...parseRGBA(c), a: 1 }) : c;
+}
+
+/**
  * Create an SVG <pattern> element for hatching.
  * @param {SVGDefsElement} defs
  * @param {string} id - Unique pattern ID

@@ -49,7 +49,7 @@ export const EDITOR_HELP = {
     'showLabels', 'labelType', 'labelSize', 'innerRadius', 'padAngle', 'startAngle',
     'explode', 'strokeWidth', 'sort', 'centerLine1', 'centerLine2',
   ],
-  'scatter.fill': ['between', 'and', 'value', 'xMin', 'xMax', 'zone'],
+  'scatter.fill': ['between', 'and', 'value', 'xMin', 'xMax', 'zone', 'pattern', 'patternBelow'],
 };
 
 /**

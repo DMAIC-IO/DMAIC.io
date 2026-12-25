@@ -1084,7 +1084,7 @@ function usesPath(s) {
 }
 
 /** @param {string|number} v @returns {string} */
-const literal = (v) => (typeof v === 'string' ? `'${v}'` : String(v));
+const literal = (v) => (typeof v === 'string' ? `'${v.replace(/[\\']/g, '\\$&')}'` : String(v));
 
 /**
  * Der Typ einer Spec als Text in JSDoc-/TypeScript-Schreibweise — für

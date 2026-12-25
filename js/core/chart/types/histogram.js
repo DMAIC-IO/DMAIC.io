@@ -12,7 +12,7 @@ import {
   svgEl, formatNum, getChartColors
 } from '../chart-core.js';
 import {
-  edSection, edSelectRow, edCheckboxRow, edInlineNum, edRangeRow, edCaption,
+  edSection, edSelectRow, edCheckboxRow, edInlineNum, edRangeRow, edCaption, edPatternOptions,
 } from '../chart-editor.js';
 import { binAll, binAllLog, seriesMoments, cumulativePercent, computeBoxStats } from '../histogram-series.js';
 import {
@@ -636,9 +636,7 @@ export default class HistogramChart extends ChartBase {
     const s = this._isSeriesMode() ? this.config.series[d.index] : null;
     if (!s) return [];
     const th = (k) => this._th(k);
-    const patterns = ['', '/', '\\', 'x', '-', '|', '+', '.']
-      .map(v => ({ value: v, label: v === '' ? '—' : v === 'x' ? '×' : v === '.' ? '·' : v }));
-    const pat = edSelectRow(edCaption(th('pattern'), 'histogram', 'pattern'), patterns, s.pattern || '', (v) => { s.pattern = v; onChange(); });
+    const pat = edSelectRow(edCaption(th('pattern'), 'histogram', 'pattern'), edPatternOptions(), s.pattern || '', (v) => { s.pattern = v; onChange(); });
     pat.querySelector('select').dataset.ed = 'pattern';
     const solid = edRangeRow(edCaption(th('patternSolidity'), 'histogram', 'patternSolidity'), s.patternSolidity ?? 0.4, (v) => { s.patternSolidity = v; onChange(); }, 0.1, 1, 0.1);
     return [{

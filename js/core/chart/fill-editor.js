@@ -7,7 +7,7 @@
 import { parseHex, parseRGBA, rgbaStr } from '../color-picker.js';
 import { resolveColor } from './chart-core.js';
 import { findSeries } from './fill-geometry.js';
-import { edBtnAdd, edInlineNum, edPairRow, edRefItemHeader, edSection, edSelectRow, edCaption } from './chart-editor.js';
+import { edBtnAdd, edInlineNum, edPairRow, edPatternOptions, edRefItemHeader, edSection, edSelectRow, edCaption } from './chart-editor.js';
 
 const COLOR_BELOW = 'rgba(192,57,43,0.25)';
 
@@ -129,6 +129,15 @@ export function edFillsSection(fills, series, callbacks, t, tf, field) {
       .map((value) => ({ value, label: tf(`zones.${value}`) })), fill.zone, (v) => {
       set(v === 'split' && !fill.colorBelow ? { zone: v, colorBelow: COLOR_BELOW } : { zone: v });
     }), 'fillZone'));
+
+    const patternSelect = (/** @type {'pattern'|'patternBelow'} */ key, /** @type {string} */ caption) => keyed(
+      edSelectRow(edCaption(caption, 'scatter.fill', key), edPatternOptions(), fill[key] ?? '', (v) => {
+        if (v) set({ [key]: v });
+        else { delete fill[key]; callbacks.onUpdate(); }
+      }), key === 'pattern' ? 'fillPattern' : 'fillPatternBelow');
+    editor.appendChild(fill.zone === 'split'
+      ? edPairRow(patternSelect('pattern', tf('patternAbove')), patternSelect('patternBelow', tf('patternBelow')))
+      : patternSelect('pattern', tf('pattern')));
 
     showProblem();
     editor.appendChild(hint);

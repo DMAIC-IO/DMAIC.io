@@ -1921,7 +1921,9 @@
             "value": "Y value the area reaches to.",
             "xMin": "Left edge of the area on the X axis; empty means from the start of the line.",
             "xMax": "Right edge of the area on the X axis; empty means to the end of the line.",
-            "zone": "Where to colour: everywhere between both edges, only where the data series lies above or below, or both in two colours."
+            "zone": "Where to colour: everywhere between both edges, only where the data series lies above or below, or both in two colours.",
+            "pattern": "Hatching over the colour of the area; “—” means no pattern. This keeps areas apart without colour, for example in black-and-white print. The lines have the colour of the area without its transparency: with a fully transparent colour only the hatching remains.",
+            "patternBelow": "Hatching of the part where the data series lies below the second edge; “—” means no pattern."
           },
           "title": "Areas",
           "add": "Add area",
@@ -1938,6 +1940,9 @@
             "below": "Only below",
             "split": "Above/below"
           },
+          "pattern": "Pattern",
+          "patternAbove": "Pattern above",
+          "patternBelow": "Pattern below",
           "colorAbove": "Above",
           "colorBelow": "Below",
           "problems": {
@@ -2472,7 +2477,10 @@
             "help": "Sort bins by descending frequency, with a cumulative line."
           },
           "pattern": {
-            "help": "Fill pattern of the bars (pattern name); empty means none."
+            "help": "Fill pattern of the bars or of the area: / \\ x - | + or . (diagonal, cross, horizontal, vertical, grid, dots). For bars, empty means none; for an area the key is left out then."
+          },
+          "patternBelow": {
+            "help": "Fill pattern of the lower part of an area with zone split; without the key the part stays plain."
           },
           "patternColor": {
             "help": "Colour of the fill pattern."

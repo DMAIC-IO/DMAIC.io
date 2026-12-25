@@ -20,6 +20,7 @@ import { h } from '../dom.js';
 import { icon } from '../icon.js';
 import { parseNumber, formatNumber } from '../number-format.js';
 import { edCaption } from './editor-help.js';
+import { HATCH_PATTERNS } from './hatch-patterns.js';
 export { edCaption };
 
 // ── Captions ─────────────────────────────────────────────────
@@ -401,6 +402,12 @@ export function edInlineNum(label, value, onChange, { lang = 'en', hint = '', in
   row.appendChild(lbl);
   row.appendChild(inp);
   return row;
+}
+
+/** Options of a select for a hatching; the empty value stands for none. @returns {{ value: string, label: string }[]} */
+export function edPatternOptions() {
+  const signs = { x: '×', '.': '·' };
+  return [{ value: '', label: '—' }, ...HATCH_PATTERNS.map((value) => ({ value, label: signs[value] ?? value }))];
 }
 
 /**

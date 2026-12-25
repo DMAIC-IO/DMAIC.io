@@ -160,6 +160,9 @@ suite('Diagramm-Widgets: Schemas', () => {
   test('Streudiagramm: Flächen bearbeitbar, Schalter editFills nur in der Konfiguration', () => {
     const fill = { series: 'A', to: 'series', value: 0, toSeries: 'B', xMin: null, xMax: 4, zone: 'split', color: 'rgba(1,2,3,0.25)', colorBelow: 'red', label: 'F' };
     assertDeepEqual(checkValue(scatterChart.edits(), 'e', { fills: [fill] }), { fills: [fill] });
+    const hatched = { ...fill, pattern: '/', patternBelow: 'x' };
+    assertDeepEqual(checkValue(scatterChart.edits(), 'e', { fills: [hatched] }), { fills: [hatched] });
+    assertThrows(() => checkValue(scatterChart.edits(), 'e', { fills: [{ ...fill, pattern: 'stripes' }] }), /pattern/);
     assertDeepEqual(checkValue(scatterChart.edits(), 'e', {}), {});
     assertTrue(!scatterChart.editable.base.includes('editFills'));
     assertDeepEqual(scatterChart.editable.base, ScatterChartType.editorKeys);
