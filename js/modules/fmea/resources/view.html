@@ -186,7 +186,9 @@
           <template x-for="(row, ei) in structure" :key="row.element.id">
             <tbody :data-element-id="row.element.id" :data-id="row.element.id" :data-reorder-index="ei" :class="dragClass(row)" :data-level="row.level" :style="levelStyle(row)">
               <tr class="fmea__element-row">
-                <td colspan="3" class="fmea__element-cell"><div class="fmea__element-name"><button type="button" class="dmike-table__grip fmea__element-grip" data-help-key="" :title="t('moveElement')" :aria-label="t('moveElement')"></button><input class="field field--sm" name="elementName" :placeholder="t('elementPlaceholder')" :aria-label="t('element')" data-help-key="modules.fmea.fields.elements.name.help" x-model="row.element.name"></div></td>
+                <td colspan="2" class="fmea__element-cell"><div class="fmea__element-name"><button type="button" class="dmike-table__grip fmea__element-grip" data-help-key="" :title="t('moveElement')" :aria-label="t('moveElement')"></button><input class="field field--sm" name="elementName" :placeholder="t('elementPlaceholder')" :aria-label="t('element')" data-help-key="modules.fmea.fields.elements.name.help" x-model="row.element.name"></div></td>
+                <!-- Empty: a name field up to here would put its help mark below the one of the heading. -->
+                <td class="fmea__col--count"></td>
                 <td class="fmea__structure-tools">
                   <button type="button" class="btn btn--icon-sm" data-action="add-function" data-help-key="" :title="t('addFunction')" :aria-label="t('addFunction')" x-command="addFunction" :data-arg-element-id="row.element.id"><span class="icon icon--sm" data-icon="action.add" aria-hidden="true"></span></button>
                   <button type="button" class="btn btn--icon-sm" data-action="add-sub-element" data-help-key="" :title="t('addSubElement')" :aria-label="t('addSubElement')" x-command="addElement" :data-arg-parent-id="row.element.id"><span class="icon icon--sm" data-icon="action.branch" aria-hidden="true"></span></button>
