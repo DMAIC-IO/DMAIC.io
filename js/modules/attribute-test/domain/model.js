@@ -19,7 +19,7 @@ import { from0 } from './migrations.js';
 import { analyze, eventOptionsOf } from './analyze.js';
 import { toReadResult } from './format.js';
 import { effectiveEvent } from './event.js';
-import { analyzeBayes } from './bayes.js';
+import { analyzeBayes, BAYES_KINDS } from './bayes.js';
 import scatterChart from '../../../widgets/scatter-chart/schema.js';
 
 /** @typedef {import('./report.js').Result} Result */
@@ -154,7 +154,7 @@ export class State extends defineModel({
       }
       if (showsDirection(m, src)) params.push('direction');
       if (isKind(m, 'two')) params.push('pooled');
-      if (m.bayesView && (isKind(m, 'one') || isKind(m, 'two'))) params.push('bayesView', 'bayesPrior');
+      if (m.bayesView && BAYES_KINDS.includes(m.testKind)) params.push('bayesView', 'bayesPrior');
       return params;
     },
     /**
@@ -215,8 +215,8 @@ export class State extends defineModel({
       return { status: 'insufficient', reason: a.reason, hint: a.hint, message: t(a.reason) };
     },
     /**
-     * The Bayes view of the tests on one and two proportions: posterior,
-     * credible interval and probabilities, under every prior.
+     * The Bayes view of the tests on one and two proportions or Poisson rates:
+     * posterior, credible interval and probabilities, under every prior.
      *
      * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
      * @this {import('./model.types.js').StateModel}

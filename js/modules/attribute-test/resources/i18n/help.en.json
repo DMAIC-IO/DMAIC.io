@@ -133,7 +133,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "content": "The p-value does not say how probable a difference is. The Bayes view answers exactly that question for one and two proportions: it combines a prior with the counts into the posterior distribution and reads off the probability that p lies above p₀, or p₁ above p₂. It is off at first and does not change the test."
+          "content": "The p-value does not say how probable a difference is. The Bayes view answers exactly that question for one and two proportions and for one and two Poisson rates: it combines a prior with the counts into the posterior distribution and reads off the probability that p lies above p₀, or p₁ above p₂; for rates λ above λ₀, or λ₁ − λ₂ above Δ₀. It is off at first and does not change the test."
         },
         {
           "type": "definition",
@@ -143,17 +143,17 @@
         {
           "type": "definition",
           "term": "Rare defects",
-          "content": "The model (beta-binomial) needs no approximation and no minimum number of events. Even “0 of 30 defective” gives a statement: how high the defect rate can still be. In that case, however, the prior carries weight."
+          "content": "The model (beta-binomial) needs no approximation and no minimum number of events. Even “0 of 30 defective” gives a statement: how high the defect rate can still be. In that case, however, the prior carries weight. The same holds for rates with the gamma-Poisson model, for example with “0 failures in 1200 hours”."
         },
         {
           "type": "definition",
           "term": "Assumptions",
-          "content": "The trials are independent of each other and the probability stays the same. Defects in series or a drifting process violate this; the statement then sounds more certain than it is. With two proportions, both samples are also taken as independent."
+          "content": "The trials are independent of each other and the probability stays the same. Defects in series or a drifting process violate this; the statement then sounds more certain than it is. For rates this means: the events occur independently of each other and the rate stays the same. In a comparison, both samples are also taken as independent."
         },
         {
           "type": "definition",
           "term": "The three priors",
-          "content": "Uniform, Beta(1; 1): every proportion is equally probable beforehand. Jeffreys, Beta(0.5; 0.5): counts only half as much. Sceptical: ten imagined trials around p₀, with two proportions around the common proportion of both samples. The latter uses the data twice and pulls both proportions towards each other. Values of your own are not provided, and the table always shows all three: no result can be made to look better through the prior."
+          "content": "Uniform, Beta(1; 1): every proportion is equally probable beforehand. Jeffreys, Beta(0.5; 0.5): counts only half as much. Sceptical: ten imagined trials around p₀, with two proportions around the common proportion of both samples. The latter uses the data twice and pulls both proportions towards each other. For rates: uniform, Gamma(1; 0), and Jeffreys, Gamma(0.5; 0), suggest no particular rate and do not depend on the unit of the exposure. Sceptical: one imagined event with the median at λ₀, so above and below are equally probable beforehand; with two rates the median lies at the common rate, even if Δ₀ is not 0. Values of your own are not provided, and the table always shows all three: no result can be made to look better through the prior."
         },
         {
           "type": "definition",

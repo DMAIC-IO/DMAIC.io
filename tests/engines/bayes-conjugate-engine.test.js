@@ -4,8 +4,9 @@
  */
 import { suite, test, assertAlmostEqual, assertTrue } from '../test-utils.js';
 import {
-  normalPosterior, betaPosterior, betaDifference, betaUpperLimit, gammaPosterior, gammaUpperLimit, normalPdf, betaPdf, gammaPdf,
+  normalPosterior, betaPosterior, betaDifference, betaUpperLimit, gammaPosterior, gammaUpperLimit, gammaDifference, normalPdf, betaPdf, gammaPdf,
 } from '../../js/engines/bayes-conjugate-engine.js';
+import { betaIncomplete } from '../../js/engines/math-utils.js';
 import { poissonRateCI } from '../../js/engines/attribute-test-engine.js';
 
 const fixture = await (await fetch(new URL('../fixtures/bayes/conjugate.fixtures.json', import.meta.url))).json();
@@ -22,6 +23,9 @@ function compute(i) {
     return { ...p, limit: gammaUpperLimit(p, i.level) };
   }
   const prior = { a: i.a, b: i.b, level: i.level };
+  if (i.kind === 'gammaDifference') {
+    return gammaDifference(gammaPosterior({ x: i.x1, n: i.n1, ...prior }), gammaPosterior({ x: i.x2, n: i.n2, ...prior }), i.level, i.reference);
+  }
   return betaDifference(betaPosterior({ x: i.x1, n: i.n1, ...prior }), betaPosterior({ x: i.x2, n: i.n2, ...prior }), i.level);
 }
 
@@ -110,6 +114,50 @@ suite('bayes-conjugate-engine — properties', () => {
     assertAlmostEqual(r.pGreater / Math.exp(-100), 1, 1e-10);
     assertAlmostEqual(r.pGreater + r.pLess, 1, 1e-15);
     assertAlmostEqual(gammaPosterior({ x: 0, n: 100, a: 1, b: 0, level: 0.95, reference: 0 }).pGreater, 1, 0);
+  });
+
+  const rate = (x, n, a = 1, b = 0) => gammaPosterior({ x, n, a, b, level: 0.95 });
+
+  test('gamma difference against 0: the exact beta probability', () => {
+    // P(G1/b1 > G2/b2) = I_{b2/(b1+b2)}(a2, a1), from a few events to very many and very unequal exposures.
+    for (const [x1, n1, x2, n2, a] of [[0, 40, 4, 40, 0.5], [3, 12, 180, 1500, 1], [0, 1, 0, 1e6, 0.5], [900, 1e5, 2, 300, 1], [40100, 1e4, 39900, 1e4, 1]]) {
+      const [p, q] = [rate(x1, n1, a), rate(x2, n2, a)];
+      const exact = betaIncomplete(q.b / (p.b + q.b), q.a, p.a);
+      assertAlmostEqual(gammaDifference(p, q, 0.95).pGreater, exact, 1e-9, `${x1}/${n1} against ${x2}/${n2}`);
+    }
+  });
+
+  test('gamma difference: swapping the samples mirrors it, also around a reference', () => {
+    const [p, q] = [rate(3, 40), rate(9, 35)];
+    const d = gammaDifference(p, q, 0.95, 0.04), m = gammaDifference(q, p, 0.95, -0.04);
+    assertAlmostEqual(d.lower, -m.upper, 1e-10);
+    assertAlmostEqual(d.upper, -m.lower, 1e-10);
+    assertAlmostEqual(d.pGreater, m.pLess, 1e-12);
+  });
+
+  test('gamma difference: another unit scales the limits and keeps the probability', () => {
+    const at = (f) => gammaDifference(rate(4, 25 * f), rate(9, 30 * f), 0.95, 0.05 / f);
+    const one = at(1);
+    for (const f of [1e-8, 1e8]) {
+      assertAlmostEqual(at(f).lower * f, one.lower, 1e-10);
+      assertAlmostEqual(at(f).upper * f, one.upper, 1e-10);
+      assertAlmostEqual(at(f).pGreater, one.pGreater, 1e-11);
+    }
+  });
+
+  test('gamma difference: the limits hit the tail probability', () => {
+    const [p, q] = [rate(0, 5, 0.5), rate(2, 900, 0.5)];
+    const d = gammaDifference(p, q, 0.95);
+    assertAlmostEqual(gammaDifference(p, q, 0.95, d.upper).pGreater, 0.025, 1e-11);
+    assertAlmostEqual(gammaDifference(p, q, 0.95, d.lower).pLess, 0.025, 1e-11);
+  });
+
+  test('gamma difference: many events follow the normal limit', () => {
+    const [p, q] = [rate(20400, 1000), rate(20000, 1000)];
+    const d = gammaDifference(p, q, 0.95);
+    const n = normalPosterior({ estimate: p.mean - q.mean, se: Math.hypot(p.sd, q.sd), tau: 1e6, level: 0.95 });
+    assertAlmostEqual(d.lower, n.lower, 1e-3);
+    assertAlmostEqual(d.upper, n.upper, 1e-3);
   });
 
   test('densities', () => {

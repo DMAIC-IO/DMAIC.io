@@ -152,16 +152,16 @@
       "help": "The test report: figures, notes, decision and, for the association test, the cross table; the values of the figures as texts with a point as decimal separator. Without a result it names the reason instead, an input hint or a refusal."
     },
     "bayesView": {
-      "help": "Switches on the Bayes view next to the test, off by default. Only effective for “1 proportion” and “2 proportions”; the test does not change."
+      "help": "Switches on the Bayes view next to the test, off by default. Effective for one and two proportions and for one and two Poisson rates; the test does not change."
     },
     "bayesPrior": {
-      "help": "The prior for the proportion, a beta distribution: “uniform” Beta(1; 1), the default, “jeffreys” Beta(0.5; 0.5) or “sceptical”, ten imagined trials around p₀ or around the common proportion of both samples. The table always shows all three."
+      "help": "The prior. For a proportion a beta distribution: “uniform” Beta(1; 1), the default, “jeffreys” Beta(0.5; 0.5) or “sceptical”, ten imagined trials around p₀ or around the common proportion of both samples. For a rate a gamma distribution: Gamma(1; 0), Gamma(0.5; 0) or one imagined event with the median at λ₀ or at the common rate. The table always shows all three."
     },
     "bayesChart": {
       "help": "Adjustments of the chart of the posterior distribution."
     },
     "bayes": {
-      "help": "The Bayes view for one and two proportions: posterior, credible interval and probabilities, also per prior."
+      "help": "The Bayes view for one and two proportions or Poisson rates: posterior, credible interval and probabilities, also per prior."
     }
   },
   "actions": {
@@ -285,23 +285,23 @@
     "BayesResult": {
       "status": "State: “off” (switched off), “unavailable” (not offered for this type of test), “insufficient” (the test has no result yet) or “ok”.",
       "prior": "The chosen prior.",
-      "reference": "The reference value: p₀ for one proportion, 0 for the difference of two proportions.",
+      "reference": "The reference value: p₀ for one proportion, λ₀ for one rate, 0 for the difference of two proportions, Δ₀ for the difference of two rates.",
       "level": "Probability of the credible interval, 1 − α.",
-      "mean": "Mean of the posterior distribution of the proportion or of the difference p₁ − p₂. It lies between the proportion in the data and that of the prior.",
-      "lower": "Credible interval: given model and prior, the proportion or the difference lies in it with the stated probability. It is always two-sided, whatever the direction of the test.",
+      "mean": "Mean of the posterior distribution of the proportion, the rate or the difference (p₁ − p₂ or λ₁ − λ₂). The prior moves it somewhat away from the value in the data, more so with few events.",
+      "lower": "Credible interval: given model and prior, the proportion, the rate or the difference lies in it with the stated probability. It is always two-sided, whatever the direction of the test.",
       "upper": "Upper limit of the credible interval.",
-      "pGreater": "Probability that the proportion lies above p₀, or p₁ above p₂. Unlike the p-value this is a statement about the proportions, given model and prior.",
-      "pLess": "Probability that the proportion lies below p₀, or p₁ below p₂; both probabilities add up to 1.",
-      "priorA": "First parameter a of the beta distribution of the prior: imagined events.",
-      "priorB": "Second parameter b of the beta distribution of the prior: imagined non-events.",
+      "pGreater": "Probability that the proportion lies above p₀ or the rate above λ₀, or p₁ above p₂ or λ₁ − λ₂ above Δ₀. Unlike the p-value this is a statement about the proportions or rates themselves, given model and prior.",
+      "pLess": "Probability that the proportion lies below p₀ or the rate below λ₀, or p₁ below p₂ or λ₁ − λ₂ below Δ₀; both probabilities add up to 1.",
+      "priorA": "First parameter a of the prior (beta or gamma): imagined events.",
+      "priorB": "Second parameter b of the prior: imagined non-events, for a rate the imagined exposure.",
       "priorsAgree": "True when all priors lead to the same picture: the probabilities differ by less than 5 percentage points and the reference lies in all intervals or in none.",
-      "groups": "The posterior distribution per proportion: one for “1 proportion”, two for “2 proportions”.",
+      "groups": "The posterior distribution per proportion or rate: one for one sample, two for two samples.",
       "sensitivity": "The result under each prior."
     },
     "BayesRow": {
       "prior": "The prior of the row; the chosen one is bold.",
-      "priorA": "The beta distribution of the prior with a imagined events and b imagined non-events. The larger a + b, the more data it takes to outweigh it.",
-      "priorB": "Imagined non-events of the prior.",
+      "priorA": "The distribution of the prior. Proportions: Beta(a; b) with a imagined events and b imagined non-events. Rates: Gamma(a; b) with a imagined events in the imagined exposure b; b = 0 suggests no particular rate. The larger the imagined numbers, the more data it takes to outweigh them.",
+      "priorB": "Imagined non-events of the prior, for a rate the imagined exposure.",
       "mean": "Mean of the posterior distribution under this prior.",
       "lower": "Credible interval under this prior.",
       "upper": "Upper limit of the credible interval.",
@@ -309,12 +309,12 @@
       "pLess": "Probability of lying below the reference under this prior."
     },
     "BayesGroup": {
-      "name": "Name of the sample; empty for one proportion.",
+      "name": "Name of the sample; empty for one sample.",
       "a": "First parameter of the posterior distribution: events plus a of the prior.",
-      "b": "Second parameter of the posterior distribution: non-events plus b of the prior.",
-      "mean": "Posterior mean of the proportion.",
-      "lower": "Lower limit of the credible interval of the proportion.",
-      "upper": "Upper limit of the credible interval of the proportion."
+      "b": "Second parameter of the posterior distribution: non-events plus b of the prior, for a rate exposure plus b.",
+      "mean": "Posterior mean of the proportion or rate.",
+      "lower": "Lower limit of the credible interval of the proportion or rate.",
+      "upper": "Upper limit of the credible interval of the proportion or rate."
     }
   }
 }

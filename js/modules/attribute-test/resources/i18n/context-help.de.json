@@ -152,16 +152,16 @@
       "help": "Der Testbericht: Kennzahlen, Hinweise, Entscheidung und beim Zusammenhangstest die Kreuztabelle; die Werte der Kennzahlen als Texte mit Punkt als Dezimalzeichen. Ohne Ergebnis nennt er stattdessen den Grund, einen Eingabehinweis oder eine Absage."
     },
     "bayesView": {
-      "help": "Schaltet die Bayes-Ansicht neben dem Test ein, vorbelegt aus. Nur bei „1 Anteil“ und „2 Anteile“ wirksam; der Test ändert sich dadurch nicht."
+      "help": "Schaltet die Bayes-Ansicht neben dem Test ein, vorbelegt aus. Wirksam bei „1 Anteil“, „2 Anteile“, „1 Poisson-Rate“ und „2 Poisson-Raten“; der Test ändert sich dadurch nicht."
     },
     "bayesPrior": {
-      "help": "Die Vorannahme über den Anteil, eine Beta-Verteilung: „uniform“ Beta(1; 1), vorbelegt, „jeffreys“ Beta(0,5; 0,5) oder „sceptical“, zehn gedachte Versuche um p₀ bzw. um den gemeinsamen Anteil beider Stichproben. Die Tabelle zeigt immer alle drei."
+      "help": "Die Vorannahme. Für einen Anteil eine Beta-Verteilung: „uniform“ Beta(1; 1), vorbelegt, „jeffreys“ Beta(0,5; 0,5) oder „sceptical“, zehn gedachte Versuche um p₀ bzw. um den gemeinsamen Anteil beider Stichproben. Für eine Rate eine Gamma-Verteilung: Gamma(1; 0), Gamma(0,5; 0) oder ein gedachtes Ereignis mit dem Median bei λ₀ bzw. bei der gemeinsamen Rate. Die Tabelle zeigt immer alle drei."
     },
     "bayesChart": {
       "help": "Anpassungen des Diagramms der Posterior-Verteilung."
     },
     "bayes": {
-      "help": "Die Bayes-Ansicht für einen und zwei Anteile: Posterior, Glaubwürdigkeitsintervall und Wahrscheinlichkeiten, auch je Vorannahme."
+      "help": "Die Bayes-Ansicht für einen und zwei Anteile oder Poisson-Raten: Posterior, Glaubwürdigkeitsintervall und Wahrscheinlichkeiten, auch je Vorannahme."
     }
   },
   "actions": {
@@ -285,23 +285,23 @@
     "BayesResult": {
       "status": "Stand: „off“ (ausgeschaltet), „unavailable“ (für diese Testart nicht angeboten), „insufficient“ (der Test hat noch kein Ergebnis) oder „ok“.",
       "prior": "Die gewählte Vorannahme.",
-      "reference": "Der Vergleichswert: p₀ bei einem Anteil, 0 bei der Differenz zweier Anteile.",
+      "reference": "Der Vergleichswert: p₀ bei einem Anteil, λ₀ bei einer Rate, 0 bei der Differenz zweier Anteile, Δ₀ bei der Differenz zweier Raten.",
       "level": "Wahrscheinlichkeit des Glaubwürdigkeitsintervalls, 1 − α.",
-      "mean": "Mittelwert der Posterior-Verteilung des Anteils bzw. der Differenz p₁ − p₂. Er liegt zwischen dem Anteil in den Daten und dem der Vorannahme.",
-      "lower": "Glaubwürdigkeitsintervall: Der Anteil bzw. die Differenz liegt unter Modell und Vorannahme mit der genannten Wahrscheinlichkeit darin. Es ist immer zweiseitig, unabhängig von der Testrichtung.",
+      "mean": "Mittelwert der Posterior-Verteilung des Anteils, der Rate bzw. der Differenz (p₁ − p₂ oder λ₁ − λ₂). Die Vorannahme zieht ihn etwas vom Wert in den Daten weg, bei wenigen Ereignissen stärker.",
+      "lower": "Glaubwürdigkeitsintervall: Der Anteil, die Rate bzw. die Differenz liegt unter Modell und Vorannahme mit der genannten Wahrscheinlichkeit darin. Es ist immer zweiseitig, unabhängig von der Testrichtung.",
       "upper": "Obere Grenze des Glaubwürdigkeitsintervalls.",
-      "pGreater": "Wahrscheinlichkeit, dass der Anteil über p₀ liegt bzw. p₁ über p₂. Anders als der p-Wert ist das eine Aussage über die Anteile, gegeben Modell und Vorannahme.",
-      "pLess": "Wahrscheinlichkeit, dass der Anteil unter p₀ liegt bzw. p₁ unter p₂; beide Wahrscheinlichkeiten ergeben zusammen 1.",
-      "priorA": "Erster Parameter a der Beta-Verteilung der Vorannahme: gedachte Ereignisse.",
-      "priorB": "Zweiter Parameter b der Beta-Verteilung der Vorannahme: gedachte Nicht-Ereignisse.",
+      "pGreater": "Wahrscheinlichkeit, dass der Anteil über p₀ oder die Rate über λ₀ liegt bzw. p₁ über p₂ oder λ₁ − λ₂ über Δ₀. Anders als der p-Wert ist das eine Aussage über die Anteile oder Raten selbst, gegeben Modell und Vorannahme.",
+      "pLess": "Wahrscheinlichkeit, dass der Anteil unter p₀ oder die Rate unter λ₀ liegt bzw. p₁ unter p₂ oder λ₁ − λ₂ unter Δ₀; beide Wahrscheinlichkeiten ergeben zusammen 1.",
+      "priorA": "Erster Parameter a der Vorannahme (Beta oder Gamma): gedachte Ereignisse.",
+      "priorB": "Zweiter Parameter b der Vorannahme: gedachte Nicht-Ereignisse, bei einer Rate der gedachte Umfang.",
       "priorsAgree": "Wahr, wenn alle Vorannahmen zum selben Bild führen: Die Wahrscheinlichkeiten unterscheiden sich um weniger als 5 Prozentpunkte, und der Vergleichswert liegt in allen Intervallen oder in keinem.",
-      "groups": "Die Posterior-Verteilung je Anteil: eine bei „1 Anteil“, zwei bei „2 Anteile“.",
+      "groups": "Die Posterior-Verteilung je Anteil oder Rate: eine bei einer Stichprobe, zwei bei zwei Stichproben.",
       "sensitivity": "Das Ergebnis unter jeder Vorannahme."
     },
     "BayesRow": {
       "prior": "Die Vorannahme der Zeile; die gewählte ist fett.",
-      "priorA": "Die Beta-Verteilung der Vorannahme mit a gedachten Ereignissen und b gedachten Nicht-Ereignissen. Je größer a + b, desto mehr Daten braucht es, um sie zu überstimmen.",
-      "priorB": "Gedachte Nicht-Ereignisse der Vorannahme.",
+      "priorA": "Die Verteilung der Vorannahme. Anteile: Beta(a; b) mit a gedachten Ereignissen und b gedachten Nicht-Ereignissen. Raten: Gamma(a; b) mit a gedachten Ereignissen im gedachten Umfang b; b = 0 legt keine Rate nahe. Je größer die gedachten Zahlen, desto mehr Daten braucht es, um sie zu überstimmen.",
+      "priorB": "Gedachte Nicht-Ereignisse der Vorannahme, bei einer Rate der gedachte Umfang.",
       "mean": "Mittelwert der Posterior-Verteilung unter dieser Vorannahme.",
       "lower": "Glaubwürdigkeitsintervall unter dieser Vorannahme.",
       "upper": "Obere Grenze des Glaubwürdigkeitsintervalls.",
@@ -309,12 +309,12 @@
       "pLess": "Wahrscheinlichkeit, unter dieser Vorannahme unter dem Vergleichswert zu liegen."
     },
     "BayesGroup": {
-      "name": "Name der Stichprobe; leer bei einem Anteil.",
+      "name": "Name der Stichprobe; leer bei einer Stichprobe.",
       "a": "Erster Parameter der Posterior-Verteilung: Ereignisse plus a der Vorannahme.",
-      "b": "Zweiter Parameter der Posterior-Verteilung: Nicht-Ereignisse plus b der Vorannahme.",
-      "mean": "Posterior-Mittelwert des Anteils.",
-      "lower": "Untere Grenze des Glaubwürdigkeitsintervalls des Anteils.",
-      "upper": "Obere Grenze des Glaubwürdigkeitsintervalls des Anteils."
+      "b": "Zweiter Parameter der Posterior-Verteilung: Nicht-Ereignisse plus b der Vorannahme, bei einer Rate Umfang plus b.",
+      "mean": "Posterior-Mittelwert des Anteils oder der Rate.",
+      "lower": "Untere Grenze des Glaubwürdigkeitsintervalls des Anteils oder der Rate.",
+      "upper": "Obere Grenze des Glaubwürdigkeitsintervalls des Anteils oder der Rate."
     }
   }
 }

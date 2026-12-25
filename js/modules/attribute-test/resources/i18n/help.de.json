@@ -133,7 +133,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "content": "Der p-Wert sagt nicht, wie wahrscheinlich ein Unterschied ist. Die Bayes-Ansicht beantwortet genau diese Frage für einen und zwei Anteile: Sie verbindet eine Vorannahme (Prior) mit den Anzahlen zur Posterior-Verteilung und liest daraus ab, mit welcher Wahrscheinlichkeit p über p₀ oder p₁ über p₂ liegt. Sie ist zunächst ausgeschaltet und ändert den Test nicht."
+          "content": "Der p-Wert sagt nicht, wie wahrscheinlich ein Unterschied ist. Die Bayes-Ansicht beantwortet genau diese Frage für einen und zwei Anteile und für eine und zwei Poisson-Raten: Sie verbindet eine Vorannahme (Prior) mit den Anzahlen zur Posterior-Verteilung und liest daraus ab, mit welcher Wahrscheinlichkeit p über p₀ oder p₁ über p₂ liegt, bei Raten λ über λ₀ oder λ₁ − λ₂ über Δ₀. Sie ist zunächst ausgeschaltet und ändert den Test nicht."
         },
         {
           "type": "definition",
@@ -143,17 +143,17 @@
         {
           "type": "definition",
           "term": "Seltene Fehler",
-          "content": "Das Modell (Beta-Binomial) braucht keine Näherung und keine Mindestzahl an Ereignissen. Auch „0 von 30 fehlerhaft“ liefert eine Aussage: wie hoch der Fehleranteil trotzdem noch sein kann. Gerade dann zählt aber die Vorannahme mit."
+          "content": "Das Modell (Beta-Binomial) braucht keine Näherung und keine Mindestzahl an Ereignissen. Auch „0 von 30 fehlerhaft“ liefert eine Aussage: wie hoch der Fehleranteil trotzdem noch sein kann. Gerade dann zählt aber die Vorannahme mit. Für Raten gilt dasselbe mit dem Gamma-Poisson-Modell, etwa bei „0 Ausfälle in 1200 Stunden“."
         },
         {
           "type": "definition",
           "term": "Annahmen",
-          "content": "Die Versuche sind voneinander unabhängig, und die Wahrscheinlichkeit bleibt gleich. Serienfehler oder ein Prozess, der sich verschiebt, verletzen das; die Aussage klingt dann sicherer, als sie ist. Bei zwei Anteilen gelten außerdem beide Stichproben als unabhängig."
+          "content": "Die Versuche sind voneinander unabhängig, und die Wahrscheinlichkeit bleibt gleich. Serienfehler oder ein Prozess, der sich verschiebt, verletzen das; die Aussage klingt dann sicherer, als sie ist. Bei Raten heißt das: Die Ereignisse treten unabhängig voneinander auf, und die Rate bleibt gleich. Im Vergleich gelten außerdem beide Stichproben als unabhängig."
         },
         {
           "type": "definition",
           "term": "Die drei Vorannahmen",
-          "content": "Gleichverteilt, Beta(1; 1): Jeder Anteil gilt vorab als gleich wahrscheinlich. Jeffreys, Beta(0,5; 0,5): zählt nur halb so viel. Skeptisch: zehn gedachte Versuche um p₀, bei zwei Anteilen um den gemeinsamen Anteil beider Stichproben. Letztere nutzt die Daten doppelt und zieht beide Anteile zueinander. Eigene Werte sind nicht vorgesehen, und die Tabelle zeigt immer alle drei: So lässt sich kein Ergebnis über die Vorannahme schönrechnen."
+          "content": "Gleichverteilt, Beta(1; 1): Jeder Anteil gilt vorab als gleich wahrscheinlich. Jeffreys, Beta(0,5; 0,5): zählt nur halb so viel. Skeptisch: zehn gedachte Versuche um p₀, bei zwei Anteilen um den gemeinsamen Anteil beider Stichproben. Letztere nutzt die Daten doppelt und zieht beide Anteile zueinander. Bei Raten: Gleichverteilt, Gamma(1; 0), und Jeffreys, Gamma(0,5; 0), legen keine Rate nahe und hängen nicht von der Einheit des Umfangs ab. Skeptisch: ein gedachtes Ereignis mit dem Median bei λ₀, also vorab gleich wahrscheinlich darüber wie darunter; bei zwei Raten liegt der Median bei der gemeinsamen Rate, auch wenn Δ₀ nicht 0 ist. Eigene Werte sind nicht vorgesehen, und die Tabelle zeigt immer alle drei: So lässt sich kein Ergebnis über die Vorannahme schönrechnen."
         },
         {
           "type": "definition",

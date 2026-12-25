@@ -271,5 +271,7 @@
   "bayesLower": "lower limit",
   "bayesUpper": "upper limit",
   "bayesPosteriorGroup": "Posterior {group}",
-  "bayesAssumption": "Assumption: independent trials with a constant probability."
+  "bayesAssumption": "Assumption: independent trials with a constant probability.",
+  "bayesAssumptionRate": "Assumption: independent events at a constant rate.",
+  "bayesRate": "Rate"
 }

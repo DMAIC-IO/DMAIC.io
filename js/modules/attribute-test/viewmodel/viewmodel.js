@@ -21,6 +21,7 @@ import { analyze } from '../domain/analyze.js';
 import { present, hypotheses } from './present.js';
 import { presentBayes, bayesChart } from './present-bayes.js';
 import { bayesTable } from '../domain/tables.js';
+import { BAYES_KINDS } from '../domain/bayes.js';
 import { linkable } from '../../../core/table-link/linkable.js';
 
 /** @typedef {import('../domain/analyze.js').Analysis} Analysis */
@@ -121,8 +122,8 @@ export default createModule({
       /** Zeilen der Kreuztabelle. */
       get tableRows() { return this.shown?.table?.rows ?? []; },
 
-      /** The Bayes view is offered: one or two proportions. */
-      get showBayes() { return this.isKind('one') || this.isKind('two'); },
+      /** The Bayes view is offered: one or two proportions or Poisson rates. */
+      get showBayes() { return BAYES_KINDS.includes(this.model.testKind); },
       /** The settings of the Bayes view. */
       get showBayesSettings() { return this.showBayes && this.model.bayesView; },
       /**
@@ -137,7 +138,7 @@ export default createModule({
         const lang = ctx.i18n.getLanguage();
         const hit = curves.get(b);
         if (hit && hit.lang === lang) return hit.value;
-        const value = bayesChart(b, this.t);
+        const value = bayesChart(b, this.model, this.t);
         curves.set(b, { lang, value });
         return value;
       },

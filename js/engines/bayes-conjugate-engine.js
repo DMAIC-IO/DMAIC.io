@@ -2,7 +2,7 @@
  * D.Mike — Conjugate Bayes models (bayes-conjugate-engine.js)
  *
  * Normal-normal with known standard error, beta-binomial, gamma-Poisson, and the
- * difference of two independent beta posteriors. Closed formulas and one-dimensional
+ * difference of two independent beta or gamma posteriors. Closed formulas and one-dimensional
  * integration, no simulation. Pure functions, no DOM, no i18n; inputs are
  * assumed valid. Checked against the R package RBesT.
  *
@@ -114,6 +114,26 @@ export function betaDifference(p, q, level) {
 }
 
 /**
+ * The difference p − q of two independent gamma posteriors.
+ * @param {{ a: number, b: number }} p @param {{ a: number, b: number }} q @param {number} level
+ * @param {number} [reference]
+ * @returns {Posterior}
+ */
+export function gammaDifference(p, q, level, reference = 0) {
+  const mean = p.a / p.b - q.a / q.b;
+  const sd = Math.hypot(gammaSd(p), gammaSd(q));
+  const tail = (1 - level) / 2;
+  const above = (/** @type {number} */ d) => gammaDifferenceAbove(p, q, d);
+  const pGreater = above(reference);
+  return {
+    mean, sd,
+    lower: rootOfTail(above, 1 - tail, mean, sd, RATE_RANGE),
+    upper: rootOfTail(above, tail, mean, sd, RATE_RANGE),
+    pGreater, pLess: 1 - pGreater,
+  };
+}
+
+/**
  * Density of N(mean, sd²).
  * @param {number} x @param {number} mean @param {number} sd @returns {number}
  */
@@ -163,6 +183,9 @@ export function priorsAgree(rows, reference) {
 
 /** @param {{ a: number, b: number }} s @returns {number} */
 const betaSd = ({ a, b }) => Math.sqrt((a * b) / (a + b + 1)) / (a + b);
+
+/** @param {{ a: number, b: number }} g @returns {number} */
+const gammaSd = ({ a, b }) => Math.sqrt(a) / b;
 
 /** Quantile of Beta(a, b) by bisection, down to the resolution of a double. */
 function betaQuantile(p, a, b) {
@@ -236,38 +259,85 @@ function integrateAbove(p, q, d) {
   const start = Math.log(x0 / (1 - x0));
   // Spread of the density on the t axis around its centre.
   const step = Math.min(MAX_STEP, betaSd(q) / (width * x0 * (1 - x0)) / 5);
-  /** @param {number} t */
-  const term = (t) => {
+  /** P(P > x + d). @param {number} t */
+  const above = (t) => {
     const x = d + width / (1 + Math.exp(-t));
     // From the side with the smaller argument: near 0, 1 − x would lose x^a.
-    const above = x < 0.5 ? 1 - betaIncomplete(x, p.a, p.b) : betaIncomplete(width / (1 + Math.exp(t)), p.b, p.a);
-    return Math.exp(logDensity(t)) * above;
+    return x < 0.5 ? 1 - betaIncomplete(x, p.a, p.b) : betaIncomplete(width / (1 + Math.exp(t)), p.b, p.a);
   };
+  return Math.min(1, Math.max(0, trapezoid(logDensity, above, start, step)));
+}
+
+/**
+ * P(P − Q > d) for independent P ~ Gamma(p), Q ~ Gamma(q). As for beta, the
+ * density of the narrower one is integrated.
+ */
+function gammaDifferenceAbove(p, q, d) {
+  if (d < 0) return 1 - gammaDifferenceAbove(q, p, -d);
+  const lnGa = lnGamma(p.a);
+  const lnGb = lnGamma(q.a);
+  /** Log density of a gamma distribution. @param {number} x @param {{ a: number, b: number }} g @param {number} ln */
+  const logPdf = (x, g, ln) => g.a * Math.log(g.b) + (g.a - 1) * Math.log(x) - g.b * x - ln;
+  // ∫ f_Q(x) · P(P > x + d) dx, or with y = x + d: ∫ f_P(x + d) · P(Q < x) dx; both over x > 0 with x = eᵗ.
+  const overQ = gammaSd(q) <= gammaSd(p);
+  const [centre, sd] = overQ ? [q.a / q.b, gammaSd(q)] : [Math.max(p.a / p.b - d, gammaSd(p)), gammaSd(p)];
+  const logDensity = overQ
+    ? (/** @type {number} */ t) => logPdf(Math.exp(t), q, lnGb) + t
+    : (/** @type {number} */ t) => logPdf(Math.exp(t) + d, p, lnGa) + t;
+  const tail = overQ
+    ? (/** @type {number} */ x) => Math.exp(lnGammaincTails(p.a, (x + d) * p.b).upper)
+    : (/** @type {number} */ x) => Math.exp(lnGammaincTails(q.a, x * q.b).lower);
+  const sum = trapezoid(logDensity, (t) => tail(Math.exp(t)), Math.log(centre), Math.min(MAX_STEP, sd / centre / 5));
+  return Math.min(1, Math.max(0, sum));
+}
+
+/**
+ * Trapezoidal rule over the whole t axis for exp(logDensity) · factor, from
+ * `start` to both sides until the density has died out.
+ * @param {(t: number) => number} logDensity @param {(t: number) => number} factor
+ * @param {number} start @param {number} step @returns {number}
+ */
+function trapezoid(logDensity, factor, start, step) {
   let peak = logDensity(start);
-  let sum = term(start);
+  let sum = Math.exp(peak) * factor(start);
   for (const dir of [-1, 1]) {
     for (let k = 1; k < 1e6; k++) {
       const t = start + dir * k * step;
       const lnF = logDensity(t);
       if (lnF > peak) peak = lnF;
       else if (lnF < peak + LOG_CUT) break;
-      sum += term(t);
+      sum += Math.exp(lnF) * factor(t);
     }
   }
-  return Math.min(1, Math.max(0, sum * step));
+  return sum * step;
 }
 
-/** The d with P(P − Q > d) = tail: a bracket around the normal value, then regula falsi (Illinois). */
+/** The limit of the difference of two proportions. */
 function differenceLimit(p, q, tail, mean, sd) {
-  const g = (/** @type {number} */ d) => differenceAbove(p, q, d) - tail;
+  return rootOfTail((d) => differenceAbove(p, q, d), tail, mean, sd, { min: -1, max: 1, relative: false });
+}
+
+/** Range of a difference of rates; their unit is free, so the precision follows the spread. */
+const RATE_RANGE = Object.freeze({ min: -Infinity, max: Infinity, relative: true });
+
+/**
+ * The d with above(d) = tail: a bracket around the normal value, then regula falsi (Illinois).
+ * @param {(d: number) => number} above P(P − Q > d), falling in d
+ * @param {number} tail @param {number} mean @param {number} sd
+ * @param {{ min: number, max: number, relative: boolean }} range
+ * @returns {number}
+ */
+function rootOfTail(above, tail, mean, sd, { min, max, relative }) {
+  const g = (/** @type {number} */ d) => above(d) - tail;
+  const width = relative ? 1e-13 * sd : 1e-13;
   const guess = mean + normalQuantilePrecise(1 - tail) * sd;
-  let lo = Math.max(-1, guess - sd / 4);
-  let hi = Math.min(1, guess + sd / 4);
+  let lo = Math.max(min, guess - sd / 4);
+  let hi = Math.min(max, guess + sd / 4);
   let gLo = g(lo);
   let gHi = g(hi);
-  while (gLo < 0 && lo > -1) { hi = lo; gHi = gLo; lo = Math.max(-1, lo - sd / 2); gLo = g(lo); }
-  while (gHi > 0 && hi < 1) { lo = hi; gLo = gHi; hi = Math.min(1, hi + sd / 2); gHi = g(hi); }
-  for (let i = 0, side = 0; i < 100 && hi - lo > 1e-13; i++) {
+  while (gLo < 0 && lo > min) { hi = lo; gHi = gLo; lo = Math.max(min, lo - sd / 2); gLo = g(lo); }
+  while (gHi > 0 && hi < max) { lo = hi; gLo = gHi; hi = Math.min(max, hi + sd / 2); gHi = g(hi); }
+  for (let i = 0, side = 0; i < 100 && hi - lo > width; i++) {
     const mid = gLo === gHi ? (lo + hi) / 2 : (lo * gHi - hi * gLo) / (gHi - gLo);
     const gMid = g(mid);
     if (Math.abs(gMid) < 1e-13) return mid;

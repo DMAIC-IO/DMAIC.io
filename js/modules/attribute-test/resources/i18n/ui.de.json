@@ -271,5 +271,7 @@
   "bayesLower": "untere Grenze",
   "bayesUpper": "obere Grenze",
   "bayesPosteriorGroup": "Posterior {group}",
-  "bayesAssumption": "Annahme: unabhängige Versuche mit gleichbleibender Wahrscheinlichkeit."
+  "bayesAssumption": "Annahme: unabhängige Versuche mit gleichbleibender Wahrscheinlichkeit.",
+  "bayesAssumptionRate": "Annahme: unabhängige Ereignisse mit gleichbleibender Rate.",
+  "bayesRate": "Rate"
 }

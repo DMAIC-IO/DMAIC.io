@@ -1,18 +1,23 @@
 /**
- * D.Mike — Attribute test: the Bayes view of one and two proportions
- * (domain/bayes.js)
+ * D.Mike — Attribute test: the Bayes view of one and two proportions or
+ * Poisson rates (domain/bayes.js)
  *
- * Beta-binomial model with three fixed priors. Two proportions get the same
- * prior and independent posteriors. Pure, no i18n.
+ * Beta-binomial for proportions, gamma-Poisson for rates, each with three fixed
+ * priors. Two samples get the same prior and independent posteriors. Pure, no i18n.
  */
-import { betaPosterior, betaDifference, priorsAgree } from '../../../engines/bayes-conjugate-engine.js';
+import {
+  betaPosterior, betaDifference, gammaPosterior, gammaDifference, priorsAgree,
+} from '../../../engines/bayes-conjugate-engine.js';
 
 /** @typedef {'uniform'|'jeffreys'|'sceptical'} PriorName */
 
 /** The priors in the order of the view. @type {readonly PriorName[]} */
 export const PRIORS = Object.freeze(['uniform', 'jeffreys', 'sceptical']);
 
-/** Trials the sceptical prior is worth. */
+/** The test types with a Bayes view. @type {readonly string[]} */
+export const BAYES_KINDS = Object.freeze(['one', 'two', 'rate1', 'rate2']);
+
+/** Trials the sceptical prior of a proportion is worth. */
 const SCEPTICAL_WEIGHT = 10;
 
 /**
@@ -29,7 +34,7 @@ const SCEPTICAL_WEIGHT = 10;
  */
 
 /**
- * The posterior beta distribution of one proportion.
+ * The posterior distribution of one proportion (beta) or one rate (gamma, b as rate).
  * @typedef {object} BayesGroup
  * @property {string} name
  * @property {number} a
@@ -40,7 +45,7 @@ const SCEPTICAL_WEIGHT = 10;
  */
 
 /**
- * The Bayes view as numbers; proportions as fractions.
+ * The Bayes view as numbers; proportions as fractions, rates per unit of exposure.
  * @typedef {object} BayesResult
  * @property {'off'|'unavailable'|'insufficient'|'ok'} status
  * @property {'uniform'|'jeffreys'|'sceptical'|null} prior
@@ -67,38 +72,56 @@ const EMPTY = Object.freeze({
 /** @param {BayesResult['status']} status @returns {BayesResult} */
 const without = (status) => ({ status, ...EMPTY, groups: [], sensitivity: [] });
 
+/** @param {string} kind @returns {boolean} the parameter is a Poisson rate */
+export const isRate = (kind) => kind === 'rate1' || kind === 'rate2';
+
+/** The value the result is read against. @param {any} norm @returns {number} */
+function referenceOf(norm) {
+  if (norm.kind === 'one') return norm.p0;
+  if (norm.kind === 'rate1') return norm.lambda0;
+  return norm.kind === 'rate2' ? norm.diff0 : 0;
+}
+
 /**
  * Shapes of a prior; the sceptical one is centred on the hypothesized
- * proportion or on the common share of both samples.
+ * value or on the common share or rate of both samples. For a rate it is worth
+ * one event and has its median there. b = 0 is the flat or Jeffreys prior
+ * on a rate: any other b would make the result depend on the unit.
  * @param {PriorName} prior @param {any} norm normalized counts
  * @returns {{ a: number, b: number }}
  */
 function priorShapes(prior, norm) {
-  if (prior === 'uniform') return { a: 1, b: 1 };
-  if (prior === 'jeffreys') return { a: 0.5, b: 0.5 };
+  const rate = isRate(norm.kind);
+  if (prior === 'uniform') return { a: 1, b: rate ? 0 : 1 };
+  if (prior === 'jeffreys') return { a: 0.5, b: rate ? 0 : 0.5 };
+  if (rate) return { a: 1, b: Math.LN2 / (norm.kind === 'rate1' ? norm.lambda0 : (norm.x1 + norm.x2 + 1) / (norm.t1 + norm.t2)) };
   const centre = norm.kind === 'one' ? norm.p0 : (norm.x1 + norm.x2 + 1) / (norm.n1 + norm.n2 + 2);
   return { a: SCEPTICAL_WEIGHT * centre, b: SCEPTICAL_WEIGHT * (1 - centre) };
 }
 
 /**
- * The posterior under one prior, with the distribution of each proportion.
+ * The posterior under one prior, with the distribution of each parameter.
  * @param {PriorName} prior @param {any} norm @param {number} level
  * @returns {{ row: BayesRow, groups: BayesGroup[] }}
  */
 function under(prior, norm, level) {
   const { a, b } = priorShapes(prior, norm);
-  const group = (/** @type {string} */ name, /** @type {import('../../../engines/bayes-conjugate-engine.js').BetaPosterior} */ p) => (
+  const reference = referenceOf(norm);
+  const posterior = isRate(norm.kind) ? gammaPosterior : betaPosterior;
+  const post = (/** @type {number} */ x, /** @type {number} */ n) => posterior({ x, n, a, b, level, reference });
+  const group = (/** @type {string} */ name, /** @type {ReturnType<typeof post>} */ p) => (
     { name, a: p.a, b: p.b, mean: p.mean, lower: p.lower, upper: p.upper });
-  const post = (/** @type {number} */ x, /** @type {number} */ n) => betaPosterior({ x, n, a, b, level, reference: norm.p0 });
   const row = (/** @type {import('../../../engines/bayes-conjugate-engine.js').Posterior} */ r) => (
     { prior, priorA: a, priorB: b, mean: r.mean, lower: r.lower, upper: r.upper, pGreater: r.pGreater, pLess: r.pLess });
-  if (norm.kind === 'one') {
-    const p = post(norm.x, norm.n);
+  if (norm.kind === 'one' || norm.kind === 'rate1') {
+    const p = post(norm.x, norm.kind === 'one' ? norm.n : norm.t);
     return { row: row(p), groups: [group('', p)] };
   }
-  const [p1, p2] = [post(norm.x1, norm.n1), post(norm.x2, norm.n2)];
   const names = norm.groups ?? ['1', '2'];
-  return { row: row(betaDifference(p1, p2, level)), groups: [group(String(names[0]), p1), group(String(names[1]), p2)] };
+  const rate = norm.kind === 'rate2';
+  const [p1, p2] = rate ? [post(norm.x1, norm.t1), post(norm.x2, norm.t2)] : [post(norm.x1, norm.n1), post(norm.x2, norm.n2)];
+  const difference = rate ? gammaDifference(p1, p2, level, reference) : betaDifference(p1, p2, level);
+  return { row: row(difference), groups: [group(String(names[0]), p1), group(String(names[1]), p2)] };
 }
 
 /**
@@ -109,14 +132,14 @@ function under(prior, norm, level) {
 const computed = new WeakMap();
 
 /**
- * The Bayes view of a state. Offered for one and two proportions.
+ * The Bayes view of a state. Offered for one and two proportions or Poisson rates.
  * @param {{ bayesView: boolean, bayesPrior: PriorName, testKind: string, alpha: number }} m
  * @param {import('./analyze.js').Analysis|null} analysis the test on the same state; null while switched off
  * @returns {BayesResult}
  */
 export function analyzeBayes(m, analysis) {
   if (!m.bayesView || !analysis) return without('off');
-  if (m.testKind !== 'one' && m.testKind !== 'two') return without('unavailable');
+  if (!BAYES_KINDS.includes(m.testKind)) return without('unavailable');
   if (analysis.status !== 'ok') return without('insufficient');
   const level = 1 - m.alpha;
   let all = computed.get(analysis);
@@ -125,7 +148,7 @@ export function analyzeBayes(m, analysis) {
     computed.set(analysis, all);
   }
   const chosen = all[PRIORS.indexOf(m.bayesPrior)];
-  const reference = m.testKind === 'one' ? analysis.norm.p0 : 0;
+  const reference = referenceOf(analysis.norm);
   const rows = all.map((r) => r.row);
   return {
     status: 'ok', ...chosen.row, reference, level, priorsAgree: priorsAgree(rows, reference),

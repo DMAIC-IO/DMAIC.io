@@ -398,6 +398,175 @@
         "pLess": 0.00154454596791935,
         "pGreater": 0.998455454032081
       }
+    },
+    {
+      "id": "gamma_difference_flat",
+      "evidence": { "kind": "r", "source": "R package RBesT 1.12.2, postmix, qmix, pmix and pmixdiff (tools/fixture-generator/bayes_conjugate_reference.R)", "retrieved_at": "2026-12-25" },
+      "tier": "standard",
+      "description": "18 in 120 units against 9 in 100 units, flat prior",
+      "inputs": {
+        "kind": "gammaDifference",
+        "x1": 18,
+        "n1": 120,
+        "x2": 9,
+        "n2": 100,
+        "a": 1,
+        "b": 0,
+        "reference": 0,
+        "level": 0.95
+      },
+      "expected": {
+        "lower": -0.03632970850502,
+        "upper": 0.153900502614664,
+        "pGreater": 0.890577141844702
+      }
+    },
+    {
+      "id": "gamma_difference_reference",
+      "tier": "standard",
+      "description": "The same counts against a difference of 0.05",
+      "inputs": {
+        "kind": "gammaDifference",
+        "x1": 18,
+        "n1": 120,
+        "x2": 9,
+        "n2": 100,
+        "a": 1,
+        "b": 0,
+        "reference": 0.05,
+        "level": 0.95
+      },
+      "expected": {
+        "lower": -0.03632970850502,
+        "upper": 0.153900502614664,
+        "pGreater": 0.569041412134183
+      }
+    },
+    {
+      "id": "gamma_difference_negative_reference",
+      "tier": "standard",
+      "description": "9 in 100 units against 18 in 120, difference -0.1",
+      "inputs": {
+        "kind": "gammaDifference",
+        "x1": 9,
+        "n1": 100,
+        "x2": 18,
+        "n2": 120,
+        "a": 0.5,
+        "b": 0,
+        "reference": -0.1,
+        "level": 0.9
+      },
+      "expected": {
+        "lower": -0.137137983324681,
+        "upper": 0.0180348600770267,
+        "pGreater": 0.811065677083193
+      }
+    },
+    {
+      "id": "gamma_difference_zero_events_jeffreys",
+      "tier": "standard",
+      "description": "0 events in 40 units against 4 in 40, Jeffreys prior",
+      "inputs": {
+        "kind": "gammaDifference",
+        "x1": 0,
+        "n1": 40,
+        "x2": 4,
+        "n2": 40,
+        "a": 0.5,
+        "b": 0,
+        "reference": 0,
+        "level": 0.95
+      },
+      "expected": {
+        "lower": -0.22813854317868,
+        "upper": -0.0102140068965573,
+        "pGreater": 0.0149563639104174
+      }
+    },
+    {
+      "id": "gamma_difference_both_zero",
+      "tier": "standard",
+      "description": "0 events in 5 units against 0 in 9, Jeffreys prior",
+      "inputs": {
+        "kind": "gammaDifference",
+        "x1": 0,
+        "n1": 5,
+        "x2": 0,
+        "n2": 9,
+        "a": 0.5,
+        "b": 0,
+        "reference": 0,
+        "level": 0.9
+      },
+      "expected": {
+        "lower": -0.160738427521623,
+        "upper": 0.34187362338362,
+        "pGreater": 0.592230831105654
+      }
+    },
+    {
+      "id": "gamma_difference_unequal_exposure",
+      "tier": "standard",
+      "description": "3 events in 12 units against 180 in 1500",
+      "inputs": {
+        "kind": "gammaDifference",
+        "x1": 3,
+        "n1": 12,
+        "x2": 180,
+        "n2": 1500,
+        "a": 1,
+        "b": 0,
+        "reference": 0,
+        "level": 0.95
+      },
+      "expected": {
+        "lower": -0.0306921816565062,
+        "upper": 0.610255871484992,
+        "pGreater": 0.9399789560964
+      }
+    },
+    {
+      "id": "gamma_difference_sceptical",
+      "tier": "standard",
+      "description": "18 in 120 against 9 in 100, prior with its median at the common rate",
+      "inputs": {
+        "kind": "gammaDifference",
+        "x1": 18,
+        "n1": 120,
+        "x2": 9,
+        "n2": 100,
+        "a": 1,
+        "b": 5.44615641868528,
+        "reference": 0,
+        "level": 0.95
+      },
+      "expected": {
+        "lower": -0.0334877074861908,
+        "upper": 0.147802346531462,
+        "pGreater": 0.894774814200725
+      }
+    },
+    {
+      "id": "gamma_difference_many_events",
+      "tier": "standard",
+      "description": "5210 events in 1000 units against 4980 in 1000",
+      "inputs": {
+        "kind": "gammaDifference",
+        "x1": 5210,
+        "n1": 1000,
+        "x2": 4980,
+        "n2": 1000,
+        "a": 1,
+        "b": 0,
+        "reference": 0,
+        "level": 0.99
+      },
+      "expected": {
+        "lower": -0.0300247638807039,
+        "upper": 0.490109515919952,
+        "pGreater": 0.98864930075303
+      }
     }
   ]
 } 
