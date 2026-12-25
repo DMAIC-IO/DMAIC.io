@@ -14,7 +14,7 @@ import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync, unlinkSync, existsSync, mkdirSync, mkdtempSync, rmSync, renameSync, readdirSync, realpathSync, statSync, watch } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { join, dirname, isAbsolute, relative, resolve, sep } from 'node:path';
+import { basename, join, dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { renderIndexHtml } from '../build-templates/build.mjs';
@@ -166,10 +166,11 @@ export function moduleEntryPoints(appDir, id) {
 /**
  * esbuild options for the app bundle — shared by build, check and tests.
  * @param {string} [appDir]
- * @param {{ converted?: readonly string[], entry?: string }} [opts]
+ * @param {{ converted?: readonly string[], entry?: string, workerUrl?: string }} [opts] workerUrl: the bundled resampling worker
  */
-export function jsBuildOptions(appDir = APP_DIR, { converted = CONVERTED_MODULES, entry = DEFAULT_ENTRY } = {}) {
+export function jsBuildOptions(appDir = APP_DIR, { converted = CONVERTED_MODULES, entry = DEFAULT_ENTRY, workerUrl = '' } = {}) {
   return {
+    define: { BUILD_RESAMPLING_WORKER_URL: JSON.stringify(workerUrl) },
     absWorkingDir: appDir,
     // Der App-Einstieg heißt bei esbuild app-<HASH>.min.js (entryNames gilt
     // für alle Einstiege); bundleJs benennt ihn in app.min.js um.
@@ -190,6 +191,29 @@ export function jsBuildOptions(appDir = APP_DIR, { converted = CONVERTED_MODULES
     metafile: true,
     write: false,
   };
+}
+
+/** Source of the resampling worker; the app only learns the URL of its bundle. */
+const RESAMPLING_WORKER = 'js/engines/resampling-worker.js';
+
+/**
+ * Bundle the resampling worker (in memory) into one classic script,
+ * js/chunks/resampling-worker-<HASH>.min.js. As a chunk it is cached, precached
+ * and cleaned up like all others.
+ * @param {string} appDir
+ * @returns {Promise<{ url: string, outputFiles: object[] }>} empty without the source (test trees)
+ */
+export async function bundleResamplingWorker(appDir = APP_DIR) {
+  if (!existsSync(join(appDir, ...RESAMPLING_WORKER.split('/')))) return { url: '', outputFiles: [] };
+  const { outputFiles } = await esbuild({
+    ...jsBuildOptions(appDir),
+    define: {},
+    entryPoints: [{ in: join(appDir, ...RESAMPLING_WORKER.split('/')), out: 'chunks/resampling-worker' }],
+    splitting: false,
+    format: 'iife',
+  });
+  const script = outputFiles.find((f) => f.path.endsWith('.js'));
+  return { url: `js/chunks/${basename(script.path)}`, outputFiles };
 }
 
 /** Gehashter Name des App-Einstiegs, wie esbuild ihn mit entryNames vergibt. */
@@ -259,7 +283,9 @@ export function staticClosure(metafile, entryOut = 'js/app.min.js') {
  */
 export async function bundleJs(appDir = APP_DIR, { write = true, writeOutput = writeOutputAtomic, converted = CONVERTED_MODULES, entry } = {}) {
   const outfile = join(appDir, 'js', 'app.min.js');
-  const result = renameAppEntry(await esbuild(jsBuildOptions(appDir, { converted, entry })), appDir);
+  const worker = await bundleResamplingWorker(appDir);
+  const result = renameAppEntry(await esbuild(jsBuildOptions(appDir, { converted, entry, workerUrl: worker.url })), appDir);
+  result.outputFiles.push(...worker.outputFiles);
   const chunkDir = join(appDir, 'js', 'chunks');
   const chunks = [];
   let code = '';
@@ -605,6 +631,7 @@ export function isWatchedSource(relPath) {
   if (parts[0] === 'js' && parts[1] === 'chunks') return false;
   // The worker sources are a separate bundle the watch context does not follow.
   if (parts[0] === 'js' && parts[1] === 'sw' && relPath.endsWith('.js')) return true;
+  if (parts.join('/') === RESAMPLING_WORKER) return true;
   return /\.(html|css|json)$/.test(relPath);
 }
 

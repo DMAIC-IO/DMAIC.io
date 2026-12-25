@@ -99,6 +99,7 @@ export const HELPER_ENGINES = [
   { engine: 'matrix-utils', reason: 'linear algebra, checked through the regressions that use it' },
   { engine: 'multi-vari-engine', reason: 'sorts values for a chart, computes no statistics' },
   { engine: 'resampling-runner', reason: 'runs the jobs of resampling-engine' },
+  { engine: 'resampling-worker', reason: 'runs the jobs of resampling-engine in a web worker' },
   { engine: 'stage-boundaries', reason: 'reads stage boundaries from text' },
 ];
 

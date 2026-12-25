@@ -4,8 +4,8 @@
  * Bootstrap intervals and permutation tests as a pure, seeded generator:
  * executeJob(job) yields { done, total } after every chunk of resamples and
  * returns a plain-data ResamplingResult. Jobs contain no functions and results
- * only numbers, arrays and Float64Arrays, so a future web-worker runner can
- * drive the same generator unchanged. One mulberry32 PRNG per job, consumed in
+ * only numbers, arrays and Float64Arrays, so the web-worker runner
+ * drives the same generator unchanged. One mulberry32 PRNG per job, consumed in
  * a fixed order — chunk boundaries never change a result.
  */
 

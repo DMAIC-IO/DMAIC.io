@@ -9,7 +9,8 @@ import { userError } from '../../../core/user-error.js';
 import { createModule } from '../../../core/template-module.js';
 import { setFields } from '../../../core/model.js';
 import { asyncTask } from '../../../core/async-task.js';
-import { createInlineRunner } from '../../../engines/resampling-runner.js';
+import { createWorkerRunner } from '../../../engines/resampling-runner.js';
+import { openResamplingWorker } from '../../../core/resampling-worker.js';
 import { columnName, columnValues } from '../../../core/source-columns.js';
 import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
@@ -142,8 +143,8 @@ const mod = createModule({
   },
 });
 
-/** Austauschbar (Tests, späterer Worker-Runner). */
-mod.runnerFactory = () => createInlineRunner();
+/** Austauschbar (Tests). */
+mod.runnerFactory = () => createWorkerRunner({ openWorker: openResamplingWorker });
 
 /** Inerte Ansicht ohne Ergebnis. */
 const EMPTY_VIEW = Object.freeze({ hasBoot: false, hasTest: false, isK: false, bcaFallback: false, estimate: '', se: '', bias: '', interval: '', test: null, groups: [], posthoc: [] });
