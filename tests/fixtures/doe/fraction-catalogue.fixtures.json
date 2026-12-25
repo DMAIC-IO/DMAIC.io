@@ -1,0 +1,674 @@
+{
+  "algorithm_id": "fraction-catalogue",
+  "generated_with": {
+    "R": "4.6.2",
+    "FrF2": "2.3.5",
+    "method": "FrF2::FrF2 with its catalogue"
+  },
+  "generator_script": "tools/fixture-generator/fraction_generators_reference.R",
+  "generator_version": "1.0.0",
+  "tolerances": {
+    "default": {
+      "relative": 0,
+      "absolute": 0
+    },
+    "overrides": {}
+  },
+  "test_cases": [
+    {
+      "id": "3-factors-4-runs",
+      "evidence": { "kind": "r", "source": "R package FrF2 2.3-5, its catalogue of fractions (tools/fixture-generator/fraction_generators_reference.R): resolution, generators", "retrieved_at": "2026-12-25" },
+      "tier": "standard",
+      "description": "Catalogue design 3-1.1",
+      "inputs": {
+        "k": 3,
+        "runs": 4
+      },
+      "expected": {
+        "resolution": 3,
+        "generators": [
+          [0, 1]
+        ]
+      }
+    },
+    {
+      "id": "4-factors-8-runs",
+      "evidence": { "kind": "r", "source": "R package FrF2 2.3-5, its catalogue of fractions (tools/fixture-generator/fraction_generators_reference.R): resolution, generators", "retrieved_at": "2026-12-25" },
+      "tier": "standard",
+      "description": "Catalogue design 4-1.1",
+      "inputs": {
+        "k": 4,
+        "runs": 8
+      },
+      "expected": {
+        "resolution": 4,
+        "generators": [
+          [0, 1, 2]
+        ]
+      }
+    },
+    {
+      "id": "5-factors-16-runs",
+      "evidence": { "kind": "r", "source": "R package FrF2 2.3-5, its catalogue of fractions (tools/fixture-generator/fraction_generators_reference.R): resolution, generators", "retrieved_at": "2026-12-25" },
+      "tier": "standard",
+      "description": "Catalogue design 5-1.1",
+      "inputs": {
+        "k": 5,
+        "runs": 16
+      },
+      "expected": {
+        "resolution": 5,
+        "generators": [
+          [0, 1, 2, 3]
+        ]
+      }
+    },
+    {
+      "id": "5-factors-8-runs",
+      "tier": "standard",
+      "description": "Catalogue design 5-2.1",
+      "inputs": {
+        "k": 5,
+        "runs": 8
+      },
+      "expected": {
+        "resolution": 3,
+        "generators": [
+          [0, 1],
+          [0, 2]
+        ]
+      }
+    },
+    {
+      "id": "6-factors-32-runs",
+      "tier": "standard",
+      "description": "Catalogue design 6-1.1",
+      "inputs": {
+        "k": 6,
+        "runs": 32
+      },
+      "expected": {
+        "resolution": 6,
+        "generators": [
+          [0, 1, 2, 3, 4]
+        ]
+      }
+    },
+    {
+      "id": "6-factors-16-runs",
+      "tier": "standard",
+      "description": "Catalogue design 6-2.1",
+      "inputs": {
+        "k": 6,
+        "runs": 16
+      },
+      "expected": {
+        "resolution": 4,
+        "generators": [
+          [0, 1, 2],
+          [0, 1, 3]
+        ]
+      }
+    },
+    {
+      "id": "6-factors-8-runs",
+      "tier": "standard",
+      "description": "Catalogue design 6-3.1",
+      "inputs": {
+        "k": 6,
+        "runs": 8
+      },
+      "expected": {
+        "resolution": 3,
+        "generators": [
+          [0, 1],
+          [0, 2],
+          [1, 2]
+        ]
+      }
+    },
+    {
+      "id": "7-factors-64-runs",
+      "tier": "standard",
+      "description": "Catalogue design 7-1.1",
+      "inputs": {
+        "k": 7,
+        "runs": 64
+      },
+      "expected": {
+        "resolution": 7,
+        "generators": [
+          [0, 1, 2, 3, 4, 5]
+        ]
+      }
+    },
+    {
+      "id": "7-factors-32-runs",
+      "tier": "standard",
+      "description": "Catalogue design 7-2.1",
+      "inputs": {
+        "k": 7,
+        "runs": 32
+      },
+      "expected": {
+        "resolution": 4,
+        "generators": [
+          [0, 1, 2],
+          [0, 1, 3, 4]
+        ]
+      }
+    },
+    {
+      "id": "7-factors-16-runs",
+      "tier": "standard",
+      "description": "Catalogue design 7-3.1",
+      "inputs": {
+        "k": 7,
+        "runs": 16
+      },
+      "expected": {
+        "resolution": 4,
+        "generators": [
+          [0, 1, 2],
+          [0, 1, 3],
+          [0, 2, 3]
+        ]
+      }
+    },
+    {
+      "id": "7-factors-8-runs",
+      "tier": "standard",
+      "description": "Catalogue design 7-4.1",
+      "inputs": {
+        "k": 7,
+        "runs": 8
+      },
+      "expected": {
+        "resolution": 3,
+        "generators": [
+          [0, 1],
+          [0, 2],
+          [1, 2],
+          [0, 1, 2]
+        ]
+      }
+    },
+    {
+      "id": "8-factors-128-runs",
+      "tier": "standard",
+      "description": "Catalogue design 8-1.1",
+      "inputs": {
+        "k": 8,
+        "runs": 128
+      },
+      "expected": {
+        "resolution": 8,
+        "generators": [
+          [0, 1, 2, 3, 4, 5, 6]
+        ]
+      }
+    },
+    {
+      "id": "8-factors-64-runs",
+      "tier": "standard",
+      "description": "Catalogue design 8-2.1",
+      "inputs": {
+        "k": 8,
+        "runs": 64
+      },
+      "expected": {
+        "resolution": 5,
+        "generators": [
+          [0, 1, 2, 3],
+          [0, 1, 4, 5]
+        ]
+      }
+    },
+    {
+      "id": "8-factors-32-runs",
+      "tier": "standard",
+      "description": "Catalogue design 8-3.1",
+      "inputs": {
+        "k": 8,
+        "runs": 32
+      },
+      "expected": {
+        "resolution": 4,
+        "generators": [
+          [0, 1, 2],
+          [0, 1, 3],
+          [0, 2, 3, 4]
+        ]
+      }
+    },
+    {
+      "id": "8-factors-16-runs",
+      "tier": "standard",
+      "description": "Catalogue design 8-4.1",
+      "inputs": {
+        "k": 8,
+        "runs": 16
+      },
+      "expected": {
+        "resolution": 4,
+        "generators": [
+          [0, 1, 2],
+          [0, 1, 3],
+          [0, 2, 3],
+          [1, 2, 3]
+        ]
+      }
+    },
+    {
+      "id": "9-factors-128-runs",
+      "tier": "standard",
+      "description": "Catalogue design 9-2.1",
+      "inputs": {
+        "k": 9,
+        "runs": 128
+      },
+      "expected": {
+        "resolution": 6,
+        "generators": [
+          [0, 1, 2, 3, 4],
+          [0, 1, 2, 5, 6]
+        ]
+      }
+    },
+    {
+      "id": "9-factors-64-runs",
+      "tier": "standard",
+      "description": "Catalogue design 9-3.1",
+      "inputs": {
+        "k": 9,
+        "runs": 64
+      },
+      "expected": {
+        "resolution": 4,
+        "generators": [
+          [0, 1, 2],
+          [0, 1, 3, 4],
+          [0, 2, 3, 5]
+        ]
+      }
+    },
+    {
+      "id": "9-factors-32-runs",
+      "tier": "standard",
+      "description": "Catalogue design 9-4.1",
+      "inputs": {
+        "k": 9,
+        "runs": 32
+      },
+      "expected": {
+        "resolution": 4,
+        "generators": [
+          [0, 1, 2],
+          [0, 1, 3],
+          [0, 1, 4],
+          [0, 2, 3, 4]
+        ]
+      }
+    },
+    {
+      "id": "9-factors-16-runs",
+      "tier": "standard",
+      "description": "Catalogue design 9-5.1",
+      "inputs": {
+        "k": 9,
+        "runs": 16
+      },
+      "expected": {
+        "resolution": 3,
+        "generators": [
+          [0, 1],
+          [0, 2],
+          [0, 3],
+          [1, 2, 3],
+          [0, 1, 2, 3]
+        ]
+      }
+    },
+    {
+      "id": "10-factors-128-runs",
+      "tier": "standard",
+      "description": "Catalogue design 10-3.1",
+      "inputs": {
+        "k": 10,
+        "runs": 128
+      },
+      "expected": {
+        "resolution": 5,
+        "generators": [
+          [0, 1, 2, 3, 4],
+          [0, 1, 2, 5, 6],
+          [0, 1, 3, 5]
+        ]
+      }
+    },
+    {
+      "id": "10-factors-64-runs",
+      "tier": "standard",
+      "description": "Catalogue design 10-4.1",
+      "inputs": {
+        "k": 10,
+        "runs": 64
+      },
+      "expected": {
+        "resolution": 4,
+        "generators": [
+          [0, 1, 2],
+          [0, 1, 3, 4],
+          [0, 1, 3, 5],
+          [0, 2, 4, 5]
+        ]
+      }
+    },
+    {
+      "id": "10-factors-32-runs",
+      "tier": "standard",
+      "description": "Catalogue design 10-5.1",
+      "inputs": {
+        "k": 10,
+        "runs": 32
+      },
+      "expected": {
+        "resolution": 4,
+        "generators": [
+          [0, 1, 2],
+          [0, 1, 3],
+          [0, 1, 4],
+          [0, 2, 3, 4],
+          [1, 2, 3, 4]
+        ]
+      }
+    },
+    {
+      "id": "10-factors-16-runs",
+      "tier": "standard",
+      "description": "Catalogue design 10-6.1",
+      "inputs": {
+        "k": 10,
+        "runs": 16
+      },
+      "expected": {
+        "resolution": 3,
+        "generators": [
+          [0, 1],
+          [0, 2],
+          [1, 2],
+          [0, 3],
+          [1, 2, 3],
+          [0, 1, 2, 3]
+        ]
+      }
+    },
+    {
+      "id": "11-factors-128-runs",
+      "tier": "standard",
+      "description": "Catalogue design 11-4.1",
+      "inputs": {
+        "k": 11,
+        "runs": 128
+      },
+      "expected": {
+        "resolution": 5,
+        "generators": [
+          [0, 1, 2, 3, 4],
+          [0, 1, 2, 5, 6],
+          [0, 1, 3, 5],
+          [0, 2, 4, 6]
+        ]
+      }
+    },
+    {
+      "id": "11-factors-64-runs",
+      "tier": "standard",
+      "description": "Catalogue design 11-5.1",
+      "inputs": {
+        "k": 11,
+        "runs": 64
+      },
+      "expected": {
+        "resolution": 4,
+        "generators": [
+          [0, 1, 2],
+          [0, 1, 3],
+          [0, 2, 3, 4],
+          [0, 2, 3, 5],
+          [0, 1, 4, 5]
+        ]
+      }
+    },
+    {
+      "id": "11-factors-32-runs",
+      "tier": "standard",
+      "description": "Catalogue design 11-6.1",
+      "inputs": {
+        "k": 11,
+        "runs": 32
+      },
+      "expected": {
+        "resolution": 4,
+        "generators": [
+          [0, 1, 2],
+          [0, 1, 3],
+          [0, 2, 3],
+          [0, 1, 4],
+          [0, 2, 4],
+          [0, 3, 4]
+        ]
+      }
+    },
+    {
+      "id": "11-factors-16-runs",
+      "tier": "standard",
+      "description": "Catalogue design 11-7.1",
+      "inputs": {
+        "k": 11,
+        "runs": 16
+      },
+      "expected": {
+        "resolution": 3,
+        "generators": [
+          [0, 1],
+          [0, 2],
+          [1, 2],
+          [0, 3],
+          [1, 3],
+          [0, 2, 3],
+          [1, 2, 3]
+        ]
+      }
+    },
+    {
+      "id": "12-factors-128-runs",
+      "tier": "standard",
+      "description": "Catalogue design 12-5.1",
+      "inputs": {
+        "k": 12,
+        "runs": 128
+      },
+      "expected": {
+        "resolution": 4,
+        "generators": [
+          [0, 1, 2, 3, 4],
+          [0, 1, 2, 5, 6],
+          [0, 1, 3, 5],
+          [0, 2, 4, 6],
+          [0, 3, 4, 5, 6]
+        ]
+      }
+    },
+    {
+      "id": "12-factors-64-runs",
+      "tier": "standard",
+      "description": "Catalogue design 12-6.1",
+      "inputs": {
+        "k": 12,
+        "runs": 64
+      },
+      "expected": {
+        "resolution": 4,
+        "generators": [
+          [0, 1, 2],
+          [0, 1, 3],
+          [0, 2, 3, 4],
+          [0, 2, 3, 5],
+          [0, 1, 4, 5],
+          [1, 2, 3, 4, 5]
+        ]
+      }
+    },
+    {
+      "id": "12-factors-32-runs",
+      "tier": "standard",
+      "description": "Catalogue design 12-7.1",
+      "inputs": {
+        "k": 12,
+        "runs": 32
+      },
+      "expected": {
+        "resolution": 4,
+        "generators": [
+          [0, 1, 2],
+          [0, 1, 3],
+          [0, 2, 3],
+          [1, 2, 3],
+          [0, 1, 4],
+          [0, 2, 4],
+          [0, 3, 4]
+        ]
+      }
+    },
+    {
+      "id": "13-factors-128-runs",
+      "tier": "standard",
+      "description": "Catalogue design 13-6.1",
+      "inputs": {
+        "k": 13,
+        "runs": 128
+      },
+      "expected": {
+        "resolution": 4,
+        "generators": [
+          [0, 1, 2, 3, 4],
+          [0, 1, 2, 5, 6],
+          [0, 1, 3, 5],
+          [0, 2, 4, 6],
+          [2, 3, 5],
+          [1, 2, 4, 6]
+        ]
+      }
+    },
+    {
+      "id": "13-factors-64-runs",
+      "tier": "standard",
+      "description": "Catalogue design 13-7.1",
+      "inputs": {
+        "k": 13,
+        "runs": 64
+      },
+      "expected": {
+        "resolution": 4,
+        "generators": [
+          [0, 1, 2],
+          [0, 1, 3],
+          [0, 2, 4],
+          [0, 3, 4],
+          [1, 2, 5],
+          [1, 3, 4, 5],
+          [2, 3, 4, 5]
+        ]
+      }
+    },
+    {
+      "id": "14-factors-128-runs",
+      "tier": "standard",
+      "description": "Catalogue design 14-7.1",
+      "inputs": {
+        "k": 14,
+        "runs": 128
+      },
+      "expected": {
+        "resolution": 4,
+        "generators": [
+          [0, 1, 2, 3, 4],
+          [0, 1, 2, 5, 6],
+          [0, 1, 3, 5],
+          [0, 2, 4, 6],
+          [1, 2, 3, 5],
+          [0, 2, 3, 4, 5],
+          [1, 4, 5, 6]
+        ]
+      }
+    },
+    {
+      "id": "14-factors-64-runs",
+      "tier": "standard",
+      "description": "Catalogue design 14-8.1",
+      "inputs": {
+        "k": 14,
+        "runs": 64
+      },
+      "expected": {
+        "resolution": 4,
+        "generators": [
+          [0, 1, 2],
+          [0, 1, 3],
+          [0, 1, 4],
+          [1, 2, 3, 4],
+          [0, 2, 5],
+          [0, 3, 5],
+          [0, 4, 5],
+          [2, 3, 4, 5]
+        ]
+      }
+    },
+    {
+      "id": "15-factors-128-runs",
+      "tier": "standard",
+      "description": "Catalogue design 15-8.1",
+      "inputs": {
+        "k": 15,
+        "runs": 128
+      },
+      "expected": {
+        "resolution": 4,
+        "generators": [
+          [0, 1, 2, 3, 4],
+          [0, 1, 2, 5, 6],
+          [0, 1, 3, 5],
+          [0, 2, 4, 6],
+          [1, 2, 3, 5],
+          [0, 2, 3, 4, 5],
+          [1, 4, 5, 6],
+          [0, 1, 6]
+        ]
+      }
+    },
+    {
+      "id": "15-factors-64-runs",
+      "tier": "standard",
+      "description": "Catalogue design 15-9.1",
+      "inputs": {
+        "k": 15,
+        "runs": 64
+      },
+      "expected": {
+        "resolution": 4,
+        "generators": [
+          [0, 1, 2],
+          [0, 1, 3],
+          [0, 1, 4],
+          [1, 2, 3, 4],
+          [0, 2, 5],
+          [0, 3, 5],
+          [0, 4, 5],
+          [2, 3, 4, 5],
+          [0, 1, 2, 3, 4, 5]
+        ]
+      }
+    }
+  ]
+}
