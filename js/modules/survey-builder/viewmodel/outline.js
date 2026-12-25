@@ -75,6 +75,9 @@ export const outlineView = (ctx) => {
     /** @param {number} index @returns {string} */
     sectionPlaceholder(index) { return sectionPlaceholder(index, this.t); },
 
+    /** @param {Section} sec @param {number} index @returns {string} its title or „Abschnitt n“ */
+    sectionLabel(sec, index) { return sec.title || sectionPlaceholder(index, this.t); },
+
     /** @param {{ text: string }} opt @returns {string} */
     optionText(opt) { return optionText(opt, this.t); },
 
@@ -105,10 +108,12 @@ export const outlineView = (ctx) => {
     isSelectedQuestion(q) { return this.selectedQuestion?.id === q.id; },
 
     /** @param {Section} sec @returns {Record<string, boolean>} */
-    sectionClass(sec) { return { 'survey-builder__section--selected': this.isSelectedSection(sec) }; },
+    sectionClass(sec) { return { 'survey-builder__section--selected': this.isSelectedSection(sec), ...this.dropClass('section', 'sections', this.model.survey.sections, sec) }; },
 
-    /** @param {Question} q @returns {Record<string, boolean>} */
-    questionClass(q) { return { 'survey-builder__question--selected': this.isSelectedQuestion(q) }; },
+    /** @param {Section} sec @param {Question} q @returns {Record<string, boolean>} */
+    questionClass(sec, q) {
+      return { 'survey-builder__question--selected': this.isSelectedQuestion(q), ...this.dropClass('question', sec.id, sec.questions, q) };
+    },
 
     /** Select a section for its properties and conditions (its button clears the question). @param {string} id */
     selectSection(id) { this.state.selectedSectionId = id; },

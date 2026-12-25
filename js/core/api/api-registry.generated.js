@@ -33206,6 +33206,32 @@ export const API_REGISTRY = {
           }
         }
       },
+      "placeSection": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "{ removedConditions: number }",
+        "help": "",
+        "keysOf": "placeSection",
+        "keysHelp": "actions.placeSection.params",
+        "keys": {
+          "sectionId": {
+            "type": "string",
+            "help": ""
+          },
+          "beforeId": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
       "removeSection": {
         "target": "model",
         "params": [
@@ -33274,6 +33300,36 @@ export const API_REGISTRY = {
           "direction": {
             "type": "'up'|'down'",
             "help": ""
+          }
+        }
+      },
+      "placeQuestion": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "{ removedConditions: number }",
+        "help": "",
+        "keysOf": "placeQuestion",
+        "keysHelp": "actions.placeQuestion.params",
+        "keys": {
+          "questionId": {
+            "type": "string",
+            "help": ""
+          },
+          "sectionId": {
+            "type": "string",
+            "help": ""
+          },
+          "beforeId": {
+            "type": "string",
+            "help": "",
+            "optional": true
           }
         }
       },
@@ -33461,6 +33517,36 @@ export const API_REGISTRY = {
           "direction": {
             "type": "'up'|'down'",
             "help": ""
+          }
+        }
+      },
+      "placeItem": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "placeItem",
+        "keysHelp": "actions.placeItem.params",
+        "keys": {
+          "questionId": {
+            "type": "string",
+            "help": ""
+          },
+          "itemId": {
+            "type": "string",
+            "help": ""
+          },
+          "beforeId": {
+            "type": "string",
+            "help": "",
+            "optional": true
           }
         }
       },

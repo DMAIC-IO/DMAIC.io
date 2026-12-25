@@ -15,7 +15,7 @@
         {
           "type": "definition",
           "term": "Entwurf",
-          "content": "Kopf, Abschnitte und Fragen anlegen, Bedingungen setzen und den Fragebogen in der Vorschau durchklicken. „Fragebogen exportieren“ erzeugt die allgemeine Datei ohne Empfängerbezug."
+          "content": "Kopf, Abschnitte und Fragen anlegen, Bedingungen setzen und den Fragebogen in der Vorschau durchklicken. Am Griff vor dem Namen lassen sich Abschnitte, Fragen und Antwortoptionen ziehen, Fragen auch in einen anderen Abschnitt; per Tastatur geht es mit Enter und den Pfeiltasten. „Fragebogen exportieren“ erzeugt die allgemeine Datei ohne Empfängerbezug."
         },
         {
           "type": "definition",

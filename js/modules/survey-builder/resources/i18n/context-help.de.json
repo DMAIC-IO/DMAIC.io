@@ -180,6 +180,14 @@
         "command": "Das Kommando als ein Objekt mit sectionId und direction."
       }
     },
+    "placeSection": {
+      "help": "Setzt einen Abschnitt vor einen anderen oder ans Ende. Steht er schon dort, geschieht nichts. Bedingungen, die danach auf eine spätere Frage zeigten, entfallen; die Rückgabe zählt sie.",
+      "params": {
+        "sectionId": "Der Abschnitt.",
+        "beforeId": "Der Abschnitt, vor dem er stehen soll; ohne Angabe ans Ende.",
+        "command": "Das Kommando als ein Objekt mit sectionId und beforeId (optional)."
+      }
+    },
     "removeSection": {
       "help": "Einen Abschnitt samt seinen Fragen löschen. Die Oberfläche fragt vorher nach, wenn Antworten betroffen sind; die API führt die Aktion ohne Rückfrage aus. Bedingungen auf diese Fragen entfallen; die Rückgabe zählt sie.",
       "params": {
@@ -201,6 +209,15 @@
         "questionId": "Die Frage.",
         "direction": "up oder down.",
         "command": "Das Kommando als ein Objekt mit questionId und direction."
+      }
+    },
+    "placeQuestion": {
+      "help": "Setzt eine Frage an eine Stelle in ihrem oder einem anderen Abschnitt. Steht sie schon dort, geschieht nichts. Bedingungen, die danach auf eine spätere Frage zeigten, entfallen; die Rückgabe zählt sie.",
+      "params": {
+        "questionId": "Die Frage.",
+        "sectionId": "Der Abschnitt, in dem sie stehen soll.",
+        "beforeId": "Die Frage dieses Abschnitts, vor der sie stehen soll; ohne Angabe ans Ende.",
+        "command": "Das Kommando als ein Objekt mit questionId, sectionId und beforeId (optional)."
       }
     },
     "removeQuestion": {
@@ -260,6 +277,15 @@
         "itemId": "Die Option oder Zeile.",
         "direction": "up oder down.",
         "command": "Das Kommando als ein Objekt mit questionId, itemId und direction."
+      }
+    },
+    "placeItem": {
+      "help": "Setzt eine Option oder Zeile innerhalb ihrer Frage vor eine andere oder ans Ende.",
+      "params": {
+        "questionId": "Die Frage.",
+        "itemId": "Die Option oder Zeile.",
+        "beforeId": "Die Option oder Zeile, vor der sie stehen soll; ohne Angabe ans Ende.",
+        "command": "Das Kommando als ein Objekt mit questionId, itemId und beforeId (optional)."
       }
     },
     "removeItem": {
@@ -483,6 +509,9 @@
     },
     "conditionMode": {
       "help": "Wie die Bedingungen im Entwurf zusammenwirken: any oder all. setConditions übernimmt es. Rein eine Ansicht; sie wird nicht gespeichert."
+    },
+    "drag": {
+      "help": "Das Ziel, während ein Abschnitt, eine Frage oder ein Eintrag verschoben wird, sonst leer. Rein eine Ansicht; es wird nicht gespeichert."
     },
     "expandedResponses": {
       "help": "Die ids der Antworten, deren Einzelheiten aufgeklappt sind. Rein eine Ansicht; sie wird nicht gespeichert."

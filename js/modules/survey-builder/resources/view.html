@@ -26,10 +26,12 @@
         </label>
 
         <div class="dmike-split__section-title"><span data-help-key="modules.survey-builder.fields.survey.help" x-text="t('outlineTitle')"></span></div>
-        <div class="survey-builder__outline" data-ref="outline" role="radiogroup" x-set="model.selectedQuestionId" data-help-key="">
+        <div class="survey-builder__outline" data-ref="outline" role="radiogroup" x-set="model.selectedQuestionId" data-help-key=""
+             data-reorder-group="sections" data-reorder-closed>
           <template x-for="(sec, si) in model.survey.sections" :key="sec.id">
-            <div class="survey-builder__section" :data-section-id="sec.id" :class="sectionClass(sec)">
+            <div class="survey-builder__section" :data-section-id="sec.id" :data-id="sec.id" :data-reorder-index="si" :class="sectionClass(sec)">
               <div class="survey-builder__section-head">
+                <button class="dmike-table__grip survey-builder__section-grip" type="button" data-help-key="" :title="t('sectionGrip')" :aria-label="t('sectionGrip')"></button>
                 <input class="field survey-builder__section-title" type="text" data-field="sectionTitle"
                        x-model="sec.title" :placeholder="sectionPlaceholder(si)">
                 <span class="survey-builder__badge survey-builder__badge--condition"
@@ -43,9 +45,10 @@
                 <button class="btn btn--icon-sm btn--danger" type="button" data-action="removeSection" :title="t('delete')" data-help-key=""
                         x-command="removeSection" :data-arg-section-id="sec.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
               </div>
-              <ul class="survey-builder__questions">
-                <template x-for="q in sec.questions" :key="q.id">
-                  <li class="survey-builder__question" :data-question-id="q.id" :class="questionClass(q)">
+              <ul class="survey-builder__questions" :data-reorder-group="sec.id" :data-reorder-group-label="sectionLabel(sec, si)" :class="emptyDropClass(sec)">
+                <template x-for="(q, qi) in sec.questions" :key="q.id">
+                  <li class="survey-builder__question" :data-question-id="q.id" :data-id="q.id" :data-reorder-index="qi" :class="questionClass(sec, q)">
+                    <button class="dmike-table__grip survey-builder__question-grip" type="button" data-help-key="" :title="t('questionGrip')" :aria-label="t('questionGrip')"></button>
                     <button class="survey-builder__question-select" type="button" data-action="selectQuestion" role="radio" :value="q.id" @click="questionClick()">
                       <span class="survey-builder__badge" x-text="typeLabel(q.type)"></span>
                       <span class="survey-builder__question-text" x-text="questionLabel(q)"></span>
@@ -139,10 +142,11 @@
                     </template>
 
                     <template x-if="hasOptions(q)">
-                      <div class="survey-builder__items" data-ref="items">
+                      <div class="survey-builder__items" data-ref="items" :data-reorder-group="q.id" data-reorder-closed>
                         <div class="survey-builder__label"><span data-help-key="modules.survey-builder.fields.survey.sections.questions.options.help" x-text="t('itemsOptions')"></span></div>
-                        <template x-for="item in q.options" :key="item.id">
-                          <div class="survey-builder__item" :data-item-id="item.id">
+                        <template x-for="(item, ii) in q.options" :key="item.id">
+                          <div class="survey-builder__item" :data-item-id="item.id" :data-id="item.id" :data-reorder-index="ii" :class="itemClass(q, item)">
+                            <button class="dmike-table__grip survey-builder__item-grip" type="button" data-help-key="" :title="t('itemGrip')" :aria-label="t('itemGrip')"></button>
                             <input class="field survey-builder__item-text" type="text" data-field="text" x-model="item.text">
                             <input class="field survey-builder__item-group" type="text" data-field="group"
                                    x-show="isMulti(q)" :placeholder="t('itemGroup')"
@@ -162,10 +166,11 @@
                       </div>
                     </template>
                     <template x-if="hasRows(q)">
-                      <div class="survey-builder__items" data-ref="items">
+                      <div class="survey-builder__items" data-ref="items" :data-reorder-group="q.id" data-reorder-closed>
                         <div class="survey-builder__label"><span data-help-key="modules.survey-builder.fields.survey.sections.questions.rows.help" x-text="t('itemsRows')"></span></div>
-                        <template x-for="item in q.rows" :key="item.id">
-                          <div class="survey-builder__item" :data-item-id="item.id">
+                        <template x-for="(item, ii) in q.rows" :key="item.id">
+                          <div class="survey-builder__item" :data-item-id="item.id" :data-id="item.id" :data-reorder-index="ii" :class="itemClass(q, item)">
+                            <button class="dmike-table__grip survey-builder__item-grip" type="button" data-help-key="" :title="t('itemGrip')" :aria-label="t('itemGrip')"></button>
                             <input class="field survey-builder__item-text" type="text" data-field="text" x-model="item.text">
                             <button class="btn btn--icon-sm" type="button" data-action="moveItemUp" :title="t('moveUp')" data-help-key=""
                                     x-command="moveItem" :data-arg-question-id="q.id" :data-arg-item-id="item.id" data-arg-direction="up"><span class="icon icon--sm" data-icon="nav.arrow-up" aria-hidden="true"></span></button>

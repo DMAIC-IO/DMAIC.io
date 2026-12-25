@@ -18,6 +18,7 @@ import { uid } from '../../../core/uid.js';
 import descriptor from '../module.js';
 import { SurveyModel } from '../domain/model.js';
 import { UiState } from './state.js';
+import { sectionGesture, questionGesture, itemGesture } from '../interaction/reorder.js';
 import { asyncTask } from '../../../core/async-task.js';
 import { worksheetWrite, commitWorksheetWrite, completeStack, WriteError } from '../../../core/worksheet-write.js';
 import { requireKnownId } from '../../../core/api/api-argcheck.js';
@@ -31,6 +32,7 @@ import {
 } from './tasks.js';
 import { reportDocument, reportFileName } from './report.js';
 import { outlineView } from './outline.js';
+import { reorderView } from './reorder.js';
 import { propertiesView } from './properties.js';
 import { conditionsView } from './conditions.js';
 import { questionnaireView } from './questionnaire.js';
@@ -47,6 +49,7 @@ export default createModule({
   Model: SurveyModel,
   history: true,
   State: UiState,
+  gestures: [sectionGesture, questionGesture, itemGesture],
   config: {
     actions: [
       // Shows the results tab and opens the file picker (responses.js).
@@ -288,5 +291,5 @@ export default createModule({
     return copy;
   },
 
-  view: [outlineView, propertiesView, conditionsView, questionnaireView, recipientsView, stakeholdersView, responsesView, resultsView, chartsView, handoverView, tableExportsView],
+  view: [outlineView, reorderView, propertiesView, conditionsView, questionnaireView, recipientsView, stakeholdersView, responsesView, resultsView, chartsView, handoverView, tableExportsView],
 });

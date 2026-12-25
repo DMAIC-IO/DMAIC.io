@@ -15,7 +15,7 @@
         {
           "type": "definition",
           "term": "Draft",
-          "content": "Create the header, sections and questions, set conditions and click through the questionnaire in the preview. \"Export questionnaire\" creates the general file without a recipient."
+          "content": "Create the header, sections and questions, set conditions and click through the questionnaire in the preview. The grip in front of the name drags sections, questions and answer options, questions also into another section; by keyboard with Enter and the arrow keys. \"Export questionnaire\" creates the general file without a recipient."
         },
         {
           "type": "definition",

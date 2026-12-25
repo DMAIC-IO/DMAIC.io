@@ -157,6 +157,29 @@ function answers(a, itemId) {
   return Object.hasOwn(a.ratings ?? {}, itemId) || Object.hasOwn(a.kano ?? {}, itemId);
 }
 
+/**
+ * Moves an entry in front of another one of the same list, or to its end.
+ * @param {any[]} list written in place @param {any} entry not in the list, or at its old place
+ * @param {string|undefined} beforeId
+ */
+function placeInto(list, entry, beforeId) {
+  const at = list.findIndex((x) => x.id === entry.id);
+  if (at >= 0) list.splice(at, 1);
+  const to = beforeId === undefined ? list.length : list.findIndex((x) => x.id === beforeId);
+  list.splice(to, 0, entry);
+}
+
+/** @param {ReadonlyArray<{ id: string }>} list @param {string} id @param {string|undefined} beforeId @throws {Error} unknown target, with `param` */
+function requireBefore(list, id, beforeId) {
+  if (beforeId !== undefined) requireKnownId('beforeId', beforeId, list.map((x) => x.id).filter((x) => x !== id));
+}
+
+/** Is the entry at this place already? @param {ReadonlyArray<{ id: string }>} list @param {string} id @param {string|undefined} beforeId @returns {boolean} */
+function isPlaced(list, id, beforeId) {
+  const at = list.findIndex((x) => x.id === id);
+  return at >= 0 && list[at + 1]?.id === beforeId;
+}
+
 /** @param {'up'|'down'} direction @returns {-1|1} */
 const step = (direction) => (direction === 'up' ? -1 : 1);
 
@@ -289,6 +312,18 @@ export class SurveyModel extends defineModel({
         return { removedConditions: cleanConditions(this.survey) };
       },
     }),
+    placeSection: command({
+      params: { sectionId: idOf('survey.sections'), beforeId: text({ optional: true }) },
+      returns: object({ removedConditions: number({ integer: true }) }),
+      run({ sectionId, beforeId }) {
+        const list = this.survey.sections;
+        requireBefore(list, sectionId, beforeId);
+        if (isPlaced(list, sectionId, beforeId)) return { removedConditions: 0 };
+        placeInto(list, this.section(sectionId), beforeId);
+        this.dirtyStructure = true;
+        return { removedConditions: cleanConditions(this.survey) };
+      },
+    }),
     removeSection: command({
       params: { sectionId: idOf('survey.sections') },
       returns: object({ removedConditions: number({ integer: true }) }),
@@ -336,6 +371,21 @@ export class SurveyModel extends defineModel({
           const [q] = list.splice(i, 1);
           if (dir < 0) target.questions.push(q); else target.questions.unshift(q);
         }
+        this.dirtyStructure = true;
+        return { removedConditions: cleanConditions(this.survey) };
+      },
+    }),
+    placeQuestion: command({
+      params: { questionId: text(), sectionId: idOf('survey.sections'), beforeId: text({ optional: true }) },
+      returns: object({ removedConditions: number({ integer: true }) }),
+      run({ questionId, sectionId, beforeId }) {
+        const q = this._requireQuestion(questionId);
+        const target = this.section(sectionId).questions;
+        requireBefore(target, questionId, beforeId);
+        if (isPlaced(target, questionId, beforeId)) return { removedConditions: 0 };
+        const from = this.sectionOf(questionId);
+        if (from.id !== sectionId) from.questions = from.questions.filter((x) => x.id !== questionId);
+        placeInto(target, q, beforeId);
         this.dirtyStructure = true;
         return { removedConditions: cleanConditions(this.survey) };
       },
@@ -422,6 +472,16 @@ export class SurveyModel extends defineModel({
         const j = i + step(direction);
         if (j < 0 || j >= list.length) return;
         [list[i], list[j]] = [list[j], list[i]];
+        this.dirtyStructure = true;
+      },
+    }),
+    placeItem: command({
+      params: { questionId: text(), itemId: text(), beforeId: text({ optional: true }) },
+      run({ questionId, itemId, beforeId }) {
+        const { q, kind, item } = this._requireItem(questionId, itemId);
+        requireBefore(q[kind], itemId, beforeId);
+        if (isPlaced(q[kind], itemId, beforeId)) return;
+        placeInto(q[kind], item, beforeId);
         this.dirtyStructure = true;
       },
     }),

@@ -53,6 +53,12 @@
  */
 
 /**
+ * @typedef {object} PlaceSectionCommand
+ * @property {string} sectionId
+ * @property {string} [beforeId]
+ */
+
+/**
  * @typedef {object} RemoveSectionCommand
  * @property {string} sectionId
  */
@@ -67,6 +73,13 @@
  * @typedef {object} MoveQuestionCommand
  * @property {string} questionId
  * @property {'up'|'down'} direction
+ */
+
+/**
+ * @typedef {object} PlaceQuestionCommand
+ * @property {string} questionId
+ * @property {string} sectionId
+ * @property {string} [beforeId]
  */
 
 /**
@@ -112,6 +125,13 @@
  * @property {string} questionId
  * @property {string} itemId
  * @property {'up'|'down'} direction
+ */
+
+/**
+ * @typedef {object} PlaceItemCommand
+ * @property {string} questionId
+ * @property {string} itemId
+ * @property {string} [beforeId]
  */
 
 /**
@@ -210,9 +230,11 @@
  *   addSection(cmd: AddSectionCommand): string,
  *   setSectionField(cmd: SetSectionFieldCommand): void,
  *   moveSection(cmd: MoveSectionCommand): { removedConditions: number },
+ *   placeSection(cmd: PlaceSectionCommand): { removedConditions: number },
  *   removeSection(cmd: RemoveSectionCommand): { removedConditions: number },
  *   addQuestion(cmd: AddQuestionCommand): string,
  *   moveQuestion(cmd: MoveQuestionCommand): { removedConditions: number },
+ *   placeQuestion(cmd: PlaceQuestionCommand): { removedConditions: number },
  *   removeQuestion(cmd: RemoveQuestionCommand): { removedConditions: number },
  *   setQuestionField(cmd: SetQuestionFieldCommand): void,
  *   setQuestionFlag(cmd: SetQuestionFlagCommand): void,
@@ -220,6 +242,7 @@
  *   addItem(cmd: AddItemCommand): string,
  *   setItemField(cmd: SetItemFieldCommand): void,
  *   moveItem(cmd: MoveItemCommand): void,
+ *   placeItem(cmd: PlaceItemCommand): void,
  *   removeItem(cmd: RemoveItemCommand): { removedConditions: number },
  *   setConditions(cmd: SetConditionsCommand): number,
  *   markExported(cmd: MarkExportedCommand): number,
@@ -236,7 +259,7 @@
  *   setKanoTarget(cmd: SetKanoTargetCommand): void,
  *   setKanoTransfer(cmd: SetKanoTransferCommand): void,
  *   markVocTaken(cmd: MarkVocTakenCommand): void,
- *   execute(cmd: ({ type: 'setHeader' } & SetHeaderCommand) | ({ type: 'setSurveyLanguage' } & SetSurveyLanguageCommand) | ({ type: 'setAnonymous' } & SetAnonymousCommand) | ({ type: 'addSection' } & AddSectionCommand) | ({ type: 'setSectionField' } & SetSectionFieldCommand) | ({ type: 'moveSection' } & MoveSectionCommand) | ({ type: 'removeSection' } & RemoveSectionCommand) | ({ type: 'addQuestion' } & AddQuestionCommand) | ({ type: 'moveQuestion' } & MoveQuestionCommand) | ({ type: 'removeQuestion' } & RemoveQuestionCommand) | ({ type: 'setQuestionField' } & SetQuestionFieldCommand) | ({ type: 'setQuestionFlag' } & SetQuestionFlagCommand) | ({ type: 'changeQuestionType' } & ChangeQuestionTypeCommand) | ({ type: 'addItem' } & AddItemCommand) | ({ type: 'setItemField' } & SetItemFieldCommand) | ({ type: 'moveItem' } & MoveItemCommand) | ({ type: 'removeItem' } & RemoveItemCommand) | ({ type: 'setConditions' } & SetConditionsCommand) | ({ type: 'markExported' } & MarkExportedCommand) | ({ type: 'addRecipient' } & AddRecipientCommand) | ({ type: 'importRecipients' } & ImportRecipientsCommand) | ({ type: 'setRecipientField' } & SetRecipientFieldCommand) | ({ type: 'removeRecipient' } & RemoveRecipientCommand) | ({ type: 'markSent' } & MarkSentCommand) | ({ type: 'markAllSent' } & MarkAllSentCommand) | ({ type: 'importResponse' } & ImportResponseCommand) | ({ type: 'removeResponse' } & RemoveResponseCommand) | ({ type: 'setFilter' } & SetFilterCommand) | ({ type: 'setGroupBy' } & SetGroupByCommand) | ({ type: 'setKanoTarget' } & SetKanoTargetCommand) | ({ type: 'setKanoTransfer' } & SetKanoTransferCommand) | ({ type: 'markVocTaken' } & MarkVocTakenCommand)): unknown,
+ *   execute(cmd: ({ type: 'setHeader' } & SetHeaderCommand) | ({ type: 'setSurveyLanguage' } & SetSurveyLanguageCommand) | ({ type: 'setAnonymous' } & SetAnonymousCommand) | ({ type: 'addSection' } & AddSectionCommand) | ({ type: 'setSectionField' } & SetSectionFieldCommand) | ({ type: 'moveSection' } & MoveSectionCommand) | ({ type: 'placeSection' } & PlaceSectionCommand) | ({ type: 'removeSection' } & RemoveSectionCommand) | ({ type: 'addQuestion' } & AddQuestionCommand) | ({ type: 'moveQuestion' } & MoveQuestionCommand) | ({ type: 'placeQuestion' } & PlaceQuestionCommand) | ({ type: 'removeQuestion' } & RemoveQuestionCommand) | ({ type: 'setQuestionField' } & SetQuestionFieldCommand) | ({ type: 'setQuestionFlag' } & SetQuestionFlagCommand) | ({ type: 'changeQuestionType' } & ChangeQuestionTypeCommand) | ({ type: 'addItem' } & AddItemCommand) | ({ type: 'setItemField' } & SetItemFieldCommand) | ({ type: 'moveItem' } & MoveItemCommand) | ({ type: 'placeItem' } & PlaceItemCommand) | ({ type: 'removeItem' } & RemoveItemCommand) | ({ type: 'setConditions' } & SetConditionsCommand) | ({ type: 'markExported' } & MarkExportedCommand) | ({ type: 'addRecipient' } & AddRecipientCommand) | ({ type: 'importRecipients' } & ImportRecipientsCommand) | ({ type: 'setRecipientField' } & SetRecipientFieldCommand) | ({ type: 'removeRecipient' } & RemoveRecipientCommand) | ({ type: 'markSent' } & MarkSentCommand) | ({ type: 'markAllSent' } & MarkAllSentCommand) | ({ type: 'importResponse' } & ImportResponseCommand) | ({ type: 'removeResponse' } & RemoveResponseCommand) | ({ type: 'setFilter' } & SetFilterCommand) | ({ type: 'setGroupBy' } & SetGroupByCommand) | ({ type: 'setKanoTarget' } & SetKanoTargetCommand) | ({ type: 'setKanoTransfer' } & SetKanoTransferCommand) | ({ type: 'markVocTaken' } & MarkVocTakenCommand)): unknown,
  *   toJSON(): object,
  *   hasContent(): boolean,
  *   readonly context: import('../../../core/model.js').ModelContext,

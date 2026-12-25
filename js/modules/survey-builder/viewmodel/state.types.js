@@ -6,6 +6,7 @@
  * @property {string|null} selectedSectionId
  * @property {{ key: string, questionId: string, optionIds: string[], not: boolean }[]} conditionDraft
  * @property {'any'|'all'} conditionMode
+ * @property {{ kind: 'section'|'question'|'item', group: string, index: number, id: string }|null} drag
  * @property {string[]} expandedResponses
  * @property {boolean} rankingOpen
  * @property {string[]} vocSelected

@@ -70,6 +70,31 @@
   gap: var(--spacing-xs);
 }
 
+.survey-builder__section-grip,
+.survey-builder__question-grip,
+.survey-builder__item-grip {
+  flex: none;
+  touch-action: none; /* stylelint-disable-line plugin/no-unsupported-browser-features -- no-op on desktop Safari (no touch input, ADR design/desktop-only); keeps touchscreens from panning while dragging */
+}
+
+/* Moving: the moved entry pales, a line shows the target. */
+.survey-builder [data-id][data-gesture-dragging] {
+  opacity: 0.5;
+}
+
+.survey-builder__drop-before {
+  box-shadow: 0 -2px 0 var(--color-accent);
+}
+
+.survey-builder__drop-after {
+  box-shadow: 0 2px 0 var(--color-accent);
+}
+
+.survey-builder__questions--drop {
+  min-height: 2px;
+  background: var(--color-accent);
+}
+
 .survey-builder__section-title,
 .survey-builder__item-text {
   flex: 1;

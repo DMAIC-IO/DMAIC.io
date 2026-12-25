@@ -180,6 +180,14 @@
         "command": "The command as one object with sectionId and direction."
       }
     },
+    "placeSection": {
+      "help": "Puts a section in front of another one or at the end. If it is there already, nothing happens. Conditions that would then point at a later question are removed; the return value counts them.",
+      "params": {
+        "sectionId": "The section.",
+        "beforeId": "The section it is placed in front of; omitted puts it at the end.",
+        "command": "The command as one object with sectionId and beforeId (optional)."
+      }
+    },
     "removeSection": {
       "help": "Delete a section with its questions, without asking. Conditions on these questions are removed; the return value counts them.",
       "params": {
@@ -201,6 +209,15 @@
         "questionId": "The question.",
         "direction": "up or down.",
         "command": "The command as one object with questionId and direction."
+      }
+    },
+    "placeQuestion": {
+      "help": "Puts a question at a place in its own or another section. If it is there already, nothing happens. Conditions that would then point at a later question are removed; the return value counts them.",
+      "params": {
+        "questionId": "The question.",
+        "sectionId": "The section it goes to.",
+        "beforeId": "The question of that section it is placed in front of; omitted puts it at the end.",
+        "command": "The command as one object with questionId, sectionId and beforeId (optional)."
       }
     },
     "removeQuestion": {
@@ -260,6 +277,15 @@
         "itemId": "The option or row.",
         "direction": "up or down.",
         "command": "The command as one object with questionId, itemId and direction."
+      }
+    },
+    "placeItem": {
+      "help": "Puts an option or row in front of another one of its question or at the end.",
+      "params": {
+        "questionId": "The question.",
+        "itemId": "The option or row.",
+        "beforeId": "The option or row it is placed in front of; omitted puts it at the end.",
+        "command": "The command as one object with questionId, itemId and beforeId (optional)."
       }
     },
     "removeItem": {
@@ -483,6 +509,9 @@
     },
     "conditionMode": {
       "help": "How the conditions of the draft combine: any or all. setConditions takes it over. A pure view; it is not saved."
+    },
+    "drag": {
+      "help": "The target while a section, a question or an entry is moved, otherwise empty. A pure view; it is not saved."
     },
     "expandedResponses": {
       "help": "The ids of the responses whose details are expanded. A pure view; it is not saved."

@@ -19,7 +19,7 @@ import { questionLabel } from '../domain/labels.js';
 
 /** Commands after which the draft is read again from the model. */
 const RELOAD_AFTER = new Set([
-  'addSection', 'moveSection', 'removeSection', 'addQuestion', 'moveQuestion', 'removeQuestion',
+  'addSection', 'moveSection', 'placeSection', 'removeSection', 'addQuestion', 'moveQuestion', 'placeQuestion', 'removeQuestion',
   'changeQuestionType', 'removeItem', 'setConditions',
 ]);
 
