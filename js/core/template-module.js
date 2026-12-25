@@ -969,6 +969,9 @@ export function createModule(base) {
             }
             dataInit?.call(this);
             module._resumeHistory(this.model);
+            // Effects of bindEffect still watch the component before this one.
+            module._mountCount = (module._mountCount ?? 0) + 1;
+            if (module._mounts) module._mounts.n = module._mountCount;
             // Automatic persist-$watch: persists on every model mutation by
             // deep-cloning model.toJSON() through Alpine's reactivity proxy.
             //
@@ -1109,8 +1112,17 @@ export function createModule(base) {
       return root ? alpine().$data(root) : null;
     },
 
+    /**
+     * Run `fn` now and again whenever something reactive it read changes, or
+     * when the component is built anew (setState, language change): the new
+     * one has a state of its own, which `fn` has not read yet.
+     * @param {() => void} fn
+     * @returns {() => void} releases the effect
+     */
     bindEffect(fn) {
-      const handle = alpine().effect(fn);
+      this._mounts ??= alpine().reactive({ n: 0 });
+      const mounts = this._mounts;
+      const handle = alpine().effect(() => { void mounts.n; fn(); });
       return () => alpine().release(handle);
     },
 
