@@ -24,6 +24,7 @@ export const ROW_NAMES = {
   bar: { stats: ['category', 'category,group'] },
   'benefit-tracking': { benefits: ['benefit'], bookings: ['month'], cautious: ['benefit'], costs: ['cost'] },
   boxplot: SERIES,
+  'data-collection-plan': { checksheet: ['category'] },
   'data-transformation': { stats: ['series'], shifted: ['row'] },
   'distribution-fit': { ranking: ['distribution,test'] },
   'dot-plot': SERIES,
@@ -54,6 +55,7 @@ export const ROW_NAMES = {
   regression: { anova: ['source'], coefficients: ['term'] },
   resampling: { result: [''] },
   'response-optimization': { optimum: ['factor'], predictions: ['model'] },
+  'risk-register': { risks: ['risk'] },
   'short-run-chart': { groups: ['group'] },
   'solution-selection': { sensitivity: ['criterion'] },
   'survey-builder': {

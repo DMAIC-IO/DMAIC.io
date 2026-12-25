@@ -335,3 +335,11 @@ suite('data-collection-plan view — hand-over', () => {
     await until(() => !h.$('[data-action="open-pareto"]').disabled, 'unlocked');
   });
 });
+
+suite('data-collection-plan view — table menus', () => {
+  test('the check sheet can be linked, the plan is typed text and cannot', async () => {
+    const h = await mount(S);
+    assertDeepEqual(h.vm().checkSheetTableExport().link, { table: 'checksheet', params: {} });
+    assertEqual(h.vm().planTableExport().link, undefined);
+  });
+});

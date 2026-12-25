@@ -1,6 +1,7 @@
 /** Data collection plan: both tables and the tree. */
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
-import { checkSheetTable, planTable, toRows, toTree } from '../../../js/modules/data-collection-plan/io/export.js';
+import { checkSheetTable } from '../../../js/modules/data-collection-plan/domain/tables.js';
+import { planTable, toRows, toTree } from '../../../js/modules/data-collection-plan/io/export.js';
 import { S } from './fixtures.js';
 
 const t = (/** @type {string} */ key, /** @type {any} */ p) => (p ? `${key} ${p.n}` : key);

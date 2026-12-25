@@ -7,6 +7,7 @@
  * of the number inputs.
  */
 import { createModule } from '../../../core/template-module.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import { clearRejection, markRejection } from '../../../core/param-input.js';
 import descriptor from '../module.js';
 import { UiState } from './state.js';
@@ -14,7 +15,8 @@ import { handoverTasks, handoverView } from './handover.js';
 import { categoryReorder, itemReorder } from '../interaction/reorder.js';
 import { State, MAX_CATEGORIES, MAX_COLUMNS, MAX_COUNT, MAX_ITEMS } from '../domain/model.js';
 import { bundles, cellKey, countOf } from '../domain/tally.js';
-import { checkSheetTable, planTable, toRows, toTree } from '../io/export.js';
+import { checkSheetTable } from '../domain/tables.js';
+import { planTable, toRows, toTree } from '../io/export.js';
 
 /**
  * What `read()` of this module returns.
@@ -116,7 +118,10 @@ export default createModule({
       /** The plan for the table menu. */
       planTableExport() { return planTable(this.model, this.t); },
       /** The check sheet for the table menu. */
-      checkSheetTableExport() { return checkSheetTable(this.model, this.t); },
+      checkSheetTableExport() {
+        const table = linkable(checkSheetTable(this.model, this.t), { table: 'checksheet', params: {} });
+        return table && { ...table, linked: checkSheetTable(this.model, this.t, true) };
+      },
 
       // ─── Handlers ─────────────────────────────────────────
       /**

@@ -378,3 +378,13 @@ suite('risk-register view — barriers of the charter', () => {
     unmountAll();
   });
 });
+
+suite('risk-register view — table menu', () => {
+  test('the list can be linked; its linked form always has the residual columns', async () => {
+    const h = await mount(FULL);
+    const table = h.vm().riskTableExport();
+    assertDeepEqual(table.link, { table: 'risks', params: {} });
+    assertDeepEqual([table.columns.length, table.linked.columns.length], [8, 11]);
+    unmountAll();
+  });
+});

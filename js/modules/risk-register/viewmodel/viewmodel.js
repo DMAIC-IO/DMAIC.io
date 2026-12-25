@@ -6,13 +6,15 @@
  * and matrix cells, the hints and the button that adds a risk.
  */
 import { createModule } from '../../../core/template-module.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { UiState } from './state.js';
 import { barriersView } from './barriers.js';
 import { deepenTasks, deepenView } from './deepen.js';
 import { handoverTasks, handoverView } from './handover.js';
 import { State, MAX_RISKS } from '../domain/model.js';
-import { riskTable, toRows, toTree } from '../io/export.js';
+import { riskTable } from '../domain/tables.js';
+import { toRows, toTree } from '../io/export.js';
 
 /** @typedef {import('../domain/assessment.js').RiskResult} RiskResult */
 /** @typedef {import('../domain/assessment.js').Cell} Cell */
@@ -78,7 +80,10 @@ export default createModule({
 
     // ─── Table export and handlers ────────────────────────
     /** The risks for the table menu. */
-    riskTableExport() { return riskTable(this.model, this.t); },
+    riskTableExport() {
+      const table = linkable(riskTable(this.model, this.t), { table: 'risks', params: {} });
+      return table && { ...table, linked: riskTable(this.model, this.t, true) };
+    },
     get isFull() { return this.model.risks.length >= MAX_RISKS; },
     get addTitle() { return this.isFull ? this.t('maxRisks') : ''; },
     /** Append a risk and focus its name. */

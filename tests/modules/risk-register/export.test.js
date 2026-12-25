@@ -2,7 +2,8 @@
 import { suite, test, assertDeepEqual, assertEqual } from '../../test-utils.js';
 import { checkTableDescriptor } from '../../../js/core/table-export/descriptor.js';
 import { State } from '../../../js/modules/risk-register/domain/model.js';
-import { riskTable, toRows, toTree } from '../../../js/modules/risk-register/io/export.js';
+import { riskTable } from '../../../js/modules/risk-register/domain/tables.js';
+import { toRows, toTree } from '../../../js/modules/risk-register/io/export.js';
 import { FULL, withRisk } from './fixtures.js';
 
 const t = (/** @type {string} */ key, /** @type {any} */ p) => (p?.n ? `${key} ${p.n}` : key);
