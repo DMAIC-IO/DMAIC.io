@@ -104,7 +104,7 @@
       "help": "Welche Empfänger schon geantwortet haben; daraus folgt der Status nicht verschickt, verschickt oder beantwortet."
     },
     "transfers": {
-      "help": "Was schon übergeben wurde: die in den VoC-Baum übernommenen Antworten (responseKeys), die Bedürfnisse aus Bewertungszeilen (needs) und je Kano-Frage die Kano-Instanz, an die sie geht (instanceId), dazu je Kano-Instanz die dort angelegten Merkmale und Befragten (byInstance)."
+      "help": "Was schon übergeben wurde: die in den VoC-Baum übernommenen Antworten (responseKeys), die Bedürfnisse aus Bewertungszeilen (needs), die Kano-Zeilen aus Knoten des VoC-Baums (nodes) und je Kano-Frage die Kano-Instanz, an die sie geht (instanceId), dazu je Kano-Instanz die dort angelegten Merkmale und Befragten (byInstance)."
     },
     "ui": {
       "help": "Die Einstellungen der Auswertung: der Filter (Frage und Option oder leer), die Gruppierung (Einfachauswahl-Frage oder leer) und ob der Bericht bei Freitexten Namen nennt (reportWithNames; bei einem anonymen Fragebogen ohne Wirkung). Setzbar über instance.set.",
@@ -414,6 +414,14 @@
         "questionId": "Die Bewertungsfrage.",
         "needs": "Je Zeile rowId, die Instanz des Baums (instanceId), vocId, needId und der übergebene Text (text).",
         "command": "Das Kommando als ein Objekt mit questionId und needs."
+      }
+    },
+    "takeTreeNodes": {
+      "help": "Knoten des VoC-Baums (Bedürfnisse, Treiber oder Anforderungen) als Zeilen einer Kano-Frage übernehmen. Wiederholt entsteht keine Zeile doppelt; ein umbenannter Knoten ändert seine Zeile nur, solange sie hier nicht bearbeitet und der Fragebogen nicht exportiert, verschickt oder beantwortet wurde. Liefert die Zahlen added, updated, unchanged und kept (Wortlaut beibehalten).",
+      "params": {
+        "questionId": "Die Kano-Frage.",
+        "nodes": "Je Knoten die Instanz des Baums (instanceId), die id des Knotens (nodeId) und sein Text (text, nicht leer); jeder Knoten einmal. Im Dialog wählt die Ebene, welche Knoten zur Auswahl stehen.",
+        "command": "Das Kommando als ein Objekt mit questionId und nodes."
       }
     },
     "buildSurveyFile": {

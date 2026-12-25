@@ -53,6 +53,19 @@ suite('survey-builder: questionnaire of release 2.14.0', () => {
     assertEqual(m.importResponse({ json: RELEASE.answerFile, fileName: 'a.json' }).status, 'ok');
   });
 
+  test('tree nodes as Kano rows change no row, answer or wording of the old questionnaire', () => {
+    const m = SurveyModel.fromJSON(copy(RELEASE.state));
+    const old = copy(m.toJSON());
+    const questionId = m.addQuestion({ sectionId: m.survey.sections[0].id, type: 'kano' });
+    m.takeTreeNodes({ questionId, nodes: [{ instanceId: 'T', nodeId: 'n1', text: 'Lieferzeit' }] });
+    const now = copy(m.toJSON());
+    now.survey.sections[0].questions = now.survey.sections[0].questions.filter((q) => q.id !== questionId);
+    assertDeepEqual(now.survey, old.survey);
+    assertDeepEqual(now.responses, old.responses);
+    assertEqual(m.nextExportVersion, old.survey.version + 1);
+    assertEqual(m.importResponse({ json: RELEASE.answerFile, fileName: 'a.json' }).status, 'ok');
+  });
+
   test('the runner in the old file, the current one and the evaluation decide alike for every answer', () => {
     const old = new Function(`return (${source});`)()(definition, {}, { logicOnly: true });
     const now = runSurvey(definition, {}, { logicOnly: true });

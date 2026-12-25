@@ -6,8 +6,9 @@
  * hold a source and an option and how they combine, the target
  * while something is moved (interaction/reorder.js), the expanded responses, the open ranking,
  * the free texts and the rating rows ticked for the VoC tree, a counter that renews the list of
- * Kano instances, and the stakeholders on offer as recipients with those
- * ticked.
+ * Kano instances, the stakeholders on offer as recipients with those
+ * ticked, and the VoC trees on offer for a Kano question with the level shown
+ * and the nodes ticked.
  */
 import { defineState, list, object, oneOf, text, boolean, number, unchecked } from '../../../core/model.js';
 
@@ -24,4 +25,9 @@ export const UiState = defineState({
   hasStakeholders: boolean(),
   stakeholders: list(unchecked()),
   pickedStakeholders: list(text()),
+  hasTrees: boolean(),
+  nodeQuestionId: text(),
+  nodeTrees: list(unchecked()),
+  nodeLevel: oneOf(['need', 'driver', 'req']),
+  pickedNodes: list(text()),
 });

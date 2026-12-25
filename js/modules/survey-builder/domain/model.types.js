@@ -7,7 +7,7 @@
  * @property {Array<{ id: string, name: string, organisation: string, group: string, email: string, note: string, sentAt: string|null, sentVersion: number|null }>} recipients
  * @property {Array<{ id: string, surveyVersion: number, recipientId: string|null, viaRecipient: boolean, submittedAt: string, answers: Record<string, { option?: string, ids?: string[], other?: string|null, ratings?: Record<string, 1|2|3|4|5|'na'>, kano?: Record<string, { f: number|null, d: number|null, w: number|null }>, text?: string }> }>} responses
  * @property {string[]} answeredRecipientIds
- * @property {{ kano: Record<string, { instanceId: string|null, byInstance: Record<string, { itemIds: string[], respondentIds: string[] }>, legacy?: boolean }>, vocTree: { responseKeys: string[], needs?: { questionId: string, rowId: string, instanceId: string, vocId: string, needId: string, text: string }[] } }} transfers
+ * @property {{ kano: Record<string, { instanceId: string|null, byInstance: Record<string, { itemIds: string[], respondentIds: string[] }>, legacy?: boolean }>, vocTree: { responseKeys: string[], needs?: { questionId: string, rowId: string, instanceId: string, vocId: string, needId: string, text: string }[], nodes?: { questionId: string, rowId: string, instanceId: string, nodeId: string, text: string }[] } }} transfers
  * @property {{ filter: { questionId: string, optionId: string }|null, groupBy: string|null, reportWithNames: boolean }} ui
  * @property {boolean} dirtyStructure
  * @property {boolean} exportedOnce
@@ -229,6 +229,12 @@
  */
 
 /**
+ * @typedef {object} TakeTreeNodesCommand
+ * @property {string} questionId
+ * @property {{ instanceId: string, nodeId: string, text: string }[]} nodes
+ */
+
+/**
  * @typedef {SurveyModelFields & SurveyModelView & {
  *   setHeader(cmd: SetHeaderCommand): void,
  *   setSurveyLanguage(cmd: SetSurveyLanguageCommand): void,
@@ -266,7 +272,8 @@
  *   setKanoTransfer(cmd: SetKanoTransferCommand): void,
  *   markVocTaken(cmd: MarkVocTakenCommand): void,
  *   recordNeeds(cmd: RecordNeedsCommand): void,
- *   execute(cmd: ({ type: 'setHeader' } & SetHeaderCommand) | ({ type: 'setSurveyLanguage' } & SetSurveyLanguageCommand) | ({ type: 'setAnonymous' } & SetAnonymousCommand) | ({ type: 'addSection' } & AddSectionCommand) | ({ type: 'setSectionField' } & SetSectionFieldCommand) | ({ type: 'moveSection' } & MoveSectionCommand) | ({ type: 'placeSection' } & PlaceSectionCommand) | ({ type: 'removeSection' } & RemoveSectionCommand) | ({ type: 'addQuestion' } & AddQuestionCommand) | ({ type: 'moveQuestion' } & MoveQuestionCommand) | ({ type: 'placeQuestion' } & PlaceQuestionCommand) | ({ type: 'removeQuestion' } & RemoveQuestionCommand) | ({ type: 'setQuestionField' } & SetQuestionFieldCommand) | ({ type: 'setQuestionFlag' } & SetQuestionFlagCommand) | ({ type: 'changeQuestionType' } & ChangeQuestionTypeCommand) | ({ type: 'addItem' } & AddItemCommand) | ({ type: 'setItemField' } & SetItemFieldCommand) | ({ type: 'moveItem' } & MoveItemCommand) | ({ type: 'placeItem' } & PlaceItemCommand) | ({ type: 'removeItem' } & RemoveItemCommand) | ({ type: 'setConditions' } & SetConditionsCommand) | ({ type: 'markExported' } & MarkExportedCommand) | ({ type: 'addRecipient' } & AddRecipientCommand) | ({ type: 'importRecipients' } & ImportRecipientsCommand) | ({ type: 'setRecipientField' } & SetRecipientFieldCommand) | ({ type: 'removeRecipient' } & RemoveRecipientCommand) | ({ type: 'markSent' } & MarkSentCommand) | ({ type: 'markAllSent' } & MarkAllSentCommand) | ({ type: 'importResponse' } & ImportResponseCommand) | ({ type: 'removeResponse' } & RemoveResponseCommand) | ({ type: 'setFilter' } & SetFilterCommand) | ({ type: 'setGroupBy' } & SetGroupByCommand) | ({ type: 'setKanoTarget' } & SetKanoTargetCommand) | ({ type: 'setKanoTransfer' } & SetKanoTransferCommand) | ({ type: 'markVocTaken' } & MarkVocTakenCommand) | ({ type: 'recordNeeds' } & RecordNeedsCommand)): unknown,
+ *   takeTreeNodes(cmd: TakeTreeNodesCommand): { added: number, updated: number, unchanged: number, kept: number },
+ *   execute(cmd: ({ type: 'setHeader' } & SetHeaderCommand) | ({ type: 'setSurveyLanguage' } & SetSurveyLanguageCommand) | ({ type: 'setAnonymous' } & SetAnonymousCommand) | ({ type: 'addSection' } & AddSectionCommand) | ({ type: 'setSectionField' } & SetSectionFieldCommand) | ({ type: 'moveSection' } & MoveSectionCommand) | ({ type: 'placeSection' } & PlaceSectionCommand) | ({ type: 'removeSection' } & RemoveSectionCommand) | ({ type: 'addQuestion' } & AddQuestionCommand) | ({ type: 'moveQuestion' } & MoveQuestionCommand) | ({ type: 'placeQuestion' } & PlaceQuestionCommand) | ({ type: 'removeQuestion' } & RemoveQuestionCommand) | ({ type: 'setQuestionField' } & SetQuestionFieldCommand) | ({ type: 'setQuestionFlag' } & SetQuestionFlagCommand) | ({ type: 'changeQuestionType' } & ChangeQuestionTypeCommand) | ({ type: 'addItem' } & AddItemCommand) | ({ type: 'setItemField' } & SetItemFieldCommand) | ({ type: 'moveItem' } & MoveItemCommand) | ({ type: 'placeItem' } & PlaceItemCommand) | ({ type: 'removeItem' } & RemoveItemCommand) | ({ type: 'setConditions' } & SetConditionsCommand) | ({ type: 'markExported' } & MarkExportedCommand) | ({ type: 'addRecipient' } & AddRecipientCommand) | ({ type: 'importRecipients' } & ImportRecipientsCommand) | ({ type: 'setRecipientField' } & SetRecipientFieldCommand) | ({ type: 'removeRecipient' } & RemoveRecipientCommand) | ({ type: 'markSent' } & MarkSentCommand) | ({ type: 'markAllSent' } & MarkAllSentCommand) | ({ type: 'importResponse' } & ImportResponseCommand) | ({ type: 'removeResponse' } & RemoveResponseCommand) | ({ type: 'setFilter' } & SetFilterCommand) | ({ type: 'setGroupBy' } & SetGroupByCommand) | ({ type: 'setKanoTarget' } & SetKanoTargetCommand) | ({ type: 'setKanoTransfer' } & SetKanoTransferCommand) | ({ type: 'markVocTaken' } & MarkVocTakenCommand) | ({ type: 'recordNeeds' } & RecordNeedsCommand) | ({ type: 'takeTreeNodes' } & TakeTreeNodesCommand)): unknown,
  *   toJSON(): object,
  *   hasContent(): boolean,
  *   readonly context: import('../../../core/model.js').ModelContext,

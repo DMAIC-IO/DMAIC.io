@@ -465,6 +465,13 @@
   gap: var(--spacing-md);
 }
 
+.survey-builder__import-levels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
 .survey-builder__import-options {
   max-height: 40vh;
   overflow-y: auto;

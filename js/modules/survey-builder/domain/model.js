@@ -31,6 +31,8 @@ import { isRecipientSent } from './recipients.js';
 import { resultsSnapshot } from './results.js';
 import { recipientName } from './labels.js';
 import { from0 } from './migrations.js';
+import { countOutcomes, planLinks } from './handover/links.js';
+import { nodeKey } from './handover/nodes.js';
 
 /** Schalter einer Frage; welche eine Frage hat, hängt vom Typ ab (`emptyQuestion`). */
 export const QUESTION_FLAGS = Object.freeze(['required', 'other', 'noAnswer', 'importance', 'multiline']);
@@ -260,6 +262,8 @@ export class SurveyModel extends defineModel({
         responseKeys: list(text()),
         // Rating rows handed over as needs; absent until first used.
         needs: list(object({ questionId: text(), rowId: text(), instanceId: text(), vocId: text(), needId: text(), text: text() }), { optional: true }),
+        // Tree nodes taken over as rows of a Kano question; absent until first used.
+        nodes: list(object({ questionId: text(), rowId: text(), instanceId: text(), nodeId: text(), text: text() }), { optional: true }),
       }),
     }),
     ui: object({
@@ -708,6 +712,48 @@ export class SurveyModel extends defineModel({
         this.transfers = { ...this.transfers, vocTree: { ...vocTree, needs: [...kept, ...needs.map((n) => ({ questionId, ...n }))] } };
       },
     }),
+    takeTreeNodes: command({
+      params: {
+        questionId: text(),
+        nodes: list(object({
+          instanceId: text({ nonEmpty: true }), nodeId: text({ nonEmpty: true }), text: text({ trim: true, nonEmpty: true }),
+        })),
+      },
+      returns: object({
+        added: number({ integer: true }), updated: number({ integer: true }), unchanged: number({ integer: true }), kept: number({ integer: true }),
+      }),
+      run({ questionId, nodes }) {
+        this._requireKanoQuestion(questionId);
+        const keys = nodes.map(nodeKey);
+        keys.forEach((key, i) => requireForm(`nodes[${i}]`, nodes[i].nodeId, keys.indexOf(key) === i, 'every node once'));
+        const { rows } = this.question(questionId);
+        const { vocTree } = this.transfers;
+        const markers = this._liveMarkers(vocTree.nodes);
+        const links = planLinks({
+          sources: nodes.map((n, i) => ({ key: keys[i], text: n.text })),
+          targets: rows,
+          markers: markers.filter((m) => m.questionId === questionId).map((m) => ({ key: nodeKey(m), id: m.rowId, text: m.text })),
+          frozen: this.leftTheHouse,
+        });
+        /** @type {typeof markers} */
+        const written = [];
+        links.forEach(({ text: name, outcome, id, mark }, i) => {
+          const rowId = id ?? uid();
+          if (outcome === 'added') {
+            rows.push({ id: rowId, text: name });
+            this.dirtyStructure = true;
+          }
+          if (outcome === 'updated') rows.find((r) => r.id === rowId).text = name;
+          if (mark) written.push({ questionId, rowId, instanceId: nodes[i].instanceId, nodeId: nodes[i].nodeId, text: name });
+        });
+        if (written.length > 0) {
+          const replaced = new Set(written.map(nodeKey));
+          const kept = markers.filter((m) => m.questionId !== questionId || !replaced.has(nodeKey(m)));
+          this.transfers = { ...this.transfers, vocTree: { ...vocTree, nodes: [...kept, ...written] } };
+        }
+        return countOutcomes(links);
+      },
+    }),
   },
   derived: {
     /**
@@ -816,15 +862,18 @@ export class SurveyModel extends defineModel({
 
   // ─── Versand und Version ───────────────────────────────
 
+  /** @returns {boolean} der Fragebogen hat das Haus verlassen: exportiert, verschickt oder beantwortet */
+  get leftTheHouse() {
+    return this.exportedOnce || this.responses.length > 0 || this.recipients.some((r) => r.sentAt);
+  }
+
   /**
    * Die Version, die der nächste Export trägt: eins höher nur, wenn sich der
-   * Aufbau geändert hat, nachdem der Fragebogen das Haus verlassen hat
-   * (exportiert, verschickt oder beantwortet).
+   * Aufbau geändert hat, nachdem der Fragebogen das Haus verlassen hat (`leftTheHouse`).
    * @returns {number}
    */
   get nextExportVersion() {
-    const leftTheHouse = this.exportedOnce || this.responses.length > 0 || this.recipients.some((r) => r.sentAt);
-    return this.dirtyStructure && leftTheHouse ? this.survey.version + 1 : this.survey.version;
+    return this.dirtyStructure && this.leftTheHouse ? this.survey.version + 1 : this.survey.version;
   }
 
   /** @param {string} id Empfänger-id @returns {'not-sent'|'sent'|'answered'} */

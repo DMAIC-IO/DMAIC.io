@@ -1,11 +1,12 @@
 /**
- * Survey builder: rating rows become needs of the VoC tree — the comparison
- * of texts and markers (every row of the outcome table), the stack and the
- * marker command.
+ * Survey builder: the link to the VoC tree in both directions — the comparison
+ * of texts and markers (every row of the outcome table), rating rows as needs
+ * (stack, marker command) and tree nodes as rows of a Kano question.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertThrows } from '../../test-utils.js';
 import { planLinks } from '../../../js/modules/survey-builder/domain/handover/links.js';
 import { planRatingNeeds, ratingNeedStack } from '../../../js/modules/survey-builder/domain/handover/needs.js';
+import { LEVELS, treeNodes, preselectedNodes } from '../../../js/modules/survey-builder/domain/handover/nodes.js';
 import { SurveyModel } from '../../../js/modules/survey-builder/domain/model.js';
 import { MIXED, copy, load } from './cases.js';
 
@@ -153,5 +154,131 @@ suite('survey-builder: recordNeeds', () => {
     const before = JSON.stringify([m.survey, m.dirtyStructure]);
     m.recordNeeds({ questionId: 'q3', needs: [rec(rowsOf(m)[0], 'n1')] });
     assertEqual(JSON.stringify([m.survey, m.dirtyStructure]), before);
+  });
+});
+
+const REQ = { id: 'q1', text: ' 24 h ', target: '', measure: '' };
+const FULL = [
+  { id: 'v1', text: 'Too slow', source: '', needs: [
+    { id: 'n1', text: ' Speed ', drivers: [{ id: 'd1', text: 'Shipping', type: 'ctq', requirements: [REQ] }] },
+    { id: 'n2', text: '  ', drivers: [{ id: 'd2', text: 'Tracking', type: 'ctd', requirements: [] }] },
+  ] },
+];
+
+suite('survey-builder: nodes of the VoC tree on offer', () => {
+  const at = (level, trees = [{ instanceId: 'T', label: 'Tree 1', vocs: FULL }]) => treeNodes(trees, level).map((n) => [n.nodeId, n.text, n.path]);
+
+  test('every level with its path; nodes without a text are left out', () => {
+    assertDeepEqual([...LEVELS], ['need', 'driver', 'req']);
+    assertDeepEqual(at('need'), [['n1', 'Speed', 'Too slow']]);
+    assertDeepEqual(at('driver'), [['d1', 'Shipping', 'Too slow › Speed'], ['d2', 'Tracking', 'Too slow']]);
+    assertDeepEqual(at('req'), [['q1', '24 h', 'Too slow › Speed › Shipping']]);
+  });
+
+  test('with several trees the path starts with the tree, and equal ids stay apart', () => {
+    const nodes = treeNodes([{ instanceId: 'A', label: 'Tree 1', vocs: FULL }, { instanceId: 'B', label: 'Tree 2', vocs: FULL }], 'need');
+    assertDeepEqual(nodes.map((n) => n.path), ['Tree 1 › Too slow', 'Tree 2 › Too slow']);
+    assertEqual(new Set(nodes.map((n) => n.key)).size, 2);
+  });
+
+  test('preselected: all up to 20 at first, none above, none once something was taken over', () => {
+    const nodes = (n) => Array.from({ length: n }, (_, i) => ({ key: `k${i}` }));
+    assertEqual(preselectedNodes(nodes(20), []).length, 20);
+    assertEqual(preselectedNodes(nodes(21), []).length, 0);
+    assertDeepEqual(preselectedNodes(nodes(3), ['k1']), []);
+  });
+});
+
+suite('survey-builder: takeTreeNodes', () => {
+  const node = (nodeId, text, instanceId = 'T') => ({ instanceId, nodeId, text });
+  const counts = (added, updated, unchanged, kept) => ({ added, updated, unchanged, kept });
+  /** MIXED without responses and never exported: still in the house. */
+  const inHouse = () => load({ ...copy(MIXED), responses: [], recipients: [], exportedOnce: false, dirtyStructure: false });
+  const texts = (m) => m.question('q4').rows.map((r) => r.text);
+  const take = (m, ...nodes) => m.takeTreeNodes({ questionId: 'q4', nodes });
+
+  test('nodes become rows at the end, with a marker; repeating adds nothing', () => {
+    const m = inHouse();
+    const before = texts(m);
+    assertDeepEqual(take(m, node('n1', ' Speed '), node('n2', 'Tidy')), counts(2, 0, 0, 0));
+    assertDeepEqual(texts(m), [...before, 'Speed', 'Tidy']);
+    assertEqual(m.dirtyStructure, true);
+    const rows = m.question('q4').rows.slice(-2);
+    assertDeepEqual(m.toJSON().transfers.vocTree.nodes, [
+      { questionId: 'q4', rowId: rows[0].id, instanceId: 'T', nodeId: 'n1', text: 'Speed' },
+      { questionId: 'q4', rowId: rows[1].id, instanceId: 'T', nodeId: 'n2', text: 'Tidy' },
+    ]);
+    assertDeepEqual(take(m, node('n1', 'Speed'), node('n2', 'Tidy')), counts(0, 0, 2, 0));
+    assertEqual(texts(m).length, before.length + 2);
+    assertDeepEqual(SurveyModel.fromJSON(copy(m.toJSON())).toJSON(), m.toJSON());
+  });
+
+  test('a typed row with the same text is taken as the row of the node', () => {
+    const m = inHouse();
+    const [first] = texts(m);
+    m.dirtyStructure = false;
+    assertDeepEqual(take(m, node('n1', first)), counts(0, 0, 1, 0));
+    assertEqual(m.toJSON().transfers.vocTree.nodes.length, 1);
+    assertEqual(m.dirtyStructure, false, 'no new row, no new version');
+  });
+
+  test('a renamed node renames its row, unless the row was edited here', () => {
+    const m = inHouse();
+    take(m, node('n1', 'Speed'), node('n2', 'Tidy'));
+    const [, tidy] = m.question('q4').rows.slice(-2);
+    m.setItemField({ questionId: 'q4', itemId: tidy.id, field: 'text', value: 'By hand' });
+    assertDeepEqual(take(m, node('n1', 'Fast'), node('n2', 'Neat')), counts(0, 1, 0, 1));
+    assertDeepEqual(texts(m).slice(-2), ['Fast', 'By hand']);
+  });
+
+  test('a questionnaire that is out keeps its wording and its version; a new row raises it', () => {
+    const outs = [
+      (m) => { m.exportedOnce = true; },
+      (m) => { m.recipients.push({ id: 'p', name: 'A', organisation: '', group: '', email: '', note: '', sentAt: '2026-01-01', sentVersion: 1 }); },
+      (m) => { m.responses.push(copy(MIXED.responses[0])); },
+    ];
+    for (const leave of outs) {
+      const m = inHouse();
+      take(m, node('n1', 'Speed'));
+      m.dirtyStructure = false;
+      leave(m);
+      const { version } = m.survey;
+      assertDeepEqual(take(m, node('n1', 'Fast')), counts(0, 0, 0, 1));
+      assertEqual(texts(m).at(-1), 'Speed');
+      assertEqual(m.nextExportVersion, version);
+      take(m, node('n3', 'New'));
+      assertEqual(m.nextExportVersion, version + 1);
+    }
+  });
+
+  test('a deleted row comes back when its node is taken again', () => {
+    const m = inHouse();
+    take(m, node('n1', 'Speed'));
+    m.removeItem({ questionId: 'q4', itemId: m.question('q4').rows.at(-1).id });
+    assertDeepEqual(take(m, node('n1', 'Speed')), counts(1, 0, 0, 0));
+    assertEqual(m.toJSON().transfers.vocTree.nodes.length, 1, 'the stale marker is gone');
+  });
+
+  test('equal node ids of two trees and equal texts give a row each', () => {
+    const m = inHouse();
+    assertDeepEqual(take(m, node('n1', 'Speed', 'A'), node('n1', 'Speed', 'B')), counts(2, 0, 0, 0));
+  });
+
+  test('rejects another question type, a node listed twice, empty text and ids', () => {
+    const m = inHouse();
+    const before = JSON.stringify(m.toJSON());
+    assertThrows(() => m.takeTreeNodes({ questionId: 'q3', nodes: [node('n', 'x')] }), /questionId/);
+    assertThrows(() => take(m, node('n', 'x'), node('n', 'y')), /nodes\[1\]/);
+    for (const bad of [node('n', ' '), node('', 'x'), node('n', 'x', '')]) assertThrows(() => take(m, bad), /nodes/);
+    assertEqual(JSON.stringify(m.toJSON()), before);
+  });
+
+  test('markers of both directions keep each other', () => {
+    const m = inHouse();
+    m.recordNeeds({ questionId: 'q3', needs: [{ rowId: 'r1', instanceId: 'T', vocId: 'v', needId: 'n', text: 'x' }] });
+    take(m, node('n1', 'Speed'));
+    m.recordNeeds({ questionId: 'q3', needs: [] });
+    const { needs, nodes } = m.toJSON().transfers.vocTree;
+    assertDeepEqual([needs.length, nodes.length], [1, 1]);
   });
 });

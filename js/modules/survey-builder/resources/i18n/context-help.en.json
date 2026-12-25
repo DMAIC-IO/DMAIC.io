@@ -104,7 +104,7 @@
       "help": "Which recipients have answered; this gives the status not sent, sent or answered."
     },
     "transfers": {
-      "help": "What was handed over: the answers taken into the VoC tree (responseKeys), the needs from rating rows (needs) and per Kano question the Kano instance it goes to (instanceId), plus per Kano instance the features and respondents created there (byInstance)."
+      "help": "What was handed over: the answers taken into the VoC tree (responseKeys), the needs from rating rows (needs), the Kano rows from nodes of the VoC tree (nodes) and per Kano question the Kano instance it goes to (instanceId), plus per Kano instance the features and respondents created there (byInstance)."
     },
     "ui": {
       "help": "The settings of the results: the filter (question and option, or empty), the grouping (single choice question or empty) and whether the report names the authors of free texts (reportWithNames; no effect for an anonymous questionnaire). Settable via instance.set.",
@@ -414,6 +414,14 @@
         "questionId": "The rating question.",
         "needs": "Per row the rowId, the instance of the tree (instanceId), vocId, needId and the text handed over (text).",
         "command": "The command as one object with questionId and needs."
+      }
+    },
+    "takeTreeNodes": {
+      "help": "Take nodes of the VoC tree (needs, drivers or requirements) over as rows of a Kano question. Repeating adds no row twice; a renamed node changes its row only while it was not edited here and the questionnaire was not exported, sent or answered. Returns the numbers added, updated, unchanged and kept (wording kept).",
+      "params": {
+        "questionId": "The Kano question.",
+        "nodes": "Per node the instance of the tree (instanceId), the id of the node (nodeId) and its text (text, not empty); every node once. In the dialog the level decides which nodes are on offer.",
+        "command": "The command as one object with questionId and nodes."
       }
     },
     "buildSurveyFile": {

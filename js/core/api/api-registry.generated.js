@@ -34729,6 +34729,31 @@ export const API_REGISTRY = {
           }
         }
       },
+      "takeTreeNodes": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "{ added: number, updated: number, unchanged: number, kept: number }",
+        "help": "",
+        "keysOf": "takeTreeNodes",
+        "keysHelp": "actions.takeTreeNodes.params",
+        "keys": {
+          "questionId": {
+            "type": "string",
+            "help": ""
+          },
+          "nodes": {
+            "type": "{ instanceId: string, nodeId: string, text: string }[]",
+            "help": ""
+          }
+        }
+      },
       "ratingToNeeds": {
         "target": "asyncTask",
         "params": [
@@ -35001,7 +35026,7 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "transfers": {
-        "type": "{ kano: Record<string, { instanceId: string|null, byInstance: Record<string, { itemIds: string[], respondentIds: string[] }>, legacy?: boolean }>, vocTree: { responseKeys: string[], needs?: { questionId: string, rowId: string, instanceId: string, vocId: string, needId: string, text: string }[] } }",
+        "type": "{ kano: Record<string, { instanceId: string|null, byInstance: Record<string, { itemIds: string[], respondentIds: string[] }>, legacy?: boolean }>, vocTree: { responseKeys: string[], needs?: { questionId: string, rowId: string, instanceId: string, vocId: string, needId: string, text: string }[], nodes?: { questionId: string, rowId: string, instanceId: string, nodeId: string, text: string }[] } }",
         "help": "",
         "bulk": false
       },

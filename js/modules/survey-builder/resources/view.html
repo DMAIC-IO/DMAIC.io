@@ -184,6 +184,12 @@
                                 x-command="addItem" :data-arg-question-id="q.id">
                           <span class="icon icon--sm" data-icon="action.add" aria-hidden="true"></span><span x-text="t('addItem')"></span>
                         </button>
+                        <template x-if="q.type === 'kano'">
+                          <button class="btn btn--sm btn--secondary" type="button" data-ref="treeNodes" data-help-key="modules.survey-builder.actions.takeTreeNodes.help"
+                                  :disabled="nodesBlocked !== null" :title="nodesBlocked" @click="openTreeNodes(q.id)">
+                            <span class="icon icon--sm" data-icon="module.voc-ctx-tree" aria-hidden="true"></span><span x-text="t('treeNodes')"></span>
+                          </button>
+                        </template>
                       </div>
                     </template>
                   </div>
@@ -738,6 +744,35 @@
             </span>
             <span class="survey-builder__import-detail" x-show="o.known" x-text="t('stakeholderKnown')"></span>
           </label>
+        </template>
+      </div>
+    </div>
+
+    <!-- Form of the dialog with the nodes of the VoC tree, lent the same way. -->
+    <div class="survey-builder__import" x-ref="treeNodesForm">
+      <p class="survey-builder__hint" x-text="t('nodesHint')"></p>
+      <div class="survey-builder__import-levels" role="radiogroup" :aria-label="t('nodeLevel')">
+        <span data-help-key="modules.survey-builder.actions.takeTreeNodes.params.nodes" x-text="t('nodeLevel')"></span>
+        <template x-for="l in nodeLevels" :key="l">
+          <label class="field-check" data-help-key="">
+            <input type="radio" :name="nodeLevelGroup" :value="l" :checked="isNodeLevel(l)" @change="showNodeLevel(l)">
+            <span x-text="nodeLevelLabel(l)"></span>
+          </label>
+        </template>
+      </div>
+      <div class="survey-builder__import-options">
+        <p class="survey-builder__hint" data-ref="nodesEmpty" x-show="isNodeLevelEmpty" x-text="t('nodeLevelEmpty')"></p>
+        <template x-for="g in nodeGroups" :key="g.key">
+          <div>
+            <div class="survey-builder__import-detail" data-ref="nodePath" x-text="g.path"></div>
+            <template x-for="n in g.nodes" :key="n.key">
+              <label class="field-check survey-builder__import-option" data-help-key="" :data-tree-node="n.nodeId">
+                <input type="checkbox" :checked="isNodePicked(n)" :disabled="n.known" @change="toggleNode(n)">
+                <span class="survey-builder__import-text" x-text="n.text"></span>
+                <span class="survey-builder__import-detail" x-show="n.known" x-text="t('nodeKnown')"></span>
+              </label>
+            </template>
+          </div>
         </template>
       </div>
     </div>
