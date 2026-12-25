@@ -34,6 +34,7 @@ import {
   evopOf, evopCycles, runsOf,
 } from './read.js';
 import { splitPlotOf } from './split-plot.js';
+import { blockingOf } from './blocks.js';
 
 /** The design-type modules with their own helpers (the registry type knows only the common ones). */
 const frac = /** @type {any} */ (fracType);
@@ -322,6 +323,15 @@ function startPhase(m, recenter) {
  */
 
 /**
+ * The blocks of a design and what they give up.
+ * @typedef {object} Blocking
+ * @property {number} blocks blocks over all replicates
+ * @property {number} runsPerBlock runs per block
+ * @property {string[]} twoFactor two-factor interactions that cannot be estimated, as letters ("AB")
+ * @property {string[]} higher interactions of three factors, and of more where a block effect has no shorter one
+ */
+
+/**
  * The dispersion analysis of the chosen response, or `{ noReplicates: true }`
  * when the design has replicates but too few per point.
  * @typedef {object} Dispersion
@@ -361,6 +371,7 @@ export class State extends defineModel({
       centerPoints: boolean(),
       replicates: number({ integer: true, min: 1, max: 10, default: 1 }),
       blockReplicates: boolean({ optional: true }),
+      blocksPerReplicate: number({ integer: true, min: 2, max: 64, optional: true }),
       alphaType: oneOf(['rotatable', 'face-centered', 'spherical']),
       ccdCenterPoints: number({ integer: true, min: 1, max: 100, default: 3 }),
       bbCenterPoints: number({ integer: true, min: 1, max: 100, default: 3 }),
@@ -450,6 +461,7 @@ export class State extends defineModel({
         centerPoints: boolean(),
         replicates: number({ integer: true, min: 1, max: 10, default: 1 }),
         blockReplicates: boolean({ optional: true }),
+        blocksPerReplicate: number({ integer: true, min: 2, max: 64, optional: true }),
         alphaType: oneOf(['rotatable', 'face-centered', 'spherical']),
         ccdCenterPoints: number({ integer: true, min: 1, max: 100, default: 3 }),
         bbCenterPoints: number({ integer: true, min: 1, max: 100, default: 3 }),
@@ -905,7 +917,8 @@ export class State extends defineModel({
      * 'noResponse', 'unnamedResponse', 'noDesignType', 'twoLevelOnly', 'noResolution', 'noPBDesign',
      * 'pbUnavailable', 'bbUnavailable', 'noTaguchiArray', 'tooFewOptimalRuns' or 'source-not-found'; for a split-plot design
      * 'allFactorsHard', 'splitPlotDesignType' or 'splitPlotSmallPlots'; for replicates as blocks
-     * 'blocksNeedReplicates', 'blocksDesignType' or 'blocksProject'; null while valid.
+     * 'blocksNeedReplicates', 'blocksDesignType' or 'blocksProject', for several blocks per replicate also
+     * 'blocksTwoLevelOnly', 'blocksHardFactors' or 'blocksNotPossible'; null while valid.
      * @param {import('../../../core/source-reader.js').Source} src reader of the worksheets
      * @this {import('./model.types.js').StateModel}
      * @returns {string|null}
@@ -953,6 +966,15 @@ export class State extends defineModel({
      * @returns {SplitPlot|null}
      */
     splitPlot(src, d) { return splitPlotOf(this, d.pending); },
+    /**
+     * The blocks of the current design and the interactions they give up; null for a design without
+     * blocks, without a design or while a new one is pending.
+     * @param {import('../../../core/source-reader.js').Source} src reader of the worksheets
+     * @param {any} d other derivations
+     * @this {import('./model.types.js').StateModel}
+     * @returns {Blocking|null}
+     */
+    blocking(src, d) { return blockingOf(this, d.pending); },
     /**
      * State of the bound datasheet: 'none' without a binding or when the sheet is gone, 'bound' while it
      * matches the design and factors, 'stale' after a change of plan or factors (also while pending).

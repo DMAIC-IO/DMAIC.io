@@ -78,7 +78,7 @@ suite('doe-planner tabs: what is missing', () => {
     const onFactors = ['tooFewFactors', 'duplicateFactorNames', 'incompleteFactor', 'noResponse', 'unnamedResponse', 'allFactorsHard'];
     const onDesign = ['noDesignType', 'twoLevelOnly', 'noResolution', 'noPBDesign', 'pbUnavailable', 'bbUnavailable', 'noTaguchiArray',
       'tooFewOptimalRuns', 'source-not-found', 'splitPlotDesignType', 'splitPlotSmallPlots',
-      'blocksNeedReplicates', 'blocksDesignType', 'blocksProject'];
+      'blocksNeedReplicates', 'blocksDesignType', 'blocksProject', 'blocksTwoLevelOnly', 'blocksHardFactors', 'blocksNotPossible'];
     assertDeepEqual({ ...REASON_TABS }, Object.fromEntries([...onFactors.map((r) => [r, 'factors']), ...onDesign.map((r) => [r, 'design'])]));
     const v = await view({ factors: [FACTORS[0], { ...FACTORS[1], name: '' }] });
     for (const lang of ['de', 'en']) {

@@ -1,0 +1,206 @@
+/**
+ * D.Mike — Block Confounding Engine (block-confounding-engine.js)
+ *
+ * Splits a replicate of a two-level design (2^k or 2^(k-p)) into blocks of
+ * equal size. Every split into 2^b blocks gives up 2^b - 1 effects of the
+ * design: they are the differences between the blocks. With the runs as vectors
+ * of base factors over GF(2), those effects are the non-zero elements of a
+ * subspace of dimension b, so all splits can be looked at.
+ *
+ * An effect is a bit mask over the base factors, an interaction a bit mask over
+ * all factors. In a fraction several interactions (the aliases) share an effect
+ * and are given up together.
+ *
+ * No DOM, no state — all functions are stateless and testable.
+ */
+import { shuffle } from './split-plot-engine.js';
+
+/** Fewest runs in a block; with one run no effect is left within a block. */
+export const MIN_BLOCK_SIZE = 2;
+
+/** Most runs in a replicate that is split: the search over all splits stays short up to here. */
+const MAX_RUNS = 128;
+
+/** Longest interaction listed for every block effect; longer ones only when it has none of these. */
+const LISTED_ORDER = 3;
+
+/**
+ * A split of a replicate into blocks.
+ * @typedef {object} BlockSplit
+ * @property {number[]} blockOf - block (0, 1, …) of each run of the replicate
+ * @property {number[][]} confounded - interactions lost to the blocks, each as factor indices, by order:
+ *   all of two and three factors, and the shortest of a block effect that has none of those
+ */
+
+/** @param {number} v @returns {number} number of set bits */
+function bitCount(v) {
+  let n = 0;
+  for (let x = v; x > 0; x &= x - 1) n += 1;
+  return n;
+}
+
+/**
+ * The effect mask of every factor: base factors have one bit, a generated
+ * factor those of the base factors it is the product of.
+ * @param {number[][]} coded - two-level design, its first log2(runs) columns a full factorial
+ * @returns {{ base: number, masks: number[] }}
+ * @throws {Error} when the design is no such design
+ */
+function factorMasks(coded) {
+  const base = Math.log2(coded.length);
+  const k = coded[0]?.length ?? 0;
+  const bits = coded.map((row) => row.slice(0, base).reduce((m, v, i) => (v > 0 ? m | (1 << i) : m), 0));
+  if (!Number.isInteger(base) || base > k || new Set(bits).size !== coded.length || coded.some((row) => row.some((v) => Math.abs(v) !== 1))) {
+    throw new Error('Blocks within a replicate need a two-level full or fractional factorial');
+  }
+  const low = coded[bits.indexOf(0)];
+  const masks = Array.from({ length: k }, (_, j) => {
+    let mask = 0;
+    for (let i = 0; i < base; i++) if (coded[bits.indexOf(1 << i)][j] !== low[j]) mask |= 1 << i;
+    return mask;
+  });
+  const signs = masks.map((mask, j) => low[j] * (-1) ** bitCount(mask));
+  const product = coded.every((row, r) => row.every((v, j) => v === signs[j] * (-1) ** bitCount(masks[j] & ~bits[r])));
+  if (!product) throw new Error('Blocks within a replicate need a two-level full or fractional factorial');
+  return { base, masks };
+}
+
+/**
+ * How many interactions of each order an effect stands for.
+ * @param {{ base: number, masks: number[] }} design
+ * @returns {number[][]} per effect mask the counts by order
+ */
+function aliasCounts({ base, masks }) {
+  const k = masks.length;
+  const counts = Array.from({ length: 1 << base }, () => new Array(k + 1).fill(0));
+  const effects = new Int32Array(1 << k);
+  for (let word = 1; word < 1 << k; word++) {
+    const low = word & -word;
+    effects[word] = effects[word ^ low] ^ masks[31 - Math.clz32(low)];
+    counts[effects[word]][bitCount(word)] += 1;
+  }
+  return counts;
+}
+
+/** @param {number[]} a @param {number[]} b @returns {boolean} a gives up less than b, lower orders first */
+function isBetter(a, b) {
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i];
+  return false;
+}
+
+/**
+ * The block effects of the best split: no main effect, then the fewest
+ * interactions of two factors, of three, and so on. Ties keep the first found.
+ * @param {{ base: number, masks: number[] }} design
+ * @param {number} dimension - log2 of the number of blocks
+ * @returns {{ basis: number[], span: number[] }|null} null when every split gives up a main effect
+ */
+function bestSubspace(design, dimension) {
+  const counts = aliasCounts(design);
+  const orders = design.masks.length + 1;
+  /** @type {{ basis: number[], span: number[], score: number[] }|null} */
+  let best = null;
+  /**
+   * Adds one more generator. Each subspace has one basis in which the leading
+   * bits fall and no vector has a bit at the lead of a later one: it is visited once.
+   * @param {number[]} basis @param {number[]} span non-zero elements @param {number[]} score
+   */
+  const extend = (basis, span, score) => {
+    if (best && !isBetter(score, best.score)) return;
+    if (basis.length === dimension) { best = { basis, span, score }; return; }
+    const missing = dimension - basis.length;
+    const top = basis.length === 0 ? design.base : 31 - Math.clz32(basis[basis.length - 1]);
+    for (let lead = top - 1; lead >= missing - 1; lead--) {
+      if (basis.some((v) => v & (1 << lead))) continue;
+      for (let v = 1 << lead; v < 2 << lead; v++) {
+        const added = [v, ...span.map((s) => s ^ v)];
+        if (added.some((s) => counts[s][1] > 0)) continue;
+        const next = [...score];
+        for (const s of added) for (let o = 0; o < orders; o++) next[o] += counts[s][o];
+        extend([...basis, v], [...span, ...added], next);
+      }
+    }
+  };
+  extend([], [], new Array(orders).fill(0));
+  return best;
+}
+
+/**
+ * The interactions the block effects stand for.
+ * @param {number[]} masks - effect mask per factor
+ * @param {number[]} span - block effects
+ * @returns {number[][]} factor indices, by order and then by factors
+ */
+function lostInteractions(masks, span) {
+  const k = masks.length;
+  const open = new Set(span);
+  const effects = new Set(span);
+  /** @type {number[][]} */
+  const out = [];
+  /** @param {number} order @param {number} from @param {number[]} factors @param {number} effect @param {Set<number>} wanted @param {Set<number>} found */
+  const walk = (order, from, factors, effect, wanted, found) => {
+    if (factors.length === order) {
+      if (wanted.has(effect)) { out.push(factors); found.add(effect); }
+      return;
+    }
+    for (let f = from; f <= k - (order - factors.length); f++) walk(order, f + 1, [...factors, f], effect ^ masks[f], wanted, found);
+  };
+  for (let order = 2; order <= k && (order <= LISTED_ORDER || open.size > 0); order++) {
+    /** @type {Set<number>} */
+    const found = new Set();
+    walk(order, 0, [], 0, order <= LISTED_ORDER ? effects : new Set(open), found);
+    for (const effect of found) open.delete(effect);
+  }
+  return out;
+}
+
+/**
+ * Splits a replicate into blocks so that no main effect and as few low-order
+ * interactions as possible coincide with the differences between the blocks.
+ * @param {number[][]} coded - one replicate of a 2^k or 2^(k-p) design, levels ±1
+ * @param {number} blocks - blocks per replicate, a power of two
+ * @returns {BlockSplit|null} null when there is no such split: not a power of two, fewer than two runs per
+ *   block, more than 128 runs, or a main effect in every split
+ * @throws {Error} when the design is no two-level full or fractional factorial
+ */
+export function splitReplicate(coded, blocks) {
+  const design = factorMasks(coded);
+  const dimension = Math.log2(blocks);
+  if (!Number.isInteger(dimension) || dimension < 1 || coded.length > MAX_RUNS || coded.length / blocks < MIN_BLOCK_SIZE) return null;
+  const best = bestSubspace(design, dimension);
+  if (!best) return null;
+  const bits = coded.map((row) => row.slice(0, design.base).reduce((m, v, i) => (v > 0 ? m | (1 << i) : m), 0));
+  return {
+    blockOf: bits.map((run) => best.basis.reduce((b, v, i) => b | ((bitCount(v & run) & 1) << i), 0)),
+    confounded: lostInteractions(design.masks, best.span),
+  };
+}
+
+/**
+ * The run order of a design whose replicates are split into blocks. Replicates
+ * stay in order. With `rng` the parts of each replicate get their block numbers
+ * at random, then the runs are shuffled within the blocks.
+ * @param {number[]} blockOf - block (0, 1, …) of each run within its replicate
+ * @param {number[]} replicateIds - replicate (1, 2, …) of each run
+ * @param {number} blocks - blocks per replicate
+ * @param {(() => number)|null} [rng] - random numbers in [0, 1]
+ * @returns {{ order: number[], blockIds: number[] }} row indices in run order, and the block of each run in
+ *   that order, numbered through all replicates
+ */
+export function splitBlockOrder(blockOf, replicateIds, blocks, rng = null) {
+  /** @type {number[]} */
+  const order = [];
+  /** @type {number[]} */
+  const blockIds = [];
+  for (const [position, replicate] of [...new Set(replicateIds)].entries()) {
+    const parts = Array.from({ length: blocks }, (_, b) => b);
+    if (rng) shuffle(parts, rng);
+    parts.forEach((part, i) => {
+      const rows = blockOf.flatMap((b, r) => (b === part && replicateIds[r] === replicate ? [r] : []));
+      if (rng) shuffle(rows, rng);
+      order.push(...rows);
+      blockIds.push(...rows.map(() => position * blocks + i + 1));
+    });
+  }
+  return { order, blockIds };
+}

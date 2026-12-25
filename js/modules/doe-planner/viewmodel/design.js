@@ -4,7 +4,7 @@
  * The design type picker with its recommendation, the type's own choice
  * (resolution table of the fractional factorial, Plackett-Burman row,
  * Box-Behnken note, Taguchi array) and the general options (randomise,
- * new seed, center points, replicates, CCD alpha and center points,
+ * new seed, center points, replicates, blocks, CCD alpha and center points,
  * Box-Behnken center points). Choices go through the Model commands; a
  * command that raises the optimal runs gets the row count of the source
  * sheet. The tables are `computed` from the factors.
@@ -15,7 +15,8 @@ import { PB_DESIGNS, ALL_RUNS, K_RANGE, BOX_BEHNKEN } from '../domain/tables.js'
 import fracType from '../domain/designs/frac.js';
 import bbType from '../domain/designs/bb.js';
 import taguchiType from '../domain/designs/taguchi.js';
-import { correlatedPB, isOptimal } from '../domain/design.js';
+import { correlatedPB, isOptimal, letter } from '../domain/design.js';
+import { blocksPerReplicate, possibleSplits } from '../domain/blocks.js';
 import { setFields } from '../../../core/model.js';
 import { readSheet } from '../../../core/source-columns.js';
 
@@ -38,7 +39,10 @@ const DESIGN_TYPES = Object.freeze([
 ]);
 
 /** Reasons of an invalid plan that come from its blocks. */
-const BLOCK_REASONS = Object.freeze(['blocksNeedReplicates', 'blocksDesignType', 'blocksProject']);
+const BLOCK_REASONS = Object.freeze(['blocksNeedReplicates', 'blocksDesignType', 'blocksProject', 'blocksTwoLevelOnly', 'blocksHardFactors', 'blocksNotPossible']);
+
+/** Longer interactions listed by name; the rest is counted. */
+const HIGHER_SHOWN = 12;
 
 /** Text of a recommendation per type. */
 const REC_KEYS = Object.freeze({ full: 'recFull', frac: 'recFrac', pb: 'recPB', bb: 'recBB', taguchi: 'recTaguchi' });
@@ -122,34 +126,83 @@ export const designView = (ctx) => ({
 
   // ── Blocks ────────────────────────────────────────────────
 
-  /** @returns {boolean} every replicate is to be a block */
-  get isBlocked() { return this.model.options.blockReplicates === true; },
+  /** @returns {boolean} the plan is to have blocks */
+  get isBlocked() { return this.model.options.blockReplicates === true || blocksPerReplicate(this.model) > 1; },
 
-  /** @returns {boolean} the option has a use, or is on and needs to be seen */
-  get showBlockOption() { return this.isBlocked || (this.model.options.replicates > 1 && !this.isOptimal && !this.model.projectMode); },
-
-  /**
-   * Turns blocks on, or takes the option away again.
-   * @param {Event} event change of the checkbox
-   * @returns {void}
-   */
-  blockReplicatesChanged(event) {
-    const { blockReplicates: _old, ...rest } = JSON.parse(JSON.stringify(this.model.options));
-    const on = /** @type {HTMLInputElement} */ (event.target).checked;
-    setFields(this.model, { options: on ? { ...rest, blockReplicates: true } : rest });
+  /** The chosen entry of `blockChoices`. @returns {string} */
+  get blockChoice() {
+    const split = blocksPerReplicate(this.model);
+    if (split > 1) return String(split);
+    return this.model.options.blockReplicates === true ? 'replicate' : 'none';
   },
 
-  /** Why the replicates cannot be blocks; '' without such a reason. @returns {string} */
+  /**
+   * The ways to form blocks this plan has; the chosen one is always listed.
+   * @returns {Array<{ value: string, label: string }>}
+   */
+  get blockChoices() {
+    const { replicates } = this.model.options;
+    const chosen = blocksPerReplicate(this.model);
+    /** @type {Array<{ value: string, label: string }>} */
+    const out = [{ value: 'none', label: this.t('blocksNone') }];
+    const fixed = !this.isOptimal && !this.model.projectMode;
+    if ((replicates > 1 && fixed) || this.blockChoice === 'replicate') out.push({ value: 'replicate', label: this.t('blocksReplicate') });
+    const splits = this.splits;
+    for (const { blocks, runs } of splits) {
+      out.push({ value: String(blocks), label: this.t(replicates > 1 ? 'blocksSplitReplicates' : 'blocksSplit', { blocks, runs }) });
+    }
+    if (chosen > 1 && !splits.some((s) => s.blocks === chosen)) out.push({ value: String(chosen), label: this.t('blocksSplitOnly', { blocks: chosen }) });
+    return out;
+  },
+
+  /** @param {{ value: string }} c @returns {boolean} */
+  isBlockChoice(c) { return c.value === this.blockChoice; },
+
+  /** @returns {boolean} there is a choice, or blocks are on and need to be seen */
+  get showBlockOption() { return this.blockChoices.length > 1; },
+
+  /**
+   * Takes over the chosen way to form blocks; an option that is off is not stored.
+   * @param {Event} event change of the select
+   * @returns {void}
+   */
+  blocksChanged(event) {
+    const { blockReplicates: _replicates, blocksPerReplicate: _split, ...rest } = JSON.parse(JSON.stringify(this.model.options));
+    const { value } = /** @type {HTMLSelectElement} */ (event.target);
+    /** @type {{ blockReplicates?: boolean, blocksPerReplicate?: number }} */
+    let own = {};
+    if (value === 'replicate') own = { blockReplicates: true };
+    else if (value !== 'none') own = { blocksPerReplicate: Number(value) };
+    setFields(this.model, { options: { ...rest, ...own } });
+  },
+
+  /** Why the plan cannot have its blocks; '' without such a reason. @returns {string} */
   get blockProblem() {
     return BLOCK_REASONS.includes(this.invalidReason ?? '') ? this.t(`blockReason_${this.invalidReason}`) : '';
   },
 
   /** What to know about the blocks of the current design. @returns {Array<{ key: string, text: string }>} */
   get blockNotes() {
-    const ids = this.pending ? null : this.model.design?.blockIds;
-    if (!ids) return [];
-    const blocks = new Set(ids).size;
-    return ['blocksInfo', 'blocksPower', 'blocksNoDispersion'].map((key) => ({ key, text: this.t(key, { blocks, runs: ids.length / blocks }) }));
+    const b = this.blocking;
+    if (!b) return [];
+    const note = (/** @type {string} */ key, /** @type {Record<string, any>} */ params = {}) => ({ key, text: this.t(key, params) });
+    const named = (/** @type {string[]} */ words) => words.map((w) => this.interactionName(w)).join(', ');
+    const notes = [note('blocksInfo', { blocks: b.blocks, runs: b.runsPerBlock })];
+    if (blocksPerReplicate(this.model) > 1) {
+      notes.push(b.twoFactor.length ? note('blocksLostTwoFactor', { terms: named(b.twoFactor) }) : note('blocksKeepTwoFactor'));
+      const rest = b.higher.length - HIGHER_SHOWN;
+      if (rest > 0) notes.push(note('blocksLostHigherMore', { terms: named(b.higher.slice(0, HIGHER_SHOWN)), more: rest }));
+      else if (b.higher.length) notes.push(note('blocksLostHigher', { terms: named(b.higher) }));
+    }
+    notes.push(note('blocksPower'));
+    if (this.model.options.replicates > 1) notes.push(note('blocksNoDispersion'));
+    return notes;
+  },
+
+  /** @param {string} letters e.g. "AB" @returns {string} the interaction in factor names */
+  interactionName(letters) {
+    const names = new Map(this.model.factors.map((f, i) => [letter(i), f.name.trim() || letter(i)]));
+    return [...letters].map((l) => names.get(l) ?? l).join(' · ');
   },
 
   // ── The type's own choice ─────────────────────────────────
@@ -245,6 +298,11 @@ export const designView = (ctx) => ({
   },
 
   computed: {
+    /**
+     * The splits of a replicate into blocks this plan can have.
+     * @returns {Array<{ blocks: number, runs: number }>}
+     */
+    splits() { return possibleSplits(this.model); },
     /**
      * Rows of the resolution table: run counts by factor counts.
      * @returns {Array<{ runs: number, cells: ResCell[] }>}

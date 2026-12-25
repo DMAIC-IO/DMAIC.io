@@ -157,9 +157,9 @@ suite('doe-planner design: general options', () => {
   test('"new seed" draws another seed and a new design', async () => {
     const h = await ready(plan());
     const before = h.vm().model.seed;
-    // Help badges as before (full): design type 2; parameters 4 plus "new seed"; the summary above the tabs 3.
+    // Help badges as before (full): design type 2; parameters 5 with the blocks plus "new seed"; the summary above the tabs 3.
     assertEqual(inputBadges(h.container)['fields.designType'], 2);
-    assertEqual(inputBadges(h.container)['fields.options'], 5);
+    assertEqual(inputBadges(h.container)['fields.options'], 6);
     assertEqual(h.$$('.doe__summary-card [data-help-key]').length, 3);
     assert(h.$$('.doe__design-opt').every((el) => el.getAttribute('data-help-key') === ''), 'no badge on the options');
     const btn = h.$('.doe__reshuffle-btn');
@@ -183,34 +183,57 @@ suite('doe-planner design: reads the worksheets through ctx.source', () => {
   });
 });
 
-suite('doe-planner design: replicates as blocks', () => {
-  const check = (h) => h.$('.doe__block-check');
+suite('doe-planner design: blocks', () => {
+  const select = (h) => h.$('.doe__blocks-select');
+  const values = (h) => [...select(h).options].map((o) => o.value);
   const notes = (h) => h.$$('.doe__split-plot-note').map((el) => el.textContent);
+  const choose = async (h, value) => {
+    select(h).value = value;
+    select(h).dispatchEvent(new Event('change', { bubbles: true }));
+    await h.done();
+  };
 
-  test('the option appears with replicates, makes blocks and explains them', async () => {
+  test('whole replicates as blocks: offered with replicates, explained, and gone again', async () => {
     const h = await ready(plan());
-    assertEqual(check(h), null);
-    const input = h.$('.doe__replicates-input');
-    typeIn(input, '2');
+    assert(!values(h).includes('replicate'));
+    typeIn(h.$('.doe__replicates-input'), '2');
     await h.done();
-    assertEqual(check(h).checked, false);
+    assertEqual(select(h).value, 'none');
     assertEqual(h.vm().model.design.blockIds, undefined);
-    check(h).click();
-    await h.done();
+    await choose(h, 'replicate');
     const { model } = h.vm();
     assertEqual(model.options.blockReplicates, true);
     assertDeepEqual([...new Set(model.design.blockIds)].sort(), [1, 2]);
     assert(notes(h).includes(de('blocksInfo', { blocks: 2, runs: 4 })), notes(h).join('|'));
     assert(notes(h).includes(de('blocksNoDispersion')));
-    check(h).click();
-    await h.done();
+    await choose(h, 'none');
     assertEqual('blockReplicates' in h.vm().model.toJSON().options, false);
     assertEqual(notes(h).length, 0);
   });
 
-  test('one replicate with blocks: the reason, and the option stays visible', async () => {
+  test('a replicate in two blocks: the lost interaction is named by its factors', async () => {
+    const h = await ready(plan());
+    assertDeepEqual(values(h), ['none', '2']);
+    await choose(h, '2');
+    const { model } = h.vm();
+    assertEqual(model.options.blocksPerReplicate, 2);
+    assertEqual(select(h).value, '2');
+    const names = model.factors.map((f) => f.name).join(' · ');
+    assert(notes(h).includes(de('blocksLostTwoFactor', { terms: names })), notes(h).join('|'));
+    assert(!notes(h).includes(de('blocksNoDispersion')));
+    await choose(h, 'none');
+    assertEqual('blocksPerReplicate' in h.vm().model.toJSON().options, false);
+  });
+
+  test('one replicate with blocks: the reason, and the choice stays visible', async () => {
     const h = await ready(plan({ options: { ...plan().options, replicates: 1, blockReplicates: true } }));
-    assert(check(h).checked);
+    assertEqual(select(h).value, 'replicate');
     assertEqual(h.$('.doe__split-plot-problem').textContent, de('blockReason_blocksNeedReplicates'));
+  });
+
+  test('a split the plan cannot have stays selected beside its reason', async () => {
+    const h = await ready(plan({ options: { ...plan().options, blocksPerReplicate: 8 } }));
+    assertEqual(select(h).value, '8');
+    assertEqual(h.$('.doe__split-plot-problem').textContent, de('blockReason_blocksNotPossible'));
   });
 });

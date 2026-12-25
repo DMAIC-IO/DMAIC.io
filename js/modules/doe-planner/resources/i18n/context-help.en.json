@@ -51,6 +51,9 @@
       "blockReplicates": {
         "help": "Treats every replicate as a block: runs that take place under the same conditions, for example on one day, with one batch or on one machine. Runs are shuffled within a block only; differences between blocks then do not distort the effects and do not count as error in the Regression. Needs at least 2 replicates; not for optimal designs and not in EVOP projects."
       },
+      "blocksPerReplicate": {
+        "help": "Splits every replicate into this many blocks when it does not fit into one day or one batch: 2, 4, 8 and so on, up to 64. In return some interactions coincide with the differences between the blocks and can no longer be estimated; the plan names them. Main effects are always kept, two-factor interactions as far as possible. With center points every block gets 3. Only for full and fractional factorial designs with two levels per factor and without hard-to-change factors; wins over blockReplicates."
+      },
       "alphaType": {
         "help": "The axial distance α of the central composite design: rotatable (equal prediction quality in all directions), face-centered (α = 1, three levels per factor) or spherical (α = √k)."
       },
@@ -115,7 +118,7 @@
         "help": "The whole plot number per run; absent without a hard-to-change factor."
       },
       "blockIds": {
-        "help": "The block number per run; absent when the replicates are no blocks."
+        "help": "The block number per run; absent for a design without blocks."
       },
       "resolution": {
         "help": "The resolution: III, IV, V, Full, CCD and so on; empty without."
@@ -175,7 +178,7 @@
         "help": "The whole plot column; absent without a hard-to-change factor."
       },
       "blockColumnId": {
-        "help": "The block column; absent when the replicates are no blocks."
+        "help": "The block column; absent for a design without blocks."
       },
       "designSignature": {
         "help": "The signature of the design when the sheet was created; when it differs from the design, the sheet becomes stale."
@@ -263,7 +266,7 @@
       "help": "Whether the configuration yields a design. A valid design is built by itself after about a second."
     },
     "invalidReason": {
-      "help": "Why no design is built yet: too few factors, duplicate factor names, an incomplete factor, no or an unnamed response, no design type, multi-level factors with a two-level design type, a missing selection of the design type or too few runs in the optimal design. A valid plan has no reason. With hard-to-change factors also: all factors hard to change, a design type other than full or fractional factorial, CCD or Box-Behnken, or only one run per whole plot. With replicates as blocks also: a single replicate, an optimal design type or an EVOP project."
+      "help": "Why no design is built yet: too few factors, duplicate factor names, an incomplete factor, no or an unnamed response, no design type, multi-level factors with a two-level design type, a missing selection of the design type or too few runs in the optimal design. A valid plan has no reason. With hard-to-change factors also: all factors hard to change, a design type other than full or fractional factorial, CCD or Box-Behnken, or only one run per whole plot. With replicates as blocks also: a single replicate, an optimal design type or an EVOP project. With several blocks per replicate also: a design other than a two-level full or fractional factorial, a hard-to-change factor, or a number of blocks the design cannot have."
     },
     "summary": {
       "help": "Planned runs including replicates, resolution and runs of the generated design."
@@ -276,6 +279,9 @@
     },
     "splitPlot": {
       "help": "The whole plots of the current split-plot design; null without a hard-to-change factor, without a design and while a new one is pending."
+    },
+    "blocking": {
+      "help": "The blocks of the current design and the interactions that coincide with them and can no longer be estimated; null without blocks, without a design and while a new one is pending."
     },
     "evop": {
       "help": "The EVOP project with its phases; null outside project mode."
@@ -303,6 +309,9 @@
     },
     "resAlias": {
       "help": "Generators, defining relation and aliases of the chosen fractional design, with the factor names. Display only."
+    },
+    "splits": {
+      "help": "The possible splits of a replicate into blocks, each with the number of blocks (blocks) and the runs per block (runs); empty when the design allows none. Chosen with options.blocksPerReplicate. Display only."
     },
     "taguchiCandidates": {
       "help": "The Taguchi arrays that fit the factors and their levels. Display only."
@@ -670,6 +679,12 @@
       "maxRuns": "The runs of the largest whole plot.",
       "errorDf": "The degrees of freedom of the whole plot error; at 0 the hard-to-change factors cannot be tested."
     },
+    "Blocking": {
+      "blocks": "The number of blocks over all replicates.",
+      "runsPerBlock": "The runs per block.",
+      "twoFactor": "Two-factor interactions that can no longer be estimated, as factor letters (AB); empty when every replicate is one whole block.",
+      "higher": "Interactions of three factors that can no longer be estimated, and longer ones where a block difference has no shorter one."
+    },
     "Summary": {
       "runs": "Planned runs including replicates; the number is missing while the design type gives none.",
       "resolution": "The resolution: III, IV, V, Full, CCD and so on; empty without.",
@@ -678,7 +693,7 @@
     "Run": {
       "run": "Run number in run order; the run of setRunValue.",
       "std": "Standard order.",
-      "block": "Block; always 1 when the replicates are no blocks.",
+      "block": "Block; always 1 for a design without blocks.",
       "replicate": "Replicate.",
       "wholePlot": "Whole plot; only in a split-plot design.",
       "factors": "Setting per factor name.",

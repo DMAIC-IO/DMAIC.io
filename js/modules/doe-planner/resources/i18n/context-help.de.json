@@ -51,6 +51,9 @@
       "blockReplicates": {
         "help": "Fasst jede Replikation als Block auf: Läufe, die unter gleichen Bedingungen stattfinden, zum Beispiel an einem Tag, mit einer Charge oder an einer Maschine. Die Läufe werden nur innerhalb eines Blocks gemischt; Unterschiede zwischen den Blöcken verfälschen die Effekte dann nicht und zählen in der Regression nicht zum Fehler. Braucht mindestens 2 Replikationen; nicht bei optimalen Plänen und nicht in EVOP-Projekten."
       },
+      "blocksPerReplicate": {
+        "help": "Verteilt jede Replikation auf so viele Blöcke, wenn sie nicht an einem Tag oder mit einer Charge zu schaffen ist: 2, 4, 8 und so weiter, bis 64. Dafür fallen einige Wechselwirkungen mit den Unterschieden zwischen den Blöcken zusammen und sind nicht mehr schätzbar; der Plan nennt sie. Haupteffekte bleiben immer erhalten, Zweifach-Wechselwirkungen so weit wie möglich. Mit Zentralpunkten bekommt jeder Block 3. Nur bei voll- und teilfaktoriellen Plänen mit zwei Stufen je Faktor und ohne schwer änderbare Faktoren; geht vor blockReplicates."
+      },
       "alphaType": {
         "help": "Der Sternpunktabstand α des Central-Composite-Plans: rotatable (gleiche Vorhersagegüte in alle Richtungen), face-centered (α = 1, drei Stufen je Faktor) oder spherical (α = √k)."
       },
@@ -115,7 +118,7 @@
         "help": "Die Nummer des Whole Plots je Lauf; fehlt ohne schwer änderbaren Faktor."
       },
       "blockIds": {
-        "help": "Die Nummer des Blocks je Lauf; fehlt, wenn die Replikationen keine Blöcke sind."
+        "help": "Die Nummer des Blocks je Lauf; fehlt bei einem Plan ohne Blöcke."
       },
       "resolution": {
         "help": "Die Auflösung: III, IV, V, Full, CCD und so weiter; leer ohne."
@@ -175,7 +178,7 @@
         "help": "Die Spalte der Whole Plots; fehlt ohne schwer änderbaren Faktor."
       },
       "blockColumnId": {
-        "help": "Die Spalte der Blöcke; fehlt, wenn die Replikationen keine Blöcke sind."
+        "help": "Die Spalte der Blöcke; fehlt bei einem Plan ohne Blöcke."
       },
       "designSignature": {
         "help": "Die Signatur des Plans beim Anlegen des Blatts; weicht sie vom Plan ab, veraltet das Blatt."
@@ -263,7 +266,7 @@
       "help": "Ob die Konfiguration einen Plan ergibt. Ein gültiger Plan entsteht nach etwa einer Sekunde von selbst."
     },
     "invalidReason": {
-      "help": "Warum noch kein Plan entsteht: zu wenige Faktoren, doppelte Faktornamen, ein unvollständiger Faktor, keine oder eine unbenannte Zielgröße, kein Plantyp, mehrstufige Faktoren bei einem zweistufigen Plantyp, eine fehlende typeigene Auswahl oder zu wenige Läufe im optimalen Plan. Bei einem gültigen Plan gibt es keinen Grund. Bei schwer änderbaren Faktoren außerdem: alle Faktoren schwer änderbar, ein anderer Plantyp als voll- oder teilfaktoriell, CCD oder Box-Behnken, oder nur ein Lauf je Whole Plot. Bei Replikationen als Blöcken außerdem: nur eine Replikation, ein optimaler Plantyp oder ein EVOP-Projekt."
+      "help": "Warum noch kein Plan entsteht: zu wenige Faktoren, doppelte Faktornamen, ein unvollständiger Faktor, keine oder eine unbenannte Zielgröße, kein Plantyp, mehrstufige Faktoren bei einem zweistufigen Plantyp, eine fehlende typeigene Auswahl oder zu wenige Läufe im optimalen Plan. Bei einem gültigen Plan gibt es keinen Grund. Bei schwer änderbaren Faktoren außerdem: alle Faktoren schwer änderbar, ein anderer Plantyp als voll- oder teilfaktoriell, CCD oder Box-Behnken, oder nur ein Lauf je Whole Plot. Bei Replikationen als Blöcken außerdem: nur eine Replikation, ein optimaler Plantyp oder ein EVOP-Projekt. Bei mehreren Blöcken je Replikation außerdem: ein anderer als ein zweistufiger voll- oder teilfaktorieller Plan, ein schwer änderbarer Faktor oder eine Zahl von Blöcken, die der Plan nicht hergibt."
     },
     "summary": {
       "help": "Geplante Läufe mit Wiederholungen, Auflösung und Läufe des erzeugten Plans."
@@ -276,6 +279,9 @@
     },
     "splitPlot": {
       "help": "Die Whole Plots des aktuellen Split-Plot-Plans; null ohne schwer änderbaren Faktor, ohne Plan und solange ein neuer aussteht."
+    },
+    "blocking": {
+      "help": "Die Blöcke des aktuellen Plans und die Wechselwirkungen, die mit ihnen zusammenfallen und nicht mehr schätzbar sind; null ohne Blöcke, ohne Plan und solange ein neuer aussteht."
     },
     "evop": {
       "help": "Das EVOP-Projekt mit seinen Phasen; null außerhalb des Projektmodus."
@@ -303,6 +309,9 @@
     },
     "resAlias": {
       "help": "Generatoren, definierende Relation und Vermengungen des gewählten teilfaktoriellen Plans, mit den Faktornamen. Reine Darstellung."
+    },
+    "splits": {
+      "help": "Die möglichen Aufteilungen einer Replikation in Blöcke, je mit Blockzahl (blocks) und Läufen je Block (runs); leer, wenn der Plan keine zulässt. Gewählt wird mit options.blocksPerReplicate. Reine Darstellung."
     },
     "taguchiCandidates": {
       "help": "Die Taguchi-Arrays, die zu den Faktoren und ihren Stufen passen. Reine Darstellung."
@@ -670,6 +679,12 @@
       "maxRuns": "Die Läufe des größten Whole Plots.",
       "errorDf": "Die Freiheitsgrade des Whole-Plot-Fehlers; bei 0 lassen sich die schwer änderbaren Faktoren nicht testen."
     },
+    "Blocking": {
+      "blocks": "Die Zahl der Blöcke über alle Replikationen.",
+      "runsPerBlock": "Die Läufe je Block.",
+      "twoFactor": "Zweifach-Wechselwirkungen, die nicht mehr schätzbar sind, als Buchstaben der Faktoren (AB); leer, wenn jede Replikation ein ganzer Block ist.",
+      "higher": "Wechselwirkungen aus drei Faktoren, die nicht mehr schätzbar sind, und längere, wo ein Blockunterschied keiner kürzeren entspricht."
+    },
     "Summary": {
       "runs": "Geplante Läufe mit Wiederholungen; die Zahl fehlt, solange der Plantyp keine liefert.",
       "resolution": "Die Auflösung: III, IV, V, Full, CCD und so weiter; leer ohne.",
@@ -678,7 +693,7 @@
     "Run": {
       "run": "Laufnummer in Laufreihenfolge; der run von setRunValue.",
       "std": "Standardreihenfolge.",
-      "block": "Block; immer 1, wenn die Replikationen keine Blöcke sind.",
+      "block": "Block; immer 1 bei einem Plan ohne Blöcke.",
       "replicate": "Wiederholung.",
       "wholePlot": "Whole Plot; nur in einem Split-Plot-Plan.",
       "factors": "Einstellung je Faktorname.",

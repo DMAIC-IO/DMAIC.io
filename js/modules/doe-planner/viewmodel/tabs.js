@@ -32,6 +32,9 @@ export const REASON_TABS = Object.freeze({
   blocksNeedReplicates: 'design',
   blocksDesignType: 'design',
   blocksProject: 'design',
+  blocksTwoLevelOnly: 'design',
+  blocksHardFactors: 'design',
+  blocksNotPossible: 'design',
 });
 
 /** Text key per reason; an incomplete factor has its own texts. */
@@ -55,6 +58,9 @@ const REASON_TEXTS = Object.freeze({
   blocksNeedReplicates: 'blockReason_blocksNeedReplicates',
   blocksDesignType: 'blockReason_blocksDesignType',
   blocksProject: 'blockReason_blocksProject',
+  blocksTwoLevelOnly: 'blockReason_blocksTwoLevelOnly',
+  blocksHardFactors: 'blockReason_blocksHardFactors',
+  blocksNotPossible: 'blockReason_blocksNotPossible',
 });
 
 /** @type {import('./state.types.js').DoePlannerViewFn} */

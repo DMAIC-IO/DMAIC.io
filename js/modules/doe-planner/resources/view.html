@@ -516,10 +516,14 @@
             <input class="field doe__replicates-input" data-help-key="" x-field="model.options.replicates" />
           </div>
           <template x-if="showBlockOption">
-            <label class="field-check">
-              <input type="checkbox" class="doe__block-check" :checked="isBlocked" @change="blockReplicatesChanged($event)" />
-              <span data-help-key="modules.doe-planner.fields.options.blockReplicates.help" x-text="t('optBlockReplicates')"></span>
-            </label>
+            <div class="field-group">
+              <label class="doe__input-label" data-help-key="modules.doe-planner.fields.options.blocksPerReplicate.help" x-text="t('optBlocks')"></label>
+              <select class="field doe__blocks-select" data-help-key="" @change="blocksChanged($event)">
+                <template x-for="c in blockChoices" :key="c.value">
+                  <option :value="c.value" :selected="isBlockChoice(c)" x-text="c.label"></option>
+                </template>
+              </select>
+            </div>
           </template>
           <template x-if="blockProblem">
             <p class="doe__split-plot-problem" role="status" x-text="blockProblem"></p>

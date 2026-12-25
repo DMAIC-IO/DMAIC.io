@@ -17,15 +17,22 @@
  */
 
 import { wholePlotOrder, blockOrder } from './split-plot-engine.js';
-
-/** Design types that can have hard-to-change factors. */
-export const SPLIT_PLOT_TYPES = Object.freeze(['full', 'frac', 'ccd', 'bb']);
+import { splitReplicate, splitBlockOrder } from './block-confounding-engine.js';
 import { parseDecimalInput, decimalOr } from '../core/parse-decimal.js';
 import { GENERATORS, PB_SEEDS, BOX_BEHNKEN, TAGUCHI } from '../modules/doe-planner/domain/tables.js';
 import {
   matTranspose, matMul, matInverse, matDeterminant,
   matTrace, buildModelMatrix,
 } from './regression-engine.js';
+
+/** Design types that can have hard-to-change factors. */
+export const SPLIT_PLOT_TYPES = Object.freeze(['full', 'frac', 'ccd', 'bb']);
+
+/** Design types whose replicates can be split into blocks, with factors at two levels. */
+export const SPLIT_REPLICATE_TYPES = Object.freeze(['full', 'frac']);
+
+/** Center points the general option adds, per replicate or per block of a split replicate. */
+export const CENTER_POINTS = 3;
 
 // ─── Full Factorial ────────────────────────────────────────────────
 
@@ -1241,7 +1248,7 @@ export function formatValue(value, decimals = 2) {
  * @property {string} resolution - Resolution label (e.g. 'Full', 'IV', 'III', 'CCD')
  * @property {number} p - Number of generators (for fractional)
  * @property {string} designType - Design type key
- * @property {number[]} [blockIds] - Block of each run (1-based), only when the replicates are blocks
+ * @property {number[]} [blockIds] - Block of each run (1-based), only for a design in blocks
  * @property {number[]} [wholePlotIds] - Whole plot of each run (1-based, in run
  *   order); only for split-plot designs
  */
@@ -1262,6 +1269,8 @@ export function formatValue(value, decimals = 2) {
  * @param {number} [opts.optimalRuns] - Number of runs for optimal designs
  * @param {boolean} [opts.optimalQuadratic=false] - Include quadratic terms for optimal designs
  * @param {boolean} [opts.blockReplicates] - Every replicate is a block: runs are shuffled within it only
+ * @param {number} [opts.blocksPerReplicate] - Splits every replicate of a two-level full or fractional
+ *   factorial into this many blocks (a power of two); wins over `blockReplicates`
  * @param {number[]} [opts.hardToChange] - Indices of hard-to-change factors; any
  *   makes a split-plot design (full and fractional factorials without center points)
  * @param {number} [opts.seed]
@@ -1418,9 +1427,14 @@ export function generateDesign(factors, opts) {
       resLabel = 'Full';
   }
 
+  const blocksPerReplicate = opts.blocksPerReplicate ?? 1;
+  const blockOf = blocksPerReplicate > 1 ? blocksOfReplicate(coded, blocksPerReplicate, opts.designType, hard) : null;
+
   // Add center points (except types that already include them or don't support them)
   if (opts.centerPoints && !['ccd', 'bb', 'taguchi', 'dopt', 'aopt', 'gopt'].includes(opts.designType)) {
-    coded = addCenterPoints(coded, 3);
+    // Every block of a split replicate gets its own, so that blocks stay equal in size.
+    coded = addCenterPoints(coded, CENTER_POINTS * blocksPerReplicate);
+    blockOf?.push(...Array.from({ length: CENTER_POINTS * blocksPerReplicate }, (_, i) => i % blocksPerReplicate));
   }
 
   // Replicate the design (duplicate the entire matrix n times)
@@ -1445,10 +1459,20 @@ export function generateDesign(factors, opts) {
 
   /** @type {number[]|null} */
   let wholePlotIds = null;
-  const inBlocks = opts.blockReplicates === true && nReplicates > 1;
+  /** @type {number[]|null} */
+  let blockIds = null;
+  const inBlocks = !blockOf && opts.blockReplicates === true && nReplicates > 1;
 
   // Randomize
-  if (hard.length > 0 || inBlocks) {
+  if (blockOf) {
+    const plan = splitBlockOrder(replicateIds.map((_, i) => blockOf[i % baseRunCount]), replicateIds, blocksPerReplicate,
+      opts.randomize ? createRng(seed) : null);
+    const pick = (list) => plan.order.map((i) => list[i]);
+    coded = pick(coded);
+    stdOrder.splice(0, stdOrder.length, ...pick(stdOrder));
+    replicateIds.splice(0, replicateIds.length, ...pick(replicateIds));
+    blockIds = plan.blockIds;
+  } else if (hard.length > 0 || inBlocks) {
     // Center runs are a whole plot of their own; axial runs of a hard factor stand alone.
     const factorialSizes = opts.centerPoints ? 'atLeastTwo' : 'equal';
     const sizes = ['full', 'frac'].includes(opts.designType) ? factorialSizes : 'any';
@@ -1458,6 +1482,7 @@ export function generateDesign(factors, opts) {
     stdOrder.splice(0, stdOrder.length, ...pick(stdOrder));
     replicateIds.splice(0, replicateIds.length, ...pick(replicateIds));
     wholePlotIds = plan.wholePlotIds;
+    if (inBlocks) blockIds = [...replicateIds];
   } else if (opts.randomize) {
     const paired = coded.map((row, i) => ({ row, std: stdOrder[i], rep: replicateIds[i] }));
     const shuffled = randomizeDesign(
@@ -1504,8 +1529,26 @@ export function generateDesign(factors, opts) {
     p,
     designType: opts.designType,
     ...(wholePlotIds ? { wholePlotIds } : {}),
-    ...(inBlocks ? { blockIds: [...replicateIds] } : {}),
+    ...(blockIds ? { blockIds } : {}),
   };
+}
+
+/**
+ * Block of each run of a replicate that is split into blocks.
+ * @param {number[][]} coded - one replicate without center points
+ * @param {number} blocks - blocks per replicate
+ * @param {string} designType
+ * @param {number[]} hard - indices of the hard-to-change factors
+ * @returns {number[]}
+ * @throws {Error} when the design cannot be split into that many blocks
+ */
+function blocksOfReplicate(coded, blocks, designType, hard) {
+  if (!SPLIT_REPLICATE_TYPES.includes(designType) || hard.length > 0) {
+    throw new Error('Blocks within a replicate need a full or fractional factorial without hard-to-change factors');
+  }
+  const split = splitReplicate(coded, blocks);
+  if (!split) throw new Error(`A replicate of ${coded.length} runs cannot be split into ${blocks} blocks without losing a main effect`);
+  return split.blockOf;
 }
 
 // ─── Unified Dispatcher for Algorithm Lab / Fixture Replay ────────

@@ -92,6 +92,7 @@ export function designFor(m, source) {
     centerPoints: o.centerPoints,
     replicates: o.replicates,
     blockReplicates: o.blockReplicates === true,
+    blocksPerReplicate: o.blocksPerReplicate,
     alphaType: o.alphaType,
     ccdCenterPoints: o.ccdCenterPoints,
     bbCenterPoints: o.bbCenterPoints,

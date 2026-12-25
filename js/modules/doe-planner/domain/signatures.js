@@ -19,6 +19,16 @@ import { isOptimal } from './design.js';
 const factorKey = (f) => [f.name, f.unit, f.kind, f.levels, ...(f.hardToChange === true ? ['hard'] : [])];
 
 /**
+ * The blocks as the signature names them; nothing without blocks.
+ * @param {{ blockReplicates?: boolean, blocksPerReplicate?: number }} o
+ * @returns {string[]}
+ */
+function blockKey(o) {
+  if ((o.blocksPerReplicate ?? 1) > 1) return [`blocks:${o.blocksPerReplicate}`];
+  return o.blockReplicates === true ? ['blocks'] : [];
+}
+
+/**
  * A freshly added factor that nobody has touched yet.
  * @param {{ name: string, unit: string, kind: string, levels: string[] }} f
  * @returns {boolean}
@@ -47,7 +57,7 @@ export function configSignature(m) {
     selectedRes: m.selectedRes ? [m.selectedRes.k, m.selectedRes.runs] : null,
     selectedPBIdx: m.selectedPBIdx,
     options: [o.randomize, o.centerPoints, o.replicates, o.alphaType, o.ccdCenterPoints, o.bbCenterPoints,
-      o.taguchiArray, o.optimalRuns, o.optimalActiveTerms, o.forbiddenVertices, ...(o.blockReplicates === true ? ['blocks'] : [])],
+      o.taguchiArray, o.optimalRuns, o.optimalActiveTerms, o.forbiddenVertices, ...blockKey(o)],
     source: m.sourceWorksheet ? `${m.sourceWorksheet.instanceId}::${m.sourceWorksheet.sheetId}` : null,
     seed: m.seed ?? 0,
     responses: withSource ? m.responses.map((r) => r.name) : null,

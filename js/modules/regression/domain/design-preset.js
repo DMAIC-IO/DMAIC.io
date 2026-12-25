@@ -177,7 +177,8 @@ function estimate(wanted, predictors, data) {
  * The full model of a design without error degrees of freedom, when Lenth's
  * method can judge it. Plans hold two-factor interactions at most; a single
  * degree of freedom left over is that of a three-factor interaction in an
- * unreplicated 2^3, which then completes the model.
+ * unreplicated 2^3, which then completes the model. In a design split into blocks
+ * that interaction stands for the blocks and stays out.
  * @param {Estimate} planned @param {string[]} wanted
  * @param {any[]} predictors @param {{ columns: Record<string, any[]>, y: number[] }} data
  * @param {Array<string|number|null>|null} wholePlots @param {Array<string|number|null>|null} blocks
@@ -185,11 +186,13 @@ function estimate(wanted, predictors, data) {
  */
 function saturatedModel(planned, wanted, predictors, data, wholePlots, blocks) {
   const n = data.y.length;
-  const judged = (/** @type {Estimate} */ e) => {
+  const judged = (/** @type {Estimate} */ e, used = n) => {
     const terms = e.generated.filter((/** @type {any} */ g) => e.terms.includes(g.id));
-    return e.used === n && lenthApplies({ predictors, terms }, e.generated, data, wholePlots, blocks);
+    return e.used === used && lenthApplies({ predictors, terms }, e.generated, data, wholePlots, blocks);
   };
   if (planned.used === n) return judged(planned) ? planned : null;
+  // Nothing is left within the blocks: the free degrees of freedom are those of the differences between them.
+  if (blocks && !wholePlots && judged(planned, planned.used)) return planned;
   if (planned.used !== n - 1) return null;
   for (const { id } of generatePolynomialTerms(predictors, 3)) {
     if (id.split('·').length !== 3 || wanted.includes(id)) continue;

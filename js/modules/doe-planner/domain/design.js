@@ -6,7 +6,7 @@
  * factors and the level label for categorical ones. The model terms of a
  * design live here too, so the snapshot and the model compute them alike.
  */
-import { defaultActiveTerms, mainTermId, parseTermId, designModelTerms } from '../../../engines/doe-terms.js';
+import { defaultActiveTerms, mainTermId, parseTermId, designModelTerms, termValue } from '../../../engines/doe-terms.js';
 
 /** Factor letter by index: 0 → A, 1 → B, … @param {number} i @returns {string} */
 export const letter = (i) => String.fromCharCode(65 + i);
@@ -76,19 +76,55 @@ export function activeTerms(model) {
 }
 
 /**
+ * Whether a term is the same in all runs of each block, so that it cannot be
+ * told from the differences between them. Center points are the same in every
+ * block and do not count.
+ * @param {string} id canonical term id
+ * @param {{ codedMatrix: number[][], blockIds?: number[] }} design
+ * @returns {boolean}
+ */
+function isConfounded(id, design) {
+  if (parseTermId(id)?.kind !== 'ix') return false;
+  /** @type {Map<number, number>} */
+  const values = new Map();
+  return design.codedMatrix.every((row, i) => {
+    const value = termValue(id, row);
+    const block = /** @type {number[]} */ (design.blockIds)[i];
+    if (value === 0) return true;
+    if (!values.has(block)) values.set(block, value);
+    return values.get(block) === value;
+  });
+}
+
+/**
+ * The terms a design in split replicates can still estimate; all terms for
+ * every other design.
+ * @param {string[]} terms canonical term ids
+ * @param {{ options?: any }} m planner model
+ * @param {{ codedMatrix: number[][], blockIds?: number[] }} design
+ * @returns {string[]}
+ */
+function withoutConfounded(terms, m, design) {
+  if (!design.blockIds || !m.options || (m.options.blocksPerReplicate ?? 1) < 2) return terms;
+  return terms.filter((id) => !isConfounded(id, design));
+}
+
+/**
  * Canonical model terms of a design. A Plackett-Burman design gets its main
  * effects only: its two-factor interactions are fully or partially aliased with them, so
  * they would inflate the variances and use up the error degrees of freedom.
+ * Interactions given up to the blocks of a split replicate are left out.
  * @param {{ designType: string, factors: Array<{ kind?: string }>, options: object }} model
  * @param {{ codedMatrix: number[][] }} design
  * @returns {string[]}
  */
 export function modelTerms(model, design) {
   if (model.designType === 'pb') return model.factors.map((_f, i) => mainTermId(i));
-  return designModelTerms(design.codedMatrix, {
+  const terms = designModelTerms(design.codedMatrix, {
     activeTerms: isOptimal(model) ? activeTerms(model) : undefined,
     categoricalFlags: model.factors.map((f) => f.kind === 'categorical'),
   });
+  return withoutConfounded(terms, model, design);
 }
 
 /**

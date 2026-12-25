@@ -14,7 +14,8 @@ import bb from './bb.js';
 import taguchi from './taguchi.js';
 import optimal from './optimal.js';
 import { fail } from './check.js';
-import { blockCheck, splitPlotCheck } from '../split-plot.js';
+import { splitPlotCheck } from '../split-plot.js';
+import { blockCheck, blocksPerReplicate, centerPointsOf } from '../blocks.js';
 
 /**
  * @typedef {object} DesignType
@@ -77,5 +78,7 @@ export function plannedRuns(model) {
   const type = designOf(model);
   const runs = type ? type.runs(model) : null;
   if (typeof runs !== 'number') return null;
-  return runs * model.options.replicates;
+  // The type counts the center points of one block.
+  const more = type.centerPoints && blocksPerReplicate(model) > 1 ? centerPointsOf(model) - centerPointsOf({ options: { centerPoints: model.options.centerPoints } }) : 0;
+  return (runs + more) * model.options.replicates;
 }
