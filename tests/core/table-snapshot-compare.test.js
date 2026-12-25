@@ -47,6 +47,28 @@ suite('table-snapshot compare', () => {
     assertDeepEqual(now.ambiguous, [['A']]);
   });
 
+  test('a row without a name is never matched: it may be another one now', () => {
+    const out = compareTables(table([[null, 1], ['B', 9]]), table([['A', 1], [null, 9]]));
+    assertDeepEqual(brief(out), [['added', 'A', 1], ['removed', 'B', 9]]);
+    assertDeepEqual(out.ambiguous, [[null]]);
+    assertEqual(out.counts.values, 0);
+    // In one state only it is neither new nor gone; an empty text is no name either.
+    for (const empty of [null, '']) {
+      for (const [a, b] of [[[[empty, 1]], []], [[], [[empty, 1]]]]) {
+        const one = compareTables(table(a), table(b));
+        assertDeepEqual([one.rows, one.ambiguous], [[], [[empty]]]);
+      }
+    }
+  });
+
+  test('a name of several cells counts as soon as one of them is filled', () => {
+    const columns = [col('step', 'text'), col('cause', 'text'), col('value')];
+    const named = (rows) => table(rows, columns, ['step', 'cause']);
+    const out = compareTables(named([['A', null, 1], [null, 'x', 2], [null, null, 3]]), named([['A', null, 5], [null, 'x', 2], [null, null, 4]]));
+    assertDeepEqual(brief(out), [['same', 'A', null, '1>5'], ['same', null, 'x', 2]]);
+    assertDeepEqual(out.ambiguous, [[null, null]]);
+  });
+
   test('a table that always has one row needs no name', () => {
     const out = compareTables(table([[1]], [col('n')], []), table([[2]], [col('n')], []));
     assertDeepEqual(brief(out), [['same', '1>2']]);

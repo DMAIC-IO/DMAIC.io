@@ -6,6 +6,7 @@
  * Raw values decide what changed; the texts only show it. Pure.
  */
 import { formatNumber } from '../number-format.js';
+import { filled } from '../table-pin/pins.js';
 
 /**
  * @typedef {import('../table-export/descriptor.js').TableDescriptor} TableDescriptor
@@ -19,7 +20,7 @@ import { formatNumber } from '../number-format.js';
  * @typedef {{ state: MatchState, cells: ComparedCell[] }} ComparedRow
  * @typedef {{ values: number, rowsAdded: number, rowsRemoved: number, columnsAdded: number, columnsRemoved: number }} ChangeCounts
  * @typedef {{ columns: ComparedColumn[], rows: ComparedRow[], ambiguous: TableCell[][], counts: ChangeCounts }} Comparison
- *   `ambiguous`: names that several rows share, which are therefore left out
+ *   `ambiguous`: names that several rows share and names without any text, whose rows are therefore left out
  */
 
 /** Up to this relative difference two numbers are the same: rounding noise of a sum in another order. */
@@ -53,6 +54,15 @@ function rowsByName({ columns, rows, rowId }) {
   }
   return out;
 }
+
+/**
+ * Whether the rows of one name cannot be told apart: several share it, or it
+ * is empty and may belong to another row in the other state. A table that
+ * always has one row names it by no cells at all.
+ * @param {{ name: TableCell[], rows: TableCell[][] }} entry
+ * @returns {boolean}
+ */
+const unclear = ({ name, rows }) => rows.length > 1 || (name.length > 0 && !name.some(filled));
 
 /**
  * What has changed between two states of a table.
@@ -102,13 +112,13 @@ export function compareTables(before, after) {
   const rows = [];
   for (const [id, entry] of now) {
     const match = old.get(id);
-    if (entry.rows.length > 1 || (match && match.rows.length > 1)) { ambiguous.push(entry.name); continue; }
+    if (unclear(entry) || (match && unclear(match))) { ambiguous.push(entry.name); continue; }
     if (!match) counts.rowsAdded += 1;
     rows.push(compareRow(match?.rows[0], entry.rows[0]));
   }
   for (const [id, entry] of old) {
     if (now.has(id)) continue;
-    if (entry.rows.length > 1) { ambiguous.push(entry.name); continue; }
+    if (unclear(entry)) { ambiguous.push(entry.name); continue; }
     counts.rowsRemoved += 1;
     rows.push(compareRow(entry.rows[0], undefined));
   }

@@ -56,6 +56,13 @@ suite('table-snapshot dialog', () => {
     assertEqual(node.querySelector('table'), null);
   });
 
+  test('rows without a name have a note of their own', async () => {
+    await ensureTemplate();
+    const node = compareView({ snapshot: SNAPSHOT([[null, 1], ['A', 1], ['A', 2]]), now: TABLE([[null, 3], ['A', 1]]), i18n: i18nOf() });
+    assertDeepEqual(notesOf(node), ['ambiguous|A', 'unnamed']);
+    assertTrue(textOf(node, 'summary').endsWith('|noneFound'));
+  });
+
   test('other naming columns: a text instead of a table', async () => {
     await ensureTemplate();
     const node = compareView({ snapshot: SNAPSHOT([['A', 1]], { rowId: ['value'] }), now: TABLE([['A', 1]]), i18n: i18nOf() });

@@ -1478,6 +1478,7 @@
         "noneFound": "bei den verglichenen Zeilen hat sich nichts geändert",
         "otherRows": "Der Stand vom {date} lässt sich nicht vergleichen: Die Tabelle benennt ihre Zeilen inzwischen anders. Zurück geht es mit den früheren Einstellungen.",
         "ambiguous": "Nicht verglichen, weil mehrere Zeilen denselben Namen haben: {names}.",
+        "unnamed": "Zeilen ohne Namen werden nicht verglichen.",
         "language": {
           "de": "Der Stand wurde auf Deutsch gemerkt, darum steht die Tabelle hier auf Deutsch.",
           "en": "Der Stand wurde auf Englisch gemerkt, darum steht die Tabelle hier auf Englisch."

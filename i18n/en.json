@@ -1478,6 +1478,7 @@
         "noneFound": "nothing has changed in the rows compared",
         "otherRows": "The state of {date} cannot be compared: the table names its rows differently now. The earlier settings bring the comparison back.",
         "ambiguous": "Not compared, because several rows have the same name: {names}.",
+        "unnamed": "Rows without a name are not compared.",
         "language": {
           "de": "The state was remembered in German, so the table is shown in German here.",
           "en": "The state was remembered in English, so the table is shown in English here."

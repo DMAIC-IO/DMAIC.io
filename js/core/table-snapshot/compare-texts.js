@@ -5,7 +5,7 @@
  * the earlier value of each changed cell, as finished texts. Pure, no DOM.
  */
 import { localeOf } from '../locale.js';
-import { rowKeys, rowName } from '../table-pin/pins.js';
+import { filled, rowKeys, rowName } from '../table-pin/pins.js';
 import { changeTexts, compareTables, numberText } from './compare.js';
 
 /**
@@ -75,10 +75,12 @@ export function comparisonTexts({ snapshot, now, i18n }) {
   const summary = t('summary', { date, changes: changes.length ? changes.join(', ') : t(nothing) });
   const notes = [];
   if (snapshot.lang !== lang) notes.push(t(`language.${snapshot.lang}`));
-  if (out.ambiguous.length) {
-    const names = out.ambiguous.map((name) => rowName(Object.fromEntries(name.map((v, i) => [`c${i}`, v])), text) || '–');
+  const shared = out.ambiguous.filter((name) => name.length === 0 || name.some(filled));
+  if (shared.length) {
+    const names = shared.map((name) => rowName(Object.fromEntries(name.map((v, i) => [`c${i}`, v])), text) || '–');
     notes.push(t('ambiguous', { names: names.join(', ') }));
   }
+  if (shared.length < out.ambiguous.length) notes.push(t('unnamed'));
   if (out.rows.length === 0) return { summary, notes, columns: [], rows: [] };
 
   const stateOf = (/** @type {string} */ s) => (s === 'same' ? null : t(`state.${s}`));

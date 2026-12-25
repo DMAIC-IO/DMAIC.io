@@ -56,8 +56,8 @@ const nameCells = ({ columns }, keys, row) => keys.map((k) => row[columns.findIn
 /** @param {TableCell[]} a @param {TableCell[]} b @returns {boolean} */
 const equal = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 
-/** @param {unknown} v @returns {boolean} */
-const filled = (v) => v !== null && v !== '';
+/** @param {unknown} v @returns {boolean} whether a cell can name a row */
+export const filled = (v) => v !== null && v !== '';
 
 /**
  * The cells that name a row in one text.
