@@ -192,6 +192,13 @@
         "command": "Das Kommando als ein Objekt mit parentId (weglassbar)."
       }
     },
+    "addProcessSteps": {
+      "help": "Ergänzt die Struktur um Prozessschritte, die ihr noch fehlen, und liefert die Kennungen der neuen Elemente. Vorhandene Elemente bleiben unverändert.",
+      "params": {
+        "steps": "Die Schritte in Prozessreihenfolge, je mit name und optional substeps. Ein Schritt gilt als vorhanden, wenn ein Element der Struktur so heißt, ein Unterschritt, wenn ein Element unter seinem Schritt so heißt; Groß- und Kleinschreibung zählen nicht. Neue Schritte stehen am Ende der obersten Ebene, neue Unterschritte unter ihrem Schritt. Ein leerer Name ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit steps."
+      }
+    },
     "setElementName": {
       "help": "Setzt den Namen eines Elements.",
       "params": {
@@ -287,6 +294,26 @@
       "help": "Sortiert die Risiken nach der aktiven Bewertungsmethode, das dringendste zuerst: bei AP nach Stufe, dann Bedeutung, Auftreten und Entdeckung (bei FMEA-MSR Bedeutung, Häufigkeit und Monitoring), bei RPN nach der Risikoprioritätszahl. Gleichrangige behalten ihre Reihenfolge.",
       "params": {
         "command": "Das Kommando als leeres Objekt."
+      }
+    },
+    "importProcessSteps": {
+      "help": "Übernimmt die Prozessschritte eines SIPOC oder einer Process Map einmalig als Elemente, Unterschritte als Unterelemente. Gleichnamige Elemente bleiben, wie sie sind, und werden nicht doppelt angelegt. Spätere Änderungen an der Quelle wirken sich nicht aus.",
+      "params": {
+        "command": "Das Kommando als ein Objekt mit instanceId."
+      },
+      "cancel": {
+        "help": "Bricht das Übernehmen ab; die Struktur bleibt, wie sie war."
+      }
+    }
+  },
+  "asyncTasks": {
+    "importProcessSteps": {
+      "help": "Liest die Prozessschritte der gewählten Quelle (SIPOC: Spalte Prozess; Process Map: Schritte samt Unterschritten, ohne Nacharbeitsschleifen) und legt an, was der Struktur fehlt. Alles oder nichts; ein zweiter Lauf legt nichts doppelt an. Liefert die Zahl der neuen Elemente.",
+      "params": {
+        "instanceId": "Die Instanz-Kennung eines SIPOC oder einer Process Map. Jede andere Kennung ist ein Fehler."
+      },
+      "cancel": {
+        "help": "Bricht das Übernehmen ab; die Struktur bleibt, wie sie war."
       }
     }
   },

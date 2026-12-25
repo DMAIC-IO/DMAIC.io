@@ -210,10 +210,22 @@
           </template>
         </table>
       </div>
-      <button type="button" class="btn btn--secondary btn--sm fmea__add-element-btn" data-action="add-element" data-help-key="modules.fmea.actions.addElement.help" x-command="addElement">
-        <span class="icon icon--sm icon--text" data-icon="action.add" aria-hidden="true"></span>
-        <span x-text="t('addElement')"></span>
-      </button>
+      <div class="fmea__structure-add" x-async-task="importProcessSteps">
+        <button type="button" class="btn btn--secondary btn--sm fmea__add-element-btn" data-action="add-element" data-help-key="modules.fmea.actions.addElement.help" x-command="addElement">
+          <span class="icon icon--sm icon--text" data-icon="action.add" aria-hidden="true"></span>
+          <span x-text="t('addElement')"></span>
+        </button>
+        <details class="fmea__step-sources" data-ref="step-sources" @toggle="reloadStepSources()">
+          <summary class="context-help-anchor--overlay" data-help-key="modules.fmea.actions.importProcessSteps.help" x-text="t('importSteps')"></summary>
+          <ul class="fmea__step-source-list" x-show="hasStepSources">
+            <template x-for="s in stepSourceOptions" :key="s.instanceId">
+              <li><button type="button" class="btn btn--secondary btn--sm" data-action="import-steps" data-help-key="modules.fmea.actions.importProcessSteps.help" :data-source-id="s.instanceId" :data-arg-instance-id="s.instanceId" x-async-task-start x-text="s.label"></button></li>
+            </template>
+          </ul>
+          <p class="fmea__structure-empty" data-ref="no-step-sources" x-show="!hasStepSources" x-text="t('importStepsNoSource')"></p>
+        </details>
+        <button type="button" class="btn btn--secondary btn--sm" data-action="cancel-import-steps" data-help-key="modules.fmea.actions.importProcessSteps.cancel.help" x-async-task-cancel x-text="t('common.cancel')"></button>
+      </div>
     </div>
 
     <!-- Risk list: RPN and AP of all risks before and after the actions -->

@@ -11,7 +11,9 @@
  */
 import { createModule } from '../../../core/template-module.js';
 import { resolveDateOffset } from '../../../core/date-offset.js';
-import { setFields } from '../../../core/model.js';
+import { asyncTask } from '../../../core/async-task.js';
+import { setFields, text } from '../../../core/model.js';
+import { requireKnownId } from '../../../core/validate.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import {
@@ -25,6 +27,8 @@ import { structureRows, functionList, findFunction } from '../domain/structure.j
 import { riskTable, riskNumber } from '../domain/tables.js';
 import { linkable } from '../../../core/table-link/linkable.js';
 import { toRows } from '../io/table.js';
+import { STEP_SOURCES, stepsFrom } from '../domain/process-steps.js';
+import { processStepsView } from './process-steps.js';
 import { UiState } from './state.js';
 
 /** @typedef {import('../domain/model.types.js').StateFields['risks'][number]} Risk */
@@ -111,8 +115,30 @@ export default createModule({
     }
     return result;
   },
-  /** @type {import('./state.types.js').FmeaViewFn} */
-  view(ctx) {
+  asyncTasks: {
+    importProcessSteps: asyncTask({
+      params: { instanceId: text({ nonEmpty: true }) },
+      /**
+       * Takes the process steps of a SIPOC or a process map over as elements,
+       * once and all or nothing: what the structure has already stays as it is.
+       * @param {{ instanceId: string }} args
+       * @returns {Promise<number>} the number of elements added
+       */
+      async run({ instanceId }, { signal }) {
+        const { model } = this;
+        const { instances } = this._ui.services;
+        const sources = instances.list({ modules: [...STEP_SOURCES] });
+        requireKnownId('instanceId', instanceId, sources.map((/** @type {{ instanceId: string }} */ s) => s.instanceId));
+        const { moduleId } = sources.find((/** @type {{ instanceId: string }} */ s) => s.instanceId === instanceId);
+        const read = await instances.read(instanceId, { fields: [moduleId === 'sipoc' ? 'columns' : 'steps'] });
+        signal.throwIfAborted();
+        const added = model.addProcessSteps({ steps: stepsFrom(moduleId, read) });
+        this.notifySteps(added.length);
+        return added.length;
+      },
+    }),
+  },
+  view: [processStepsView, /** @type {import('./state.types.js').FmeaViewFn} */ ((ctx) => {
     /** @type {((e: any) => void)|null} */
     let onCommand = null;
     /** @type {{ close: () => void }|null} */
@@ -582,5 +608,5 @@ export default createModule({
         dialog?.close();
       },
     };
-  },
+  })],
 });

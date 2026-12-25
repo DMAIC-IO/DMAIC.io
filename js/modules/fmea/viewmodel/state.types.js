@@ -7,6 +7,7 @@
  * @property {boolean} structureVisible
  * @property {boolean} riskTableVisible
  * @property {boolean} burndownOpen
+ * @property {{ instanceId: string, moduleId: string, title: string }[]} stepSources
  */
 
 /**

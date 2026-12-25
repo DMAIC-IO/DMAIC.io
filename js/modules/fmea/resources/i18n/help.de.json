@@ -16,7 +16,7 @@
         {
           "type": "definition",
           "term": "Struktur und Funktionen (freiwillig)",
-          "content": "Vor der Fehleranalyse lässt sich über „Struktur“ das System oder der Prozess in Elemente zerlegen und je Element festhalten, was es leisten soll und welche Anforderung dabei gilt. Aus einer Funktion entsteht mit einem Klick ein Risiko: Ein Fehler ist dann die Art, wie die Funktion nicht erfüllt wird. Bestehende Risiken lassen sich auf der Karte zuordnen. Die Tabelle zählt je Funktion die Risiken; eine 0 zeigt, was noch nicht untersucht ist. Auf RPN, AP und Kennzahlen wirkt die Struktur nicht."
+          "content": "Vor der Fehleranalyse lässt sich über „Struktur“ das System oder der Prozess in Elemente zerlegen und je Element festhalten, was es leisten soll und welche Anforderung dabei gilt. Aus einer Funktion entsteht mit einem Klick ein Risiko: Ein Fehler ist dann die Art, wie die Funktion nicht erfüllt wird. Bestehende Risiken lassen sich auf der Karte zuordnen. Die Tabelle zählt je Funktion die Risiken; eine 0 zeigt, was noch nicht untersucht ist. Auf RPN, AP und Kennzahlen wirkt die Struktur nicht. Gibt es im Projekt schon ein SIPOC oder eine Process Map, übernimmt „Prozessschritte übernehmen“ deren Schritte einmalig als Elemente; was schon in der Struktur steht, bleibt unberührt."
         },
         {
           "type": "definition",

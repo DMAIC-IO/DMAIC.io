@@ -168,8 +168,33 @@
   font-weight: var(--font-weight-semibold);
 }
 
-.fmea__add-element-btn {
+.fmea__structure-add {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-md);
   margin-top: var(--spacing-sm);
+}
+
+/* x-async-task-cancel hides the button with `hidden`; .btn sets a display of its own. */
+.fmea__structure-add > [hidden] {
+  display: none;
+}
+
+.fmea__step-sources > summary {
+  padding: var(--spacing-xs) 0;
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.fmea__step-source-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-xs);
+  margin: var(--spacing-xs) 0;
+  padding: 0;
+  list-style: none;
 }
 
 .fmea__risk-table-box {

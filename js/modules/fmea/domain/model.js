@@ -27,6 +27,7 @@ import { uid } from '../../../core/uid.js';
 import scatterChart from '../../../widgets/scatter-chart/schema.js';
 import { from0, from1_0 } from './migrations.js';
 import { SCALE_KEYS } from './scales.js';
+import { withSteps } from './process-steps.js';
 import { functionList, functionIds, findFunction, subtreeIds, reachesTop } from './structure.js';
 import {
   rating, rpn, projRpn, apRating, msrRating, isMsr, SPECIAL_CHARS,
@@ -97,6 +98,13 @@ function actionOf(risk, actionId) {
 function functionOf(m, functionId, param = 'functionId') {
   requireKnownId(param, functionId, functionIds(m.elements));
   return /** @type {NonNullable<ReturnType<typeof findFunction>>} */ (findFunction(m.elements, functionId));
+}
+
+/** A free element id. @param {ReadonlyArray<any>} elements @returns {string} */
+function newElementId(elements) {
+  let id = `e${uid()}`;
+  while (elements.some((e) => e.id === id)) id = `e${uid()}`;
+  return id;
 }
 
 /**
@@ -331,12 +339,24 @@ export const State = defineModel({
       params: { parentId: text({ optional: true }) },
       returns: text(),
       run({ parentId = '' }) {
-        const ids = this.elements.map((/** @type {{ id: string }} */ e) => e.id);
-        if (parentId !== '') requireKnownId('parentId', parentId, ids);
-        let id = `e${uid()}`;
-        while (ids.includes(id)) id = `e${uid()}`;
+        if (parentId !== '') requireKnownId('parentId', parentId, this.elements.map((/** @type {{ id: string }} */ e) => e.id));
+        const id = newElementId(this.elements);
         this.elements.push({ id, name: '', parentId, functions: [] });
         return id;
+      },
+    }),
+    addProcessSteps: command({
+      params: {
+        steps: list(object({
+          name: text({ trim: true, nonEmpty: true }),
+          substeps: list(text({ trim: true, nonEmpty: true }), { optional: true }),
+        })),
+      },
+      returns: list(text()),
+      run({ steps }) {
+        const { elements, added } = withSteps(this.elements, steps, newElementId);
+        if (added.length > 0) this.elements = elements;
+        return added;
       },
     }),
     setElementName: command({

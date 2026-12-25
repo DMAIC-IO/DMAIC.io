@@ -2,13 +2,15 @@
  * D.Mike — FMEA: UI-State.
  *
  * Ob Skalen, Strukturtabelle und Risikoliste sichtbar sind und ob das
- * Burndown-Fenster offen ist. Nicht gespeichert.
+ * Burndown-Fenster offen ist; the SIPOCs and process maps to take steps from
+ * (process-steps.js). Nicht gespeichert.
  */
-import { defineState, boolean } from '../../../core/model.js';
+import { defineState, boolean, list, object, text } from '../../../core/model.js';
 
 export const UiState = defineState({
   scaleVisible: boolean(),
   structureVisible: boolean(),
   riskTableVisible: boolean(),
   burndownOpen: boolean(),
+  stepSources: list(object({ instanceId: text(), moduleId: text(), title: text() })),
 });

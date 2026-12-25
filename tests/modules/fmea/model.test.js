@@ -190,9 +190,9 @@ suite('fmea Model — Lesefläche und API-Katalog', () => {
     assertEqual(out.risks[0].actions[0].id, 'a1');
     assertTrue(!('collapsed' in read(legacy())));
   });
-  test('Katalog: read und sechzehn Kommandos; Zuklappen nur Oberfläche', () => {
-    assertDeepEqual(Object.keys(entry.actions), ['read', 'addRisk', 'removeRisk', 'setRiskValue', 'addElement', 'setElementName',
-      'moveElement', 'removeElement', 'addFunction', 'setFunctionValue', 'removeFunction', 'addRiskAction',
+  test('Katalog: read und siebzehn Kommandos; Zuklappen nur Oberfläche', () => {
+    assertDeepEqual(Object.keys(entry.actions), ['read', 'addRisk', 'removeRisk', 'setRiskValue', 'addElement', 'addProcessSteps',
+      'setElementName', 'moveElement', 'removeElement', 'addFunction', 'setFunctionValue', 'removeFunction', 'addRiskAction',
       'removeRiskAction', 'setActionValue', 'setScaleValue', 'resetScales', 'sortByPriority']);
     assertDeepEqual(Object.keys(entry.actions.setActionValue.keys), ['riskId', 'actionId', 'field', 'value']);
   });

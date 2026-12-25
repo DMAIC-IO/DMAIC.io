@@ -15308,6 +15308,27 @@ export const API_REGISTRY = {
           }
         }
       },
+      "addProcessSteps": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string[]",
+        "help": "",
+        "keysOf": "addProcessSteps",
+        "keysHelp": "actions.addProcessSteps.params",
+        "keys": {
+          "steps": {
+            "type": "{ name: string, substeps?: string[] }[]",
+            "help": ""
+          }
+        }
+      },
       "setElementName": {
         "target": "model",
         "params": [
@@ -15585,6 +15606,39 @@ export const API_REGISTRY = {
         "keysOf": "sortByPriority",
         "keysHelp": "actions.sortByPriority.params",
         "keys": {}
+      },
+      "importProcessSteps": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "importProcessSteps",
+        "keysHelp": "asyncTasks.importProcessSteps.params",
+        "keys": {
+          "instanceId": {
+            "type": "unknown",
+            "help": ""
+          }
+        },
+        "task": "importProcessSteps",
+        "op": "start",
+        "helpKey": "asyncTasks.importProcessSteps.help"
+      },
+      "importProcessSteps.cancel": {
+        "target": "asyncTask",
+        "task": "importProcessSteps",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.importProcessSteps.cancel.help"
       }
     },
     "fields": {
@@ -15811,9 +15865,23 @@ export const API_REGISTRY = {
             "optional": true
           }
         }
+      },
+      "asyncTasks": {
+        "type": "object",
+        "help": "",
+        "bulk": false,
+        "derived": true
       }
     },
-    "asyncTasks": [],
+    "asyncTasks": [
+      {
+        "name": "importProcessSteps",
+        "auto": false,
+        "params": [
+          "instanceId"
+        ]
+      }
+    ],
     "viewFields": [
       "collapsed"
     ],

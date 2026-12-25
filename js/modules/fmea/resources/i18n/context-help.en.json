@@ -192,6 +192,13 @@
         "command": "The command as one object with parentId (optional)."
       }
     },
+    "addProcessSteps": {
+      "help": "Adds the process steps the structure still lacks and returns the identifiers of the new elements. Existing elements stay unchanged.",
+      "params": {
+        "steps": "The steps in process order, each with name and optionally substeps. A step is there already if an element of the structure has its name, a substep if an element below its step has it; upper and lower case do not matter. New steps go to the end of the top level, new substeps below their step. An empty name is an error.",
+        "command": "The command as one object with steps."
+      }
+    },
     "setElementName": {
       "help": "Sets the name of an element.",
       "params": {
@@ -287,6 +294,26 @@
       "help": "Sorts the risks by the active rating method, the most urgent first: with AP by level, then severity, occurrence and detection (in FMEA-MSR severity, frequency and monitoring), with RPN by the risk priority number. Equal risks keep their order.",
       "params": {
         "command": "The command as an empty object."
+      }
+    },
+    "importProcessSteps": {
+      "help": "Takes over the process steps of a SIPOC or a process map once as elements, substeps as sub-elements. Elements with the same name stay as they are and are not added twice. Later changes in the source have no effect.",
+      "params": {
+        "command": "The command as one object with instanceId."
+      },
+      "cancel": {
+        "help": "Cancels the takeover; the structure stays as it was."
+      }
+    }
+  },
+  "asyncTasks": {
+    "importProcessSteps": {
+      "help": "Reads the process steps of the chosen source (SIPOC: column Process; process map: steps with substeps, without rework loops) and adds what the structure lacks. All or nothing; a second run adds nothing twice. Returns the number of new elements.",
+      "params": {
+        "instanceId": "The instance identifier of a SIPOC or a process map. Any other identifier is an error."
+      },
+      "cancel": {
+        "help": "Cancels the takeover; the structure stays as it was."
       }
     }
   },

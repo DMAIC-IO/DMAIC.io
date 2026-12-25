@@ -2,10 +2,11 @@
  * FMEA structure and function analysis: the viewmodel in the browser with the
  * real module and template. Checks that a card without functions looks as
  * before, the structure table, starting and linking a risk, deleting with
- * undo, and the table exports. Also the risk list.
+ * undo, and the table exports. Also the risk list and taking over process steps.
  */
 import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../../test-utils.js';
 import Alpine from '../../../vendor/alpinejs/csp.js';
+import { registerAsyncTaskDirectives } from '../../../js/core/async-task-directives.js';
 import { registerCommandDirectives } from '../../../js/core/command-directives.js';
 import { registerFieldDirective } from '../../../js/core/field-directive.js';
 import { registerWidgetDirective } from '../../../js/core/widget-directive.js';
@@ -34,6 +35,7 @@ async function prepare() {
     registerFieldDirective(Alpine, { i18n: WIDGET_I18N, widgets: WIDGETS });
     registerWidgetDirective(Alpine, { i18n: WIDGET_I18N, widgets: WIDGETS });
     registerCommandDirectives(Alpine);
+    registerAsyncTaskDirectives(Alpine, { i18n: WIDGET_I18N });
     if (!Alpine.version) Alpine.start();
     UI = await (await fetch(new URL(`../../../js/modules/${ID}/resources/i18n/ui.de.json`, import.meta.url), { cache: 'no-cache' })).json();
     UI_EN = await (await fetch(new URL(`../../../js/modules/${ID}/resources/i18n/ui.en.json`, import.meta.url), { cache: 'no-cache' })).json();
@@ -62,9 +64,9 @@ function unmountAll() {
 
 /**
  * Eine Instanz einhängen (eigene Kopie des Moduls wie in der Registry).
- * @param {string} instanceId @param {object|null} model @param {{ keep?: boolean, settings?: any }} [opts]
+ * @param {string} instanceId @param {object|null} model @param {{ keep?: boolean, settings?: any, sources?: any[] }} [opts] `sources`: other instances with their `read`
  */
-async function mount(instanceId, model, { keep = false, settings } = {}) {
+async function mount(instanceId, model, { keep = false, settings, sources = [] } = {}) {
   await prepare();
   if (!keep) unmountAll();
   const states = { [instanceId]: model };
@@ -80,7 +82,7 @@ async function mount(instanceId, model, { keep = false, settings } = {}) {
   };
   const context = {
     instanceId,
-    instances: { list: () => [], read: async () => ({}), interact: async () => ({ ok: false, results: [] }) },
+    instances: { list: ({ modules }) => sources.filter((s) => modules.includes(s.moduleId)), read: async (id) => plain(sources.find((s) => s.instanceId === id).read), interact: async () => ({ ok: false, results: [] }) },
     stateManager: {
       getModuleState: (id) => states[id] ?? null,
       setModuleState: (id, s) => { states[id] = s; },
@@ -116,7 +118,7 @@ async function mount(instanceId, model, { keep = false, settings } = {}) {
     await settle();
   };
   return {
-    inst, states, notes, dialogs, container, q, qa, card, enter,
+    inst, states, notes, dialogs, bus, container, q, qa, card, enter,
     vm: () => Alpine.$data(container.querySelector('[x-data]')),
     badge: (id) => card(id).querySelector('[data-rpn-badge]').textContent,
     click: async (el) => { el.click(); await settle(); },
@@ -230,6 +232,42 @@ suite('fmea risk list: view', () => {
     empty.vm().toggleRiskTable();
     await settle();
     assertDeepEqual([shown(empty.q('[data-ref="risk-table-empty"]')), shown(empty.q('.fmea__risk-table')), empty.vm().riskTableExport()], [true, false, null]);
+    unmountAll();
+  });
+});
+
+suite('fmea process steps: view', () => {
+  const SOURCES = [
+    { instanceId: 's1', moduleId: 'sipoc', title: '', read: { columns: { process: ['Mix', 'Mixer', 'Bake'] } } },
+    { instanceId: 'p1', moduleId: 'process-map', title: 'Line 3', read: { steps: [{ title: 'Bake', substeps: [{ title: 'Preheat' }] }] } },
+    { instanceId: 'x1', moduleId: 'todo', title: '', read: {} },
+  ];
+  const picks = (h) => h.qa('[data-action="import-steps"]');
+  const names = (h) => h.vm().model.elements.map((e) => e.name);
+
+  test('names the sources and takes their steps over; what is there stays, one undo step', async () => {
+    const h = await mount('ps-1', saved({ elements: ELEMENTS }), { sources: SOURCES });
+    assertDeepEqual(picks(h).map((b) => b.textContent), [tr('sourceSipoc'), `${tr('sourceProcessMap')}: Line 3`]);
+    await h.click(picks(h)[0]);
+    assertDeepEqual(names(h), ['Line', 'Mixer', 'Mix', 'Bake']);
+    assertDeepEqual(plain(h.vm().model.elements).slice(0, 2), ELEMENTS);
+    assertDeepEqual(h.notes.at(-1), [tr('importStepsDone'), 'success']);
+    await h.click(picks(h)[1]);
+    assertDeepEqual(names(h), ['Line', 'Mixer', 'Mix', 'Bake', 'Preheat']);
+    await h.click(picks(h)[0]);
+    assertDeepEqual([names(h).length, h.notes.at(-1)], [5, [tr('importStepsNone'), 'info']]);
+    await h.undo();
+    await h.undo();
+    assertDeepEqual(plain(h.vm().model.elements), ELEMENTS);
+  });
+  test('sources with the same label are numbered; without a source a sentence stands there', async () => {
+    const sources = [SOURCES[0], { ...SOURCES[0], instanceId: 's2' }];
+    const h = await mount('ps-2', saved({ elements: ELEMENTS }), { sources });
+    assertDeepEqual(picks(h).map((b) => b.textContent), ['SIPOC #1', 'SIPOC #2']);
+    sources.length = 0;
+    h.bus.emit('module:removed', { moduleId: 'sipoc' });
+    await settle();
+    assertDeepEqual([picks(h).length, h.q('[data-ref="no-step-sources"]').style.display], [0, '']);
     unmountAll();
   });
 });
