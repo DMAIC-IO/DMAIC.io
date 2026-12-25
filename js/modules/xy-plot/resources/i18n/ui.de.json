@@ -5,6 +5,8 @@
   "whenToUse": "Den Zusammenhang zweier numerischer Spalten als Streudiagramm zeigen, optional gruppiert oder als Blasen, deren Größe eine dritte Spalte bestimmt.",
   "sectionData": "Datenquelle",
   "sectionOptions": "Optionen",
+  "confLevel": "Konfidenzniveau (%)",
+  "confLevelInvalid": "Kein gültiges Intervall: Das Konfidenzniveau muss zwischen 0 und 100 % liegen.",
   "showStats": "Statistiktabelle",
   "fitLine": "Regressionsgerade",
   "fitTitle": "Regressionsgerade",

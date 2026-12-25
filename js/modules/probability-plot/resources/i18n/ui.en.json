@@ -5,6 +5,8 @@
   "whenToUse": "Check whether one or more numeric columns follow a distribution: points on the straight line mean a good fit.",
   "sectionData": "Data Source",
   "sectionOptions": "Options",
+  "confLevel": "Confidence level (%)",
+  "confLevelInvalid": "No interval: the confidence level must be below 100%.",
   "showStats": "Statistics table",
   "placeholderText": "Select at least one numeric column to create the probability plot. Optionally add a grouping column to compare multiple groups in the same plot.",
   "chartTitle": "Probability Plot – {col}",

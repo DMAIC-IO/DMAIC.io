@@ -279,6 +279,34 @@ suite('probability-plot: Viewmodel im Browser', () => {
     assertEqual(h2.container.querySelector('[data-ref="stats-panel"]').style.display, 'none');
   });
 
+  test('confidence level field: writes the level, names the reason without a valid interval', async () => {
+    const h = await mount(stored());
+    const vm = h.vm();
+    const field = h.container.querySelector('[data-ref="conf-level"]');
+    const note = h.container.querySelector('[data-ref="conf-level-note"]');
+    assertEqual(field.value, '95');
+    assertEqual(note.style.display, 'none');
+    const type = async (v) => {
+      field.value = v;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      field.dispatchEvent(new Event('change', { bubbles: true }));
+      await settle();
+    };
+    const noted = () => note.style.display !== 'none' && note.textContent.length > 10;
+    const at95 = vm.stats[0].ci.mean;
+    await type('90');
+    assertEqual(vm.model.confLevel, 90);
+    assertTrue(vm.stats[0].ci.mean[0] > at95[0], 'narrower interval');
+    assertEqual(noted(), false);
+    await type('100');
+    assertEqual(vm.model.confLevel, 100, 'kept: stored projects may hold it');
+    assertEqual(noted(), true);
+    await type('90');
+    await type('0');
+    assertEqual(vm.model.confLevel, 90, '0 is refused');
+    assertEqual(noted(), false);
+  });
+
   test('switch for the statistics table', async () => {
     const h = await mount(stored());
     const panel = () => h.container.querySelector('[data-ref="stats-panel"]');

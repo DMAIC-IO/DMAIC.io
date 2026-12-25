@@ -58,6 +58,8 @@ export default createModule({
           return applyEdits({ series: s.series }, this.model.chart ?? {}, probabilityPlotChart.editable, new Set()).series;
         },
       },
+      /** From 100 % on there is no interval; the model keeps such a level, stored projects may hold one. */
+      get confLevelInvalid() { return this.model.confLevel >= 100; },
       get hasSeries() { return hasSeriesKey(this.series) && this.series.series.length > 0; },
       /** Names the series that are not drawn, with the reason, whether or not others are. */
       get errorText() {

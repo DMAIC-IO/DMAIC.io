@@ -30,7 +30,7 @@
       "help": "Show or hide the statistics per series below the chart."
     },
     "confLevel": {
-      "help": "The confidence level in percent, greater than 0 (for example 95). It determines the confidence intervals in the statistics table."
+      "help": "The confidence level in percent, greater than 0 and less than 100 (for example 95). It determines the confidence intervals in the statistics table; from 100 on there is no valid interval."
     },
     "legacySeries": {
       "help": "Display settings from older saved states, one entry per series by position (name, colour, line colour, symbol, size, border, visibility). They apply before the chart editor settings and are cleared as soon as the data rows change. Not meant to be set by hand."

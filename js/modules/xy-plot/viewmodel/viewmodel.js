@@ -63,6 +63,8 @@ export default createModule({
             .filter((/** @type {any} */ r) => r.visible !== false);
         },
       },
+      /** No valid interval outside 0 to 100 %; the model keeps such a level, stored projects may hold one. */
+      get confLevelInvalid() { return !(this.model.confLevel > 0 && this.model.confLevel < 100); },
       get hasSeries() { return hasSeriesKey(this.series) && this.series.series.length > 0; },
       /** Names the series that are not drawn, with the reason, whether or not others are. */
       get errorText() {

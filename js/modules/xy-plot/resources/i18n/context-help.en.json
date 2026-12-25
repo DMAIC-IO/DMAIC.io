@@ -112,6 +112,9 @@
     "visibleSeries": {
       "help": "The visible series after the settings of the chart editor, in the order of the statistics table; empty while there are no series."
     },
+    "confLevel": {
+      "help": "The confidence level in percent, greater than 0 and less than 100 (for example 95). It determines the confidence intervals in the statistics table; outside this range there is no valid interval."
+    },
     "showStats": {
       "help": "Show or hide the statistics per series below the chart."
     },

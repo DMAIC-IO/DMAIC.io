@@ -9,6 +9,11 @@
       <input type="checkbox" data-ref="fit-line" x-model="model.fitLine">
       <span x-text="t('fitLine')"></span>
     </label>
+    <div class="field-group">
+      <label data-help-key="modules.xy-plot.fields.confLevel.help" x-text="t('confLevel')"></label>
+      <input class="field field--num" data-ref="conf-level" x-field="model.confLevel">
+      <span class="field-hint field-hint--warn" data-ref="conf-level-note" x-show="confLevelInvalid" x-text="t('confLevelInvalid')"></span>
+    </div>
     <label class="field-check" data-help-key="modules.xy-plot.fields.showStats.help">
       <input type="checkbox" data-ref="show-stats" x-model="model.showStats">
       <span x-text="t('showStats')"></span>

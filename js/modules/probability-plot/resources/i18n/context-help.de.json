@@ -30,7 +30,7 @@
       "help": "Kennzahlen je Reihe unter dem Diagramm ein- oder ausblenden."
     },
     "confLevel": {
-      "help": "Das Konfidenzniveau in Prozent, größer 0 (zum Beispiel 95). Es bestimmt die Konfidenzintervalle in der Statistiktabelle."
+      "help": "Das Konfidenzniveau in Prozent, größer 0 und kleiner 100 (zum Beispiel 95). Es bestimmt die Konfidenzintervalle in der Statistiktabelle; ab 100 gibt es kein gültiges Intervall."
     },
     "legacySeries": {
       "help": "Darstellungseinstellungen aus älteren gespeicherten Ständen, ein Eintrag je Reihe nach Position (Name, Farbe, Farbe der Geraden, Symbol, Größe, Rand, Sichtbarkeit). Gelten vor den Einstellungen des Diagramm-Editors; werden geleert, sobald sich die Datenzeilen ändern. Nicht zum Setzen von Hand gedacht."

@@ -112,6 +112,9 @@
     "visibleSeries": {
       "help": "Die sichtbaren Reihen nach den Einstellungen des Diagramm-Editors, in der Reihenfolge der Kennzahlentabelle; leer, solange es keine Reihen gibt."
     },
+    "confLevel": {
+      "help": "Das Konfidenzniveau in Prozent, größer 0 und kleiner 100 (zum Beispiel 95). Es bestimmt die Konfidenzintervalle in der Statistiktabelle; außerhalb davon gibt es kein gültiges Intervall."
+    },
     "showStats": {
       "help": "Kennzahlen je Reihe unter dem Diagramm ein- oder ausblenden."
     },

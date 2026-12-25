@@ -5,6 +5,8 @@
   "whenToUse": "Show the relationship between two numeric columns as a scatter plot, optionally grouped or as bubbles sized by a third column.",
   "sectionData": "Data Source",
   "sectionOptions": "Options",
+  "confLevel": "Confidence level (%)",
+  "confLevelInvalid": "No valid interval: the confidence level must be between 0 and 100%.",
   "showStats": "Statistics table",
   "fitLine": "Fitted line",
   "fitTitle": "Fitted line",
