@@ -9,6 +9,7 @@ import Alpine from '../../vendor/alpinejs/csp.js';
 import mod from '../../js/modules/resampling/viewmodel/viewmodel.js';
 import { installWorksheetRevisions } from '../../js/core/worksheet-data.js';
 import { registerAsyncTaskDirectives } from '../../js/core/async-task-directives.js';
+import { registerFieldDirective } from '../../js/core/field-directive.js';
 import { withStoredWorksheetReader } from '../helpers/worksheet-reader.js';
 import { createApiRuntime } from '../../js/core/api/api-runtime.js';
 import { API_REGISTRY } from '../../js/core/api/api-registry.generated.js';
@@ -57,6 +58,7 @@ mod.runnerFactory = () => ({
 });
 
 function ensureTemplate() {
+  registerFieldDirective(Alpine, { i18n: I18N });
   if (!Alpine.version) { registerAsyncTaskDirectives(Alpine, { i18n: I18N }); Alpine.start(); }
   else registerAsyncTaskDirectives(Alpine, { i18n: I18N });
   if (document.querySelector(`template[data-tpl="${TPL_KEY}"]`)) return;
