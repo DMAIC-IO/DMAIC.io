@@ -80,6 +80,11 @@
         },
         {
           "type": "definition",
+          "term": "Risk list before and after the actions",
+          "content": "\"Show risk list\" compares all risks in one table: RPN and AP of each cause as rated now, and as they would be if all actions work. FMEA-MSR has no RPN. The table menu links the list to a worksheet, turns it into a chart or puts it on the dashboard; when a rating changes, all of them follow."
+        },
+        {
+          "type": "definition",
           "term": "S ≥ 9 in RPN mode",
           "content": "A low RPN can hide a safety-relevant risk. In RPN mode every risk with S 9 or 10 therefore gets its own marking and is counted in its own stats card; category and sort order stay RPN-based."
         },

@@ -136,6 +136,24 @@
     "structureTable": {
       "help": "The structure as a tree: one row per element, below it its functions with requirement and number of risks."
     },
+    "riskTable": {
+      "help": "All risks in one table, one row per cause: RPN and AP before the actions and after all actions. The order is that of the cards. The menu exports the table, links it to a worksheet, charts it or puts it on the dashboard.",
+      "number": {
+        "help": "The number of the risk card. It follows from the order and changes with sorting."
+      },
+      "rpnBefore": {
+        "help": "The risk priority number S × O × D from the ratings entered; a dash while a rating is missing. FMEA-MSR has none."
+      },
+      "apBefore": {
+        "help": "The action priority H, M or L from the ratings entered; a dash while a rating is missing."
+      },
+      "rpnAfter": {
+        "help": "The risk priority number if all actions work as planned, including the open ones. Without reductions the same as before."
+      },
+      "apAfter": {
+        "help": "The action priority if all actions work as planned, including the open ones. Without reductions the same as before."
+      }
+    },
     "burndown": {
       "help": "The burndown series of the active method, plan (all dated actions) and actual (implemented ones only); empty while no rated risk has a dated action with an effect."
     },

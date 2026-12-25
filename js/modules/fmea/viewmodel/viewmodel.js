@@ -22,6 +22,8 @@ import { S_BANDS, O_BANDS, D_BANDS, AP_TABLE, AP_CATEGORY, bandLabel } from '../
 import { MSR_ROWS } from '../domain/ap-msr.js';
 import { RPN_ROWS, RPN_SECOND, scaleRow, isDefaultScaleText } from '../domain/scales.js';
 import { structureRows, functionList, findFunction } from '../domain/structure.js';
+import { riskTable, riskNumber } from '../domain/tables.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import { toRows } from '../io/table.js';
 import { UiState } from './state.js';
 
@@ -65,6 +67,8 @@ export default createModule({
         dynamicText: (/** @type {any} */ d, /** @type {(k: string) => string} */ tf) => tf(d?.state?.scaleVisible ? 'scalesHide' : 'scalesShow') },
       { icon: 'action.branch', title: 'structure', onClick: (/** @type {any} */ d) => d.toggleStructure(),
         dynamicText: (/** @type {any} */ d, /** @type {(k: string) => string} */ tf) => tf(d?.state?.structureVisible ? 'structureHide' : 'structureShow') },
+      { icon: 'module.worksheet', title: 'riskTable', onClick: (/** @type {any} */ d) => d.toggleRiskTable(),
+        dynamicText: (/** @type {any} */ d, /** @type {(k: string) => string} */ tf) => tf(d?.state?.riskTableVisible ? 'riskTableHide' : 'riskTableShow') },
       { icon: 'chart.run-chart', title: 'burndown', onClick: (/** @type {any} */ d) => d.showBurndown() },
       { icon: 'nav.expand-down', title: 'sortByPriority', command: 'sortByPriority' },
       { icon: 'action.add', title: 'addRisk', variant: 'primary', command: 'addRisk' },
@@ -137,7 +141,7 @@ export default createModule({
 
       // ─── Risikokarte ─────────────────────────────────────
       /** @param {number} i @returns {string} „R-001“ */
-      riskNum(i) { return `R-${String(i + 1).padStart(3, '0')}`; },
+      riskNum(i) { return riskNumber(i); },
       /** @param {Risk} risk @returns {boolean} */
       isCollapsed(risk) { return this.model.collapsed.includes(risk.id); },
       /** @param {Risk} risk @returns {string} */
@@ -269,6 +273,25 @@ export default createModule({
           }),
         };
       },
+
+      // ─── Risk list ───────────────────────────────────────
+      /** Show or hide the risk list. */
+      toggleRiskTable() { this.state.riskTableVisible = !this.state.riskTableVisible; },
+      /** @returns {boolean} */
+      get hasRisks() { return this.model.risks.length > 0; },
+      /** The rows of the risk list: the ratings of the badges, empty as a dash. */
+      get riskTableRows() {
+        const ap = (/** @type {'H'|'M'|'L'|null} */ level) => ({ text: level ?? '—', cls: level ? `fmea__ap-cell fmea__ap-cell--${AP_CATEGORY[level]}` : '' });
+        return this.model.risks.map((risk, i) => {
+          const r = this.riskRatings[i];
+          return {
+            id: risk.id, number: riskNumber(i), step: risk.step, failureMode: risk.failureMode, effect: risk.effect, cause: risk.cause,
+            rpnBefore: r.rpn || '—', apBefore: ap(r.ap), rpnAfter: r.projRpn || '—', apAfter: ap(r.projAp),
+          };
+        });
+      },
+      /** The risk list, linkable. */
+      riskTableExport() { return linkable(riskTable(this.model, this.riskRatings, this.t), { table: 'risks', params: {} }); },
 
       // ─── Kennzahlen ──────────────────────────────────────
       /** @returns {string} */

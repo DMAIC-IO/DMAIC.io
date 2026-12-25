@@ -5,6 +5,7 @@
  * @typedef {object} UiState
  * @property {boolean} scaleVisible
  * @property {boolean} structureVisible
+ * @property {boolean} riskTableVisible
  * @property {boolean} burndownOpen
  */
 

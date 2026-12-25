@@ -172,6 +172,15 @@
   margin-top: var(--spacing-sm);
 }
 
+.fmea__risk-table-box {
+  margin-bottom: var(--spacing-md);
+}
+
+.fmea__risk-table .fmea__col--rating {
+  text-align: center;
+  white-space: nowrap;
+}
+
 .fmea__function-link {
   margin-bottom: var(--spacing-sm);
 }

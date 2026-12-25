@@ -216,6 +216,42 @@
       </button>
     </div>
 
+    <!-- Risk list: RPN and AP of all risks before and after the actions -->
+    <div class="fmea__risk-table-box" data-ref="risk-table" x-show="state.riskTableVisible">
+      <h3 data-help-key="modules.fmea.fields.riskTable.help" x-text="t('riskTableTitle')"></h3>
+      <p class="fmea__structure-empty" data-ref="risk-table-empty" x-show="!hasRisks" x-text="t('riskTableEmpty')"></p>
+      <div x-table-export="riskTableExport" x-show="hasRisks">
+        <table class="dmike-table fmea__risk-table">
+          <thead><tr>
+            <th><span data-help-key="modules.fmea.fields.riskTable.number.help" x-text="t('riskNumber')"></span></th>
+            <th><span data-help-key="modules.fmea.fields.risks.step.help" x-text="t('step')"></span></th>
+            <th><span data-help-key="modules.fmea.fields.risks.failureMode.help" x-text="t('failureMode')"></span></th>
+            <th><span data-help-key="modules.fmea.fields.risks.effect.help" x-text="t('effect')"></span></th>
+            <th><span data-help-key="modules.fmea.fields.risks.cause.help" x-text="t('cause')"></span></th>
+            <th class="fmea__col--rating" x-show="!isMsr"><span data-help-key="modules.fmea.fields.riskTable.rpnBefore.help" x-text="t('rpnBefore')"></span></th>
+            <th class="fmea__col--rating"><span data-help-key="modules.fmea.fields.riskTable.apBefore.help" x-text="t('apBefore')"></span></th>
+            <th class="fmea__col--rating" x-show="!isMsr"><span data-help-key="modules.fmea.fields.riskTable.rpnAfter.help" x-text="t('rpnAfter')"></span></th>
+            <th class="fmea__col--rating"><span data-help-key="modules.fmea.fields.riskTable.apAfter.help" x-text="t('apAfter')"></span></th>
+          </tr></thead>
+          <tbody>
+            <template x-for="row in riskTableRows" :key="row.id">
+              <tr :data-risk-row="row.id">
+                <td x-text="row.number"></td>
+                <td x-text="row.step"></td>
+                <td x-text="row.failureMode"></td>
+                <td x-text="row.effect"></td>
+                <td x-text="row.cause"></td>
+                <td class="fmea__col--rating" x-show="!isMsr" x-text="row.rpnBefore"></td>
+                <td class="fmea__col--rating" :class="row.apBefore.cls" x-text="row.apBefore.text"></td>
+                <td class="fmea__col--rating" x-show="!isMsr" x-text="row.rpnAfter"></td>
+                <td class="fmea__col--rating" :class="row.apAfter.cls" x-text="row.apAfter.text"></td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- Risiken -->
     <div class="fmea__risk-list" data-ref="risk-list">
       <template x-for="(risk, ri) in model.risks" :key="risk.id">

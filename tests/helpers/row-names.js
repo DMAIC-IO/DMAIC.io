@@ -24,6 +24,7 @@ export const ROW_NAMES = {
   boxplot: SERIES,
   'distribution-fit': { ranking: ['distribution,test'] },
   'dot-plot': SERIES,
+  fmea: { risks: ['step,failureMode,effect,cause'] },
   'glm-regression': { coefficients: ['term'], vif: ['term'] },
   heatmap: { stats: ['level'] },
   histogram: SERIES,

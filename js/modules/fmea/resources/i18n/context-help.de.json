@@ -136,6 +136,24 @@
     "structureTable": {
       "help": "Die Struktur als Baum: je Element eine Zeile, darunter seine Funktionen mit Anforderung und Zahl der Risiken."
     },
+    "riskTable": {
+      "help": "Alle Risiken in einer Tabelle, je Ursache eine Zeile: RPN und AP vor den Maßnahmen und nach allen Maßnahmen. Die Reihenfolge ist die der Karten. Über das Menü lässt sich die Tabelle exportieren, mit einem Arbeitsblatt verknüpfen, als Diagramm darstellen oder aufs Dashboard legen.",
+      "number": {
+        "help": "Die Nummer der Risikokarte. Sie ergibt sich aus der Reihenfolge und ändert sich beim Sortieren."
+      },
+      "rpnBefore": {
+        "help": "Die Risikoprioritätszahl S × O × D aus der eingetragenen Bewertung; ein Strich, solange eine Stufe fehlt. Bei FMEA-MSR gibt es keine."
+      },
+      "apBefore": {
+        "help": "Die Aufgabenpriorität H, M oder L aus der eingetragenen Bewertung; ein Strich, solange eine Stufe fehlt."
+      },
+      "rpnAfter": {
+        "help": "Die Risikoprioritätszahl, wenn alle Maßnahmen wie geplant wirken, auch die noch offenen. Ohne Senkungen gleich dem Wert vorher."
+      },
+      "apAfter": {
+        "help": "Die Aufgabenpriorität, wenn alle Maßnahmen wie geplant wirken, auch die noch offenen. Ohne Senkungen gleich dem Wert vorher."
+      }
+    },
     "burndown": {
       "help": "Die Reihen des Burndowns der aktiven Methode, Plan (alle datierten Maßnahmen) und Ist (nur umgesetzte); leer, solange kein bewertetes Risiko eine datierte Maßnahme mit Wirkung hat."
     },

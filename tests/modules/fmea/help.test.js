@@ -45,6 +45,6 @@ suite('fmea: Handbuch aus help.<lang>.json', () => {
     const de = await load('de');
     const all = JSON.stringify(de.sections);
     assertTrue(!all.includes('\\"'), 'ASCII-Anführungszeichen im deutschen Handbuch');
-    assertEqual((all.match(/„[^“]*“/g) ?? []).length, 14, 'typografische Zitate');
+    assertEqual((all.match(/„[^“]*“/g) ?? []).length, 15, 'typografische Zitate');
   });
 });

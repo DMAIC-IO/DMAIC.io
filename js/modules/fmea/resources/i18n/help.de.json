@@ -80,6 +80,11 @@
         },
         {
           "type": "definition",
+          "term": "Risikoliste vor und nach den Maßnahmen",
+          "content": "„Risikoliste anzeigen“ stellt alle Risiken in einer Tabelle gegenüber: je Ursache RPN und AP, wie sie jetzt bewertet sind, und so, wie sie stünden, wenn alle Maßnahmen wirken. Bei FMEA-MSR entfällt die RPN. Das Tabellenmenü verknüpft die Liste mit einem Arbeitsblatt, macht daraus ein Diagramm oder legt sie aufs Dashboard; ändert sich eine Bewertung, ziehen alle nach."
+        },
+        {
+          "type": "definition",
           "term": "S ≥ 9 im RPZ-Modus",
           "content": "Eine niedrige RPZ kann ein sicherheitsrelevantes Risiko verdecken. Im RPZ-Modus erhält deshalb jedes Risiko mit S 9 oder 10 eine eigene Markierung und wird in einer eigenen Statistik-Kachel gezählt; Kategorie und Sortierung bleiben RPZ-basiert."
         },

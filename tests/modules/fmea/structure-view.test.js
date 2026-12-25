@@ -2,7 +2,7 @@
  * FMEA structure and function analysis: the viewmodel in the browser with the
  * real module and template. Checks that a card without functions looks as
  * before, the structure table, starting and linking a risk, deleting with
- * undo, and the table exports.
+ * undo, and the table exports. Also the risk list.
  */
 import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../../test-utils.js';
 import Alpine from '../../../vendor/alpinejs/csp.js';
@@ -201,6 +201,35 @@ suite('fmea structure: view', () => {
   test('table export: one row per function, one for an element without functions', async () => {
     const h = await mount('st-6', saved({ elements: ELEMENTS, risks: [{ ...RISK, functionId: 'f1' }] }));
     assertDeepEqual(plain(h.vm().structureTableExport().rows), [['Line', '', '', null], ['Line > Mixer', 'Knead', '24 °C', 1], ['Line > Mixer', 'Dose', '', 0]]);
+    unmountAll();
+  });
+});
+
+suite('fmea risk list: view', () => {
+  const ACTION = { id: 'a1', text: 'Add sensor', resp: '', date: '', done: false, deltaS: 0, deltaO: 3, deltaD: 4 };
+  const RATED = { ...RISK, det: 7, actions: [ACTION] };
+  const cells = (h) => h.qa('.fmea__risk-table tbody tr').map((tr) => [...tr.cells].filter(shown).map((c) => c.textContent));
+
+  test('closed at first; opened it shows the ratings of the cards and follows them', async () => {
+    const h = await mount('rl-1', saved({ risks: [RATED, { ...RISK, id: 'r2', step: 'Bake', det: null }] }));
+    assertTrue(!shown(h.q('[data-ref="risk-table"]')), 'closed');
+    h.vm().toggleRiskTable();
+    await settle();
+    assertDeepEqual(cells(h), [['R-001', 'Mix', 'Too dry', '', '', '280', 'H', '48', 'L'], ['R-002', 'Bake', 'Too dry', '', '', '—', '—', '—', '—']]);
+    assertEqual(h.badge('r1'), 'AP H');
+    await h.enter(h.card('r1').querySelector('[name="det"]'), '2');
+    assertDeepEqual(cells(h)[0].slice(5), ['80', 'M', '16', 'L']);
+    assertDeepEqual([h.badge('r1'), h.vm().riskTableExport().link], ['AP M', { table: 'risks', params: {} }]);
+  });
+  test('FMEA-MSR shows no RPN; without risks a sentence stands there', async () => {
+    const msr = await mount('rl-2', saved({ fmeaType: 'msr', risks: [RATED] }));
+    msr.vm().toggleRiskTable();
+    await settle();
+    assertDeepEqual(cells(msr), [['R-001', 'Mix', 'Too dry', '', '', '—', '—']]);
+    const empty = await mount('rl-3', saved({ risks: [] }));
+    empty.vm().toggleRiskTable();
+    await settle();
+    assertDeepEqual([shown(empty.q('[data-ref="risk-table-empty"]')), shown(empty.q('.fmea__risk-table')), empty.vm().riskTableExport()], [true, false, null]);
     unmountAll();
   });
 });
