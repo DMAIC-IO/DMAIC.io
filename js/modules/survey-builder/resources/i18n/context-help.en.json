@@ -420,7 +420,7 @@
       "help": "Take nodes of the VoC tree (needs, drivers or requirements) over as rows of a Kano question. Repeating adds no row twice; a renamed node changes its row only while it was not edited here and the questionnaire was not exported, sent or answered. Returns the numbers added, updated, unchanged and kept (wording kept).",
       "params": {
         "questionId": "The Kano question.",
-        "nodes": "Per node the instance of the tree (instanceId), the id of the node (nodeId) and its text (text, not empty); every node once. In the dialog the level decides which nodes are on offer.",
+        "nodes": "The nodes that become rows, each with its tree, its id and its text (not empty); every node once. The level in the dialog decides which ones are on offer: needs, drivers or requirements.",
         "command": "The command as one object with questionId and nodes."
       }
     },

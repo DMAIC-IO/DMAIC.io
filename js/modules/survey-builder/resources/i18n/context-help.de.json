@@ -420,7 +420,7 @@
       "help": "Knoten des VoC-Baums (Bedürfnisse, Treiber oder Anforderungen) als Zeilen einer Kano-Frage übernehmen. Wiederholt entsteht keine Zeile doppelt; ein umbenannter Knoten ändert seine Zeile nur, solange sie hier nicht bearbeitet und der Fragebogen nicht exportiert, verschickt oder beantwortet wurde. Liefert die Zahlen added, updated, unchanged und kept (Wortlaut beibehalten).",
       "params": {
         "questionId": "Die Kano-Frage.",
-        "nodes": "Je Knoten die Instanz des Baums (instanceId), die id des Knotens (nodeId) und sein Text (text, nicht leer); jeder Knoten einmal. Im Dialog wählt die Ebene, welche Knoten zur Auswahl stehen.",
+        "nodes": "Die Knoten, die Zeilen werden, je mit ihrem Baum, ihrer id und ihrem Text (nicht leer); jeder Knoten einmal. Die Ebene im Dialog legt fest, welche zur Auswahl stehen: Bedürfnisse, Treiber oder Anforderungen.",
         "command": "Das Kommando als ein Objekt mit questionId und nodes."
       }
     },
