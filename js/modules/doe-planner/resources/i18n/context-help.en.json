@@ -688,7 +688,8 @@
       "responseName": "The analysed response.",
       "meanModel": "The model of the mean with the terms left out: aliasedTerms (with names the partners) and saturatedTerms (no degree of freedom left); null when it could not be fitted.",
       "dispersionModel": "The model of ln(s²), built like meanModel; null when it could not be fitted.",
-      "significantDispersion": "The terms that affect the spread, each with coefficient, effect, p value, kind (main, quad or ix) and the preferred level (low, high or mid; mid for quad and ix)."
+      "lenth": "The verdict on terms without a p-value by Lenth's method: limit, pse, df and effects with term, effect and significant; reason says why there is no limit (lenthDesign: the design or the replicates do not fit, noNoise: no random variation). null when every term has a p-value.",
+      "significantDispersion": "The terms that affect the spread, each with coefficient, effect, p value (null for a verdict by Lenth's method), kind (main, quad or ix) and the preferred level (low, high or mid; mid for quad and ix)."
     },
     "Evop": {
       "projectMode": "Always true; outside project mode evop is null.",

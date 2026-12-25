@@ -14630,8 +14630,13 @@ export const API_REGISTRY = {
             "help": "model of ln(s²)",
             "optional": true
           },
+          "lenth": {
+            "type": "import('./analysis.js').LenthVerdict|null",
+            "help": "verdict on the terms without a p-value; null when every term has one",
+            "optional": true
+          },
           "significantDispersion": {
-            "type": "Array<{ term: string, coefficient: number, effect: number, p: number, kind: 'main'|'quad'|'ix', prefer: 'low'|'high'|'mid' }>",
+            "type": "Array<{ term: string, coefficient: number, effect: number, p: number|null, kind: 'main'|'quad'|'ix', prefer: 'low'|'high'|'mid' }>",
             "help": "factors that affect the spread",
             "optional": true
           }

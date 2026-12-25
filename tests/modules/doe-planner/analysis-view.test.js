@@ -6,6 +6,7 @@
  */
 import { suite, test, assert, assertEqual, assertDeepEqual } from '../../test-utils.js';
 import { State } from '../../../js/modules/doe-planner/domain/model.js';
+import { formatNumber } from '../../../js/core/number-format.js';
 import { mount, bound, plan, settle, outputBadges, threeFactors, de, DATASHEET } from './view-harness.js';
 
 /** A full design with two replicates: 8 runs. */
@@ -53,10 +54,45 @@ suite('doe-planner analysis: dispersion', () => {
     assertDeepEqual(dispersion.meanModel.coefficients.map((c) => c.term), ['Intercept', 'A', 'B', 'C', 'D', 'A×B', 'A×C']);
     assertEqual(h.$('.doe__dispersion-aliased').textContent,
       de('dispersionAliased', { terms: 'B×C (A×D), B×D (A×C), C×D (A×B)' }));
-    assertEqual(h.$('.doe__dispersion-saturated').textContent, de('dispersionSaturated', { terms: 'A×D' }));
-    if (dispersion.significantDispersion.length === 0) {
-      assertEqual(h.vm().conclusionNoneText, ` ${de('dispersionConclusionNoneTested', { terms: 'A×D' })}`);
-    }
+    const notes = h.$$('.doe__dispersion-saturated').map((n) => n.textContent);
+    assertEqual(notes[0], de('dispersionSaturated', { terms: 'A×D' }), 'model of the mean');
+    const [judged] = dispersion.lenth.effects;
+    assertDeepEqual([judged.term, judged.significant], ['A×D', false]);
+    const num = (v) => formatNumber(v, 'de', { decimals: 4 });
+    assertEqual(notes[1], de('dispersionLenthNone', { term: 'A×D', effect: num(judged.effect), limit: num(dispersion.lenth.limit) }));
+    assertEqual(dispersion.significantDispersion.length, 0);
+    assertEqual(h.vm().conclusionNoneText, ` ${de('dispersionConclusionNone')}`, 'every term is judged');
+  });
+
+  /** The runs of 2^(4-1) with values 60 ± d per point, in run order. @param {(row: number[]) => number} d */
+  async function halfFraction(d) {
+    const factors = [...threeFactors(), { id: 4, name: 'D', unit: '', kind: 'continuous', levels: ['0', '10'] }];
+    const over = { factors, designType: 'frac', selectedRes: { k: 4, runs: 8, p: 1, res: 'IV' } };
+    const { codedMatrix, replicateIds } = bound(replicated(over), [Array(16).fill(1)]).model.design;
+    const b = bound(replicated(over), [codedMatrix.map((row, i) => 60 + (replicateIds[i] === 1 ? 1 : -1) * d(row))]);
+    const h = await mount(b.model, b.worksheets);
+    await h.done();
+    return h;
+  }
+
+  test('the term without a p-value drives the spread: named with the limit and in the recommendation', async () => {
+    const h = await halfFraction((r) => Math.exp(1.5 * r[0] * r[3] + 0.05 * r[0] - 0.08 * r[1] + 0.03 * r[2] + 0.06 * r[3]));
+    const { dispersion } = h.vm();
+    const [judged] = dispersion.lenth.effects;
+    assertDeepEqual([judged.term, judged.significant], ['A×D', true]);
+    const num = (v) => formatNumber(v, 'de', { decimals: 4 });
+    assertEqual(h.$$('.doe__dispersion-saturated')[1].textContent,
+      de('dispersionLenthSignificant', { term: 'A×D', effect: num(judged.effect), limit: num(dispersion.lenth.limit) }));
+    const items = h.$$('.doe__dispersion-conclusion li').map((li) => li.textContent);
+    assertEqual(items.at(-1), `A×D: ${de('dispersionPreferInteraction')} (β = ${formatNumber(judged.effect / 2, 'de', { decimals: 3 })}, ${de('dispersionByLenth')})`);
+  });
+
+  test('no verdict by Lenth either: the term stays untested, with the reason', async () => {
+    const h = await halfFraction((r) => (r[0] + r[1] + r[2] === 3 ? 0 : Math.exp(0.3 * r[0] + 0.1 * r[1])));
+    const { dispersion } = h.vm();
+    assertEqual(dispersion.lenth.reason, 'lenthDesign');
+    const terms = dispersion.dispersionModel.saturatedTerms.join(', ');
+    assertEqual(h.$$('.doe__dispersion-saturated')[1].textContent, `${de('dispersionSaturated', { terms })} ${de('dispersionLenthReason_lenthDesign')}`);
   });
 
   test('a design without replicates says nothing about dispersion', async () => {

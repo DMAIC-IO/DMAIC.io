@@ -688,7 +688,8 @@
       "responseName": "Die ausgewertete Zielgröße.",
       "meanModel": "Das Modell des Mittelwerts mit den weggelassenen Termen: aliasedTerms (vermengt, with nennt womit) und saturatedTerms (kein Freiheitsgrad übrig); null, wenn es sich nicht anpassen ließ.",
       "dispersionModel": "Das Modell von ln(s²), aufgebaut wie meanModel; null, wenn es sich nicht anpassen ließ.",
-      "significantDispersion": "Die Terme, die die Streuung beeinflussen, je mit Koeffizient, Effekt, p-Wert, Art (main, quad oder ix) und der bevorzugten Stufe (low, high oder mid; mid bei quad und ix)."
+      "lenth": "Das Urteil über Terme ohne p-Wert nach Lenth: limit (Grenze), pse, df und effects mit Term, Effekt und significant; reason nennt, warum es keine Grenze gibt (lenthDesign: Plan oder Wiederholungen passen nicht, noNoise: keine Zufallsstreuung). null, wenn jeder Term einen p-Wert hat.",
+      "significantDispersion": "Die Terme, die die Streuung beeinflussen, je mit Koeffizient, Effekt, p-Wert (null bei einem Urteil nach Lenth), Art (main, quad oder ix) und der bevorzugten Stufe (low, high oder mid; mid bei quad und ix)."
     },
     "Evop": {
       "projectMode": "Immer true; außerhalb des Projektmodus ist evop null.",

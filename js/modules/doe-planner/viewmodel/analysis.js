@@ -16,7 +16,7 @@ import { formatNumber } from '../../../core/number-format.js';
  * @property {boolean} fitted
  * @property {string} r2Text
  * @property {string} aliasedText terms the design cannot separate; empty without any
- * @property {string} saturatedText terms left out for the error; empty without any
+ * @property {string} saturatedText terms left out for the error, with their verdict by Lenth's method; empty without any
  * @property {Array<{ term: string, coefficient: string, effect: string, p: string, cls: string }>} rows
  */
 
@@ -61,7 +61,8 @@ export const analysisView = (ctx) => ({
 
   /** @returns {string} */
   get conclusionNoneText() {
-    const untested = /** @type {any} */ (this.dispersion)?.dispersionModel?.saturatedTerms ?? [];
+    const r = /** @type {any} */ (this.dispersion);
+    const untested = r?.lenth?.effects.length ? [] : r?.dispersionModel?.saturatedTerms ?? [];
     return ` ${untested.length
       ? this.t('dispersionConclusionNoneTested', { terms: untested.join(', ') })
       : this.t('dispersionConclusionNone')}`;
@@ -77,7 +78,17 @@ export const analysisView = (ctx) => ({
       if (!r || r.noReplicates) return null;
       const lang = ctx.context.language;
       const num = (/** @type {number} */ v, /** @type {number} */ d) => formatNumber(v, lang, { decimals: d });
-      const model = (/** @type {any} */ fit, /** @type {string} */ titleKey) => {
+      /** The terms without a p-value: judged by Lenth's method, else named with the reason. */
+      const untestedText = (/** @type {any} */ fit, /** @type {any} */ lenth) => {
+        if (!fit.saturatedTerms.length) return '';
+        if (lenth?.effects.length) {
+          return lenth.effects.map((/** @type {any} */ e) => this.t(e.significant ? 'dispersionLenthSignificant' : 'dispersionLenthNone',
+            { term: e.term, effect: num(e.effect, 4), limit: num(lenth.limit, 4) })).join(' ');
+        }
+        const named = this.t('dispersionSaturated', { terms: fit.saturatedTerms.join(', ') });
+        return lenth ? `${named} ${this.t(`dispersionLenthReason_${lenth.reason}`)}` : named;
+      };
+      const model = (/** @type {any} */ fit, /** @type {string} */ titleKey, /** @type {any} */ lenth = null) => {
         if (!fit || !fit.coefficients) return { title: this.t(titleKey), fitted: false, r2Text: '', aliasedText: '', saturatedText: '', rows: [] };
         return {
           title: this.t(titleKey),
@@ -85,8 +96,7 @@ export const analysisView = (ctx) => ({
           r2Text: `R² = ${num(fit.rSquared * 100, 1)}%, R²adj = ${num(fit.rSquaredAdj * 100, 1)}%`,
           aliasedText: fit.aliasedTerms.length
             ? this.t('dispersionAliased', { terms: aliasList(fit.aliasedTerms) }) : '',
-          saturatedText: fit.saturatedTerms.length
-            ? this.t('dispersionSaturated', { terms: fit.saturatedTerms.join(', ') }) : '',
+          saturatedText: untestedText(fit, lenth),
           rows: fit.coefficients
             .filter((/** @type {any} */ c) => c.term !== 'Intercept')
             .map((/** @type {any} */ c) => ({
@@ -110,7 +120,8 @@ export const analysisView = (ctx) => ({
               const prefer = d.kind === 'main'
                 ? this.t(`dispersionPrefer_${d.prefer}`)
                 : this.t(d.kind === 'quad' ? 'dispersionPreferQuadratic' : 'dispersionPreferInteraction');
-              return `${d.term}: ${prefer} (β = ${num(d.coefficient, 3)}, p = ${num(d.p, 4)})`;
+              const evidence = d.p === null ? this.t('dispersionByLenth') : `p = ${num(d.p, 4)}`;
+              return `${d.term}: ${prefer} (β = ${num(d.coefficient, 3)}, ${evidence})`;
             }),
           };
       }
@@ -127,7 +138,7 @@ export const analysisView = (ctx) => ({
           lnVariance: g.lnVariance === null || g.lnVariance === undefined ? '—' : num(g.lnVariance, 4),
         })),
         zeroVarText: r.zeroVarPoints > 0 ? this.t('dispersionZeroVar', { n: r.zeroVarPoints }) : '',
-        models: [model(r.meanModel, 'dispersionMeanModel'), model(r.dispersionModel, 'dispersionLogVarModel')],
+        models: [model(r.meanModel, 'dispersionMeanModel'), model(r.dispersionModel, 'dispersionLogVarModel', r.lenth)],
         conclusion,
       };
     },

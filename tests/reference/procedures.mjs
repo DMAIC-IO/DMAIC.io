@@ -19,7 +19,7 @@ export const PROCEDURES = [
   { id: 'least-squares-line', engine: 'linear-fit', fixtures: fx('regression/least-squares-line') },
   { id: 'split-plot', engine: 'split-plot-engine', fixtures: fx('doe/split-plot') },
   { id: 'split-plot-reml', engine: 'split-plot-reml-engine', fixtures: fx('doe/split-plot-reml') },
-  { id: 'lenth-limit', engine: 'lenth-engine', fixtures: fx('doe/lenth') },
+  { id: 'lenth-limit', engine: 'lenth-engine', fixtures: fx('doe/lenth', 'doe/dispersion-lenth') },
 
   { id: 'one-way-model-summary', engine: 'anova-engine', fixtures: fx('hypothesis/one-way-anova') },
   { id: 'studentized-range', engine: 'math-utils', fixtures: fx('hypothesis/studentized-range') },

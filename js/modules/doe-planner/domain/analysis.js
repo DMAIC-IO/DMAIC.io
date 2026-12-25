@@ -25,6 +25,7 @@ import {
   estimableTerms,
 } from '../../../engines/regression-engine.js';
 import { noncentralFCDF, tInv } from '../../../engines/math-utils.js';
+import { lenth } from '../../../engines/lenth-engine.js';
 import { defaultActiveTerms, termValue, compareTermIds, parseTermId } from '../../../engines/doe-terms.js';
 
 import { decimalOr } from '../../../core/parse-decimal.js';
@@ -666,6 +667,59 @@ export function recenteredFactors(currentFactors, bestPointCoded) {
 
 // ─── Dispersion Analysis (Dual Response) ────────────────────────────
 
+/** Effects on ln(s²) up to this size are rounding: every point has the same variance. */
+const NO_EFFECT = 1e-9;
+/** Largest scalar product per point of two columns that count as orthogonal. */
+const ORTHOGONAL = 1e-9;
+
+/**
+ * The verdict on the terms a dispersion model has no p-value for.
+ * @typedef {object} LenthVerdict
+ * @property {'lenthDesign'|'noNoise'|null} reason  why there is no limit: the method does not hold for these points, or
+ *   the effects show no noise
+ * @property {number|null} limit  margin of error; an effect beyond it counts as real
+ * @property {number|null} pse  pseudo standard error
+ * @property {number|null} df  a third of the number of effects
+ * @property {Array<{ id: string, term: string, effect: number, significant: boolean }>} effects  only the terms without a p-value
+ */
+
+/**
+ * Judges the terms left out of a model of ln(s²) by Lenth's method. The noise comes from all effects of the
+ * full model. Valid only for points at the corners (±1) with orthogonal columns and equal numbers of
+ * replicates: then all effects have the same variance.
+ * @param {Array<{ coded: number[], n: number, variance: number }>} points - design points with a variance above 0
+ * @param {ReturnType<typeof analyzeResponse>} model - the model of ln(s²)
+ * @param {string[]} factorNames
+ * @param {number} alpha
+ * @param {string[]} [requested] - model terms, see analyzeResponse
+ * @returns {LenthVerdict|null} null when every term has a p-value
+ */
+function judgeUntested(points, model, factorNames, alpha, requested) {
+  if (!model || model.saturatedTerms.length === 0) return null;
+  /** @param {LenthVerdict['reason']} reason @returns {LenthVerdict} */
+  const without = (reason) => ({ reason, limit: null, pse: null, df: null, effects: [] });
+  const matrix = points.map(p => p.coded);
+  const { terms } = estimableModel(matrix, requested);
+  const { X } = buildModelMatrix(matrix, { terms });
+  const orthogonal = X[0].every((_a, i) => X[0].every((_b, j) => j <= i
+    || Math.abs(X.reduce((s, row) => s + row[i] * row[j], 0)) <= ORTHOGONAL * X.length));
+  if (!orthogonal || !X.every(row => row.every(v => Math.abs(v) === 1)) || points.some(p => p.n !== points[0].n)) {
+    return without('lenthDesign');
+  }
+  // Orthogonal columns at ±1: the least-squares effect is the contrast, high minus low.
+  const effects = terms.map((id, j) => ({
+    id, effect: (2 / X.length) * X.reduce((s, row, i) => s + row[j + 1] * Math.log(points[i].variance), 0),
+  }));
+  const l = effects.some(e => Math.abs(e.effect) > NO_EFFECT) ? lenth(effects.map(e => e.effect), alpha) : null;
+  if (!l) return without('noNoise');
+  const tested = new Set(model.coefficients.map(c => c.id));
+  return {
+    reason: null, limit: l.me, pse: l.pse, df: l.df,
+    effects: effects.filter(e => !tested.has(e.id))
+      .map(e => ({ id: e.id, term: termName(e.id, factorNames), effect: e.effect, significant: Math.abs(e.effect) > l.me })),
+  };
+}
+
 /**
  * Dispersion DoE: groups replicated runs by design point, computes
  * mean (ȳ) and ln(s²) per group, then fits an OLS model on each.
@@ -674,7 +728,8 @@ export function recenteredFactors(currentFactors, bestPointCoded) {
  * of the mean — the dual-response approach (Vining & Myers 1990,
  * Bartlett & Kendall 1946 for log-variance).
  *
- * Requires at least 2 replicates per design point.
+ * Requires at least 2 replicates per design point. A term without a p-value, left out for the error
+ * of the model of ln(s²), is judged by Lenth's method; the other verdicts do not depend on it.
  *
  * @param {object} design - Design with codedMatrix and stdOrder
  * @param {number[]} y - Response values aligned with codedMatrix rows
@@ -686,10 +741,11 @@ export function recenteredFactors(currentFactors, bestPointCoded) {
  *   groups: { point: number, n: number, mean: number, sd: number, variance: number, lnVariance: number|null }[],
  *   meanModel: ReturnType<typeof analyzeResponse>|null,
  *   dispersionModel: ReturnType<typeof analyzeResponse>|null,
+ *   lenth: LenthVerdict|null,
  *   minReplicates: number,
  *   maxReplicates: number,
  *   zeroVarPoints: number,
- *   significantDispersion: { term: string, coefficient: number, effect: number, p: number, kind: 'main'|'quad'|'ix', prefer: 'low'|'high'|'mid' }[]
+ *   significantDispersion: { term: string, coefficient: number, effect: number, p: number|null, kind: 'main'|'quad'|'ix', prefer: 'low'|'high'|'mid' }[]
  * } | { ok: false, reason: 'no-replicates'|'invalid-input'|'insufficient-data', details?: object }}
  */
 export function computeDispersionAnalysis(design, y, factorNames, alpha = 0.05, opts = {}) {
@@ -763,9 +819,11 @@ export function computeDispersionAnalysis(design, y, factorNames, alpha = 0.05, 
   }
 
   // Identify significant dispersion drivers and the preferred level
+  const lenthVerdict = judgeUntested(usable, dispersionModel, factorNames, alpha, opts.terms);
   const significantDispersion = [];
   if (dispersionModel?.coefficients) {
-    for (const c of dispersionModel.coefficients) {
+    const judged = (lenthVerdict?.effects ?? []).map(e => ({ ...e, coefficient: e.effect / 2, p: null }));
+    for (const c of [...dispersionModel.coefficients, ...judged]) {
       const kind = parseTermId(c.id)?.kind;
       if (!c.significant || !kind) continue;
       // Negative coefficient on ln(s²) means raising that term reduces variance.
@@ -799,6 +857,7 @@ export function computeDispersionAnalysis(design, y, factorNames, alpha = 0.05, 
     })),
     meanModel,
     dispersionModel,
+    lenth: lenthVerdict,
     minReplicates: minN === Infinity ? 0 : minN,
     maxReplicates: maxN,
     zeroVarPoints: allGroups.length - usable.length,
