@@ -1456,17 +1456,15 @@
         "column": { "label": "Spalte", "help": "Die Spalte, aus der die Zahl kommt. Zur Wahl stehen nur Spalten mit Zahlen." }
       },
       "snapshot": {
-        "help": "Merkt sich die Tabelle, wie sie jetzt ist. Später zeigt derselbe Menüpunkt je Zelle, was sich seitdem geändert hat, zum Beispiel vor und nach einer Verbesserung. Je Tabelle gibt es einen Stand. Filter und Auswahl gelten so, wie sie jetzt eingestellt sind.",
-        "remember": "Stand merken",
+        "help": "Merkt sich die Tabelle, wie sie jetzt ist, zum Beispiel vor einer Verbesserung. Später zeigt ‚Vergleichen‘ in diesem Menü je Zelle, was sich geändert hat. Je Tabelle kannst du mehrere Stände merken. Filter und Auswahl gelten so, wie sie jetzt eingestellt sind.",
+        "remember": "Stand merken …",
         "compare": "Mit Stand vom {date} vergleichen …",
         "title": "{name}: Vergleich",
         "done": "Stand von ‚{name}‘ gemerkt. Vergleichen geht über dasselbe Menü.",
         "deleted": "Stand von ‚{name}‘ gelöscht.",
         "tooLarge": "Der Stand wurde nicht gemerkt: Die gemerkten Stände dieses Projekts brauchen zusammen zu viel Platz. Lösche einen anderen Stand und versuche es noch einmal.",
         "noResult": "Die Tabelle hat gerade kein Ergebnis.",
-        "replace": "Stand ersetzen",
         "delete": "Stand löschen",
-        "replaceAsk": "Den Stand vom {date} durch die Tabelle von jetzt ersetzen? Der bisherige Stand geht verloren.",
         "summary": "Stand vom {date}: {changes}.",
         "none": "nichts hat sich geändert",
         "noneFound": "bei den verglichenen Zeilen hat sich nichts geändert",
@@ -1503,6 +1501,23 @@
             "one": "1 Spalte weggefallen",
             "many": "{n} Spalten weggefallen"
           }
+        },
+        "rememberTitle": "{name}: Stand merken",
+        "rememberConfirm": "Merken",
+        "compareMany": "Mit früherem Stand vergleichen …",
+        "compareHelp": "Zeigt die Tabelle von jetzt und darunter je Zelle den früheren Wert mit der Differenz. Gibt es mehrere Stände, wählst du im Fenster aus, mit welchem du vergleichst. Dort lassen sich Stände auch umbenennen und löschen.",
+        "renamed": "Name des Standes geändert.",
+        "missing": "Diesen Stand gibt es nicht mehr.",
+        "rename": "Name ändern …",
+        "renameTitle": "Name des Standes",
+        "renameConfirm": "Übernehmen",
+        "name": {
+          "label": "Name oder Kommentar",
+          "help": "Hilft dir, den Stand später wiederzufinden, zum Beispiel ‚vor der Schulung‘. Du kannst das Feld leer lassen: Datum und Uhrzeit stehen immer dabei. Der Name wird mit dem Projekt gespeichert und exportiert."
+        },
+        "choice": {
+          "label": "Vergleichen mit Stand",
+          "help": "Die gemerkten Stände dieser Tabelle, der neueste zuerst."
         }
       },
       "xlsx": "Excel (.xlsx)",

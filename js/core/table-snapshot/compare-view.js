@@ -5,23 +5,10 @@
  * via textContent, never as HTML.
  */
 import { cloneTemplate } from '../dom.js';
-import { localeOf } from '../locale.js';
-import { rowKeys, rowName } from '../table-pin/pins.js';
-import { changeTexts, compareTables, numberText } from './compare.js';
+import { comparisonTexts } from './compare-texts.js';
 
 /** Key of the inlined template. */
 export const COMPARE_TEMPLATE = 'js/core/table-snapshot/compare.html';
-
-/**
- * The date of a state in the language of the interface.
- * @param {string} date ISO time
- * @param {string} lang
- * @param {boolean} [time] with the time of day
- * @returns {string}
- */
-export function dateText(date, lang, time = false) {
-  return new Intl.DateTimeFormat(localeOf(lang), { dateStyle: 'medium', ...(time ? { timeStyle: 'short' } : {}) }).format(new Date(date));
-}
 
 /**
  * @param {string} tag @param {string} className @param {string} text
@@ -35,73 +22,42 @@ function element(tag, className, text) {
 }
 
 /**
+ * @param {'th'|'td'} tag
+ * @param {import('./compare-texts.js').ComparisonCell} cell
+ * @returns {HTMLElement}
+ */
+function cellOf(tag, { text, before, state, modifier }) {
+  const el = element(tag, modifier, text);
+  if (before !== null) el.append(element('span', 'table-compare__before', before));
+  if (state !== null) el.append(element('span', 'table-compare__state', state));
+  return el;
+}
+
+/**
  * @param {{ snapshot: import('./snapshots.js').TableSnapshot, now: import('../table-export/descriptor.js').TableDescriptor,
- *   i18n: { t: (key: string, params?: object) => string, getLanguage: () => string } }} opts
+ *   i18n: import('./compare-texts.js').I18n }} opts
  *   `now`: the table of today in the language of the state
  * @returns {HTMLElement}
  */
 export function compareView({ snapshot, now, i18n }) {
-  const lang = i18n.getLanguage();
-  const t = (/** @type {string} */ key, /** @type {object} */ params) => i18n.t(`common.tableExport.snapshot.${key}`, params);
   const node = /** @type {HTMLElement} */ (cloneTemplate(COMPARE_TEMPLATE).find((n) => n.nodeType === 1));
   const ref = (/** @type {string} */ name) => /** @type {HTMLElement} */ (node.querySelector(`[data-ref="${name}"]`));
-  const note = (/** @type {string} */ name, /** @type {string} */ text) => { ref(name).textContent = text; ref(name).hidden = false; };
-  const text = (/** @type {any} */ v) => {
-    if (v === null) return '–';
-    if (typeof v === 'boolean') return i18n.t(`common.tableExport.${v ? 'yes' : 'no'}`);
-    return typeof v === 'number' ? numberText(v, lang) : v;
-  };
+  const { summary, notes, columns, rows } = comparisonTexts({ snapshot, now, i18n });
+  ref('summary').textContent = summary;
+  ref('summary').after(...notes.map((text) => element('p', 'table-compare__note', text)));
+  if (rows.length === 0) { ref('scroll').remove(); return node; }
 
-  const date = dateText(snapshot.date, lang, true);
-  const out = compareTables(snapshot, { ...now, rowId: rowKeys(now) });
-  if (!out) {
-    ref('summary').textContent = t('otherRows', { date });
-    ref('scroll').remove();
-    return node;
-  }
-
-  const changes = Object.entries(out.counts).filter(([, n]) => n > 0).map(([what, n]) => t(`counts.${what}.${n === 1 ? 'one' : 'many'}`, { n }));
-  // Left out rows may have changed, so "nothing" would claim too much.
-  const nothing = out.ambiguous.length ? 'noneFound' : 'none';
-  ref('summary').textContent = t('summary', { date, changes: changes.length ? changes.join(', ') : t(nothing) });
-  if (snapshot.lang !== lang) note('language', t(`language.${snapshot.lang}`));
-  if (out.ambiguous.length) {
-    const names = out.ambiguous.map((name) => rowName(Object.fromEntries(name.map((v, i) => [`c${i}`, v])), text) || '–');
-    note('ambiguous', t('ambiguous', { names: names.join(', ') }));
-  }
   ref('scroll').setAttribute('aria-label', now.title);
-  if (out.rows.length === 0) { ref('scroll').remove(); return node; }
-
-  const state = (/** @type {string} */ s) => element('span', 'table-compare__state', t(`state.${s}`));
-  const mark = (/** @type {string} */ s) => (s === 'removed' ? ' table-compare--removed' : '');
-  const base = (/** @type {import('./compare.js').ComparedColumn} */ c) => (c.type === 'numeric' ? 'table-compare__num' : '') + mark(c.state);
-  const head = /** @type {HTMLTableRowElement} */ (node.querySelector('thead tr'));
-  for (const c of out.columns) {
-    const th = element('th', base(c).trim(), c.label);
+  /** @type {HTMLElement} */ (node.querySelector('thead tr')).append(...columns.map((c) => {
+    const th = cellOf('th', c);
     th.setAttribute('scope', 'col');
-    if (c.was !== null) th.append(element('span', 'table-compare__before', t('before', { value: c.was })));
-    if (c.state !== 'same') th.append(state(c.state));
-    head.append(th);
-  }
+    return th;
+  }));
   const body = /** @type {HTMLTableSectionElement} */ (node.querySelector('tbody'));
-  for (const row of out.rows) {
+  for (const row of rows) {
     const tr = body.insertRow();
-    tr.className = mark(row.state).trim();
-    row.cells.forEach((cell, i) => {
-      const column = out.columns[i];
-      const gone = row.state === 'removed' || column.state === 'removed';
-      const td = element('td', (base(column) + (cell.changed ? ' table-compare__cell--changed' : '')).trim(), text(gone ? cell.before : cell.after));
-      if (cell.changed) {
-        const { before, after } = cell;
-        if (typeof before === 'number' && typeof after === 'number') {
-          const texts = changeTexts(before, after, lang);
-          td.textContent = texts.after;
-          td.append(element('span', 'table-compare__before', t('beforeDiff', { value: texts.before, diff: texts.diff })));
-        } else td.append(element('span', 'table-compare__before', t('before', { value: text(before) })));
-      }
-      if (i === 0 && row.state !== 'same') td.append(state(row.state));
-      tr.append(td);
-    });
+    tr.className = row.modifier;
+    tr.append(...row.cells.map((cell) => cellOf('td', cell)));
   }
   return node;
 }

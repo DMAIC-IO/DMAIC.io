@@ -7,15 +7,16 @@ import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-u
 import { attachTableExport, MENU_TEMPLATE } from '../../js/core/table-export/attach.js';
 import { registerTableExportDirective } from '../../js/core/table-export/directive.js';
 import { CHART_FIELDS_TEMPLATE } from '../../js/core/table-link/chart-fields.js';
+import { NAME_TEMPLATE } from '../../js/core/table-snapshot/state-fields.js';
 import { registerTableLinkDirective } from '../../js/core/table-link/link-directive.js';
 import { createReactivity } from './fake-reactivity.js';
 
-/** Inline the real menu template as `<template data-tpl>` once. */
-async function ensureTemplate() {
-  if (document.querySelector(`template[data-tpl="${MENU_TEMPLATE}"]`)) return;
-  const html = await (await fetch(new URL(`../../${MENU_TEMPLATE}`, import.meta.url), { cache: 'no-cache' })).text();
+/** Inline the real menu template (or another one) as `<template data-tpl>` once. */
+async function ensureTemplate(key = MENU_TEMPLATE) {
+  if (document.querySelector(`template[data-tpl="${key}"]`)) return;
+  const html = await (await fetch(new URL(`../../${key}`, import.meta.url), { cache: 'no-cache' })).text();
   const tpl = document.createElement('template');
-  tpl.setAttribute('data-tpl', MENU_TEMPLATE);
+  tpl.setAttribute('data-tpl', key);
   tpl.innerHTML = html;
   document.body.append(tpl);
 }
@@ -29,7 +30,8 @@ const TEXTS = {
   'common.tableExport.toLinked': 'Verknüpft ins Arbeitsblatt …',
   'common.tableExport.chart.item': 'Diagramm aus Tabelle …',
   'common.tableExport.pin.item': 'Aufs Dashboard …',
-  'common.tableExport.snapshot.remember': 'Stand merken',
+  'common.tableExport.snapshot.remember': 'Stand merken …',
+  'common.tableExport.snapshot.compareMany': 'Mit früherem Stand vergleichen …',
   'common.tableExport.snapshot.compare': 'Mit Stand vom {date} vergleichen …',
   'common.tableExport.chart.done': '{chart}: {table}, {worksheet}, {sheet}',
   'modules.bar.name': 'Säulendiagramm',
@@ -169,7 +171,7 @@ suite('table-export-attach', () => {
       await tick();
       assertDeepEqual(f.items().map((b) => b.getAttribute('data-export')), ['copy', 'worksheet', 'link', 'pin', 'snapshot', 'xlsx', 'csv', 'json']);
       assertDeepEqual(f.items().map((b) => b.textContent.trim()),
-        ['Kopieren', 'Ins Arbeitsblatt …', 'Verknüpft ins Arbeitsblatt …', 'Aufs Dashboard …', 'Stand merken', 'Excel (.xlsx)', 'CSV', 'JSON']);
+        ['Kopieren', 'Ins Arbeitsblatt …', 'Verknüpft ins Arbeitsblatt …', 'Aufs Dashboard …', 'Stand merken …', 'Excel (.xlsx)', 'CSV', 'JSON']);
       assertTrue(f.item('link').checkVisibility(), 'shown with a link');
       f.button.click();
       assertTrue(f.menu().hidden, 'second click closes');
@@ -282,29 +284,37 @@ suite('table-export-attach', () => {
     } finally { f.cleanup(); }
   });
 
-  test('state: remember without one, compare with one; a completed project only compares', async () => {
+  test('states: remember always, compare only with one; a completed project only compares', async () => {
     await ensureTemplate();
+    await ensureTemplate(NAME_TEMPLATE);
     const TABLE_NOW = { title: 'Statistik', columns: [{ key: 'k', label: 'Kennzahl', type: 'text' }], rows: [['a']] };
+    const state = (id) => ({ ...TABLE_NOW, id, table: 'stats', params: { q: 1 }, lang: 'de', date: '2026-12-25T12:00:00.000Z', rowId: ['k'] });
     for (const readOnly of [false, true]) {
       const phases = { measure: [{ instanceId: 'src1', moduleId: 'stats' }] };
       const f = setup({ data: LINKABLE(), readOnly, outcome: { status: 'done', value: TABLE_NOW } });
       f.ui.services.stateManager = { get: () => phases, set: (path, value) => { phases[path.split('.')[1]] = value; } };
+      f.ui.dialog.form = async () => true;
+      const reopen = () => { if (!f.menu().hidden) f.button.click(); f.button.click(); };
       try {
-        f.button.click();
-        assertEqual(f.item('snapshot').textContent.trim(), 'Stand merken');
+        reopen();
+        assertEqual(f.item('snapshot').textContent.trim(), 'Stand merken …');
         assertEqual(f.item('snapshot').disabled, readOnly);
+        assertEqual(f.item('compare'), undefined);
         if (!readOnly) {
           f.item('snapshot').click();
           await tick(); await tick();
           assertDeepEqual(f.calls.start.map((c) => [c.name, c.args.lang]), [['snapshotTable', 'de']]);
           assertEqual(f.calls.notify[0].type, 'success');
-          f.button.click();
-        } else {
-          phases.measure[0].tableSnapshots = { 'stats:{"q":1}': { ...TABLE_NOW, table: 'stats', params: { q: 1 }, lang: 'de', date: '2026-12-25T12:00:00.000Z', rowId: ['k'] } };
-          f.button.click(); f.button.click();
-        }
-        assertTrue(/^Mit Stand vom \d\d\.\d\d\.\d{4} vergleichen …$/.test(f.item('snapshot').textContent.trim()), f.item('snapshot').textContent);
-        assertTrue(!f.item('snapshot').disabled);
+        } else phases.measure[0].tableSnapshots = { 'stats:{"q":1}': [state('s1')] };
+        reopen();
+        assertTrue(/^Mit Stand vom \d\d\.\d\d\.\d{4} vergleichen …$/.test(f.item('compare').textContent.trim()), f.item('compare').textContent);
+        assertTrue(!f.item('compare').disabled);
+        assertEqual(f.item('snapshot').disabled, readOnly, 'several states are possible');
+        const order = f.items().map((b) => b.getAttribute('data-export'));
+        assertDeepEqual(order.slice(order.indexOf('pin'), order.indexOf('xlsx')), ['pin', 'snapshot', 'compare']);
+        phases.measure[0].tableSnapshots = { 'stats:{"q":1}': [state('s1'), state('s2')] };
+        reopen();
+        assertEqual(f.item('compare').textContent.trim(), 'Mit früherem Stand vergleichen …');
       } finally { f.cleanup(); }
     }
   });

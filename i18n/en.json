@@ -1456,17 +1456,15 @@
         "column": { "label": "Column", "help": "The column the number comes from. Only columns with numbers are offered." }
       },
       "snapshot": {
-        "help": "Remembers the table as it is now. Later the same menu item shows per cell what has changed since, for example before and after an improvement. There is one state per table. Filters and selections apply as they are set now.",
-        "remember": "Remember state",
+        "help": "Remembers the table as it is now, for example before an improvement. Later ‘Compare’ in this menu shows per cell what has changed. You can remember several states per table. Filters and selections apply as they are set now.",
+        "remember": "Remember state …",
         "compare": "Compare with {date} …",
         "title": "{name}: comparison",
         "done": "State of ‘{name}’ remembered. Compare it from the same menu.",
         "deleted": "State of ‘{name}’ deleted.",
         "tooLarge": "The state was not remembered: the remembered states of this project need too much space together. Delete another state and try again.",
         "noResult": "The table has no result at the moment.",
-        "replace": "Replace state",
         "delete": "Delete state",
-        "replaceAsk": "Replace the state of {date} with the table as it is now? The earlier state will be lost.",
         "summary": "State of {date}: {changes}.",
         "none": "nothing has changed",
         "noneFound": "nothing has changed in the rows compared",
@@ -1503,6 +1501,23 @@
             "one": "1 column gone",
             "many": "{n} columns gone"
           }
+        },
+        "rememberTitle": "{name}: remember state",
+        "rememberConfirm": "Remember",
+        "compareMany": "Compare with an earlier state …",
+        "compareHelp": "Shows the table as it is now, with the earlier value and the difference below each changed cell. If there are several states, choose in the window which one to compare with. States can also be renamed and deleted there.",
+        "renamed": "Name of the state changed.",
+        "missing": "This state no longer exists.",
+        "rename": "Change name …",
+        "renameTitle": "Name of the state",
+        "renameConfirm": "Apply",
+        "name": {
+          "label": "Name or comment",
+          "help": "Helps you find the state again later, for example ‘before the training’. You can leave the field empty: date and time are always shown. The name is stored and exported with the project."
+        },
+        "choice": {
+          "label": "Compare with state",
+          "help": "The remembered states of this table, newest first."
         }
       },
       "xlsx": "Excel (.xlsx)",
