@@ -7,13 +7,4 @@
  *
  * @type {Array<{ id: string, reason: string }>}
  */
-export const API_COMPAT_EXEMPTIONS = [
-  {
-    id: 'benefit-tracking: new rule uniqueBookings (benefits)',
-    reason: 'checks only the new optional key `bookings` of a line; a line in the form of 2.13.0 has none and always passes',
-  },
-  {
-    id: 'worksheet!addRows.count: max none → 500000',
-    reason: 'a sheet filled beyond 500,000 rows holds rows that cannot be reached: browsers cap the height of the grid (Firefox near row 596,000). addRows also refuses a smaller count that would take the sheet beyond the limit. Decided by the user on 2026-12-24',
-  },
-];
+export const API_COMPAT_EXEMPTIONS = [];

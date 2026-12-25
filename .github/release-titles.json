@@ -222,5 +222,9 @@
   "2.13.0": {
     "de": "Risikoregister, Nutzenverfolgung, Punktdiagramm",
     "en": "Risk register, benefit tracking, dot plot"
+  },
+  "2.14.0": {
+    "de": "FMEA mit Struktur und Risikoliste, Split-Plot-Versuche, Tabellen vergleichen und aufs Dashboard",
+    "en": "FMEA with structure and risk list, split-plot designs, comparing tables and pinning them to the dashboard"
   }
 }
