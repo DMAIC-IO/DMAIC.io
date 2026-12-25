@@ -7,6 +7,50 @@
         "de": "Abgleich der Umrechnung vom Fehleranteil in PPM und Prozess-Z.",
         "en": "Cross-check of the conversion from share defective to PPM and process Z."
       }
+    },
+    {
+      "id": "gelman-2013",
+      "type": "book",
+      "author": [
+        {
+          "family": "Gelman",
+          "given": "A."
+        },
+        {
+          "family": "Carlin",
+          "given": "J. B."
+        },
+        {
+          "family": "Stern",
+          "given": "H. S."
+        },
+        {
+          "family": "Dunson",
+          "given": "D. B."
+        },
+        {
+          "family": "Vehtari",
+          "given": "A."
+        },
+        {
+          "family": "Rubin",
+          "given": "D. B."
+        }
+      ],
+      "title": "Bayesian Data Analysis",
+      "edition": "3",
+      "publisher": "CRC Press",
+      "issued": {
+        "date-parts": [
+          [
+            2013
+          ]
+        ]
+      },
+      "note": {
+        "de": "Beta-Binomial- und Gamma-Poisson-Modell der Bayes-Ansicht.",
+        "en": "Beta-binomial and gamma-Poisson model of the Bayes view."
+      }
     }
   ]
 }

@@ -87,6 +87,18 @@
     },
     "pickableColumns": {
       "help": "The numeric columns that can be chosen for count and sample size, each { key, name }."
+    },
+    "bayesView": {
+      "help": "Switches on the Bayes view below the figures, off by default. Figures and judgement do not change."
+    },
+    "bayesPrior": {
+      "help": "The prior for the rate, before the data count: “uniform” (the default, every value equally probable), “jeffreys” (half the weight) or “evenOdds” (target met and missed are equally probable beforehand; needs a target). The table always shows all that are possible."
+    },
+    "bayesChart": {
+      "help": "Adjustments of the chart of the posterior distribution."
+    },
+    "bayes": {
+      "help": "The Bayes view: posterior of the rate, the limit it does not exceed with the chosen probability, and the probability that the target is met, also per prior."
     }
   },
   "tile": {
@@ -131,6 +143,35 @@
       "judgement": "The judgement against the target by the whole confidence interval: met when it ends at or below the target, missed when it lies entirely above, otherwise undecided. It turns green only for a stable process.",
       "hint": "The reason for a missing result in the active language, otherwise empty.",
       "empty": "Whether no data have been chosen or entered yet."
+    },
+    "BayesResult": {
+      "status": "State: “off” (switched off), “insufficient” (no figures yet), “targetMissing” (the chosen prior needs a target) or “ok”.",
+      "prior": "The chosen prior.",
+      "reference": "The target as a rate: share from 0 to 1 or defects per unit; empty without a target.",
+      "level": "Probability of the interval and of the limit, 0 to 1; it follows the confidence level.",
+      "mean": "Mean of the posterior distribution of the rate. With few data the prior pulls it, so it lies above 0 even without any defect.",
+      "lower": "Credible interval: given model and prior, the rate lies in it with the stated probability, with the same probability left on either side.",
+      "upper": "Upper limit of the credible interval.",
+      "limit": "The rate that is not exceeded with the stated probability. This one-sided limit is the fitting statement for “0 of n defective”; it lies below the upper limit of the interval.",
+      "yieldAtLeast": "The same statement as reliability: with the stated probability, at least this share of the units has no defect.",
+      "pMet": "Probability that the true rate is at most as high as the target, given model and prior.",
+      "pMissed": "Probability that the true rate lies above the target; both probabilities add up to 1.",
+      "priorA": "First parameter a of the prior (beta or gamma distribution).",
+      "priorB": "Second parameter b of the prior; for the gamma distribution the imagined inspected quantity, 0 means none.",
+      "a": "First parameter of the posterior distribution: defects plus a of the prior.",
+      "b": "Second parameter of the posterior distribution: good units or inspected quantity plus b of the prior.",
+      "priorsAgree": "True when all priors lead to the same picture: the probabilities differ by less than 5 percentage points and the target lies in all intervals or in none. Empty without a target.",
+      "sensitivity": "The result under each prior."
+    },
+    "BayesRow": {
+      "prior": "The prior of the row; the chosen one is bold.",
+      "priorA": "The distribution of the prior: Beta(a; b) for the share defective, Gamma(a; b) for defects per unit. The larger b, the more data it takes to outweigh it.",
+      "priorB": "Second parameter of the prior.",
+      "mean": "Mean of the posterior distribution under this prior.",
+      "lower": "Credible interval under this prior.",
+      "upper": "Upper limit of the credible interval.",
+      "limit": "The rate that is not exceeded with the chosen probability under this prior.",
+      "pMet": "Probability under this prior that the target is met; empty without a target."
     }
   }
 }

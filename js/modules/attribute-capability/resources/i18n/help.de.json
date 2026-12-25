@@ -80,6 +80,45 @@
           "content": "Drei Kratzer auf einem Teil sind drei Fehler, aber nur ein fehlerhaftes Teil. Die Wahl oben muss zu dem passen, was gezählt wurde."
         }
       ]
+    },
+    "bayes": {
+      "title": "Bayes-Ansicht",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "Das Konfidenzintervall sagt nicht, wie wahrscheinlich das Ziel erreicht ist, und das Urteil bleibt oft „nicht entscheidbar“. Die Bayes-Ansicht beantwortet die Frage direkt: Sie verbindet eine Vorannahme (Prior) mit den Anzahlen zur Posterior-Verteilung der Rate. Sie ist zunächst ausgeschaltet und ändert Kennzahlen und Urteil nicht."
+        },
+        {
+          "type": "definition",
+          "term": "Null Fehler gefunden",
+          "content": "Bei 0 von 30 fehlerhaften Teilen liegt der Fehleranteil mit 95 % Wahrscheinlichkeit bei höchstens 9,2 % (Vorannahme gleichverteilt). Als Zuverlässigkeit gelesen: Mindestens 90,8 % der Teile sind in Ordnung. Für ein Ziel von 0,1 % sagen 30 Teile dagegen fast nichts aus."
+        },
+        {
+          "type": "definition",
+          "term": "Ereignisrate",
+          "content": "Ausfälle je Betriebsstunde oder Unfälle je Monat gehen als „Fehler je Einheit“: als Einheit die Stunde oder den Monat eintragen, als Summen die Ereignisse und die ganze beobachtete Zeit. Die Zeit seit dem letzten Ereignis gehört dazu."
+        },
+        {
+          "type": "definition",
+          "term": "Modelle",
+          "content": "Fehlerhafte Einheiten: Beta-Binomial. Fehler je Einheit: Gamma-Poisson. Beide rechnen ohne Näherung und brauchen keine Mindestzahl an Fehlern."
+        },
+        {
+          "type": "definition",
+          "term": "Annahmen",
+          "content": "Die Rate bleibt gleich, und Fehler treten unabhängig voneinander auf. Serienfehler, Verschleiß oder ein instabiler Prozess verletzen das; die Aussage klingt dann sicherer, als sie ist. Meldet die Regelkarte Punkte außerhalb der Grenzen, steht das beim Ergebnis."
+        },
+        {
+          "type": "definition",
+          "term": "Die Vorannahmen",
+          "content": "Gleichverteilt: Jede Rate gilt vorab als gleich wahrscheinlich; bei seltenen Fehlern ist das vorsichtig. Jeffreys: zählt nur halb so viel. Unentschieden: Ziel erreicht und verfehlt gelten vorab als gleich wahrscheinlich, die Verteilung hat ihren Median am Ziel. Bei einem sehr kleinen Ziel wiegt sie viele geprüfte Einheiten auf; bleibt das Ergebnis nahe 0,5, haben die Daten kaum etwas beigetragen. Eigene Werte sind nicht vorgesehen, und die Tabelle zeigt immer alle möglichen."
+        },
+        {
+          "type": "definition",
+          "term": "Wenn die Vorannahmen sich widersprechen",
+          "content": "Dann reichen die Daten noch nicht. Mehr Einheiten prüfen, statt die passende Vorannahme zu wählen."
+        }
+      ]
     }
   }
 }

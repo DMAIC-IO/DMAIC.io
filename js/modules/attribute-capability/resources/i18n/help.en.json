@@ -80,6 +80,45 @@
           "content": "Three scratches on one part are three defects but only one defective part. The choice at the top must match what was counted."
         }
       ]
+    },
+    "bayes": {
+      "title": "Bayes view",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "The confidence interval does not say how probable it is that the target is met, and the judgement often stays “undecided”. The Bayes view answers the question directly: it combines a prior with the counts into the posterior distribution of the rate. It is off at first and does not change figures or judgement."
+        },
+        {
+          "type": "definition",
+          "term": "No defect found",
+          "content": "With 0 of 30 parts defective, the share defective is at most 9.2% with a probability of 95% (uniform prior). Read as reliability: at least 90.8% of the parts are good. For a target of 0.1%, however, 30 parts say next to nothing."
+        },
+        {
+          "type": "definition",
+          "term": "Event rate",
+          "content": "Failures per operating hour or accidents per month go in as “Defects per unit”: enter the hour or the month as the unit, and the events and the whole observed time as totals. The time since the last event belongs to it."
+        },
+        {
+          "type": "definition",
+          "term": "Models",
+          "content": "Defective units: beta-binomial. Defects per unit: gamma-Poisson. Both work without approximation and need no minimum number of defects."
+        },
+        {
+          "type": "definition",
+          "term": "Assumptions",
+          "content": "The rate stays the same and defects occur independently of each other. Defects in series, wear or an unstable process violate this; the statement then sounds more certain than it is. When the control chart shows points beyond the limits, the result says so."
+        },
+        {
+          "type": "definition",
+          "term": "The priors",
+          "content": "Uniform: every rate is equally probable beforehand; for rare defects that is cautious. Jeffreys: counts only half as much. Even odds: target met and missed are equally probable beforehand, the distribution has its median at the target. With a very small target it outweighs many inspected units; if the result stays close to 0.5, the data have contributed hardly anything. Values of your own are not provided, and the table always shows all that are possible."
+        },
+        {
+          "type": "definition",
+          "term": "When the priors disagree",
+          "content": "Then the data are not sufficient yet. Inspect more units instead of choosing the prior that fits."
+        }
+      ]
     }
   }
 }

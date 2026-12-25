@@ -13,7 +13,7 @@ const HELP = 'modules.attribute-capability.types.Result.';
 /** Points a chart needs. */
 const MIN_POINTS = 2;
 /** Shown for a figure without a finite value. */
-const NO_VALUE = '—';
+export const NO_VALUE = '—';
 
 /** @typedef {import('../domain/model.js').Estimate} Estimate */
 /** @typedef {import('../domain/model.js').Point} Point */
@@ -33,7 +33,7 @@ function decimalsFor(v, digits) {
 }
 
 /** @param {number} v @param {string} lang @returns {string} four significant digits without trailing zeros */
-const plain = (v, lang) => formatNumber(roundTo(v, decimalsFor(v, 4)), lang);
+export const plain = (v, lang) => formatNumber(roundTo(v, decimalsFor(v, 4)), lang);
 
 /**
  * A share in percent. Close to 100 % the distance to 100 decides the decimals,
@@ -42,7 +42,7 @@ const plain = (v, lang) => formatNumber(roundTo(v, decimalsFor(v, 4)), lang);
  * @param {string} lang
  * @returns {string}
  */
-function percent(v, lang) {
+export function percent(v, lang) {
   const p = v * 100;
   const distance = v > 0.5 ? roundTo((1 - v) * 100, 12) : p;
   return formatNumber(roundTo(p, decimalsFor(distance, 4)), lang);
@@ -129,7 +129,7 @@ function chartData(analysis, model) {
 }
 
 /** @param {ModelLike} model @param {Translate} t @returns {string} axis label of the rate */
-const rateLabel = (model, t) => t(`axisRate_${model.kind}`, { unit: unitOf(model, t) });
+export const rateLabel = (model, t) => t(`axisRate_${model.kind}`, { unit: unitOf(model, t) });
 
 /** Parts every chart of the module shares. */
 const FRAME = { title: '', showTitle: false, showLegend: false };
@@ -138,7 +138,7 @@ const FRAME = { title: '', showTitle: false, showLegend: false };
  * A line the module computes.
  * @param {string} key @param {'h'|'v'} dir @param {number} value @param {string} label @param {string} color @param {string} dash
  */
-const refLine = (key, dir, value, label, color, dash) => ({ key, dir, value, label, color, dash, width: 1.5, showLabel: true });
+export const refLine = (key, dir, value, label, color, dash) => ({ key, dir, value, label, color, dash, width: 1.5, showLabel: true });
 
 /**
  * p or u chart of the rows.

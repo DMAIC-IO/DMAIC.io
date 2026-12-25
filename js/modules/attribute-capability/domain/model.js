@@ -6,12 +6,13 @@
  * kind, so switching loses nothing. The figures are derived from the model
  * and the worksheet.
  */
-import { defineModel, object, text, number, oneOf, columnRef } from '../../../core/model.js';
+import { defineModel, object, text, number, boolean, oneOf, columnRef } from '../../../core/model.js';
 import { listColumns, columnOption, sourceColumns } from '../../../core/source-columns.js';
 import controlChart from '../../../widgets/control-chart/schema.js';
 import scatterChart from '../../../widgets/scatter-chart/schema.js';
 import histogramChart from '../../../widgets/histogram-chart/schema.js';
 import { analyze } from './analyze.js';
+import { analyzeBayes } from './bayes.js';
 
 /**
  * A figure with its confidence interval. A bound without a finite value is empty.
@@ -98,6 +99,9 @@ export const State = defineModel({
     cumulativeChart: scatterChart.edits({ label: 'chartCumulative' }),
     sizeChart: scatterChart.edits({ label: 'chartSize' }),
     histogramChart: histogramChart.edits({ label: 'chartHistogram' }),
+    bayesView: boolean(),
+    bayesPrior: oneOf(['uniform', 'jeffreys', 'evenOdds'], { default: 'uniform' }),
+    bayesChart: scatterChart.edits({ label: 'bayesChartTitle' }),
   },
   invariants: {
     defectivesWithinUnits: {
@@ -135,6 +139,16 @@ export const State = defineModel({
      */
     points(src) { return analyze(this, sourceColumns(src)).points; },
     /**
+     * The Bayes view: posterior of the rate, the limit it does not exceed with
+     * the chosen probability, and the probability that the target is met.
+     *
+     * @param {import('../../../core/source-reader.js').Source} _src
+     * @param {{ analysis: Analysis }} d
+     * @this {import('./model.types.js').StateModel}
+     * @returns {import('./bayes.js').BayesResult}
+     */
+    bayes(_src, d) { return analyzeBayes(this, this.bayesView ? d.analysis : null); },
+    /**
      * The settings that count in the current state.
      *
      * @this {import('./model.types.js').StateModel}
@@ -142,8 +156,9 @@ export const State = defineModel({
      */
     activeParams() {
       const general = ['kind', 'source', 'name', 'unitName', 'confidence', `target.${this.kind}`];
-      if (this.source === 'totals') return [...general, `totals.${this.kind}`];
-      return [...general, 'countRef', 'sizeMode', this.sizeMode === 'constant' ? `constantSize.${this.kind}` : 'sizeRef'];
+      const bayes = this.bayesView ? ['bayesView', 'bayesPrior'] : [];
+      if (this.source === 'totals') return [...general, `totals.${this.kind}`, ...bayes];
+      return [...general, 'countRef', 'sizeMode', this.sizeMode === 'constant' ? `constantSize.${this.kind}` : 'sizeRef', ...bayes];
     },
     /**
      * The columns that can be chosen for count and size.

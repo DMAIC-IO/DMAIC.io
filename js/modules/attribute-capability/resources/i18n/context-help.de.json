@@ -87,6 +87,18 @@
     },
     "pickableColumns": {
       "help": "Die numerischen Spalten, die für Anzahl und Stichprobengröße wählbar sind, jeweils { key, name }."
+    },
+    "bayesView": {
+      "help": "Schaltet die Bayes-Ansicht unter den Kennzahlen ein, vorbelegt aus. Kennzahlen und Urteil ändern sich dadurch nicht."
+    },
+    "bayesPrior": {
+      "help": "Die Vorannahme über die Rate, bevor die Daten zählen: „uniform“ (vorbelegt, jeder Wert gleich wahrscheinlich), „jeffreys“ (halb so viel Gewicht) oder „evenOdds“ (Ziel erreicht und verfehlt gelten vorab als gleich wahrscheinlich; braucht ein Ziel). Die Tabelle zeigt immer alle, die möglich sind."
+    },
+    "bayesChart": {
+      "help": "Anpassungen des Diagramms der Posterior-Verteilung."
+    },
+    "bayes": {
+      "help": "Die Bayes-Ansicht: Posterior der Rate, die Grenze, die sie mit der gewählten Wahrscheinlichkeit nicht überschreitet, und die Wahrscheinlichkeit, dass das Ziel erreicht ist, auch je Vorannahme."
     }
   },
   "tile": {
@@ -131,6 +143,35 @@
       "judgement": "Das Urteil zum Ziel nach dem ganzen Konfidenzintervall: erreicht, wenn es höchstens am Ziel endet, verfehlt, wenn es ganz darüber liegt, sonst nicht entscheidbar. Grün wird es nur bei stabilem Prozess.",
       "hint": "Der Grund für ein fehlendes Ergebnis in der aktiven Sprache, sonst leer.",
       "empty": "Ob noch keine Daten gewählt oder eingetragen sind."
+    },
+    "BayesResult": {
+      "status": "Stand: „off“ (ausgeschaltet), „insufficient“ (noch keine Kennzahlen), „targetMissing“ (die gewählte Vorannahme braucht ein Ziel) oder „ok“.",
+      "prior": "Die gewählte Vorannahme.",
+      "reference": "Das Ziel als Rate: Anteil von 0 bis 1 oder Fehler je Einheit; leer ohne Ziel.",
+      "level": "Wahrscheinlichkeit des Intervalls und der Grenze, 0 bis 1; sie folgt dem Konfidenzniveau.",
+      "mean": "Mittelwert der Posterior-Verteilung der Rate. Bei wenigen Daten zieht ihn die Vorannahme, deshalb liegt er auch bei null Fehlern über 0.",
+      "lower": "Glaubwürdigkeitsintervall: Die Rate liegt unter Modell und Vorannahme mit der genannten Wahrscheinlichkeit darin, links und rechts bleibt gleich viel übrig.",
+      "upper": "Obere Grenze des Glaubwürdigkeitsintervalls.",
+      "limit": "Die Rate, die mit der genannten Wahrscheinlichkeit nicht überschritten wird. Diese einseitige Grenze ist die passende Aussage bei „0 von n fehlerhaft“; sie liegt unter der oberen Grenze des Intervalls.",
+      "yieldAtLeast": "Dieselbe Aussage als Zuverlässigkeit: Mit der genannten Wahrscheinlichkeit ist mindestens dieser Anteil der Einheiten ohne Fehler.",
+      "pMet": "Wahrscheinlichkeit, dass die wahre Rate höchstens so hoch ist wie das Ziel, gegeben Modell und Vorannahme.",
+      "pMissed": "Wahrscheinlichkeit, dass die wahre Rate über dem Ziel liegt; beide Wahrscheinlichkeiten ergeben zusammen 1.",
+      "priorA": "Erster Parameter a der Vorannahme (Beta- oder Gamma-Verteilung).",
+      "priorB": "Zweiter Parameter b der Vorannahme; bei der Gamma-Verteilung die gedachte geprüfte Menge, 0 heißt keine.",
+      "a": "Erster Parameter der Posterior-Verteilung: Fehler plus a der Vorannahme.",
+      "b": "Zweiter Parameter der Posterior-Verteilung: gute Einheiten beziehungsweise geprüfte Menge plus b der Vorannahme.",
+      "priorsAgree": "Wahr, wenn alle Vorannahmen zum selben Bild führen: Die Wahrscheinlichkeiten unterscheiden sich um weniger als 5 Prozentpunkte, und das Ziel liegt in allen Intervallen oder in keinem. Leer ohne Ziel.",
+      "sensitivity": "Das Ergebnis unter jeder Vorannahme."
+    },
+    "BayesRow": {
+      "prior": "Die Vorannahme der Zeile; die gewählte ist fett.",
+      "priorA": "Die Verteilung der Vorannahme: Beta(a; b) beim Fehleranteil, Gamma(a; b) bei Fehlern je Einheit. Je größer b, desto mehr Daten braucht es, um sie zu überstimmen.",
+      "priorB": "Zweiter Parameter der Vorannahme.",
+      "mean": "Mittelwert der Posterior-Verteilung unter dieser Vorannahme.",
+      "lower": "Glaubwürdigkeitsintervall unter dieser Vorannahme.",
+      "upper": "Obere Grenze des Glaubwürdigkeitsintervalls.",
+      "limit": "Die Rate, die unter dieser Vorannahme mit der gewählten Wahrscheinlichkeit nicht überschritten wird.",
+      "pMet": "Wahrscheinlichkeit unter dieser Vorannahme, dass das Ziel erreicht ist; leer ohne Ziel."
     }
   }
 }

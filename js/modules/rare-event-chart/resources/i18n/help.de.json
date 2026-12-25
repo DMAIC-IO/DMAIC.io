@@ -56,6 +56,11 @@
           "type": "definition",
           "term": "Nicht-stationäre Rate",
           "content": "Beide Karten setzen voraus, dass die Ereignisrate konstant ist. Bei klar wachsender Rate (z. B. durch Werkzeugverschleiß) die Daten an der Änderung teilen und je Abschnitt eine eigene Karte rechnen, jeden Abschnitt in einer eigenen Spalte."
+        },
+        {
+          "type": "definition",
+          "term": "Wie hoch ist die Rate?",
+          "content": "Die Karte zeigt, ob die Rate stabil ist, nicht, wie hoch sie ist. Dafür nehmen Sie das Modul „Attributive Prozessfähigkeit“ mit „Fehler je Einheit“: als Summen die Zahl der Ereignisse und die ganze beobachtete Zeit oder Menge. Das geht auch, wenn noch kein Ereignis aufgetreten ist; die Bayes-Ansicht dort nennt, wie hoch die Rate höchstens ist."
         }
       ]
     }

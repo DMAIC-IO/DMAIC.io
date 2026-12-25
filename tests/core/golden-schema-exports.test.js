@@ -97,6 +97,7 @@ async function importAndRestore(file) {
  * releases that added them and the restored values.
  */
 const ADDED_WITHOUT_BUMP = {
+  'attribute-capability': [{ since: '2.15.0', fields: { bayesView: false, bayesPrior: 'uniform', bayesChart: {} } }],
   'attribute-test': [{ since: '2.15.0', fields: { bayesView: false, bayesPrior: 'uniform', bayesChart: {} } }],
   brainwriting: [{ since: '2.14.0', fields: { pointsPerPerson: 5, groups: [], voterId: '', sort: 'entry' } }],
   fmea: [{ since: '2.14.0', fields: { elements: [] } }],

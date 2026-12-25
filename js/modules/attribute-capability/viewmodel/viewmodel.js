@@ -9,10 +9,11 @@ import { createModule } from '../../../core/template-module.js';
 import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { figuresTable } from '../domain/tables.js';
+import { figuresTable, bayesTable } from '../domain/tables.js';
 import {
   figureCards, statusOf, unitOf, controlChartOf, cumulativeChartOf, sizeChartOf, histogramOf,
 } from './present.js';
+import { presentBayes, bayesChart } from './present-bayes.js';
 
 /** @typedef {import('./present.js').FigureCard} FigureCard */
 
@@ -22,6 +23,8 @@ export default createModule({
   history: true,
   /** @type {import('../../../core/template-module.js').ViewFn<import('../domain/model.types.js').StateModel, {}>} */
   view(ctx) {
+    /** Config of the posterior curve per Bayes result, built once. */
+    const curves = new WeakMap();
     return {
       /** Choices of the kind of data. */
       get kindOptions() { return ['defectives', 'defects'].map((value) => ({ value, label: this.t(`kind_${value}`) })); },
@@ -92,6 +95,31 @@ export default createModule({
       get cumulativeConfig() { return cumulativeChartOf(this.data, this.model, this.t); },
       get sizeConfig() { return sizeChartOf(this.data, this.model, this.t); },
       get histogramConfig() { return histogramOf(this.data, this.model, this.t); },
+
+      /**
+       * The Bayes view as texts; null while there is nothing to show.
+       * @returns {import('./present-bayes.js').BayesDisplay|null}
+       */
+      get bayesDisplay() { return presentBayes(this.bayes, this.data?.stability, this.model, this.t, ctx.i18n.getLanguage()); },
+      /** The chosen prior needs a target. */
+      get bayesTargetMissing() { return this.bayes?.status === 'targetMissing'; },
+      /** Config of the posterior curve; null while there is nothing to show. */
+      get bayesChartConfig() {
+        const b = this.bayes;
+        if (b?.status !== 'ok') return null;
+        // The axis carries the unit and the language.
+        const key = `${ctx.i18n.getLanguage()}|${this.unit}`;
+        const hit = curves.get(b);
+        if (hit && hit.key === key) return hit.value;
+        const value = bayesChart(b, this.model, this.t);
+        curves.set(b, { key, value });
+        return value;
+      },
+      /**
+       * The results per prior for the table menu, raw values; null unless shown.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      bayesTableExport() { return linkable(bayesTable(this.bayes, this.t), { table: 'bayes', params: {} }); },
 
       /**
        * The figures for the table menu; `null` without a result.

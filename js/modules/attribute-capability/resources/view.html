@@ -121,6 +121,22 @@
       <label data-help-key="modules.attribute-capability.fields.confidence.help" x-text="t('confidence')"></label>
       <input class="field field--num" data-ref="confidence" data-help-key="" inputmode="decimal" x-field="model.confidence">
     </div>
+
+    <!-- Bayes view (off by default) -->
+    <label class="field-check" data-help-anchor="box" data-help-key="modules.attribute-capability.fields.bayesView.help">
+      <input type="checkbox" data-ref="bayes-view" data-help-key="" x-model="model.bayesView">
+      <span x-text="t('bayesView')"></span>
+    </label>
+    <template x-if="model.bayesView">
+      <div class="field-group">
+        <label data-help-key="modules.attribute-capability.fields.bayesPrior.help" x-text="t('bayesPrior')"></label>
+        <select class="field" data-ref="bayes-prior" data-help-key="" x-field="model.bayesPrior">
+          <option value="uniform" x-text="t('bayesPriorUniform')"></option>
+          <option value="jeffreys" x-text="t('bayesPriorJeffreys')"></option>
+          <option value="evenOdds" x-text="t('bayesPriorEvenOdds')"></option>
+        </select>
+      </div>
+    </template>
   </div>
 
   <div class="attr-cap__output dmike-split__output" data-ref="results">
@@ -164,6 +180,50 @@
 
         <template x-if="undecidedText">
           <p class="attr-cap__message attr-cap__message--hint" data-ref="undecided" x-text="undecidedText"></p>
+        </template>
+        <template x-if="bayesTargetMissing">
+          <p class="attr-cap__message attr-cap__message--warn" data-ref="bayes-target-missing" x-text="t('bayesTargetMissing')"></p>
+        </template>
+        <template x-if="bayesDisplay">
+          <section class="attr-cap__bayes" data-ref="bayes-result">
+            <div class="dmike-split__section-title" x-text="t('bayesView')"></div>
+            <div class="dmike-kpi-strip">
+              <template x-for="card in bayesDisplay.cards" :key="card.key">
+                <div class="dmike-kpi">
+                  <div class="dmike-kpi-label" :data-help-key="card.help" x-text="card.label"></div>
+                  <div class="dmike-kpi-value" :data-bayes="card.key" x-text="card.value"></div>
+                  <div class="dmike-kpi-sub" :data-help-key="card.subHelp" x-text="card.sub"></div>
+                </div>
+              </template>
+            </div>
+            <p class="attr-cap__message attr-cap__message--hint" data-ref="bayes-assumption" x-text="bayesDisplay.assumption"></p>
+            <div class="attr-cap__bayes-chart" data-ref="chart-bayes" x-widget="scatter-chart" x-widget-config="bayesChartConfig" x-widget-value="model.bayesChart"></div>
+            <div x-table-export="bayesTableExport">
+              <table class="dmike-table" data-ref="bayes-table">
+                <thead><tr>
+                  <th><span data-help-key="modules.attribute-capability.types.BayesRow.prior" x-text="t('bayesPrior')"></span></th>
+                  <th><span data-help-key="modules.attribute-capability.types.BayesRow.priorA" x-text="t('bayesShapes')"></span></th>
+                  <th><span data-help-key="modules.attribute-capability.types.BayesRow.mean" x-text="t('bayesMeanShort')"></span></th>
+                  <th><span data-help-key="modules.attribute-capability.types.BayesRow.lower" x-text="t('bayesIntervalShort')"></span></th>
+                  <th><span data-help-key="modules.attribute-capability.types.BayesRow.limit" x-text="t('bayesLimitShort')"></span></th>
+                  <th><span data-help-key="modules.attribute-capability.types.BayesRow.pMet" x-text="t('bayesPMetShort')"></span></th>
+                </tr></thead>
+                <tbody>
+                  <template x-for="r in bayesDisplay.rows" :key="r.prior">
+                    <tr :class="r.chosen">
+                      <td x-text="r.prior"></td>
+                      <td x-text="r.shapes"></td>
+                      <td x-text="r.mean"></td>
+                      <td x-text="r.interval"></td>
+                      <td x-text="r.limit"></td>
+                      <td x-text="r.pMet"></td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+            <p class="attr-cap__message attr-cap__message--hint" data-ref="bayes-verdict" x-text="bayesDisplay.verdict"></p>
+          </section>
         </template>
         <template x-if="noChartsText">
           <p class="attr-cap__message attr-cap__message--hint" data-ref="no-charts" x-text="noChartsText"></p>

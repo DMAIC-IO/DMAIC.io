@@ -56,6 +56,11 @@
           "type": "definition",
           "term": "Non-stationary rate",
           "content": "Both charts assume the event rate is constant. With a clearly increasing rate (e.g. due to tool wear) split the data at the change and run a separate chart per segment, each segment in its own column."
+        },
+        {
+          "type": "definition",
+          "term": "How high is the rate?",
+          "content": "The chart shows whether the rate is stable, not how high it is. For that, use the module “Attribute Capability” with “Defects per unit”: as totals the number of events and the whole observed time or quantity. This also works when no event has occurred yet; the Bayes view there states how high the rate is at most."
         }
       ]
     }

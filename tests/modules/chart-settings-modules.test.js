@@ -8,7 +8,7 @@ import { schemaApiEntry } from '../../js/core/api/api-schema.js';
 
 /** Module → settings field → a valid key for a map of settings, `null` for a single chart. */
 const FIELDS = {
-  'attribute-capability': { controlChart: null, cumulativeChart: null, sizeChart: null, histogramChart: null },
+  'attribute-capability': { controlChart: null, cumulativeChart: null, sizeChart: null, histogramChart: null, bayesChart: null },
   'attribute-control-chart': { controlChartEdits: null },
   'attribute-test': { bayesChart: null },
   'bar': { chart: null },

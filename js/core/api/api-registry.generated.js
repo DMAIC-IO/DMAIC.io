@@ -6926,6 +6926,27 @@ export const API_REGISTRY = {
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_3
       },
+      "bayesView": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
+      "bayesPrior": {
+        "type": "'uniform'|'jeffreys'|'evenOdds'",
+        "help": "",
+        "bulk": false
+      },
+      "bayesChart": {
+        "type": SETTINGS_TYPE_2,
+        "help": "",
+        "bulk": false,
+        "helpKey": "chartSettings.help",
+        "helpLabel": "bayesChartTitle",
+        "keysOf": "chartSettings",
+        "keysHelp": "chartSettings.keys",
+        "keysHelpSuffix": "help",
+        "keys": SETTINGS_KEYS_2
+      },
       "analysis": {
         "type": "object|null",
         "help": "",
@@ -7119,6 +7140,118 @@ export const API_REGISTRY = {
           }
         }
       },
+      "bayes": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "BayesResult",
+        "keys": {
+          "status": {
+            "type": "'off'|'insufficient'|'targetMissing'|'ok'",
+            "help": ""
+          },
+          "prior": {
+            "type": "'uniform'|'jeffreys'|'evenOdds'|null",
+            "help": ""
+          },
+          "reference": {
+            "type": "number|null",
+            "help": ""
+          },
+          "level": {
+            "type": "number|null",
+            "help": ""
+          },
+          "mean": {
+            "type": "number|null",
+            "help": ""
+          },
+          "lower": {
+            "type": "number|null",
+            "help": ""
+          },
+          "upper": {
+            "type": "number|null",
+            "help": ""
+          },
+          "limit": {
+            "type": "number|null",
+            "help": ""
+          },
+          "yieldAtLeast": {
+            "type": "number|null",
+            "help": ""
+          },
+          "pMet": {
+            "type": "number|null",
+            "help": ""
+          },
+          "pMissed": {
+            "type": "number|null",
+            "help": ""
+          },
+          "priorA": {
+            "type": "number|null",
+            "help": ""
+          },
+          "priorB": {
+            "type": "number|null",
+            "help": ""
+          },
+          "a": {
+            "type": "number|null",
+            "help": ""
+          },
+          "b": {
+            "type": "number|null",
+            "help": ""
+          },
+          "priorsAgree": {
+            "type": "boolean|null",
+            "help": ""
+          },
+          "sensitivity": {
+            "type": "BayesRow[]",
+            "help": "",
+            "keysOf": "BayesRow",
+            "keys": {
+              "prior": {
+                "type": "'uniform'|'jeffreys'|'evenOdds'",
+                "help": ""
+              },
+              "priorA": {
+                "type": "number",
+                "help": ""
+              },
+              "priorB": {
+                "type": "number",
+                "help": ""
+              },
+              "mean": {
+                "type": "number",
+                "help": ""
+              },
+              "lower": {
+                "type": "number",
+                "help": ""
+              },
+              "upper": {
+                "type": "number",
+                "help": ""
+              },
+              "limit": {
+                "type": "number",
+                "help": ""
+              },
+              "pMet": {
+                "type": "number|null",
+                "help": ""
+              }
+            }
+          }
+        }
+      },
       "activeParams": {
         "type": "object|null",
         "help": "",
@@ -7149,7 +7282,10 @@ export const API_REGISTRY = {
       "controlChart",
       "cumulativeChart",
       "sizeChart",
-      "histogramChart"
+      "histogramChart",
+      "bayesView",
+      "bayesPrior",
+      "bayesChart"
     ],
     "invariants": [
       "defectivesWithinUnits"

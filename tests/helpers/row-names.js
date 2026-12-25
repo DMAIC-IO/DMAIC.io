@@ -19,7 +19,7 @@ const SERIES = { stats: ['series'] };
  * @type {Record<string, Record<string, string[]>>}
  */
 export const ROW_NAMES = {
-  'attribute-capability': { figures: ['figure'] },
+  'attribute-capability': { figures: ['figure'], bayes: ['prior'] },
   'attribute-test': { bayes: ['prior'] },
   bar: { stats: ['category', 'category,group'] },
   boxplot: SERIES,
