@@ -41,7 +41,7 @@ export const handoverView = (ctx) => {
 
     /**
      * Starts a hand-over; a run that cannot start is reported.
-     * @param {'takeToVocTree'|'handOverToKano'} name @param {object} args
+     * @param {'takeToVocTree'|'ratingToNeeds'|'handOverToKano'} name @param {object} args
      * @returns {Promise<any>} the value of a run that is done, else null
      */
     async startHandover(name, args) {

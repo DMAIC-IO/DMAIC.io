@@ -39,6 +39,20 @@ suite('survey-builder: questionnaire of release 2.14.0', () => {
     assertEqual(m.responses.length, 2);
   });
 
+  test('rating rows handed over as needs change neither the questionnaire nor reading in its answers', () => {
+    const m = SurveyModel.fromJSON(copy(RELEASE.state));
+    assertEqual('needs' in m.toJSON().transfers.vocTree, false);
+    const questionId = m.addQuestion({ sectionId: m.survey.sections[0].id, type: 'rating' });
+    const rowId = m.addItem({ questionId });
+    const before = copy(m.toJSON());
+    m.recordNeeds({ questionId, needs: [{ rowId, instanceId: 'tree', vocId: 'v1', needId: 'n1', text: 'Lieferzeit' }] });
+    const after = copy(m.toJSON());
+    assertDeepEqual(after.survey, before.survey);
+    assertEqual(after.dirtyStructure, before.dirtyStructure);
+    assertEqual(SurveyModel.fromJSON(after).toJSON().transfers.vocTree.needs.length, 1);
+    assertEqual(m.importResponse({ json: RELEASE.answerFile, fileName: 'a.json' }).status, 'ok');
+  });
+
   test('the runner in the old file, the current one and the evaluation decide alike for every answer', () => {
     const old = new Function(`return (${source});`)()(definition, {}, { logicOnly: true });
     const now = runSurvey(definition, {}, { logicOnly: true });

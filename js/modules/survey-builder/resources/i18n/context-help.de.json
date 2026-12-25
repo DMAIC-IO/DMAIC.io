@@ -104,7 +104,7 @@
       "help": "Welche Empfänger schon geantwortet haben; daraus folgt der Status nicht verschickt, verschickt oder beantwortet."
     },
     "transfers": {
-      "help": "Was schon übergeben wurde: die in den VoC-Baum übernommenen Antworten und je Kano-Frage die Kano-Instanz, an die sie geht (instanceId), dazu je Kano-Instanz die dort angelegten Merkmale und Befragten (byInstance)."
+      "help": "Was schon übergeben wurde: die in den VoC-Baum übernommenen Antworten (responseKeys), die Bedürfnisse aus Bewertungszeilen (needs) und je Kano-Frage die Kano-Instanz, an die sie geht (instanceId), dazu je Kano-Instanz die dort angelegten Merkmale und Befragten (byInstance)."
     },
     "ui": {
       "help": "Die Einstellungen der Auswertung: der Filter (Frage und Option oder leer), die Gruppierung (Einfachauswahl-Frage oder leer) und ob der Bericht bei Freitexten Namen nennt (reportWithNames; bei einem anonymen Fragebogen ohne Wirkung). Setzbar über instance.set.",
@@ -408,6 +408,14 @@
         "command": "Das Kommando als ein Objekt mit keys."
       }
     },
+    "recordNeeds": {
+      "help": "Festhalten, welches Bedürfnis im VoC-Baum aus welcher Bewertungszeile stammt. Ersetzt den Vermerk derselben Zeile; Vermerke zu gelöschten Zeilen entfallen. Die Übergabe setzt das selbst.",
+      "params": {
+        "questionId": "Die Bewertungsfrage.",
+        "needs": "Je Zeile rowId, die Instanz des Baums (instanceId), vocId, needId und der übergebene Text (text).",
+        "command": "Das Kommando als ein Objekt mit questionId und needs."
+      }
+    },
     "buildSurveyFile": {
       "params": {
         "command": "Ein leeres Objekt; der Ablauf nimmt keine Angaben."
@@ -436,6 +444,11 @@
     "takeToVocTree": {
       "params": {
         "command": "Das Kommando als ein Objekt mit keys."
+      }
+    },
+    "ratingToNeeds": {
+      "params": {
+        "command": "Das Kommando als ein Objekt mit questionId und rowIds."
       }
     },
     "handOverToKano": {
@@ -487,6 +500,17 @@
       "params": {
         "keys": "Antwortschlüssel <responseId>:<questionId>, bei einer Sonstige-Antwort mit dem Zusatz :other; die ids stehen in read().responses.",
         "command": "Das Kommando als ein Objekt mit keys."
+      }
+    },
+    "ratingToNeeds": {
+      "help": "Legt eine Bewertungsfrage als Kundenstimme und die angehakten Zeilen als Bedürfnisse darunter im VoC-Baum des Projekts an; gibt es keinen, entsteht einer. Beim nächsten Mal gibt es keine Dubletten: Eine umbenannte Zeile ändert ihr Bedürfnis, solange es im Baum nicht bearbeitet wurde. Der Filter spielt keine Rolle. Liefert die Instanz des Baums, die Kundenstimme und die Zahl je Ergebnis.",
+      "cancel": {
+        "help": "Wartet nicht länger auf die Übergabe. Eine schon abgeschickte Übergabe hält das nicht auf; erneut übergeben legt nichts doppelt an."
+      },
+      "params": {
+        "questionId": "Die Bewertungsfrage; sie braucht einen Text.",
+        "rowIds": "Die ids der Zeilen, mindestens eine, jede mit Text.",
+        "command": "Das Kommando als ein Objekt mit questionId und rowIds."
       }
     },
     "handOverToKano": {

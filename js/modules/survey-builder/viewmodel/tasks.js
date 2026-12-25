@@ -137,16 +137,17 @@ export function failure(message, where, cause, { signal, notify, warned = false 
  * Sends a stack; a stack that is not written ends the run.
  * @param {any} services @param {any[]} stack @param {string} where @param {string} failed
  * @param {AbortSignal} signal
+ * @param {string} [notSaved] error text if the stack ran and only saving the project failed
  * @returns {Promise<any>} the answer of a written stack
  */
-export async function send(services, stack, where, failed, signal) {
+export async function send(services, stack, where, failed, signal, notSaved = failed) {
   let res;
   try {
     res = await services.instances.interact(stack);
   } catch (err) {
     throw failure(failed, where, err, { signal, notify: services.notify });
   }
-  if (res?.ok !== true) throw failure(failed, where, res, { signal, notify: services.notify });
+  if (res?.ok !== true) throw failure(res?.error === 'flush_failed' ? notSaved : failed, where, res, { signal, notify: services.notify });
   return res;
 }
 

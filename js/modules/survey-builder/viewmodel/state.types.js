@@ -10,6 +10,7 @@
  * @property {string[]} expandedResponses
  * @property {boolean} rankingOpen
  * @property {string[]} vocSelected
+ * @property {string[]} needSelected
  * @property {number} kanoRev
  * @property {boolean} hasStakeholders
  * @property {any[]} stakeholders

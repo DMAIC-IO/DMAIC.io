@@ -34704,6 +34704,68 @@ export const API_REGISTRY = {
           }
         }
       },
+      "recordNeeds": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "recordNeeds",
+        "keysHelp": "actions.recordNeeds.params",
+        "keys": {
+          "questionId": {
+            "type": "string",
+            "help": ""
+          },
+          "needs": {
+            "type": "{ rowId: string, instanceId: string, vocId: string, needId: string, text: string }[]",
+            "help": ""
+          }
+        }
+      },
+      "ratingToNeeds": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "ratingToNeeds",
+        "keysHelp": "asyncTasks.ratingToNeeds.params",
+        "keys": {
+          "questionId": {
+            "type": "unknown",
+            "help": ""
+          },
+          "rowIds": {
+            "type": "unknown",
+            "help": ""
+          }
+        },
+        "task": "ratingToNeeds",
+        "op": "start",
+        "helpKey": "asyncTasks.ratingToNeeds.help"
+      },
+      "ratingToNeeds.cancel": {
+        "target": "asyncTask",
+        "task": "ratingToNeeds",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.ratingToNeeds.cancel.help"
+      },
       "buildSurveyFile": {
         "target": "asyncTask",
         "params": [
@@ -34939,7 +35001,7 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "transfers": {
-        "type": "{ kano: Record<string, { instanceId: string|null, byInstance: Record<string, { itemIds: string[], respondentIds: string[] }>, legacy?: boolean }>, vocTree: { responseKeys: string[] } }",
+        "type": "{ kano: Record<string, { instanceId: string|null, byInstance: Record<string, { itemIds: string[], respondentIds: string[] }>, legacy?: boolean }>, vocTree: { responseKeys: string[], needs?: { questionId: string, rowId: string, instanceId: string, vocId: string, needId: string, text: string }[] } }",
         "help": "",
         "bulk": false
       },
@@ -35379,6 +35441,14 @@ export const API_REGISTRY = {
       }
     },
     "asyncTasks": [
+      {
+        "name": "ratingToNeeds",
+        "auto": false,
+        "params": [
+          "questionId",
+          "rowIds"
+        ]
+      },
       {
         "name": "buildSurveyFile",
         "auto": false,

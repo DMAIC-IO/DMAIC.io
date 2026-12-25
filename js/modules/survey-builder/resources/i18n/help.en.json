@@ -25,7 +25,7 @@
         {
           "type": "definition",
           "term": "Results",
-          "content": "Import answer files, evaluate each question, filter, group by a single-choice question and export a report. Free texts go to the {{term:voc|VoC}} tree, Kano questions to the Kano module."
+          "content": "Import answer files, evaluate each question, filter, group by a single-choice question and export a report. Free texts go to the {{term:voc|VoC}} tree, important rating rows go there as needs, Kano questions to the Kano module."
         }
       ]
     },

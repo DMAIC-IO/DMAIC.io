@@ -302,6 +302,7 @@ const SKIP = new Set([
   'modules/survey-builder/reorder.test.js',
   'modules/survey-builder/report-view.test.js',
   'modules/survey-builder/handover-view.test.js',
+  'modules/survey-builder/rating-needs-view.test.js',
   'modules/resampling-view.test.js',
   'modules/fmea/move-element.test.js',
   'modules/ishikawa/gestures.test.js',

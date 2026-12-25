@@ -608,7 +608,8 @@
               </template>
 
               <template x-if="blockIs(b, 'rating')">
-                <div class="survey-builder__block-body" :class="sideClass(questionCharts(b))" x-table-export:b="ratingTableExport">
+                <div class="survey-builder__block-body" :class="sideClass(questionCharts(b))">
+                  <div class="survey-builder__block-main" x-table-export:b="ratingTableExport">
                   <table class="dmike-table survey-builder__stats">
                     <thead>
                       <tr>
@@ -620,7 +621,14 @@
                     <tbody>
                       <template x-for="r in ratingRows(b)" :key="r.id">
                         <tr :data-row-id="r.id">
-                          <td x-text="r.text"></td>
+                          <td>
+                            <div class="survey-builder__answer">
+                              <input type="checkbox" data-ref="needCheck" :checked="isNeedPicked(b, r)" :disabled="isNeedLocked(r)" :aria-label="needPickLabel(r)" @change="toggleNeed(b, r)">
+                              <span class="icon icon--sm survey-builder__taken" data-icon="status.ok" data-ref="needTaken"
+                                    x-show="isNeedTaken(b, r)" :title="t('needTakenMark')"></span>
+                              <span data-ref="rowText" x-text="r.text"></span>
+                            </div>
+                          </td>
                           <td data-ref="n" x-text="r.n"></td>
                           <td data-ref="mean" x-text="r.mean"></td>
                           <td class="survey-builder__nowrap" data-ref="ci" x-text="r.ci"></td>
@@ -631,6 +639,13 @@
                       </template>
                     </tbody>
                   </table>
+                  <div class="survey-builder__toolbar">
+                    <button class="btn btn--sm btn--secondary" type="button" data-action="ratingToNeeds" data-help-key="modules.survey-builder.asyncTasks.ratingToNeeds.help"
+                            :disabled="isNeedsLocked(b)" :title="needsReason(b)" @click="handOverNeeds(b)">
+                      <span class="icon icon--sm" data-icon="action.send-to" aria-hidden="true"></span><span x-text="t('ratingToNeeds')"></span>
+                    </button>
+                  </div>
+                  </div>
                   <template x-for="cell in questionCharts(b)" :key="cell.key">
                     <div class="survey-builder__chart-cell">
                       <template x-if="cellIs(cell, 'bar')"><div class="survey-builder__chart" :data-chart="cell.key" x-widget="bar-chart" x-widget-config="cell.config"></div></template>

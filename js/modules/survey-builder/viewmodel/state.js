@@ -5,7 +5,7 @@
  * view field of the model), the rows of the condition editor before they
  * hold a source and an option and how they combine, the target
  * while something is moved (interaction/reorder.js), the expanded responses, the open ranking,
- * the free texts ticked for the VoC tree, a counter that renews the list of
+ * the free texts and the rating rows ticked for the VoC tree, a counter that renews the list of
  * Kano instances, and the stakeholders on offer as recipients with those
  * ticked.
  */
@@ -19,6 +19,7 @@ export const UiState = defineState({
   expandedResponses: list(text()),
   rankingOpen: boolean(),
   vocSelected: list(text()),
+  needSelected: list(text()),
   kanoRev: number({ integer: true }),
   hasStakeholders: boolean(),
   stakeholders: list(unchecked()),

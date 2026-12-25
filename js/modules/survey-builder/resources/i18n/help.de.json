@@ -25,7 +25,7 @@
         {
           "type": "definition",
           "term": "Auswertung",
-          "content": "Antwortdateien einlesen, je Frage auswerten, filtern, nach einer Einfachauswahl-Frage gruppieren und einen Bericht exportieren. Freitexte gehen in den {{term:voc|VoC}}-Baum, Kano-Fragen an das Kano-Modul."
+          "content": "Antwortdateien einlesen, je Frage auswerten, filtern, nach einer Einfachauswahl-Frage gruppieren und einen Bericht exportieren. Freitexte gehen in den {{term:voc|VoC}}-Baum, wichtige Bewertungszeilen als Bedürfnisse ebenso, Kano-Fragen an das Kano-Modul."
         }
       ]
     },

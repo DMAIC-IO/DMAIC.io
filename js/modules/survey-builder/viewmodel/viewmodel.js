@@ -42,6 +42,7 @@ import { responsesView } from './responses.js';
 import { resultsView } from './results.js';
 import { chartsView } from './charts.js';
 import { handoverView } from './handover.js';
+import { ratingNeedTasks, ratingNeedsView } from './rating-needs.js';
 import { tableExportsView } from './table-exports.js';
 
 export default createModule({
@@ -190,6 +191,7 @@ export default createModule({
         return { taken: keys.length, instanceId: treeId ?? resultOf(res, 'tree')?.instanceId ?? null };
       },
     }),
+    ...ratingNeedTasks,
     handOverToKano: asyncTask({
       params: { questionId: text() },
       /**
@@ -291,5 +293,5 @@ export default createModule({
     return copy;
   },
 
-  view: [outlineView, reorderView, propertiesView, conditionsView, questionnaireView, recipientsView, stakeholdersView, responsesView, resultsView, chartsView, handoverView, tableExportsView],
+  view: [outlineView, reorderView, propertiesView, conditionsView, questionnaireView, recipientsView, stakeholdersView, responsesView, resultsView, chartsView, handoverView, ratingNeedsView, tableExportsView],
 });

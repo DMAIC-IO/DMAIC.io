@@ -256,7 +256,11 @@ export class SurveyModel extends defineModel({
         // Set by the 0→1.0 step: a transfer made before the markers existed; cleared by the next transfer.
         legacy: boolean({ optional: true }),
       })),
-      vocTree: object({ responseKeys: list(text()) }),
+      vocTree: object({
+        responseKeys: list(text()),
+        // Rating rows handed over as needs; absent until first used.
+        needs: list(object({ questionId: text(), rowId: text(), instanceId: text(), vocId: text(), needId: text(), text: text() }), { optional: true }),
+      }),
     }),
     ui: object({
       filter: object({ questionId: text(), optionId: text() }, { nullable: true }),
@@ -690,6 +694,20 @@ export class SurveyModel extends defineModel({
         this.transfers.vocTree.responseKeys = [...set];
       },
     }),
+    recordNeeds: command({
+      params: {
+        questionId: text(),
+        needs: list(object({ rowId: text(), instanceId: text(), vocId: text(), needId: text(), text: text() })),
+      },
+      run({ questionId, needs }) {
+        requireKnownId('questionId', questionId, questionsOf(this.survey).filter((q) => q.type === 'rating').map((q) => q.id));
+        const rowIds = this.question(questionId).rows.map((r) => r.id);
+        needs.forEach((n, i) => requireKnownId(`needs[${i}].rowId`, n.rowId, rowIds));
+        const { vocTree } = this.transfers;
+        const kept = this._liveMarkers(vocTree.needs).filter((m) => m.questionId !== questionId || !needs.some((n) => n.rowId === m.rowId));
+        this.transfers = { ...this.transfers, vocTree: { ...vocTree, needs: [...kept, ...needs.map((n) => ({ questionId, ...n }))] } };
+      },
+    }),
   },
   derived: {
     /**
@@ -854,6 +872,15 @@ export class SurveyModel extends defineModel({
   /** @param {string} questionId @throws {Error} keine Kano-Frage, mit `param` `questionId` */
   _requireKanoQuestion(questionId) {
     requireKnownId('questionId', questionId, questionsOf(this.survey).filter((q) => q.type === 'kano').map((q) => q.id));
+  }
+
+  /**
+   * The markers whose question still has the row.
+   * @template {{ questionId: string, rowId: string }} T
+   * @param {ReadonlyArray<T>|undefined} markers @returns {T[]}
+   */
+  _liveMarkers(markers) {
+    return (markers ?? []).filter((m) => this.question(m.questionId)?.rows?.some((/** @type {any} */ r) => r.id === m.rowId));
   }
 
   /**

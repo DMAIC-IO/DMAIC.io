@@ -104,7 +104,7 @@
       "help": "Which recipients have answered; this gives the status not sent, sent or answered."
     },
     "transfers": {
-      "help": "What was handed over: the answers taken into the VoC tree and per Kano question the Kano instance it goes to (instanceId), plus per Kano instance the features and respondents created there (byInstance)."
+      "help": "What was handed over: the answers taken into the VoC tree (responseKeys), the needs from rating rows (needs) and per Kano question the Kano instance it goes to (instanceId), plus per Kano instance the features and respondents created there (byInstance)."
     },
     "ui": {
       "help": "The settings of the results: the filter (question and option, or empty), the grouping (single choice question or empty) and whether the report names the authors of free texts (reportWithNames; no effect for an anonymous questionnaire). Settable via instance.set.",
@@ -408,6 +408,14 @@
         "command": "The command as one object with keys."
       }
     },
+    "recordNeeds": {
+      "help": "Record which need in the VoC tree comes from which rating row. Replaces the record of the same row; records of deleted rows are dropped. The hand-over sets this itself.",
+      "params": {
+        "questionId": "The rating question.",
+        "needs": "Per row the rowId, the instance of the tree (instanceId), vocId, needId and the text handed over (text).",
+        "command": "The command as one object with questionId and needs."
+      }
+    },
     "buildSurveyFile": {
       "params": {
         "command": "An empty object; the task takes no inputs."
@@ -436,6 +444,11 @@
     "takeToVocTree": {
       "params": {
         "command": "The command as one object with keys."
+      }
+    },
+    "ratingToNeeds": {
+      "params": {
+        "command": "The command as one object with questionId and rowIds."
       }
     },
     "handOverToKano": {
@@ -487,6 +500,17 @@
       "params": {
         "keys": "Answer keys <responseId>:<questionId>, with the suffix :other for an Other answer; the ids are in read().responses.",
         "command": "The command as one object with keys."
+      }
+    },
+    "ratingToNeeds": {
+      "help": "Creates a rating question as a customer voice and the ticked rows as needs below it in the VoC tree of the project; if there is none, one is created. Doing it again adds no duplicates: a renamed row changes its need as long as the need was not edited in the tree. The filter has no influence. Returns the instance of the tree, the customer voice and the number per outcome.",
+      "cancel": {
+        "help": "Stops waiting for the hand-over. One that is already sent is not held up; handing over again adds nothing twice."
+      },
+      "params": {
+        "questionId": "The rating question; it needs a text.",
+        "rowIds": "The ids of the rows, at least one, each with a text.",
+        "command": "The command as one object with questionId and rowIds."
       }
     },
     "handOverToKano": {
