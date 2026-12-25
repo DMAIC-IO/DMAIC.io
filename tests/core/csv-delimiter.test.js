@@ -82,10 +82,8 @@ suite('Datentabelle — Zahlen nach App-Sprache anzeigen und lesen', () => {
     assertEqual(cell(1.2e-12, 'de', 'currency'), '1,2e-12 €');
     assertEqual(cell(1.2e-12, 'de', 'percent'), '1,2e-12 %');
   });
-  test('editor and clipboard keep the full tiny value, the CSV export its output', () => {
+  test('editor and clipboard keep the full tiny value', () => {
     assertEqual(formatGridLossless(1.23456789e-12, null, 'en'), '1.23456789e-12');
-    const csv = gridCsv([{ name: 'p', format: { decimals: 6 } }], { rowCount: 1, columns: [[1.2e-12]] }, 'en');
-    assertTrue(csv.includes('0.000000') && !csv.includes('e-'), csv);
   });
   test('zero, visible values and fewer decimals keep their display', () => {
     const cell = (v, decimals) => formatCellValue({ type: 'numeric', format: { decimals } }, v, 'en');
@@ -110,6 +108,33 @@ suite('Datentabelle — Zahlen nach App-Sprache anzeigen und lesen', () => {
   test('parseCellInput liest beide Schreibweisen', () => {
     assertEqual(parseCellInput({ type: 'numeric' }, '1,5'), 1.5);
     assertEqual(parseCellInput({ type: 'currency' }, '2,50 €'), 2.5);
+  });
+});
+
+suite('gridCsv: no value other than zero is written as zero', () => {
+  const cell = (v, decimals, lang = 'en') => gridCsv([{ name: 'p', format: { decimals } }], { rowCount: 1, columns: [[v]] }, lang).split('\r\n')[2];
+
+  test('a value that rounds to zero is written in full', () => {
+    assertEqual(cell(1.23456789e-12, 6), '1.23456789e-12');
+    assertEqual(cell(1.23456789e-12, 6, 'de'), '1,23456789e-12');
+    assertEqual(cell(-1.2e-9, 6), '-1.2e-9');
+    assertEqual(cell(5e-324, 6), '5e-324');
+    assertEqual(cell(0.004, 2, 'de'), '0,004');
+    assertEqual(cell(0.4, 0), '0.4');
+  });
+  test('every other value keeps its form', () => {
+    assertEqual(cell(0, 6), '0.000000');
+    assertEqual(cell(-0, 2), '0.00');
+    assertEqual(cell(6e-7, 6), '0.000001');
+    assertEqual(cell(0.006, 2, 'de'), '0,01');
+    assertEqual(cell(0.6, 0), '1');
+    assertEqual(cell(1234.5, 2, 'de'), '1234,50');
+    assertEqual(cell(1.2e-12, undefined, 'de'), '1,2e-12');
+  });
+  test('the worksheet reads the value back unchanged', () => {
+    for (const lang of ['de', 'en']) {
+      for (const v of [1.23456789e-12, -7.5e-300, 0.004]) assertEqual(parseNumeric(cell(v, 2, lang)), v, `${v} ${lang}`);
+    }
   });
 });
 

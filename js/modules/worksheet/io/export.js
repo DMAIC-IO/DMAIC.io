@@ -37,8 +37,7 @@ export function sheetRecords(sheet) {
 }
 
 /**
- * CSV-Text des Blatts, zeichengleich zur Altform (`DataGrid.exportToCSV`),
- * siehe `gridCsv`.
+ * CSV-Text des Blatts, siehe `gridCsv`.
  * @param {any} sheet @param {string} lang App-Sprache (`de` | `en`)
  * @returns {string}
  */

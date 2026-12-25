@@ -5,7 +5,7 @@
  * (`DataGrid.downloadCSV/XLSX/JSON`): Kopf aus Name oder Kurzname, Zeilen in
  * Spaltenreihenfolge. Genutzt vom Arbeitsblatt (aktives Blatt) und von der
  * Vorschau des DoE-Planers. XLSX und JSON baut der Kern (`core/exporter.js`);
- * den CSV-Text baut `gridCsv` zeichengleich zur Altform (`DataGrid.exportToCSV`).
+ * den CSV-Text baut `gridCsv` in der Form der Altform (`DataGrid.exportToCSV`).
  *
  * Rein: kein DOM, kein i18n.
  */
@@ -74,10 +74,22 @@ function csvField(s) {
 }
 
 /**
- * CSV-Text, zeichengleich zur Altform (`DataGrid.exportToCSV`): Zeile
+ * A number of the CSV file: with the decimals of its column, unless that would
+ * turn a value other than zero into zero. Such a value is written in full,
+ * below 1e-6 with an exponent (`1,2e-12`), which Excel and R read as a number.
+ * @param {number} v @param {number|null|undefined} decimals @param {string} lang
+ * @returns {string}
+ */
+function csvNumber(v, decimals, lang) {
+  const text = formatGridLossless(v, decimals, lang);
+  return v !== 0 && !/[1-9]/.test(text) ? formatGridLossless(v, null, lang) : text;
+}
+
+/**
+ * CSV-Text in der Form der Altform (`DataGrid.exportToCSV`): Zeile
  * `sep=;`, Kopf, Zeilen mit `\r\n`, ohne Umbruch am Schluss. Zahlen ohne
  * Anführungszeichen mit dem Dezimalzeichen der Sprache und den
- * Nachkommastellen der Spalte (`format.decimals`), Wahrheitswerte als
+ * Nachkommastellen der Spalte (`format.decimals`; `csvNumber`), Wahrheitswerte als
  * `true`/`false`, leere Zellen leer. Ein Kopf mit Trenner, Anführungszeichen
  * oder Umbruch steht in Anführungszeichen (die Altform ließ ihn roh).
  * @param {ExportColumn[]} columns @param {ExportData} data
@@ -95,7 +107,7 @@ export function gridCsv(columns, data, lang) {
       if (v == null) return '';
       if (typeof v === 'number') {
         // Das Dezimalzeichen (`,` oder `.`) ist nie der Trenner `;`: kein Quoting.
-        return formatGridLossless(v, decimals[c], numLang);
+        return csvNumber(v, decimals[c], numLang);
       }
       return csvField(String(v));
     });
