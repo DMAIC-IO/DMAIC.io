@@ -33,19 +33,25 @@ import { computeVIF } from '../../../engines/vif-engine.js';
 import { errorDegreesOfFreedom, coefficientVariances } from '../../../engines/split-plot-power-engine.js';
 import { computeDesignEfficiency } from '../../../engines/design-efficiency-engine.js';
 import { GENERATORS } from './tables.js';
-import { fractionGenerators } from './designs/fraction.js';
+import { aliasesOf, definingWords, fractionGenerators } from './designs/fraction.js';
 
 // ─── Alias Structure ────────────────────────────────────────────────
 
+/** Interactions of up to this many factors are listed as aliases by name. */
+const LISTED_ALIAS_ORDER = 3;
+
 /**
  * Compute the alias structure for a fractional factorial design.
- * Shows which effects are confounded (aliased) with each other.
+ * Shows which effects are confounded (aliased) with each other, over the
+ * generators and all their products. Listed are the aliases of up to three
+ * factors, for a main effect without one its shortest; `longer` counts the
+ * others. A two-factor interaction without a listed alias is left out.
  *
  * @param {number} k - Total number of factors
  * @param {number} p - Number of generators
  * @param {string} designType - 'full', 'frac', 'pb', 'ccd'
  * @param {number[][]|null} [ownGenerators] - generators of an existing design; default those of new designs
- * @returns {{ aliases: { term: string, aliasedWith: string[] }[], generatorStrings: string[], definingRelation: string[] }}
+ * @returns {{ aliases: { term: string, aliasedWith: string[], longer?: number }[], generatorStrings: string[], definingRelation: string[] }}
  */
 export function computeAliasStructure(k, p, designType, ownGenerators = null) {
   // Full factorial: no aliases
@@ -69,71 +75,20 @@ export function computeAliasStructure(k, p, designType, ownGenerators = null) {
     return `${genLetter} = ${baseCols}`;
   });
 
-  // Defining relation words: I = (generator letter)(base columns)
-  // e.g. if E = ABC, then defining word is ABCE
-  const definingRelation = gens.map((cols, gi) => {
-    const allCols = [...cols, base + gi].sort((a, b) => a - b);
-    return allCols.map(c => letters[c]).join('');
+  const words = definingWords(gens, k);
+  const named = (/** @type {number[]} */ word) => word.map((f) => letters[f]).join('');
+  const definingRelation = words.map(named);
+
+  const mains = letters.map((_, i) => [i]);
+  const pairs = mains.flatMap(([i]) => mains.slice(i + 1).map(([j]) => [i, j]));
+  const aliases = [...mains, ...pairs].flatMap((term) => {
+    const all = aliasesOf(term, words);
+    const order = term.length === 1 ? Math.max(LISTED_ALIAS_ORDER, all[0].length) : LISTED_ALIAS_ORDER;
+    const listed = all.filter((w) => w.length <= order);
+    if (!listed.length) return [];
+    const longer = all.length - listed.length;
+    return [{ term: named(term), aliasedWith: listed.map(named), ...(longer > 0 ? { longer } : {}) }];
   });
-
-  // Compute aliases for main effects
-  // A main effect X is aliased with any interaction that contains X in the defining relation
-  const aliases = [];
-
-  for (let i = 0; i < k; i++) {
-    const mainEffect = letters[i];
-    const aliasedWith = [];
-
-    for (const word of definingRelation) {
-      // "Multiply" the main effect by the defining word
-      // XOR operation: if letter is in both, it cancels out
-      const wordLetters = new Set(word.split(''));
-      if (wordLetters.has(mainEffect)) {
-        // Remove this letter from the word → the alias
-        wordLetters.delete(mainEffect);
-        if (wordLetters.size > 0) {
-          aliasedWith.push([...wordLetters].sort().join(''));
-        }
-      } else {
-        // Add this letter to the word → the alias
-        const alias = [...new Set([...word.split(''), mainEffect])].sort().join('');
-        aliasedWith.push(alias);
-      }
-    }
-
-    if (aliasedWith.length > 0) {
-      aliases.push({ term: mainEffect, aliasedWith });
-    }
-  }
-
-  // Compute aliases for 2-factor interactions
-  for (let a = 0; a < k; a++) {
-    for (let b = a + 1; b < k; b++) {
-      const ixName = letters[a] + letters[b];
-      const aliasedWith = [];
-
-      for (const word of definingRelation) {
-        const wordSet = new Set(word.split(''));
-        const ixSet = new Set([letters[a], letters[b]]);
-
-        // XOR: letters in one but not both
-        const result = new Set();
-        for (const l of wordSet) { if (!ixSet.has(l)) result.add(l); }
-        for (const l of ixSet) { if (!wordSet.has(l)) result.add(l); }
-
-        if (result.size > 0 && result.size <= 3) {
-          const alias = [...result].sort().join('');
-          if (alias !== ixName) {
-            aliasedWith.push(alias);
-          }
-        }
-      }
-
-      if (aliasedWith.length > 0) {
-        aliases.push({ term: ixName, aliasedWith });
-      }
-    }
-  }
 
   return { aliases, generatorStrings, definingRelation };
 }

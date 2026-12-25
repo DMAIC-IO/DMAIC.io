@@ -672,7 +672,7 @@
     "Evaluation": {
       "efficiency": "D-, A- and G-efficiency in percent, condition number and largest leverage.",
       "vif": "VIF measures how much a coefficient's variance is inflated due to correlation with other predictors. VIF=1 = perfectly orthogonal. VIF>5 = concerning → adjust the design (add more runs or choose a higher resolution). VIF>10 = severe multicollinearity → fundamentally change the design, or drop the confounded terms from the model during regression analysis.\n\nVariance inflation factor per model term; 1 means independent, above 10 strongly confounded.",
-      "alias": "Shows which effects are confounded (aliased) in a fractional factorial design. Aliased effects cannot be estimated independently.\n\nGenerators and, per term, the terms it is confounded with; absent without confounding.",
+      "alias": "Shows which effects are confounded (aliased) in a fractional factorial design. Aliased effects cannot be estimated independently.\n\nGenerators and, per term, the terms it is confounded with, products of the generators included. Named are interactions of up to three factors, for a main effect without one its shortest; longer counts the others. Absent without confounding.",
       "power": "Statistical power: probability of detecting an effect of a given size. Power ≥ 80% is generally considered adequate.\n\nPower per effect size; empty without error degrees of freedom.\n\nThe values hold for the least precise main effect; runs in the middle add nothing to it. With hard-to-change factors they hold for the other factors. Degrees of freedom that blocks and whole plots cost are taken off.",
       "powerGroups": "The power per error and kind of terms; absent if it is the same for all terms."
     },

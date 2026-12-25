@@ -35,6 +35,39 @@ export function fractionGenerators(codedMatrix, p) {
   return holds ? generators : null;
 }
 
+/** @param {number} mask @returns {number[]} positions of the set bits, ascending */
+const factorsOf = (mask) => Array.from({ length: 32 - Math.clz32(mask) }, (_, f) => f).filter((f) => mask & (1 << f));
+
+/**
+ * All interactions that are constant over the design: the generators and
+ * their products, 2^p - 1 in number.
+ * @param {number[][]} generators - base factors per generated factor
+ * @param {number} k - number of factors
+ * @returns {number[][]} factor indices per interaction, short ones first
+ */
+export function definingWords(generators, k) {
+  const base = k - generators.length;
+  const masks = [0];
+  generators.forEach((cols, g) => {
+    const own = cols.reduce((m, c) => m | (1 << c), 1 << (base + g));
+    masks.push(...masks.map((m) => m ^ own));
+  });
+  return masks.slice(1).map(factorsOf).sort(shortFirst);
+}
+
+/** @param {number[]} a @param {number[]} b @returns {number} order by length, then by factors */
+const shortFirst = (a, b) => a.length - b.length || a.reduce((d, f, i) => d || f - b[i], 0);
+
+/**
+ * The interactions a term cannot be told apart from: its products with all defining words.
+ * @param {number[]} term - factor indices
+ * @param {number[][]} words - all defining words
+ * @returns {number[][]} factor indices per interaction, short ones first
+ */
+export function aliasesOf(term, words) {
+  return words.map((word) => [...term.filter((f) => !word.includes(f)), ...word.filter((f) => !term.includes(f))].sort((a, b) => a - b)).sort(shortFirst);
+}
+
 /**
  * The shortest interactions that are constant over the design. Their length is
  * the resolution; within each, every part is aliased with the rest.
@@ -43,17 +76,8 @@ export function fractionGenerators(codedMatrix, p) {
  * @returns {number[][]} factor indices per interaction
  */
 export function shortestWords(generators, k) {
-  const base = k - generators.length;
-  const own = generators.map((cols, g) => cols.reduce((m, c) => m | (1 << c), 1 << (base + g)));
-  /** @type {number[][]} */
-  let shortest = [];
-  for (let pick = 1; pick < 1 << own.length; pick++) {
-    const mask = own.reduce((m, w, i) => (pick & (1 << i) ? m ^ w : m), 0);
-    const word = Array.from({ length: k }, (_, f) => f).filter((f) => mask & (1 << f));
-    if (!shortest.length || word.length < shortest[0].length) shortest = [word];
-    else if (word.length === shortest[0].length) shortest.push(word);
-  }
-  return shortest.sort((a, b) => a.reduce((d, f, i) => d || f - b[i], 0));
+  const words = definingWords(generators, k);
+  return words.filter((w) => w.length === words[0].length);
 }
 
 /**

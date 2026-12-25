@@ -115,7 +115,7 @@ function termLetters(id) {
  * @param {any} m planner model
  * @param {boolean} pending
  * @returns {{ efficiency: object|null, vif: object[], alias: { generators: string[],
- *   aliases: Array<{ term: string, aliasedWith: string[] }> }|null, power: object[],
+ *   aliases: Array<{ term: string, aliasedWith: string[], longer?: number }> }|null, power: object[],
  *   powerGroups?: object[] }|null} null without a current design
  */
 export function evaluationOf(m, pending) {
@@ -130,7 +130,7 @@ export function evaluationOf(m, pending) {
     vif: ev.vif ?? [],
     alias: al ? {
       generators: [...(al.generatorStrings || [])],
-      aliases: (al.aliases || []).map((a) => ({ term: a.term, aliasedWith: [...a.aliasedWith] })),
+      aliases: (al.aliases || []).map((a) => ({ term: a.term, aliasedWith: [...a.aliasedWith], ...(a.longer ? { longer: a.longer } : {}) })),
     } : null,
     power: ev.power ?? [],
     ...(ev.powerGroups ? { powerGroups: ev.powerGroups.map((g) => ({ ...g, terms: g.terms.map(termLetters) })) } : {}),

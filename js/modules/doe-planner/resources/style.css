@@ -532,6 +532,16 @@
   background: var(--color-bg-primary);
 }
 
+/* Long alias lists scroll in place */
+.doe__alias-scroll {
+  max-height: 24rem;
+  overflow: auto;
+}
+
+.doe__alias-note {
+  margin-top: var(--spacing-xs);
+}
+
 /* Resolution legend */
 .doe__res-legend {
   margin-top: var(--spacing-sm);

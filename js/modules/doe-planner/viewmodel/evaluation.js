@@ -12,6 +12,7 @@
  */
 import { formatNumber } from '../../../core/number-format.js';
 import { powerDisplay } from '../domain/analysis.js';
+import { shownAliases } from '../domain/designs/frac.js';
 import { hardFactors, DEFAULT_VARIANCE_RATIO } from '../domain/split-plot.js';
 
 /**
@@ -54,7 +55,7 @@ import { hardFactors, DEFAULT_VARIANCE_RATIO } from '../domain/split-plot.js';
  * @property {Array<{ term: string, vif: string, rating: string }>} vifInter
  * @property {boolean} hasAlias
  * @property {string[]} aliasGenerators
- * @property {Array<{ term: string, aliasedWith: string }>} aliasRows
+ * @property {Array<{ term: string, aliasedWith: string, more: number }>} aliasRows
  * @property {PowerTable[]} powerTables one, or two in a split-plot design
  * @property {string} powerNote what the columns of the tables mean; '' while every table has a single one
  */
@@ -191,7 +192,7 @@ export const evaluationView = (ctx) => ({
         vifInter: ev.vif.filter((v) => v.term.includes('*')).map(vifRow),
         hasAlias: Boolean(al && (al.aliases.length > 0 || al.generators.length > 0)),
         aliasGenerators: al ? [...al.generators] : [],
-        aliasRows: al ? al.aliases.map((a) => ({ term: a.term, aliasedWith: a.aliasedWith.join(', ') })) : [],
+        aliasRows: al ? al.aliases.map((a) => ({ term: a.term, ...shownAliases(a, (w) => w) })) : [],
         powerTables,
         powerNote: powerTables.some((p) => p.columns.length > 1) ? this.t(quadratic ? 'powerKindsQuadratic' : 'powerKinds') : '',
       };

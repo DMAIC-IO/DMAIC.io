@@ -15121,8 +15121,8 @@ export const API_REGISTRY = {
             "help": "per model term"
           },
           "alias": {
-            "type": "{ generators: string[], aliases: Array<{ term: string, aliasedWith: string[] }> }|null",
-            "help": "generators and aliases of a fractional design, null without aliasing"
+            "type": "{ generators: string[], aliases: Array<{ term: string, aliasedWith: string[], longer?: number }> }|null",
+            "help": "generators and aliases of a fractional design, `longer` counts the aliases not listed; null without aliasing"
           },
           "power": {
             "type": "Array<{ effectSize: number, power: number|null, dfError: number }>",

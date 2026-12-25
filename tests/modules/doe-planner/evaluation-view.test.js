@@ -115,6 +115,21 @@ suite('doe-planner evaluation: help badges', () => {
   });
 });
 
+suite('doe-planner evaluation: long alias lists', () => {
+  const factors = (k) => Array.from({ length: k }, (_, i) => ({ id: i + 1, name: `F${i + 1}`, unit: '', kind: 'continuous', levels: ['0', '1'] }));
+  const cells = (h) => new Map(h.$$('.doe__alias-table tbody tr').map((tr) => [tr.cells[0].textContent, tr.cells[1].textContent]));
+  test('the longer aliases are counted and a line explains it', async () => {
+    const h = await ready(plan({ designType: 'frac', factors: factors(6), selectedRes: { k: 6, runs: 16, res: 'IV', p: 2 } }));
+    assertEqual(cells(h).get('CD'), de('aliasMore', { terms: 'EF', more: 2 }));
+    assert(h.$$('.doe__alias-note').some((el) => el.textContent === de('aliasMoreNote')));
+  });
+  test('a single defining word: nothing to count, no line', async () => {
+    const h = await ready(plan({ designType: 'frac', factors: factors(4), selectedRes: { k: 4, runs: 8, res: 'IV', p: 1 } }));
+    assertEqual(cells(h).get('AB'), 'CD');
+    assertEqual(h.$$('.doe__alias-note').length, 0);
+  });
+});
+
 suite('doe-planner evaluation: power with hard-to-change factors', () => {
   const split = () => {
     const p = plan();

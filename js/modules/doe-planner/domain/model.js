@@ -265,8 +265,8 @@ function startPhase(m, recenter) {
  * @property {{ dEfficiency: number, aEfficiency: number, gEfficiency: number, conditionNumber: number,
  *   maxLeverage: number }|null} efficiency efficiencies in percent
  * @property {Array<{ term: string, vif: number }>} vif per model term
- * @property {{ generators: string[], aliases: Array<{ term: string, aliasedWith: string[] }> }|null} alias
- *   generators and aliases of a fractional design, null without aliasing
+ * @property {{ generators: string[], aliases: Array<{ term: string, aliasedWith: string[], longer?: number }> }|null} alias
+ *   generators and aliases of a fractional design, `longer` counts the aliases not listed; null without aliasing
  * @property {Array<{ effectSize: number, power: number|null, dfError: number }>} power per effect size,
  *   for the least precise main effect; power null without error degrees of freedom. In a split-plot design for the
  *   factors that change from run to run

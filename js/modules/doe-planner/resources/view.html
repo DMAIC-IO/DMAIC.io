@@ -299,20 +299,28 @@
                     <template x-for="(w, wi) in aliasDetail.defining" :key="wi">
                       <code class="doe__res-alias-code" x-text="w"></code>
                     </template>
+                    <template x-if="moreDefiningText">
+                      <span class="doe__res-alias-label" x-text="moreDefiningText"></span>
+                    </template>
                   </div>
                 </template>
                 <template x-if="aliasDetail.aliases.length">
-                  <table class="doe__res-alias-table">
-                    <thead><tr><th><span data-help-key="modules.doe-planner.types.DoeColumns.term" x-text="t('term')"></span></th><th><span data-help-key="modules.doe-planner.types.DoeColumns.aliasedWith" x-text="t('aliasedWith')"></span></th></tr></thead>
-                    <tbody>
-                      <template x-for="(a, ai) in aliasDetail.aliases" :key="ai">
-                        <tr>
-                          <td><code x-text="a.term"></code></td>
-                          <td x-text="a.aliasedWith"></td>
-                        </tr>
-                      </template>
-                    </tbody>
-                  </table>
+                  <div class="doe__alias-scroll" tabindex="0" role="region" :aria-label="t('aliasTitle')">
+                    <table class="doe__res-alias-table">
+                      <thead><tr><th><span data-help-key="modules.doe-planner.types.DoeColumns.term" x-text="t('term')"></span></th><th><span data-help-key="modules.doe-planner.types.DoeColumns.aliasedWith" x-text="t('aliasedWith')"></span></th></tr></thead>
+                      <tbody>
+                        <template x-for="(a, ai) in aliasDetail.aliases" :key="ai">
+                          <tr>
+                            <td><code x-text="a.term"></code></td>
+                            <td x-text="aliasedText(a)"></td>
+                          </tr>
+                        </template>
+                      </tbody>
+                    </table>
+                  </div>
+                </template>
+                <template x-if="hasMoreAliases(aliasDetail.aliases)">
+                  <p class="doe__eval-note doe__alias-note" x-text="t('aliasMoreNote')"></p>
                 </template>
               </div>
             </template>
@@ -663,17 +671,22 @@
                           </div>
                         </template>
                         <template x-if="shownAssessment.aliasRows.length">
-                          <table class="doe__alias-table">
-                            <thead><tr><th><span data-help-key="modules.doe-planner.types.DoeColumns.term" x-text="t('term')"></span></th><th><span data-help-key="modules.doe-planner.types.DoeColumns.aliasedWith" x-text="t('aliasedWith')"></span></th></tr></thead>
-                            <tbody>
-                              <template x-for="(a, ai) in shownAssessment.aliasRows" :key="ai">
-                                <tr>
-                                  <td><code x-text="a.term"></code></td>
-                                  <td x-text="a.aliasedWith"></td>
-                                </tr>
-                              </template>
-                            </tbody>
-                          </table>
+                          <div class="doe__alias-scroll" tabindex="0" role="region" :aria-label="t('aliasTitle')">
+                            <table class="doe__alias-table">
+                              <thead><tr><th><span data-help-key="modules.doe-planner.types.DoeColumns.term" x-text="t('term')"></span></th><th><span data-help-key="modules.doe-planner.types.DoeColumns.aliasedWith" x-text="t('aliasedWith')"></span></th></tr></thead>
+                              <tbody>
+                                <template x-for="(a, ai) in shownAssessment.aliasRows" :key="ai">
+                                  <tr>
+                                    <td><code x-text="a.term"></code></td>
+                                    <td x-text="aliasedText(a)"></td>
+                                  </tr>
+                                </template>
+                              </tbody>
+                            </table>
+                          </div>
+                        </template>
+                        <template x-if="hasMoreAliases(shownAssessment.aliasRows)">
+                          <p class="doe__eval-note doe__alias-note" x-text="t('aliasMoreNote')"></p>
                         </template>
                         <template x-if="!shownAssessment.aliasRows.length">
                           <p class="doe__eval-note" x-text="t('noAliases')"></p>

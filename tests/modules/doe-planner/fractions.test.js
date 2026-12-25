@@ -8,6 +8,7 @@ import { suite, test, assert, assertEqual, assertDeepEqual } from '../../test-ut
 import { State } from '../../../js/modules/doe-planner/domain/model.js';
 import { FRAC, GENERATORS } from '../../../js/modules/doe-planner/domain/tables.js';
 import { fractionGenerators, overstatedResolution, shortestWords } from '../../../js/modules/doe-planner/domain/designs/fraction.js';
+import { computeAliasStructure } from '../../../js/modules/doe-planner/domain/analysis.js';
 import { fractionalFactorial } from '../../../js/engines/doe-planner-engine.js';
 import { snapshotOf } from '../../../js/modules/doe-planner/domain/experiment.js';
 import { State as Regression } from '../../../js/modules/regression/domain/model.js';
@@ -17,6 +18,7 @@ import { storedSource } from '../../helpers/stored-source.js';
 
 const json = async (path) => (await fetch(new URL(path, import.meta.url))).json();
 const { test_cases: CATALOGUE } = await json('../../fixtures/doe/fraction-catalogue.fixtures.json');
+const { test_cases: ALIASES } = await json('../../fixtures/doe/fraction-aliases.fixtures.json');
 const { projects: STORED } = await json('./fixtures/stored-fractions-2.14.0.json');
 const { cases: REGRESSIONS } = await json('./fixtures/stored-fraction-regressions-2.14.0.json');
 const ROMAN = ['', '', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
@@ -52,6 +54,48 @@ suite('doe-planner fractions — resolution', () => {
   }
 });
 
+/** All interactions of up to `order` factors, as letters. */
+const interactions = (k, order, from = 0, word = '') => (word.length === order ? [word]
+  : Array.from({ length: k - from }, (_, i) => from + i).flatMap((f) => interactions(k, order, f + 1, word + String.fromCharCode(65 + f))));
+
+suite('doe-planner fractions — alias list', () => {
+  const listOf = (k, p) => computeAliasStructure(k, p, 'frac').aliases;
+  for (const { id, inputs: { k, p }, expected } of ALIASES) {
+    test(`${id}: the same groups as FrF2`, () => {
+      const byTerm = new Map(listOf(k, p).map((a) => [a.term, a.aliasedWith]));
+      for (const group of expected.groups) {
+        for (const term of group.filter((w) => w.length <= 2)) {
+          assertDeepEqual([...byTerm.get(term)].sort(), group.filter((w) => w !== term).sort(), term);
+        }
+      }
+    });
+  }
+  test('6 factors in 16 runs: C·D = E·F, a product of the generators', () => {
+    const list = listOf(6, 2);
+    assertDeepEqual(list.find((a) => a.term === 'CD'), { term: 'CD', aliasedWith: ['EF'], longer: 2 });
+    assertDeepEqual(list.find((a) => a.term === 'A'), { term: 'A', aliasedWith: ['BCE', 'BDF'], longer: 1 });
+  });
+  for (const { k, runs, p } of FRAC.filter((f) => f.p > 0 && f.runs <= 64)) {
+    test(`${k} factors in ${runs} runs: complete up to three factors, judged by the runs`, () => {
+      const coded = fractionalFactorial(k, p);
+      const column = (term) => coded.map((r) => [...term].reduce((v, l) => v * r[l.charCodeAt(0) - 65], 1));
+      // Aliased are columns that are equal or opposite.
+      const key = (term) => { const c = column(term); return c.map((v) => v * c[0]).join(); };
+      const groups = new Map();
+      for (const word of [1, 2, 3].flatMap((order) => interactions(k, order))) groups.set(key(word), [...(groups.get(key(word)) ?? []), word]);
+      const byTerm = new Map(listOf(k, p).map((a) => [a.term, a]));
+      for (const term of [1, 2].flatMap((order) => interactions(k, order))) {
+        const others = groups.get(key(term)).filter((w) => w !== term);
+        const own = byTerm.get(term);
+        if (others.length) assertDeepEqual(own.aliasedWith, others, term);
+        else if (term.length === 1) for (const w of own.aliasedWith) assertEqual(key(w), key(term), `${term} = ${w}`);
+        else assertEqual(own, undefined, term);
+        if (own) assertEqual(own.aliasedWith.length + (own.longer ?? 0), 2 ** p - 1, `${term}: all counted`);
+      }
+    });
+  }
+});
+
 suite('doe-planner fractions — stored by 2.14.0', () => {
   const expected = {
     '2^(8-2)': { stated: 'V', actual: 'IV', words: ['ABCG', 'ABDH', 'CDGH'] },
@@ -75,7 +119,14 @@ suite('doe-planner fractions — stored by 2.14.0', () => {
       assert(alias.aliases.length > 0);
       for (const { term, aliasedWith } of alias.aliases) for (const other of aliasedWith) assert(same(term, other), `${term} = ${other}`);
       for (const g of alias.generators) assert(same(...g.split(' = ')), g);
-      if (expected[state.doeName] === null) assertDeepEqual(JSON.parse(JSON.stringify(alias)), evaluation.alias);
+      // The list may only grow: what 2.14.0 named correctly is still there or longer than three factors.
+      if (expected[state.doeName] === null) {
+        assertDeepEqual([...alias.generators], evaluation.alias.generators);
+        const now = new Map(alias.aliases.map((a) => [a.term, a]));
+        for (const { term, aliasedWith } of evaluation.alias.aliases) {
+          for (const w of aliasedWith) assert(now.get(term).aliasedWith.includes(w) || (w.length > 3 && now.get(term).longer > 0), `${term} = ${w}`);
+        }
+      }
     });
     test(`${state.doeName}: resolution stated too high`, () => {
       const { design } = load();

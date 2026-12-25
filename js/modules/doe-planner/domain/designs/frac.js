@@ -12,15 +12,31 @@ const RES_CLASS = {
   VI: 'doe__res-vi', V: 'doe__res-v', IV: 'doe__res-iv', III: 'doe__res-iii',
 };
 
+/** Aliases per term, and defining words, shown by name; the rest is counted. */
+export const ALIASES_SHOWN = 8;
+
 /**
  * @typedef {import('./registry.js').DesignType & {
  *   def: function(number, number): ?{k: number, runs: number, p: number, res: string},
  *   cellClass: function(number, number, object): string,
  *   cellData: function(number, number, ('k'|'runs'|'res'|'p'), object): ?(number|string),
  *   cellLabel: function(number, number, function(string): string): string,
- *   aliasDetail: function(object, (number[][]|null)=): ?{generators: string[], defining: string[], aliases: Array<{term: string, aliasedWith: string}>},
+ *   aliasDetail: function(object, (number[][]|null)=): ?{generators: string[], defining: string[], moreDefining: number, aliases: Array<{term: string, aliasedWith: string, more: number}>},
  * }} FracDesign
  */
+
+/**
+ * The aliases of a term as a table row shows them: the short ones by name, the rest as a number.
+ * @param {{ aliasedWith: string[], longer?: number }} alias
+ * @param {(word: string) => string} name display name of an interaction
+ * @returns {{ aliasedWith: string, more: number }}
+ */
+export function shownAliases({ aliasedWith, longer = 0 }, name) {
+  return {
+    aliasedWith: aliasedWith.slice(0, ALIASES_SHOWN).map(name).join(', '),
+    more: Math.max(0, aliasedWith.length - ALIASES_SHOWN) + longer,
+  };
+}
 
 /** @type {FracDesign} */
 const frac = {
@@ -90,7 +106,7 @@ const frac = {
    * Generators, defining relation and aliases of the selected resolution, in factor names.
    * @param {object} model
    * @param {number[][]|null} [ownGenerators] generators of the current design; without one those of a new design
-   * @returns {?{generators: string[], defining: string[], aliases: Array<{term: string, aliasedWith: string}>}}
+   * @returns {?{generators: string[], defining: string[], moreDefining: number, aliases: Array<{term: string, aliasedWith: string, more: number}>}}
    */
   aliasDetail(model, ownGenerators = null) {
     const s = model.selectedRes;
@@ -110,11 +126,9 @@ const frac = {
     };
     return {
       generators: alias.generatorStrings.map(formatGen),
-      defining: alias.definingRelation.map((w) => `I = ${replaceLetters(w)}`),
-      aliases: alias.aliases.map((a) => ({
-        term: replaceLetters(a.term),
-        aliasedWith: a.aliasedWith.map((w) => replaceLetters(w)).join(', '),
-      })),
+      defining: alias.definingRelation.slice(0, ALIASES_SHOWN).map((w) => `I = ${replaceLetters(w)}`),
+      moreDefining: Math.max(0, alias.definingRelation.length - ALIASES_SHOWN),
+      aliases: alias.aliases.map((a) => ({ term: replaceLetters(a.term), ...shownAliases(a, replaceLetters) })),
     };
   },
 };

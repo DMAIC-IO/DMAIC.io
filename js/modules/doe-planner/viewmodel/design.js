@@ -291,9 +291,18 @@ export const designView = (ctx) => ({
   /**
    * Generators, defining relation and aliases of the chosen fraction; null without one or when the
    * computation failed.
-   * @returns {{ generators: string[], defining: string[], aliases: Array<{ term: string, aliasedWith: string }> }|null}
+   * @returns {{ generators: string[], defining: string[], moreDefining: number, aliases: Array<{ term: string, aliasedWith: string, more: number }> }|null}
    */
   get aliasDetail() { const d = this.resAlias; return d && !d.error ? d : null; },
+
+  /** The aliases of a table row, with the number of those not named. @param {{ aliasedWith: string, more: number }} a @returns {string} */
+  aliasedText(a) { return a.more > 0 ? this.t('aliasMore', { terms: a.aliasedWith, more: a.more }) : a.aliasedWith; },
+
+  /** @param {Array<{ more: number }>} rows @returns {boolean} some aliases are only counted */
+  hasMoreAliases(rows) { return rows.some((a) => a.more > 0); },
+
+  /** @returns {string} the defining words that are not named; '' without */
+  get moreDefiningText() { return this.aliasDetail?.moreDefining ? this.t('definingMore', { more: this.aliasDetail.moreDefining }) : ''; },
 
   /** @returns {Array<{ runs: number, cells: ResCell[] }>} the table rows; none when the computation failed */
   get resTable() { return Array.isArray(this.resRows) ? this.resRows : []; },
@@ -338,7 +347,7 @@ export const designView = (ctx) => ({
     },
     /**
      * Generators, defining relation and aliases of the chosen fraction, for a current design its own; null without.
-     * @returns {{ generators: string[], defining: string[], aliases: Array<{ term: string, aliasedWith: string }> }|null}
+     * @returns {{ generators: string[], defining: string[], moreDefining: number, aliases: Array<{ term: string, aliasedWith: string, more: number }> }|null}
      */
     resAlias() {
       const { design } = this.model;
