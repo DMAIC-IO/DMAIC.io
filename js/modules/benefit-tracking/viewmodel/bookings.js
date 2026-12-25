@@ -9,7 +9,8 @@ import { formatNumber, roundTo } from '../../../core/number-format.js';
 import { localeOf } from '../../../core/locale.js';
 import { MAX_BOOKINGS } from '../domain/model.js';
 import { YEAR } from '../domain/monthly.js';
-import { bookingTable } from '../io/export.js';
+import { bookingTable } from '../domain/tables.js';
+import { menuTable } from './table-menu.js';
 
 /** @typedef {import('../domain/monthly.js').MonthlyResult} MonthlyResult */
 /** @typedef {import('../domain/model.types.js').StateFields['benefits'][number]} Benefit */
@@ -86,5 +87,9 @@ export const bookingsView = (ctx) => ({
     this.focusField(`[data-booking="${id}"]`, 'quantity');
   },
   /** The months of the chosen benefit for the table menu. */
-  bookingTableExport() { return bookingTable(this.model, this.t, this.state.bookingBenefitId); },
+  bookingTableExport() {
+    const benefitId = this.state.bookingBenefitId;
+    const suffix = this.bookingOptions.find((/** @type {{ id: string }} */ o) => o.id === benefitId)?.label ?? '';
+    return menuTable((linked) => bookingTable(this.model, this.t, benefitId, linked), { table: 'bookings', params: { benefitId }, suffix });
+  },
 });

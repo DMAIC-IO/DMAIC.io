@@ -7,4 +7,5 @@ export default {
   group: 'process',
   uses: ['worksheet'],
   load: () => import('./viewmodel/viewmodel.js'),
+  tables: () => import('./domain/tables.js'),
 };

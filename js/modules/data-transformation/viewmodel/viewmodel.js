@@ -17,6 +17,7 @@ import { asyncTask, rejectedText } from '../../../core/async-task.js';
 import { command, text } from '../../../core/model.js';
 import { formatNumber } from '../../../core/number-format.js';
 import { columnName } from '../../../core/source-columns.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import { worksheetWrite, commitWorksheetWrite } from '../../../core/worksheet-write.js';
 import { targetGroups, requireTarget, parseTarget, NEW_COLUMN_ID } from '../../../core/worksheet-targets.js';
 import descriptor from '../module.js';
@@ -24,9 +25,10 @@ import { State, TARGET_FILTER, sourceValues, sourceCells, sourceKeys, sendTarget
 import { TRANSFORMS, transformOf } from '../domain/transforms.js';
 import { analyze, numbersOf } from '../domain/analyze.js';
 import { analyzeShift } from '../domain/shift.js';
+import { statsExport, statsTable, shiftTable } from '../domain/tables.js';
 import { toRows, exportText, FILE_NAME } from '../io/export.js';
 import { UiState } from './state.js';
-import { RERUN_DELAY, SETTLE_MS, NEW_WORKSHEET, pause, failureText, statRows, statExportRows, normRow, alphaLine, shiftView, shiftExportRows } from './present.js';
+import { RERUN_DELAY, SETTLE_MS, NEW_WORKSHEET, pause, failureText, statRows, normRow, alphaLine, shiftView } from './present.js';
 
 /** @typedef {import('../domain/analyze.js').Result} Result */
 
@@ -174,40 +176,17 @@ export default createModule({
       },
 
       /**
-       * Table export of the descriptive statistics table: raw values of the
-       * original and transformed series; null without a result.
-       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       * The descriptive statistics for the table menu, as on screen; a link
+       * writes one row per series. Null without a result.
        */
       statsTableExport() {
-        const rows = statExportRows(/** @type {Result|null} */ (this.analysis), this.t);
-        if (!rows.length) return null;
-        return {
-          title: this.t('descriptiveStats'),
-          columns: [
-            { label: this.t('statistic'), type: 'text' },
-            { label: this.t('original'), type: 'numeric' },
-            { label: this.t('transformed'), type: 'numeric' },
-          ],
-          rows,
-        };
+        const result = /** @type {Result|null} */ (this.analysis);
+        const table = linkable(statsExport(result, this.t), { table: 'stats', params: {} });
+        return table && { ...table, linked: statsTable(result, this.t) };
       },
 
-      /**
-       * Table export of a shifted column with all its rows; null for the other transformations.
-       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
-       */
-      shiftTableExport() {
-        if (!this.series || !this.isShifted) return null;
-        return {
-          title: this.t('shifted'),
-          columns: [
-            { label: this.t('shiftRow'), type: 'numeric' },
-            { label: this.t('original'), type: 'numeric' },
-            { label: this.t('shifted'), type: 'numeric' },
-          ],
-          rows: shiftExportRows(this.series),
-        };
-      },
+      /** A shifted column with all its rows for the table menu; null for the other transformations. */
+      shiftTableExport() { return this.isShifted ? linkable(shiftTable(this.series, this.t), { table: 'shifted', params: {} }) : null; },
 
       // ─── Ergebnisse ────────────────────────────────────────
       computed: {

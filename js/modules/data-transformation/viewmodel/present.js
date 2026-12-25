@@ -7,6 +7,7 @@
  */
 import { formatNumber } from '../../../core/number-format.js';
 import { ALPHA } from '../domain/analyze.js';
+import { STATS } from '../domain/tables.js';
 
 /** Pause vor der Rechnung nach einer Änderung (wie die Altform). */
 export const RERUN_DELAY = 80;
@@ -51,12 +52,6 @@ export function failureText(err, lang, t) {
 /** @typedef {import('../domain/analyze.js').Result} Result */
 /** @typedef {import('../domain/analyze.js').Descriptives} Descriptives */
 
-/** Zeilen der Kennwert-Tabelle: Beschriftungsschlüssel und Kennzahl. */
-const STAT_ROWS = Object.freeze([
-  ['statMean', 'mean'], ['statStd', 'std'], ['statMedian', 'median'], ['statSkewness', 'skewness'],
-  ['statKurtosis', 'kurtosis'], ['common.sym.min', 'min'], ['common.sym.max', 'max'],
-]);
-
 /**
  * Die Kennwert-Tabelle: n, dann sieben Kennzahlen je Reihe.
  * @param {Result|null} result @param {string} lang @param {(key: string) => string} t
@@ -67,31 +62,11 @@ export function statRows(result, lang, t) {
   const n = formatNumber(result.n, lang);
   return [
     { label: t('common.sym.n'), orig: n, trans: n },
-    ...STAT_ROWS.map(([labelKey, k]) => ({
+    ...STATS.map(([labelKey, k]) => ({
       label: t(labelKey),
-      orig: fmt4(/** @type {any} */ (result.original)[k], lang),
-      trans: fmt4(/** @type {any} */ (result.transformed)[k], lang),
+      orig: fmt4(result.original[k], lang),
+      trans: fmt4(result.transformed[k], lang),
     })),
-  ];
-}
-
-/**
- * Raw rows of the descriptive statistics table for the table export: n, then
- * the seven statistics per series, unformatted; non-finite values become null.
- * @param {Result|null} result @param {(key: string) => string} t
- * @returns {(string|number|null)[][]}
- */
-export function statExportRows(result, t) {
-  if (!result) return [];
-  /** @param {unknown} v @returns {number|null} */
-  const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
-  return [
-    [t('common.sym.n'), num(result.n), num(result.n)],
-    ...STAT_ROWS.map(([labelKey, k]) => [
-      t(labelKey),
-      num(/** @type {any} */ (result.original)[k]),
-      num(/** @type {any} */ (result.transformed)[k]),
-    ]),
   ];
 }
 
@@ -142,13 +117,4 @@ export function shiftView(series, rows, lang, t) {
     text: rows === 0 ? t('shiftedNone') : t(rows > 0 ? 'shiftedDown' : 'shiftedUp', params),
     rows: series.original.slice(0, PREVIEW_ROWS).map((v, i) => ({ row: i + 1, orig: cell(v), shifted: cell(series.transformed[i]) })),
   };
-}
-
-/**
- * Raw rows of a shifted column for the table export: every row, not only the preview.
- * @param {{ original: ReadonlyArray<number|null>, transformed: ReadonlyArray<number|null> }} series
- * @returns {(number|null)[][]}
- */
-export function shiftExportRows(series) {
-  return series.original.map((v, i) => [i + 1, v, series.transformed[i]]);
 }

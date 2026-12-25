@@ -233,10 +233,13 @@ suite('data-transformation: Viewmodel im Browser', () => {
     const ex = JSON.parse(JSON.stringify(h.vm().statsTableExport()));
     assertEqual(ex.title, tr('descriptiveStats'));
     assertDeepEqual(ex.columns, [
-      { label: tr('statistic'), type: 'text' },
-      { label: tr('original'), type: 'numeric' },
-      { label: tr('transformed'), type: 'numeric' },
+      { key: 'statistic', label: tr('statistic'), type: 'text' },
+      { key: 'original', label: tr('original'), type: 'numeric' },
+      { key: 'transformed', label: tr('transformed'), type: 'numeric' },
     ]);
+    // The link writes one row per series.
+    assertDeepEqual(ex.link, { table: 'stats', params: {} });
+    assertDeepEqual(ex.linked.rows.map((r) => r.slice(0, 3)), [[tr('original'), null, 20], [tr('transformed'), tr('tfBoxCox'), 20]]);
     assertEqual(ex.rows.length, 8);
     assertDeepEqual(ex.rows[0], ['common.sym.n', 20, 20]);
     assertEqual(ex.rows[1][0], tr('statMean'));

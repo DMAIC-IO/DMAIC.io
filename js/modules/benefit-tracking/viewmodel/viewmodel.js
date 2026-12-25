@@ -13,7 +13,9 @@ import { chartersView } from './charters.js';
 import { bookingsView } from './bookings.js';
 import { cautiousView } from './cautious.js';
 import { State, MAX_BENEFITS, MAX_COSTS } from '../domain/model.js';
-import { benefitTable, costTable, toRows, toSheets, toTree } from '../io/export.js';
+import { benefitTable, costTable } from '../domain/tables.js';
+import { toRows, toSheets, toTree } from '../io/export.js';
+import { menuTable } from './table-menu.js';
 
 /** Shown where a value does not exist. */
 const NONE = '–';
@@ -108,9 +110,9 @@ export default createModule({
 
     // ─── Table export and handlers ────────────────────────
     /** The lines and totals for the table menu. */
-    benefitTableExport() { return benefitTable(this.model, this.t); },
+    benefitTableExport() { return menuTable((linked) => benefitTable(this.model, this.t, linked), { table: 'benefits', params: {} }); },
     /** The costs with sums and payback for the table menu. */
-    costTableExport() { return costTable(this.model, this.t); },
+    costTableExport() { return menuTable((linked) => costTable(this.model, this.t, linked), { table: 'costs', params: {} }); },
     get isFull() { return this.model.benefits.length >= MAX_BENEFITS; },
     get addTitle() { return this.isFull ? this.t('maxBenefits') : ''; },
     get isCostsFull() { return this.model.costs.length >= MAX_COSTS; },

@@ -442,3 +442,27 @@ suite('benefit-tracking view — texts of the charter', () => {
     unmountAll();
   });
 });
+
+suite('benefit-tracking view — table menus', () => {
+  const JAN = { id: 'm1', year: 2026, month: 1, quantity: 300 };
+
+  test('every table is offered for linking; the bookings keep the benefit they were linked for', async () => {
+    const h = await mount({ ...withLine('scrap', { name: '', bookings: [JAN], goal: { instanceId: 'pc', goalId: 'g1' } }), costs: COSTS });
+    h.vm().state.bookingBenefitId = 'scrap';
+    await settle();
+    assertDeepEqual(h.vm().benefitTableExport().link, { table: 'benefits', params: {} });
+    assertDeepEqual(h.vm().costTableExport().link, { table: 'costs', params: {} });
+    assertDeepEqual(h.vm().cautiousTableExport().link, { table: 'cautious', params: {} });
+    assertDeepEqual(h.vm().bookingTableExport().link, { table: 'bookings', params: { benefitId: 'scrap' }, suffix: tr('unnamedBenefit', { n: 1 }) });
+    unmountAll();
+  });
+
+  test('the export names a line by its position, the linked form does not', async () => {
+    const h = await mount(withLine('scrap', { name: '' }));
+    const table = h.vm().benefitTableExport();
+    assertEqual(table.rows[0][0], tr('unnamedBenefit', { n: 1 }));
+    assertEqual(table.linked.rows[0][0], null);
+    assertEqual(h.vm().costTableExport(), null);
+    unmountAll();
+  });
+});

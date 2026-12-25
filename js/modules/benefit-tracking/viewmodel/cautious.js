@@ -8,7 +8,8 @@
  */
 import { formatNumber, formatPercent, roundTo } from '../../../core/number-format.js';
 import { CHARTER, goalsOf } from '../domain/cautious.js';
-import { cautiousTable } from '../io/export.js';
+import { cautiousTable } from '../domain/tables.js';
+import { menuTable } from './table-menu.js';
 
 /** Shown where a value does not exist. */
 const NONE = '–';
@@ -117,6 +118,6 @@ export const cautiousView = (ctx) => {
       });
     },
     /** The cautious values for the table menu. */
-    cautiousTableExport() { return cautiousTable(this.model, this.cautious, this.t); },
+    cautiousTableExport() { return menuTable((linked) => cautiousTable(this.model, this.cautious, this.t, linked), { table: 'cautious', params: {} }); },
   };
 };

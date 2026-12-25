@@ -3,7 +3,8 @@ import { suite, test, assertDeepEqual, assertEqual } from '../../test-utils.js';
 import { checkTableDescriptor } from '../../../js/core/table-export/descriptor.js';
 import { State } from '../../../js/modules/benefit-tracking/domain/model.js';
 import { computeCautious } from '../../../js/modules/benefit-tracking/domain/cautious.js';
-import { benefitTable, bookingTable, cautiousTable, costTable, toRows, toSheets, toTree } from '../../../js/modules/benefit-tracking/io/export.js';
+import { benefitTable, bookingTable, cautiousTable, costTable } from '../../../js/modules/benefit-tracking/domain/tables.js';
+import { toRows, toSheets, toTree } from '../../../js/modules/benefit-tracking/io/export.js';
 import { COSTS, FULL, GOAL, bookings, charterSource, withCost, withLine } from './fixtures.js';
 
 const t = (/** @type {string} */ key, /** @type {any} */ p) => (p?.n ? `${key} ${p.n}` : p?.currency ? `${key} ${p.currency}` : key);
