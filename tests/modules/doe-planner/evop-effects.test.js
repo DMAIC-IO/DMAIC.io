@@ -156,6 +156,29 @@ suite('doe-planner evop effects: best operating point', () => {
     assertDeepEqual(best([at('s', [50, 58, 51, 56])]), [1, -1]);
   });
 
+  test('smaller is better: the lowest run after the level of its phase is taken out', () => {
+    assertDeepEqual(computeEVOPEffects([at('s', [50, 58, 45, 56])], undefined, 'min').bestPointCoded, [-1, 1]);
+    // Phase 1 lies 10 lower: 50 is the lowest value, but 57 lies further below its phase.
+    const cycles = [at('s', [51, 50, 51, 50]), at('s', [61, 60, 57, 60])];
+    assertDeepEqual(computeEVOPEffects(cycles, undefined, 'min').bestPointCoded, [-1, 1]);
+  });
+
+  test('smaller is better on y is larger is better on -y; the effects do not depend on the direction', () => {
+    const cycles = [at('s', [50, 53, 48, 56]), at('s', [61, 63, 60, null])];
+    const mirrored = cycles.map((c) => ({ ...c, y: c.y.map((v) => (v === null ? null : -v)) }));
+    const min = computeEVOPEffects(cycles, undefined, 'min');
+    assertDeepEqual(min.bestPointCoded, computeEVOPEffects(mirrored).bestPointCoded);
+    const { effects, overallRecommendation } = computeEVOPEffects(cycles);
+    assertDeepEqual([min.effects, min.overallRecommendation], [effects, overallRecommendation]);
+  });
+
+  test('without a direction the highest run wins; equal runs: the first one, in both directions', () => {
+    const cycles = [at('s', [50, 58, 51, 56])];
+    assertDeepEqual(computeEVOPEffects(cycles), computeEVOPEffects(cycles, undefined, 'max'));
+    const flat = [at('s', [5, 5, 5, 5])];
+    for (const goal of ['max', 'min']) assertDeepEqual(computeEVOPEffects(flat, undefined, goal).bestPointCoded, [-1, -1], goal);
+  });
+
   test('phases at other levels do not compete', () => {
     const cycles = [at('old', [50, 90, 50, 90]), at('new', [90, 91, 92, 91])];
     assertDeepEqual(best(cycles), [-1, 1], 'the last phase');

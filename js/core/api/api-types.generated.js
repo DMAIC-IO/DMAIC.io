@@ -731,7 +731,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'doe-planner', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/doe-planner/domain/model.types.js').StateFields, 'doeName'|'designType'|'factors'|'responses'|'options'|'seed'|'selectedRes'|'selectedPBIdx'|'previewEdits'|'sourceWorksheet'|'projectMode'|'projectName'>>> }} ModuleSet_doePlanner
+ * @typedef {{ op: 'instance.set', id?: string, module: 'doe-planner', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/doe-planner/domain/model.types.js').StateFields, 'doeName'|'designType'|'factors'|'responses'|'options'|'seed'|'selectedRes'|'selectedPBIdx'|'previewEdits'|'sourceWorksheet'|'projectMode'|'projectName'|'evopGoal'>>> }} ModuleSet_doePlanner
  */
 
 /**

@@ -40,6 +40,8 @@ const frac = /** @type {any} */ (fracType);
 const taguchi = /** @type {any} */ (taguchiType);
 const optimal = /** @type {any} */ (optimalType);
 
+/** Directions of the EVOP response, the default first. @type {readonly ('max'|'min')[]} */
+export const EVOP_GOALS = Object.freeze(['max', 'min']);
 /** Fewest levels of a factor. */
 export const MIN_LEVELS = 2;
 /** Fewest responses of a plan. */
@@ -245,7 +247,7 @@ function startPhase(m, recenter) {
   let factors = plain(m.factors);
   const cycles = evopCycles(m);
   if (recenter && prev && prev.yValues && prev.yValues.length && m.design && cycles.length) {
-    factors = plain(recenteredFactors(m.factors, computeEVOPEffects(cycles, evopSetting(m.factors)).bestPointCoded));
+    factors = plain(recenteredFactors(m.factors, computeEVOPEffects(cycles, evopSetting(m.factors), m.evopGoal).bestPointCoded));
   }
   m.doeName = `${m.projectName} - Phase ${n}`;
   m.factors = factors;
@@ -425,6 +427,7 @@ export class State extends defineModel({
     sourceWorksheet: object({ instanceId: text(), sheetId: text() }, { nullable: true }),
     projectMode: boolean(),
     projectName: text(),
+    evopGoal: oneOf(['max', 'min']),
     projectPhases: list(object({
       cycleNumber: number({ integer: true, min: 1 }),
       doeName: text(),

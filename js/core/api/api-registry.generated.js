@@ -14451,6 +14451,11 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "evopGoal": {
+        "type": "'max'|'min'",
+        "help": "",
+        "bulk": false
+      },
       "projectPhases": {
         "type": "Array<{ cycleNumber: number, doeName: string, factors: Array<{ id: number, name: string, unit: string, kind: 'continuous'|'categorical', levels: string[], hardToChange?: boolean }>, responses: { name: string, unit: string }[], designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt', options: { randomize: boolean, centerPoints: boolean, replicates: number, alphaType: 'rotatable'|'face-centered'|'spherical', ccdCenterPoints: number, bbCenterPoints: number, taguchiArray: string, optimalRuns: number, optimalActiveTerms: string[]|null, forbiddenVertices: Array<Array<number|null>> }, design: { codedMatrix: number[][], actualMatrix: string[][], stdOrder: number[], runOrder: number[], replicateIds: number[], wholePlotIds?: number[], resolution: string, p: number, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt', sourceResponseSeeds?: Array<Array<number|null>>, sourceRowCount?: number, configSignature: string }|null, worksheetRef: { instanceId: string, sheetId: string, factorColumnIds: string[], responseColumnIds: string[], meanColumnIds: string[], lnVarColumnIds: string[], runOrderColumnId: string|null, stdOrderColumnId: string|null, wholePlotColumnId?: string, designSignature: string|null, snapshot: { name: string, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt'|null, factors: Array<{ name: string, kind: 'continuous'|'categorical', unit: string|null, levels: string[]|null }>, plannedTerms: { linear: boolean, terms: string[], blockColumn: boolean }, aliasing: { aliases: { term: string, aliasedWith: string[] }[], generatorStrings: string[], definingRelation: string[] }|null, centerPointRows: number[], replicateGroups: number[][], responses: Array<{ name: string, unit: string|null }> }|null }|null, decision: 'recenter'|'repeat'|'stop'|null, completedAt: string|null, yValues: Array<Array<number|null>>|null, selectedRes?: { k: number, runs: number, res: string, p: number }|null, selectedPBIdx?: number|null, sourceWorksheet?: { instanceId: string, sheetId: string }|null, seed?: number }>",
         "help": "",
@@ -14823,7 +14828,8 @@ export const API_REGISTRY = {
       "previewEdits",
       "sourceWorksheet",
       "projectMode",
-      "projectName"
+      "projectName",
+      "evopGoal"
     ],
     "invariants": [
       "minResponses",

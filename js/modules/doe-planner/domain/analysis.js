@@ -513,15 +513,16 @@ export function evopSetting(factors) {
  * can separate, by the same rank rule as `analyzeResponse`: a level shift between
  * the phases enters neither. Aliased terms are reported, never dropped silently.
  *
- * The best operating point is the highest run among the phases at one setting, after the level
- * of its phase is taken out. Phases at other levels do not compete: their coded points mean
+ * The best operating point is the highest run among the phases at one setting, the lowest one with
+ * the goal `min`, after the level of its phase is taken out. Phases at other levels do not compete: their coded points mean
  * other settings.
  *
  * @param {EVOPCycleData[]} cycles - Array of completed cycles
  * @param {string} [setting] - Setting of the best point (evopSetting); by default that of the last phase with a value
+ * @param {'max'|'min'} [goal] - Whether the response should be large or small; only the best point depends on it
  * @returns {EVOPResult}
  */
-export function computeEVOPEffects(cycles, setting) {
+export function computeEVOPEffects(cycles, setting, goal = 'max') {
   if (!cycles || cycles.length === 0) {
     return { effects: [], aliasedTerms: [], residualDf: 0, cycleMean: 0, cycleCount: 0, totalRuns: 0,
              overallRecommendation: 'repeat', bestPointDescription: '', bestPointCoded: [] };
@@ -598,8 +599,9 @@ export function computeEVOPEffects(cycles, setting) {
   const comparable = ols !== null || new Set(candidates.map(i => phaseOf[i])).size === 1;
   let bestIdx = -1;
   let bestVal = -Infinity;
+  const sign = goal === 'min' ? -1 : 1;
   for (const i of comparable ? candidates : []) {
-    const value = allY[i] - levelOf(phaseOf[i]);
+    const value = sign * (allY[i] - levelOf(phaseOf[i]));
     if (value > bestVal + noise) { bestVal = value; bestIdx = i; }
   }
   const bestPointCoded = bestIdx < 0 ? [] : [...allCoded[bestIdx]];

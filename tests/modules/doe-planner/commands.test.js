@@ -638,6 +638,26 @@ suite('doe-planner commands — EVOP', () => {
     assert(JSON.stringify(s.factors[0].levels) !== JSON.stringify(['20', '40']), 'levels moved');
   });
 
+  test('smaller is better: the recentered phase moves to the lowest run', () => {
+    let points;
+    const levels = (goal) => {
+      const s = planned();
+      s.options = { ...s.options, randomize: false };
+      if (goal) s.evopGoal = goal;
+      s.setProjectMode({ on: true });
+      s.regenerate();
+      points = s.design.codedMatrix.map((r) => [...r]);
+      s.completePhase({ decision: 'recenter', yValues: [[4, 1, 3, 10]] });
+      return s.factors.map((f) => f.levels.map(Number));
+    };
+    const before = planned().factors.map((f) => f.levels.map(Number));
+    const shifted = (signs) => before.map(([lo, hi], i) => [lo, hi].map((v) => v + signs[i] * (hi - lo) / 2));
+    // Run 2 is the lowest, run 4 the highest.
+    assertDeepEqual(levels('min'), shifted(points[1]));
+    assertDeepEqual(levels('max'), shifted(points[3]));
+    assertDeepEqual(levels(), shifted(points[3]), 'larger is better by default');
+  });
+
   test('a later recentering starts from the levels of the phase just closed', () => {
     const s = planned();
     s.options = { ...s.options, randomize: false };

@@ -1535,6 +1535,11 @@
   max-width: 400px;
 }
 
+.doe__evop-goal {
+  flex: 0 0 auto;
+  width: auto;
+}
+
 /* ─── Timeline ─── */
 
 .doe__timeline {

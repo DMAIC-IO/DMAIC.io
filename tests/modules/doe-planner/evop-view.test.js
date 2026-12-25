@@ -33,8 +33,8 @@ suite('doe-planner evop: project', () => {
     typeIn(h.$('.doe__project-name-input'), 'Beschichtung');
     await settle();
     assertEqual(h.vm().model.projectName, 'Beschichtung');
-    // Toggle, project name, phase history.
-    assertEqual(inputBadges(h.container).evop, 3);
+    // Toggle, project name, direction, phase history.
+    assertEqual(inputBadges(h.container).evop, 4);
     assertEqual(inputBadges(h.container).name, 1);
   });
 });
@@ -163,8 +163,8 @@ suite('doe-planner evop: phases', () => {
     assert(/^-?\d+,\d{4}$/.test(row[1].textContent), row[1].textContent);
     assert(/^±\d+,\d{4}$/.test(row[2].textContent), row[2].textContent);
     assertEqual(h.$('.doe__evop-recommendation').textContent, de(`evopRec_${summary.overallRecommendation}`));
-    // Toggle, name and phase history above the tabs; effect table title and its four column headers on the runs tab.
-    assertEqual(inputBadges(h.container).evop, 3);
+    // Toggle, name, direction and phase history above the tabs; effect table title and its four column headers on the runs tab.
+    assertEqual(inputBadges(h.container).evop, 4);
     assertEqual(h.$$('.doe__tab--runs .doe__evop-summary [data-help-key]').length, 1 + 4);
   });
 });
@@ -189,6 +189,30 @@ suite('doe-planner evop: no judgement possible', () => {
     const v = evopSummaryView.call({ evop: { summary }, model: { projectPhases: [] }, t: de });
     assertDeepEqual(v.effects, []);
     assertEqual(v.aliasedText, de('dispersionAliased', { terms: `A (${de('evopPhaseDifference')}), B (C, ${de('evopPhaseDifference')})` }));
+  });
+});
+
+suite('doe-planner evop: direction of the response', () => {
+  test('the choice turns the best point, and both texts name the direction', async () => {
+    const m = State.fromJSON(designed(plan()));
+    m.setProjectMode({ on: true });
+    for (let i = 0; i < 2; i++) {
+      if (!m.design) m.regenerate({ source: null });
+      m.completePhase({ decision: 'repeat', yValues: [m.design.codedMatrix.map((r, j) => 50 + 5 * r[0] + r[1] + 0.1 * ((i + j) % 2))] });
+    }
+    const h = await mount(m.toJSON());
+    await h.done();
+    const select = h.$('.doe__evop-goal');
+    assertDeepEqual([...select.options].map((o) => [o.value, o.textContent]), [['max', de('evopGoalMax')], ['min', de('evopGoalMin')]]);
+    assertEqual(select.value, 'max');
+    const shown = () => [h.$('.doe__evop-best-label').textContent, h.$('.doe__evop-best code').textContent, h.$('.doe__evop-recommendation').textContent];
+    const [a, b] = plan().factors.map((f) => f.name);
+    assertDeepEqual(shown(), [`${de('evopBestPointMax')}:`, `${a}=+, ${b}=+`, de('evopRec_recenter')]);
+    select.value = 'min';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    await settle();
+    assertEqual(h.vm().model.evopGoal, 'min');
+    assertDeepEqual(shown(), [`${de('evopBestPointMin')}:`, `${a}=\u2212, ${b}=\u2212`, de('evopRec_recenter')]);
   });
 });
 

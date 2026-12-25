@@ -106,7 +106,10 @@ const ADDED_WITHOUT_BUMP = {
   'glm-regression': [{ since: '2.12.0', fields: { probabilityEdits: {} } }],
   'transformed-imr-chart': [{ since: '2.4.0', fields: { mrChart: {} } }],
   'distribution-fit': [{ since: '2.5.0', fields: { trials: null } }],
-  'doe-planner': [{ since: '2.12.0', fields: { tab: 'factors' } }],
+  'doe-planner': [
+    { since: '2.12.0', fields: { tab: 'factors' } },
+    { since: '2.14.0', fields: { evopGoal: 'max' } },
+  ],
   'risk-register': [{ since: '2.14.0', fields: { handovers: [] } }],
   regression: [
     { since: '2.11.0', fields: { wholePlotRef: null } },

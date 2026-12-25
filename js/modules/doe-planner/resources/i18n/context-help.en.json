@@ -190,6 +190,9 @@
     "projectName": {
       "help": "The project name; new phases are called “<project> - Phase n”."
     },
+    "evopGoal": {
+      "help": "Whether the response of the EVOP project should be large (max) or small (min), for example small for scrap or cost. The best operating point and the new center when re-centering follow it. Effects and error limits do not depend on it, and phases already created keep their levels. The first response is evaluated."
+    },
     "projectPhases": {
       "help": "The phases of the EVOP project in order; each holds the plan it was completed with. Change them with newPhase, viewPhase and completePhase.",
       "cycleNumber": {

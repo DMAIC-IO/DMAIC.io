@@ -190,6 +190,9 @@
     "projectName": {
       "help": "Der Projektname; neue Phasen heißen „<Projekt> - Phase n“."
     },
+    "evopGoal": {
+      "help": "Ob die Zielgröße des EVOP-Projekts groß (max) oder klein (min) sein soll, etwa klein bei Ausschuss oder Kosten. Danach richten sich der beste Betriebspunkt und der neue Mittelpunkt beim Re-Zentrieren. Effekte und Fehlergrenzen hängen nicht davon ab, schon angelegte Phasen behalten ihre Stufen. Ausgewertet wird die erste Zielgröße."
+    },
     "projectPhases": {
       "help": "Die Phasen des EVOP-Projekts in Reihenfolge; jede hält den Plan, mit dem sie abgeschlossen wurde. Ändern über newPhase, viewPhase und completePhase.",
       "cycleNumber": {

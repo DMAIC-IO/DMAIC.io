@@ -12,6 +12,12 @@
         <div class="doe__project-name-row">
           <label class="doe__name-label" data-help-key="modules.doe-planner.fields.projectName.help" x-text="t('projectName')"></label>
           <input type="text" class="field doe__project-name-input" data-help-key="" x-model="model.projectName" :placeholder="t('projectNamePlaceholder')" />
+          <label class="doe__name-label" data-help-key="modules.doe-planner.fields.evopGoal.help" x-text="t('evopGoal')"></label>
+          <select class="field doe__evop-goal" data-help-key="" x-field="model.evopGoal">
+            <template x-for="o in evopGoalOptions" :key="o.value">
+              <option :value="o.value" :selected="o.selected" x-text="o.label"></option>
+            </template>
+          </select>
         </div>
 
         <template x-if="hasPhases">

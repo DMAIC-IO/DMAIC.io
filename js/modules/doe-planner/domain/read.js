@@ -245,7 +245,7 @@ export function evopOf(m) {
   const cycles = evopCycles(m);
   let summary = null;
   if (cycles.length) {
-    const evop = computeEVOPEffects(cycles);
+    const evop = computeEVOPEffects(cycles, undefined, m.evopGoal);
     // Effects that cannot be told from the phases are named, even if none is left.
     summary = evop.effects.length === 0 && !evop.aliasedTerms.some((a) => a.withPhases) ? null : evop;
   }

@@ -10,11 +10,18 @@
  */
 import { formatNumber } from '../../../core/number-format.js';
 import { runUiCommand, commandErrorText } from '../../../core/command-directives.js';
+import { EVOP_GOALS } from '../domain/model.js';
 import { responseValues } from '../domain/read.js';
 import { aliasList } from './analysis.js';
 
 /** Icon of a phase's decision. */
 const DECISION_ICONS = /** @type {Record<string, string>} */ ({ recenter: 'action.loop', repeat: 'action.reset', stop: 'status.ok' });
+
+/** Texts per direction of the response. */
+const GOAL_TEXT = /** @type {Record<string, { option: string, best: string }>} */ ({
+  max: { option: 'evopGoalMax', best: 'evopBestPointMax' },
+  min: { option: 'evopGoalMin', best: 'evopBestPointMin' },
+});
 
 /**
  * @typedef {{ cycleNumber: number, doeName: string, decision?: string|null }} PhaseLike
@@ -50,6 +57,11 @@ export const evopView = (ctx) => ({
 
   /** @returns {boolean} the project has phases */
   get hasPhases() { return this.model.projectPhases.length > 0; },
+
+  /** @returns {Array<{ value: string, label: string, selected: boolean }>} the directions of the response */
+  get evopGoalOptions() {
+    return EVOP_GOALS.map((value) => ({ value, label: this.t(GOAL_TEXT[value].option), selected: value === this.model.evopGoal }));
+  },
 
   // ── Timeline ──────────────────────────────────────────────
 
@@ -107,8 +119,8 @@ export const evopView = (ctx) => ({
     return v && !(/** @type {any} */ (v).error) ? v : null;
   },
 
-  /** @returns {string} */
-  get bestPointLabel() { return `${this.t('evopBestPoint')}:`; },
+  /** @returns {string} names the direction */
+  get bestPointLabel() { return `${this.t(GOAL_TEXT[this.model.evopGoal].best)}:`; },
 
   computed: {
     /**
