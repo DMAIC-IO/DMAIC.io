@@ -21,7 +21,16 @@ import { setFields } from '../../js/core/model.js';
 const ID = 'triz-sufield';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
 const flush = () => new Promise((r) => setTimeout(r, 0));
-const settle = async () => { for (let i = 0; i < 6; i++) await flush(); };
+/** Alpine shows an `x-show` element in the next frame (a timer in a hidden page), which can be late on a busy machine. */
+const frame = () => new Promise((r) => { (document.visibilityState === 'visible' ? requestAnimationFrame : setTimeout)(() => r(undefined)); });
+const settle = async () => { for (let i = 0; i < 6; i++) await flush(); await frame(); await flush(); };
+/** The browser reports `toggle` of a `<details>` in a task of its own, so wait for the event. @param {Element} el @param {() => void} act */
+const toggled = async (el, act) => {
+  const event = new Promise((r) => { el.addEventListener('toggle', r, { once: true }); });
+  act();
+  await event;
+  await settle();
+};
 /** @type {HTMLElement[]} */
 const mounted = [];
 let prepared = false;
@@ -169,9 +178,12 @@ async function mount(instanceId, model, { keep = false, bus = makeBus() } = {}) 
       await settle();
     },
     /** Klick auf den Kopf einer Klasse (klappt sie im Browser auf oder zu). */
-    toggleClass: async (c) => { klass(c).querySelector('summary').click(); await settle(); },
+    toggleClass: (c) => toggled(klass(c), () => klass(c).querySelector('summary').click()),
     /** Eine Standardlösung öffnen (reiner DOM-Zustand). */
-    openStd: async (id) => { std(id).querySelector('details').open = true; await settle(); },
+    openStd: async (id) => {
+      const details = std(id).querySelector('details');
+      if (!details.open) await toggled(details, () => { details.open = true; });
+    },
     click: async (el) => { el.click(); await settle(); },
   };
 }
