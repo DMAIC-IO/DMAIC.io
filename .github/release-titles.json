@@ -226,5 +226,9 @@
   "2.14.0": {
     "de": "FMEA mit Struktur und Risikoliste, Split-Plot-Versuche, Tabellen vergleichen und aufs Dashboard",
     "en": "FMEA with structure and risk list, split-plot designs, comparing tables and pinning them to the dashboard"
+  },
+  "2.15.0": {
+    "de": "Bayes-Ansichten, Blöcke in der Versuchsplanung, Affinitätsdiagramm und Projektabschluss",
+    "en": "Bayes views, blocks in the design of experiments, affinity diagram and project closure"
   }
 }
