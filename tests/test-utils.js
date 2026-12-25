@@ -366,3 +366,51 @@ export function fakeChartManager() {
     destroy: () => {},
   };
 }
+
+// ─── Waiting ───────────────────────────────────────────────────
+
+/** @returns {Promise<void>} resolves in a task of its own */
+const nextTask = () => new Promise((resolve) => { setTimeout(resolve, 0); });
+
+/**
+ * The next animation frame, or a timer in a hidden page: Alpine chooses the
+ * same way when it shows an `x-show` element.
+ * @returns {Promise<void>}
+ */
+const nextFrame = () => new Promise((resolve) => {
+  if (document.visibilityState === 'visible') requestAnimationFrame(() => resolve());
+  else setTimeout(resolve, 0);
+});
+
+/**
+ * Wait until a mounted view has caught up with a change: a few tasks for the
+ * chain of effects, then the frame in which Alpine shows `x-show` elements. A
+ * number of milliseconds does not do, the frame can be late on a busy machine.
+ * @returns {Promise<void>}
+ */
+export async function settle() {
+  for (let i = 0; i < 6; i++) await nextTask();
+  await nextFrame();
+  await nextTask();
+}
+
+/**
+ * Open or close a `<details>` and wait for its `toggle` event, which the
+ * browser reports in a task of its own, then for the view to settle.
+ * @param {Element} el the `<details>`
+ * @param {() => void} act what opens or closes it
+ * @param {number} [timeout] ms after which a missing event fails the test
+ * @returns {Promise<void>}
+ */
+export async function toggled(el, act, timeout = 5000) {
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      el.removeEventListener('toggle', done);
+      reject(new Error(`no toggle event within ${timeout} ms`));
+    }, timeout);
+    function done() { clearTimeout(timer); resolve(undefined); }
+    el.addEventListener('toggle', done, { once: true });
+    act();
+  });
+  await settle();
+}

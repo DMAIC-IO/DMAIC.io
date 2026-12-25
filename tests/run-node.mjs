@@ -155,6 +155,7 @@ const SKIP = new Set([
   'core/table-pin-fields.test.js',
   'core/table-snapshot-flow.test.js',
   'core/table-to-svg.test.js',
+  'core/test-utils-waiting.test.js',
   'core/field-directive.test.js',
   'core/field-errors.test.js',
   'core/file-drop-directive.test.js',
