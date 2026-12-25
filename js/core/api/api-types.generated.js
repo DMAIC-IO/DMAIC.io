@@ -127,7 +127,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'attribute-test', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/attribute-test/domain/model.types.js').StateFields, 'testKind'|'inputMode'|'direction'|'alpha'|'p0'|'pooled'|'ratePooled'|'equiv'|'exposurePerRow'|'summary'|'colRefs'|'eventValue'>>> }} ModuleSet_attributeTest
+ * @typedef {{ op: 'instance.set', id?: string, module: 'attribute-test', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/attribute-test/domain/model.types.js').StateFields, 'testKind'|'inputMode'|'direction'|'alpha'|'p0'|'pooled'|'ratePooled'|'equiv'|'exposurePerRow'|'summary'|'colRefs'|'eventValue'|'bayesView'|'bayesPrior'|'bayesChart'>>> }} ModuleSet_attributeTest
  */
 
 /**
@@ -915,7 +915,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'hypothesis-test', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/hypothesis-test/domain/model.types.js').StateFields, 'category'|'testType'|'direction'|'alpha'|'powerGoal'|'targetValue'|'targetType'|'colRef1'|'colRef2'|'colRefsK'|'equalVariances'|'equivHypothesis'|'equivSymmetric'|'equivDelta'|'equivLower'|'equivUpper'|'permutationCheck'|'permutationB'|'permutationSeed'|'residFittedChart'|'residProbChart'|'residHistChart'|'residOrderChart'|'equivChart'|'spreadChart'>>> }} ModuleSet_hypothesisTest
+ * @typedef {{ op: 'instance.set', id?: string, module: 'hypothesis-test', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/hypothesis-test/domain/model.types.js').StateFields, 'category'|'testType'|'direction'|'alpha'|'powerGoal'|'targetValue'|'targetType'|'colRef1'|'colRef2'|'colRefsK'|'equalVariances'|'equivHypothesis'|'equivSymmetric'|'equivDelta'|'equivLower'|'equivUpper'|'permutationCheck'|'permutationB'|'permutationSeed'|'bayesView'|'bayesPrior'|'bayesSigma'|'bayesChart'|'residFittedChart'|'residProbChart'|'residHistChart'|'residOrderChart'|'equivChart'|'spreadChart'>>> }} ModuleSet_hypothesisTest
  */
 
 /**

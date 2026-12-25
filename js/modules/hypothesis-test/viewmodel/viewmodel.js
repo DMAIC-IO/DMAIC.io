@@ -14,11 +14,12 @@ import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State, permutationInput } from '../domain/model.js';
 import { permutationJob, permutationHash, summarizePermutation } from '../domain/permutation.js';
-import { resultTable } from '../domain/tables.js';
+import { resultTable, bayesTable } from '../domain/tables.js';
 import {
   presentResult, insufficientText, residualCharts, previewHypotheses, spreadChart,
 } from './present.js';
 import { presentPermutation } from './present-permutation.js';
+import { presentBayes, bayesChart } from './present-bayes.js';
 import { presentEquivalence, equivalenceChart } from './present-equivalence.js';
 
 const mod = createModule({
@@ -59,6 +60,8 @@ const mod = createModule({
     const shown = new WeakMap();
     /** Config of the comparison intervals per result object, built once. */
     const spreads = new WeakMap();
+    /** Config of the posterior curve per Bayes result, built once. */
+    const curves = new WeakMap();
     /** Equivalence display and plot config per result object, built once. */
     const shownEquiv = new WeakMap();
     /**
@@ -75,9 +78,33 @@ const mod = createModule({
     /** @param {any} r @returns {boolean} the result is an equivalence analysis */
     const isEquiv = (r) => r != null && r.status === 'ok' && r.kind === 'equivalence';
     return {
-      computed: {
-        /** Settings and samples of the permutation check. */
-        permutationInputs() { return permutationInput(this.model, ctx.source); },
+      /** Settings and samples of the permutation check. */
+      get permutationInputs() { return permutationInput(this.model, ctx.source); },
+      /** The Bayes view is offered: one, two or paired means. */
+      get showBayes() { return this.model.category === 'mean' && this.model.testType !== 'k'; },
+      /** The settings of the Bayes view. */
+      get showBayesSettings() { return this.showBayes && this.model.bayesView; },
+      /**
+       * The Bayes view as texts; null while there is nothing to show.
+       * @returns {import('./present-bayes.js').BayesDisplay|null}
+       */
+      get bayesDisplay() { return presentBayes(this.bayes, this.model, this.t, ctx.context.language); },
+      /** Config of the posterior curve per result object, built once. */
+      get bayesChartConfig() {
+        const b = this.bayes;
+        if (b?.status !== 'ok') return null;
+        const hit = curves.get(b);
+        if (hit && hit.t === this.t) return hit.value;
+        const value = bayesChart(b, this.model, this.t);
+        curves.set(b, { t: this.t, value });
+        return value;
+      },
+      /**
+       * Export descriptor of the results per prior, raw values; null unless shown.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      bayesTableExport() {
+        return linkable(bayesTable(this.bayes, this.t), { table: 'bayes', params: {} });
       },
       /** The permutation check is offered (means only). */
       get showPermutation() { return this.model.category === 'mean'; },

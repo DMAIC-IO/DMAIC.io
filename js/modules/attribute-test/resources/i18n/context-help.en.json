@@ -150,6 +150,18 @@
     },
     "result": {
       "help": "The test report: figures, notes, decision and, for the association test, the cross table; the values of the figures as texts with a point as decimal separator. Without a result it names the reason instead, an input hint or a refusal."
+    },
+    "bayesView": {
+      "help": "Switches on the Bayes view next to the test, off by default. Only effective for “1 proportion” and “2 proportions”; the test does not change."
+    },
+    "bayesPrior": {
+      "help": "The prior for the proportion, a beta distribution: “uniform” Beta(1; 1), the default, “jeffreys” Beta(0.5; 0.5) or “sceptical”, ten imagined trials around p₀ or around the common proportion of both samples. The table always shows all three."
+    },
+    "bayesChart": {
+      "help": "Adjustments of the chart of the posterior distribution."
+    },
+    "bayes": {
+      "help": "The Bayes view for one and two proportions: posterior, credible interval and probabilities, also per prior."
     }
   },
   "actions": {
@@ -269,6 +281,40 @@
       "obs": "Observed count of the cell, the top number.",
       "exp": "Expected count under independence: row total · column total / grand total, with two decimals.",
       "contrib": "Each cell shows three numbers: the observed count o, the count expected under independence e = row total · column total / grand total, and the contribution (o − e)²/e to Pearson χ². Large contributions show where the association lies."
+    },
+    "BayesResult": {
+      "status": "State: “off” (switched off), “unavailable” (not offered for this type of test), “insufficient” (the test has no result yet) or “ok”.",
+      "prior": "The chosen prior.",
+      "reference": "The reference value: p₀ for one proportion, 0 for the difference of two proportions.",
+      "level": "Probability of the credible interval, 1 − α.",
+      "mean": "Mean of the posterior distribution of the proportion or of the difference p₁ − p₂. It lies between the proportion in the data and that of the prior.",
+      "lower": "Credible interval: given model and prior, the proportion or the difference lies in it with the stated probability. It is always two-sided, whatever the direction of the test.",
+      "upper": "Upper limit of the credible interval.",
+      "pGreater": "Probability that the proportion lies above p₀, or p₁ above p₂. Unlike the p-value this is a statement about the proportions, given model and prior.",
+      "pLess": "Probability that the proportion lies below p₀, or p₁ below p₂; both probabilities add up to 1.",
+      "priorA": "First parameter a of the beta distribution of the prior: imagined events.",
+      "priorB": "Second parameter b of the beta distribution of the prior: imagined non-events.",
+      "priorsAgree": "True when all priors lead to the same picture: the probabilities differ by less than 5 percentage points and the reference lies in all intervals or in none.",
+      "groups": "The posterior distribution per proportion: one for “1 proportion”, two for “2 proportions”.",
+      "sensitivity": "The result under each prior."
+    },
+    "BayesRow": {
+      "prior": "The prior of the row; the chosen one is bold.",
+      "priorA": "The beta distribution of the prior with a imagined events and b imagined non-events. The larger a + b, the more data it takes to outweigh it.",
+      "priorB": "Imagined non-events of the prior.",
+      "mean": "Mean of the posterior distribution under this prior.",
+      "lower": "Credible interval under this prior.",
+      "upper": "Upper limit of the credible interval.",
+      "pGreater": "Probability of lying above the reference under this prior.",
+      "pLess": "Probability of lying below the reference under this prior."
+    },
+    "BayesGroup": {
+      "name": "Name of the sample; empty for one proportion.",
+      "a": "First parameter of the posterior distribution: events plus a of the prior.",
+      "b": "Second parameter of the posterior distribution: non-events plus b of the prior.",
+      "mean": "Posterior mean of the proportion.",
+      "lower": "Lower limit of the credible interval of the proportion.",
+      "upper": "Upper limit of the credible interval of the proportion."
     }
   }
 }

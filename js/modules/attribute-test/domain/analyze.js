@@ -17,7 +17,7 @@ import { distinctValues, effectiveEvent } from './event.js';
 export const COLUMN_SLOTS = Object.freeze(['response', 'counts', 'before', 'after', 'group', 'rowVar', 'colVar']);
 
 /**
- * @typedef {{ status: 'ok', report: RawReport }
+ * @typedef {{ status: 'ok', report: RawReport, norm: any }
  *   | { status: 'insufficient', reason: string, hint: boolean }} Analysis
  */
 
@@ -102,7 +102,7 @@ export function analyze(m, src) {
   /** @type {Analysis} */
   const value = 'error' in report
     ? { status: 'insufficient', reason: report.error, hint: report.hint === true }
-    : { status: 'ok', report };
+    : { status: 'ok', report, norm };
   memos.set(m, { key, value });
   return value;
 }

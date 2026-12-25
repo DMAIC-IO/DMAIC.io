@@ -118,3 +118,16 @@
 
 .attrtest__edit-table .attrtest__name,
 .attrtest__edit-table .attrtest__count { width: 100%; min-width: 0; box-sizing: border-box; }
+
+/* Bayes view */
+.attrtest__bayes { margin-top: var(--spacing-md); }
+
+.attrtest__bayes-chart {
+  height: 280px;
+  min-width: 0;
+  margin: var(--spacing-sm) 0;
+}
+
+.attrtest__bayes-chosen td { font-weight: 600; }
+
+.attrtest__bayes .attrtest__decision { margin-top: var(--spacing-sm); }

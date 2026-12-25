@@ -10,6 +10,7 @@ import { schemaApiEntry } from '../../js/core/api/api-schema.js';
 const FIELDS = {
   'attribute-capability': { controlChart: null, cumulativeChart: null, sizeChart: null, histogramChart: null },
   'attribute-control-chart': { controlChartEdits: null },
+  'attribute-test': { bayesChart: null },
   'bar': { chart: null },
   'boxplot': { chart: null },
   'ce-matrix': { paretoEdits: null },
@@ -23,7 +24,7 @@ const FIELDS = {
   'glm-regression': { residualsEdits: null, qqEdits: null, cooksEdits: null, rocEdits: null, probabilityEdits: 'ws|s1|c1' },
   'heatmap': { chart: null },
   'histogram': { histogramChart: null },
-  'hypothesis-test': { residFittedChart: null, residProbChart: null, residHistChart: null, residOrderChart: null, equivChart: null, spreadChart: null },
+  'hypothesis-test': { residFittedChart: null, residProbChart: null, residHistChart: null, residOrderChart: null, equivChart: null, spreadChart: null, bayesChart: null },
   'individual-value-plot': { chart: null },
   'ishikawa': { paretoEdits: null },
   'kano': { scatterEdits: null },

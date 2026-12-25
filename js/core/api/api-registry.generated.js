@@ -7927,6 +7927,27 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "bayesView": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
+      "bayesPrior": {
+        "type": "'uniform'|'jeffreys'|'sceptical'",
+        "help": "",
+        "bulk": false
+      },
+      "bayesChart": {
+        "type": SETTINGS_TYPE_2,
+        "help": "",
+        "bulk": false,
+        "helpKey": "chartSettings.help",
+        "helpLabel": "bayesChartTitle",
+        "keysOf": "chartSettings",
+        "keysHelp": "chartSettings.keys",
+        "keysHelpSuffix": "help",
+        "keys": SETTINGS_KEYS_2
+      },
       "activeParams": {
         "type": "object|null",
         "help": "",
@@ -8129,6 +8150,133 @@ export const API_REGISTRY = {
             }
           }
         }
+      },
+      "bayes": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "BayesResult",
+        "keys": {
+          "status": {
+            "type": "'off'|'unavailable'|'insufficient'|'ok'",
+            "help": ""
+          },
+          "prior": {
+            "type": "'uniform'|'jeffreys'|'sceptical'|null",
+            "help": ""
+          },
+          "reference": {
+            "type": "number|null",
+            "help": ""
+          },
+          "level": {
+            "type": "number|null",
+            "help": ""
+          },
+          "mean": {
+            "type": "number|null",
+            "help": ""
+          },
+          "lower": {
+            "type": "number|null",
+            "help": ""
+          },
+          "upper": {
+            "type": "number|null",
+            "help": ""
+          },
+          "pGreater": {
+            "type": "number|null",
+            "help": ""
+          },
+          "pLess": {
+            "type": "number|null",
+            "help": ""
+          },
+          "priorA": {
+            "type": "number|null",
+            "help": ""
+          },
+          "priorB": {
+            "type": "number|null",
+            "help": ""
+          },
+          "priorsAgree": {
+            "type": "boolean|null",
+            "help": ""
+          },
+          "groups": {
+            "type": "BayesGroup[]",
+            "help": "",
+            "keysOf": "BayesGroup",
+            "keys": {
+              "name": {
+                "type": "string",
+                "help": ""
+              },
+              "a": {
+                "type": "number",
+                "help": ""
+              },
+              "b": {
+                "type": "number",
+                "help": ""
+              },
+              "mean": {
+                "type": "number",
+                "help": ""
+              },
+              "lower": {
+                "type": "number",
+                "help": ""
+              },
+              "upper": {
+                "type": "number",
+                "help": ""
+              }
+            }
+          },
+          "sensitivity": {
+            "type": "BayesRow[]",
+            "help": "",
+            "keysOf": "BayesRow",
+            "keys": {
+              "prior": {
+                "type": "'uniform'|'jeffreys'|'sceptical'",
+                "help": ""
+              },
+              "priorA": {
+                "type": "number",
+                "help": ""
+              },
+              "priorB": {
+                "type": "number",
+                "help": ""
+              },
+              "mean": {
+                "type": "number",
+                "help": ""
+              },
+              "lower": {
+                "type": "number",
+                "help": ""
+              },
+              "upper": {
+                "type": "number",
+                "help": ""
+              },
+              "pGreater": {
+                "type": "number",
+                "help": ""
+              },
+              "pLess": {
+                "type": "number",
+                "help": ""
+              }
+            }
+          }
+        }
       }
     },
     "asyncTasks": [],
@@ -8147,7 +8295,10 @@ export const API_REGISTRY = {
       "exposurePerRow",
       "summary",
       "colRefs",
-      "eventValue"
+      "eventValue",
+      "bayesView",
+      "bayesPrior",
+      "bayesChart"
     ],
     "invariants": [
       "tableShape",
@@ -17396,6 +17547,32 @@ export const API_REGISTRY = {
           }
         }
       },
+      "bayesView": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
+      "bayesPrior": {
+        "type": "'sceptical'|'weak'|'wide'",
+        "help": "",
+        "bulk": false
+      },
+      "bayesSigma": {
+        "type": "number|null",
+        "help": "",
+        "bulk": false
+      },
+      "bayesChart": {
+        "type": SETTINGS_TYPE_2,
+        "help": "",
+        "bulk": false,
+        "helpKey": "chartSettings.help",
+        "helpLabel": "bayesChartTitle",
+        "keysOf": "chartSettings",
+        "keysHelp": "chartSettings.keys",
+        "keysHelpSuffix": "help",
+        "keys": SETTINGS_KEYS_2
+      },
       "residFittedChart": {
         "type": SETTINGS_TYPE_2,
         "help": "",
@@ -17800,6 +17977,110 @@ export const API_REGISTRY = {
           }
         }
       },
+      "bayes": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "BayesResult",
+        "keys": {
+          "status": {
+            "type": "'off'|'unavailable'|'insufficient'|'ok'",
+            "help": ""
+          },
+          "prior": {
+            "type": "'sceptical'|'weak'|'wide'|null",
+            "help": ""
+          },
+          "reference": {
+            "type": "number|null",
+            "help": ""
+          },
+          "estimate": {
+            "type": "number|null",
+            "help": ""
+          },
+          "standardError": {
+            "type": "number|null",
+            "help": ""
+          },
+          "level": {
+            "type": "number|null",
+            "help": ""
+          },
+          "mean": {
+            "type": "number|null",
+            "help": ""
+          },
+          "sd": {
+            "type": "number|null",
+            "help": ""
+          },
+          "lower": {
+            "type": "number|null",
+            "help": ""
+          },
+          "upper": {
+            "type": "number|null",
+            "help": ""
+          },
+          "pGreater": {
+            "type": "number|null",
+            "help": ""
+          },
+          "pLess": {
+            "type": "number|null",
+            "help": ""
+          },
+          "priorSd": {
+            "type": "number|null",
+            "help": ""
+          },
+          "tWidening": {
+            "type": "number|null",
+            "help": ""
+          },
+          "priorsAgree": {
+            "type": "boolean|null",
+            "help": ""
+          },
+          "sensitivity": {
+            "type": "BayesRow[]",
+            "help": "",
+            "keysOf": "BayesRow",
+            "keys": {
+              "prior": {
+                "type": "'sceptical'|'weak'|'wide'",
+                "help": ""
+              },
+              "priorSd": {
+                "type": "number",
+                "help": ""
+              },
+              "mean": {
+                "type": "number",
+                "help": ""
+              },
+              "lower": {
+                "type": "number",
+                "help": ""
+              },
+              "upper": {
+                "type": "number",
+                "help": ""
+              },
+              "pGreater": {
+                "type": "number",
+                "help": ""
+              },
+              "pLess": {
+                "type": "number",
+                "help": ""
+              }
+            }
+          }
+        }
+      },
       "asyncTasks": {
         "type": "object",
         "help": "",
@@ -17837,6 +18118,10 @@ export const API_REGISTRY = {
       "permutationCheck",
       "permutationB",
       "permutationSeed",
+      "bayesView",
+      "bayesPrior",
+      "bayesSigma",
+      "bayesChart",
       "residFittedChart",
       "residProbChart",
       "residHistChart",

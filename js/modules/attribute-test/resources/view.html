@@ -259,6 +259,24 @@
       </label>
     </template>
 
+    <!-- Bayes view (off by default) -->
+    <template x-if="showBayes">
+      <label class="field-check" data-help-anchor="box"
+             data-help-key="modules.attribute-test.fields.bayesView.help">
+        <input type="checkbox" data-ref="bayes-view" data-help-key="" x-model="model.bayesView">
+        <span x-text="t('bayesView')"></span>
+      </label>
+    </template>
+    <template x-if="showBayesSettings">
+      <div class="field-group"><label data-help-key="modules.attribute-test.fields.bayesPrior.help" x-text="t('bayesPrior')"></label>
+        <select class="field" data-ref="bayes-prior" data-help-key="" x-field="model.bayesPrior">
+          <option value="uniform" x-text="t('bayesPriorUniform')"></option>
+          <option value="jeffreys" x-text="t('bayesPriorJeffreys')"></option>
+          <option value="sceptical" x-text="t('bayesPriorSceptical')"></option>
+        </select>
+      </div>
+    </template>
+
     <div class="attrtest__hypotheses">
       <template x-for="h in hypotheses" :key="h">
         <div class="attrtest__hypothesis" x-text="h"></div>
@@ -300,6 +318,47 @@
               x-command="checkEquivalence" x-text="a.label"></button>
           </template>
         </div>
+
+        <template x-if="bayesDisplay">
+          <div class="attrtest__bayes" data-ref="bayes-result">
+            <div class="dmike-split__section-title" x-text="t('sectionBayes')"></div>
+            <table class="attrtest__stats">
+              <tbody>
+                <template x-for="s in bayesDisplay.stats" :key="s.key">
+                  <tr>
+                    <th><span :data-help-key="s.help" x-text="s.label"></span></th>
+                    <td class="attrtest__stat-value" :data-bayes="s.key" x-text="s.value"></td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+            <div class="attrtest__basis" data-ref="bayes-assumption" x-text="t('bayesAssumption')"></div>
+            <div class="attrtest__bayes-chart" data-ref="chart-bayes" x-widget="scatter-chart" x-widget-config="bayesChartConfig" x-widget-value="model.bayesChart"></div>
+            <div x-table-export="bayesTableExport">
+              <table class="dmike-table" data-ref="bayes-table">
+                <thead><tr>
+                  <th><span data-help-key="modules.attribute-test.types.BayesRow.prior" x-text="t('bayesPrior')"></span></th>
+                  <th><span data-help-key="modules.attribute-test.types.BayesRow.priorA" x-text="t('bayesShapes')"></span></th>
+                  <th><span data-help-key="modules.attribute-test.types.BayesRow.mean" x-text="t('bayesMeanShort')"></span></th>
+                  <th><span data-help-key="modules.attribute-test.types.BayesRow.lower" x-text="t('bayesIntervalShort')"></span></th>
+                  <th><span data-help-key="modules.attribute-test.types.BayesRow.pGreater" x-text="bayesDisplay.greaterLabel"></span></th>
+                </tr></thead>
+                <tbody>
+                  <template x-for="r in bayesDisplay.rows" :key="r.prior">
+                    <tr :class="r.chosen">
+                      <td x-text="r.prior"></td>
+                      <td x-text="r.shapes"></td>
+                      <td x-text="r.mean"></td>
+                      <td x-text="r.interval"></td>
+                      <td x-text="r.pGreater"></td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+            <div class="attrtest__decision" data-ref="bayes-agreement" :class="bayesDisplay.agreementClass"><span x-text="bayesDisplay.agreement"></span></div>
+          </div>
+        </template>
 
         <template x-if="hasTable">
           <div>

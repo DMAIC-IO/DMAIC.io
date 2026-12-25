@@ -66,6 +66,21 @@
     },
     "permutation": {
       "help": "The permutation test next to the main test: state, p-value, number of permutations and whether it reaches the same decision."
+    },
+    "bayesView": {
+      "help": "Switches on the Bayes view next to the main test, off by default. Only effective for means with one sample, two samples or pairs; the main test does not change."
+    },
+    "bayesPrior": {
+      "help": "The prior for the effect, a normal distribution around “no difference”. Its spread is a multiple of the spread of the values: “sceptical” 0.5, “weak” 1 (default), “wide” 10. The table always shows all three."
+    },
+    "bayesSigma": {
+      "help": "The known spread σ of the process in the unit of the measurements, greater than 0; empty means the spread of the sample. With two samples it holds for both, with pairs it is the spread of the differences."
+    },
+    "bayesChart": {
+      "help": "Adjustments of the chart of the posterior distribution."
+    },
+    "bayes": {
+      "help": "The Bayes view of the mean tests: posterior, credible interval and probabilities, also per prior."
     }
   },
   "actions": {
@@ -231,6 +246,33 @@
       "permutations": "Number of permutations computed: “exact” when all possible ones were enumerated, “Monte Carlo” for random ones.",
       "smallestP": "The smallest p-value the enumeration can give for these data; empty for random permutations. When it is not below α, the test can never reject H₀.",
       "studentized": "The statistic recomputed for every permutation. True means divided by the standard error as Welch does: the test then approximately keeps α even with unequal variances. With “Assume equal variances” it is the difference in means or Fisher's F."
+    },
+    "BayesResult": {
+      "status": "State: “off” (switched off), “unavailable” (not offered for this type of test), “insufficient” (the main test has no result yet) or “ok”.",
+      "prior": "The chosen prior.",
+      "reference": "The reference value: μ₀ for one sample, μ_d₀ for pairs, 0 for two samples.",
+      "estimate": "The estimate from the data alone: mean, mean difference or difference in means.",
+      "standardError": "Standard error of the estimate; the model treats it as known.",
+      "level": "Probability of the credible interval, 1 − α.",
+      "mean": "Mean of the posterior distribution. It lies between the estimate from the data and the reference; the more data, the closer to the estimate.",
+      "sd": "Standard deviation of the posterior distribution.",
+      "lower": "Credible interval: given model and prior, the parameter lies in it with the stated probability. It is always two-sided, whatever the direction of the test.",
+      "upper": "Upper limit of the credible interval.",
+      "pGreater": "Probability that the parameter lies above the reference, so with two samples μ₁ above μ₂. Unlike the p-value this is a statement about the parameter, given model and prior.",
+      "pLess": "Probability that the parameter lies below the reference; both probabilities add up to 1.",
+      "priorSd": "Standard deviation τ of the chosen prior.",
+      "tWidening": "By what share the t interval of the same data would be wider, for example 0.15 for 15%; empty with an entered spread σ.",
+      "priorsAgree": "True when all priors lead to the same picture: the probabilities differ by less than 5 percentage points and the reference lies in all intervals or in none.",
+      "sensitivity": "The result under each prior."
+    },
+    "BayesRow": {
+      "prior": "The prior of the row; the chosen one is bold.",
+      "priorSd": "Standard deviation τ of the prior in the unit of the measurements: 0.5, 1 or 10 times the spread.",
+      "mean": "Mean of the posterior distribution under this prior.",
+      "lower": "Credible interval under this prior.",
+      "upper": "Upper limit of the credible interval.",
+      "pGreater": "Probability of lying above the reference under this prior.",
+      "pLess": "Probability of lying below the reference under this prior."
     }
   }
 }

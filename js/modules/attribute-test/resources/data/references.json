@@ -37,6 +37,50 @@
         "de": "Methodenabgleich für Poisson-Raten (exaktes Intervall, Normalapproximation, Differenz zweier Raten). Abweichung: der zweiseitige exakte p-Wert verdoppelt den kleineren einseitigen Wert („central“), nicht das „minlike“-Verfahren von R.",
         "en": "Method cross-check for Poisson rates (exact interval, normal approximation, difference of two rates). Deviation: the two-sided exact p-value doubles the smaller one-sided value (\"central\"), not the \"minlike\" method of R."
       }
+    },
+    {
+      "id": "gelman-2013",
+      "type": "book",
+      "author": [
+        {
+          "family": "Gelman",
+          "given": "A."
+        },
+        {
+          "family": "Carlin",
+          "given": "J. B."
+        },
+        {
+          "family": "Stern",
+          "given": "H. S."
+        },
+        {
+          "family": "Dunson",
+          "given": "D. B."
+        },
+        {
+          "family": "Vehtari",
+          "given": "A."
+        },
+        {
+          "family": "Rubin",
+          "given": "D. B."
+        }
+      ],
+      "title": "Bayesian Data Analysis",
+      "edition": "3",
+      "publisher": "CRC Press",
+      "issued": {
+        "date-parts": [
+          [
+            2013
+          ]
+        ]
+      },
+      "note": {
+        "de": "Beta-Binomial-Modell der Bayes-Ansicht.",
+        "en": "Beta-binomial model of the Bayes view."
+      }
     }
   ]
 }

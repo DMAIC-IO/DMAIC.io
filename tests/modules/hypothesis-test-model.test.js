@@ -39,6 +39,7 @@ suite('hypothesis-test Model', () => {
       exampleWorksheetId: null,
       residFittedChart: {}, residProbChart: {}, residHistChart: {}, residOrderChart: {}, equivChart: {}, spreadChart: {},
       permutationCheck: false, permutationB: 10000, permutationSeed: 42, permutationResult: null,
+      bayesView: false, bayesPrior: 'weak', bayesSigma: null, bayesChart: {},
     });
     assertEqual(m.hasContent(), false);
   });
@@ -360,7 +361,7 @@ suite('hypothesis-test Model — derived result', () => {
   test('nur result steht in den Ableitungen; ein Fehler wird zu { error }', () => {
     const m = State.fromJSON({ category: 'mean', testType: 'one', colRef1: ref('c0') });
     const out = evaluateDerived(m, { read: () => ({ columns: [{ id: 'c0', name: 'x', get values() { throw new Error('kaputt'); } }] }), list: () => [] });
-    assertDeepEqual(Object.keys(out), ['result', 'permutation']);
+    assertDeepEqual(Object.keys(out), ['result', 'permutation', 'bayes']);
     assertDeepEqual(out.result, { error: 'kaputt' });
   });
 });

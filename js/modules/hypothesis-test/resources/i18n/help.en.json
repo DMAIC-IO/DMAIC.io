@@ -160,6 +160,40 @@
         }
       ]
     },
+    "bayes": {
+      "title": "Bayes view",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "The p-value does not say how probable a difference is. The Bayes view answers exactly that question: it combines a prior with the data into the posterior distribution and reads off the probability that μ₁ lies above μ₂, or μ above the target. It is available for one sample, two samples and pairs; it is off at first and does not change the main test."
+        },
+        {
+          "type": "definition",
+          "term": "Reading the result",
+          "content": "P(μ₁ > μ₂) = 0.97 means: given model and prior, μ₁ lies above μ₂ with a probability of 97%. The difference lies in the 95% credible interval with a probability of 95%. Whether it is large enough to act on is told by the interval, not by the probability."
+        },
+        {
+          "type": "definition",
+          "term": "Assumption: known spread",
+          "content": "The model (normal-normal) treats the spread as known and uses that of the sample. Its own uncertainty is missing, so with few values the interval is too narrow. The note below the figures says by how much. If the spread of the process is known from long experience, enter it as “Known spread σ”; this shortcoming then disappears."
+        },
+        {
+          "type": "definition",
+          "term": "Assumption: normal distribution of the mean",
+          "content": "It holds exactly for normally distributed values, otherwise approximately, and the better the more values there are. If the main test chooses a rank test because of small, skewed samples, read the Bayes view with caution as well."
+        },
+        {
+          "type": "definition",
+          "term": "The three priors",
+          "content": "All are centred on “no difference” and differ in width: sceptical 0.5 times, weakly informative 1 time, wide 10 times the spread of the values. Because the width comes from the same data, it fits any unit; with an entered σ it follows that. Values of your own are not provided, and the table always shows all three: no result can be made to look better through the prior."
+        },
+        {
+          "type": "definition",
+          "term": "When the priors disagree",
+          "content": "Then the data are not sufficient yet. Collect more values instead of choosing the prior that fits."
+        }
+      ]
+    },
     "pitfalls": {
       "title": "Pitfalls",
       "blocks": [

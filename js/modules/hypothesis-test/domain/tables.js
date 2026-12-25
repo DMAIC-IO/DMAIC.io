@@ -204,6 +204,27 @@ export function resultTable(name, a, model, t) {
   return a?.status === 'ok' ? shownTables[name]({ a, model, t }) : null;
 }
 
+/** Text key per prior of the Bayes view. */
+const PRIOR_KEYS = { sceptical: 'bayesPriorSceptical', weak: 'bayesPriorWeak', wide: 'bayesPriorWide' };
+
+/**
+ * The Bayes view under every prior, one row each; null unless shown.
+ * @param {import('./bayes.js').BayesResult|undefined} b @param {Shown['t']} t
+ * @returns {TableDescriptor|null}
+ */
+export function bayesTable(b, t) {
+  if (b?.status !== 'ok') return null;
+  return {
+    title: t('sectionBayes'),
+    rowId: ['prior'],
+    columns: [
+      textCol('prior', t('bayesPrior')), numCol('priorSd', t('bayesPriorSd')), numCol('mean', t('bayesMeanShort')),
+      numCol('lower', t('ciLower')), numCol('upper', t('ciUpper')), numCol('pGreater', t('bayesPGreater')),
+    ],
+    rows: b.sensitivity.map((r) => [t(PRIOR_KEYS[r.prior]), r.priorSd, r.mean, r.lower, r.upper, r.pGreater]),
+  };
+}
+
 /** @param {keyof typeof shownTables} name */
 const linked = (name) => (/** @type {TableContext} */ { d, model, t }) => resultTable(name, d('result'), model, t);
 
@@ -211,4 +232,5 @@ const linked = (name) => (/** @type {TableContext} */ { d, model, t }) => result
 export default {
   normality: linked('normality'), anova: linked('anova'), groups: linked('groups'), pairwise: linked('pairwise'),
   equivalence: linked('equivalence'),
+  bayes: (/** @type {TableContext} */ { d, t }) => bayesTable(d('bayes'), t),
 };

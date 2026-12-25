@@ -50,6 +50,8 @@ export const PROCEDURES = [
   { id: 'resampling-statistics', engine: 'resampling-statistics', fixtures: ['resampling/statistics.json'] },
   { id: 'permutation-tests', engine: 'resampling-engine', fixtures: ['resampling/permutation.json', 'resampling/stochastic.json', ...fx('resampling/permutation-studentized')] },
 
+  { id: 'bayes-conjugate', engine: 'bayes-conjugate-engine', fixtures: fx('bayes/conjugate') },
+
   { id: 'kano-classification', engine: 'kano-engine', fixtures: ['kano/classification.json'] },
   { id: 'kano-aggregation', engine: 'kano-engine', fixtures: ['kano/aggregation.json', ...fx('kano/aggregation-published')] },
 

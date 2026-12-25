@@ -168,6 +168,50 @@
         "de": "Warum die Prüfgröße durch ihren Standardfehler geteilt wird.",
         "en": "Why the statistic is divided by its standard error."
       }
+    },
+    {
+      "id": "gelman-2013",
+      "type": "book",
+      "author": [
+        {
+          "family": "Gelman",
+          "given": "A."
+        },
+        {
+          "family": "Carlin",
+          "given": "J. B."
+        },
+        {
+          "family": "Stern",
+          "given": "H. S."
+        },
+        {
+          "family": "Dunson",
+          "given": "D. B."
+        },
+        {
+          "family": "Vehtari",
+          "given": "A."
+        },
+        {
+          "family": "Rubin",
+          "given": "D. B."
+        }
+      ],
+      "title": "Bayesian Data Analysis",
+      "edition": "3",
+      "publisher": "CRC Press",
+      "issued": {
+        "date-parts": [
+          [
+            2013
+          ]
+        ]
+      },
+      "note": {
+        "de": "Normal-Normal-Modell der Bayes-Ansicht mit bekannter Streuung.",
+        "en": "Normal-normal model of the Bayes view with known spread."
+      }
     }
   ]
 }

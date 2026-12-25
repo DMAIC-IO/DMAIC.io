@@ -9,6 +9,7 @@ import { parseNumber, roundTo } from '../../../core/number-format.js';
 import { from0, from1_0 } from './migrations.js';
 import { analyze } from './analyze.js';
 import { permutationHash, readPermutation } from './permutation.js';
+import { analyzeBayes } from './bayes.js';
 import { readColumn, columnLabel, numericValues } from '../../../core/source-columns.js';
 import histogramChart from '../../../widgets/histogram-chart/schema.js';
 import probabilityPlotChart from '../../../widgets/probability-plot-chart/schema.js';
@@ -63,6 +64,10 @@ export const State = defineModel({
       smallestP: number({ nullable: true }),
       studentized: boolean(),
     }, { nullable: true, keysOf: 'PermutationSummary', apiWrite: false }),
+    bayesView: boolean(),
+    bayesPrior: oneOf(['sceptical', 'weak', 'wide'], { default: 'weak' }),
+    bayesSigma: number({ nullable: true, exclusiveMin: 0 }),
+    bayesChart: scatterChart.edits({ label: 'bayesChartTitle' }),
     residFittedChart: scatterChart.edits({ label: 'residualsVsFitted' }),
     residProbChart: probabilityPlotChart.edits({ label: 'residualsNormalPlot' }),
     residHistChart: histogramChart.edits({ label: 'residualsHistogram' }),
@@ -107,6 +112,23 @@ export const State = defineModel({
         on, alpha: this.alpha,
         hash: main ? permutationHash(permutationInput(this, src)) : null,
         mainDecision: main ? main.decision : null,
+      });
+    },
+    /**
+     * The Bayes view of the mean tests: posterior, credible interval and the
+     * probabilities on both sides of the reference, under every prior.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
+     * @param {{ result: import('./analyze.js').Analysis }} d
+     * @this {import('./model.types.js').StateModel}
+     * @returns {import('./bayes.js').BayesResult}
+     */
+    bayes(src, d) {
+      const on = this.bayesView;
+      return analyzeBayes({
+        on, category: this.category, testType: this.testType, equalVariances: this.equalVariances,
+        alpha: this.alpha, target: resolveTarget(this), prior: this.bayesPrior, sigma: this.bayesSigma,
+        samples: on && d.result?.status === 'ok' ? samplesOf(this, src) : null,
       });
     },
   },

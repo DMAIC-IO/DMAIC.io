@@ -97,6 +97,7 @@ async function importAndRestore(file) {
  * releases that added them and the restored values.
  */
 const ADDED_WITHOUT_BUMP = {
+  'attribute-test': [{ since: '2.15.0', fields: { bayesView: false, bayesPrior: 'uniform', bayesChart: {} } }],
   brainwriting: [{ since: '2.14.0', fields: { pointsPerPerson: 5, groups: [], voterId: '', sort: 'entry' } }],
   fmea: [{ since: '2.14.0', fields: { elements: [] } }],
   'data-transformation': [{ since: '2.13.0', fields: { shiftRows: 1 } }],
@@ -104,7 +105,7 @@ const ADDED_WITHOUT_BUMP = {
   'process-capability': [{ since: '2.13.0', fields: { locationChart: {}, dispersionChart: {} } }],
   'hypothesis-test': [
     { since: '2.13.0', fields: { spreadChart: {} } },
-    { since: '2.15.0', fields: { permutationCheck: false, permutationB: 10000, permutationSeed: 42, permutationResult: null } },
+    { since: '2.15.0', fields: { permutationCheck: false, permutationB: 10000, permutationSeed: 42, permutationResult: null, bayesView: false, bayesPrior: 'weak', bayesSigma: null, bayesChart: {} } },
   ],
   'xy-plot': [{ since: '2.12.0', fields: { fitLine: false } }],
   'glm-regression': [{ since: '2.12.0', fields: { probabilityEdits: {} } }],

@@ -248,5 +248,28 @@
       "pYates": "p-Wert des Yates-korrigierten χ² mit einem Freiheitsgrad, nur bei einer 2 × 2-Tafel.",
       "pFisher": "p-Wert des Fisher-exakten Tests, nur bei einer 2 × 2-Tafel. Als einzige Kennzahl folgt er der gewählten Alternativhypothese; bei einseitiger Alternative nennt die Beschriftung die Richtung."
     }
-  }
+  },
+  "sectionBayes": "Bayes-Ansicht",
+  "bayesView": "Bayes-Ansicht",
+  "bayesPrior": "Vorannahme (Prior)",
+  "bayesPriorSceptical": "Skeptisch",
+  "bayesMean": "Posterior-Mittelwert {parameter}",
+  "bayesMeanShort": "Mittelwert",
+  "bayesInterval": "{level} %-Glaubwürdigkeitsintervall",
+  "bayesIntervalShort": "Glaubwürdigkeitsintervall",
+  "bayesPGreater": "P (größer)",
+  "bayesChartTitle": "Posterior-Verteilung",
+  "bayesDensity": "Dichte",
+  "bayesPriorCurve": "Vorannahme",
+  "bayesPosteriorCurve": "Posterior",
+  "bayesPriorsAgree": "Alle drei Vorannahmen führen zum selben Bild. Die Daten tragen das Ergebnis.",
+  "bayesPriorsDiffer": "Das Ergebnis hängt spürbar von der Vorannahme ab. Die Daten allein entscheiden es noch nicht.",
+  "bayesPriorUniform": "Gleichverteilt",
+  "bayesPriorJeffreys": "Jeffreys",
+  "bayesShapes": "Verteilung",
+  "bayesProportion": "Anteil",
+  "bayesLower": "untere Grenze",
+  "bayesUpper": "obere Grenze",
+  "bayesPosteriorGroup": "Posterior {group}",
+  "bayesAssumption": "Annahme: unabhängige Versuche mit gleichbleibender Wahrscheinlichkeit."
 }

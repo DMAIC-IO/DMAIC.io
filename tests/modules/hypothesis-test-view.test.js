@@ -296,8 +296,8 @@ suite('hypothesis-test: Viewmodel im Browser', () => {
   test('Vorlage: jede Tabelle sitzt in ihrem x-table-export', async () => {
     const html = await (await fetch(new URL(`../../${TPL_KEY}`, import.meta.url), { cache: 'no-cache' })).text();
     // One shared normality block serves the μ/σ² and the equivalence result.
-    const names = ['normalityTableExport', 'anovaTableExport', 'groupTableExport', 'pairwiseTableExport',
-      'equivalenceTableExport'];
+    const names = ['normalityTableExport', 'anovaTableExport', 'groupTableExport', 'bayesTableExport',
+      'pairwiseTableExport', 'equivalenceTableExport'];
     assertEqual((html.match(/<table/g) || []).length, names.length);
     assertEqual((html.match(/x-table-export=/g) || []).length, names.length);
     let last = -1;
@@ -461,7 +461,7 @@ suite('hypothesis-test: reine Getter des Viewmodels', () => {
 suite('hypothesis-test: permutation check in the view model', () => {
   const sheets = { ws1: sheetWith(A, B, C) };
   /** With a version: the migration of an unversioned state keeps only the old fields. @param {object} [patch] */
-  const on = (patch = {}) => ({ version: '1.1', ...twoSamples(), permutationCheck: true, ...patch });
+  const on = (patch = {}) => ({ _schema: { version: '1.1' }, ...twoSamples(), permutationCheck: true, ...patch });
 
   test('blocked while off, for variances and without a result', async () => {
     const reason = async (model) => (await (await mount(model, sheets)).vm()._asyncTaskHost.start('permute', {})).reason;

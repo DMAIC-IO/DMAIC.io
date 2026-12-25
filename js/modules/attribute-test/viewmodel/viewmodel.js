@@ -19,6 +19,9 @@ import descriptor from '../module.js';
 import { State, MIN_DIM, showsDirection } from '../domain/model.js';
 import { analyze } from '../domain/analyze.js';
 import { present, hypotheses } from './present.js';
+import { presentBayes, bayesChart } from './present-bayes.js';
+import { bayesTable } from '../domain/tables.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 
 /** @typedef {import('../domain/analyze.js').Analysis} Analysis */
 
@@ -45,6 +48,8 @@ export default createModule({
   view(ctx) {
     /** Anzeige je Rechnung und Sprache, einmal gebaut. */
     const shown = new WeakMap();
+    /** Config of the posterior curve per Bayes result, built once. */
+    const curves = new WeakMap();
     /**
      * Der Name einer gewählten Spalte; leer ohne Bezug.
      * @param {any} ref @returns {string}
@@ -115,6 +120,32 @@ export default createModule({
       get tableCols() { return this.shown?.table?.cols ?? []; },
       /** Zeilen der Kreuztabelle. */
       get tableRows() { return this.shown?.table?.rows ?? []; },
+
+      /** The Bayes view is offered: one or two proportions. */
+      get showBayes() { return this.isKind('one') || this.isKind('two'); },
+      /** The settings of the Bayes view. */
+      get showBayesSettings() { return this.showBayes && this.model.bayesView; },
+      /**
+       * The Bayes view as texts; null while there is nothing to show.
+       * @returns {import('./present-bayes.js').BayesDisplay|null}
+       */
+      get bayesDisplay() { return presentBayes(this.bayes, this.model, this.t, ctx.i18n.getLanguage()); },
+      /** Config of the posterior curve; null while there is nothing to show. */
+      get bayesChartConfig() {
+        const b = this.bayes;
+        if (b?.status !== 'ok') return null;
+        const lang = ctx.i18n.getLanguage();
+        const hit = curves.get(b);
+        if (hit && hit.lang === lang) return hit.value;
+        const value = bayesChart(b, this.t);
+        curves.set(b, { lang, value });
+        return value;
+      },
+      /**
+       * Export descriptor of the results per prior, raw values; null unless shown.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      bayesTableExport() { return linkable(bayesTable(this.bayes, this.t), { table: 'bayes', params: {} }); },
 
       /**
        * Die Bezeichnungen der McNemar-Tafel: eigene, sonst im Spaltenmodus die

@@ -11,7 +11,7 @@
  * Arbeitsblatt.
  */
 import {
-  defineModel, command, text, number, boolean, oneOf, object, list, columnRef, index,
+  defineModel, command, text, number, boolean, oneOf, object, list, columnRef, index, hasChartSettings,
 } from '../../../core/model.js';
 import { roundTo } from '../../../core/number-format.js';
 import { requireForm } from '../../../core/validate.js';
@@ -19,6 +19,8 @@ import { from0 } from './migrations.js';
 import { analyze, eventOptionsOf } from './analyze.js';
 import { toReadResult } from './format.js';
 import { effectiveEvent } from './event.js';
+import { analyzeBayes } from './bayes.js';
+import scatterChart from '../../../widgets/scatter-chart/schema.js';
 
 /** @typedef {import('./report.js').Result} Result */
 
@@ -114,6 +116,9 @@ export class State extends defineModel({
       after: columnRef({ minCount: 2 }),
     }),
     eventValue: text({ nullable: true }),
+    bayesView: boolean(),
+    bayesPrior: oneOf(['uniform', 'jeffreys', 'sceptical'], { default: 'uniform' }),
+    bayesChart: scatterChart.edits({ label: 'bayesChartTitle' }),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),
@@ -149,6 +154,7 @@ export class State extends defineModel({
       }
       if (showsDirection(m, src)) params.push('direction');
       if (isKind(m, 'two')) params.push('pooled');
+      if (m.bayesView && (isKind(m, 'one') || isKind(m, 'two'))) params.push('bayesView', 'bayesPrior');
       return params;
     },
     /**
@@ -207,6 +213,17 @@ export class State extends defineModel({
       const a = analyze(this, src);
       if (a.status === 'ok') return toReadResult(a.report);
       return { status: 'insufficient', reason: a.reason, hint: a.hint, message: t(a.reason) };
+    },
+    /**
+     * The Bayes view of the tests on one and two proportions: posterior,
+     * credible interval and probabilities, under every prior.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
+     * @this {import('./model.types.js').StateModel}
+     * @returns {import('./bayes.js').BayesResult}
+     */
+    bayes(src) {
+      return analyzeBayes(this, this.bayesView ? analyze(this, src) : null);
     },
   },
   invariants: {
@@ -317,7 +334,8 @@ export class State extends defineModel({
       || (filled(s.diff0) && s.diff0 !== 0)
       || s.table.counts.some((row) => row.some(filled))
       || s.pairs.counts.some((row) => row.some(filled))
-      || Object.values(this.colRefs).some(Boolean);
+      || Object.values(this.colRefs).some(Boolean)
+      || hasChartSettings(this);
   }
 }
 

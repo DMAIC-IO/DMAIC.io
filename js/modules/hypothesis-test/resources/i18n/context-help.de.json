@@ -66,6 +66,21 @@
     },
     "permutation": {
       "help": "Der Permutationstest neben dem Haupttest: Stand, p-Wert, Zahl der Permutationen und ob er zur selben Entscheidung kommt."
+    },
+    "bayesView": {
+      "help": "Schaltet die Bayes-Ansicht neben dem Haupttest ein, vorbelegt aus. Nur bei Mittelwerten mit einer Stichprobe, zwei Stichproben oder Paaren wirksam; der Haupttest ändert sich dadurch nicht."
+    },
+    "bayesPrior": {
+      "help": "Die Vorannahme über den Effekt, eine Normalverteilung um „kein Unterschied“. Ihre Streuung ist ein Vielfaches der Streuung der Werte: „sceptical“ 0,5, „weak“ 1 (vorbelegt), „wide“ 10. Die Tabelle zeigt immer alle drei."
+    },
+    "bayesSigma": {
+      "help": "Die bekannte Streuung σ des Prozesses in der Einheit der Messwerte, größer als 0; leer heißt: Streuung der Stichprobe. Bei zwei Stichproben gilt sie für beide, bei Paaren ist es die Streuung der Differenzen."
+    },
+    "bayesChart": {
+      "help": "Anpassungen des Diagramms der Posterior-Verteilung."
+    },
+    "bayes": {
+      "help": "Die Bayes-Ansicht der Mittelwerttests: Posterior, Glaubwürdigkeitsintervall und Wahrscheinlichkeiten, auch je Vorannahme."
     }
   },
   "actions": {
@@ -231,6 +246,33 @@
       "permutations": "Zahl der gerechneten Permutationen: „exakt“, wenn alle möglichen aufgezählt wurden, „Monte Carlo“ bei zufälligen.",
       "smallestP": "Der kleinste p-Wert, den die Aufzählung bei diesen Daten ergeben kann; leer bei zufälligen Permutationen. Liegt er nicht unter α, kann der Test H₀ nie ablehnen.",
       "studentized": "Die Prüfgröße, die für jede Permutation neu berechnet wird. Wahr heißt nach Welch durch den Standardfehler geteilt: So hält der Test α auch bei ungleichen Varianzen näherungsweise ein. Mit „Gleiche Varianzen annehmen“ ist es die Mittelwertdifferenz bzw. Fishers F."
+    },
+    "BayesResult": {
+      "status": "Stand: „off“ (ausgeschaltet), „unavailable“ (für diese Testart nicht angeboten), „insufficient“ (der Haupttest hat noch kein Ergebnis) oder „ok“.",
+      "prior": "Die gewählte Vorannahme.",
+      "reference": "Der Vergleichswert: μ₀ bei einer Stichprobe, μ_d₀ bei Paaren, 0 bei zwei Stichproben.",
+      "estimate": "Der Schätzwert aus den Daten allein: Mittelwert, mittlere Differenz oder Differenz der Mittelwerte.",
+      "standardError": "Standardfehler des Schätzwerts; das Modell behandelt ihn als bekannt.",
+      "level": "Wahrscheinlichkeit des Glaubwürdigkeitsintervalls, 1 − α.",
+      "mean": "Mittelwert der Posterior-Verteilung. Er liegt zwischen dem Schätzwert der Daten und dem Vergleichswert; je mehr Daten, desto näher am Schätzwert.",
+      "sd": "Standardabweichung der Posterior-Verteilung.",
+      "lower": "Glaubwürdigkeitsintervall: Der Parameter liegt unter Modell und Vorannahme mit der genannten Wahrscheinlichkeit darin. Es ist immer zweiseitig, unabhängig von der Testrichtung.",
+      "upper": "Obere Grenze des Glaubwürdigkeitsintervalls.",
+      "pGreater": "Wahrscheinlichkeit, dass der Parameter über dem Vergleichswert liegt, bei zwei Stichproben also μ₁ über μ₂. Anders als der p-Wert ist das eine Aussage über den Parameter, gegeben Modell und Vorannahme.",
+      "pLess": "Wahrscheinlichkeit, dass der Parameter unter dem Vergleichswert liegt; beide Wahrscheinlichkeiten ergeben zusammen 1.",
+      "priorSd": "Standardabweichung τ der gewählten Vorannahme.",
+      "tWidening": "Um welchen Anteil das t-Intervall derselben Daten breiter wäre, zum Beispiel 0,15 für 15 %; leer bei eingegebener Streuung σ.",
+      "priorsAgree": "Wahr, wenn alle Vorannahmen zum selben Bild führen: Die Wahrscheinlichkeiten unterscheiden sich um weniger als 5 Prozentpunkte, und der Vergleichswert liegt in allen Intervallen oder in keinem.",
+      "sensitivity": "Das Ergebnis unter jeder Vorannahme."
+    },
+    "BayesRow": {
+      "prior": "Die Vorannahme der Zeile; die gewählte ist fett.",
+      "priorSd": "Standardabweichung τ der Vorannahme in der Einheit der Messwerte: 0,5-, 1- oder 10-mal die Streuung.",
+      "mean": "Mittelwert der Posterior-Verteilung unter dieser Vorannahme.",
+      "lower": "Glaubwürdigkeitsintervall unter dieser Vorannahme.",
+      "upper": "Obere Grenze des Glaubwürdigkeitsintervalls.",
+      "pGreater": "Wahrscheinlichkeit, unter dieser Vorannahme über dem Vergleichswert zu liegen.",
+      "pLess": "Wahrscheinlichkeit, unter dieser Vorannahme unter dem Vergleichswert zu liegen."
     }
   }
 }

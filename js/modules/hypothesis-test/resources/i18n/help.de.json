@@ -160,6 +160,40 @@
         }
       ]
     },
+    "bayes": {
+      "title": "Bayes-Ansicht",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "Der p-Wert sagt nicht, wie wahrscheinlich ein Unterschied ist. Die Bayes-Ansicht beantwortet genau diese Frage: Sie verbindet eine Vorannahme (Prior) mit den Daten zur Posterior-Verteilung und liest daraus ab, mit welcher Wahrscheinlichkeit μ₁ über μ₂ oder μ über dem Zielwert liegt. Es gibt sie für eine Stichprobe, zwei Stichproben und Paare; sie ist zunächst ausgeschaltet und ändert den Haupttest nicht."
+        },
+        {
+          "type": "definition",
+          "term": "Das Ergebnis lesen",
+          "content": "P(μ₁ > μ₂) = 0,97 heißt: Unter Modell und Vorannahme liegt μ₁ mit 97 % Wahrscheinlichkeit über μ₂. Im 95 %-Glaubwürdigkeitsintervall liegt der Unterschied mit 95 % Wahrscheinlichkeit. Ob er groß genug ist, um zu handeln, sagt das Intervall, nicht die Wahrscheinlichkeit."
+        },
+        {
+          "type": "definition",
+          "term": "Annahme: bekannte Streuung",
+          "content": "Das Modell (Normal-Normal) behandelt die Streuung als bekannt und setzt dafür die der Stichprobe ein. Deren eigene Unsicherheit fehlt, deshalb ist das Intervall bei wenigen Werten zu schmal. Der Hinweis unter den Kennzahlen nennt, um wie viel. Ist die Streuung des Prozesses aus langer Erfahrung bekannt, gehört sie in das Feld „Bekannte Streuung σ“; dann entfällt dieser Mangel."
+        },
+        {
+          "type": "definition",
+          "term": "Annahme: Normalverteilung des Mittelwerts",
+          "content": "Bei normalverteilten Werten gilt sie genau, sonst näherungsweise und umso besser, je mehr Werte vorliegen. Wählt der Haupttest wegen schiefer, kleiner Stichproben einen Rangtest, ist auch die Bayes-Ansicht mit Vorsicht zu lesen."
+        },
+        {
+          "type": "definition",
+          "term": "Die drei Vorannahmen",
+          "content": "Alle liegen um „kein Unterschied“ und unterscheiden sich in der Breite: skeptisch 0,5-mal, schwach informativ 1-mal, weit 10-mal die Streuung der Werte. Weil die Breite aus denselben Daten stammt, passt sie zu jeder Einheit; mit eingegebenem σ richtet sie sich danach. Eigene Werte sind nicht vorgesehen, und die Tabelle zeigt immer alle drei: So lässt sich kein Ergebnis über die Vorannahme schönrechnen."
+        },
+        {
+          "type": "definition",
+          "term": "Wenn die Vorannahmen sich widersprechen",
+          "content": "Dann reichen die Daten noch nicht. Mehr Werte erheben, statt die passende Vorannahme zu wählen."
+        }
+      ]
+    },
     "pitfalls": {
       "title": "Stolperfallen",
       "blocks": [

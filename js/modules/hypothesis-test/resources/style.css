@@ -467,3 +467,16 @@
 }
 
 .hyptest__progress { flex: 1; }
+
+/* Bayes view; upper case would turn μ into M. */
+.hyptest__bayes-metrics .hyptest__metric-label { text-transform: none; }
+
+.hyptest__bayes-chart {
+  height: 280px;
+  min-width: 0;
+  margin: var(--spacing-sm) 0;
+}
+
+.hyptest__bayes-note { color: var(--color-text-secondary); }
+
+.hyptest__bayes-chosen td { font-weight: 600; }

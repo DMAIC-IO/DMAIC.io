@@ -1,0 +1,261 @@
+{
+  "algorithm_id": "bayes-conjugate",
+  "generated_with": {
+    "R": "4.6.2",
+    "RBesT": "1.12.2"
+  },
+  "generated_at": "2026-12-25T00:00:00Z",
+  "generator_script": "tools/fixture-generator/bayes_conjugate_reference.R",
+  "tolerances": {
+    "default": {
+      "relative": 1e-10,
+      "absolute": 1e-11
+    }
+  },
+  "test_cases": [
+    {
+      "id": "normal_weak_prior",
+      "evidence": { "kind": "r", "source": "R package RBesT 1.12.2, postmix, qmix, pmix and pmixdiff (tools/fixture-generator/bayes_conjugate_reference.R)", "retrieved_at": "2026-12-25" },
+      "tier": "standard",
+      "description": "Ten values, prior scale equal to s",
+      "inputs": {
+        "kind": "normal",
+        "estimate": 1.3,
+        "se": 0.66407830863536,
+        "tau": 2.1,
+        "level": 0.95
+      },
+      "expected": {
+        "mean": 1.18181818181818,
+        "sd": 0.633173823613304,
+        "lower": -0.0591797084174099,
+        "upper": 2.42281607205377,
+        "pGreater": 0.96901419408613
+      }
+    },
+    {
+      "id": "beta_uniform_prior",
+      "evidence": { "kind": "r", "source": "R package RBesT 1.12.2, postmix, qmix, pmix and pmixdiff (tools/fixture-generator/bayes_conjugate_reference.R)", "retrieved_at": "2026-12-25" },
+      "tier": "standard",
+      "description": "8 of 50, uniform prior, against 0.1",
+      "inputs": {
+        "kind": "beta",
+        "x": 8,
+        "n": 50,
+        "a": 1,
+        "b": 1,
+        "reference": 0.1,
+        "level": 0.95
+      },
+      "expected": {
+        "mean": 0.173076923076923,
+        "sd": 0.0519653915629028,
+        "lower": 0.0840086998031613,
+        "upper": 0.285876286731559,
+        "pGreater": 0.935705006493587
+      }
+    },
+    {
+      "id": "difference_uniform_prior",
+      "evidence": { "kind": "r", "source": "R package RBesT 1.12.2, postmix, qmix, pmix and pmixdiff (tools/fixture-generator/bayes_conjugate_reference.R)", "retrieved_at": "2026-12-25" },
+      "tier": "standard",
+      "description": "8 of 50 against 3 of 50",
+      "inputs": {
+        "kind": "betaDifference",
+        "x1": 8,
+        "n1": 50,
+        "x2": 3,
+        "n2": 50,
+        "a": 1,
+        "b": 1,
+        "level": 0.95
+      },
+      "expected": {
+        "lower": -0.0264201929015267,
+        "upper": 0.224653018166714,
+        "pGreater": 0.939129557921857
+      }
+    },
+    {
+      "id": "normal_sceptical_prior",
+      "tier": "standard",
+      "description": "Prior as narrow as the standard error, negative effect",
+      "inputs": {
+        "kind": "normal",
+        "estimate": -0.42,
+        "se": 0.3,
+        "tau": 0.3,
+        "level": 0.9
+      },
+      "expected": {
+        "mean": -0.21,
+        "sd": 0.212132034355964,
+        "lower": -0.558926146103002,
+        "upper": 0.138926146103002,
+        "pGreater": 0.161099403081291
+      }
+    },
+    {
+      "id": "normal_wide_prior",
+      "tier": "standard",
+      "description": "Almost no prior information",
+      "inputs": {
+        "kind": "normal",
+        "estimate": 12.5,
+        "se": 0.8,
+        "tau": 80,
+        "level": 0.99
+      },
+      "expected": {
+        "mean": 12.4987501249875,
+        "sd": 0.79996000299975,
+        "lower": 10.4381897075937,
+        "upper": 14.5593105423813,
+        "pGreater": 1
+      }
+    },
+    {
+      "id": "beta_zero_events_jeffreys",
+      "tier": "standard",
+      "description": "0 of 30, Jeffreys prior, against 0.02",
+      "inputs": {
+        "kind": "beta",
+        "x": 0,
+        "n": 30,
+        "a": 0.5,
+        "b": 0.5,
+        "reference": 0.02,
+        "level": 0.95
+      },
+      "expected": {
+        "mean": 0.0161290322580645,
+        "sd": 0.0222688730185227,
+        "lower": 1.62318612234644e-05,
+        "upper": 0.0796781738172599,
+        "pGreater": 0.268905335470388
+      }
+    },
+    {
+      "id": "beta_all_events",
+      "tier": "standard",
+      "description": "20 of 20, uniform prior",
+      "inputs": {
+        "kind": "beta",
+        "x": 20,
+        "n": 20,
+        "a": 1,
+        "b": 1,
+        "reference": 0.9,
+        "level": 0.95
+      },
+      "expected": {
+        "mean": 0.954545454545455,
+        "sd": 0.0434333220866327,
+        "lower": 0.83890238478092,
+        "upper": 0.998795116551636,
+        "pGreater": 0.890581010868488
+      }
+    },
+    {
+      "id": "beta_sceptical",
+      "tier": "standard",
+      "description": "2 of 80, prior worth ten trials around 0.05",
+      "inputs": {
+        "kind": "beta",
+        "x": 2,
+        "n": 80,
+        "a": 0.5,
+        "b": 9.5,
+        "reference": 0.05,
+        "level": 0.9
+      },
+      "expected": {
+        "mean": 0.0277777777777778,
+        "sd": 0.0172270464707234,
+        "lower": 0.00646914680511198,
+        "upper": 0.0608000797660108,
+        "pGreater": 0.106981159286873
+      }
+    },
+    {
+      "id": "difference_zero_events_jeffreys",
+      "tier": "standard",
+      "description": "0 of 40 against 4 of 40, Jeffreys prior",
+      "inputs": {
+        "kind": "betaDifference",
+        "x1": 0,
+        "n1": 40,
+        "x2": 4,
+        "n2": 40,
+        "a": 0.5,
+        "b": 0.5,
+        "level": 0.95
+      },
+      "expected": {
+        "lower": -0.211290371755109,
+        "upper": -0.0120888243907313,
+        "pGreater": 0.0131669262392233
+      }
+    },
+    {
+      "id": "difference_unequal_n",
+      "tier": "standard",
+      "description": "Small against large sample",
+      "inputs": {
+        "kind": "betaDifference",
+        "x1": 3,
+        "n1": 12,
+        "x2": 180,
+        "n2": 1500,
+        "a": 1,
+        "b": 1,
+        "level": 0.95
+      },
+      "expected": {
+        "lower": -0.0304013680826305,
+        "upper": 0.418113993428964,
+        "pGreater": 0.937543955674748
+      }
+    },
+    {
+      "id": "difference_large_n",
+      "tier": "standard",
+      "description": "2 percent against 1.7 percent, 10000 each",
+      "inputs": {
+        "kind": "betaDifference",
+        "x1": 200,
+        "n1": 10000,
+        "x2": 170,
+        "n2": 10000,
+        "a": 1,
+        "b": 1,
+        "level": 0.95
+      },
+      "expected": {
+        "lower": -0.000739377673123732,
+        "upper": 0.0067520476978751,
+        "pGreater": 0.942102583153288
+      }
+    },
+    {
+      "id": "difference_small_shapes",
+      "tier": "standard",
+      "description": "0 of 5 against 0 of 9, shapes below 1",
+      "inputs": {
+        "kind": "betaDifference",
+        "x1": 0,
+        "n1": 5,
+        "x2": 0,
+        "n2": 9,
+        "a": 0.5,
+        "b": 0.5,
+        "level": 0.9
+      },
+      "expected": {
+        "lower": -0.1410494575527,
+        "upper": 0.268425214644557,
+        "pGreater": 0.588828702813631
+      }
+    }
+  ]
+} 

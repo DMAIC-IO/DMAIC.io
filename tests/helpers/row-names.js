@@ -20,6 +20,7 @@ const SERIES = { stats: ['series'] };
  */
 export const ROW_NAMES = {
   'attribute-capability': { figures: ['figure'] },
+  'attribute-test': { bayes: ['prior'] },
   bar: { stats: ['category', 'category,group'] },
   boxplot: SERIES,
   'distribution-fit': { ranking: ['distribution,test'] },
@@ -29,7 +30,7 @@ export const ROW_NAMES = {
   heatmap: { stats: ['level'] },
   histogram: SERIES,
   'hypothesis-test': {
-    normality: ['sample,test'], anova: ['source'], groups: ['group'], pairwise: ['sample'], equivalence: [''],
+    normality: ['sample,test'], anova: ['source'], groups: ['group'], pairwise: ['sample'], equivalence: [''], bayes: ['prior'],
   },
   'individual-value-plot': SERIES,
   kano: { result: ['item'] },

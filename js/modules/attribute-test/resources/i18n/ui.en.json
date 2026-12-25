@@ -248,5 +248,28 @@
       "pYates": "p-value of the Yates-corrected χ² with one degree of freedom, only for a 2 × 2 table.",
       "pFisher": "p-value of Fisher's exact test, only for a 2 × 2 table. It is the only figure that follows the chosen alternative hypothesis; with a one-sided alternative the label names the direction."
     }
-  }
+  },
+  "sectionBayes": "Bayes view",
+  "bayesView": "Bayes view",
+  "bayesPrior": "Prior",
+  "bayesPriorSceptical": "Sceptical",
+  "bayesMean": "Posterior mean {parameter}",
+  "bayesMeanShort": "Mean",
+  "bayesInterval": "{level}% credible interval",
+  "bayesIntervalShort": "Credible interval",
+  "bayesPGreater": "P (greater)",
+  "bayesChartTitle": "Posterior distribution",
+  "bayesDensity": "Density",
+  "bayesPriorCurve": "Prior",
+  "bayesPosteriorCurve": "Posterior",
+  "bayesPriorsAgree": "All three priors lead to the same picture. The data carry the result.",
+  "bayesPriorsDiffer": "The result depends noticeably on the prior. The data alone do not settle it yet.",
+  "bayesPriorUniform": "Uniform",
+  "bayesPriorJeffreys": "Jeffreys",
+  "bayesShapes": "Distribution",
+  "bayesProportion": "Proportion",
+  "bayesLower": "lower limit",
+  "bayesUpper": "upper limit",
+  "bayesPosteriorGroup": "Posterior {group}",
+  "bayesAssumption": "Assumption: independent trials with a constant probability."
 }
