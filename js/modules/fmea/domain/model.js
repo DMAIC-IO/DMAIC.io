@@ -12,7 +12,9 @@
  *
  * Optional steps before the failure analysis: `elements` is the structure tree
  * (structure.js) with the functions of each element; a risk refers to one
- * function by `functionId`. They never influence a rating.
+ * function by `functionId`. The failure net links its effect to a function of
+ * the element above (`effectFunctionId`) and its cause to one of an element
+ * below (`causeFunctionId`). None of them influences a rating.
  *
  * Gespeichert: `{ _schema, method, fmeaType, risks, elements, scales, collapsed, burndownEdits }`.
  */
@@ -28,19 +30,22 @@ import scatterChart from '../../../widgets/scatter-chart/schema.js';
 import { from0, from1_0 } from './migrations.js';
 import { SCALE_KEYS } from './scales.js';
 import { withSteps } from './process-steps.js';
-import { functionList, functionIds, findFunction, subtreeIds, reachesTop } from './structure.js';
+import { functionList, functionIds, findFunction, neighbourFunctions, subtreeIds, reachesTop } from './structure.js';
 import {
   rating, rpn, projRpn, apRating, msrRating, isMsr, SPECIAL_CHARS,
 } from './rating.js';
 
 /** Die Felder eines Risikos, die `setRiskValue` schreibt. */
 export const RISK_FIELDS = Object.freeze(['step', 'failureMode', 'effect', 'cause', 'prevention',
-  'control', 'monitoring', 'systemResponse', 'specialChar', 'justification', 'sev', 'occ', 'det', 'freq', 'mon', 'functionId']);
+  'control', 'monitoring', 'systemResponse', 'specialChar', 'justification', 'sev', 'occ', 'det', 'freq', 'mon', 'functionId',
+  'effectFunctionId', 'causeFunctionId']);
 /** Die Felder einer Maßnahme, die `setActionValue` schreibt. */
 export const ACTION_FIELDS = Object.freeze(['text', 'resp', 'date', 'done', 'deltaS', 'deltaO', 'deltaD', 'deltaF', 'deltaM']);
 
 /** Risk fields that hold a rating 1–10 or `null`. */
 const RATING_FIELDS = ['sev', 'occ', 'det', 'freq', 'mon'];
+/** Risk fields that name a function: the failure itself, its effect and its cause. */
+const LINK_FIELDS = /** @type {const} */ (['functionId', 'effectFunctionId', 'causeFunctionId']);
 /** Action fields that hold a reduction 0–9. */
 const DELTA_FIELDS = ['deltaS', 'deltaO', 'deltaD', 'deltaF', 'deltaM'];
 
@@ -100,6 +105,20 @@ function functionOf(m, functionId, param = 'functionId') {
   return /** @type {NonNullable<ReturnType<typeof findFunction>>} */ (findFunction(m.elements, functionId));
 }
 
+/**
+ * Rejects a link of the failure net to another level. The value a risk has
+ * already is accepted: it may stem from before its element was moved.
+ * @param {any} m @param {any} risk
+ * @param {'effectFunctionId'|'causeFunctionId'} field @param {string} functionId
+ * @returns {void}
+ */
+function requireLevel(m, risk, field, functionId) {
+  const level = field === 'effectFunctionId' ? 'above' : 'below';
+  const fits = neighbourFunctions(m.elements, risk.functionId)[level].some(({ fn }) => fn.id === functionId);
+  requireForm('value', functionId, fits || risk[field] === functionId,
+    `"" or the id of a function of an element directly ${level} the element of the risk's own function (functionId)`);
+}
+
 /** A free element id. @param {ReadonlyArray<any>} elements @returns {string} */
 function newElementId(elements) {
   let id = `e${uid()}`;
@@ -108,13 +127,13 @@ function newElementId(elements) {
 }
 
 /**
- * Clears the links of all risks whose function no longer exists.
+ * Clears every link of a risk whose function no longer exists.
  * @param {ReadonlyArray<any>} risks @param {ReadonlyArray<any>} elements
  * @returns {void}
  */
 function clearDeadLinks(risks, elements) {
   const known = new Set(functionIds(elements));
-  for (const r of risks) if (r.functionId && !known.has(r.functionId)) r.functionId = '';
+  for (const r of risks) for (const key of LINK_FIELDS) if (r[key] && !known.has(r[key])) r[key] = '';
 }
 
 /**
@@ -124,6 +143,15 @@ function clearDeadLinks(risks, elements) {
  * @property {string} functionId  id of the function
  * @property {string} elementId  id of its element
  * @property {number} risks  number of risks linked to the function
+ */
+
+/**
+ * Whether the links of a risk's effect and cause fit the structure.
+ *
+ * @typedef {object} FailureLinks
+ * @property {string} riskId  id of the risk
+ * @property {boolean|null} effectFits  the function of the effect belongs to the element directly above; null without a link
+ * @property {boolean|null} causeFits  the function of the cause belongs to an element directly below; null without a link
  */
 
 /**
@@ -205,6 +233,8 @@ export const State = defineModel({
       // Text instead of `idOf`: loading drops a list entry with an invalid
       // `idOf`, and a lost link must not cost a risk (invariant riskFunctions).
       functionId: text({ optional: true }),
+      effectFunctionId: text({ optional: true }),
+      causeFunctionId: text({ optional: true }),
       actions: list(object({
         id: text(),
         text: text(),
@@ -270,7 +300,7 @@ export const State = defineModel({
       fields: ['risks', 'elements'],
       test(m) {
         const known = new Set(functionIds(m.elements));
-        return m.risks.every((/** @type {any} */ r) => !r.functionId || known.has(r.functionId));
+        return m.risks.every((/** @type {any} */ r) => LINK_FIELDS.every((key) => !r[key] || known.has(r[key])));
       },
       repair(m) { clearDeadLinks(m._v.risks, m._v.elements); },
     },
@@ -320,7 +350,7 @@ export const State = defineModel({
     setRiskValue: command({
       params: {
         riskId: idOf('risks'),
-        field: oneOf(['step', 'failureMode', 'effect', 'cause', 'prevention', 'control', 'monitoring', 'systemResponse', 'specialChar', 'justification', 'sev', 'occ', 'det', 'freq', 'mon', 'functionId']),
+        field: oneOf(['step', 'failureMode', 'effect', 'cause', 'prevention', 'control', 'monitoring', 'systemResponse', 'specialChar', 'justification', 'sev', 'occ', 'det', 'freq', 'mon', 'functionId', 'effectFunctionId', 'causeFunctionId']),
         value: unchecked({ type: 'string|number|null' }),
       },
       run({ riskId, field, value }) {
@@ -330,7 +360,10 @@ export const State = defineModel({
           clean = value === '' || value === null ? null : requireNumber('value', value, SOD_RANGE);
         } else {
           requireText('value', value);
-          if (field === 'functionId' && value !== '') functionOf(this, value, 'value');
+          if (/** @type {readonly string[]} */ (LINK_FIELDS).includes(field) && value !== '') {
+            functionOf(this, value, 'value');
+            if (field !== 'functionId') requireLevel(this, riskOf(this, riskId), field, value);
+          }
         }
         riskOf(this, riskId)[field] = clean;
       },
@@ -523,6 +556,23 @@ export const State = defineModel({
       const counts = new Map();
       for (const r of this.risks) if (r.functionId) counts.set(r.functionId, (counts.get(r.functionId) ?? 0) + 1);
       return functionList(this.elements).map(({ element, fn }) => ({ functionId: fn.id, elementId: element.id, risks: counts.get(fn.id) ?? 0 }));
+    },
+    /**
+     * Per risk whose effect or cause is linked to a function, whether the link
+     * still fits the structure; moving an element can break it.
+     *
+     * @this {import('./model.types.js').StateModel}
+     * @returns {FailureLinks[]}
+     */
+    failureNet() {
+      return this.risks.filter((r) => r.effectFunctionId || r.causeFunctionId).map((r) => {
+        const { above, below } = neighbourFunctions(this.elements, r.functionId);
+        return {
+          riskId: r.id,
+          effectFits: r.effectFunctionId ? above.some(({ fn }) => fn.id === r.effectFunctionId) : null,
+          causeFits: r.causeFunctionId ? below.some(({ fn }) => fn.id === r.causeFunctionId) : null,
+        };
+      });
     },
     /**
      * Die Burndown-Reihen der aktiven Methode; `null`, solange kein

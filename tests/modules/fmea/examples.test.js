@@ -69,9 +69,9 @@ suite('fmea: Beispiel', () => {
   test('read() ohne Option: Umfang der Risiken wie in der Altform, dazu die Ableitungen', async () => {
     const m = State.fromJSON(plain(await fetchJson(`${BASE}${FILE}`)));
     const r = plain(read(m));
-    assertDeepEqual(Object.keys(r).sort(), ['burndown', 'burndownEdits', 'elements', 'fmeaType', 'functionCoverage', 'method', 'riskRatings', 'risks', 'scales', 'stats']);
+    assertDeepEqual(Object.keys(r).sort(), ['burndown', 'burndownEdits', 'elements', 'failureNet', 'fmeaType', 'functionCoverage', 'method', 'riskRatings', 'risks', 'scales', 'stats']);
     assertDeepEqual(r.risks, { $bulk: true, kind: 'table', rowCount: 5, columns: ['id', 'step', 'failureMode', 'effect',
-      'cause', 'prevention', 'control', 'monitoring', 'systemResponse', 'specialChar', 'justification', 'sev', 'occ', 'det', 'freq', 'mon', 'functionId', 'actions'] });
+      'cause', 'prevention', 'control', 'monitoring', 'systemResponse', 'specialChar', 'justification', 'sev', 'occ', 'det', 'freq', 'mon', 'functionId', 'effectFunctionId', 'causeFunctionId', 'actions'] });
     assertEqual(r.method, 'ap');
     assertEqual(r.fmeaType, 'process');
     assertDeepEqual(r.scales, {});
@@ -83,15 +83,17 @@ suite('fmea: Beispiel', () => {
     assertEqual(JSON.stringify(risks.map((k) => [k.id, k.sev, k.occ, k.det, k.specialChar,
       k.actions.map((a) => [a.id, a.date, a.done, a.deltaS, a.deltaO, a.deltaD])])), JSON.stringify(LEGACY_RISKS));
     assertDeepEqual(Object.keys(risks[0]), ['id', 'step', 'failureMode', 'effect', 'cause', 'prevention', 'control',
-      'monitoring', 'systemResponse', 'specialChar', 'justification', 'sev', 'occ', 'det', 'freq', 'mon', 'functionId', 'actions']);
+      'monitoring', 'systemResponse', 'specialChar', 'justification', 'sev', 'occ', 'det', 'freq', 'mon', 'functionId', 'effectFunctionId', 'actions']);
     assertTrue(risks.every((k) => !('collapsed' in k)), 'collapsed bleibt außerhalb von read()');
   });
 
-  test('structure: the steps of the risks as elements, each risk linked, one function without a risk', async () => {
+  test('structure: the steps of the risks as elements, each risk linked, and its effect to the process; the levels fit', async () => {
     const m = State.fromJSON(plain(await fetchJson(`${BASE}${FILE}`)));
-    const { functionCoverage } = plain(read(m));
+    const { functionCoverage, failureNet } = plain(read(m));
     assertDeepEqual(functionCoverage.map((c) => [c.functionId, c.risks]),
-      [['fn-order', 1], ['fn-top', 1], ['fn-bake', 1], ['fn-pack', 1], ['fn-deliver', 1], ['fn-pay', 0]]);
+      [['fn-process', 0], ['fn-order', 1], ['fn-top', 1], ['fn-bake', 1], ['fn-pack', 1], ['fn-box', 0], ['fn-deliver', 1], ['fn-pay', 0]]);
+    assertDeepEqual(failureNet.map((f) => [f.riskId, f.effectFits, f.causeFits]),
+      [['r1', true, null], ['r2', true, null], ['r3', true, true], ['r4', true, null], ['r5', true, null]]);
     for (const r of m.risks) assertEqual(findFunction(m.elements, r.functionId)?.element.name, r.step, r.id);
     for (const e of m.elements) for (const f of e.functions) assertTrue(f.text !== '' && f.requirement !== '', f.id);
   });

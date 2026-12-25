@@ -60,6 +60,12 @@
       "functionId": {
         "help": "Die Funktion, gegen die dieser Fehler verstößt: Kennung einer Funktion aus der Struktur, leer ohne Zuordnung. Freiwillig; auf die Bewertung wirkt sie nicht."
       },
+      "effectFunctionId": {
+        "help": "Die Funktion eine Ebene höher, die dieser Fehler beeinträchtigt: Kennung einer Funktion des Elements direkt über dem Element von functionId, leer ohne Zuordnung. Freiwillig; auf die Bewertung wirkt sie nicht. Ändert sich die Struktur später, bleibt die Zuordnung, und die Karte sagt, wenn sie nicht mehr passt."
+      },
+      "causeFunctionId": {
+        "help": "Die Funktion eine Ebene tiefer, deren Versagen diesen Fehler verursacht: Kennung einer Funktion eines Elements direkt unter dem Element von functionId, leer ohne Zuordnung. Freiwillig; auf die Bewertung wirkt sie nicht. Ändert sich die Struktur später, bleibt die Zuordnung, und die Karte sagt, wenn sie nicht mehr passt."
+      },
       "actions": {
         "help": "Die Maßnahmen zu diesem Risiko in Tabellenreihenfolge, jede mit eigener Kennung.",
         "id": {
@@ -130,6 +136,9 @@
     "riskRatings": {
       "help": "Je Risiko in Listenreihenfolge die Risikoprioritätszahl, die Aufgabenpriorität, beide nach allen Maßnahmen und ob eine Begründung fehlt — die Werte der Abzeichen auf der Karte."
     },
+    "failureNet": {
+      "help": "Die Zuordnungen von Folge und Ursache zu Funktionen der Ebene darüber und darunter: je Risiko mit mindestens einer davon ein Eintrag, und ob jede noch zur Struktur passt."
+    },
     "functionCoverage": {
       "help": "Je Funktion die Zahl der zugeordneten Risiken, in der Reihenfolge der Strukturtabelle. 0 heißt: Zu dieser Funktion ist noch kein Fehler untersucht."
     },
@@ -180,8 +189,8 @@
       "help": "Setzt ein Feld eines Risikos.",
       "params": {
         "riskId": "Die Kennung des Risikos. Eine unbekannte Kennung ist ein Fehler.",
-        "field": "Welches Feld: step, failureMode, effect, cause, prevention, control, monitoring, systemResponse, specialChar, justification, sev, occ, det, freq, mon oder functionId; jedes ist unter fields.risks beschrieben. Jeder andere Wert ist ein Fehler.",
-        "value": "Der Wert: Text für die Textfelder; für specialChar leer, CC oder SC; für sev, occ, det, freq und mon eine ganze Zahl 1 bis 10 (auch als Zahlentext), leer oder null nimmt die Bewertung zurück. Ein Wert außerhalb ist ein Fehler. Für functionId die Kennung einer vorhandenen Funktion oder leer.",
+        "field": "Welches Feld: step, failureMode, effect, cause, prevention, control, monitoring, systemResponse, specialChar, justification, sev, occ, det, freq, mon, functionId, effectFunctionId oder causeFunctionId; jedes ist unter fields.risks beschrieben. Jeder andere Wert ist ein Fehler.",
+        "value": "Der Wert: Text für die Textfelder; für specialChar leer, CC oder SC; für sev, occ, det, freq und mon eine ganze Zahl 1 bis 10 (auch als Zahlentext), leer oder null nimmt die Bewertung zurück. Ein Wert außerhalb ist ein Fehler. Für functionId die Kennung einer vorhandenen Funktion oder leer; für effectFunctionId eine Funktion des Elements direkt darüber, für causeFunctionId eine eines Elements direkt darunter, jeweils von functionId aus gesehen, oder leer.",
         "command": "Das Kommando als ein Objekt mit riskId, field und value."
       }
     },
@@ -365,6 +374,11 @@
       "functionId": "Die Kennung der Funktion.",
       "elementId": "Die Kennung ihres Elements.",
       "risks": "Die Zahl der Risiken, die der Funktion zugeordnet sind."
+    },
+    "FailureLinks": {
+      "riskId": "Die Kennung des Risikos.",
+      "effectFits": "Wahr, wenn die Funktion der Folge zum Element direkt darüber gehört, sonst falsch; null ohne Zuordnung.",
+      "causeFits": "Wahr, wenn die Funktion der Ursache zu einem Element direkt darunter gehört, sonst falsch; null ohne Zuordnung."
     }
   }
 }

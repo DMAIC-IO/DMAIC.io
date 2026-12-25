@@ -24,6 +24,7 @@
       "freq": null,
       "mon": null,
       "functionId": "fn-order",
+      "effectFunctionId": "fn-process",
       "actions": [
         {
           "id": "a1",
@@ -69,6 +70,7 @@
       "freq": null,
       "mon": null,
       "functionId": "fn-bake",
+      "effectFunctionId": "fn-process",
       "actions": [
         {
           "id": "a1",
@@ -114,6 +116,8 @@
       "freq": null,
       "mon": null,
       "functionId": "fn-pack",
+      "effectFunctionId": "fn-process",
+      "causeFunctionId": "fn-box",
       "actions": [
         {
           "id": "a1",
@@ -159,6 +163,7 @@
       "freq": null,
       "mon": null,
       "functionId": "fn-deliver",
+      "effectFunctionId": "fn-process",
       "actions": [
         {
           "id": "a1",
@@ -204,6 +209,7 @@
       "freq": null,
       "mon": null,
       "functionId": "fn-top",
+      "effectFunctionId": "fn-process",
       "actions": []
     }
   ],
@@ -212,7 +218,13 @@
       "id": "el-process",
       "name": "Pizza-Lieferprozess",
       "parentId": "",
-      "functions": []
+      "functions": [
+        {
+          "id": "fn-process",
+          "text": "Pizza heiß, richtig und pünktlich liefern",
+          "requirement": "Mindestens 40 °C, höchstens 45 min nach der Bestellung"
+        }
+      ]
     },
     {
       "id": "el-order",
@@ -259,6 +271,18 @@
           "id": "fn-pack",
           "text": "Pizza bis zur Übergabe warm halten",
           "requirement": "Mindestens 40 °C beim Kunden"
+        }
+      ]
+    },
+    {
+      "id": "el-box",
+      "name": "Thermo-Box",
+      "parentId": "el-pack",
+      "functions": [
+        {
+          "id": "fn-box",
+          "text": "Wärme auf dem Weg zum Kunden halten",
+          "requirement": "Dichtung schließt ringsum"
         }
       ]
     },

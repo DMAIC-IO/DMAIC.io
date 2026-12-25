@@ -44,6 +44,10 @@
   "moveUp": "Move up",
   "moveDown": "Move down",
   "noFunction": "No function",
+  "functionAbove": "Function above",
+  "functionBelow": "Function below",
+  "functionAboveMisfit": "No longer fits the structure: this function does not belong to the element directly above.",
+  "functionBelowMisfit": "No longer fits the structure: this function does not belong to an element directly below.",
   "unnamedElement": "Unnamed element",
   "unnamedFunction": "Function without text",
   "noRiskYet": "No risk for this function yet",
@@ -570,14 +574,14 @@
   "csvYes": "Yes",
   "csvNo": "No",
   "confirm": {
-    "removeElement": "Delete this element? Its sub-elements and functions are deleted too. Risks stay but lose their link to the function."
+    "removeElement": "Delete this element? Its sub-elements and functions are deleted too. Risks stay but lose their links to these functions."
   },
   "invariants": {
     "riskIds": "Every risk has its own non-empty id.",
     "actionIds": "Every action of a risk has its own non-empty id.",
     "structureIds": "Every element and every function has its own non-empty id.",
     "elementTree": "The parent element (parentId) is another existing element or empty; no element lies below itself.",
-    "riskFunctions": "The function of a risk (functionId) is an existing function or empty.",
+    "riskFunctions": "The functions a risk refers to (functionId, effectFunctionId, causeFunctionId) are existing functions or empty.",
     "knownCollapsed": "Only an existing risk can be collapsed.",
     "knownScaleKeys": "Custom scale texts exist only for the cells of the supplied scales."
   }

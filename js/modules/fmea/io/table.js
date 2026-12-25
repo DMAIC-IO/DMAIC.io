@@ -6,6 +6,16 @@ import { findFunction } from '../domain/structure.js';
 import { rpn, ap, projS, projO, projD, projAp, isMsr, msrRating, projF, projM } from '../domain/rating.js';
 
 /**
+ * A function as "element: function", with a stand-in for an empty text.
+ * @param {{ element: { name: string }, fn: { text: string } }} hit
+ * @param {(key: string) => string} t translator of the module
+ * @returns {string}
+ */
+export function functionLabel({ element, fn }, t) {
+  return `${element.name || t('unnamedElement')}: ${fn.text || t('unnamedFunction')}`;
+}
+
+/**
  * The rows of an FMEA-MSR: S, F and M instead of S, O and D, monitoring and
  * system response instead of the detection control, no RPN. Same layout
  * otherwise: one row per action, risk columns and targets in the first row of
@@ -44,7 +54,8 @@ function msrRows(m, t) {
 
 /**
  * Element, function and requirement after the process step, once the FMEA has
- * elements; otherwise the rows stay as they are. The number in the first
+ * elements; otherwise the rows stay as they are. The functions above (effect)
+ * and below (cause) follow, once a risk is linked to one. The number in the first
  * column marks the first row of a risk, the other rows stay empty there.
  * @param {Array<Array<string|number>>} rows
  * @param {{ risks: ReadonlyArray<any>, elements: ReadonlyArray<any> }} m
@@ -53,12 +64,19 @@ function msrRows(m, t) {
  */
 function withStructure(rows, m, t) {
   if (m.elements.length === 0) return rows;
+  const withNet = m.risks.some((r) => r.effectFunctionId || r.causeFunctionId);
+  const label = (/** @type {string|undefined} */ functionId) => {
+    const hit = findFunction(m.elements, functionId);
+    return hit ? functionLabel(hit, t) : '';
+  };
   return rows.map((row, i) => {
-    if (i === 0) return [...row.slice(0, 2), t('element'), t('elementFunction'), t('requirement'), ...row.slice(2)];
+    if (i === 0) return [...row.slice(0, 2), t('element'), t('elementFunction'), t('requirement'),
+      ...(withNet ? [t('functionAbove'), t('functionBelow')] : []), ...row.slice(2)];
     const risk = typeof row[0] === 'number' ? m.risks[row[0] - 1] : null;
     const hit = risk && findFunction(m.elements, risk.functionId);
     const cells = hit ? [hit.element.name, hit.fn.text, hit.fn.requirement] : ['', '', ''];
-    return [...row.slice(0, 2), ...cells, ...row.slice(2)];
+    const net = withNet ? [label(risk?.effectFunctionId), label(risk?.causeFunctionId)] : [];
+    return [...row.slice(0, 2), ...cells, ...net, ...row.slice(2)];
   });
 }
 

@@ -207,6 +207,41 @@ suite('fmea structure: view', () => {
   });
 });
 
+suite('fmea failure net: view', () => {
+  const TREE = [{ ...ELEMENTS[0], functions: [FN('fl', 'Make dough')] }, ELEMENTS[1],
+    { id: 'pump', name: 'Pump', parentId: 'mix', functions: [FN('fp', 'Meter water')] }];
+  const EFFECT = 'effectFunctionId';
+  const CAUSE = 'causeFunctionId';
+  const select = (h, name) => h.card('r1').querySelector(`[name="${name}"]`);
+  const hint = (h, name) => select(h, name).parentElement.querySelector('[data-net-misfit]');
+  const labels = (h, name) => [...select(h, name).options].map((o) => o.textContent);
+
+  test('the card offers the levels above and below only where there is one', async () => {
+    const h = await mount('fn-1', saved({ elements: TREE }));
+    assertDeepEqual([shown(select(h, EFFECT)), shown(select(h, CAUSE))], [false, false]);
+    await h.enter(select(h, 'functionId'), 'f1');
+    assertDeepEqual([labels(h, EFFECT), labels(h, CAUSE)], [[tr('noFunction'), 'Line: Make dough'], [tr('noFunction'), 'Pump: Meter water']]);
+    assertDeepEqual([shown(select(h, EFFECT)), shown(select(h, CAUSE))], [true, true]);
+    await h.enter(select(h, 'functionId'), 'fp');
+    assertDeepEqual([shown(select(h, EFFECT)), shown(select(h, CAUSE))], [true, false]);
+  });
+  test('link both; a link that no longer fits stays with a hint, undo makes it fit again', async () => {
+    const h = await mount('fn-2', saved({ elements: TREE, risks: [{ ...RISK, functionId: 'f1' }] }));
+    const badge = h.badge('r1');
+    await h.enter(select(h, EFFECT), 'fl');
+    await h.enter(select(h, CAUSE), 'fp');
+    const risk = () => h.vm().model.risks[0];
+    assertDeepEqual([risk().effectFunctionId, risk().causeFunctionId, h.badge('r1')], ['fl', 'fp', badge]);
+    assertDeepEqual([shown(hint(h, EFFECT)), shown(hint(h, CAUSE))], [false, false]);
+    await h.enter(select(h, 'functionId'), 'fp');
+    assertDeepEqual([select(h, CAUSE).value, shown(hint(h, EFFECT)), shown(hint(h, CAUSE)), hint(h, CAUSE).textContent],
+      ['fp', true, true, tr('functionBelowMisfit')]);
+    await h.undo();
+    assertDeepEqual([shown(hint(h, EFFECT)), shown(hint(h, CAUSE)), select(h, CAUSE).value], [false, false, 'fp']);
+    unmountAll();
+  });
+});
+
 suite('fmea risk list: view', () => {
   const ACTION = { id: 'a1', text: 'Add sensor', resp: '', date: '', done: false, deltaS: 0, deltaO: 3, deltaD: 4 };
   const RATED = { ...RISK, det: 7, actions: [ACTION] };

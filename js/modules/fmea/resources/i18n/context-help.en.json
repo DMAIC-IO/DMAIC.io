@@ -60,6 +60,12 @@
       "functionId": {
         "help": "The function this failure violates: id of a function from the structure, empty without a link. Optional; it has no effect on the rating."
       },
+      "effectFunctionId": {
+        "help": "The function one level higher that this failure impairs: id of a function of the element directly above the element of functionId, empty without a link. Optional; it has no effect on the rating. If the structure is changed later, the link stays and the card says when it no longer fits."
+      },
+      "causeFunctionId": {
+        "help": "The function one level lower whose failure causes this one: id of a function of an element directly below the element of functionId, empty without a link. Optional; it has no effect on the rating. If the structure is changed later, the link stays and the card says when it no longer fits."
+      },
       "actions": {
         "help": "The actions for this risk in table order, each with its own id.",
         "id": {
@@ -130,6 +136,9 @@
     "riskRatings": {
       "help": "Per risk in list order the risk priority number, the action priority, both after all actions, and whether a justification is missing — the values of the badges on the card."
     },
+    "failureNet": {
+      "help": "The links of effect and cause to functions of the level above and below: one entry per risk with at least one of them, and whether each still fits the structure."
+    },
     "functionCoverage": {
       "help": "Per function the number of linked risks, in the order of the structure table. 0 means no failure of this function has been examined yet."
     },
@@ -180,8 +189,8 @@
       "help": "Sets one field of a risk.",
       "params": {
         "riskId": "The id of the risk. An unknown id is an error.",
-        "field": "Which field: step, failureMode, effect, cause, prevention, control, monitoring, systemResponse, specialChar, justification, sev, occ, det, freq, mon or functionId; each is described under fields.risks. Any other value is an error.",
-        "value": "The value: text for the text fields; for specialChar empty, CC or SC; for sev, occ, det, freq and mon a whole number 1 to 10 (also as numeric text), empty or null takes the rating back. A value outside is an error. For functionId the id of an existing function or empty.",
+        "field": "Which field: step, failureMode, effect, cause, prevention, control, monitoring, systemResponse, specialChar, justification, sev, occ, det, freq, mon, functionId, effectFunctionId or causeFunctionId; each is described under fields.risks. Any other value is an error.",
+        "value": "The value: text for the text fields; for specialChar empty, CC or SC; for sev, occ, det, freq and mon a whole number 1 to 10 (also as numeric text), empty or null takes the rating back. A value outside is an error. For functionId the id of an existing function or empty; for effectFunctionId a function of the element directly above, for causeFunctionId one of an element directly below, each seen from functionId, or empty.",
         "command": "The command as one object with riskId, field and value."
       }
     },
@@ -216,7 +225,7 @@
       }
     },
     "removeElement": {
-      "help": "Removes an element with its sub-elements and their functions. Risks stay but lose their link.",
+      "help": "Removes an element with its sub-elements and their functions. Risks stay but lose their links to these functions.",
       "params": {
         "elementId": "The id of the element. An unknown id is an error.",
         "command": "The command as one object with elementId."
@@ -239,7 +248,7 @@
       }
     },
     "removeFunction": {
-      "help": "Removes a function. Its risks stay but lose their link.",
+      "help": "Removes a function. Its risks stay but lose their links to it.",
       "params": {
         "functionId": "The id of the function. An unknown id is an error.",
         "command": "The command as one object with functionId."
@@ -365,6 +374,11 @@
       "functionId": "The id of the function.",
       "elementId": "The id of its element.",
       "risks": "The number of risks linked to the function."
+    },
+    "FailureLinks": {
+      "riskId": "The id of the risk.",
+      "effectFits": "True if the function of the effect belongs to the element directly above, false if not; null without a link.",
+      "causeFits": "True if the function of the cause belongs to an element directly below, false if not; null without a link."
     }
   }
 }

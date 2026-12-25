@@ -23,10 +23,10 @@ import {
 import { S_BANDS, O_BANDS, D_BANDS, AP_TABLE, AP_CATEGORY, bandLabel } from '../domain/ap.js';
 import { MSR_ROWS } from '../domain/ap-msr.js';
 import { RPN_ROWS, RPN_SECOND, scaleRow, isDefaultScaleText } from '../domain/scales.js';
-import { structureRows, functionList, findFunction } from '../domain/structure.js';
+import { structureRows, functionList, findFunction, neighbourFunctions } from '../domain/structure.js';
 import { riskTable, riskNumber } from '../domain/tables.js';
 import { linkable } from '../../../core/table-link/linkable.js';
-import { toRows } from '../io/table.js';
+import { toRows, functionLabel } from '../io/table.js';
 import { STEP_SOURCES, stepsFrom } from '../domain/process-steps.js';
 import { processStepsView } from './process-steps.js';
 import { UiState } from './state.js';
@@ -263,9 +263,7 @@ export default createModule({
       },
       /** The choices of the card: every function as "element: function". */
       get functionOptions() {
-        return functionList(this.model.elements).map(({ element, fn }) => ({
-          id: fn.id, label: `${element.name || this.t('unnamedElement')}: ${fn.text || this.t('unnamedFunction')}`,
-        }));
+        return functionList(this.model.elements).map((x) => ({ id: x.fn.id, label: functionLabel(x, this.t) }));
       },
       /** @returns {boolean} the card offers a function only once there is one */
       get hasFunctions() { return this.functionOptions.length > 0; },
@@ -274,6 +272,31 @@ export default createModule({
       /** @param {Risk} risk @param {Event} event */
       functionChosen(risk, event) {
         this.model.setRiskValue({ riskId: risk.id, field: 'functionId', value: /** @type {HTMLSelectElement} */ (event.target).value });
+      },
+      /**
+       * The choices for the effect (functions above) or the cause (below). A
+       * link that no longer fits stays a choice, so that the card shows it.
+       * @param {Risk} risk @param {'effectFunctionId'|'causeFunctionId'} field
+       * @returns {Array<{ id: string, label: string }>}
+       */
+      netOptions(risk, field) {
+        const near = neighbourFunctions(this.model.elements, risk.functionId);
+        const hits = field === 'effectFunctionId' ? near.above : near.below;
+        const linked = findFunction(this.model.elements, risk[field]);
+        const all = linked && !hits.some(({ fn }) => fn.id === linked.fn.id) ? [...hits, linked] : hits;
+        return all.map((x) => ({ id: x.fn.id, label: functionLabel(x, this.t) }));
+      },
+      /** @param {Risk} risk @param {'effectFunctionId'|'causeFunctionId'} field @returns {boolean} there is something to choose or a link */
+      hasNetOptions(risk, field) { return this.netOptions(risk, field).length > 0; },
+      /** @param {Risk} risk @param {'effectFunctionId'|'causeFunctionId'} field @param {string} functionId '' for none @returns {boolean} */
+      isNetLink(risk, field, functionId) { return (risk[field] ?? '') === functionId; },
+      /** @param {Risk} risk @param {'effectFunctionId'|'causeFunctionId'} field @param {Event} event */
+      netLinkChosen(risk, field, event) {
+        this.model.setRiskValue({ riskId: risk.id, field, value: /** @type {HTMLSelectElement} */ (event.target).value });
+      },
+      /** @param {Risk} risk @param {'effectFunctionId'|'causeFunctionId'} field @returns {boolean} the linked function is not on the level it has to be on */
+      netMisfit(risk, field) {
+        return this.failureNet.find((f) => f.riskId === risk.id)?.[field === 'effectFunctionId' ? 'effectFits' : 'causeFits'] === false;
       },
       /** The requirement of the linked function. @param {Risk} risk @returns {string} */
       requirementOf(risk) { return findFunction(this.model.elements, risk.functionId)?.fn.requirement ?? ''; },

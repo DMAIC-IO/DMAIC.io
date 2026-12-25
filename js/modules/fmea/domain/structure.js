@@ -78,6 +78,20 @@ export function findFunction(elements, functionId) {
 }
 
 /**
+ * The functions one level above and one level below a function: those of the
+ * parent of its element and those of the direct children, in list order. Both
+ * are empty without a function.
+ * @param {ReadonlyArray<any>} elements @param {string|undefined} functionId
+ * @returns {{ above: Array<{ element: StructureElement, fn: ElementFunction }>, below: Array<{ element: StructureElement, fn: ElementFunction }> }}
+ */
+export function neighbourFunctions(elements, functionId) {
+  const own = findFunction(elements, functionId)?.element;
+  const functionsOf = (/** @type {(e: any) => boolean} */ wanted) => (own
+    ? elements.filter(wanted).flatMap((element) => element.functions.map((/** @type {ElementFunction} */ fn) => ({ element, fn }))) : []);
+  return { above: functionsOf((e) => e.id === own?.parentId), below: functionsOf((e) => e.parentId === own?.id) };
+}
+
+/**
  * The ids of all functions, in list order.
  * @param {ReadonlyArray<any>} elements @returns {string[]}
  */

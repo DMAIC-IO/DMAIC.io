@@ -15277,7 +15277,7 @@ export const API_REGISTRY = {
             "help": ""
           },
           "field": {
-            "type": "'step'|'failureMode'|'effect'|'cause'|'prevention'|'control'|'monitoring'|'systemResponse'|'specialChar'|'justification'|'sev'|'occ'|'det'|'freq'|'mon'|'functionId'",
+            "type": "'step'|'failureMode'|'effect'|'cause'|'prevention'|'control'|'monitoring'|'systemResponse'|'specialChar'|'justification'|'sev'|'occ'|'det'|'freq'|'mon'|'functionId'|'effectFunctionId'|'causeFunctionId'",
             "help": ""
           },
           "value": {
@@ -15653,7 +15653,7 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "risks": {
-        "type": "Array<{ id: string, step: string, failureMode: string, effect: string, cause: string, prevention: string, control: string, monitoring?: string, systemResponse?: string, specialChar: ''|'CC'|'SC', justification: string, sev: number|null, occ: number|null, det: number|null, freq?: number|null, mon?: number|null, functionId?: string, actions: { id: string, text: string, resp: string, date: string, done: boolean, deltaS: number, deltaO: number, deltaD: number, deltaF?: number, deltaM?: number }[] }>",
+        "type": "Array<{ id: string, step: string, failureMode: string, effect: string, cause: string, prevention: string, control: string, monitoring?: string, systemResponse?: string, specialChar: ''|'CC'|'SC', justification: string, sev: number|null, occ: number|null, det: number|null, freq?: number|null, mon?: number|null, functionId?: string, effectFunctionId?: string, causeFunctionId?: string, actions: { id: string, text: string, resp: string, date: string, done: boolean, deltaS: number, deltaO: number, deltaD: number, deltaF?: number, deltaM?: number }[] }>",
         "help": "",
         "bulk": true,
         "columns": [
@@ -15674,6 +15674,8 @@ export const API_REGISTRY = {
           "freq",
           "mon",
           "functionId",
+          "effectFunctionId",
+          "causeFunctionId",
           "actions"
         ]
       },
@@ -15807,6 +15809,27 @@ export const API_REGISTRY = {
           "risks": {
             "type": "number",
             "help": "number of risks linked to the function"
+          }
+        }
+      },
+      "failureNet": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "FailureLinks",
+        "keys": {
+          "riskId": {
+            "type": "string",
+            "help": "id of the risk"
+          },
+          "effectFits": {
+            "type": "boolean|null",
+            "help": "the function of the effect belongs to the element directly above; null without a link"
+          },
+          "causeFits": {
+            "type": "boolean|null",
+            "help": "the function of the cause belongs to an element directly below; null without a link"
           }
         }
       },

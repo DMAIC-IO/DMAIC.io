@@ -44,6 +44,10 @@
   "moveUp": "Nach oben",
   "moveDown": "Nach unten",
   "noFunction": "Keine Funktion",
+  "functionAbove": "Funktion darüber",
+  "functionBelow": "Funktion darunter",
+  "functionAboveMisfit": "Passt nicht mehr zur Struktur: Diese Funktion gehört nicht zum Element direkt darüber.",
+  "functionBelowMisfit": "Passt nicht mehr zur Struktur: Diese Funktion gehört nicht zu einem Element direkt darunter.",
   "unnamedElement": "Element ohne Namen",
   "unnamedFunction": "Funktion ohne Text",
   "noRiskYet": "Noch kein Risiko zu dieser Funktion",
@@ -570,14 +574,14 @@
   "csvYes": "Ja",
   "csvNo": "Nein",
   "confirm": {
-    "removeElement": "Dieses Element löschen? Seine Unterelemente und Funktionen werden mitgelöscht. Risiken bleiben erhalten, verlieren aber die Zuordnung zur Funktion."
+    "removeElement": "Dieses Element löschen? Seine Unterelemente und Funktionen werden mitgelöscht. Risiken bleiben erhalten, verlieren aber die Zuordnung zu diesen Funktionen."
   },
   "invariants": {
     "riskIds": "Jedes Risiko hat eine eigene, nichtleere Kennung.",
     "actionIds": "Jede Maßnahme eines Risikos hat eine eigene, nichtleere Kennung.",
     "structureIds": "Jedes Element und jede Funktion hat eine eigene, nichtleere Kennung.",
     "elementTree": "Das übergeordnete Element (parentId) ist ein vorhandenes anderes Element oder leer; kein Element liegt unter sich selbst.",
-    "riskFunctions": "Die Funktion eines Risikos (functionId) ist eine vorhandene Funktion oder leer.",
+    "riskFunctions": "Die Funktionen, auf die ein Risiko verweist (functionId, effectFunctionId, causeFunctionId), sind vorhandene Funktionen oder leer.",
     "knownCollapsed": "Zugeklappt sein kann nur ein vorhandenes Risiko.",
     "knownScaleKeys": "Eigene Skalentexte gibt es nur für die Zellen der mitgelieferten Skalen."
   }

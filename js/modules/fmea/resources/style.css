@@ -221,6 +221,11 @@
   margin-bottom: var(--spacing-sm);
 }
 
+/* Function above (effect) and below (cause), under the text of the risk. */
+.fmea__net-link {
+  margin-top: var(--spacing-xs);
+}
+
 /* ===== Risk Card ===== */
 .fmea__risk-list {
   display: flex;

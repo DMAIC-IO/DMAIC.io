@@ -183,9 +183,9 @@ suite('fmea Model — Lesefläche und API-Katalog', () => {
   const entry = schemaApiEntry(State);
   const read = (m, options) => readSchemaModel(entry, m, options, evaluateDerived(m, /** @type {any} */ (undefined)));
 
-  test('read() ohne Parameter: Felder und die vier Ableitungen, ohne Ansichtsfelder', () => {
+  test('read() ohne Parameter: Felder und die fünf Ableitungen, ohne Ansichtsfelder', () => {
     const out = read(legacy(), { fields: ['method', 'fmeaType', 'risks', 'scales', 'stats', 'riskRatings', 'burndown'] });
-    assertDeepEqual(Object.keys(out), ['method', 'fmeaType', 'risks', 'elements', 'scales', 'burndownEdits', 'stats', 'riskRatings', 'functionCoverage', 'burndown']);
+    assertDeepEqual(Object.keys(out), ['method', 'fmeaType', 'risks', 'elements', 'scales', 'burndownEdits', 'stats', 'riskRatings', 'functionCoverage', 'failureNet', 'burndown']);
     assertEqual(out.risks[1].sev, 10, 'S 15 auf 10 geklemmt (A9)');
     assertEqual(out.risks[0].actions[0].id, 'a1');
     assertTrue(!('collapsed' in read(legacy())));

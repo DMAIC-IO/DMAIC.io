@@ -16,7 +16,7 @@
         {
           "type": "definition",
           "term": "Structure and functions (optional)",
-          "content": "Before the failure analysis, \"Structure\" lets you break the system or process into elements and note for each what it has to do and which requirement applies. One click turns a function into a risk: a failure is then the way the function is not fulfilled. Existing risks can be linked on their card. The table counts the risks per function; a 0 shows what has not been examined yet. The structure has no effect on RPN, AP and key figures. If the project already has a SIPOC or a process map, \"Take over process steps\" copies their steps once as elements; what is in the structure already stays untouched."
+          "content": "Before the failure analysis, \"Structure\" lets you break the system or process into elements and note for each what it has to do and which requirement applies. One click turns a function into a risk: a failure is then the way the function is not fulfilled. Existing risks can be linked on their card. The table counts the risks per function; a 0 shows what has not been examined yet. On the card, the effect can also be linked to a function of the element directly above and the cause to a function of an element directly below: this shows how a failure passes through the levels. The structure has no effect on RPN, AP and key figures. If the project already has a SIPOC or a process map, \"Take over process steps\" copies their steps once as elements; what is in the structure already stays untouched."
         },
         {
           "type": "definition",
