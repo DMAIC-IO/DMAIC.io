@@ -141,7 +141,7 @@
 
 .fmea__element-grip {
   flex: none;
-  touch-action: none;
+  touch-action: none; /* stylelint-disable-line plugin/no-unsupported-browser-features -- no-op on desktop Safari (no touch input, ADR design/desktop-only); keeps touchscreens from panning while dragging */
 }
 
 /* Line at the target of a moved element, indented to its new level. */
