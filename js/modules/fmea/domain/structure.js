@@ -167,7 +167,7 @@ export function levelsAt(rows, gap) {
  * @returns {{ parentId: string, beforeId: string }}
  */
 export function placeAt(rows, gap, level) {
-  const parent = rows.slice(0, gap).findLast((r) => r.level < level);
+  const parent = rows.slice(0, gap).reverse().find((r) => r.level < level);
   const next = rows[gap];
   return { parentId: parent?.element.id ?? '', beforeId: next?.level === level ? next.element.id : '' };
 }

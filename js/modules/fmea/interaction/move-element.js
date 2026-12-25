@@ -35,9 +35,9 @@ export function rowsWithout(elements, id) {
   return structureRows(elements).filter((r) => !moved.has(r.element.id));
 }
 
-/** Width of one level in the table, in px. @param {Element} root @returns {number} */
+/** Width of one level in the table; the spacing token is in whole px. @param {Element} root @returns {number} */
 function indentOf(root) {
-  return parseFloat(getComputedStyle(root).getPropertyValue('--spacing-lg')) || 24;
+  return parseInt(getComputedStyle(root).getPropertyValue('--spacing-lg'), 10) || 24;
 }
 
 export const moveElementGesture = defineGesture({
