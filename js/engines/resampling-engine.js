@@ -82,6 +82,15 @@ export function validateJob(job) {
   const exactThreshold = o.exactThreshold === undefined ? DEFAULT_EXACT_THRESHOLD : o.exactThreshold;
   if (!Number.isInteger(exactThreshold) || exactThreshold < 0) fail('invalid-options', 'exactThreshold must be an integer ≥ 0');
 
+  const studentized = o.studentized === undefined ? false : o.studentized;
+  if (typeof studentized !== 'boolean') fail('invalid-options', 'studentized must be a boolean');
+  if (studentized && (!['permutationTwo', 'permutationK'].includes(kind) || stat.id !== 'mean' || contrast !== 'difference')) {
+    fail('invalid-options', 'studentized needs a permutation test of mean differences between groups');
+  }
+  const omnibusOnly = o.omnibusOnly === undefined ? false : o.omnibusOnly;
+  if (typeof omnibusOnly !== 'boolean') fail('invalid-options', 'omnibusOnly must be a boolean');
+  if (omnibusOnly && kind !== 'permutationK') fail('invalid-options', 'omnibusOnly applies to permutationK');
+
   const d = job.data && typeof job.data === 'object' ? job.data : {};
   let samples;
   if (kind === 'permutationK') {
@@ -110,6 +119,7 @@ export function validateJob(job) {
   return {
     kind, statisticId: stat.id, fn, samples,
     B: o.B, seed: o.seed, confidence: o.confidence, contrast, direction, exactThreshold,
+    studentized, omnibusOnly,
   };
 }
 
@@ -420,8 +430,68 @@ function permutationResult(estimate, test) {
   };
 }
 
-/** T for permutationTwo: θ(x) − θ(y), or log θ(x) − log θ(y) for ratio. */
+/** Mean and squared standard error s²/n of a sample. */
+function meanAndSe2(a) {
+  const n = a.length;
+  let m = 0;
+  for (let i = 0; i < n; i++) m += a[i];
+  m /= n;
+  let ss = 0;
+  for (let i = 0; i < n; i++) { const d = a[i] - m; ss += d * d; }
+  return { m, se2: ss / (n - 1) / n };
+}
+
+/** Welch's t; without spread in both samples ±Infinity (NaN when the means agree too). */
+function welchT(gs) {
+  const a = meanAndSe2(gs[0]);
+  const b = meanAndSe2(gs[1]);
+  return (a.m - b.m) / Math.sqrt(a.se2 + b.se2);
+}
+
+/**
+ * Welch's F over k groups. A group without spread has infinite weight and the
+ * F value is undefined: Infinity, so that such a regrouping counts as extreme
+ * and can only enlarge p.
+ */
+function welchF(gs) {
+  const k = gs.length;
+  const stats = gs.map(meanAndSe2);
+  if (stats.some((s) => s.se2 === 0)) return Infinity;
+  let W = 0;
+  let grand = 0;
+  for (const s of stats) { W += 1 / s.se2; grand += s.m / s.se2; }
+  grand /= W;
+  let between = 0;
+  let lambda = 0;
+  stats.forEach((s, i) => {
+    const w = 1 / s.se2;
+    between += w * (s.m - grand) ** 2;
+    lambda += (1 - w / W) ** 2 / (gs[i].length - 1);
+  });
+  return between / (k - 1) / (1 + (2 * (k - 2) * lambda) / (k * k - 1));
+}
+
+/**
+ * The smallest p-value a full enumeration can give: the share of permutations
+ * as extreme as the most extreme one. With few values it lies above α, and the
+ * test cannot reject.
+ * @param {{ exact: boolean, permutations: number, distribution: ArrayLike<number> }} test
+ * @param {'two-sided'|'greater'|'less'} direction
+ * @returns {number|null} null for a Monte Carlo run
+ */
+export function smallestP(test, direction) {
+  if (!test.exact) return null;
+  const score = (t) => (direction === 'two-sided' ? Math.abs(t) : direction === 'less' ? -t : t);
+  let max = -Infinity;
+  for (let i = 0; i < test.permutations; i++) max = Math.max(max, score(test.distribution[i]));
+  let hits = 0;
+  for (let i = 0; i < test.permutations; i++) if (ge(score(test.distribution[i]), max)) hits++;
+  return hits / test.permutations;
+}
+
+/** T for permutationTwo: θ(x) − θ(y), log θ(x) − log θ(y) for ratio, Welch's t when studentized. */
 function twoSampleT(v) {
+  if (v.studentized) return welchT;
   return v.contrast === 'ratio'
     ? (gs) => Math.log(v.fn(gs[0])) - Math.log(v.fn(gs[1]))
     : (gs) => v.fn(gs[0]) - v.fn(gs[1]);
@@ -454,7 +524,9 @@ function* permutationPairedRun(v, rng, p) {
 
 function permutationKTotal(v) {
   const sizes = sizesOf(v.samples);
-  let total = orB(countAssignments(sizes, v.exactThreshold), v.B) + sizes.length * v.B;
+  const global = orB(countAssignments(sizes, v.exactThreshold), v.B);
+  if (v.omnibusOnly) return global;
+  let total = global + sizes.length * v.B;
   for (const [i, j] of kPairs(sizes.length)) {
     total += orB(countAssignments([sizes[i], sizes[j]], v.exactThreshold), v.B) + v.B;
   }
@@ -467,7 +539,7 @@ function* permutationKRun(v, rng, p) {
   let off = 0;
   for (const g of gs) { pooled.set(g, off); off += g.length; }
   const theta = v.fn(pooled);
-  const Tfun = (bufs) => {
+  const Tfun = v.studentized ? welchF : (bufs) => {
     let s = 0;
     for (const b of bufs) { const d = v.fn(b) - theta; s += b.length * d * d; }
     return s;
@@ -475,6 +547,7 @@ function* permutationKRun(v, rng, p) {
   const T0 = requireFiniteObserved(Tfun(gs));
   const count = countAssignments(sizesOf(gs), v.exactThreshold);
   const global = yield* permuteGroups(gs, Tfun, (t) => ge(t, T0), count, v.B, rng, p);
+  if (v.omnibusOnly) return { ...permutationResult(theta, { observed: T0, ...global }), groups: [], posthoc: [] };
 
   const groups = [];
   for (const g of gs) {

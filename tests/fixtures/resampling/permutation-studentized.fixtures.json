@@ -1,0 +1,176 @@
+{
+  "algorithm_id": "permutation-studentized",
+  "generated_with": {
+    "python": "3.14.4",
+    "scipy": "1.18.0",
+    "numpy": "2.5.1"
+  },
+  "generator_script": "tools/fixture-generator/permutation_check_reference.py",
+  "tolerances": {
+    "default": {
+      "relative": 1e-10,
+      "absolute": 1e-12
+    }
+  },
+  "test_cases": [
+    {
+      "id": "welch_two_sided",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.permutation_test over every regrouping with ttest_ind(equal_var=False) and f_oneway (tools/fixture-generator/permutation_check_reference.py); scipy 1.18.0: observed, pValue, permutations", "retrieved_at": "2026-12-25" },
+      "tier": "standard",
+      "description": "Unequal n and variances, |t|",
+      "inputs": {
+        "kind": "permutationTwo",
+        "x": [
+          10.12,
+          11.43,
+          9.87,
+          12.61,
+          10.95
+        ],
+        "y": [
+          12.31,
+          13.94,
+          9.12,
+          15.27,
+          14.06,
+          16.83,
+          11.48
+        ],
+        "direction": "two-sided",
+        "studentized": true
+      },
+      "expected": {
+        "observed": -2.1160693588020374,
+        "pValue": 0.06565656565656566,
+        "permutations": 792
+      }
+    },
+    {
+      "id": "welch_f_three_groups",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.permutation_test over every regrouping with ttest_ind(equal_var=False) and f_oneway (tools/fixture-generator/permutation_check_reference.py); scipy 1.18.0: observed, pValue, permutations", "retrieved_at": "2026-12-25" },
+      "tier": "standard",
+      "description": "Welch F over 3 groups",
+      "inputs": {
+        "kind": "permutationK",
+        "groups": [
+          [
+            4.17,
+            5.58,
+            5.18
+          ],
+          [
+            6.11,
+            4.5,
+            4.61,
+            5.17
+          ],
+          [
+            7.83,
+            9.33,
+            6.59
+          ]
+        ],
+        "studentized": true
+      },
+      "expected": {
+        "pValue": 0.04619047619047619,
+        "permutations": 4200,
+        "observed": 5.039896859647497
+      }
+    },
+    {
+      "id": "fisher_f_three_groups",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.permutation_test over every regrouping with ttest_ind(equal_var=False) and f_oneway (tools/fixture-generator/permutation_check_reference.py); scipy 1.18.0: observed, pValue, permutations", "retrieved_at": "2026-12-25" },
+      "tier": "standard",
+      "description": "Fisher F over 3 groups; the engine ranks by SSB",
+      "inputs": {
+        "kind": "permutationK",
+        "groups": [
+          [
+            4.17,
+            5.58,
+            5.18
+          ],
+          [
+            6.11,
+            4.5,
+            4.61,
+            5.17
+          ],
+          [
+            7.83,
+            9.33,
+            6.59
+          ]
+        ],
+        "studentized": false
+      },
+      "expected": {
+        "pValue": 0.015238095238095238,
+        "permutations": 4200
+      }
+    },
+    {
+      "id": "welch_less",
+      "tier": "standard",
+      "description": "Unequal n and variances, H1: mean 1 < mean 2",
+      "inputs": {
+        "kind": "permutationTwo",
+        "x": [
+          10.12,
+          11.43,
+          9.87,
+          12.61,
+          10.95
+        ],
+        "y": [
+          12.31,
+          13.94,
+          9.12,
+          15.27,
+          14.06,
+          16.83,
+          11.48
+        ],
+        "direction": "less",
+        "studentized": true
+      },
+      "expected": {
+        "observed": -2.1160693588020374,
+        "pValue": 0.03787878787878788,
+        "permutations": 792
+      }
+    },
+    {
+      "id": "welch_greater",
+      "tier": "standard",
+      "description": "Unequal n and variances, H1: mean 1 > mean 2",
+      "inputs": {
+        "kind": "permutationTwo",
+        "x": [
+          10.12,
+          11.43,
+          9.87,
+          12.61,
+          10.95
+        ],
+        "y": [
+          12.31,
+          13.94,
+          9.12,
+          15.27,
+          14.06,
+          16.83,
+          11.48
+        ],
+        "direction": "greater",
+        "studentized": true
+      },
+      "expected": {
+        "observed": -2.1160693588020374,
+        "pValue": 0.9633838383838383,
+        "permutations": 792
+      }
+    }
+  ]
+}

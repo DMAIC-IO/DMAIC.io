@@ -6,19 +6,53 @@
  * die Hypothesenvorschau.
  */
 import { createModule } from '../../../core/template-module.js';
+import { setFields } from '../../../core/model.js';
+import { asyncTask } from '../../../core/async-task.js';
+import { userError } from '../../../core/user-error.js';
+import { createInlineRunner } from '../../../engines/resampling-runner.js';
 import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
-import { State } from '../domain/model.js';
+import { State, permutationInput } from '../domain/model.js';
+import { permutationJob, permutationHash, summarizePermutation } from '../domain/permutation.js';
 import { resultTable } from '../domain/tables.js';
 import {
   presentResult, insufficientText, residualCharts, previewHypotheses, spreadChart,
 } from './present.js';
+import { presentPermutation } from './present-permutation.js';
 import { presentEquivalence, equivalenceChart } from './present-equivalence.js';
 
-export default createModule({
+const mod = createModule({
   descriptor,
   Model: State,
   history: true,
+  asyncTasks: {
+    permute: asyncTask({
+      blocked() {
+        if (!this.showPermutation) return this.t('permutationMeansOnly');
+        if (!this.model.permutationCheck) return this.t('permutationOff');
+        return this.display ? null : this.errorText || this.t('placeholderText');
+      },
+      async run(_args, { signal, progress }) {
+        // The state before the first await: the run keeps the settings it started with.
+        const input = this.permutationInputs;
+        const job = permutationJob(input);
+        const hash = permutationHash(input);
+        let result;
+        try {
+          result = await mod.runnerFactory().run(job, {
+            signal, onProgress: (done, total) => progress(total ? done / total : 0),
+          });
+        } catch (err) {
+          if (err?.name === 'AbortError') throw err;
+          throw userError(this.t(err?.code === 'degenerate-statistic' ? 'permutationDegenerate' : 'permutationFailed'), { cause: err });
+        }
+        signal.throwIfAborted();
+        const summary = summarizePermutation(job, result, hash);
+        setFields(this.model, { permutationResult: summary });
+        return summary;
+      },
+    }),
+  },
   /** @type {import('../../../core/template-module.js').ViewFn<import('../domain/model.types.js').StateModel, {}>} */
   view(ctx) {
     /** Anzeigemodell je Ergebnisobjekt, einmal gebaut. */
@@ -41,6 +75,22 @@ export default createModule({
     /** @param {any} r @returns {boolean} the result is an equivalence analysis */
     const isEquiv = (r) => r != null && r.status === 'ok' && r.kind === 'equivalence';
     return {
+      computed: {
+        /** Settings and samples of the permutation check. */
+        permutationInputs() { return permutationInput(this.model, ctx.source); },
+      },
+      /** The permutation check is offered (means only). */
+      get showPermutation() { return this.model.category === 'mean'; },
+      /** The settings and the run button of the permutation check. */
+      get showPermutationRun() { return this.showPermutation && this.model.permutationCheck; },
+      /**
+       * The permutation check as texts; null without a result.
+       * @returns {import('./present-permutation.js').PermutationDisplay|null}
+       */
+      get permutationDisplay() {
+        const main = this.display?.route.name;
+        return main ? presentPermutation(this.permutation, this.model, main, this.t, ctx.context.language) : null;
+      },
       /** Anzeigemodell (Texte, Klassen, Tooltips) oder null; null auch beim Äquivalenztest (siehe equivDisplay). */
       get display() {
         const r = this.result;
@@ -214,3 +264,8 @@ export default createModule({
     };
   },
 });
+
+/** Replaceable (tests, a later worker runner). */
+mod.runnerFactory = () => createInlineRunner();
+
+export default mod;

@@ -110,6 +110,64 @@
         "de": "Referenzwerte für die TOST-Rechnung (R).",
         "en": "Reference values for the TOST calculation (R)."
       }
+    },
+    {
+      "id": "janssen-1997",
+      "type": "article-journal",
+      "author": [
+        {
+          "family": "Janssen",
+          "given": "A."
+        }
+      ],
+      "title": "Studentized permutation tests for non-i.i.d. hypotheses and the generalized Behrens-Fisher problem",
+      "container-title": "Statistics & Probability Letters",
+      "volume": "36",
+      "issue": "1",
+      "page": "9–21",
+      "issued": {
+        "date-parts": [
+          [
+            1997
+          ]
+        ]
+      },
+      "DOI": "10.1016/S0167-7152(97)00043-6",
+      "note": {
+        "de": "Permutationstest mit Welchs Prüfgröße bei ungleichen Varianzen.",
+        "en": "Permutation test with Welch's statistic for unequal variances."
+      }
+    },
+    {
+      "id": "chung-romano-2013",
+      "type": "article-journal",
+      "author": [
+        {
+          "family": "Chung",
+          "given": "E."
+        },
+        {
+          "family": "Romano",
+          "given": "J. P."
+        }
+      ],
+      "title": "Exact and asymptotically robust permutation tests",
+      "container-title": "Annals of Statistics",
+      "volume": "41",
+      "issue": "2",
+      "page": "484–507",
+      "issued": {
+        "date-parts": [
+          [
+            2013
+          ]
+        ]
+      },
+      "DOI": "10.1214/13-AOS1090",
+      "note": {
+        "de": "Warum die Prüfgröße durch ihren Standardfehler geteilt wird.",
+        "en": "Why the statistic is divided by its standard error."
+      }
     }
   ]
 }

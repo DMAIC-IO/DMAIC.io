@@ -51,6 +51,21 @@
     },
     "result": {
       "help": "The result of the analysis as numbers: route, normality findings, main test (statistic, degrees of freedom, p, interval, decision), power, pairwise comparisons and residuals; `{ status: 'insufficient', reason }` while the inputs are not sufficient."
+    },
+    "permutationCheck": {
+      "help": "Switches on the permutation test next to the main test, off by default. Only effective for means; the main test does not change. For one sample and for pairs the signs of the deviations are exchanged (assumption: symmetric spread around the target), for groups the membership of the values."
+    },
+    "permutationB": {
+      "help": "Number of random permutations when not all are enumerated: a whole number from 1000 to 100000, 10000 by default. Up to 20000 possible permutations the test enumerates all of them; B then has no effect."
+    },
+    "permutationSeed": {
+      "help": "Seed of the random generator, a whole number from 0 to 2147483647, 42 by default. The same data with the same seed give the same p-value. No effect with exact enumeration."
+    },
+    "permutationResult": {
+      "help": "The stored summary of the last run, otherwise empty. Only the run permute writes it; permutation says whether it fits the current inputs."
+    },
+    "permutation": {
+      "help": "The permutation test next to the main test: state, p-value, number of permutations and whether it reaches the same decision."
     }
   },
   "actions": {
@@ -72,6 +87,25 @@
       "params": {
         "testType": "'one', 'two', 'paired' or 'k'. Any other value is an error.",
         "command": "The command as one object with testType."
+      }
+    },
+    "rollPermutationSeed": {
+      "help": "Rolls a new seed for the permutation test and returns it. An existing result then counts as outdated.",
+      "params": {
+        "command": "An empty object; the command takes no inputs."
+      }
+    },
+    "permute": {
+      "params": {
+        "command": "An empty object; the task takes no inputs."
+      }
+    }
+  },
+  "asyncTasks": {
+    "permute": {
+      "help": "Runs the permutation test and returns after the last permutation; permutation then holds the result. It does not start while a run is in progress, while permutationCheck is off, when the category is not 'mean' or while the main test has no result.",
+      "cancel": {
+        "help": "Aborts the permutation test in progress; the previous result stays. Without a run nothing happens."
       }
     }
   },
@@ -179,6 +213,24 @@
       "metrics": "Measures of the equivalence test: method, difference D, standard error, degrees of freedom, confidence interval at level 1 − 2α and Minitab's interval, the two one-sided tests t_L/p_L and t_U/p_U, the p-value (the larger of the two), the bounds and α.",
       "chart": "The confidence interval of the difference with the estimate D as a tick, behind it the band of the equivalence bounds and a line at 0. If the interval lies entirely within the band, equivalence is shown.",
       "notes": "Notice that the result is only approximate: normality is rejected and a sample has fewer than 20 values."
+    },
+    "PermutationCheck": {
+      "status": "State: “off” (switched off or not means), “none” (not computed yet), “stale” (inputs changed since the run) or “ok”.",
+      "pValue": "p-value of the permutation test: the share of permutations whose statistic is at least as extreme as that of the data. For random permutations (1 + hits) / (B + 1).",
+      "exact": "True when all possible permutations were enumerated (up to 20000), otherwise B random ones were drawn.",
+      "permutations": "Number of permutations computed: “exact” when all possible ones were enumerated, “Monte Carlo” for random ones.",
+      "smallestP": "The smallest p-value the enumeration can give for these data; empty for random permutations. When it is not below α, the test can never reject H₀.",
+      "studentized": "The statistic recomputed for every permutation. True means divided by the standard error as Welch does: the test then approximately keeps α even with unequal variances. With “Assume equal variances” it is the difference in means or Fisher's F.",
+      "decision": "Decision against α: “reject” or “keep”; empty while there is no valid result.",
+      "agrees": "True when the permutation test reaches the same decision as the main test; empty without a valid result."
+    },
+    "PermutationSummary": {
+      "inputsHash": "Fingerprint of the inputs of the run, eight hexadecimal characters; if it differs from the current one, the result counts as outdated.",
+      "pValue": "p-value of the permutation test: the share of permutations whose statistic is at least as extreme as that of the data. For random permutations (1 + hits) / (B + 1).",
+      "exact": "True when all possible permutations were enumerated (up to 20000), otherwise B random ones were drawn.",
+      "permutations": "Number of permutations computed: “exact” when all possible ones were enumerated, “Monte Carlo” for random ones.",
+      "smallestP": "The smallest p-value the enumeration can give for these data; empty for random permutations. When it is not below α, the test can never reject H₀.",
+      "studentized": "The statistic recomputed for every permutation. True means divided by the standard error as Welch does: the test then approximately keeps α even with unequal variances. With “Assume equal variances” it is the difference in means or Fisher's F."
     }
   }
 }

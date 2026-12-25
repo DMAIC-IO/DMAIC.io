@@ -198,6 +198,44 @@
       </label>
     </template>
 
+    <!-- Permutation check (means only, off by default) -->
+    <template x-if="showPermutation">
+      <label class="field-check" data-help-anchor="box"
+             data-help-key="modules.hypothesis-test.fields.permutationCheck.help">
+        <input type="checkbox" data-ref="permutation-check" x-model="model.permutationCheck">
+        <span x-text="t('permutationCheck')"></span>
+      </label>
+    </template>
+    <template x-if="showPermutationRun">
+      <div class="hyptest__permutation" data-ref="permutation-settings">
+        <div class="field-row">
+          <div class="field-group">
+            <label data-help-key="modules.hypothesis-test.fields.permutationB.help" x-text="t('permutationB')"></label>
+            <input class="field field--num" data-ref="permutation-b" x-field="model.permutationB">
+          </div>
+          <div class="field-group">
+            <label data-help-key="modules.hypothesis-test.fields.permutationSeed.help" x-text="t('permutationSeed')"></label>
+            <input class="field field--num" data-ref="permutation-seed" x-field="model.permutationSeed">
+          </div>
+          <button type="button" class="btn btn--secondary hyptest__seed-roll" data-ref="permutation-seed-roll"
+            x-command="rollPermutationSeed" :title="t('rollPermutationSeed')" :aria-label="t('rollPermutationSeed')">
+            <span class="icon" data-icon="action.roll-seed" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div x-async-task="permute">
+          <button type="button" class="dmike-btn-run" data-ref="permutation-run" x-async-task-start>
+            <span class="icon icon--sm" data-icon="action.run" aria-hidden="true"></span>
+            <span x-text="t('permutationRun')"></span>
+          </button>
+          <div class="hyptest__running">
+            <progress class="hyptest__progress" data-ref="permutation-progress" x-async-task-progress></progress>
+            <button type="button" class="btn btn--secondary" data-ref="permutation-cancel" x-async-task-cancel x-text="t('permutationCancel')"></button>
+          </div>
+          <p class="field-error" data-ref="permutation-error" x-async-task-error></p>
+        </div>
+      </div>
+    </template>
+
     <div class="hyptest__hypothesis-preview field-row">
       <div class="hyptest__h-box">
         <span class="hyptest__h-label">H₀</span>
@@ -464,6 +502,33 @@
                       <div class="hyptest__decision hyptest__decision--warn" data-ref="spread-missing" x-text="display.secondary.missingNote"></div>
                     </template>
                   </div>
+                </template>
+              </div>
+            </div>
+          </template>
+
+          <!-- ── Section 3c: Permutation check ── -->
+          <template x-if="permutationDisplay">
+            <div class="hyptest__contents">
+              <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('sectionPermutation')"></span></div>
+              <div class="hyptest__result-card" data-ref="permutation-result">
+                <div class="hyptest__metrics">
+                  <div class="hyptest__metric">
+                    <div class="hyptest__metric-label"><span data-help-key="modules.hypothesis-test.types.PermutationCheck.pValue" x-text="t('common.sym.p')"></span></div>
+                    <div class="hyptest__metric-value" data-ref="permutation-p" x-text="permutationDisplay.pValue"></div>
+                  </div>
+                  <div class="hyptest__metric">
+                    <div class="hyptest__metric-label"><span data-help-key="modules.hypothesis-test.types.PermutationCheck.permutations" x-text="t('permutationMethod')"></span></div>
+                    <div class="hyptest__metric-value" data-ref="permutation-method" x-text="permutationDisplay.method"></div>
+                  </div>
+                  <div class="hyptest__metric">
+                    <div class="hyptest__metric-label"><span data-help-key="modules.hypothesis-test.types.PermutationCheck.studentized" x-text="t('permutationStatistic')"></span></div>
+                    <div class="hyptest__metric-value" data-ref="permutation-statistic" x-text="permutationDisplay.statistic"></div>
+                  </div>
+                </div>
+                <div class="hyptest__decision" :class="permutationDisplay.verdictClass" data-ref="permutation-verdict" x-text="permutationDisplay.verdict"></div>
+                <template x-if="permutationDisplay.floorNote">
+                  <div class="hyptest__decision hyptest__decision--warn" data-ref="permutation-floor" x-text="permutationDisplay.floorNote"></div>
                 </template>
               </div>
             </div>

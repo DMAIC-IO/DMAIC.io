@@ -17207,6 +17207,50 @@ export const API_REGISTRY = {
         "keysOf": "checkEquivalence",
         "keysHelp": "actions.checkEquivalence.params",
         "keys": {}
+      },
+      "rollPermutationSeed": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "number",
+        "help": "",
+        "keysOf": "rollPermutationSeed",
+        "keysHelp": "actions.rollPermutationSeed.params",
+        "keys": {}
+      },
+      "permute": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "permute",
+        "keysHelp": "asyncTasks.permute.params",
+        "keys": {},
+        "task": "permute",
+        "op": "start",
+        "helpKey": "asyncTasks.permute.help"
+      },
+      "permute.cancel": {
+        "target": "asyncTask",
+        "task": "permute",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.permute.cancel.help"
       }
     },
     "fields": {
@@ -17304,6 +17348,53 @@ export const API_REGISTRY = {
         "type": "number|null",
         "help": "",
         "bulk": false
+      },
+      "permutationCheck": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
+      "permutationB": {
+        "type": "number",
+        "help": "",
+        "bulk": false
+      },
+      "permutationSeed": {
+        "type": "number",
+        "help": "",
+        "bulk": false
+      },
+      "permutationResult": {
+        "type": "{ inputsHash: string, pValue: number, exact: boolean, permutations: number, smallestP: number|null, studentized: boolean }|null",
+        "help": "",
+        "bulk": false,
+        "keysOf": "PermutationSummary",
+        "keys": {
+          "inputsHash": {
+            "type": "string",
+            "help": ""
+          },
+          "pValue": {
+            "type": "number",
+            "help": ""
+          },
+          "exact": {
+            "type": "boolean",
+            "help": ""
+          },
+          "permutations": {
+            "type": "number",
+            "help": ""
+          },
+          "smallestP": {
+            "type": "number|null",
+            "help": ""
+          },
+          "studentized": {
+            "type": "boolean",
+            "help": ""
+          }
+        }
       },
       "residFittedChart": {
         "type": SETTINGS_TYPE_2,
@@ -17667,9 +17758,62 @@ export const API_REGISTRY = {
             "optional": true
           }
         }
+      },
+      "permutation": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "PermutationCheck",
+        "keys": {
+          "status": {
+            "type": "'off'|'none'|'stale'|'ok'",
+            "help": ""
+          },
+          "pValue": {
+            "type": "number|null",
+            "help": ""
+          },
+          "exact": {
+            "type": "boolean|null",
+            "help": ""
+          },
+          "permutations": {
+            "type": "number|null",
+            "help": ""
+          },
+          "smallestP": {
+            "type": "number|null",
+            "help": ""
+          },
+          "studentized": {
+            "type": "boolean|null",
+            "help": ""
+          },
+          "decision": {
+            "type": "'reject'|'keep'|null",
+            "help": ""
+          },
+          "agrees": {
+            "type": "boolean|null",
+            "help": ""
+          }
+        }
+      },
+      "asyncTasks": {
+        "type": "object",
+        "help": "",
+        "bulk": false,
+        "derived": true
       }
     },
-    "asyncTasks": [],
+    "asyncTasks": [
+      {
+        "name": "permute",
+        "auto": false,
+        "params": []
+      }
+    ],
     "viewFields": [
       "exampleWorksheetId"
     ],
@@ -17690,6 +17834,9 @@ export const API_REGISTRY = {
       "equivDelta",
       "equivLower",
       "equivUpper",
+      "permutationCheck",
+      "permutationB",
+      "permutationSeed",
       "residFittedChart",
       "residProbChart",
       "residHistChart",

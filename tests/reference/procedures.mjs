@@ -48,7 +48,7 @@ export const PROCEDURES = [
 
   { id: 'bootstrap-intervals', engine: 'resampling-intervals', fixtures: ['resampling/intervals.json'] },
   { id: 'resampling-statistics', engine: 'resampling-statistics', fixtures: ['resampling/statistics.json'] },
-  { id: 'permutation-tests', engine: 'resampling-engine', fixtures: ['resampling/permutation.json', 'resampling/stochastic.json'] },
+  { id: 'permutation-tests', engine: 'resampling-engine', fixtures: ['resampling/permutation.json', 'resampling/stochastic.json', ...fx('resampling/permutation-studentized')] },
 
   { id: 'kano-classification', engine: 'kano-engine', fixtures: ['kano/classification.json'] },
   { id: 'kano-aggregation', engine: 'kano-engine', fixtures: ['kano/aggregation.json', ...fx('kano/aggregation-published')] },

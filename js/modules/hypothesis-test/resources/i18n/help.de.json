@@ -126,6 +126,40 @@
         }
       ]
     },
+    "permutation": {
+      "title": "Permutationstest",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "Der t-Test und die ANOVA lesen den p-Wert aus einer theoretischen Verteilung ab. Der Permutationstest gewinnt ihn aus den Daten selbst: Gilt H₀, ist es gleichgültig, welcher Wert zu welcher Gruppe gehört. Also vertauscht er die Zugehörigkeit viele Male und zählt, wie oft die Prüfgröße mindestens so extrem ausfällt wie in den Daten. Er steht als Robustheits-Check neben dem Haupttest und ist zunächst ausgeschaltet; der Haupttest ändert sich nicht."
+        },
+        {
+          "type": "definition",
+          "term": "Das Ergebnis lesen",
+          "content": "Kommen beide zur selben Entscheidung, hängt sie nicht an der Normalverteilung. Weichen sie ab, ist das eine Warnung: Meist liegen Ausreißer, starke Schiefe oder sehr wenige Werte vor. Dann nicht den passenderen p-Wert aussuchen, sondern die Daten prüfen."
+        },
+        {
+          "type": "definition",
+          "term": "Exakt oder Monte Carlo",
+          "content": "Bis 20 000 mögliche Permutationen rechnet das Modul alle durch, das Ergebnis ist dann exakt. Darüber zieht es B zufällige. Der Startwert macht den Lauf wiederholbar."
+        },
+        {
+          "type": "definition",
+          "term": "Ungleiche Varianzen",
+          "content": "Ohne „Gleiche Varianzen annehmen“ vertauscht der Test Welchs Prüfgröße. Die bloße Mittelwertdifferenz hielte bei ungleichen Varianzen und ungleichen Gruppengrößen das α nicht ein ({{ref:janssen-1997|Janssen 1997}}, {{ref:chung-romano-2013|Chung & Romano 2013}})."
+        },
+        {
+          "type": "definition",
+          "term": "Eine Stichprobe und Paare",
+          "content": "Hier werden die Vorzeichen der Abweichungen vom Zielwert vertauscht. Das setzt voraus, dass die Werte unter H₀ symmetrisch um den Zielwert streuen. Bei deutlich schiefen Daten hilft auch dieser Test nicht."
+        },
+        {
+          "type": "definition",
+          "term": "Sehr wenige Werte",
+          "content": "Bei 3 gegen 3 Werten gibt es nur 20 Permutationen, der zweiseitige p-Wert kann nicht unter 0,1 fallen. Das Modul weist darauf hin. Intervalle, andere Kennzahlen und die Verteilung der Prüfgröße bietet das Modul „Resampling“."
+        }
+      ]
+    },
     "pitfalls": {
       "title": "Stolperfallen",
       "blocks": [

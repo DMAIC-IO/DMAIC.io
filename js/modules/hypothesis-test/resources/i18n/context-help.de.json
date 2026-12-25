@@ -51,6 +51,21 @@
     },
     "result": {
       "help": "Das Ergebnis der Analyse als Zahlen: Route, Normalitätsbefunde, Haupttest (Statistik, Freiheitsgrade, p, Intervall, Entscheidung), Teststärke, Paarvergleiche und Residuen; `{ status: 'insufficient', reason }`, solange die Eingaben nicht reichen."
+    },
+    "permutationCheck": {
+      "help": "Schaltet den Permutationstest neben dem Haupttest ein, vorbelegt aus. Nur bei Mittelwerten wirksam; der Haupttest ändert sich dadurch nicht. Bei einer Stichprobe und bei Paaren werden die Vorzeichen der Abweichungen vertauscht (Annahme: symmetrische Streuung um den Zielwert), bei Gruppen die Zugehörigkeit der Werte."
+    },
+    "permutationB": {
+      "help": "Zahl der zufälligen Permutationen, wenn nicht alle aufgezählt werden: eine ganze Zahl von 1000 bis 100000, vorbelegt 10000. Bis 20000 mögliche Permutationen zählt der Test alle auf; B wirkt dann nicht."
+    },
+    "permutationSeed": {
+      "help": "Startwert des Zufallsgenerators, eine ganze Zahl von 0 bis 2147483647, vorbelegt 42. Gleiche Daten mit gleichem Startwert ergeben denselben p-Wert. Bei exakter Aufzählung ohne Wirkung."
+    },
+    "permutationResult": {
+      "help": "Die gespeicherte Zusammenfassung des letzten Laufs, sonst leer. Nur der Lauf permute schreibt sie; ob sie zu den aktuellen Eingaben passt, sagt permutation."
+    },
+    "permutation": {
+      "help": "Der Permutationstest neben dem Haupttest: Stand, p-Wert, Zahl der Permutationen und ob er zur selben Entscheidung kommt."
     }
   },
   "actions": {
@@ -72,6 +87,25 @@
       "params": {
         "testType": "'one', 'two', 'paired' oder 'k'. Jeder andere Wert ist ein Fehler.",
         "command": "Das Kommando als ein Objekt mit testType."
+      }
+    },
+    "rollPermutationSeed": {
+      "help": "Würfelt einen neuen Startwert für den Permutationstest und gibt ihn zurück. Ein vorhandenes Ergebnis gilt danach als veraltet.",
+      "params": {
+        "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
+      }
+    },
+    "permute": {
+      "params": {
+        "command": "Ein leeres Objekt; der Ablauf nimmt keine Angaben."
+      }
+    }
+  },
+  "asyncTasks": {
+    "permute": {
+      "help": "Rechnet den Permutationstest und kehrt nach der letzten Permutation zurück; permutation enthält danach das Ergebnis. Er startet nicht, solange ein Lauf läuft, permutationCheck aus ist, die Kategorie nicht 'mean' ist oder der Haupttest noch kein Ergebnis hat.",
+      "cancel": {
+        "help": "Bricht den laufenden Permutationstest ab; das vorige Ergebnis bleibt. Ohne Lauf geschieht nichts."
       }
     }
   },
@@ -179,6 +213,24 @@
       "metrics": "Kennzahlen des Äquivalenztests: Verfahren, Differenz D, Standardfehler, Freiheitsgrade, Konfidenzintervall zum Niveau 1 − 2α und Minitabs Intervall, die beiden einseitigen Tests t_L/p_L und t_U/p_U, der p-Wert (der größere der beiden), die Grenzen und α.",
       "chart": "Das Konfidenzintervall der Differenz mit dem Schätzwert D als Strich, dahinter das Band der Äquivalenzgrenzen und eine Linie bei 0. Liegt das Intervall ganz im Band, ist die Äquivalenz gezeigt.",
       "notes": "Hinweis, dass das Ergebnis nur eine Näherung ist: Die Normalverteilung ist abgelehnt und eine Stichprobe hat weniger als 20 Werte."
+    },
+    "PermutationCheck": {
+      "status": "Stand: „off“ (ausgeschaltet oder keine Mittelwerte), „none“ (noch nicht gerechnet), „stale“ (Eingaben seit dem Lauf geändert) oder „ok“.",
+      "pValue": "p-Wert des Permutationstests: der Anteil der Permutationen, deren Prüfgröße mindestens so extrem ist wie die der Daten. Bei zufälligen Permutationen (1 + Treffer) / (B + 1).",
+      "exact": "Wahr, wenn alle möglichen Permutationen aufgezählt wurden (bis 20000), sonst wurden B zufällige gezogen.",
+      "permutations": "Zahl der gerechneten Permutationen: „exakt“, wenn alle möglichen aufgezählt wurden, „Monte Carlo“ bei zufälligen.",
+      "smallestP": "Der kleinste p-Wert, den die Aufzählung bei diesen Daten ergeben kann; leer bei zufälligen Permutationen. Liegt er nicht unter α, kann der Test H₀ nie ablehnen.",
+      "studentized": "Die Prüfgröße, die für jede Permutation neu berechnet wird. Wahr heißt nach Welch durch den Standardfehler geteilt: So hält der Test α auch bei ungleichen Varianzen näherungsweise ein. Mit „Gleiche Varianzen annehmen“ ist es die Mittelwertdifferenz bzw. Fishers F.",
+      "decision": "Entscheidung gegen α: „reject“ oder „keep“; leer, solange kein gültiges Ergebnis vorliegt.",
+      "agrees": "Wahr, wenn der Permutationstest dieselbe Entscheidung trifft wie der Haupttest; leer ohne gültiges Ergebnis."
+    },
+    "PermutationSummary": {
+      "inputsHash": "Fingerabdruck der Eingaben des Laufs, acht Hexadezimalzeichen; weicht er vom aktuellen ab, gilt das Ergebnis als veraltet.",
+      "pValue": "p-Wert des Permutationstests: der Anteil der Permutationen, deren Prüfgröße mindestens so extrem ist wie die der Daten. Bei zufälligen Permutationen (1 + Treffer) / (B + 1).",
+      "exact": "Wahr, wenn alle möglichen Permutationen aufgezählt wurden (bis 20000), sonst wurden B zufällige gezogen.",
+      "permutations": "Zahl der gerechneten Permutationen: „exakt“, wenn alle möglichen aufgezählt wurden, „Monte Carlo“ bei zufälligen.",
+      "smallestP": "Der kleinste p-Wert, den die Aufzählung bei diesen Daten ergeben kann; leer bei zufälligen Permutationen. Liegt er nicht unter α, kann der Test H₀ nie ablehnen.",
+      "studentized": "Die Prüfgröße, die für jede Permutation neu berechnet wird. Wahr heißt nach Welch durch den Standardfehler geteilt: So hält der Test α auch bei ungleichen Varianzen näherungsweise ein. Mit „Gleiche Varianzen annehmen“ ist es die Mittelwertdifferenz bzw. Fishers F."
     }
   }
 }

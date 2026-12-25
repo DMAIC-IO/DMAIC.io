@@ -457,3 +457,46 @@ suite('hypothesis-test: reine Getter des Viewmodels', () => {
     assertEqual(v.previewH1, 'H₁: μ₁ > μ₂');
   });
 });
+
+suite('hypothesis-test: permutation check in the view model', () => {
+  const sheets = { ws1: sheetWith(A, B, C) };
+  /** With a version: the migration of an unversioned state keeps only the old fields. @param {object} [patch] */
+  const on = (patch = {}) => ({ version: '1.1', ...twoSamples(), permutationCheck: true, ...patch });
+
+  test('blocked while off, for variances and without a result', async () => {
+    const reason = async (model) => (await (await mount(model, sheets)).vm()._asyncTaskHost.start('permute', {})).reason;
+    assertEqual(await reason(twoSamples()), 'permutationOff');
+    assertEqual(await reason(on({ category: 'variance' })), 'permutationMeansOnly');
+    assertEqual(await reason(on({ colRef2: null })), 'placeholderText');
+  });
+
+  test('a run stores the summary and shows it; changed inputs mark it outdated', async () => {
+    const vm = (await mount(on(), sheets)).vm();
+    assertEqual((await vm._asyncTaskHost.start('permute', {})).status, 'done');
+    await flush();
+    assertEqual(vm.permutation.status, 'ok');
+    assertEqual(vm.permutation.exact, true);
+    assertEqual(vm.permutationDisplay.statistic, 'permutationStatWelch');
+    vm.model.colRef2 = ref(2);
+    await flush();
+    assertEqual(vm.permutation.status, 'stale');
+    assertEqual(vm.permutationDisplay.verdict, 'permutationStale');
+  });
+
+  test('cancel keeps the previous result', async () => {
+    const vm = (await mount(on(), sheets)).vm();
+    assertEqual((await vm._asyncTaskHost.start('permute', {})).status, 'done');
+    const before = JSON.stringify(vm.model.permutationResult);
+    const factory = mod.runnerFactory;
+    mod.runnerFactory = () => ({ run: (_job, { signal }) => new Promise((_resolve, reject) => {
+      signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+    }) });
+    try {
+      const run = vm._asyncTaskHost.start('permute', {});
+      await flush();
+      vm._asyncTaskHost.cancel('permute');
+      await run;
+    } finally { mod.runnerFactory = factory; }
+    assertEqual(JSON.stringify(vm.model.permutationResult), before);
+  });
+});

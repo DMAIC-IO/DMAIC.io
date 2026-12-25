@@ -126,6 +126,40 @@
         }
       ]
     },
+    "permutation": {
+      "title": "Permutation test",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "The t-test and ANOVA read the p-value off a theoretical distribution. The permutation test obtains it from the data themselves: if H₀ holds, it does not matter which value belongs to which group. So it exchanges the membership many times and counts how often the statistic is at least as extreme as in the data. It stands next to the main test as a robustness check and is off by default; the main test does not change."
+        },
+        {
+          "type": "definition",
+          "term": "Reading the result",
+          "content": "If both reach the same decision, it does not depend on the normal distribution. If they differ, take it as a warning: usually there are outliers, strong skewness or very few values. Do not pick the p-value you like better; check the data."
+        },
+        {
+          "type": "definition",
+          "term": "Exact or Monte Carlo",
+          "content": "Up to 20,000 possible permutations the module computes all of them and the result is exact. Above that it draws B random ones. The seed makes the run repeatable."
+        },
+        {
+          "type": "definition",
+          "term": "Unequal variances",
+          "content": "Without “Assume equal variances” the test permutes Welch's statistic. The plain difference in means would not keep α with unequal variances and unequal group sizes ({{ref:janssen-1997|Janssen 1997}}, {{ref:chung-romano-2013|Chung & Romano 2013}})."
+        },
+        {
+          "type": "definition",
+          "term": "One sample and pairs",
+          "content": "Here the signs of the deviations from the target are exchanged. This assumes that under H₀ the values spread symmetrically around the target. For clearly skewed data this test does not help either."
+        },
+        {
+          "type": "definition",
+          "term": "Very few values",
+          "content": "With 3 against 3 values there are only 20 permutations and the two-sided p-value cannot fall below 0.1. The module points this out. Intervals, other statistics and the distribution of the statistic are available in the “Resampling” module."
+        }
+      ]
+    },
     "pitfalls": {
       "title": "Pitfalls",
       "blocks": [
