@@ -30,7 +30,7 @@ import scatterChart from '../../../widgets/scatter-chart/schema.js';
 import { from0, from1_0 } from './migrations.js';
 import { SCALE_KEYS } from './scales.js';
 import { withSteps } from './process-steps.js';
-import { functionList, functionIds, findFunction, neighbourFunctions, subtreeIds, reachesTop } from './structure.js';
+import { functionList, functionIds, findFunction, neighbourFunctions, subtreeIds, reachesTop, withElementAt } from './structure.js';
 import {
   rating, rpn, projRpn, apRating, msrRating, isMsr, SPECIAL_CHARS,
 } from './rating.js';
@@ -410,6 +410,20 @@ export const State = defineModel({
         const next = [...this.elements];
         [next[from], next[to]] = [next[to], next[from]];
         this.elements = next;
+      },
+    }),
+    placeElement: command({
+      params: { elementId: idOf('elements'), parentId: text(), beforeId: text({ optional: true }) },
+      run({ elementId, parentId, beforeId = '' }) {
+        const inside = subtreeIds(this.elements, elementId);
+        const parents = this.elements.map((/** @type {{ id: string }} */ e) => e.id).filter((/** @type {string} */ id) => !inside.has(id));
+        if (parentId !== '') requireKnownId('parentId', parentId, parents);
+        if (beforeId !== '') {
+          requireKnownId('beforeId', beforeId, this.elements
+            .filter((/** @type {any} */ e) => e.parentId === parentId && e.id !== elementId).map((/** @type {{ id: string }} */ e) => e.id));
+        }
+        const next = withElementAt(this.elements, elementId, parentId, beforeId);
+        if (next !== this.elements) this.elements = next;
       },
     }),
     removeElement: command({

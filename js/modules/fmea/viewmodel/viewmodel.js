@@ -23,12 +23,13 @@ import {
 import { S_BANDS, O_BANDS, D_BANDS, AP_TABLE, AP_CATEGORY, bandLabel } from '../domain/ap.js';
 import { MSR_ROWS } from '../domain/ap-msr.js';
 import { RPN_ROWS, RPN_SECOND, scaleRow, isDefaultScaleText } from '../domain/scales.js';
-import { structureRows, functionList, findFunction, neighbourFunctions } from '../domain/structure.js';
+import { structureRows, functionList, findFunction, neighbourFunctions, subtreeIds } from '../domain/structure.js';
 import { riskTable, riskNumber } from '../domain/tables.js';
 import { linkable } from '../../../core/table-link/linkable.js';
 import { toRows, functionLabel } from '../io/table.js';
 import { STEP_SOURCES, stepsFrom } from '../domain/process-steps.js';
 import { processStepsView } from './process-steps.js';
+import { moveElementGesture, rowsWithout } from '../interaction/move-element.js';
 import { UiState } from './state.js';
 
 /** @typedef {import('../domain/model.types.js').StateFields['risks'][number]} Risk */
@@ -65,6 +66,7 @@ export default createModule({
   Model: State,
   State: UiState,
   history: true,
+  gestures: [moveElementGesture],
   config: {
     actions: [
       { icon: 'action.glossary', title: 'scales', onClick: (/** @type {any} */ d) => d.toggleScale(),
@@ -248,6 +250,23 @@ export default createModule({
       get hasElements() { return this.model.elements.length > 0; },
       /** Indentation by level. @param {{ level: number }} row @returns {string} */
       levelStyle(row) { return `--fmea-level: ${row.level}`; },
+      /**
+       * While an element is moved: the moved rows, and the line at the target,
+       * above the row behind it or below the last one. None at the old place.
+       * @param {{ element: { id: string } }} row @returns {string}
+       */
+      dragClass(row) {
+        const drag = this.state.elementDrag;
+        if (!drag) return '';
+        if (subtreeIds(this.model.elements, drag.id).has(row.element.id)) return 'dmike-table__row--dragging';
+        const home = this.structure.findIndex((r) => r.element.id === drag.id);
+        if (home === drag.index && this.structure[home].level === drag.level) return '';
+        const rest = rowsWithout(this.model.elements, drag.id);
+        if (rest[drag.index]?.element.id === row.element.id) return 'fmea__drop-before';
+        return drag.index === rest.length && rest.at(-1)?.element.id === row.element.id ? 'fmea__drop-after' : '';
+      },
+      /** Indentation of the line at the target. @returns {string} */
+      get dropStyle() { return `--fmea-drop-level: ${this.state.elementDrag?.level ?? 0}`; },
       /** @param {string} functionId @returns {number} risks linked to the function */
       riskCount(functionId) { return this.functionCoverage.find((c) => c.functionId === functionId)?.risks ?? 0; },
       /** @param {string} functionId @returns {string} a function without a risk stands out */

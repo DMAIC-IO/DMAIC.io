@@ -242,6 +242,37 @@ suite('fmea failure net: view', () => {
   });
 });
 
+suite('fmea move an element: view', () => {
+  const TREE = [...ELEMENTS, { id: 'oven', name: 'Oven', parentId: '', functions: [] }];
+  const outline = (h) => h.qa('.fmea__structure-table tbody').map((b) => `${b.dataset.level} ${b.querySelector('[name="elementName"]').value}`);
+  const grip = (h, id) => h.q(`[data-element-id="${id}"] .fmea__element-grip`);
+  const press = async (el, key, init = {}) => { el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init })); await settle(); };
+
+  test('by keyboard to another level and back with one undo; the old hint appears on the card', async () => {
+    const h = await mount('mv-1', saved({ elements: [{ ...ELEMENTS[0], functions: [FN('fl', 'Make dough')] }, ...TREE.slice(1)],
+      risks: [{ ...RISK, functionId: 'f1', effectFunctionId: 'fl' }] }));
+    const misfit = () => shown(h.card('r1').querySelector('[data-net-misfit]'));
+    assertDeepEqual([outline(h), misfit()], [['0 Line', '1 Mixer', '0 Oven'], false]);
+    grip(h, 'mix').focus();
+    await press(grip(h, 'mix'), 'ArrowLeft', { altKey: true });
+    assertDeepEqual([outline(h), misfit()], [['0 Line', '0 Mixer', '0 Oven'], true]);
+    await h.undo();
+    assertDeepEqual([outline(h), misfit()], [['0 Line', '1 Mixer', '0 Oven'], false]);
+  });
+  test('the preview dims the moved rows and shows the line at the target, none at the old place', async () => {
+    const h = await mount('mv-2', saved({ elements: TREE }));
+    const marks = () => h.qa('.fmea__structure-table tbody').map((b) => b.className);
+    grip(h, 'line').focus();
+    await press(grip(h, 'line'), 'Enter');
+    assertDeepEqual(marks(), ['dmike-table__row--dragging', 'dmike-table__row--dragging', '']);
+    await press(grip(h, 'line'), 'ArrowDown');
+    assertDeepEqual(marks(), ['dmike-table__row--dragging', 'dmike-table__row--dragging', 'fmea__drop-after']);
+    await press(grip(h, 'line'), 'Escape');
+    assertDeepEqual([marks(), outline(h)], [['', '', ''], ['0 Line', '1 Mixer', '0 Oven']]);
+    unmountAll();
+  });
+});
+
 suite('fmea risk list: view', () => {
   const ACTION = { id: 'a1', text: 'Add sensor', resp: '', date: '', done: false, deltaS: 0, deltaO: 3, deltaD: 4 };
   const RATED = { ...RISK, det: 7, actions: [ACTION] };

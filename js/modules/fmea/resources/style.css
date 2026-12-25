@@ -132,6 +132,41 @@
   padding-left: calc(var(--spacing-sm) + (var(--fmea-level, 0) + 1) * var(--spacing-lg));
 }
 
+.fmea__element-name {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.fmea__element-grip {
+  flex: none;
+  touch-action: none;
+}
+
+/* Line at the target of a moved element, indented to its new level. */
+.fmea__structure-table .fmea__drop-before > tr:first-child > td:first-child,
+.fmea__structure-table .fmea__drop-after > tr:last-child > td:first-child {
+  position: relative;
+}
+
+.fmea__drop-before > tr:first-child > td:first-child::before,
+.fmea__drop-after > tr:last-child > td:first-child::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--spacing-sm) + var(--fmea-drop-level, 0) * var(--spacing-lg));
+  right: 0;
+  height: 2px;
+  background: var(--color-accent);
+}
+
+.fmea__drop-before > tr:first-child > td:first-child::before {
+  top: 0;
+}
+
+.fmea__drop-after > tr:last-child > td:first-child::after {
+  bottom: 0;
+}
+
 /* One line per function; the field grows with its text (design/forms). */
 .fmea__structure-table textarea.field {
   min-height: 0;

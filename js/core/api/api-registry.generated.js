@@ -15379,6 +15379,36 @@ export const API_REGISTRY = {
           }
         }
       },
+      "placeElement": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "placeElement",
+        "keysHelp": "actions.placeElement.params",
+        "keys": {
+          "elementId": {
+            "type": "string",
+            "help": ""
+          },
+          "parentId": {
+            "type": "string",
+            "help": ""
+          },
+          "beforeId": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
       "removeElement": {
         "target": "model",
         "params": [

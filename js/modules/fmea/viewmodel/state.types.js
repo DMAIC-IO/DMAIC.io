@@ -7,6 +7,7 @@
  * @property {boolean} structureVisible
  * @property {boolean} riskTableVisible
  * @property {boolean} burndownOpen
+ * @property {{ id: string, index: number, level: number }|null} elementDrag
  * @property {{ instanceId: string, moduleId: string, title: string }[]} stepSources
  */
 

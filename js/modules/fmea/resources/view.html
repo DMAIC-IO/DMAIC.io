@@ -176,17 +176,17 @@
       <h3 data-help-key="modules.fmea.fields.structureTable.help" x-text="t('structureTitle')"></h3>
       <p class="fmea__structure-empty" data-ref="structure-empty" x-show="!hasElements" x-text="t('structureEmpty')"></p>
       <div x-table-export="structureTableExport" x-show="hasElements">
-        <table class="dmike-table fmea__structure-table">
+        <table class="dmike-table fmea__structure-table" data-reorder-group="elements" :style="dropStyle">
           <thead><tr>
             <th><span data-help-key="modules.fmea.fields.elements.help" x-text="t('colElementFunction')"></span></th>
             <th><span data-help-key="modules.fmea.fields.elements.functions.requirement.help" x-text="t('colRequirement')"></span></th>
             <th class="fmea__col--count"><span data-help-key="modules.fmea.fields.functionCoverage.help" x-text="t('colRiskCount')"></span></th>
             <th class="fmea__col--tools" data-help-key=""></th>
           </tr></thead>
-          <template x-for="row in structure" :key="row.element.id">
-            <tbody :data-element-id="row.element.id" :data-level="row.level" :style="levelStyle(row)">
+          <template x-for="(row, ei) in structure" :key="row.element.id">
+            <tbody :data-element-id="row.element.id" :data-id="row.element.id" :data-reorder-index="ei" :class="dragClass(row)" :data-level="row.level" :style="levelStyle(row)">
               <tr class="fmea__element-row">
-                <td colspan="3" class="fmea__element-cell"><input class="field field--sm" name="elementName" :placeholder="t('elementPlaceholder')" :aria-label="t('element')" data-help-key="modules.fmea.fields.elements.name.help" x-model="row.element.name"></td>
+                <td colspan="3" class="fmea__element-cell"><div class="fmea__element-name"><button type="button" class="dmike-table__grip fmea__element-grip" data-help-key="" :title="t('moveElement')" :aria-label="t('moveElement')"></button><input class="field field--sm" name="elementName" :placeholder="t('elementPlaceholder')" :aria-label="t('element')" data-help-key="modules.fmea.fields.elements.name.help" x-model="row.element.name"></div></td>
                 <td class="fmea__structure-tools">
                   <button type="button" class="btn btn--icon-sm" data-action="add-function" data-help-key="" :title="t('addFunction')" :aria-label="t('addFunction')" x-command="addFunction" :data-arg-element-id="row.element.id"><span class="icon icon--sm" data-icon="action.add" aria-hidden="true"></span></button>
                   <button type="button" class="btn btn--icon-sm" data-action="add-sub-element" data-help-key="" :title="t('addSubElement')" :aria-label="t('addSubElement')" x-command="addElement" :data-arg-parent-id="row.element.id"><span class="icon icon--sm" data-icon="action.branch" aria-hidden="true"></span></button>

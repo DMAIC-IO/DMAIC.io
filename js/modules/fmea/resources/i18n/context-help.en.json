@@ -224,6 +224,15 @@
         "command": "The command as one object with elementId and direction."
       }
     },
+    "placeElement": {
+      "help": "Moves an element with everything below it to another place in the structure. Functions and risks stay. If it is there already, nothing happens. Links of effects and causes stay too, even if they no longer fit the levels.",
+      "params": {
+        "elementId": "The id of the element. An unknown id is an error.",
+        "parentId": "The id of the new element above, empty for the top level. An unknown id, the element itself or an element below it is an error.",
+        "beforeId": "The id of the element it is placed in front of, a child of parentId; omitted or empty puts it at the end. Any other id is an error.",
+        "command": "The command as one object with elementId, parentId and beforeId (optional)."
+      }
+    },
     "removeElement": {
       "help": "Removes an element with its sub-elements and their functions. Risks stay but lose their links to these functions.",
       "params": {

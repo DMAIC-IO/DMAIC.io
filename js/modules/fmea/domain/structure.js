@@ -129,3 +129,45 @@ export function reachesTop(elements, element) {
   }
   return Boolean(current);
 }
+
+/**
+ * The elements with one of them moved below `parentId`, in front of `beforeId`
+ * or as the last child. What lies below the element moves along, since it
+ * refers to it. The same list comes back if the element is there already.
+ * @param {ReadonlyArray<any>} elements @param {string} elementId
+ * @param {string} parentId `''` for the top level
+ * @param {string} beforeId a child of `parentId`, `''` for the end
+ * @returns {ReadonlyArray<any>}
+ */
+export function withElementAt(elements, elementId, parentId, beforeId) {
+  const element = elements.find((e) => e.id === elementId);
+  const siblings = elements.filter((e) => e.parentId === element.parentId);
+  const next = siblings[siblings.indexOf(element) + 1]?.id ?? '';
+  if (element.parentId === parentId && next === beforeId) return elements;
+  const rest = elements.filter((e) => e !== element);
+  const at = beforeId === '' ? rest.length : rest.findIndex((e) => e.id === beforeId);
+  return [...rest.slice(0, at), { ...element, parentId }, ...rest.slice(at)];
+}
+
+/**
+ * The levels an element can have in the gap before row `gap`: at most one
+ * below the row above, at least that of the row below.
+ * @param {ReadonlyArray<{ level: number }>} rows rows without the moved ones
+ * @param {number} gap 0 … rows.length
+ * @returns {{ min: number, max: number }}
+ */
+export function levelsAt(rows, gap) {
+  return { min: rows[gap]?.level ?? 0, max: gap > 0 ? rows[gap - 1].level + 1 : 0 };
+}
+
+/**
+ * The place that a gap and a level stand for.
+ * @param {ReadonlyArray<StructureRow>} rows rows without the moved ones
+ * @param {number} gap @param {number} level within `levelsAt`
+ * @returns {{ parentId: string, beforeId: string }}
+ */
+export function placeAt(rows, gap, level) {
+  const parent = rows.slice(0, gap).findLast((r) => r.level < level);
+  const next = rows[gap];
+  return { parentId: parent?.element.id ?? '', beforeId: next?.level === level ? next.element.id : '' };
+}

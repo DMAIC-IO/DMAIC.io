@@ -56,6 +56,13 @@
  */
 
 /**
+ * @typedef {object} PlaceElementCommand
+ * @property {string} elementId
+ * @property {string} parentId
+ * @property {string} [beforeId]
+ */
+
+/**
  * @typedef {object} RemoveElementCommand
  * @property {string} elementId
  */
@@ -124,6 +131,7 @@
  *   addProcessSteps(cmd: AddProcessStepsCommand): string[],
  *   setElementName(cmd: SetElementNameCommand): void,
  *   moveElement(cmd: MoveElementCommand): void,
+ *   placeElement(cmd: PlaceElementCommand): void,
  *   removeElement(cmd: RemoveElementCommand): void,
  *   addFunction(cmd: AddFunctionCommand): string,
  *   setFunctionValue(cmd: SetFunctionValueCommand): void,
@@ -135,7 +143,7 @@
  *   resetScales(cmd: ResetScalesCommand): void,
  *   sortByPriority(cmd: SortByPriorityCommand): void,
  *   toggleRiskCollapsed(cmd: ToggleRiskCollapsedCommand): void,
- *   execute(cmd: ({ type: 'addRisk' } & AddRiskCommand) | ({ type: 'removeRisk' } & RemoveRiskCommand) | ({ type: 'setRiskValue' } & SetRiskValueCommand) | ({ type: 'addElement' } & AddElementCommand) | ({ type: 'addProcessSteps' } & AddProcessStepsCommand) | ({ type: 'setElementName' } & SetElementNameCommand) | ({ type: 'moveElement' } & MoveElementCommand) | ({ type: 'removeElement' } & RemoveElementCommand) | ({ type: 'addFunction' } & AddFunctionCommand) | ({ type: 'setFunctionValue' } & SetFunctionValueCommand) | ({ type: 'removeFunction' } & RemoveFunctionCommand) | ({ type: 'addRiskAction' } & AddRiskActionCommand) | ({ type: 'removeRiskAction' } & RemoveRiskActionCommand) | ({ type: 'setActionValue' } & SetActionValueCommand) | ({ type: 'setScaleValue' } & SetScaleValueCommand) | ({ type: 'resetScales' } & ResetScalesCommand) | ({ type: 'sortByPriority' } & SortByPriorityCommand) | ({ type: 'toggleRiskCollapsed' } & ToggleRiskCollapsedCommand)): unknown,
+ *   execute(cmd: ({ type: 'addRisk' } & AddRiskCommand) | ({ type: 'removeRisk' } & RemoveRiskCommand) | ({ type: 'setRiskValue' } & SetRiskValueCommand) | ({ type: 'addElement' } & AddElementCommand) | ({ type: 'addProcessSteps' } & AddProcessStepsCommand) | ({ type: 'setElementName' } & SetElementNameCommand) | ({ type: 'moveElement' } & MoveElementCommand) | ({ type: 'placeElement' } & PlaceElementCommand) | ({ type: 'removeElement' } & RemoveElementCommand) | ({ type: 'addFunction' } & AddFunctionCommand) | ({ type: 'setFunctionValue' } & SetFunctionValueCommand) | ({ type: 'removeFunction' } & RemoveFunctionCommand) | ({ type: 'addRiskAction' } & AddRiskActionCommand) | ({ type: 'removeRiskAction' } & RemoveRiskActionCommand) | ({ type: 'setActionValue' } & SetActionValueCommand) | ({ type: 'setScaleValue' } & SetScaleValueCommand) | ({ type: 'resetScales' } & ResetScalesCommand) | ({ type: 'sortByPriority' } & SortByPriorityCommand) | ({ type: 'toggleRiskCollapsed' } & ToggleRiskCollapsedCommand)): unknown,
  *   toJSON(): object,
  *   hasContent(): boolean,
  *   readonly context: import('../../../core/model.js').ModelContext,

@@ -224,6 +224,15 @@
         "command": "Das Kommando als ein Objekt mit elementId und direction."
       }
     },
+    "placeElement": {
+      "help": "Setzt ein Element samt allem darunter an eine andere Stelle der Struktur. Funktionen und Risiken bleiben erhalten. Steht es schon dort, geschieht nichts. Auch Zuordnungen von Folgen und Ursachen bleiben, selbst wenn sie nicht mehr zu den Ebenen passen.",
+      "params": {
+        "elementId": "Die Kennung des Elements. Eine unbekannte Kennung ist ein Fehler.",
+        "parentId": "Die Kennung des neuen Elements darüber, leer für die oberste Ebene. Eine unbekannte Kennung, das Element selbst oder eines darunter ist ein Fehler.",
+        "beforeId": "Die Kennung des Elements, vor dem es stehen soll, eines der Kinder von parentId; ohne Angabe oder leer steht es am Ende. Jede andere Kennung ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit elementId, parentId und beforeId (weglassbar)."
+      }
+    },
     "removeElement": {
       "help": "Entfernt ein Element mit seinen Unterelementen und deren Funktionen. Risiken bleiben erhalten, verlieren aber die Zuordnung.",
       "params": {

@@ -43,6 +43,8 @@
   "addRiskForFunction": "Add a risk for this function",
   "moveUp": "Move up",
   "moveDown": "Move down",
+  "moveElement": "Move element, also to another level",
+  "topLevel": "Top level",
   "noFunction": "No function",
   "functionAbove": "Function above",
   "functionBelow": "Function below",

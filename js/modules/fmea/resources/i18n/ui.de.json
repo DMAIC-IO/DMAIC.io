@@ -43,6 +43,8 @@
   "addRiskForFunction": "Risiko zu dieser Funktion anlegen",
   "moveUp": "Nach oben",
   "moveDown": "Nach unten",
+  "moveElement": "Element verschieben, auch auf eine andere Ebene",
+  "topLevel": "Oberste Ebene",
   "noFunction": "Keine Funktion",
   "functionAbove": "Funktion darüber",
   "functionBelow": "Funktion darunter",
