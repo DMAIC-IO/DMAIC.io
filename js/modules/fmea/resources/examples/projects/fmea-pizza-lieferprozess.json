@@ -1,5 +1,8 @@
 {
-  "_dateNote": "Action dates use [+|-]Nd offsets relative to today; loadExample() resolves them at load time so the example stays evergreen.",
+  "_schema": {
+    "name": "fmea",
+    "version": "1.1"
+  },
   "method": "ap",
   "fmeaType": "process",
   "risks": [
@@ -11,30 +14,42 @@
       "cause": "Kein Plausibilitäts-Check der Eingabe",
       "prevention": "Pflichtfelder mit PLZ-Abgleich im Bestellformular",
       "control": "Mündliche Bestätigung am Telefon",
-      "sev": "7",
-      "occ": "4",
-      "det": "5",
+      "monitoring": "",
+      "systemResponse": "",
+      "specialChar": "",
+      "justification": "",
+      "sev": 7,
+      "occ": 4,
+      "det": 5,
+      "freq": null,
+      "mon": null,
+      "functionId": "fn-order",
       "actions": [
         {
+          "id": "a1",
           "text": "Telefonisches Adress-Briefing für neue Mitarbeitende",
           "resp": "Filialleiter",
           "date": "-90d",
           "done": true,
-          "deltaS": "0",
-          "deltaO": "1",
-          "deltaD": "0"
+          "deltaS": 0,
+          "deltaO": 1,
+          "deltaD": 0,
+          "deltaF": 0,
+          "deltaM": 0
         },
         {
+          "id": "a2",
           "text": "Adress-Autovervollständigung im Bestellsystem aktivieren",
           "resp": "IT",
           "date": "+45d",
           "done": false,
-          "deltaS": "0",
-          "deltaO": "2",
-          "deltaD": "1"
+          "deltaS": 0,
+          "deltaO": 2,
+          "deltaD": 1,
+          "deltaF": 0,
+          "deltaM": 0
         }
-      ],
-      "collapsed": false
+      ]
     },
     {
       "id": "r2",
@@ -44,30 +59,42 @@
       "cause": "Bestellungen nicht zeitlich gepuffert",
       "prevention": "Feste Backslots pro Viertelstunde",
       "control": "Visuelle Sichtkontrolle Pizzabäcker",
-      "sev": "6",
-      "occ": "6",
-      "det": "4",
+      "monitoring": "",
+      "systemResponse": "",
+      "specialChar": "",
+      "justification": "",
+      "sev": 6,
+      "occ": 6,
+      "det": 4,
+      "freq": null,
+      "mon": null,
+      "functionId": "fn-bake",
       "actions": [
         {
+          "id": "a1",
           "text": "Sichtkontroll-Checkliste am Ofen einführen",
           "resp": "Schichtleiter",
           "date": "-60d",
           "done": true,
-          "deltaS": "0",
-          "deltaO": "0",
-          "deltaD": "1"
+          "deltaS": 0,
+          "deltaO": 0,
+          "deltaD": 1,
+          "deltaF": 0,
+          "deltaM": 0
         },
         {
+          "id": "a2",
           "text": "Bestellannahme-Takt + Vorbereitungs-Vorlauf einführen",
           "resp": "Filialleiter",
           "date": "+60d",
           "done": false,
-          "deltaS": "1",
-          "deltaO": "3",
-          "deltaD": "0"
+          "deltaS": 1,
+          "deltaO": 3,
+          "deltaD": 0,
+          "deltaF": 0,
+          "deltaM": 0
         }
-      ],
-      "collapsed": false
+      ]
     },
     {
       "id": "r3",
@@ -77,31 +104,42 @@
       "cause": "Boxen veraltet, Dichtung defekt",
       "prevention": "Thermo-Boxen nach Herstellerangabe vorheizen",
       "control": "—",
+      "monitoring": "",
+      "systemResponse": "",
       "specialChar": "SC",
-      "sev": "8",
-      "occ": "5",
-      "det": "8",
+      "justification": "",
+      "sev": 8,
+      "occ": 5,
+      "det": 8,
+      "freq": null,
+      "mon": null,
+      "functionId": "fn-pack",
       "actions": [
         {
+          "id": "a1",
           "text": "Dichtungen aller vorhandenen Boxen prüfen und defekte tauschen",
           "resp": "Einkauf",
           "date": "-30d",
           "done": true,
-          "deltaS": "0",
-          "deltaO": "1",
-          "deltaD": "2"
+          "deltaS": 0,
+          "deltaO": 1,
+          "deltaD": 2,
+          "deltaF": 0,
+          "deltaM": 0
         },
         {
+          "id": "a2",
           "text": "Thermo-Boxen mit Doppelwand-Isolation beschaffen",
           "resp": "Einkauf",
           "date": "+80d",
           "done": false,
-          "deltaS": "0",
-          "deltaO": "2",
-          "deltaD": "3"
+          "deltaS": 0,
+          "deltaO": 2,
+          "deltaD": 3,
+          "deltaF": 0,
+          "deltaM": 0
         }
-      ],
-      "collapsed": false
+      ]
     },
     {
       "id": "r4",
@@ -111,30 +149,42 @@
       "cause": "Keine Echtzeit-Routenoptimierung",
       "prevention": "Routenplanung mit Live-Verkehrsdaten",
       "control": "Erfahrungswerte des Fahrers",
-      "sev": "5",
-      "occ": "7",
-      "det": "6",
+      "monitoring": "",
+      "systemResponse": "",
+      "specialChar": "",
+      "justification": "",
+      "sev": 5,
+      "occ": 7,
+      "det": 6,
+      "freq": null,
+      "mon": null,
+      "functionId": "fn-deliver",
       "actions": [
         {
+          "id": "a1",
           "text": "Fahrer-Briefing für Stoßzeiten-Routen erstellt",
           "resp": "Filialleiter",
           "date": "-120d",
           "done": true,
-          "deltaS": "0",
-          "deltaO": "1",
-          "deltaD": "1"
+          "deltaS": 0,
+          "deltaO": 1,
+          "deltaD": 1,
+          "deltaF": 0,
+          "deltaM": 0
         },
         {
+          "id": "a2",
           "text": "Routenplanungs-App mit Live-Traffic einführen",
           "resp": "IT",
           "date": "+100d",
           "done": false,
-          "deltaS": "0",
-          "deltaO": "3",
-          "deltaD": "2"
+          "deltaS": 0,
+          "deltaO": 3,
+          "deltaD": 2,
+          "deltaF": 0,
+          "deltaM": 0
         }
-      ],
-      "collapsed": false
+      ]
     },
     {
       "id": "r5",
@@ -144,14 +194,92 @@
       "cause": "Rezepturänderung nicht in der Speisekarte nachgezogen",
       "prevention": "Rezepturfreigabe nur mit aktualisierter Allergenliste",
       "control": "Stichprobe Speisekarte gegen Rezeptur (monatlich)",
+      "monitoring": "",
+      "systemResponse": "",
       "specialChar": "CC",
       "justification": "Rezepturwechsel ist für Q3 eingefroren; Prüfung im nächsten Review.",
-      "sev": "9",
-      "occ": "4",
-      "det": "6",
-      "actions": [],
-      "collapsed": false
+      "sev": 9,
+      "occ": 4,
+      "det": 6,
+      "freq": null,
+      "mon": null,
+      "functionId": "fn-top",
+      "actions": []
     }
   ],
-  "scales": null
+  "elements": [
+    {
+      "id": "el-process",
+      "name": "Pizza-Lieferprozess",
+      "parentId": "",
+      "functions": []
+    },
+    {
+      "id": "el-order",
+      "name": "Bestellung annehmen",
+      "parentId": "el-process",
+      "functions": [
+        {
+          "id": "fn-order",
+          "text": "Bestellung und Lieferadresse richtig erfassen",
+          "requirement": "Adresse liegt im Liefergebiet und ist vom Kunden bestätigt"
+        }
+      ]
+    },
+    {
+      "id": "el-top",
+      "name": "Pizza belegen",
+      "parentId": "el-process",
+      "functions": [
+        {
+          "id": "fn-top",
+          "text": "Pizza nach Rezept belegen und Allergene ausweisen",
+          "requirement": "Allergenliste stimmt mit der Rezeptur überein"
+        }
+      ]
+    },
+    {
+      "id": "el-bake",
+      "name": "Pizza backen",
+      "parentId": "el-process",
+      "functions": [
+        {
+          "id": "fn-bake",
+          "text": "Pizza auch in Stoßzeiten ohne Wartezeit backen",
+          "requirement": "Backbeginn höchstens 5 min nach dem Belegen"
+        }
+      ]
+    },
+    {
+      "id": "el-pack",
+      "name": "Verpacken",
+      "parentId": "el-process",
+      "functions": [
+        {
+          "id": "fn-pack",
+          "text": "Pizza bis zur Übergabe warm halten",
+          "requirement": "Mindestens 40 °C beim Kunden"
+        }
+      ]
+    },
+    {
+      "id": "el-deliver",
+      "name": "Auslieferung",
+      "parentId": "el-process",
+      "functions": [
+        {
+          "id": "fn-deliver",
+          "text": "Pizza pünktlich zum Kunden bringen",
+          "requirement": "Lieferzeit höchstens 45 min"
+        },
+        {
+          "id": "fn-pay",
+          "text": "Bezahlung annehmen",
+          "requirement": "Betrag stimmt, Beleg ist übergeben"
+        }
+      ]
+    }
+  ],
+  "scales": {},
+  "collapsed": []
 }

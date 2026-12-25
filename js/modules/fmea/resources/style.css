@@ -197,12 +197,23 @@
   list-style: none;
 }
 
+/* The help mark sits at the end of its anchor: on a full-width heading that is beyond the edge. */
+.fmea__structure > h3,
+.fmea__risk-table-box > h3 {
+  width: fit-content;
+}
+
 .fmea__risk-table-box {
   margin-bottom: var(--spacing-md);
 }
 
 .fmea__risk-table .fmea__col--rating {
   text-align: center;
+  white-space: nowrap;
+}
+
+/* The number ("R-001") would break at its hyphen. */
+.fmea__risk-table td:first-child {
   white-space: nowrap;
 }
 

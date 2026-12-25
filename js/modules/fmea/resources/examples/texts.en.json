@@ -41,7 +41,20 @@
     "Rezepturänderung nicht in der Speisekarte nachgezogen": "Recipe change not carried over to the menu",
     "Rezepturfreigabe nur mit aktualisierter Allergenliste": "Recipe release only with an updated allergen list",
     "Stichprobe Speisekarte gegen Rezeptur (monatlich)": "Spot check of menu against recipe (monthly)",
-    "Rezepturwechsel ist für Q3 eingefroren; Prüfung im nächsten Review.": "Recipe changes are frozen for Q3; check in the next review."
+    "Rezepturwechsel ist für Q3 eingefroren; Prüfung im nächsten Review.": "Recipe changes are frozen for Q3; check in the next review.",
+    "Pizza-Lieferprozess": "Pizza delivery process",
+    "Bestellung und Lieferadresse richtig erfassen": "Record order and delivery address correctly",
+    "Adresse liegt im Liefergebiet und ist vom Kunden bestätigt": "Address is within the delivery area and confirmed by the customer",
+    "Pizza nach Rezept belegen und Allergene ausweisen": "Top the pizza by the recipe and declare allergens",
+    "Allergenliste stimmt mit der Rezeptur überein": "Allergen list matches the recipe",
+    "Pizza auch in Stoßzeiten ohne Wartezeit backen": "Bake the pizza without waiting time, also at peak times",
+    "Backbeginn höchstens 5 min nach dem Belegen": "Baking starts no later than 5 min after topping",
+    "Pizza bis zur Übergabe warm halten": "Keep the pizza warm until handover",
+    "Mindestens 40 °C beim Kunden": "At least 40 °C at the customer",
+    "Pizza pünktlich zum Kunden bringen": "Bring the pizza to the customer on time",
+    "Lieferzeit höchstens 45 min": "Delivery time no more than 45 min",
+    "Bezahlung annehmen": "Take the payment",
+    "Betrag stimmt, Beleg ist übergeben": "Amount is right, receipt handed over"
   },
   "same": [
     "IT",
