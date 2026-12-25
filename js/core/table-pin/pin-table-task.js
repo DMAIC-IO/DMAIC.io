@@ -7,11 +7,13 @@
 import { asyncTask } from '../async-task.js';
 import { userError } from '../user-error.js';
 import { evaluateTable } from '../table-link/evaluate.js';
-import { createPin } from './pins.js';
+import { findSnapshot } from '../table-snapshot/snapshots.js';
+import { createPin, findValue, translateValue } from './pins.js';
 
 /**
  * @typedef {{ sourceInstanceId: string, link: import('../table-link/linkable.js').TableLink, lang: string,
- *   choice: import('./pins.js').ValueChoice|null }} PinTableArgs
+ *   choice: import('./pins.js').ValueChoice|null, compare?: string }} PinTableArgs
+ *   `compare`: id of the remembered state the tile compares with
  */
 
 /**
@@ -25,13 +27,24 @@ export function createPinTableTask(services) {
      * @param {PinTableArgs} args
      * @returns {Promise<import('./pins.js').Pin>}
      */
-    async run({ sourceInstanceId, link, lang, choice }) {
-      const ref = { id: '', source: sourceInstanceId, table: link.table, params: link.params ?? {}, lang };
-      const { descriptor, sourceTitle } = await evaluateTable(services, ref);
+    async run({ sourceInstanceId, link, lang, choice, compare }) {
+      const evaluate = (/** @type {string} */ l) => evaluateTable(services, { id: '', source: sourceInstanceId, table: link.table, params: link.params ?? {}, lang: l });
+      const { descriptor, sourceTitle } = await evaluate(lang);
       if (!descriptor) throw userError(i18n.t('common.tableExport.empty'));
       const pin = createPin({ source: sourceInstanceId, link, lang, title: sourceTitle, descriptor, choice });
       if (!pin) throw userError(i18n.t('common.tableExport.pin.gone'));
-      return pin;
+      if (!compare) return pin;
+
+      // Row names can be translated texts: the pin takes the language of the state.
+      const state = findSnapshot(services.stateManager, sourceInstanceId, link, compare);
+      if (!state) throw userError(i18n.t('common.tableExport.snapshot.missing'));
+      let { value } = pin;
+      if (value && state.lang !== lang) {
+        value = translateValue(value, descriptor, (await evaluate(state.lang)).descriptor);
+        if (!value) throw userError(i18n.t('common.tableExport.pin.otherLanguage'));
+      }
+      if (value && 'problem' in findValue(state, value)) throw userError(i18n.t('common.tableExport.pin.notInState'));
+      return { ...pin, lang: state.lang, value, compare: { id: state.id, date: state.date } };
     },
   });
 }

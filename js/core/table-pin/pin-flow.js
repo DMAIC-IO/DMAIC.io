@@ -1,10 +1,12 @@
 /**
  * D.Mike — Pin a table from the table menu (table-pin/pin-flow.js)
  *
- * Asks for the whole table or a single value, lets the core task check it and
+ * Asks for the whole table or a single value and for a remembered state to compare with, lets the core task check it and
  * stores the pin. The dashboard places the tile when it is drawn next.
  */
 import { rejectedText } from '../async-task.js';
+import { stateLabel } from '../table-snapshot/compare-texts.js';
+import { listSnapshots } from '../table-snapshot/snapshots.js';
 import { PINS_PATH, pinId, pinsOf, rowName, samePin, valueChoices } from './pins.js';
 import { pinFields } from './pin-fields.js';
 
@@ -19,20 +21,23 @@ export async function pinTable({ ui, descriptor, link, refocus, isGone }) {
   const choices = valueChoices(descriptor);
   /** @type {import('./pins.js').ValueChoice|null} */
   let choice = null;
-  // Without a single value to choose, only the whole table is left: nothing to ask.
-  if (choices) {
-    const fields = pinFields({ title: descriptor.title, choices, i18n: ui.i18n });
+  /** @type {string|null} */
+  let compare = null;
+  const states = listSnapshots(stateManager, ui.instanceId, link).map((s) => ({ id: s.id, label: stateLabel(s, ui.i18n.getLanguage()) }));
+  // Without a single value or a state to choose, only the whole table is left: nothing to ask.
+  if (choices || states.length) {
+    const fields = pinFields({ title: descriptor.title, choices, states, i18n: ui.i18n });
     let ok;
     try {
       ok = await ui.dialog.form({
-        title: t('title'), content: fields.node, confirmLabel: t('confirm'), onConfirm: () => { choice = fields.value(); },
+        title: t('title'), content: fields.node, confirmLabel: t('confirm'), onConfirm: () => { choice = fields.value(); compare = fields.compare(); },
       });
     } finally {
       if (!isGone()) refocus();
     }
     if (ok !== true || isGone()) return;
   }
-  const out = await coreTasks.start('pinTable', { sourceInstanceId: ui.instanceId, link, lang: ui.i18n.getLanguage(), choice });
+  const out = await coreTasks.start('pinTable', { sourceInstanceId: ui.instanceId, link, lang: ui.i18n.getLanguage(), choice, ...(compare ? { compare } : {}) });
   if (isGone()) return;
   if (out.status === 'rejected') { ui.notify(rejectedText(ui.i18n, out), 'error'); return; }
   if (out.status !== 'done') return;

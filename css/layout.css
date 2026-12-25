@@ -356,6 +356,11 @@ html.is-nightly body {
   margin-bottom: var(--spacing-md);
 }
 
+/* `display` of fields and fieldsets would win over the attribute. */
+.table-chart-fields > [hidden] {
+  display: none;
+}
+
 .table-chart-fields > .table-export-target {
   margin-bottom: var(--spacing-md);
 }
@@ -373,6 +378,13 @@ html.is-nightly body {
 
 .table-compare__scroll {
   overflow-x: auto;
+}
+
+/* The menu stays in sight when a wide table scrolls. */
+.table-compare__scroll th.dmike-table-export__cell {
+  position: sticky;
+  right: 0;
+  background: var(--color-bg-primary);
 }
 
 .dmike-table th.table-compare__num,
@@ -1794,11 +1806,20 @@ body.dev-area-open .dmaic-tiles {
 
 /* Pinned table and pinned single value (tiles/pinned-table.tile.js). */
 .dashboard-pinned__caption,
+.dashboard-pinned__note,
 .dashboard-pinned__more {
   margin: 0;
   padding: var(--spacing-xs) var(--spacing-sm);
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
+}
+
+.dashboard-pinned__before {
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-pinned__single .dashboard-pinned__note {
+  padding-block: 0;
 }
 
 .dashboard-pinned__scroll {

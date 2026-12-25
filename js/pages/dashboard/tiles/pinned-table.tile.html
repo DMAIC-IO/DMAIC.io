@@ -4,6 +4,9 @@
 <template x-if="vm.table">
   <div class="dashboard-pinned">
     <p class="dashboard-pinned__caption" x-text="vm.caption"></p>
+    <template x-if="vm.note">
+      <p class="dashboard-pinned__note" x-text="vm.note"></p>
+    </template>
     <div class="dashboard-pinned__scroll" tabindex="0" role="region" :aria-label="vm.caption">
       <table class="dmike-table">
         <thead>
@@ -29,10 +32,57 @@
     </template>
   </div>
 </template>
+<template x-if="vm.comparison">
+  <div class="dashboard-pinned">
+    <p class="dashboard-pinned__caption" x-text="vm.caption"></p>
+    <template x-for="line in vm.comparison.texts" :key="line.id">
+      <p class="dashboard-pinned__note" x-text="line.text"></p>
+    </template>
+    <template x-if="vm.comparison.table">
+      <div class="dashboard-pinned__scroll" tabindex="0" role="region" :aria-label="vm.caption">
+        <table class="dmike-table">
+          <thead>
+            <tr>
+              <template x-for="cell in vm.comparison.table.columns" :key="cell.id">
+                <th scope="col" :class="cell.modifier">
+                  <span x-text="cell.text"></span>
+                  <template x-if="cell.before"><span class="table-compare__before" x-text="cell.before"></span></template>
+                  <template x-if="cell.state"><span class="table-compare__state" x-text="cell.state"></span></template>
+                </th>
+              </template>
+            </tr>
+          </thead>
+          <tbody>
+            <template x-for="row in vm.comparison.table.rows" :key="row.id">
+              <tr :class="row.modifier">
+                <template x-for="cell in row.cells" :key="cell.id">
+                  <td :class="cell.modifier">
+                    <span x-text="cell.text"></span>
+                    <template x-if="cell.before"><span class="table-compare__before" x-text="cell.before"></span></template>
+                    <template x-if="cell.state"><span class="table-compare__state" x-text="cell.state"></span></template>
+                  </td>
+                </template>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+    </template>
+    <template x-if="vm.comparison.more">
+      <p class="dashboard-pinned__more" x-text="vm.comparison.more"></p>
+    </template>
+  </div>
+</template>
 <template x-if="vm.single">
   <div class="dashboard-pinned__single">
     <p class="dashboard-pinned__caption" x-text="vm.caption"></p>
     <span class="dashboard-pinned__value" x-text="vm.single.value"></span>
     <span class="dashboard-pinned__name" x-text="vm.single.name"></span>
+    <template x-if="vm.single.before">
+      <span class="dashboard-pinned__before" x-text="vm.single.before"></span>
+    </template>
+    <template x-if="vm.note">
+      <span class="dashboard-pinned__note" x-text="vm.note"></span>
+    </template>
   </div>
 </template>

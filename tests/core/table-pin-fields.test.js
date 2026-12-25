@@ -53,10 +53,36 @@ suite('table to dashboard: fields', () => {
   });
 });
 
+const STATES = [{ id: 's2', label: '26.12.2026 – after' }, { id: 's1', label: '25.12.2026' }];
+
+suite('table to dashboard: compare with a state', () => {
+  test('offered only with states, by default without comparison', async () => {
+    await ensureTemplate();
+    const none = pinFields({ title: 'Indizes', choices: valueChoices(TABLE), i18n });
+    assertTrue(hidden(none.node, 'compare'));
+    assertEqual(none.compare(), null);
+    const f = pinFields({ title: 'Indizes', choices: valueChoices(TABLE), states: STATES, i18n });
+    assertTrue(!hidden(f.node, 'compare'));
+    const select = f.node.querySelector('#table-pin-compare');
+    assertDeepEqual([...select.options].map((o) => o.textContent), ['common.tableExport.pin.compareNone', ...STATES.map((s) => s.label)]);
+    assertEqual(f.compare(), null);
+    select.value = '2';
+    assertEqual(f.compare(), 's1');
+  });
+
+  test('a table without single values asks only for the state', async () => {
+    await ensureTemplate();
+    const f = pinFields({ title: 'W', choices: valueChoices(NO_VALUE), states: STATES, i18n });
+    assertTrue(hidden(f.node, 'what') && hidden(f.node, 'row') && hidden(f.node, 'column') && !hidden(f.node, 'compare'));
+    assertEqual(f.value(), null);
+  });
+});
+
 /** The flow with a dialog that chooses `Cpk` or the whole table, and a task that returns `value`. */
 function setup({ descriptor = TABLE, single = true, ok = true, completed = false, pins, outcome } = {}) {
   const store = { 'dashboard.tables': pins };
   const calls = { form: 0, start: [], notify: [], refocus: 0 };
+  let extra = (_content) => {};
   const ui = {
     instanceId: 'src', i18n,
     notify: (message, type) => calls.notify.push([message, type]),
@@ -64,6 +90,7 @@ function setup({ descriptor = TABLE, single = true, ok = true, completed = false
       form: async ({ content, onConfirm }) => {
         calls.form += 1;
         if (single) { pick(content, 'value'); content.querySelector('select').value = '1'; }
+        extra(content);
         if (ok) onConfirm(content);
         return ok;
       },
@@ -80,7 +107,7 @@ function setup({ descriptor = TABLE, single = true, ok = true, completed = false
     },
   };
   const run = () => pinTable({ ui, descriptor, link: { table: 'indices', params: {} }, refocus: () => { calls.refocus += 1; }, isGone: () => false });
-  return { run, calls, pins: () => Object.entries(store['dashboard.tables'] ?? {}) };
+  return { run, calls, services: ui.services, choose: (fn) => { extra = fn; }, pins: () => Object.entries(store['dashboard.tables'] ?? {}) };
 }
 
 suite('table to dashboard: flow', () => {
@@ -115,6 +142,23 @@ suite('table to dashboard: flow', () => {
     await f.run();
     assertEqual(f.calls.form, 0);
     assertEqual(f.pins().length, 1);
+  });
+
+  test('the chosen state goes to the task; another state is another pin', async () => {
+    await ensureTemplate();
+    const state = { ...NO_VALUE, id: 's1', name: 'before', table: 'indices', params: {}, lang: 'de', date: '2026-12-25T12:00:00.000Z', rowId: ['a'] };
+    const pin = (id) => ({ source: 'src', table: 'indices', params: {}, lang: 'de', title: 'Welle', value: null, ...(id ? { compare: { id, date: state.date } } : {}) });
+    const f = setup({ descriptor: NO_VALUE, single: false, pins: { 'table:0': pin(null), 'table:1': pin('s0') }, outcome: { status: 'done', value: pin('s1') } });
+    const { stateManager } = f.services;
+    const { get } = stateManager;
+    stateManager.get = (p) => (p === 'phases' ? { measure: [{ instanceId: 'src', tableSnapshots: { indices: [state] } }] } : get(p));
+    f.choose((content) => { content.querySelector('#table-pin-compare').value = '1'; });
+    await f.run();
+    assertEqual(f.calls.form, 1, 'a state is something to choose');
+    assertEqual(f.calls.start[0][1].compare, 's1');
+    assertEqual(f.pins().length, 3);
+    await f.run();
+    assertEqual(f.pins().length, 3, 'the same again adds nothing');
   });
 
   test('cancelled, rejected, failed or completed meanwhile: nothing is stored', async () => {

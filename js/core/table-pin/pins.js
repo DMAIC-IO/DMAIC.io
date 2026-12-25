@@ -18,8 +18,10 @@ import { uid } from '../uid.js';
  * @typedef {import('../table-export/descriptor.js').TableCell} TableCell
  * @typedef {{ column: string, label: string, row: Record<string, TableCell> }} PinnedValue
  *   `column`: key, `label`: heading, `row`: cells that name the row, by column key
- * @typedef {{ source: string, table: string, params: object, suffix?: string, lang: string, title: string, value: PinnedValue|null }} Pin
- *   `title`: name of the source when pinned, for the time after its deletion; `value`: null is the whole table
+ * @typedef {{ source: string, table: string, params: object, suffix?: string, lang: string, title: string, value: PinnedValue|null,
+ *   compare?: { id: string, date: string } }} Pin
+ *   `title`: name of the source when pinned, for the time after its deletion; `value`: null is the whole table;
+ *   `compare`: the remembered state to compare with (table-snapshot/), `lang` is then the language of that state
  * @typedef {{ row: Record<string, TableCell>, column: string }} ValueChoice cells that name the row by column key, and the key of the column
  */
 
@@ -101,6 +103,36 @@ export function findValue(descriptor, value) {
 }
 
 /**
+ * Whether two evaluations of a table in different languages have the same
+ * rows and columns in the same places, judged by keys and numbers.
+ * @param {TableDescriptor|null} a
+ * @param {TableDescriptor|null} b
+ * @param {string} column key of the column that matters
+ * @returns {boolean}
+ */
+export function samePlaces(a, b, column) {
+  if (!a || !b || a.rows.length !== b.rows.length) return false;
+  if (a.columns.findIndex((c) => c.key === column) !== b.columns.findIndex((c) => c.key === column)) return false;
+  return b.rows.every((row, r) => row.every((v, c) => typeof v !== 'number' || v === a.rows[r][c]));
+}
+
+/**
+ * The same value under its names in another language.
+ * @param {PinnedValue} value names as in `from`
+ * @param {TableDescriptor} from
+ * @param {TableDescriptor|null} to the table in the other language
+ * @returns {PinnedValue|null} null when it is not certain to be the same
+ */
+export function translateValue(value, from, to) {
+  const at = findValue(from, value);
+  if (!to || 'problem' in at || !samePlaces(from, to, value.column)) return null;
+  const keys = Object.keys(value.row);
+  const cells = nameCells(to, keys, to.rows[at.row]);
+  const out = { column: value.column, label: to.columns[at.column].label, row: Object.fromEntries(keys.map((k, i) => [k, cells[i]])) };
+  return 'problem' in findValue(to, out) ? null : out;
+}
+
+/**
  * A new pin.
  * @param {{ source: string, link: import('../table-link/linkable.js').TableLink, lang: string, title: string,
  *   descriptor: TableDescriptor, choice?: ValueChoice|null }} opts
@@ -139,6 +171,7 @@ export const stableText = (v) => JSON.stringify(sorted(v));
  * @returns {boolean}
  */
 export function samePin(a, b) {
-  const text = (/** @type {Pin} */ { source, table, params, lang, value }) => stableText({ source, table, params, lang, value });
+  const text = (/** @type {Pin} */ { source, table, params, lang, value, compare }) => (
+    stableText({ source, table, params, lang, value, compare: compare?.id }));
   return text(a) === text(b);
 }

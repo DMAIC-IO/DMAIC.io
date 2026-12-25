@@ -25,8 +25,12 @@ import { formatNumber } from '../number-format.js';
 /** Up to this relative difference two numbers are the same: rounding noise of a sum in another order. */
 const NOISE = 1e-9;
 
-/** @param {TableCell} a @param {TableCell} b @returns {boolean} */
-function same(a, b) {
+/**
+ * Whether two cells count as unchanged.
+ * @param {TableCell} a @param {TableCell} b
+ * @returns {boolean}
+ */
+export function sameCell(a, b) {
   if (a === b) return true;
   if (typeof a !== 'number' || typeof b !== 'number') return false;
   return Math.abs(a - b) <= NOISE * Math.max(Math.abs(a), Math.abs(b));
@@ -83,7 +87,7 @@ export function compareTables(before, after) {
     const cells = matched.map(({ from, to, state: column }) => {
       const a = old && from !== -1 ? old[from] : null;
       const b = now && to !== -1 ? now[to] : null;
-      const changed = state === 'same' && column === 'same' && !same(a, b);
+      const changed = state === 'same' && column === 'same' && !sameCell(a, b);
       if (changed) counts.values += 1;
       return { before: a, after: b, changed };
     });

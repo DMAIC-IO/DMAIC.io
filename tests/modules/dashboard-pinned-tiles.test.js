@@ -25,8 +25,8 @@ const PIN = { source: 'src', table: 'x', params: {}, lang: 'de', title: 'Alter N
 const VALUE = { ...PIN, value: { column: 'value', label: 'Wert', row: { index: 'Fähigkeit' } } };
 
 /** Services and tile args around one pin `table:1`. */
-function setup({ pin = PIN, build = table(ROWS), lang = 'de', sources = [{ instanceId: 'src', moduleId: 'm', title: 'Welle' }], loadTables } = {}) {
-  const values = { 'dashboard.tables': { 'table:1': pin }, phases: {} };
+function setup({ pin = PIN, build = table(ROWS), lang = 'de', sources = [{ instanceId: 'src', moduleId: 'm', title: 'Welle' }], loadTables, states = [] } = {}) {
+  const values = { 'dashboard.tables': { 'table:1': pin }, phases: { measure: [{ instanceId: 'src', moduleId: 'm', tableSnapshots: { x: states } }] } };
   const stateManager = { get: (p) => values[p], getModuleState: () => null };
   registerReader(stateManager, () => ({}), async () => false);
   const i18n = {
@@ -130,6 +130,76 @@ suite('Pinned table: single value', () => {
   });
 });
 
+/** A remembered state of the table and pins that compare with it. */
+const STATE = {
+  id: 's1', name: 'before', table: 'x', params: {}, lang: 'de', date: '2026-12-25T12:00:00.000Z', title: 'Indizes', rowId: ['index'],
+  columns: [{ key: 'index', label: 'Index', type: 'text' }, { key: 'value', label: 'Wert', type: 'numeric' }],
+  rows: [['Fähigkeit', 1], ['Weg', 3]],
+};
+const COMPARE = { id: 's1', date: STATE.date };
+const lines = (host) => [...host.querySelectorAll('.dashboard-pinned__note')].map((e) => e.textContent);
+
+suite('Pinned table: compared with a state', () => {
+  test('whole table: today with the earlier value, new and gone rows, in the language of the state', async () => {
+    for (const lang of ['de', 'en']) {
+      const host = await setup({ pin: { ...PIN, compare: COMPARE }, states: [STATE], lang }).render();
+      assertDeepEqual(texts(host, 'th'), ['Index', 'Wert']);
+      const rows = [...host.querySelectorAll('tbody tr')].map((tr) => [...tr.cells].map((td) => [...td.querySelectorAll('span')].map((s) => s.textContent)));
+      assertDeepEqual(rows.map((r) => r[0]), [['Fähigkeit'], ['Anteil', 'common.tableExport.snapshot.state.added'], ['Weg', 'common.tableExport.snapshot.state.removed']]);
+      assertEqual(rows[0][1][0], lang === 'de' ? '1,235' : '1.235');
+      assertTrue(rows[0][1][1].startsWith('common.tableExport.snapshot.beforeDiff 1,'), rows[0][1][1]);
+      assertEqual(host.querySelectorAll('.table-compare__cell--changed').length, 1);
+      assertEqual(lines(host).length, lang === 'de' ? 1 : 2, 'summary, and the language if it differs');
+      assertTrue(lines(host)[0].includes('(before)'));
+    }
+  });
+
+  test('whole table: cut like without a comparison; not comparable leaves the text', async () => {
+    const cut = await setup({ pin: { ...PIN, compare: COMPARE }, states: [STATE] }).render({ maxRows: 1 });
+    assertEqual(cut.querySelectorAll('tbody tr').length, 1);
+    assertEqual(cut.querySelector('.dashboard-pinned__more').textContent, 'dashboard.pinned.more 2');
+    const other = await setup({ pin: { ...PIN, compare: COMPARE }, states: [{ ...STATE, rowId: ['value'] }] }).render();
+    assertEqual(other.querySelector('table'), null);
+    assertTrue(lines(other)[0].startsWith('common.tableExport.snapshot.otherRows'));
+  });
+
+  test('a deleted state: the table or value of today and a note, never another state', async () => {
+    const states = [{ ...STATE, id: 's2' }];
+    const table = await setup({ pin: { ...PIN, compare: COMPARE }, states }).render();
+    assertDeepEqual(texts(table, 'td'), ['Fähigkeit', '1,235', 'Anteil', '20']);
+    assertTrue(lines(table)[0].startsWith('dashboard.pinned.stateDeleted'));
+    const value = await setup({ pin: { ...VALUE, compare: COMPARE }, states }).render();
+    assertEqual(shown(value)[0], '1,235');
+    assertEqual(value.querySelector('.dashboard-pinned__before'), null);
+    assertTrue(lines(value)[0].startsWith('dashboard.pinned.stateDeleted'));
+  });
+
+  test('single value: before and difference, in either language of the interface', async () => {
+    const pin = { ...VALUE, compare: COMPARE };
+    const before = (host) => host.querySelector('.dashboard-pinned__before')?.textContent;
+    const de = await setup({ pin, states: [STATE] }).render();
+    assertDeepEqual(shown(de), ['1,235', 'Fähigkeit · Wert']);
+    assertEqual(before(de), 'common.tableExport.snapshot.beforeDiff 1,+0,2346');
+    assertTrue(lines(de)[0].startsWith('dashboard.pinned.state ') && lines(de)[0].includes('(before)'), lines(de)[0]);
+    const en = await setup({ pin, states: [STATE], lang: 'en' }).render();
+    assertDeepEqual([shown(en), before(en)], [['1.235', 'Capability · Value'], 'common.tableExport.snapshot.beforeDiff 1,+0.2346']);
+    const near = await setup({ pin, states: [{ ...STATE, rows: [['Fähigkeit', 1.234561]] }] }).render();
+    assertDeepEqual([shown(near)[0], before(near).split(' ')[1]], ['1,23456', '1,234561,-0,000001']);
+  });
+
+  test('single value: unchanged, empty then, not in the state', async () => {
+    const pin = { ...VALUE, compare: COMPARE };
+    const run = async (rows) => {
+      const host = await setup({ pin, states: [{ ...STATE, rows }] }).render();
+      return [host.querySelector('.dashboard-pinned__before')?.textContent ?? null, lines(host)[0].split(' ')[0]];
+    };
+    assertDeepEqual(await run([['Fähigkeit', 1.23456]]), ['dashboard.pinned.unchanged', 'dashboard.pinned.state']);
+    assertDeepEqual(await run([['Fähigkeit', null]]), ['common.tableExport.snapshot.before –', 'dashboard.pinned.state']);
+    assertDeepEqual(await run([['Weg', 1]]), [null, 'dashboard.pinned.notInState']);
+    assertDeepEqual(await run([['Fähigkeit', 1], ['Fähigkeit', 2]]), [null, 'dashboard.pinned.notInState']);
+  });
+});
+
 suite('Pinned table: enumeration and loading', () => {
   test('loaded only while the project has pins', () => {
     const ids = (pins) => neededHostTiles({ get: () => pins }).map((h) => h.id);
@@ -147,6 +217,8 @@ suite('Pinned table: enumeration and loading', () => {
     };
     assertDeepEqual(await titles({}), [['table:1', 'Welle', 'pinned-table', true, null]]);
     assertDeepEqual(await titles({ pin: VALUE, sources: [{ instanceId: 'src', moduleId: 'm', title: '' }] }), [['table:1', 'modules.m.name', 'pinned-value', true, null]]);
+    assertDeepEqual(await titles({ pin: { ...VALUE, compare: COMPARE } }), [['table:1', 'Welle', 'pinned-value-compared', true, null]]);
+    assertDeepEqual(await titles({ pin: { ...PIN, compare: COMPARE } }), [['table:1', 'Welle', 'pinned-table', true, null]]);
     assertDeepEqual(await titles({ sources: [] }), [['table:1', 'Alter Name', 'pinned-table', true, null]]);
   });
 });

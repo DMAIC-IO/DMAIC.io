@@ -14,20 +14,21 @@ const DESCRIPTOR = {
   rows: [['Cp', 1.5], ['Cpk', 1.3]],
 };
 
-function setup(descriptor = DESCRIPTOR) {
-  const stateManager = { get: () => ({}), getModuleState: () => null };
+function setup(descriptor = DESCRIPTOR, states = []) {
+  const phases = { measure: [{ instanceId: 'src', moduleId: 'm', tableSnapshots: { 'indices:{"a":1}': states } }] };
+  const stateManager = { get: (p) => (p === 'phases' ? phases : {}), getModuleState: () => null };
   registerReader(stateManager, () => ({}), async () => false);
   const langs = [];
   const def = createPinTableTask({
     stateManager,
     instances: { list: () => [{ instanceId: 'src', moduleId: 'm', title: 'Shaft' }], withModel: async (_id, fn) => fn({}) },
-    moduleRegistry: { loadTables: async () => ({ indices: () => descriptor }) },
+    moduleRegistry: { loadTables: async () => ({ indices: ({ t }) => (typeof descriptor === 'function' ? descriptor(t) : descriptor) }) },
     moduleResources: { loadTexts: async (_id, lang) => { langs.push(lang); } },
-    i18n: { t: (k) => k, loadLanguage: async () => {}, tf: () => (k) => k },
+    i18n: { t: (k) => k, loadLanguage: async () => {}, tf: (_prefix, lang) => (k) => `${k}.${lang}` },
   });
   const rx = createReactivity();
   const tasks = createCoreTasks({ defs: { pinTable: def }, reactive: rx.reactive, reactivity: rx, notify: () => {}, errorText: (e) => e.userText ?? 'failed' });
-  const start = (choice) => tasks.start('pinTable', { sourceInstanceId: 'src', link: { table: 'indices', params: { a: 1 } }, lang: 'en', choice });
+  const start = (choice, compare) => tasks.start('pinTable', { sourceInstanceId: 'src', link: { table: 'indices', params: { a: 1 } }, lang: 'en', choice, compare });
   return { start, langs };
 }
 
@@ -42,6 +43,25 @@ suite('table-pin task', () => {
     });
     assertDeepEqual(langs, ['en']);
     assertEqual((await start(null)).value.value, null, 'the whole table');
+  });
+
+  test('with a state the pin takes its language, row and heading included', async () => {
+    const build = (t) => ({ ...DESCRIPTOR, columns: [DESCRIPTOR.columns[0], { ...DESCRIPTOR.columns[1], label: t('value') }], rows: [[t('cp'), 1.5], [t('cpk'), 1.3]] });
+    const state = (lang, rows) => ({
+      ...build((k) => `${k}.${lang}`), rows, id: 's1', table: 'indices', params: { a: 1 }, lang, date: '2026-12-25T12:00:00.000Z', rowId: ['index'],
+    });
+    const choice = { row: { index: 'cpk.en' }, column: 'value' };
+    const { value: pin } = await setup(build, [state('de', [['cpk.de', 1.1]])]).start(choice, 's1');
+    assertDeepEqual([pin.lang, pin.value, pin.compare], ['de', { column: 'value', label: 'value.de', row: { index: 'cpk.de' } }, { id: 's1', date: '2026-12-25T12:00:00.000Z' }]);
+    const whole = (await setup(build, [state('en', [['cp.en', 1]])]).start(null, 's1')).value;
+    assertDeepEqual([whole.value, whole.lang, whole.compare.id], [null, 'en', 's1']);
+
+    const reason = async (f, id = 's1') => (await f.start(choice, id)).status;
+    assertEqual(await reason(setup(build, [state('en', [['cp.en', 1]])])), 'failed', 'the state does not have the row');
+    assertEqual(await reason(setup(build, []), 's1'), 'failed', 'the state is gone');
+    // Sorted by name, the places differ between the languages.
+    const sorted = (t) => { const d = build(t); return t('x') === 'x.de' ? { ...d, rows: [...d.rows].reverse() } : d; };
+    assertEqual(await reason(setup(sorted, [state('de', [['cpk.de', 1.1]])])), 'failed', 'the row cannot be found for certain');
   });
 
   test('is rejected or fails when the value or the result is gone', async () => {
