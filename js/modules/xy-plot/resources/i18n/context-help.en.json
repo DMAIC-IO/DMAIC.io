@@ -126,6 +126,12 @@
     },
     "fitRows": {
       "help": "The rows of the fitted-line table, formatted; empty while it is switched off."
+    },
+    "areas": {
+      "help": "The size of every area that is switched on, in units of X times units of Y, for example the work under a force-displacement curve. Lines between the points are straight, and the area is split where the edges cross. Axis range, zoom and logarithmic axes do not change the value; empty while there is no area."
+    },
+    "areaRows": {
+      "help": "The rows of the table of areas, ready formatted; without a value the reason stands in the place of the size."
     }
   },
   "actions": {
@@ -152,6 +158,21 @@
       "slope": "The slope: how much y rises or falls per unit of x; empty without a line.",
       "r2": "R², the coefficient of determination: the share of the variation of y explained by the line, from 0 to 1. Empty without a line and when all y values are equal.",
       "problem": "Why there is no line: 'tooFew' (fewer than 3 points) or 'constantX' (all x values equal); null with a line."
+    },
+    "AreaValue": {
+      "number": "The number of the area in the list of the chart editor, from 1.",
+      "name": "The name of the area, as in the legend; empty when none is given.",
+      "series": "The name of the data series the area starts from; empty when it no longer exists.",
+      "to": "The kind of the second edge: 'value' (fixed value), 'series' (second data series), 'top' or 'bottom' (border of the plot).",
+      "toSeries": "The name of the second data series; empty for other edges.",
+      "value": "The fixed Y value of the second edge; empty for other edges.",
+      "area": "The size of the coloured parts, never negative. Parts above and below do not cancel out.",
+      "above": "The coloured part where the data series lies above the second edge; empty when it is not coloured.",
+      "below": "The coloured part where the data series lies below the second edge; empty when it is not coloured.",
+      "net": "Above minus below, the integral with its sign: positive when the data series lies mostly above the second edge. Empty when only one part is coloured.",
+      "xFrom": "The start of the X range the numbers cover.",
+      "xTo": "The end of the X range the numbers cover.",
+      "problem": "Why there is no value: 'missing' (data series gone), 'hidden' (switched off), 'order' (X values run back and forth), 'noOverlap' (no common X range) or 'plotEdge' (the edge is a plot border, which depends on the axis range); null with a value."
     }
   }
 }

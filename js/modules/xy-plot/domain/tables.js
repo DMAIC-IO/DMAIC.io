@@ -5,6 +5,7 @@
  * An update of a linked table matches columns by `key`: keys never change.
  */
 import { finiteOrNull } from '../../../core/api/api-results.js';
+import { areaName } from './areas.js';
 import { seriesStatsTable } from '../../../core/table-export/stats-descriptor.js';
 
 /**
@@ -36,10 +37,28 @@ export function fitTable(fits, t) {
   };
 }
 
+/**
+ * The size of the filled areas, unrounded; an area without a number has only its name.
+ * @param {readonly import('./model.js').AreaValue[]|null} areas derived `areas`
+ * @param {T} t
+ * @returns {TableDescriptor|null} `null` without areas
+ */
+export function areaTable(areas, t) {
+  if (!Array.isArray(areas)) return null;
+  const columns = /** @type {const} */ (['area', 'above', 'below', 'net', 'xFrom', 'xTo']);
+  return {
+    title: t('areaTitle'),
+    columns: [{ key: 'name', label: t('areaTitle'), type: 'text' }, ...columns.map((key) => numeric(key, t(`areaCol.${key}`)))],
+    rows: areas.map((a) => [areaName(a, t), ...columns.map((key) => finiteOrNull(a[key]))]),
+  };
+}
+
 /** The linkable tables. */
 export default {
   /** @param {TableContext} c */
   fit: ({ d, t }) => fitTable(d('fits'), t),
+  /** @param {TableContext} c */
+  areas: ({ d, t }) => areaTable(d('areas'), t),
   /** @param {TableContext} c */
   stats: ({ d, t }) => seriesStatsTable(d('stats'), t),
 };

@@ -15,6 +15,25 @@
   "fitColSlope": "Slope",
   "fitTooFew": "No line: fewer than 3 points",
   "fitConstantX": "No line: all x values are equal",
+  "areaTitle": "Areas",
+  "areaNumber": "Area {n}",
+  "areaTop": "top border",
+  "areaBottom": "bottom border",
+  "areaCol": {
+    "area": "Size",
+    "above": "of which above",
+    "below": "of which below",
+    "net": "Difference",
+    "xFrom": "X from",
+    "xTo": "X to"
+  },
+  "areaProblem": {
+    "missing": "No value: the data series no longer exists",
+    "hidden": "No value: the data series is hidden",
+    "order": "No value: the X values run back and forth",
+    "noOverlap": "No value: no common X range",
+    "plotEdge": "No value: the border depends on the axis range"
+  },
   "placeholderText": "Add datasets with X and Y columns to create a plot.",
   "errTooFew": "Not plotted, fewer than 2 data pairs: {names}",
   "errNoGroupLevels": "Not plotted, the grouping column has no valid values: {names}"

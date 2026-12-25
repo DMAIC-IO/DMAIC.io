@@ -12,11 +12,23 @@ import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { buildSeries, sourceColumns } from '../domain/series.js';
 import { chartLine, equationText } from '../domain/fit.js';
-import { fitTable } from '../domain/tables.js';
+import { areaName } from '../domain/areas.js';
+import { areaTable, fitTable } from '../domain/tables.js';
 import { linearFit } from '../../../engines/linear-fit.js';
 import { formatNumber } from '../../../core/number-format.js';
 import { applyEdits } from '../../../widgets/chart-edits.js';
 import scatterChart from '../../../widgets/scatter-chart/schema.js';
+
+/**
+ * A size with four decimals like the statistics table; very small and very large ones keep their digits.
+ * @param {number|null} v @param {string} lang @returns {string}
+ */
+function sizeText(v, lang) {
+  if (v === null) return '–';
+  const abs = Math.abs(v);
+  if (abs !== 0 && (abs < 0.001 || abs >= 1e15)) return formatNumber(v, lang, { profile: 'input', precision: 4 });
+  return formatNumber(v, lang, { decimals: abs >= 1e6 ? 0 : 4 });
+}
 
 /** @param {any} s @returns {boolean} */
 const hasSeriesKey = (s) => !!s && typeof s === 'object' && 'series' in s;
@@ -119,6 +131,22 @@ export default createModule({
       },
       /** Export der Tabelle zur Regressionsgerade mit den ungerundeten Zahlen. */
       fitTableExport() { return linkable(fitTable(this.fits, this.t), { table: 'fit', params: {} }); },
+      /** Rows of the table of areas, shown with the statistics; without a number the reason stands in the place of the size. */
+      get areaRows() {
+        const lang = ctx.i18n.getLanguage();
+        return (this.areas ?? []).map((a) => ({
+          key: String(a.number),
+          name: areaName(a, this.t, (v) => formatNumber(v, lang)),
+          area: a.problem ? this.t(`areaProblem.${a.problem}`) : sizeText(a.area, lang),
+          above: sizeText(a.above, lang),
+          below: sizeText(a.below, lang),
+          net: sizeText(a.net, lang),
+          xFrom: a.xFrom === null ? '–' : formatNumber(Number(a.xFrom.toPrecision(12)), lang),
+          xTo: a.xTo === null ? '–' : formatNumber(Number(a.xTo.toPrecision(12)), lang),
+        }));
+      },
+      /** Export of the table of areas with the unrounded numbers. */
+      areaTableExport() { return linkable(areaTable(this.areas, this.t), { table: 'areas', params: {} }); },
       /** Schlüssel der Editor-Einstellungen in den alten `chartEdits`. */
       get legacyEditKey() { return 'scatter'; },
     };

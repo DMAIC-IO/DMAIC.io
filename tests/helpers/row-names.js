@@ -57,7 +57,7 @@ export const ROW_NAMES = {
     choice: ['option'], rating: ['item'], kano: ['item'],
   },
   'transformed-imr-chart': { limits: ['limit'] },
-  'xy-plot': { fit: ['series'], stats: ['series'] },
+  'xy-plot': { fit: ['series'], areas: ['name'], stats: ['series'] },
 };
 
 /** Linkable tables without a table menu, so nothing of them can be pinned. */

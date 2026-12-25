@@ -126,6 +126,12 @@
     },
     "fitRows": {
       "help": "Die Zeilen der Tabelle zur Regressionsgerade, fertig formatiert; leer, solange sie ausgeschaltet ist."
+    },
+    "areas": {
+      "help": "Der Inhalt jeder eingeschalteten Fläche in Einheiten von X mal Einheiten von Y, zum Beispiel die Arbeit unter einer Kraft-Weg-Kurve. Zwischen den Punkten wird geradlinig gerechnet, an Schnittpunkten geteilt. Achsenbereich, Zoom und logarithmische Achsen ändern den Wert nicht; leer, solange es keine Fläche gibt."
+    },
+    "areaRows": {
+      "help": "Die Zeilen der Flächentabelle, fertig formatiert; ohne Wert steht der Grund an der Stelle des Inhalts."
     }
   },
   "actions": {
@@ -152,6 +158,21 @@
       "slope": "Die Steigung: um wie viel y je Einheit x steigt oder fällt; leer ohne Gerade.",
       "r2": "R², das Bestimmtheitsmaß: der Anteil der Streuung von y, den die Gerade erklärt, von 0 bis 1. Leer ohne Gerade und wenn alle y-Werte gleich sind.",
       "problem": "Warum es keine Gerade gibt: 'tooFew' (weniger als 3 Punkte) oder 'constantX' (alle x-Werte gleich); null mit Gerade."
+    },
+    "AreaValue": {
+      "number": "Die Nummer der Fläche in der Liste des Diagramm-Editors, ab 1.",
+      "name": "Der Name der Fläche, wie in der Legende; leer, wenn keiner vergeben ist.",
+      "series": "Der Name der Datenreihe, von der aus gefüllt wird; leer, wenn es sie nicht mehr gibt.",
+      "to": "Die Art der zweiten Grenze: 'value' (fester Wert), 'series' (zweite Datenreihe), 'top' oder 'bottom' (Rand der Zeichenfläche).",
+      "toSeries": "Der Name der zweiten Datenreihe; leer bei anderen Grenzen.",
+      "value": "Der feste Y-Wert der zweiten Grenze; leer bei anderen Grenzen.",
+      "area": "Der Inhalt der gefärbten Teile, nie negativ. Teile darüber und darunter heben sich nicht auf.",
+      "above": "Der gefärbte Teil, in dem die Datenreihe über der zweiten Grenze liegt; leer, wenn er nicht gefärbt ist.",
+      "below": "Der gefärbte Teil, in dem die Datenreihe unter der zweiten Grenze liegt; leer, wenn er nicht gefärbt ist.",
+      "net": "Darüber minus darunter, also das Integral mit Vorzeichen: positiv, wenn die Datenreihe überwiegend über der zweiten Grenze liegt. Leer, wenn nur ein Teil gefärbt ist.",
+      "xFrom": "Der Beginn des X-Bereichs, für den gerechnet ist.",
+      "xTo": "Das Ende des X-Bereichs, für den gerechnet ist.",
+      "problem": "Warum es keinen Wert gibt: 'missing' (Datenreihe fehlt), 'hidden' (ausgeblendet), 'order' (X-Werte laufen vor und zurück), 'noOverlap' (kein gemeinsamer X-Bereich) oder 'plotEdge' (Grenze ist ein Diagrammrand, der vom Achsenbereich abhängt); null mit Wert."
     }
   }
 }

@@ -17,6 +17,7 @@ export const PROCEDURES = [
   { id: 'regression-standardized-residuals', engine: 'regression-engine', fixtures: fx('regression/standardized-residuals') },
   { id: 'cross-correlation', engine: 'cross-correlation-engine', fixtures: fx('regression/cross-correlation') },
   { id: 'least-squares-line', engine: 'linear-fit', fixtures: fx('regression/least-squares-line') },
+  { id: 'area-between-edges', engine: 'area-between', fixtures: fx('regression/area-between') },
   { id: 'split-plot', engine: 'split-plot-engine', fixtures: fx('doe/split-plot') },
   { id: 'split-plot-reml', engine: 'split-plot-reml-engine', fixtures: fx('doe/split-plot-reml') },
   { id: 'lenth-limit', engine: 'lenth-engine', fixtures: fx('doe/lenth', 'doe/dispersion-lenth') },

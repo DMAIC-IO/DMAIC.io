@@ -209,6 +209,27 @@ suite('xy-plot: Viewmodel im Browser', () => {
     assertEqual(x.rows[0][2], 1.9);
   });
 
+  test('areas: table with the statistics, numbers in the app language, export and reason', async () => {
+    const fill = { series: 'Spalte 1', to: 'value', value: 0.5, zone: 'all', color: '#27ae60' };
+    const h = await mount(stored({ chart: { fills: [fill, { ...fill, to: 'top', label: 'Oben' }] } }));
+    const vm = h.vm();
+    const cells = (i) => [...h.container.querySelectorAll('[data-ref="area-table"] tbody tr')[i].querySelectorAll('td')].map((c) => c.textContent.trim()).slice(0, 7);
+    assertDeepEqual(cells(0), ['Spalte 1 – 0,5', '12,5000', '12,5000', '0,0000', '12,5000', '1', '4']);
+    assertDeepEqual(cells(1), ['Oben', tr('areaProblem.plotEdge'), '–', '–', '–', '–', '–']);
+    const x = vm.areaTableExport();
+    assertDeepEqual([...x.rows[0]], ['Spalte 1 – 0.5', 12.5, 12.5, 0, 12.5, 1, 4]);
+    assertDeepEqual(JSON.parse(JSON.stringify(x.link)), { table: 'areas', params: {} });
+    h.container.querySelector('[data-ref="show-stats"]').click();
+    await settle();
+    assertEqual(h.container.querySelector('[data-ref="area-table"]'), null);
+  });
+
+  test('without areas there is no table of areas', async () => {
+    const h = await mount(stored());
+    assertEqual(h.vm().areas, null);
+    assertEqual(h.container.querySelector('[data-ref="area-table"]'), null);
+  });
+
   test('Regressionsgerade ohne Rechnung: der Grund steht in der Tabelle', async () => {
     const h = await mount(stored({ fitLine: true }), { sheet: sheetWith([2, 2, 2], [1, 2, 3]) });
     const vm = h.vm();

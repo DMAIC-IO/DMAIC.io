@@ -16,6 +16,7 @@ import { buildSeries, statsInput, sourceColumns } from './series.js';
 import { from0, from10, rowIdsOptional } from './migrations.js';
 import { ERROR_BARS_SHAPE } from './error-bars.js';
 import { fitSeries } from './fit.js';
+import { areaValues } from './areas.js';
 
 /**
  * Kennzahlen einer gezeichneten Reihe (`computeSeriesStats`). Sätze
@@ -37,6 +38,26 @@ import { fitSeries } from './fit.js';
  * @property {number|null} slope  Steigung, `null` ohne Gerade
  * @property {number|null} r2  Bestimmtheitsmaß R², `null` ohne Gerade und bei lauter gleichen y-Werten
  * @property {'tooFew'|'constantX'|null} problem  Grund, warum es keine Gerade gibt
+ */
+
+/**
+ * Size of a filled area in data units (x times y), straight lines between the
+ * points. The numbers are `null` when there is a `problem`.
+ *
+ * @typedef {object} AreaValue
+ * @property {number} number  position in the list of areas, from 1
+ * @property {string|null} name  name given by the user
+ * @property {string|null} series  name of the series, `null` when it no longer exists
+ * @property {'value'|'series'|'top'|'bottom'} to  kind of the second edge
+ * @property {string|null} toSeries  name of the second series
+ * @property {number|null} value  y of a constant second edge
+ * @property {number|null} area  size of the coloured parts, never negative
+ * @property {number|null} above  coloured part where the series lies above the second edge
+ * @property {number|null} below  coloured part where the series lies below the second edge
+ * @property {number|null} net  `above − below`, only when both parts are coloured
+ * @property {number|null} xFrom  start of the x range
+ * @property {number|null} xTo  end of the x range
+ * @property {'missing'|'hidden'|'order'|'noOverlap'|'plotEdge'|null} problem  why there is no number
  */
 
 /**
@@ -124,6 +145,20 @@ export const State = defineModel({
       const { series } = buildSeries(this, sourceColumns(src));
       return fitSeries(applyEdits({ series }, this.chart ?? {}, scatterChart.editable, new Set()).series)
         .map(({ name, n, intercept, slope, r2, problem }) => ({ name, n, intercept, slope, r2, problem }));
+    },
+    /**
+     * Size of every filled area that is switched on, in data units; an area
+     * without a number gives the reason. `null` without such an area.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
+     * @this {import('./model.types.js').StateModel}
+     * @returns {AreaValue[]|null}
+     */
+    areas(src) {
+      const fills = this.chart?.fills;
+      if (!fills?.some((f) => !f.hidden)) return null;
+      const { series } = buildSeries(this, sourceColumns(src));
+      return areaValues(fills, applyEdits({ series }, this.chart ?? {}, scatterChart.editable, new Set()).series);
     },
     /**
      * Namen der Reihen und Gruppen, die nicht gezeichnet sind: weniger als zwei

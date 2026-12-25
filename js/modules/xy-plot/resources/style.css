@@ -29,8 +29,9 @@
   height: 450px;
 }
 
-/* Table of the fitted lines */
-.xyplot__fit {
+/* Tables of the fitted lines and of the filled areas */
+.xyplot__fit,
+.xyplot__areas {
   margin-top: var(--spacing-md);
 }
 

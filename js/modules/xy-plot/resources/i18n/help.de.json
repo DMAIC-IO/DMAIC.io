@@ -29,6 +29,11 @@
           "content": "Unter „Optionen“ einschaltbar: je Reihe die Gerade der kleinsten Quadrate, gestrichelt in der Farbe der Reihe, dazu eine Tabelle mit Gleichung, {{term:r-quadrat|R²}} und n. Sie reicht nur so weit wie die Daten. Blasengröße und Fehlerbalken gewichten nicht. Auf einer logarithmischen Achse erscheint sie gebogen, weil sie in den Originalwerten gerade ist."
         },
         {
+          "type": "definition",
+          "term": "Inhalt der Flächen",
+          "content": "Unter dem Diagramm steht je eingefärbter Fläche ihr Inhalt in Einheiten von X mal Einheiten von Y — bei Kraft (N) über Weg (mm) also die Arbeit in N·mm. Gerechnet wird mit geraden Linien zwischen den Punkten (Trapezregel). Schneiden sich zwei Reihen, werden die Teile darüber und darunter getrennt gezählt; „Differenz“ ist darüber minus darunter. Der Wert gehört zu den Daten: Zoom, Achsenbereich und logarithmische Achsen ändern ihn nicht. Auf einer logarithmischen Achse lässt er sich deshalb nicht am Bild ablesen. Fehlt in einer Zeile X oder Y, verbindet die Linie die Nachbarpunkte. Für eine Fläche bis zum Diagrammrand gibt es keinen Wert."
+        },
+        {
           "type": "paragraph",
           "content": "Im Unterschied zum klassischen Streudiagramm der Korrelationsanalyse ist das XY-Diagramm rein deskriptiv — es führt keine statistische Auswertung durch, sondern dient der visuellen Exploration. Einzig eine Regressionsgerade mit R² lässt sich einblenden."
         }

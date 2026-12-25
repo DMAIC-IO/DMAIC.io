@@ -15,6 +15,25 @@
   "fitColSlope": "Steigung",
   "fitTooFew": "Keine Gerade: weniger als 3 Punkte",
   "fitConstantX": "Keine Gerade: alle x-Werte sind gleich",
+  "areaTitle": "Flächen",
+  "areaNumber": "Fläche {n}",
+  "areaTop": "oberer Rand",
+  "areaBottom": "unterer Rand",
+  "areaCol": {
+    "area": "Inhalt",
+    "above": "davon darüber",
+    "below": "davon darunter",
+    "net": "Differenz",
+    "xFrom": "X von",
+    "xTo": "X bis"
+  },
+  "areaProblem": {
+    "missing": "Kein Wert: Die Datenreihe ist nicht mehr vorhanden",
+    "hidden": "Kein Wert: Die Datenreihe ist ausgeblendet",
+    "order": "Kein Wert: Die X-Werte laufen vor und zurück",
+    "noOverlap": "Kein Wert: kein gemeinsamer X-Bereich",
+    "plotEdge": "Kein Wert: Der Rand hängt vom Achsenbereich ab"
+  },
   "placeholderText": "Fügen Sie Datensätze mit X- und Y-Spalten hinzu, um ein Diagramm zu erstellen.",
   "errTooFew": "Nicht gezeichnet, weil weniger als 2 Wertepaare: {names}",
   "errNoGroupLevels": "Nicht gezeichnet, weil die Gruppierungsspalte keine gültigen Werte enthält: {names}"

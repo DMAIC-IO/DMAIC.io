@@ -44,6 +44,26 @@
             </table>
           </div>
         </template>
+        <template x-if="model.showStats && areaRows.length">
+          <div class="xyplot__areas" x-table-export="areaTableExport">
+            <table class="dmike-table" data-ref="area-table">
+              <thead><tr>
+                <th><span data-help-key="modules.xy-plot.fields.areas.help" x-text="t('areaTitle')"></span></th>
+                <th><span data-help-key="modules.xy-plot.types.AreaValue.area" x-text="t('areaCol.area')"></span></th>
+                <th><span data-help-key="modules.xy-plot.types.AreaValue.above" x-text="t('areaCol.above')"></span></th>
+                <th><span data-help-key="modules.xy-plot.types.AreaValue.below" x-text="t('areaCol.below')"></span></th>
+                <th><span data-help-key="modules.xy-plot.types.AreaValue.net" x-text="t('areaCol.net')"></span></th>
+                <th><span data-help-key="modules.xy-plot.types.AreaValue.xFrom" x-text="t('areaCol.xFrom')"></span></th>
+                <th><span data-help-key="modules.xy-plot.types.AreaValue.xTo" x-text="t('areaCol.xTo')"></span></th>
+              </tr></thead>
+              <tbody>
+                <template x-for="row in areaRows" :key="row.key">
+                  <tr><td x-text="row.name"></td><td x-text="row.area"></td><td x-text="row.above"></td><td x-text="row.below"></td><td x-text="row.net"></td><td x-text="row.xFrom"></td><td x-text="row.xTo"></td></tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </template>
         <div data-ref="stats-panel" x-show="model.showStats" x-widget="stats-table" x-widget-rows="statsRows" x-widget-conf-level="model.confLevel" x-widget-table="'stats'"></div>
       </div>
     </template>

@@ -29,6 +29,11 @@
           "content": "Switched on under “Options”: the least-squares line of each series, dashed in the colour of the series, and a table with equation, {{term:r-quadrat|R²}} and n. It reaches only as far as the data. Bubble size and error bars are no weights. On a logarithmic axis it looks curved because it is straight in the original values."
         },
         {
+          "type": "definition",
+          "term": "Size of the areas",
+          "content": "Below the chart, each filled area is listed with its size in units of X times units of Y — for force (N) over displacement (mm) this is the work in N·mm. Lines between the points are straight (trapezoidal rule). Where two series cross, the parts above and below are counted separately; “Difference” is above minus below. The value belongs to the data: zoom, axis range and logarithmic axes do not change it. On a logarithmic axis it can therefore not be read off the picture. Where X or Y is missing in a row, the line connects the neighbouring points. An area up to a border of the plot has no value."
+        },
+        {
           "type": "paragraph",
           "content": "Unlike the scatter plot in the correlation module, the XY plot is purely descriptive — it does not run any {{term:hypothesentest|statistical test}} and is used for visual exploration. The only exception is an optional fitted line with R²."
         }
