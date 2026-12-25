@@ -75,7 +75,7 @@
         {
           "type": "definition",
           "term": "Evaluation",
-          "content": "Efficiency, VIF, alias structure and power rate the design before the experiment. With replicates the dispersion analysis shows which factors affect the spread; a term left without a degree of freedom is judged by Lenth's method, where the limit comes from the size of all effects; once all results are in, a button hands the datasheet to a regression."
+          "content": "Efficiency, VIF, alias structure and power rate the design before the experiment. With replicates the dispersion analysis shows which factors affect the spread; when the terms use up all design points, Lenth's method judges from 7 effects on: instead of p-values there is a limit that comes from the size of all effects; once all results are in, a button hands the datasheet to a regression."
         },
         {
           "type": "definition",

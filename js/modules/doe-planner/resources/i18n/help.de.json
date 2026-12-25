@@ -75,7 +75,7 @@
         {
           "type": "definition",
           "term": "Auswertung",
-          "content": "Effizienz, VIF, Aliasstruktur und Trennschärfe bewerten den Plan vor dem Versuch. Mit Wiederholungen zeigt die Dispersionsanalyse, welche Faktoren die Streuung beeinflussen; bleibt für einen Term kein Freiheitsgrad übrig, wird er nach Lenth beurteilt: Die Grenze kommt dann aus der Größe aller Effekte; sind alle Ergebnisse da, übergibt ein Knopf das Datenblatt an eine Regression."
+          "content": "Effizienz, VIF, Aliasstruktur und Trennschärfe bewerten den Plan vor dem Versuch. Mit Wiederholungen zeigt die Dispersionsanalyse, welche Faktoren die Streuung beeinflussen; brauchen die Terme alle Versuchspunkte auf, wird ab 7 Effekten nach Lenth geurteilt: Statt p-Werten gibt es eine Grenze, die aus der Größe aller Effekte kommt; sind alle Ergebnisse da, übergibt ein Knopf das Datenblatt an eine Regression."
         },
         {
           "type": "definition",

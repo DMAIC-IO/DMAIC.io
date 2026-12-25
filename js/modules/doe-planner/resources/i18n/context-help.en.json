@@ -687,8 +687,8 @@
       "noReplicates": "Replicates are missing: there are replicates, but too few per point.",
       "responseName": "The analysed response.",
       "meanModel": "The model of the mean with the terms left out: aliasedTerms (with names the partners) and saturatedTerms (no degree of freedom left); null when it could not be fitted.",
-      "dispersionModel": "The model of ln(s²), built like meanModel; null when it could not be fitted.",
-      "lenth": "The verdict on terms without a p-value by Lenth's method: limit, pse, df and effects with term, effect and significant; reason says why there is no limit (lenthDesign: the design or the replicates do not fit, noNoise: no random variation). null when every term has a p-value.",
+      "dispersionModel": "The model of ln(s²), built like meanModel; null when it could not be fitted. Judged by Lenth's method (from 7 effects on without a degree of freedom for the error) the p-values, F, standard errors, sigma and R² are null, and significant follows the limit in lenth.",
+      "lenth": "The verdict by Lenth's method when the terms use up all design points: limit, pse, df and effects with id, term, effect and significant. From 7 effects on it holds all terms, with fewer only the one without a p-value. reason says why there is no limit (lenthDesign: the design or the replicates do not fit, noNoise: no random variation). null while the model has a degree of freedom for the error.",
       "significantDispersion": "The terms that affect the spread, each with coefficient, effect, p value (null for a verdict by Lenth's method), kind (main, quad or ix) and the preferred level (low, high or mid; mid for quad and ix)."
     },
     "Evop": {
@@ -729,6 +729,7 @@
       "dispersionMean": "Mean of the response at the design point.",
       "dispersionS": "Standard deviation at the design point.",
       "dispersionVar": "Variance at the design point.",
+      "dispersionBeyond": "Whether the effect is beyond the limit by Lenth's method, which the text above the table states. There is no p-value here because no degree of freedom is left for the error.",
       "dispersionLnVar": "Log variance, the response of the dispersion model.",
       "coefficient": "The estimated coefficient in the coded model.",
       "pValue": "The p-value; below 0.05 the term counts as significant."

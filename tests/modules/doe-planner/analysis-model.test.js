@@ -134,60 +134,95 @@ suite('DoE analysis model: terms of the design', () => {
   });
 });
 
-suite('doe-planner dispersion: the term without a p-value, judged by Lenth\'s method', () => {
+suite('doe-planner dispersion: judged by Lenth\'s method', () => {
   /** @param {number[][]} points @param {number[][]} y values per point */
-  const analysis = (points, y, opts) => computeDispersionAnalysis({
+  const analysis = (points, y, terms) => computeDispersionAnalysis({
     codedMatrix: points.flatMap((p, i) => y[i].map(() => p)), stdOrder: points.flatMap((_p, i) => y[i].map(() => i + 1)),
-  }, y.flat(), points[0].map((_v, j) => String.fromCharCode(65 + j)), 0.05, opts);
+  }, y.flat(), points[0].map((_v, j) => String.fromCharCode(65 + j)), 0.05, terms ? { terms } : {});
   /** Values with exactly this ln(s²): two replicates 10 ± d. */
   const pairs = (lnVar) => lnVar.map((v) => { const d = Math.sqrt(Math.exp(v) / 2); return [10 - d, 10 + d]; });
+  const MAINS_7 = SATURATED_7[0].map((_v, j) => `M${j}`);
+  const close = (a, b, what) => assertAlmostEqual(a, b, lenthFixtures.tolerances.default, what);
 
   for (const c of lenthFixtures.test_cases) {
     test(`${c.id}: ${c.description}`, () => {
-      const r = analysis(c.inputs.points, c.inputs.y);
-      const close = (a, b, what) => assertAlmostEqual(a, b, lenthFixtures.tolerances.default, what);
-      assertDeepEqual(r.dispersionModel.saturatedTerms, [c.expected.untested]);
+      const r = analysis(c.inputs.points, c.inputs.y, c.inputs.terms);
+      const all = Object.keys(c.expected.effects);
+      const whole = all.length >= 7;
       assertEqual(r.lenth.reason, null);
       close(r.lenth.pse, c.expected.pse, 'pse');
       close(r.lenth.limit, c.expected.limit, 'limit');
-      assertDeepEqual(r.lenth.effects.map((e) => [e.term, e.significant]), [[c.expected.untested, c.expected.significant]]);
-      close(r.lenth.effects[0].effect, c.expected.effects[c.expected.untested], 'effect');
-      // The terms with a p-value have the same effects as in the full model.
+      assertDeepEqual(r.lenth.effects.map((e) => e.term), whole ? all : [c.expected.untested]);
+      assertDeepEqual(r.lenth.effects.filter((e) => e.significant).map((e) => e.term), c.expected.beyond.filter((t) => whole || t === c.expected.untested));
+      for (const e of r.lenth.effects) close(e.effect, c.expected.effects[e.term], `verdict ${e.term}`);
       for (const e of r.dispersionModel.coefficients.slice(1)) close(e.effect, c.expected.effects[e.term], e.term);
+      if (whole) assertDeepEqual(r.significantDispersion.map((d) => [d.term, d.p]), c.expected.beyond.map((t) => [t, null]));
     });
   }
 
-  test('a significant one joins the drivers without a p-value; the tested terms keep their verdicts', () => {
+  test('from seven effects on the full model: no p-value, no R², no error', () => {
     const c = lenthFixtures.test_cases.find((x) => x.id === 'quarter-5-untested-active');
-    const r = analysis(c.inputs.points, c.inputs.y);
-    const own = r.dispersionModel.coefficients.filter((x) => x.significant).map((x) => x.term);
-    assertDeepEqual(r.significantDispersion.map((d) => d.term), [...own, 'B×E']);
-    const d = r.significantDispersion.at(-1);
-    assertDeepEqual([d.p, d.kind, d.prefer, d.coefficient * 2], [null, 'ix', 'mid', d.effect]);
+    const m = analysis(c.inputs.points, c.inputs.y).dispersionModel;
+    assertDeepEqual(names(m), ['Intercept', ...Object.keys(c.expected.effects)]);
+    assertDeepEqual(m.saturatedTerms, []);
+    assertDeepEqual(m.aliasedTerms.length, 8, 'the aliased terms stay named');
+    assert(m.coefficients.every((x) => x.p === null && x.t === null && x.se === null), 'no test per coefficient');
+    assert(m.anova.every((x) => x.p === null && x.F === null && x.df === 1), 'no test in the table');
+    assertDeepEqual([m.rSquared, m.rSquaredAdj, m.sigma, m.fStatistic, m.fPValue, m.stdResiduals], [null, null, null, null, null, null]);
+    assertDeepEqual(m.anovaError, { SS: 0, df: 0, MS: null });
+    // An orthogonal saturated model splits the whole sum of squares and meets every point.
+    close(m.anova.reduce((s, x) => s + x.SS, 0), m.anovaTotal.SS, 'sum of squares');
+    analysis(c.inputs.points, c.inputs.y).groups.forEach((g, i) => close(m.predicted[i], g.lnVariance, `point ${i}`));
   });
 
-  test('a main effect without a p-value names the better level', () => {
-    // 2^(7-4): the seventh main effect is the one left out.
+  test('fewer than seven effects: the tested terms keep model, p-values and R²', () => {
+    const c = lenthFixtures.test_cases.find((x) => x.id === 'full-2');
+    const r = analysis(c.inputs.points, c.inputs.y);
+    const lnVar = r.groups.map((g) => g.lnVariance);
+    assertDeepEqual(r.dispersionModel, analyzeResponse(c.inputs.points, lnVar, ['A', 'B']));
+    assertDeepEqual(r.dispersionModel.saturatedTerms, ['A×B']);
+  });
+
+  test('fewer than seven effects: a significant term without a p-value joins the drivers', () => {
+    // Limit with three effects is 12.7 times the noise: A and B almost nothing, A×B large.
+    const r = analysis(full(2), pairs(full(2).map(([a, b]) => 0.01 * a - 0.008 * b + 2 * a * b)));
+    assertDeepEqual(r.lenth.effects.map((e) => [e.term, e.significant]), [['A×B', true]]);
+    const d = r.significantDispersion.at(-1);
+    assertDeepEqual([d.term, d.p, d.kind, d.prefer, d.coefficient * 2], ['A×B', null, 'ix', 'mid', d.effect]);
+  });
+
+  test('a main effect names the better level', () => {
     const noise = [0.1, -0.05, 0.02, 0.08, -0.03, 0.04];
     const lnVar = SATURATED_7.map((p) => p.slice(0, 6).reduce((s, v, j) => s + v * noise[j], 0) - 2 * p[6]);
-    const r = analysis(SATURATED_7, pairs(lnVar), { terms: SATURATED_7[0].map((_v, j) => `M${j}`) });
-    assertDeepEqual(r.lenth.effects.map((e) => [e.term, e.significant]), [['G', true]]);
-    assertDeepEqual([r.significantDispersion.at(-1).kind, r.significantDispersion.at(-1).prefer], ['main', 'high']);
+    const r = analysis(SATURATED_7, pairs(lnVar), MAINS_7);
+    assertDeepEqual(r.significantDispersion.map((d) => [d.term, d.kind, d.prefer]), [['G', 'main', 'high']]);
   });
 
-  test('every term has a p-value: nothing to judge', () => {
-    assertEqual(analysis(full(3), pairs([1, 2, 1, 3, 2, 1, 2, 2.5])).lenth, null);
+  test('a design with an error degree of freedom keeps its t-test', () => {
+    const lnVar = [1, 2, 1, 3, 2, 1, 2, 2.5];
+    const r = analysis(full(3), pairs(lnVar));
+    assertEqual(r.lenth, null);
+    assertEqual(r.dispersionModel.anovaError.df, 1);
+    assert(r.dispersionModel.coefficients.every((c) => Number.isFinite(c.p)), 'p-values');
   });
 
-  test('no limit where the method does not hold', () => {
+  test('no limit where the method does not hold; the t-test with one degree of freedom stays', () => {
     const lnVar = [1, 2, 1.4, 3];
-    const reason = (points, y) => { const { lenth } = analysis(points, y); return [lenth.reason, lenth.limit, lenth.effects]; };
+    const seven = [1, 2, 1.4, 3, 2, 1, 1.7, 2];
+    const reason = (points, y) => {
+      const { lenth, dispersionModel } = analysis(points, y);
+      assertEqual(dispersionModel.anovaError.df, 1);
+      return [lenth.reason, lenth.limit, lenth.effects];
+    };
     const none = (why) => [why, null, []];
     const uneven = pairs(lnVar);
     uneven[2] = [...uneven[2], 10];
     assertDeepEqual(reason(full(2), uneven), none('lenthDesign'), 'different numbers of replicates');
+    const uneven7 = pairs(seven);
+    uneven7[2] = [...uneven7[2], 10];
+    assertDeepEqual(reason(HALF_4, uneven7), none('lenthDesign'), 'different numbers of replicates, seven effects');
     assertDeepEqual(reason([...full(2).slice(0, 3), [0, 0]], pairs(lnVar)), none('lenthDesign'), 'a point off the corners');
-    const zero = pairs([1, 2, 1.4, 3, 2, 1, 1.7, 2]);
+    const zero = pairs(seven);
     zero[5] = [10, 10];
     assertDeepEqual(reason(HALF_4, zero), none('lenthDesign'), 'a point without variance drops out');
     assertDeepEqual(reason(full(2), full(2).map(() => [9, 11])), none('noNoise'), 'the same variance everywhere');

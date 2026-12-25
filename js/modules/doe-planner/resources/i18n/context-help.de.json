@@ -687,8 +687,8 @@
       "noReplicates": "Wiederholungen fehlen: es gibt Wiederholungen, aber zu wenige je Versuchspunkt.",
       "responseName": "Die ausgewertete Zielgröße.",
       "meanModel": "Das Modell des Mittelwerts mit den weggelassenen Termen: aliasedTerms (vermengt, with nennt womit) und saturatedTerms (kein Freiheitsgrad übrig); null, wenn es sich nicht anpassen ließ.",
-      "dispersionModel": "Das Modell von ln(s²), aufgebaut wie meanModel; null, wenn es sich nicht anpassen ließ.",
-      "lenth": "Das Urteil über Terme ohne p-Wert nach Lenth: limit (Grenze), pse, df und effects mit Term, Effekt und significant; reason nennt, warum es keine Grenze gibt (lenthDesign: Plan oder Wiederholungen passen nicht, noNoise: keine Zufallsstreuung). null, wenn jeder Term einen p-Wert hat.",
+      "dispersionModel": "Das Modell von ln(s²), aufgebaut wie meanModel; null, wenn es sich nicht anpassen ließ. Nach Lenth beurteilt (ab 7 Effekten ohne Freiheitsgrad für den Fehler) sind p-Werte, F, Standardfehler, sigma und R² null, significant folgt der Grenze in lenth.",
+      "lenth": "Das Urteil nach Lenth, wenn die Terme alle Versuchspunkte aufbrauchen: limit (Grenze), pse, df und effects mit id, Term, Effekt und significant. Ab 7 Effekten stehen dort alle Terme, darunter nur der eine ohne p-Wert. reason nennt, warum es keine Grenze gibt (lenthDesign: Plan oder Wiederholungen passen nicht, noNoise: keine Zufallsstreuung). null, solange das Modell einen Freiheitsgrad für den Fehler hat.",
       "significantDispersion": "Die Terme, die die Streuung beeinflussen, je mit Koeffizient, Effekt, p-Wert (null bei einem Urteil nach Lenth), Art (main, quad oder ix) und der bevorzugten Stufe (low, high oder mid; mid bei quad und ix)."
     },
     "Evop": {
@@ -729,6 +729,7 @@
       "dispersionMean": "Mittelwert der Zielgröße am Versuchspunkt.",
       "dispersionS": "Standardabweichung am Versuchspunkt.",
       "dispersionVar": "Varianz am Versuchspunkt.",
+      "dispersionBeyond": "Ob der Effekt die Grenze nach Lenth überschreitet; sie steht im Text über der Tabelle. Einen p-Wert gibt es hier nicht, weil kein Freiheitsgrad für den Fehler bleibt.",
       "dispersionLnVar": "Logarithmierte Varianz, die Zielgröße des Streuungsmodells.",
       "coefficient": "Der geschätzte Koeffizient im codierten Modell.",
       "pValue": "Der p-Wert; unter 0,05 gilt der Term als signifikant."

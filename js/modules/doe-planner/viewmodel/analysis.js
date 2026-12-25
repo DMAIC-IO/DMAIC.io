@@ -14,10 +14,12 @@ import { formatNumber } from '../../../core/number-format.js';
  * @typedef {object} DispersionModelView
  * @property {string} title
  * @property {boolean} fitted
- * @property {string} r2Text
+ * @property {string} r2Text empty when judged by Lenth's method
+ * @property {string} lenthText the method and its limit, when it judges the whole model; empty otherwise
+ * @property {boolean} hasP the terms have p-values; otherwise the last column says whether they are beyond the limit
  * @property {string} aliasedText terms the design cannot separate; empty without any
  * @property {string} saturatedText terms left out for the error, with their verdict by Lenth's method; empty without any
- * @property {Array<{ term: string, coefficient: string, effect: string, p: string, cls: string }>} rows
+ * @property {Array<{ term: string, coefficient: string, effect: string, p: string, beyond: string, cls: string }>} rows
  */
 
 /**
@@ -89,11 +91,14 @@ export const analysisView = (ctx) => ({
         return lenth ? `${named} ${this.t(`dispersionLenthReason_${lenth.reason}`)}` : named;
       };
       const model = (/** @type {any} */ fit, /** @type {string} */ titleKey, /** @type {any} */ lenth = null) => {
-        if (!fit || !fit.coefficients) return { title: this.t(titleKey), fitted: false, r2Text: '', aliasedText: '', saturatedText: '', rows: [] };
+        if (!fit || !fit.coefficients) return { title: this.t(titleKey), fitted: false, r2Text: '', lenthText: '', hasP: true, aliasedText: '', saturatedText: '', rows: [] };
+        const byLenth = fit.rSquared === null;
         return {
           title: this.t(titleKey),
           fitted: true,
-          r2Text: `R² = ${num(fit.rSquared * 100, 1)}%, R²adj = ${num(fit.rSquaredAdj * 100, 1)}%`,
+          hasP: !byLenth,
+          lenthText: byLenth ? this.t('dispersionLenthModel', { limit: num(lenth.limit, 4) }) : '',
+          r2Text: byLenth ? '' : `R² = ${num(fit.rSquared * 100, 1)}%, R²adj = ${num(fit.rSquaredAdj * 100, 1)}%`,
           aliasedText: fit.aliasedTerms.length
             ? this.t('dispersionAliased', { terms: aliasList(fit.aliasedTerms) }) : '',
           saturatedText: untestedText(fit, lenth),
@@ -103,7 +108,8 @@ export const analysisView = (ctx) => ({
               term: c.term,
               coefficient: num(c.coefficient, 4),
               effect: num(c.effect, 4),
-              p: num(c.p, 4),
+              p: byLenth ? '' : num(c.p, 4),
+              beyond: this.t(c.significant ? 'dispersionBeyondYes' : 'dispersionBeyondNo'),
               cls: c.significant ? 'doe__dispersion-sig' : '',
             })),
         };

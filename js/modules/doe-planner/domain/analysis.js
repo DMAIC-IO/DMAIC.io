@@ -673,29 +673,54 @@ const NO_EFFECT = 1e-9;
 const ORTHOGONAL = 1e-9;
 
 /**
- * The verdict on the terms a dispersion model has no p-value for.
+ * Fewest effects with which Lenth's method judges the whole model of ln(s²). With fewer its limit is so wide
+ * that the t-test with one error degree of freedom finds more.
+ */
+const LENTH_MODEL_EFFECTS = 7;
+
+/**
+ * The verdict by Lenth's method on a dispersion model without error degrees of freedom.
  * @typedef {object} LenthVerdict
  * @property {'lenthDesign'|'noNoise'|null} reason  why there is no limit: the method does not hold for these points, or
  *   the effects show no noise
  * @property {number|null} limit  margin of error; an effect beyond it counts as real
  * @property {number|null} pse  pseudo standard error
  * @property {number|null} df  a third of the number of effects
- * @property {Array<{ id: string, term: string, effect: number, significant: boolean }>} effects  only the terms without a p-value
+ * @property {Array<{ id: string, term: string, effect: number, significant: boolean }>} effects  the terms judged: all from
+ *   seven effects on, with fewer only the one without a p-value
  */
 
 /**
- * Judges the terms left out of a model of ln(s²) by Lenth's method. The noise comes from all effects of the
- * full model. Valid only for points at the corners (±1) with orthogonal columns and equal numbers of
- * replicates: then all effects have the same variance.
+ * The full model of ln(s²), judged by Lenth's method: same shape as an AnalysisResult, null where only an error
+ * estimate would give a number.
+ * @typedef {object} LenthModel
+ * @property {Array<{ term: string, SS: number, df: number, MS: number, F: null, p: null, significant: boolean }>} anova
+ * @property {{ SS: number, df: number, MS: null }} anovaError
+ * @property {{ SS: number, df: number }} anovaTotal
+ * @property {Array<{ id: string, term: string, coefficient: number, effect: number, se: null, t: null, p: null, significant: boolean }>} coefficients
+ * @property {null} rSquared
+ * @property {null} rSquaredAdj
+ * @property {null} sigma
+ * @property {null} fStatistic
+ * @property {null} fPValue
+ * @property {number[]} predicted
+ * @property {number[]} residuals
+ * @property {null} stdResiduals
+ * @property {string[]} termNames
+ * @property {Array<{ term: string, with: string[] }>} aliasedTerms
+ * @property {string[]} saturatedTerms
+ */
+
+/**
+ * All effects of the full model of ln(s²) with Lenth's limit. Valid only for points at the corners (±1) with
+ * orthogonal columns and equal numbers of replicates: then all effects have the same variance.
  * @param {Array<{ coded: number[], n: number, variance: number }>} points - design points with a variance above 0
- * @param {ReturnType<typeof analyzeResponse>} model - the model of ln(s²)
  * @param {string[]} factorNames
  * @param {number} alpha
  * @param {string[]} [requested] - model terms, see analyzeResponse
- * @returns {LenthVerdict|null} null when every term has a p-value
+ * @returns {LenthVerdict}
  */
-function judgeUntested(points, model, factorNames, alpha, requested) {
-  if (!model || model.saturatedTerms.length === 0) return null;
+function lenthVerdictOf(points, factorNames, alpha, requested) {
   /** @param {LenthVerdict['reason']} reason @returns {LenthVerdict} */
   const without = (reason) => ({ reason, limit: null, pse: null, df: null, effects: [] });
   const matrix = points.map(p => p.coded);
@@ -712,11 +737,38 @@ function judgeUntested(points, model, factorNames, alpha, requested) {
   }));
   const l = effects.some(e => Math.abs(e.effect) > NO_EFFECT) ? lenth(effects.map(e => e.effect), alpha) : null;
   if (!l) return without('noNoise');
-  const tested = new Set(model.coefficients.map(c => c.id));
   return {
     reason: null, limit: l.me, pse: l.pse, df: l.df,
-    effects: effects.filter(e => !tested.has(e.id))
-      .map(e => ({ id: e.id, term: termName(e.id, factorNames), effect: e.effect, significant: Math.abs(e.effect) > l.me })),
+    effects: effects.map(e => ({ id: e.id, term: termName(e.id, factorNames), effect: e.effect, significant: Math.abs(e.effect) > l.me })),
+  };
+}
+
+/**
+ * The full model from its judged effects. It meets every point, so error, R² and p-values do not exist.
+ * @param {LenthVerdict} verdict - with all effects
+ * @param {number[]} y - ln(s²) per point
+ * @param {Array<{ term: string, with: string[] }>} aliasedTerms
+ * @returns {LenthModel}
+ */
+function lenthModelOf(verdict, y, aliasedTerms) {
+  const n = y.length;
+  const mean = y.reduce((s, v) => s + v, 0) / n;
+  const untested = /** @type {const} */ ({ se: null, t: null, p: null });
+  return {
+    anova: verdict.effects.map(({ term, effect, significant }) => {
+      const SS = n * (effect / 2) ** 2;
+      return { term, SS, df: 1, MS: SS, F: null, p: null, significant };
+    }),
+    anovaError: { SS: 0, df: 0, MS: null },
+    anovaTotal: { SS: y.reduce((s, v) => s + (v - mean) ** 2, 0), df: n - 1 },
+    coefficients: [
+      { id: 'Intercept', term: 'Intercept', coefficient: mean, effect: mean, ...untested, significant: false },
+      ...verdict.effects.map(({ id, term, effect, significant }) => ({ id, term, coefficient: effect / 2, effect, ...untested, significant })),
+    ],
+    rSquared: null, rSquaredAdj: null, sigma: null, fStatistic: null, fPValue: null,
+    predicted: [...y], residuals: y.map(() => 0), stdResiduals: null,
+    termNames: ['Intercept', ...verdict.effects.map(e => e.term)],
+    aliasedTerms, saturatedTerms: [],
   };
 }
 
@@ -728,8 +780,10 @@ function judgeUntested(points, model, factorNames, alpha, requested) {
  * of the mean — the dual-response approach (Vining & Myers 1990,
  * Bartlett & Kendall 1946 for log-variance).
  *
- * Requires at least 2 replicates per design point. A term without a p-value, left out for the error
- * of the model of ln(s²), is judged by Lenth's method; the other verdicts do not depend on it.
+ * Requires at least 2 replicates per design point. When the terms use up all points, the model of ln(s²)
+ * has no error of its own: from seven effects on it is judged as a whole by Lenth's method. With fewer
+ * effects, or where the method does not hold, the last term serves as the error of a t-test; that term
+ * itself is judged by Lenth's method if possible.
  *
  * @param {object} design - Design with codedMatrix and stdOrder
  * @param {number[]} y - Response values aligned with codedMatrix rows
@@ -740,7 +794,7 @@ function judgeUntested(points, model, factorNames, alpha, requested) {
  *   ok: true,
  *   groups: { point: number, n: number, mean: number, sd: number, variance: number, lnVariance: number|null }[],
  *   meanModel: ReturnType<typeof analyzeResponse>|null,
- *   dispersionModel: ReturnType<typeof analyzeResponse>|null,
+ *   dispersionModel: AnalysisResult|LenthModel|null,
  *   lenth: LenthVerdict|null,
  *   minReplicates: number,
  *   maxReplicates: number,
@@ -811,18 +865,31 @@ export function computeDispersionAnalysis(design, y, factorNames, alpha = 0.05, 
 
   // Fit dispersion model only on points with non-zero variance
   const usable = allGroups.filter(g => g.variance > 0);
+  /** @type {AnalysisResult|LenthModel|null} */
   let dispersionModel = null;
+  /** @type {LenthVerdict|null} */
+  let lenthVerdict = null;
   if (usable.length >= 2) {
     const dispMatrix = usable.map(g => g.coded);
     const dispY = usable.map(g => Math.log(g.variance));
-    dispersionModel = analyzeResponse(dispMatrix, dispY, factorNames, alpha, opts);
+    const tested = analyzeResponse(dispMatrix, dispY, factorNames, alpha, opts);
+    dispersionModel = tested;
+    if (tested && tested.saturatedTerms.length > 0) {
+      lenthVerdict = lenthVerdictOf(usable, factorNames, alpha, opts.terms);
+      if (lenthVerdict.effects.length >= LENTH_MODEL_EFFECTS) {
+        dispersionModel = lenthModelOf(lenthVerdict, dispY, tested.aliasedTerms);
+      } else {
+        const withP = new Set(tested.coefficients.map(c => c.id));
+        lenthVerdict.effects = lenthVerdict.effects.filter(e => !withP.has(e.id));
+      }
+    }
   }
 
   // Identify significant dispersion drivers and the preferred level
-  const lenthVerdict = judgeUntested(usable, dispersionModel, factorNames, alpha, opts.terms);
   const significantDispersion = [];
   if (dispersionModel?.coefficients) {
-    const judged = (lenthVerdict?.effects ?? []).map(e => ({ ...e, coefficient: e.effect / 2, p: null }));
+    const inModel = new Set(dispersionModel.coefficients.map(c => c.id));
+    const judged = (lenthVerdict?.effects ?? []).filter(e => !inModel.has(e.id)).map(e => ({ ...e, coefficient: e.effect / 2, p: null }));
     for (const c of [...dispersionModel.coefficients, ...judged]) {
       const kind = parseTermId(c.id)?.kind;
       if (!c.significant || !kind) continue;

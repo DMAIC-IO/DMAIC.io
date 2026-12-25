@@ -907,7 +907,12 @@
                               </template>
                               <template x-if="dm.fitted">
                                 <div class="doe__dispersion-model-body">
-                                  <p class="doe__eval-note" x-text="dm.r2Text"></p>
+                                  <template x-if="dm.r2Text">
+                                    <p class="doe__eval-note" x-text="dm.r2Text"></p>
+                                  </template>
+                                  <template x-if="dm.lenthText">
+                                    <p class="doe__eval-note doe__dispersion-lenth" x-text="dm.lenthText"></p>
+                                  </template>
                                   <template x-if="dm.aliasedText">
                                     <p class="doe__eval-note doe__dispersion-aliased" x-text="dm.aliasedText"></p>
                                   </template>
@@ -920,7 +925,12 @@
                                         <th><span data-help-key="modules.doe-planner.types.DoeColumns.term" x-text="t('term')"></span></th>
                                         <th><span data-help-key="modules.doe-planner.types.DoeColumns.coefficient" x-text="t('coefficient')"></span></th>
                                         <th><span data-help-key="modules.doe-planner.types.DoeColumns.effect" x-text="t('effect')"></span></th>
-                                        <th><span data-help-key="modules.doe-planner.types.DoeColumns.pValue">p</span></th>
+                                        <template x-if="dm.hasP">
+                                          <th><span data-help-key="modules.doe-planner.types.DoeColumns.pValue">p</span></th>
+                                        </template>
+                                        <template x-if="!dm.hasP">
+                                          <th><span data-help-key="modules.doe-planner.types.DoeColumns.dispersionBeyond" x-text="t('dispersionBeyond')"></span></th>
+                                        </template>
                                       </tr>
                                     </thead>
                                     <tbody>
@@ -929,7 +939,12 @@
                                           <td x-text="c.term"></td>
                                           <td x-text="c.coefficient"></td>
                                           <td x-text="c.effect"></td>
-                                          <td x-text="c.p"></td>
+                                          <template x-if="dm.hasP">
+                                            <td x-text="c.p"></td>
+                                          </template>
+                                          <template x-if="!dm.hasP">
+                                            <td x-text="c.beyond"></td>
+                                          </template>
                                         </tr>
                                       </template>
                                     </tbody>

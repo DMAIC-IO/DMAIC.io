@@ -14637,12 +14637,12 @@ export const API_REGISTRY = {
           },
           "dispersionModel": {
             "type": "object|null",
-            "help": "model of ln(s²)",
+            "help": "model of ln(s²); judged as a whole by Lenth's method it has no p-values and no R²",
             "optional": true
           },
           "lenth": {
             "type": "import('./analysis.js').LenthVerdict|null",
-            "help": "verdict on the terms without a p-value; null when every term has one",
+            "help": "verdict by Lenth's method; null while the model has an error degree of freedom",
             "optional": true
           },
           "significantDispersion": {
