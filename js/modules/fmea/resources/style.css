@@ -211,11 +211,6 @@
   margin-top: var(--spacing-sm);
 }
 
-/* x-async-task-cancel hides the button with `hidden`; .btn sets a display of its own. */
-.fmea__structure-add > [hidden] {
-  display: none;
-}
-
 .fmea__step-sources > summary {
   padding: var(--spacing-xs) 0;
   cursor: pointer;
