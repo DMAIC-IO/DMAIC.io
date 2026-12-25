@@ -18,6 +18,7 @@
  "test_cases": [
   {
    "id": "frac-3-1",
+   "evidence": { "kind": "scipy", "source": "statsmodels OLS on the pooled runs with an intercept per phase (tools/fixture-generator/evop_reference.py): effect", "retrieved_at": "2026-12-24" },
    "tier": "standard",
    "description": "2^(3-1), C = AB, two phases, only A acts",
    "inputs": {
@@ -124,6 +125,7 @@
   },
   {
    "id": "frac-5-2",
+   "evidence": { "kind": "scipy", "source": "statsmodels OLS on the pooled runs with an intercept per phase (tools/fixture-generator/evop_reference.py): effect", "retrieved_at": "2026-12-24" },
    "tier": "standard",
    "description": "2^(5-2), D = AB, E = AC, two phases",
    "inputs": {
@@ -348,6 +350,7 @@
   },
   {
    "id": "pb-12",
+   "evidence": { "kind": "scipy", "source": "statsmodels OLS on the pooled runs with an intercept per phase (tools/fixture-generator/evop_reference.py): effect", "retrieved_at": "2026-12-24" },
    "tier": "standard",
    "description": "Plackett-Burman, 12 runs, 5 factors, main effects only",
    "inputs": {

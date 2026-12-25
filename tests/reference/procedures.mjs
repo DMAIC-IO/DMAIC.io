@@ -20,6 +20,7 @@ export const PROCEDURES = [
   { id: 'area-between-edges', engine: 'area-between', fixtures: fx('regression/area-between') },
   { id: 'split-plot', engine: 'split-plot-engine', fixtures: fx('doe/split-plot') },
   { id: 'split-plot-reml', engine: 'split-plot-reml-engine', fixtures: fx('doe/split-plot-reml') },
+  { id: 'evop-effects', engine: null, fixtures: fx('doe/evop') }, // computed in doe-planner/domain/analysis.js
   { id: 'lenth-limit', engine: 'lenth-engine', fixtures: fx('doe/lenth', 'doe/dispersion-lenth') },
 
   { id: 'one-way-model-summary', engine: 'anova-engine', fixtures: fx('hypothesis/one-way-anova') },
@@ -41,6 +42,8 @@ export const PROCEDURES = [
   { id: 'unbiasing-constants', engine: 'spc-unbiasing-constants', fixtures: fx('control-charts/unbiasing-constants') },
 
   { id: 'gauge-rr-without-operator', engine: 'msa-typ2-engine', fixtures: fx('msa/grr-typ3') },
+
+  { id: 'gage-linearity-line', engine: 'msa-typ4-engine', fixtures: fx('msa/msa-typ4') },
 
   { id: 'bootstrap-intervals', engine: 'resampling-intervals', fixtures: ['resampling/intervals.json'] },
   { id: 'resampling-statistics', engine: 'resampling-statistics', fixtures: ['resampling/statistics.json'] },
@@ -92,4 +95,23 @@ export const HELPER_ENGINES = [
   { engine: 'multi-vari-engine', reason: 'sorts values for a chart, computes no statistics' },
   { engine: 'resampling-runner', reason: 'runs the jobs of resampling-engine' },
   { engine: 'stage-boundaries', reason: 'reads stage boundaries from text' },
+];
+
+/**
+ * Fixture files that prove no procedure of their own. Every other
+ * `*.fixtures.json` must be named by a procedure, or nothing would notice that
+ * its evidence is missing.
+ * @type {Array<{ path: string, reason: string }>}
+ */
+export const FURTHER_FIXTURES = [
+  { path: 'fmea/fmea-ap-table.fixtures.json', reason: 'published table, source and date in the head of the file' },
+  { path: 'fmea/fmea-msr-ap-table.fixtures.json', reason: 'published table, source and date in the head of the file' },
+  { path: 'glm/glm-binomial-weighted.fixtures.json', reason: 'further data for the procedure logistic-regression' },
+  { path: 'glm/glm-negbin-complaints.fixtures.json', reason: 'further data for the procedure negbin-regression' },
+  { path: 'glm/glm-negbin-near-poisson.fixtures.json', reason: 'further data for the procedure negbin-regression' },
+  { path: 'glm/glm-probability.fixtures.json', reason: 'derived from the fits of the GLM procedures' },
+  { path: 'glm/glm-quasipoisson-overdispersed.fixtures.json', reason: 'further data for the procedure poisson-regression' },
+  { path: 'msa/consensus-fallback.fixtures.json', reason: 'majority and median of a few values, worked by hand' },
+  { path: 'msa/gage-run-chart.fixtures.json', reason: 'grouping and means of a few values, worked by hand' },
+  { path: 'variance/variance-components.fixtures.json', reason: 'further data for the variance-components procedures' },
 ];

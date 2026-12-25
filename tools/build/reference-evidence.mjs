@@ -18,6 +18,8 @@
  * - has evidence now: remove the exemption and lower EXEMPTION_COUNT.
  * - neither procedure nor helper: list the engine in tests/reference/procedures.mjs.
  * - read by no test: write a test that loads the file.
+ * - named by no procedure: a file outside of every list escapes all checks above. Name it
+ *   in the procedure it proves, or in FURTHER_FIXTURES (procedures.mjs) with a reason.
  */
 import { readdir, readFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
@@ -78,9 +80,11 @@ const kindsOf = (paths, fixtures) => paths.filter((p) => fixtures[p])
  * @param {number} project.exemptionCount
  * @param {Record<string, object>} project.fixtures  parsed files by path
  * @param {string[]} project.unread  fixture paths that no test reads
+ * @param {string[]} project.unlisted  fixture paths that no procedure names
+ * @param {Array<{ path: string, reason: string }>} project.furtherFixtures  files that prove no procedure of their own
  * @returns {string[]}
  */
-export function checkEvidence({ procedures, engines, helpers, exemptions, exemptionCount, fixtures, unread }) {
+export function checkEvidence({ procedures, engines, helpers, exemptions, exemptionCount, fixtures, unread, unlisted, furtherFixtures }) {
   const out = [];
   const paths = [...new Set(procedures.flatMap((p) => p.fixtures))];
   for (const path of paths) {
@@ -114,6 +118,13 @@ export function checkEvidence({ procedures, engines, helpers, exemptions, exempt
     if (tested.has(engine) && helping.has(engine)) out.push(`${engine}: helper and procedure at once`);
   }
   for (const { engine, reason } of helpers) if (!reason) out.push(`${engine}: helper without a reason`);
+
+  const further = new Set(furtherFixtures.map((f) => f.path));
+  for (const path of unlisted) if (!further.has(path)) out.push(`${path}: named by no procedure`);
+  for (const { path, reason } of furtherFixtures) {
+    if (!unlisted.includes(path)) out.push(`${path}: further fixture, but missing or named by a procedure`);
+    if (!reason) out.push(`${path}: further fixture without a reason`);
+  }
   return out;
 }
 
@@ -137,7 +148,7 @@ export function withoutMinitab(procedures, fixtures) {
  * @param {string} appDir
  * @param {{ procedures: Procedure[], labFixtures: Record<string, string[]>, labEngines: Record<string, string> }} listed
  *   procedures outside the Lab; further fixture files and the engine of Lab entries, by id
- * @returns {Promise<{ procedures: Procedure[], engines: string[], fixtures: Record<string, object>, unread: string[] }>}
+ * @returns {Promise<{ procedures: Procedure[], engines: string[], fixtures: Record<string, object>, unread: string[], unlisted: string[] }>}
  */
 export async function readProject(appDir, { procedures: listed, labFixtures, labEngines }) {
   const engines = (await readdir(join(appDir, 'js/engines'))).filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3));
@@ -156,6 +167,10 @@ export async function readProject(appDir, { procedures: listed, labFixtures, lab
     if (text !== null) fixtures[path] = JSON.parse(text);
   }
 
+  const named = new Set(procedures.flatMap((p) => p.fixtures));
+  const unlisted = (await readdir(join(appDir, 'tests/fixtures'), { recursive: true }))
+    .map((f) => f.replaceAll('\\', '/')).filter((f) => f.endsWith('.fixtures.json') && !named.has(f)).sort();
+
   // The Lab runs its own files in the validation tab; every other file needs a test that names it.
   const inLab = new Set(Object.values(algos).map(own));
   const tests = await Promise.all((await readdir(join(appDir, 'tests'), { recursive: true }))
@@ -166,5 +181,5 @@ export async function readProject(appDir, { procedures: listed, labFixtures, lab
     return tests.some((text) => text.includes(`fixtures/${dir}/`) && name.test(text));
   };
   const unread = Object.keys(fixtures).filter((path) => !inLab.has(path) && !isRead(path));
-  return { procedures, engines, fixtures, unread };
+  return { procedures, engines, fixtures, unread, unlisted };
 }

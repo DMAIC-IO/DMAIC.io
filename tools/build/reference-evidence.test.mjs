@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { checkEvidence, evidenceOf, evidenceProblem, readProject, withoutMinitab } from './reference-evidence.mjs';
-import { HELPER_ENGINES, LAB_ENGINES, LAB_FIXTURES, PROCEDURES } from '../../tests/reference/procedures.mjs';
+import { FURTHER_FIXTURES, HELPER_ENGINES, LAB_ENGINES, LAB_FIXTURES, PROCEDURES } from '../../tests/reference/procedures.mjs';
 import { EXEMPTION_COUNT, REFERENCE_EXEMPTIONS } from './reference-exemptions.mjs';
 
 const NIST = { kind: 'nist', source: 'https://www.itl.nist.gov/x.dat', retrieved_at: '2026-12-23' };
@@ -17,6 +17,8 @@ const project = (over = {}) => ({
   exemptionCount: 0,
   fixtures: { 'cat/a.fixtures.json': doc(null, NIST) },
   unread: [],
+  unlisted: [],
+  furtherFixtures: [],
   ...over,
 });
 const EMPTY = { 'cat/a.fixtures.json': doc(null) };
@@ -83,6 +85,14 @@ test('a missing fixture file and one that no test reads are findings', () => {
   assert.match(checkEvidence(project({ unread: ['cat/a.fixtures.json'] })).join(), /cat\/a\.fixtures\.json: read by no test/);
 });
 
+test('a fixture file that no procedure names is a finding, unless it is listed with a reason', () => {
+  const path = 'cat/b.fixtures.json';
+  assert.match(checkEvidence(project({ unlisted: [path] })).join(), /cat\/b\.fixtures\.json: named by no procedure/);
+  assert.deepEqual(checkEvidence(project({ unlisted: [path], furtherFixtures: [{ path, reason: 'tables only' }] })), []);
+  assert.match(checkEvidence(project({ unlisted: [path], furtherFixtures: [{ path }] })).join(), /b\.fixtures\.json: further fixture without a reason/);
+  assert.match(checkEvidence(project({ furtherFixtures: [{ path, reason: 'tables only' }] })).join(), /b\.fixtures\.json: further fixture, but missing or named by a procedure/);
+});
+
 test('procedures that depend on a convention are listed until they have a Minitab case', () => {
   const minitab = { ...NIST, kind: 'minitab', source: 'Minitab 22.5.1' };
   const p = [{ id: 'cpk', engine: 'e', fixtures: ['capability/cpk.fixtures.json'] }, { id: 'a', engine: 'a', fixtures: ['cat/a.fixtures.json'] }];
@@ -93,7 +103,7 @@ test('procedures that depend on a convention are listed until they have a Minita
 
 test('every procedure has an independent reference case or is exempt', async (t) => {
   const found = await readProject(fileURLToPath(new URL('../../', import.meta.url)), { procedures: PROCEDURES, labFixtures: LAB_FIXTURES, labEngines: LAB_ENGINES });
-  const findings = checkEvidence({ ...found, helpers: HELPER_ENGINES, exemptions: REFERENCE_EXEMPTIONS, exemptionCount: EXEMPTION_COUNT });
+  const findings = checkEvidence({ ...found, helpers: HELPER_ENGINES, furtherFixtures: FURTHER_FIXTURES, exemptions: REFERENCE_EXEMPTIONS, exemptionCount: EXEMPTION_COUNT });
   assert.deepEqual(findings, [], 'what to do: header of tools/build/reference-evidence.mjs');
   const open = withoutMinitab(found.procedures, found.fixtures);
   t.diagnostic(`${found.procedures.length} procedures, ${REFERENCE_EXEMPTIONS.length} exempt; no Minitab case yet (${open.length}): ${open.join(', ')}`);
