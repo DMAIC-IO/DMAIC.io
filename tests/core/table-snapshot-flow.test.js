@@ -77,7 +77,7 @@ suite('table-snapshot dialog', () => {
  */
 function setup({ stored, now = TABLE([['Cp', 1.5]]), name = '', act = () => false, locked = false, outcome } = {}) {
   const phases = { measure: [{ instanceId: 'src', moduleId: 'm', ...(stored ? { tableSnapshots: { indices: stored } } : {}) }] };
-  const calls = { start: [], notify: [], form: [], refocus: 0 };
+  const calls = { start: [], notify: [], form: [], refocus: 0, menus: [], destroyed: 0 };
   const ui = {
     instanceId: 'src', i18n: i18nOf(),
     notify: (message, type) => calls.notify.push([message, type]),
@@ -96,7 +96,8 @@ function setup({ stored, now = TABLE([['Cp', 1.5]]), name = '', act = () => fals
       coreTasks: { start: async (task, args) => { calls.start.push([task, args.lang]); return outcome ?? { status: 'done', value: now }; } },
     },
   };
-  const flow = { ui, title: 'Indizes', link: { table: 'indices', params: {} }, readOnly: () => locked, refocus: () => { calls.refocus += 1; }, isGone: () => false };
+  const flow = { ui, title: 'Indizes', link: { table: 'indices', params: {} }, readOnly: () => locked, refocus: () => { calls.refocus += 1; }, isGone: () => false,
+    attachMenu: (host, read, onWorksheet) => { calls.menus.push({ host, table: read(), onWorksheet }); return { destroy: () => { calls.destroyed += 1; } }; } };
   return { flow, calls, states: () => phases.measure[0].tableSnapshots?.indices };
 }
 const settle = () => new Promise((r) => setTimeout(r, 5));
@@ -191,6 +192,26 @@ suite('table-snapshot flow', () => {
     await compareTable(f.flow);
     assertDeepEqual(seen, [[['Cp', '1,5 / beforeDiff|2|-0,5']], [['Cp', '1,5 / beforeDiff|1|+0,5']]]);
     assertDeepEqual(f.calls.start.map((c) => c[1]), ['de', 'en']);
+  });
+
+  test('the comparison shown carries the table menu, released when it closes', async () => {
+    await ensureTemplate();
+    const f = setup({ stored: [OLD, NEW], act: async (content) => { await choose(content, 'old'); return false; } });
+    await compareTable(f.flow);
+    assertDeepEqual(f.calls.menus.map((m) => m.table.rows[0].slice(0, 4)), [['Cp', 1.5, 2, -0.5], ['Cp', 1.5, 1, 0.5]]);
+    assertEqual(f.calls.menus[0].table.title, 'title|Indizes');
+    assertTrue(f.calls.menus[0].host.querySelector('table') !== null);
+    assertEqual(f.calls.destroyed, 2);
+    let closed = 0;
+    const sheet = setup({
+      stored: [OLD],
+      act: (_content, { onMount }) => { onMount(null, { cancel: () => { closed += 1; } }); sheet.calls.menus[0].onWorksheet(); return false; },
+    });
+    await compareTable(sheet.flow);
+    assertEqual(closed, 1, 'closed once the table is in a worksheet');
+    const other = setup({ stored: [{ ...OLD, rowId: ['value'] }] });
+    await compareTable(other.flow);
+    assertEqual(other.calls.menus.length, 0, 'nothing compared, nothing to export');
   });
 
   test('a state that is gone or cannot be evaluated leaves the one shown', async () => {

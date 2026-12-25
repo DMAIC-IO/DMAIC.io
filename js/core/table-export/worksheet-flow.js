@@ -20,12 +20,13 @@ export function worksheetBlocked({ ui, readOnly, tasks }) {
 /**
  * @param {{ ui: any, task: string, title: string, args: object | (() => object),
  *   choose: (opts: object) => Promise<object|null>, accepts?: (instanceId: string) => boolean,
- *   refocus: () => void, isGone: () => boolean, reveal?: boolean,
+ *   refocus: () => void, isGone: () => boolean, reveal?: boolean, onDone?: () => void,
  *   doneText?: (names: { table: string, worksheet: string, sheet: string }) => string }} opts
- *   `args` as a function is read after the dialog; `reveal: false` does not bring the worksheet to the front
+ *   `args` as a function is read after the dialog; `reveal: false` does not bring the worksheet to the front;
+ *   `onDone` runs once the table is in the worksheet
  * @returns {Promise<void>}
  */
-export async function tableToWorksheet({ ui, task, title, args, choose, accepts, refocus, isGone, reveal = true, doneText }) {
+export async function tableToWorksheet({ ui, task, title, args, choose, accepts, refocus, isGone, reveal = true, onDone, doneText }) {
   const t = (key, params) => ui.i18n.t(key, params);
   const { instances, coreTasks, eventBus } = ui.services ?? {};
   let target;
@@ -37,6 +38,7 @@ export async function tableToWorksheet({ ui, task, title, args, choose, accepts,
   if (!target || isGone()) return;
   const out = await coreTasks.start(task, { sourceInstanceId: ui.instanceId, ...(typeof args === 'function' ? args() : args), target });
   if (out.status === 'done') {
+    onDone?.();
     const id = out.value.instanceId;
     // A new worksheet is shown as soon as it is added. Showing it again after the
     // writing would pull back a user who has moved on.

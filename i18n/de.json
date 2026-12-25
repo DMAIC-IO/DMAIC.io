@@ -1478,8 +1478,10 @@
         "beforeDiff": "vorher {value} ({diff})",
         "state": {
           "added": "neu",
-          "removed": "weggefallen"
+          "removed": "weggefallen",
+          "changed": "geändert"
         },
+        "export": { "before": "{name} (vorher)", "diff": "{name} (Differenz)", "change": "Änderung" },
         "counts": {
           "values": {
             "one": "1 Wert geändert",

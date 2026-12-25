@@ -2,6 +2,7 @@
  * D.Mike — Remember and compare from the table menu (table-snapshot/snapshot-flow.js)
  */
 import { rejectedText } from '../async-task.js';
+import { comparisonTable } from './compare-export.js';
 import { dateText } from './compare-texts.js';
 import { compareView } from './compare-view.js';
 import { createSnapshot, findSnapshot, listSnapshots, removeSnapshot, renameSnapshot, storeSnapshot } from './snapshots.js';
@@ -9,7 +10,9 @@ import { askStateName, stateChoice } from './state-fields.js';
 
 /**
  * @typedef {{ ui: any, title: string, link: import('../table-link/linkable.js').TableLink, readOnly: () => boolean,
- *   refocus: () => void, isGone: () => boolean }} SnapshotFlow
+ *   refocus: () => void, isGone: () => boolean,
+ *   attachMenu: (host: HTMLElement, read: () => object|null, onWorksheet: () => void) => { destroy: () => void } }} SnapshotFlow
+ *   `attachMenu` puts the table menu on the comparison; `onWorksheet` runs once it wrote the table to a worksheet
  */
 
 /** @param {SnapshotFlow} flow @returns {(key: string, params?: object) => string} */
@@ -102,7 +105,19 @@ export async function compareTable(flow) {
 
   const content = document.createElement('div');
   const view = document.createElement('div');
-  const show = () => view.replaceChildren(compareView({ snapshot: shown, now: tables.get(shown.lang), i18n: ui.i18n }));
+  /** @type {{ destroy: () => void }|null} */
+  let menu = null;
+  /** @type {() => void} */
+  let closeDialog = () => {};
+  const clear = () => { menu?.destroy(); menu = null; view.replaceChildren(); };
+  const show = () => {
+    clear();
+    const now = tables.get(shown.lang);
+    const node = compareView({ snapshot: shown, now, i18n: ui.i18n });
+    view.append(node);
+    const table = comparisonTable({ snapshot: shown, now, title: t('title', { name: nameOf(flow) }), t });
+    if (table) menu = flow.attachMenu(/** @type {HTMLElement} */ (node.querySelector('[data-ref="scroll"]')), () => table, () => closeDialog());
+  };
   const choice = stateChoice({
     i18n: ui.i18n, snapshots,
     async onChoose(id) {
@@ -112,7 +127,7 @@ export async function compareTable(flow) {
       if (!next) ui.notify(t('missing'), 'info');
       else {
         shown = next;
-        view.replaceChildren();
+        clear();
         const now = await load(next.lang);
         // Another state may have been chosen while the table was evaluated.
         if (shown !== next) return;
@@ -152,9 +167,12 @@ export async function compareTable(flow) {
       size: 'wide',
       hideConfirm: true,
       cancelLabel: ui.i18n.t('common.close'),
+      // The worksheet then comes to the front, and the dialog would cover it.
+      onMount: (/** @type {HTMLElement} */ _body, /** @type {{ cancel: () => void }} */ api) => { closeDialog = api.cancel; },
       ...(readOnly() ? {} : { footerStart: rename, deleteLabel: t('delete'), onDelete: () => {} }),
     });
   } finally {
+    clear();
     if (!isGone()) refocus();
   }
   if (isGone() || result !== 'deleted' || refused(flow)) return;

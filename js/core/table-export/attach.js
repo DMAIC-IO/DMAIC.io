@@ -34,11 +34,12 @@ const FILE_FORMATS = new Set(['xlsx', 'csv', 'json']);
  * Attach the export button and its menu to `host` (the table's container).
  *
  * @param {HTMLElement} host
- * @param {{ read: () => any, ui: any, effect: (fn: () => void) => any,
+ * @param {{ read: () => any, ui: any, effect: (fn: () => void) => any, onWorksheet?: () => void,
  *   io?: { runExport: Function, chooseWorksheetTarget: (opts: any) => Promise<object|null>, copyTable: Function } }} opts
+ *   `onWorksheet` runs once "To worksheet …" has written the table
  * @returns {{ destroy(): void }}
  */
-export function attachTableExport(host, { read, ui, effect, io = { runExport, chooseWorksheetTarget, copyTable } }) {
+export function attachTableExport(host, { read, ui, effect, onWorksheet, io = { runExport, chooseWorksheetTarget, copyTable } }) {
   const t = (key, params) => ui.i18n.t(key, params);
   let destroyed = false;
 
@@ -168,6 +169,8 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
     refreshButton();
     refreshWrites();
     menu.hidden = false;
+    // Inside a dialog Escape closes the menu first (ui/dialog/dialog.js).
+    menu.setAttribute('data-dialog-owns-escape', '');
     if (canPopover) menu.showPopover();
     place();
     window.addEventListener('scroll', onViewportChange, true);
@@ -181,6 +184,7 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
     window.removeEventListener('resize', onViewportChange);
     if (canPopover && menu.matches(':popover-open')) menu.hidePopover();
     menu.hidden = true;
+    menu.removeAttribute('data-dialog-owns-escape');
     button.setAttribute('aria-expanded', 'false');
     if (refocus) button.focus();
   }
@@ -238,12 +242,17 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
     if (!now) { button.focus(); return; }
     const { descriptor, link, linked } = now;
     if (fmt === 'worksheet') {
-      void tableToWorksheet({ ...flow, task: 'tableToWorksheet', title: descriptor.title, args: { descriptor, yesNo: yesNo() } });
+      void tableToWorksheet({ ...flow, task: 'tableToWorksheet', title: descriptor.title, args: { descriptor, yesNo: yesNo() }, onDone: onWorksheet });
     } else if (fmt === 'link') void linkTable({ ...flow, title: descriptor.title, link });
     else if (fmt === 'chart') void chartFromTable({ ...flow, descriptor: linked, link });
     else if (fmt === 'pin') void pinTable({ ui, descriptor: linked, link, refocus, isGone: () => destroyed });
     else if (fmt === 'snapshot' || fmt === 'compare') {
-      const args = { ui, title: linked.title, link, readOnly: () => isReadOnly(host), refocus, isGone: () => destroyed };
+      const args = {
+        ui, title: linked.title, link, readOnly: () => isReadOnly(host), refocus, isGone: () => destroyed,
+        // The comparison is a table too and gets this menu, without the items for linkable tables.
+        attachMenu: (/** @type {HTMLElement} */ el, /** @type {() => any} */ readTable, /** @type {() => void} */ onDone) => (
+          attachTableExport(el, { read: readTable, ui, effect: (fn) => fn(), onWorksheet: onDone, io })),
+      };
       void (fmt === 'snapshot' ? rememberTable(args) : compareTable(args));
     } else if (fmt === 'copy') void copy(descriptor).finally(refocus);
     else if (FILE_FORMATS.has(fmt)) void exportFile(fmt, descriptor).finally(refocus);
@@ -262,6 +271,11 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
       close(true);
     }
   };
+  /** Tab leaves the menu: it closes, else Escape would have no effect. @param {FocusEvent} e */
+  const onFocusOut = (e) => {
+    const to = /** @type {Node|null} */ (e.relatedTarget);
+    if (to && !menu.contains(to) && !button.contains(to)) close();
+  };
   /** @param {MouseEvent} e */
   const onDocClick = (e) => {
     const target = /** @type {Node} */ (e.target);
@@ -271,6 +285,7 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
   button.addEventListener('click', onButtonClick);
   menu.addEventListener('click', onMenuClick);
   menu.addEventListener('keydown', onMenuKey);
+  menu.addEventListener('focusout', onFocusOut);
   document.addEventListener('click', onDocClick);
 
   return {
@@ -282,6 +297,7 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
       button.removeEventListener('click', onButtonClick);
       menu.removeEventListener('click', onMenuClick);
       menu.removeEventListener('keydown', onMenuKey);
+      menu.removeEventListener('focusout', onFocusOut);
       document.removeEventListener('click', onDocClick);
       button.remove();
       cell.remove();

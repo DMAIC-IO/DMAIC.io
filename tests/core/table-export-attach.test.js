@@ -284,6 +284,26 @@ suite('table-export-attach', () => {
     } finally { f.cleanup(); }
   });
 
+  test('the open menu keeps Escape for itself and closes when the focus leaves it', async () => {
+    await ensureTemplate();
+    const f = setup();
+    const outside = document.createElement('button');
+    f.root.append(outside);
+    try {
+      const owns = () => f.menu().hasAttribute('data-dialog-owns-escape');
+      assertTrue(!owns());
+      f.button.click();
+      assertTrue(owns());
+      key(f.items()[0], 'Escape');
+      assertTrue(f.menu().hidden && !owns());
+      f.button.click();
+      f.items()[0].dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: f.items()[1] }));
+      assertTrue(!f.menu().hidden, 'moving inside the menu');
+      f.items()[0].dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: outside }));
+      assertTrue(f.menu().hidden && !owns());
+    } finally { f.cleanup(); }
+  });
+
   test('states: remember always, compare only with one; a completed project only compares', async () => {
     await ensureTemplate();
     await ensureTemplate(NAME_TEMPLATE);
