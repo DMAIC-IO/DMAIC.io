@@ -21,6 +21,7 @@ import { icon } from '../icon.js';
 import { parseNumber, formatNumber } from '../number-format.js';
 import { edCaption } from './editor-help.js';
 import { HATCH_PATTERNS } from './hatch-patterns.js';
+import { moveKey } from './editor-legend.js';
 export { edCaption };
 
 // ── Captions ─────────────────────────────────────────────────
@@ -126,8 +127,8 @@ export function edSection(title, opts = {}) {
 
 /**
  * Legend section: the show-legend checkbox, the legend font size and —
- * while the legend is shown — the entry order, reorderable by drag & drop
- * and by up/down buttons, with an eye per entry to drop it from the legend.
+ * while the legend is shown — the entry order, sortable by the handle
+ * (core gesture, see editor-legend.js) and by up/down buttons, with an eye per entry to drop it from the legend.
  * @param {{ show: boolean, entries: Array<{key: string, label: string, color?: string}>,
  *   hidden?: string[], size?: number,
  *   onToggle: function(boolean): void, onReorder: function(string[]): void,
@@ -164,22 +165,24 @@ function edLegendOrderList(entries, hidden, onReorder, onToggleEntry, t) {
   sec.dataset.edSection = 'legendOrder';
   const keys = entries.map(e => e.key);
   const move = (from, to) => {
-    if (from === to || from < 0 || to < 0 || from >= keys.length || to >= keys.length) return;
-    const next = keys.slice();
-    const [k] = next.splice(from, 1);
-    next.splice(to, 0, k);
-    onReorder(next);
+    const next = moveKey(keys, from, to);
+    if (next !== keys) onReorder(next);
   };
   const list = document.createElement('div');
   list.className = 'dmike-chart-ed-legend-list';
-  let dragFrom = -1;
-  const rows = [];
+  list.dataset.reorderGroup = 'legend';
   entries.forEach((entry, i) => {
     const row = document.createElement('div');
     row.className = 'dmike-chart-ed-legend-row';
-    row.draggable = true;
-    row.dataset.legendKey = entry.key;
-    const handle = icon('action.drag-handle', { size: 'sm', cls: 'dmike-chart-ed-legend-handle' });
+    row.dataset.id = entry.key;
+    row.dataset.reorderIndex = String(i);
+    // Handle of the reorder gesture (pointer and keyboard), see editor-legend.js.
+    const handle = document.createElement('button');
+    handle.type = 'button';
+    handle.className = 'dmike-chart-ed-legend-handle';
+    handle.title = t('legendReorder');
+    handle.setAttribute('aria-label', `${t('legendReorder')}: ${entry.label}`);
+    handle.appendChild(icon('action.drag-handle', { size: 'sm' }));
     const swatch = document.createElement('span');
     swatch.className = 'dmike-chart-ed-legend-swatch';
     if (entry.color) swatch.style.background = entry.color;
@@ -210,29 +213,6 @@ function edLegendOrderList(entries, hidden, onReorder, onToggleEntry, t) {
       btn('up', 'nav.arrow-up', t('moveUp'), i === 0, i - 1),
       btn('down', 'nav.arrow-down', t('moveDown'), i === entries.length - 1, i + 1),
       eye);
-    row.addEventListener('dragstart', (e) => {
-      dragFrom = i;
-      row.classList.add('is-dragging');
-      try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', entry.key); } catch { /* ignore */ }
-    });
-    row.addEventListener('dragover', (e) => {
-      if (dragFrom < 0) return;
-      e.preventDefault();
-      rows.forEach(r => r.classList.toggle('is-drop-target', r === row));
-    });
-    row.addEventListener('dragleave', () => row.classList.remove('is-drop-target'));
-    row.addEventListener('drop', (e) => {
-      e.preventDefault();
-      const from = dragFrom;
-      dragFrom = -1;
-      rows.forEach(r => r.classList.remove('is-drop-target', 'is-dragging'));
-      move(from, i);
-    });
-    row.addEventListener('dragend', () => {
-      dragFrom = -1;
-      rows.forEach(r => r.classList.remove('is-drop-target', 'is-dragging'));
-    });
-    rows.push(row);
     list.appendChild(row);
   });
   sec.appendChild(list);

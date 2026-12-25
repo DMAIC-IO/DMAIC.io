@@ -27,6 +27,7 @@ import { debounce } from '../debounce.js';
 import { rgbLuminance } from './color-schemes.js';
 import { resolvePlotFill } from './plot-fill.js';
 import { edPlotFillRow } from './editor-plot-fill.js';
+import { attachLegendGesture } from './editor-legend.js';
 import { kindOf, matchStoredKeys } from './legend-keys.js';
 
 /** Font families embedded in SVG for export fidelity */
@@ -365,9 +366,11 @@ export default class ChartBase {
    * @private
    */
   _buildEditor() {
-    // Abort a running stop move first: it must not write into the rebuilt editor.
+    // Abort a running move first: it must not write into the rebuilt editor.
     this._plotFillRow?.detach();
     this._plotFillRow = null;
+    this._legendGesture?.();
+    this._legendGesture = null;
     this._syncAxisRows = null;
     const inner = this._editorInner;
     inner.replaceChildren();
@@ -398,6 +401,8 @@ export default class ChartBase {
     };
     const onEdit = (key, value) => this._onLabelEdit?.(key, value);
     const auto = this._autoLabels || {};
+    const gestureT = (key, params) => (this.context?.i18n ? this.context.i18n.t(key, params) : key);
+    const notifyUser = (message, type) => this.context?.notify?.(message, type);
 
     // Chart section: plot size (screen + export, or export only), background, frame
     const chartSection = edChartSection(cfg, onChange, (changes) => {
@@ -412,8 +417,8 @@ export default class ChartBase {
         preview: () => this.render(),
         axes: this._plotFillAxes(),
         lang: this.locale,
-        gestureT: (key, params) => (this.context?.i18n ? this.context.i18n.t(key, params) : key),
-        notify: (message, type) => this.context?.notify?.(message, type),
+        gestureT,
+        notify: notifyUser,
       });
       chartSection.appendChild(this._plotFillRow.el);
     }
@@ -422,6 +427,11 @@ export default class ChartBase {
     inner.appendChild(edTitleSection(cfg, onChange, t, onEdit, auto, { fontSize: true }));
 
     // Legend: show toggle and entry order
+    const onReorder = (keys) => {
+      cfg.legendOrder = keys;
+      onEdit('legendOrder', keys);
+      onUpdate();
+    };
     const legendSection = () => {
       const hasLegend = this._getLegendItems().length > 0 || this._allRefLines().length > 0 || this._allRefAreas().length > 0;
       if (!hasLegend) return document.createComment('legend');
@@ -434,11 +444,7 @@ export default class ChartBase {
           onEdit('showLegend', v);
           onUpdate();
         },
-        onReorder: (keys) => {
-          cfg.legendOrder = keys;
-          onEdit('legendOrder', keys);
-          onUpdate();
-        },
+        onReorder,
         // Hidden by the key each entry stands for (it may have been renamed outside the editor).
         hidden: show ? this._legendEntries().filter((e) => (cfg.legendHidden || []).includes(e.storedKey)).map((e) => e.key) : [],
         onToggleEntry: (key) => {
@@ -457,9 +463,11 @@ export default class ChartBase {
     };
     let legend = legendSection();
     inner.appendChild(legend);
+    this._legendGesture = attachLegendGesture(inner, { onReorder, t: gestureT, notify: notifyUser });
     // The order list shows names and drawn items: after an edit of those,
     // only this section is rebuilt (see `_refreshLegendSection`).
     this._refreshLegend = () => {
+      this._legendGesture?.cancel();
       const next = legendSection();
       legend.replaceWith(next);
       legend = next;
@@ -3143,6 +3151,8 @@ export default class ChartBase {
   destroy() {
     this._plotFillRow?.detach();
     this._plotFillRow = null;
+    this._legendGesture?.();
+    this._legendGesture = null;
     this._closeSeriesPicker();
     this._editorPress.destroy();
     if (this._resizeObserver) {

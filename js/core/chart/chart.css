@@ -542,10 +542,9 @@ button.dmike-chart-ed-section-title:focus-visible {
   border-radius: var(--border-radius-sm);
   background: var(--color-bg-primary);
   color: var(--color-text-primary);
-  cursor: grab;
 }
 
-.dmike-chart-ed-legend-row.is-dragging {
+.dmike-chart-ed-legend-row[data-gesture-dragging] {
   opacity: 0.5;
 }
 
@@ -560,7 +559,18 @@ button.dmike-chart-ed-section-title:focus-visible {
 }
 
 .dmike-chart-ed-legend-handle {
+  display: flex;
+  padding: 0;
+  border: none;
+  background: none;
   color: var(--color-text-tertiary);
+  cursor: grab;
+  touch-action: none; /* stylelint-disable-line plugin/no-unsupported-browser-features -- Desktop only (ADR design/desktop-only): auf Desktop-Safari ohne Touch-Eingabe wirkungslos; verhindert nur auf Touchscreens das Scrollen beim Ziehen */
+}
+
+.dmike-chart-ed-legend-handle:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
 }
 
 .dmike-chart-ed-legend-swatch {
