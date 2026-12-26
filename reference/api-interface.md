@@ -94,6 +94,10 @@ nicht: sie gehen über den Kerndienst `instances` und wirken in jeder Phase,
 auch auf eine Instanz, die in dieser Sitzung nie eingehängt war. Mit
 Ansichtswechsel (Anzeigen und Einhängen der Zielinstanz) laufen weiter:
 Kommandos des Viewmodels und `asyncTask`-Aktionen samt `.cancel`.
+Legt ein solcher Ablauf eine neue Instanz an (etwa `createDatasheet` des
+DOE-Planers ein Arbeitsblatt), bleibt die Zielinstanz des Aufrufs vorn; die Id
+der neuen Instanz steht im Ergebnis. Ein direktes `module.add` zeigt die neue
+Instanz.
 `instance.open` ist der ausdrückliche Weg, eine Instanz anzuzeigen.
 
 `module.describe` liefert je Aktion `{ name, help, returns, params, keys }`

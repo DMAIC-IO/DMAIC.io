@@ -64,7 +64,7 @@ export function createOps(deps) {
       return describeModule({ moduleRegistry, i18n, registry: entries.view(), getHelp }, action.module, action.sections);
     },
 
-    'module.add': async (action, { callerPhase = null, isCurrentProject } = {}) => {
+    'module.add': async (action, { callerPhase = null, isCurrentProject, silent = false } = {}) => {
       // Stufe 5 des Prüfers fängt ein unbekanntes Modul schon vorher ab —
       // dieser Zweig bleibt als Verteidigung, weil die Laufzeit prinzipiell
       // auch ohne Prüfer aufrufbar ist.
@@ -115,7 +115,7 @@ export function createOps(deps) {
           t('api.errors.moduleSingleton', { module: action.module, instance: existing?.id }));
       }
 
-      const added = await host.addInstance(action.module, action.phase, { callerPhase, isCurrentProject });
+      const added = await host.addInstance(action.module, action.phase, { callerPhase, isCurrentProject, silent });
       if (!added) {
         // Kein Rückfall auf eine erfundene Id: findet der Host die Instanz
         // nicht wieder, hat nichts stattgefunden.

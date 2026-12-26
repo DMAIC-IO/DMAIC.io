@@ -138,8 +138,9 @@ function makeRuntime({ denied = false, viewmodel = null, completed = false, slow
         log.push(`vm:${id}`);
         return typeof viewmodel === 'function' ? viewmodel(id) : viewmodel;
       },
-      addInstance: async (moduleId, phase) => {
+      addInstance: async (moduleId, phase, { silent = false } = {}) => {
         log.push(`add-start:${moduleId}:${phase ?? '-'}`);
+        if (silent) log.push(`add-silent:${moduleId}`);
         // Ein echter Host ist nicht atomar (router.navigate, IndexedDB).
         // Der künstliche Aufschub macht ein Verschränken zweier Stapel
         // sichtbar — siehe die Serialisierungs-Suite.
@@ -1920,6 +1921,36 @@ suite('api runtime — interactAsModule (Modulweg)', () => {
     assertEqual(out.results[0].result.value, true);
     assertEqual(inner?.ok, true, JSON.stringify(inner));
     assertTrue(nested.log.includes('importCsv:ws1'), 'das innere Schreiben lief');
+  });
+
+  test('a worksheet added by a run an api client started does not take the view', async () => {
+    const add = [{ op: 'module.add', id: 'ws', module: 'worksheet' }];
+    const registry = {
+      worksheet: { ...REGISTRY.worksheet,
+        actions: { ...REGISTRY.worksheet.actions,
+          toWorksheet: { params: [], returns: 'boolean', help: '' } } },
+    };
+    const nested = setup({
+      runtime: { primed: true, registry },
+      extra: (id, get) => ({
+        toWorksheet: async () => (await get().runtime.interactAsModule(add, CALLER)).ok,
+      }),
+    });
+    const out = await nested.runtime.interact([{ op: 'instance.call', instance: 'rg1', method: 'toWorksheet' }]);
+    assertEqual(out.ok, true, JSON.stringify(out));
+    assertTrue(nested.log.includes('add-silent:worksheet'), nested.log.join(','));
+  });
+
+  test('a worksheet added by a button or directly by an api client is shown', async () => {
+    const add = [{ op: 'module.add', id: 'ws', module: 'worksheet' }];
+    const button = setup();
+    assertEqual((await button.runtime.interactAsModule(add, CALLER)).ok, true);
+    assertTrue(button.log.includes('add-end:worksheet'));
+    assertEqual(button.log.includes('add-silent:worksheet'), false);
+    const client = makeRuntime();
+    assertEqual((await client.runtime.interact(add)).ok, true);
+    assertTrue(client.log.includes('add-end:worksheet'));
+    assertEqual(client.log.includes('add-silent:worksheet'), false);
   });
 
   test('an inline call the op does not await finishes before the outer run flushes', async () => {

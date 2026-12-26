@@ -650,6 +650,9 @@ export function createApiRuntime(deps) {
             assertDispatch?.();
             outcome = await ops[action.op](resolved.value, {
               callerPhase, assertDispatch, isCurrentProject, canDispatch: local?.isAuthorized, onRemoveCommit,
+              // Re-entered from a run an API client started: the new instance
+              // must not take the view. A button's stack is never inline.
+              silent: inline,
               mountOptions: local ? EXACT_ACTIVATION : undefined, taskSignal: local?.signal,
             });
           } finally {

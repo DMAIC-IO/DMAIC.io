@@ -43,7 +43,7 @@ const SETTLE_TASKS_TIMEOUT_MS = 20000;
  *   isDisplayed: (instanceId: string) => boolean,
  *   notifyBackgroundChange: (instanceIds: string[]) => void,
  *   addInstance: (moduleId: string, phase?: string, opts?: { callerPhase?: string|null,
- *     isCurrentProject?: () => boolean }) => Promise<{ instanceId: string, module: string, phase: string }|null>,
+ *     isCurrentProject?: () => boolean, silent?: boolean }) => Promise<{ instanceId: string, module: string, phase: string }|null>,
  *   duplicateInstance: (sourceId: string) => Promise<{ instanceId: string, module: string, phase: string, source: string }|null>,
  *   removeInstance: (instanceId: string, isCurrentProject?: () => boolean, canCommit?: () => boolean,
  *     onCommit?: () => void, options?: { activateFallback?: boolean }) => Promise<boolean>,
@@ -210,9 +210,9 @@ export function createApiHost({ stateManager, moduleRegistry, eventBus, router, 
     },
 
     async getViewmodel(instanceId, isCurrentProject, options) {
-      // Der Weg mit Ansichtswechsel: für Viewmodel-Kommandos, Abläufe und
-      // Aktionen von Altmodulen, die das lebende Viewmodel brauchen. Lesen und
-      // Model-Kommandos gehen ohne ihn über den Dienst `instances`.
+      // Der Weg mit Ansichtswechsel: für Viewmodel-Kommandos und Abläufe, die
+      // das lebende Viewmodel brauchen. Lesen und Model-Kommandos gehen ohne
+      // ihn über den Dienst `instances`.
       // Eingehängt wird eine Instanz erst, wenn ihre Phase angezeigt wird
       // (workspace._instantiateModule), und nur solange ihre Phase angezeigt
       // wird, lebt ihr Viewmodel. Eine nie geöffnete Instanz hat keins. Öffnen ist daher Teil des Zugriffs, nicht eine
@@ -232,12 +232,12 @@ export function createApiHost({ stateManager, moduleRegistry, eventBus, router, 
       return instance?.getActionData?.() ?? null;
     },
 
-    async addInstance(moduleId, phase, { callerPhase = null, isCurrentProject } = {}) {
+    async addInstance(moduleId, phase, { callerPhase = null, isCurrentProject, silent = false } = {}) {
       // Der schreibgeschützte Zustand verwirft den Schreibzugriff still;
       // dann gibt es nichts zu melden außer: es ist nichts passiert.
       if (this.isCompleted()) return null;
       const def = moduleRegistry.get(moduleId);
-      const instanceId = createInstance(stateManager, moduleRegistry, eventBus, moduleId, def, { phase, callerPhase });
+      const instanceId = createInstance(stateManager, moduleRegistry, eventBus, moduleId, def, { phase, callerPhase, silent });
       // KEIN Rückfall auf ein zusammengesetztes Ergebnis: findet `locate()`
       // die Instanz nicht, existiert sie nicht, und eine erfundene Id wäre
       // die schlechteste mögliche Antwort (Review-Befund I2).

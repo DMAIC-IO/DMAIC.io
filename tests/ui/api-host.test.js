@@ -189,6 +189,14 @@ suite('api host — Persistenz abwarten (Lesen vor Schreiben)', () => {
     assertDeepEqual(calls.filter(c => c[0] === 'persist'), [['persist', r.instanceId, { problem: '' }]]);
   });
 
+  test('addInstance announces a silent add as silent, any other as before', async () => {
+    const { host, calls } = makeHost();
+    await host.addInstance('five-why', undefined, { silent: true });
+    await host.addInstance('five-why');
+    const added = calls.filter((c) => c[0] === 'emit' && c[1] === 'module:added').map((c) => c[2].silent);
+    assertDeepEqual(added, [true, false]);
+  });
+
   test('addInstance ohne lebendes Modul legt nichts ab', async () => {
     const { host, calls } = makeHost();
     await host.addInstance('five-why');
