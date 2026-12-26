@@ -132,6 +132,12 @@
     },
     "areaRows": {
       "help": "Die Zeilen der Flächentabelle, fertig formatiert; ohne Wert steht der Grund an der Stelle des Inhalts."
+    },
+    "showTotals": {
+      "help": "Ob Summenzeilen einer verknüpften Tabelle mitgezeichnet werden. Voreingestellt aus: Eine Summe ist kein eigener Eintrag und würde Punkte, Kennzahlen und Regressionsgerade verfälschen. Wirkt nur, wenn die gewählten Spalten aus einer verknüpften Tabelle mit Summenzeile stammen."
+    },
+    "totalRows": {
+      "help": "Anzahl der Summenzeilen verknüpfter Tabellen in den gewählten Spalten; 0, wenn es keine gibt. Sie fehlen im Diagramm und in den Kennzahlen, solange showTotals aus ist."
     }
   },
   "actions": {

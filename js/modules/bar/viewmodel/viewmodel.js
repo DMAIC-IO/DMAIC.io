@@ -7,12 +7,12 @@
  * `stats*`-Getter liefern die Texte der Tabelle.
  */
 import { createModule } from '../../../core/template-module.js';
-import { sourceColumns, columnName } from '../../../core/source-columns.js';
+import { columnName } from '../../../core/source-columns.js';
 import { formatNum } from '../../../core/chart/chart-core.js';
 import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { buildChartData, hasData, frequencyTotal, tableRows, canStack } from '../domain/chart-data.js';
+import { chartDataOf, hasData, frequencyTotal, tableRows, canStack } from '../domain/chart-data.js';
 import { statsTable } from '../domain/tables.js';
 
 /**
@@ -34,7 +34,7 @@ export default createModule({
       computed: {
         /** Kategorien und Reihen (mit Farbe) der gewählten Spalten; leer ohne Daten. */
         chartData() {
-          return buildChartData(this.model.datasets[0], sourceColumns(ctx.source), this.model.aggregation);
+          return chartDataOf(this.model, ctx.source);
         },
       },
       get hasData() { return hasData(this.chartData); },

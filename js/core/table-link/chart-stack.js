@@ -21,13 +21,15 @@ const CHARTS = [
 
 /**
  * The charts a table can feed, each with the columns for X and Y. Columns
- * without a key or without any cell are left out.
+ * without a key or without any cell are left out; total rows do not count, the
+ * charts leave them out.
  * @param {TableDescriptor|null} descriptor
  * @returns {ChartOffer[]} empty when no two different columns fit
  */
 export function chartChoices(descriptor) {
   if (!descriptor) return [];
-  const { columns, rows } = descriptor;
+  const { columns, totalRows = [] } = descriptor;
+  const rows = descriptor.rows.filter((_, i) => !totalRows.includes(i));
   const filled = columns.filter((c, i) => c.key && rows.some((r) => (r[i] ?? null) !== null && r[i] !== ''));
   // A column may come without a type; its cells decide then, as in the export.
   const numeric = filled.filter((c) => {

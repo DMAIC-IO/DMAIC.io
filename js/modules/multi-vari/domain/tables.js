@@ -5,6 +5,7 @@
  * An update of a linked table matches columns by `key`: keys never change.
  */
 import { finiteOrNull } from '../../../core/api/api-results.js';
+import { withTotals } from '../../../core/table-export/descriptor.js';
 import { analyze, vcTermRows, totalSdValue, totalPercentValue } from './analysis.js';
 import { readInputs, readSourceColumn } from './inputs.js';
 
@@ -39,10 +40,10 @@ export function varianceTable(result, t) {
       numeric('df', t('tableDf')), numeric('ss', t('tableSs')), numeric('ms', t('tableMs')),
       numeric('variance', t('tableVariance')), numeric('sd', t('tableSd')), numeric('percent', t('tablePercent')),
     ],
-    rows: [
-      ...terms.map((x) => [termLabel(x, t), ...[x.df, x.ss, x.ms, x.variance, x.sd, x.percent].map(finiteOrNull)]),
-      [t('tableTotal'), null, null, null, ...[vc.totalVariance, totalSdValue(vc), totalPercentValue(vc)].map(finiteOrNull)],
-    ],
+    ...withTotals(
+      terms.map((x) => [termLabel(x, t), ...[x.df, x.ss, x.ms, x.variance, x.sd, x.percent].map(finiteOrNull)]),
+      [[t('tableTotal'), null, null, null, ...[vc.totalVariance, totalSdValue(vc), totalPercentValue(vc)].map(finiteOrNull)]],
+    ),
   };
 }
 

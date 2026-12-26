@@ -34,6 +34,11 @@
           "content": "Below the chart, each filled area is listed with its size in units of X times units of Y — for force (N) over displacement (mm) this is the work in N·mm. Lines between the points are straight (trapezoidal rule). Where two series cross, the parts above and below are counted separately; “Difference” is above minus below. The value belongs to the data: zoom, axis range and logarithmic axes do not change it. On a logarithmic axis it can therefore not be read off the picture. Where X or Y is missing in a row, the line connects the neighbouring points. An area up to a border of the plot has no value."
         },
         {
+          "type": "definition",
+          "term": "Total row of a linked table",
+          "content": "If the columns come from a linked table with a total row, the total is missing in the chart and its figures: it is no entry of its own. A hint above the chart says so, and “Draw the total row” brings it back."
+        },
+        {
           "type": "paragraph",
           "content": "Unlike the scatter plot in the correlation module, the XY plot is purely descriptive — it does not run any {{term:hypothesentest|statistical test}} and is used for visual exploration. The only exception is an optional fitted line with R²."
         }

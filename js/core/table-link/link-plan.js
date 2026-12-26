@@ -7,7 +7,7 @@
  */
 import { uniqueName, worksheetCells } from '../table-export/to-worksheet.js';
 import { defaultColumnFormat } from '../worksheet-write.js';
-import { linkMeta, readLink } from './link-meta.js';
+import { linkMeta, readLink, withKnownTotals } from './link-meta.js';
 
 const WRITE_ID = 'write';
 
@@ -52,6 +52,8 @@ export function planLinkUpdate({ instanceId, sheetId, columns, ref, descriptor, 
   const call = (method, args, id) => ({
     op: 'instance.call', ...(id ? { id } : {}), instance: instanceId, module: 'worksheet', method, args: [{ sheetId, ...args }],
   });
+  /** @param {import('./link-meta.js').LinkRef} r @returns {import('./link-meta.js').LinkRef} with the total rows of today */
+  const refNow = (r) => (state === 'ok' ? { ...r, totals: descriptor?.totalRows ?? [] } : withKnownTotals(r));
   const linked = columns.map((column) => ({ column, link: readLink(column) })).filter(({ link }) => link?.ref.id === ref.id);
   const entries = [];
   const metas = [];
@@ -66,8 +68,10 @@ export function planLinkUpdate({ instanceId, sheetId, columns, ref, descriptor, 
         entries.push({ to: column.id, values: next.values, ...(retype ? { type: next.type, format: defaultColumnFormat(next.type) } : {}) });
       }
     }
-    const meta = linkMeta(link.ref, link.key, sourceTitle, state);
-    if (Object.keys(meta).some((k) => meta[k] !== column.meta[k])) {
+    const meta = linkMeta(refNow(link.ref), link.key, sourceTitle, state);
+    // Missing total rows alone are no reason to write: opening an older project changes nothing.
+    const compared = link.ref.totals ? meta : linkMeta(link.ref, link.key, sourceTitle, state);
+    if (Object.keys(meta).some((k) => compared[k] !== column.meta[k])) {
       const kept = Object.fromEntries(Object.entries(column.meta).filter(([, v]) => v !== null && v !== undefined));
       metas.push(call('setColumnMeta', { columnId: column.id, meta: { ...kept, ...meta } }));
     }
@@ -84,7 +88,7 @@ export function planLinkUpdate({ instanceId, sheetId, columns, ref, descriptor, 
       const cells = worksheetCells(descriptor, i, yesNo);
       entries.push({ to: 'append', name, ...cells, ...appendedFormat(cells) });
       if (c.role) metas.push(call('setColumnRole', { columnId, role: c.role }));
-      metas.push(call('setColumnMeta', { columnId, meta: linkMeta(ref, c.key, sourceTitle, state) }));
+      metas.push(call('setColumnMeta', { columnId, meta: linkMeta(refNow(ref), c.key, sourceTitle, state) }));
     });
   }
   return [...(entries.length ? [call('writeColumns', { columns: entries }, WRITE_ID)] : []), ...metas];

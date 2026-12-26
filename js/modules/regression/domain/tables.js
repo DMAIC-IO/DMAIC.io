@@ -6,6 +6,7 @@
  */
 import { finiteOrNull } from '../../../core/api/api-results.js';
 import { formatNumber } from '../../../core/number-format.js';
+import { withTotals } from '../../../core/table-export/descriptor.js';
 import { analyze, anovaOf } from './analyze.js';
 
 /**
@@ -193,13 +194,12 @@ export function anovaTable(r, t) {
       numeric('f', 'F'), numeric('p', t('pValue')),
       ...(points ? [centeredColumn(t)] : []),
     ],
-    rows: [
+    ...withTotals([
       row(t('sourceRegression'), a.regression),
       ...a.terms.map((x) => row(x.term, x)),
       ...upper.map((e) => row(t(e.name), e.row)),
       row(t(lastErrorName(a)), { ss: a.error.ss, df: a.error.df, ms: a.error.ms }),
-      row(t('sourceTotal'), { ss: a.total.ss, df: a.total.df }),
-    ],
+    ], [row(t('sourceTotal'), { ss: a.total.ss, df: a.total.df })]),
   };
 }
 

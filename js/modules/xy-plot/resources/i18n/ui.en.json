@@ -36,5 +36,7 @@
   },
   "placeholderText": "Add datasets with X and Y columns to create a plot.",
   "errTooFew": "Not plotted, fewer than 2 data pairs: {names}",
-  "errNoGroupLevels": "Not plotted, the grouping column has no valid values: {names}"
+  "errNoGroupLevels": "Not plotted, the grouping column has no valid values: {names}",
+  "showTotals": "Draw the total row",
+  "totalsLeftOut": "The total row of the linked table is not drawn."
 }

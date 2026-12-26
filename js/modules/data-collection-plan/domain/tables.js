@@ -6,6 +6,7 @@
  * result, so it is not linkable (io/export.js). Pure; `t` is the translator of
  * the module.
  */
+import { withTotals } from '../../../core/table-export/descriptor.js';
 import { countOf, totals } from './tally.js';
 
 /**
@@ -36,14 +37,14 @@ export function checkSheetTable(m, t, linked = false) {
       })),
       { key: 'total', label: t('total'), type: 'numeric' },
     ],
-    rows: [
-      ...m.categories.map((r, i) => [
+    ...withTotals(
+      m.categories.map((r, i) => [
         r.name.trim() || (linked ? null : t('unnamedCategory', { n: i + 1 })),
         ...m.columns.map((c) => countOf(m, r.id, c.id)),
         sums.rows[r.id],
       ]),
-      [t('total'), ...m.columns.map((c) => sums.columns[c.id]), sums.grand],
-    ],
+      [[t('total'), ...m.columns.map((c) => sums.columns[c.id]), sums.grand]],
+    ),
   };
 }
 

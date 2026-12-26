@@ -12,7 +12,7 @@ import { CHART_COLORS } from '../../../core/chart/chart-colors.js';
 import { computeSeriesStats } from '../../../core/stats-panel.js';
 import { applyEdits } from '../../../core/chart-edits.js';
 import scatterChart from '../../../widgets/scatter-chart/schema.js';
-import { buildSeries, statsInput, sourceColumns } from './series.js';
+import { buildSeries, totalRowCount, statsInput, sourceColumns } from './series.js';
 import { from0, from10, rowIdsOptional } from './migrations.js';
 import { ERROR_BARS_SHAPE } from './error-bars.js';
 import { fitSeries } from './fit.js';
@@ -100,6 +100,8 @@ export const State = defineModel({
       size: columnRef({ types: NUMBER_TYPES, minCount: 1 }),
     }, { multi: true, colors: CHART_COLORS, extension: object({ errorBars: object(ERROR_BARS_SHAPE, { variantKey: 'mode' }) }) }),
     fitLine: boolean({ default: false }),
+    // Total rows of a linked table are left out unless this is set.
+    showTotals: boolean({ default: false }),
     chart: scatterChart.edits(),
   },
   view: {
@@ -116,6 +118,15 @@ export const State = defineModel({
     }), { default: [] }),
   },
   derived: {
+    /**
+     * How many total rows of a linked table the chosen columns hold; the chart
+     * leaves them out unless `showTotals` is set.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
+     * @this {import('./model.types.js').StateModel}
+     * @returns {number}
+     */
+    totalRows(src) { return totalRowCount(this, src); },
     /**
      * Kennzahlen der Y-Werte je sichtbarer Reihe (Konfidenzniveau in Prozent).
      * Gerechnet auf den Reihen nach den Editor-Einstellungen: im Editor

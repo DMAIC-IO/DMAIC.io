@@ -23,6 +23,15 @@
   </div>
 
   <div class="xyplot__output dmike-split__output">
+    <template x-if="totalRows">
+      <div class="xyplot__totals" data-ref="totals">
+        <label class="field-check" data-help-anchor="box" data-help-key="modules.xy-plot.fields.showTotals.help">
+          <input type="checkbox" data-action="show-totals" x-model="model.showTotals">
+          <span x-text="t('showTotals')"></span>
+        </label>
+        <span class="field-hint" data-ref="totals-hint" x-show="!model.showTotals" x-text="t('totalsLeftOut')"></span>
+      </div>
+    </template>
     <div class="xyplot__placeholder" data-ref="placeholder" x-show="!hasSeries" x-text="t('placeholderText')"></div>
     <template x-if="hasSeries">
       <div class="xyplot__chart-area" data-ref="chart-area">

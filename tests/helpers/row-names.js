@@ -7,7 +7,7 @@
  * tests/core/table-row-names.test.js keeps the list complete; the table tests
  * of the modules check it against real tables with `checkLinkable`.
  */
-import { assertTrue } from '../test-utils.js';
+import { assertDeepEqual, assertTrue } from '../test-utils.js';
 import { checkTableDescriptor } from '../../js/core/table-export/descriptor.js';
 import { rowKeys } from '../../js/core/table-pin/pins.js';
 
@@ -70,7 +70,15 @@ export const ROW_NAMES = {
 export const NOT_IN_A_MENU = ['survey-builder.answers'];
 
 /**
- * Check a linkable table like the core does, and that its rows are named as listed.
+ * Texts that name a total row, as a test that returns the key instead of the
+ * text shows them. Such a row has to be marked (`withTotals`), or a chart from
+ * the table draws it as an item.
+ */
+const TOTAL_NAMES = /^(stat|source|table)?total(mean|hard|soft|once|yearly)?$|^payback$/i;
+
+/**
+ * Check a linkable table like the core does, that its rows are named as listed
+ * and that its total rows are marked.
  * @param {string} moduleId @param {string} table @param {any} descriptor
  * @returns {import('../../js/core/table-export/descriptor.js').TableDescriptor}
  */
@@ -80,5 +88,7 @@ export function checkLinkable(moduleId, table, descriptor) {
   const keys = rowKeys(d).join(',');
   const listed = ROW_NAMES[moduleId]?.[table];
   assertTrue(!!listed?.includes(keys), `${moduleId}.${table}: rows are named by "${keys}", listed: ${JSON.stringify(listed)}`);
+  const totals = d.rows.flatMap((r, i) => (typeof r[0] === 'string' && TOTAL_NAMES.test(r[0]) ? [i] : []));
+  assertDeepEqual(d.totalRows ?? [], totals, `${moduleId}.${table}: total rows`);
   return d;
 }

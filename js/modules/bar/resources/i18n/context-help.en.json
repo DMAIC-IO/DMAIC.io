@@ -36,6 +36,12 @@
     },
     "chartData": {
       "help": "The categories and the series (name, value per category, colour) from the chosen columns, as the chart draws them; without a group column exactly one series. Empty while there is no data."
+    },
+    "showTotals": {
+      "help": "Whether total rows of a linked table are drawn. Off by default: a total is no entry of its own and would distort the comparison of the bars. Takes effect only if the chosen columns come from a linked table with a total row."
+    },
+    "totalRows": {
+      "help": "Number of total rows of linked tables in the chosen columns; 0 if there are none. They are missing in the chart and its figures while showTotals is off."
     }
   },
   "types": {

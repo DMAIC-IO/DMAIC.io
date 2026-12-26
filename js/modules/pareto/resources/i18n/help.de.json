@@ -29,6 +29,11 @@
           "content": "Bei vielen Kategorien wird der lange Schwanz (kleinste Beiträge) zu einem einzelnen „Sonstige\"-Balken am Ende zusammengefasst. So bleibt das Diagramm lesbar, ohne dass die Tail-Information verlorengeht. Im Chart-Editor lässt sich die maximale Balkenzahl einstellen."
         },
         {
+          "type": "definition",
+          "term": "Summenzeile einer verknüpften Tabelle",
+          "content": "Stammen die Spalten aus einer verknüpften Tabelle mit Summenzeile, fehlt die Summe im Diagramm und in den Kennzahlen: Sie ist kein eigener Eintrag. Über dem Diagramm steht dann ein Hinweis, und mit „Summenzeile mitzeichnen“ kommt sie zurück."
+        },
+        {
           "type": "paragraph",
           "content": "Klassische Einsatzfelder im Six-Sigma-Kontext: Defektarten priorisieren, Reklamationsgründe gewichten, Kosten-Verursacher identifizieren. Das Modul akzeptiert eine kategoriale Spalte (Häufigkeitsmodus), zusätzlich optional eine Wertespalte (Summe je Kategorie — z. B. Reklamationskosten) und/oder eine Gruppierungsspalte für gestapelte Pareto-Diagramme."
         }

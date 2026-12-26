@@ -27,6 +27,15 @@
   </div>
 
   <div class="bar-module__output dmike-split__output">
+    <template x-if="totalRows">
+      <div class="bar-module__totals" data-ref="totals">
+        <label class="field-check" data-help-anchor="box" data-help-key="modules.bar.fields.showTotals.help">
+          <input type="checkbox" data-action="show-totals" x-model="model.showTotals">
+          <span x-text="t('showTotals')"></span>
+        </label>
+        <span class="field-hint" data-ref="totals-hint" x-show="!model.showTotals" x-text="t('totalsLeftOut')"></span>
+      </div>
+    </template>
     <div data-ref="placeholder" class="bar-module__placeholder" x-show="!hasData" x-text="t('placeholderPickX')"></div>
     <template x-if="hasData">
       <div class="bar-module__chart-area" data-ref="chart-area">

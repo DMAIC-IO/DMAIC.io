@@ -8797,6 +8797,11 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "showTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "chart": {
         "type": SETTINGS_TYPE_4,
         "help": "",
@@ -8839,6 +8844,12 @@ export const API_REGISTRY = {
           }
         }
       },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
       "activeParams": {
         "type": "object|null",
         "help": "",
@@ -8860,6 +8871,7 @@ export const API_REGISTRY = {
       "datasets",
       "aggregation",
       "stacked",
+      "showTotals",
       "chart"
     ],
     "invariants": []
@@ -26572,6 +26584,11 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "showTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "chart": {
         "type": SETTINGS_TYPE_6,
         "help": "",
@@ -26620,6 +26637,12 @@ export const API_REGISTRY = {
         "bulk": false,
         "derived": true
       },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
       "activeParams": {
         "type": "object|null",
         "help": "",
@@ -26640,6 +26663,7 @@ export const API_REGISTRY = {
     "settable": [
       "datasets",
       "aggregation",
+      "showTotals",
       "chart"
     ],
     "invariants": []
@@ -40066,6 +40090,11 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "showTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "chart": {
         "type": SETTINGS_TYPE_2,
         "help": "",
@@ -40075,6 +40104,12 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_2
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "stats": {
         "type": "object|null",
@@ -40283,6 +40318,7 @@ export const API_REGISTRY = {
     "settable": [
       "datasets",
       "fitLine",
+      "showTotals",
       "chart"
     ],
     "invariants": []

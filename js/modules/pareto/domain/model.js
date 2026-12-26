@@ -8,10 +8,9 @@
  * Editor-Einstellungen des Diagramms. Die geordnete Tabelle liefert die
  * Ableitung `stats` aus Model und Arbeitsblatt.
  */
-import { defineModel, text, oneOf, columnRef, datasets } from '../../../core/model.js';
-import { sourceColumns } from '../../../core/source-columns.js';
+import { defineModel, text, boolean, oneOf, columnRef, datasets } from '../../../core/model.js';
 import paretoChart from '../../../widgets/pareto-chart/schema.js';
-import { buildChartData, hasData, statsRows, negativeNames } from './chart-data.js';
+import { chartDataOf, totalRowCount, hasData, statsRows, negativeNames } from './chart-data.js';
 import { from0, rowIdsOptional } from './migrations.js';
 
 /**
@@ -39,6 +38,8 @@ export const State = defineModel({
       g: columnRef({ group: true }),
     }),
     aggregation: oneOf(['sum', 'mean'], { default: 'sum' }),
+    // Total rows of a linked table are left out unless this is set.
+    showTotals: boolean({ default: false }),
     chart: paretoChart.edits(),
   },
   view: {
@@ -54,7 +55,7 @@ export const State = defineModel({
      * @returns {ParetoStats|null}
      */
     stats(src) {
-      const data = buildChartData(this.datasets[0], sourceColumns(src), this.aggregation);
+      const data = chartDataOf(this, src);
       if (!hasData(data)) return null;
       const { rows, grandTotal } = statsRows(data);
       return { rows: rows.map((r) => ({ name: r.name, value: r.value, cumPct: r.cumPct })), total: grandTotal };
@@ -67,7 +68,16 @@ export const State = defineModel({
      * @this {import('./model.types.js').StateModel}
      * @returns {string[]}
      */
-    omitted(src) { return negativeNames(buildChartData(this.datasets[0], sourceColumns(src), this.aggregation)); },
+    omitted(src) { return negativeNames(chartDataOf(this, src)); },
+    /**
+     * How many total rows of a linked table the chosen columns hold; the chart
+     * leaves them out unless `showTotals` is set.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
+     * @this {import('./model.types.js').StateModel}
+     * @returns {number}
+     */
+    totalRows(src) { return totalRowCount(this, src); },
     /**
      * Die Felder, die im aktuellen Zustand wirken: `aggregation` nur mit
      * gesetzter Wertespalte.

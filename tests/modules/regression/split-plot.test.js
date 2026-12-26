@@ -161,6 +161,7 @@ suite('regression split-plot: mixed model of unbalanced data', () => {
     checkTableDescriptor(/** @type {any} */ (coefficientTable(fit, t)));
     assertDeepEqual(d.columns.map((/** @type {any} */ c) => c.key), ['source', 'variance', 'df', 'dfError', 'f', 'p', 'centeredAt']);
     assertDeepEqual(d.rows.slice(-2).map((/** @type {any[]} */ r) => r[0]), ['sourceWholePlotError', 'sourceSubplotError']);
+    assertTrue(!('totalRows' in d), 'the mixed model has no total');
     const v = /** @type {any} */ (anovaView(fit, 0.05, 'en', t));
     assertDeepEqual([v.mixed, v.upperErrors[0].variance, v.varSp, v.termRows[0].dfError], [true, '8.9614', '0.8824', '4.00']);
     assertDeepEqual(splitPlotLines(fit, t), ['splitPlotInfoReml']);
@@ -299,6 +300,7 @@ suite('regression split-plot: display, tables, saved model', () => {
     assertDeepEqual(d.columns.map((/** @type {any} */ c) => c.key), ['source', 'ss', 'df', 'ms', 'testedAgainst', 'f', 'p', 'centeredAt']);
     assertEqual(d.rows[1][4], 'sourceWholePlotError');
     assertDeepEqual(d.rows.map((/** @type {any[]} */ r) => r[0]).slice(-3), ['sourceWholePlotError', 'sourceSubplotError', 'sourceTotal']);
+    assertDeepEqual(d.totalRows, [d.rows.length - 1], 'the errors are no totals');
     checkTableDescriptor(/** @type {any} */ (coefficientTable(fit, t)));
   });
 

@@ -13,6 +13,7 @@
  * Stapeln) macht der Diagrammtyp.
  */
 import { PALETTE, cleanCat } from '../../../core/chart/chart-data-prep.js';
+import { sourceColumns, totalRowsOf, withoutTotals } from '../../../core/source-columns.js';
 import { parseDecimalInput } from '../../../core/parse-decimal.js';
 
 /**
@@ -119,6 +120,28 @@ export function buildChartData(row, read, aggregation) {
       color: PALETTE[gi % PALETTE.length],
     })),
   };
+}
+
+/** @param {DatasetRow|undefined} row @returns {(object|null|undefined)[]} */
+const slotsOf = (row) => [row?.x, row?.y, row?.g];
+
+/**
+ * Number of total rows of a linked table in the chosen columns.
+ * @param {any} model @param {import('../../../core/source-reader.js').Source} src
+ * @returns {number}
+ */
+export function totalRowCount({ datasets: [row] }, src) {
+  return totalRowsOf(sourceColumns(src), slotsOf(row)).size;
+}
+
+/**
+ * The chart data of a model; without the total rows of a linked table unless `showTotals` is set.
+ * @param {any} model @param {import('../../../core/source-reader.js').Source} src
+ * @returns {BarData}
+ */
+export function chartDataOf({ datasets: [row], aggregation, showTotals }, src) {
+  const read = sourceColumns(src);
+  return buildChartData(row, showTotals ? read : withoutTotals(read, slotsOf(row)), aggregation);
 }
 
 /**

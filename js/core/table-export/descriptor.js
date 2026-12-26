@@ -10,9 +10,11 @@ import { sheetName } from '../exporter.js';
 /**
  * @typedef {number|string|boolean|null} TableCell
  * @typedef {{ label: string, type: 'numeric'|'text', key?: string, role?: string }} TableColumn
- * @typedef {{ title: string, columns: TableColumn[], rows: TableCell[][], rowId?: string[] }} TableDescriptor
+ * @typedef {{ title: string, columns: TableColumn[], rows: TableCell[][], rowId?: string[],
+ *   totalRows?: number[] }} TableDescriptor
  *   `rowId`: keys of the columns that name a row, `[]` for a table that always has one row; for a
- *   single value on the dashboard, only needed where the default is wrong (table-pin/pins.js `rowKeys`)
+ *   single value on the dashboard, only needed where the default is wrong (table-pin/pins.js `rowKeys`);
+ *   `totalRows`: indices of the rows that sum up others or are no item of the list, see `withTotals`
  */
 
 /** @param {string} reason @returns {never} */
@@ -22,10 +24,21 @@ const fail = (reason) => { throw new TypeError(`table descriptor: ${reason}`); }
 const isCell = (v) => v === null || typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean';
 
 /**
+ * The rows of a table that ends with totals, which are marked: a chart made
+ * from the table leaves them out.
+ * @param {TableCell[][]} rows
+ * @param {TableCell[][]} totals
+ * @returns {{ rows: TableCell[][], totalRows?: number[] }}
+ */
+export function withTotals(rows, totals) {
+  return { rows: [...rows, ...totals], ...(totals.length > 0 ? { totalRows: totals.map((_, i) => rows.length + i) } : {}) };
+}
+
+/**
  * Validate a descriptor and return a normalised copy in which every column
  * has a `type`: given, else `numeric` when all non-null values are finite
  * numbers, else `text`. `key` (stable name for links, unique) and `role`
- * (worksheet column role) are kept when given.
+ * (worksheet column role) are kept when given, `totalRows` when there are any.
  * @param {any} d
  * @returns {TableDescriptor}
  * @throws {TypeError} on any structural fault
@@ -58,11 +71,16 @@ export function checkTableDescriptor(d) {
     ...(c.key === undefined ? {} : { key: c.key }),
     ...(c.role === undefined ? {} : { role: c.role }),
   }));
-  if (d.rowId === undefined) return { title: d.title, columns, rows };
+  const { totalRows = [] } = d;
+  if (!Array.isArray(totalRows) || new Set(totalRows).size !== totalRows.length || totalRows.some((i) => !Number.isInteger(i) || !(i in rows))) {
+    fail('totalRows must be distinct row indices');
+  }
+  const out = { title: d.title, columns, rows, ...(totalRows.length > 0 ? { totalRows: [...totalRows] } : {}) };
+  if (d.rowId === undefined) return out;
   if (!Array.isArray(d.rowId)) fail('rowId must be an array');
   const unknown = d.rowId.find((k) => !keys.includes(k));
   if (unknown !== undefined) fail(`rowId names the unknown column ${unknown}`);
-  return { title: d.title, columns, rows, rowId: [...d.rowId] };
+  return { ...out, rowId: [...d.rowId] };
 }
 
 /**

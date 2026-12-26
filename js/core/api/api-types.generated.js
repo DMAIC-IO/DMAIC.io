@@ -167,7 +167,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'bar', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/bar/domain/model.types.js').StateFields, 'datasets'|'aggregation'|'stacked'|'chart'>>> }} ModuleSet_bar
+ * @typedef {{ op: 'instance.set', id?: string, module: 'bar', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/bar/domain/model.types.js').StateFields, 'datasets'|'aggregation'|'stacked'|'showTotals'|'chart'>>> }} ModuleSet_bar
  */
 
 /**
@@ -1507,7 +1507,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'pareto', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/pareto/domain/model.types.js').StateFields, 'datasets'|'aggregation'|'chart'>>> }} ModuleSet_pareto
+ * @typedef {{ op: 'instance.set', id?: string, module: 'pareto', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/pareto/domain/model.types.js').StateFields, 'datasets'|'aggregation'|'showTotals'|'chart'>>> }} ModuleSet_pareto
  */
 
 /**
@@ -2655,7 +2655,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'xy-plot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/xy-plot/domain/model.types.js').StateFields, 'datasets'|'fitLine'|'chart'>>> }} ModuleSet_xyPlot
+ * @typedef {{ op: 'instance.set', id?: string, module: 'xy-plot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/xy-plot/domain/model.types.js').StateFields, 'datasets'|'fitLine'|'showTotals'|'chart'>>> }} ModuleSet_xyPlot
  */
 
 /**

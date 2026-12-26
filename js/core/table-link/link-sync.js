@@ -6,13 +6,19 @@
  * column metadata, never stored elsewhere. Updates run one after another, as a
  * kernel service, and are no history steps: they restart the history of the
  * worksheet they write.
+ *
+ * Links made before total rows were marked do not name them. The evaluation at
+ * the start tells which they are; that is kept in memory (`learnTotals`), also
+ * in a completed project, where nothing is written.
  */
 import { readWorksheet, worksheetReadable } from '../worksheet-columns.js';
 import { evaluateTable } from './evaluate.js';
-import { readLink } from './link-meta.js';
+import { forgetTotals, learnTotals, readLink } from './link-meta.js';
 import { planLinkUpdate } from './link-plan.js';
 
 const SOURCE = 'table-link';
+/** `reason` of `worksheet:dataChanged`: no cell changed, but the total rows of a link are known now. */
+const TOTALS_REASON = 'link-totals';
 const DEBOUNCE = 300;
 /** How long after a write a change event of that worksheet still counts as its echo (ms). */
 const ECHO = 500;
@@ -23,7 +29,8 @@ const ECHO = 500;
 const MAX_DEPTH = 5;
 
 /**
- * @typedef {{ instanceId: string, sheetId: string, ref: import('./link-meta.js').LinkRef, title: string }} Link
+ * @typedef {{ instanceId: string, sheetId: string, ref: import('./link-meta.js').LinkRef, title: string,
+ *   unmarked: boolean }} Link `unmarked`: a column does not name the total rows
  * @typedef {{ reads: Set<string>|null }} LinkMemory
  *   `reads`: what the last evaluation depended on; null: compare with the next change
  */
@@ -40,7 +47,10 @@ export function linksIn(stateManager, instanceId) {
     const sheet = sheetId === book.sheetId ? book : readWorksheet(stateManager, instanceId, { sheetId });
     for (const column of sheet?.columns ?? []) {
       const link = readLink(column);
-      if (link) found.set(`${sheetId}|${link.ref.id}`, { instanceId, sheetId, ref: link.ref, title: column.meta.managedBy ?? '' });
+      if (!link) continue;
+      const key = `${sheetId}|${link.ref.id}`;
+      const unmarked = !link.ref.totals || found.get(key)?.unmarked === true;
+      found.set(key, { instanceId, sheetId, ref: link.ref, title: column.meta.managedBy ?? '', unmarked });
     }
   }
   return [...found.values()];
@@ -97,12 +107,13 @@ export function installTableLinks(services, { debounce = DEBOUNCE } = {}) {
     links.clear();
     memories.clear();
     echoes.clear();
+    forgetTotals();
     changed = new Map();
     schedule();
   }
 
-  /** @param {number} mine @returns {boolean} may work of this epoch still write? */
-  const current = (mine) => mine === epoch && stateManager.getActiveProjectId() === projectId && !stateManager.isCompleted();
+  /** @param {number} mine @returns {boolean} does work of this epoch still count? */
+  const current = (mine) => mine === epoch && stateManager.getActiveProjectId() === projectId;
 
   /** @returns {Link[]} */
   function allLinks() {
@@ -137,6 +148,7 @@ export function installTableLinks(services, { debounce = DEBOUNCE } = {}) {
     prune(all);
     for (const link of all) {
       if (!current(mine)) return;
+      if (stateManager.isCompleted() && !link.unmarked) continue;
       const key = keyOf(link);
       if (!memories.has(key)) memories.set(key, { reads: null });
       const memory = memories.get(key);
@@ -174,7 +186,15 @@ export function installTableLinks(services, { debounce = DEBOUNCE } = {}) {
     const sheet = head && readWorksheet(stateManager, instanceId, { sheetId, columns: head.columns.map((c) => c.id) });
     if (!sheet) return;
     const stack = planLinkUpdate({ instanceId, sheetId, columns: sheet.columns, ref, state, ...result });
-    if (stack.length === 0) return;
+    // Positions of today's table fit the cells only if these are current.
+    const learn = () => {
+      if (state !== 'ok' || !learnTotals(ref.id, result.descriptor?.totalRows ?? []) || !link.unmarked) return;
+      eventBus.emit('worksheet:dataChanged', { instanceId, reason: TOTALS_REASON });
+    };
+    if (stack.length === 0 || stateManager.isCompleted()) {
+      if (!stack.some((a) => a.method === 'writeColumns')) learn();
+      return;
+    }
     echoes.set(instanceId, { until: Infinity, depth: depth + 1 });
     const out = await workspace.interactAsKernel(stack, SOURCE);
     echoes.set(instanceId, { until: Date.now() + ECHO, depth: depth + 1 });
@@ -184,6 +204,7 @@ export function installTableLinks(services, { debounce = DEBOUNCE } = {}) {
       return;
     }
     workspace.restartHistory(instanceId);
+    learn();
   }
 
   const onSheet = ({ instanceId } = {}) => {

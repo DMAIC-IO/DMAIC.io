@@ -8,13 +8,13 @@
  * Tabelle.
  */
 import { createModule } from '../../../core/template-module.js';
-import { sourceColumns, columnName } from '../../../core/source-columns.js';
+import { columnName } from '../../../core/source-columns.js';
 import { nameList } from '../../../core/name-list.js';
 import { formatNum, formatPct } from '../../../core/chart/chart-core.js';
 import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { buildChartData, hasData, statsRows } from '../domain/chart-data.js';
+import { chartDataOf, hasData, statsRows } from '../domain/chart-data.js';
 import { statsTable } from '../domain/tables.js';
 
 /** Chart type defaults the table swatches depend on. */
@@ -40,7 +40,7 @@ export default createModule({
       computed: {
         /** Einträge bzw. Kategorien und Gruppen (mit Farbe) der gewählten Spalten; leer ohne Daten. */
         chartData() {
-          return buildChartData(this.model.datasets[0], sourceColumns(ctx.source), this.model.aggregation);
+          return chartDataOf(this.model, ctx.source);
         },
       },
       get hasData() { return hasData(this.chartData); },

@@ -7,6 +7,7 @@
  * `unknown_sheet`, `unknown_column`) ergibt `null` (bzw. eine leere Liste).
  * Ein Spaltenbezug ohne `sheetId` ist nicht auflösbar.
  */
+import { linkTotals } from './table-link/link-meta.js';
 import { parseNumeric } from './datagrid/datagrid-utils.js';
 
 /**
@@ -196,16 +197,43 @@ export function columnOptions(src, filter) {
 
 /**
  * Spaltenleser über den Leser `src`: Werte und Anzeigename einer Spalte;
- * `null`, wenn sie nicht lesbar ist.
+ * `null`, wenn sie nicht lesbar ist. `totals`: Summenzeilen einer verknüpften
+ * Tabelle, siehe `withoutTotals`; `values` liefert sie mit.
  * @param {Source} src
- * @returns {{ values: (ref: object) => any[]|null, name: (ref: object) => string|null, rowIds: (ref: object) => string[]|null }}
+ * @returns {{ values: (ref: object) => any[]|null, name: (ref: object) => string|null, rowIds: (ref: object) => string[]|null,
+ *   totals: (ref: object|null) => number[] }}
  */
 export function sourceColumns(src) {
   return {
     values: (ref) => columnValues(src, /** @type {any} */ (ref)),
     name: (ref) => columnName(src, /** @type {any} */ (ref)),
     rowIds: (ref) => columnRowIds(src, /** @type {any} */ (ref)),
+    totals: (ref) => linkTotals(readColumn(src, /** @type {any} */ (ref))),
   };
+}
+
+/**
+ * The rows that are a total of a linked table in any of the columns.
+ * @param {{ totals?: (ref: any) => number[] }} read `sourceColumns(src)`
+ * @param {(object|null|undefined)[]} refs the columns read together
+ * @returns {Set<number>} row indices
+ */
+export function totalRowsOf(read, refs) {
+  return new Set(refs.flatMap((ref) => (ref ? read.totals?.(ref) ?? [] : [])));
+}
+
+/**
+ * A reader for columns that are read row by row together: a total row in any
+ * of them (`totalRowsOf`) is empty in all of them.
+ * @template {{ values: (ref: any) => any[]|null, totals?: (ref: any) => number[] }} R
+ * @param {R} read `sourceColumns(src)`
+ * @param {(object|null|undefined)[]} refs the columns read together
+ * @returns {R}
+ */
+export function withoutTotals(read, refs) {
+  const totals = totalRowsOf(read, refs);
+  if (totals.size === 0) return read;
+  return { ...read, values: (ref) => read.values(ref)?.map((v, i) => (totals.has(i) ? null : v)) ?? null };
 }
 
 /**

@@ -6,6 +6,7 @@
  */
 import { finiteOrNull } from '../../../core/api/api-results.js';
 import { columnName } from '../../../core/source-columns.js';
+import { withTotals } from '../../../core/table-export/descriptor.js';
 
 /**
  * @typedef {import('../../../core/source-reader.js').Source} Source
@@ -46,10 +47,10 @@ export function statsTable(stats, corner, t) {
       ...xCategories.map((x) => numeric(`x:${x}`, x)),
       ...(rowTotals ? [numeric('total', t('statTotal'))] : []),
     ],
-    rows: [
-      ...yCategories.map((y, i) => [y, ...[...cells[i], ...(rowTotals ? [rowTotals[i]] : [])].map(finiteOrNull)]),
-      ...(colTotals ? [[t('statTotal'), ...[...colTotals, total].map(finiteOrNull)]] : []),
-    ],
+    ...withTotals(
+      yCategories.map((y, i) => [y, ...[...cells[i], ...(rowTotals ? [rowTotals[i]] : [])].map(finiteOrNull)]),
+      colTotals ? [[t('statTotal'), ...[...colTotals, total].map(finiteOrNull)]] : [],
+    ),
   };
 }
 

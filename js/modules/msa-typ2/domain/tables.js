@@ -5,6 +5,7 @@
  * An update of a linked table matches columns by `key`: keys never change.
  */
 import { finiteOrNull } from '../../../core/api/api-results.js';
+import { withTotals } from '../../../core/table-export/descriptor.js';
 
 /**
  * @typedef {import('../../../core/table-export/descriptor.js').TableDescriptor} TableDescriptor
@@ -40,13 +41,12 @@ export function anovaTable(r, t) {
       { key: 'source', label: t('anovaSource'), type: 'text' },
       numeric('ss', 'SS'), numeric('df', 'df'), numeric('ms', 'MS'), numeric('f', 'F'), numeric('p', 'p'),
     ],
-    rows: [
+    ...withTotals([
       row(t('sourcePart'), a.part),
       ...(a.operator ? [row(t('sourceOperator'), a.operator)] : []),
       ...(a.interact ? [row(t('sourceInteract'), a.interact)] : []),
       row(t(r.interactionPooled ? 'sourceEquipPooled' : 'sourceEquip'), a.equip, false),
-      row(t('sourceTotal'), { ss: a.total.ss, df: a.total.df }, false),
-    ],
+    ], [row(t('sourceTotal'), { ss: a.total.ss, df: a.total.df }, false)]),
   };
 }
 
@@ -90,10 +90,15 @@ export function varCompTable(r, t) {
     grr.pctTolerance != null ? ['pctTolerance', `%${t('tolerance')}`] : null,
     grr.pctProcess != null ? ['pctProcess', `%${t('process')}`] : null,
   ].filter(Boolean));
+  const rowOf = (/** @type {[string, string, number]} */ [source, name]) => [name, ...cols.map(([key]) => finiteOrNull(r.varComp[source][key]))];
+  const sources = varCompSources(r, t);
   return {
     title: t('varCompTitle'),
     columns: [{ key: 'source', label: t('anovaSource'), type: 'text' }, ...cols.map(([key, label]) => numeric(key, label))],
-    rows: varCompSources(r, t).map(([source, name]) => [name, ...cols.map(([key]) => finiteOrNull(r.varComp[source][key]))]),
+    ...withTotals(
+      sources.filter(([source]) => source !== 'total').map(rowOf),
+      sources.filter(([source]) => source === 'total').map(rowOf),
+    ),
   };
 }
 

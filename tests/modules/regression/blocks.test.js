@@ -164,6 +164,7 @@ suite('regression blocks: display', () => {
     checkTableDescriptor(d);
     checkTableDescriptor(/** @type {any} */ (coefficientTable(fit, t)));
     assertDeepEqual(d.rows.map((/** @type {any[]} */ r) => r[0]).slice(-3), ['sourceBlocks', 'sourceResiduals', 'sourceTotal']);
+    assertDeepEqual(d.totalRows, [d.rows.length - 1], 'the blocks are no total');
     const v = /** @type {any} */ (anovaView(fit, 0.05, 'en', t));
     assertDeepEqual(v.upperErrors.map((/** @type {any} */ e) => [e.ref, e.label, e.df]), [['block-error', 'sourceBlocks', '3']]);
     assertDeepEqual([v.errorLabel, v.termRows[0].testedAgainst], ['sourceResiduals', 'sourceResiduals']);
@@ -176,6 +177,7 @@ suite('regression blocks: display', () => {
     const d = /** @type {any} */ (anovaTable(fit, t));
     checkTableDescriptor(d);
     assertDeepEqual(d.rows.slice(-3).map((/** @type {any[]} */ r) => r[0]), ['sourceBlocks', 'sourceWholePlotError', 'sourceSubplotError']);
+    assertTrue(!('totalRows' in d), 'the mixed model has no total');
     assertDeepEqual(anovaView(fit, 0.05, 'en', t)?.upperErrors.map((/** @type {any} */ e) => e.variance), ['7.3929', '4.4967']);
     assertDeepEqual(splitPlotLines(fit, t), ['blocksInfoWholePlots']);
     assertDeepEqual(splitPlotLines(fitOf(sheetOf('negative-whole-plot-variance'), NESTED), t), ['blocksInfoWholePlots', 'splitPlotNegativeVariance']);

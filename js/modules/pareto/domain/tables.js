@@ -5,6 +5,7 @@
  * An update of a linked table matches columns by `key`: keys never change.
  */
 import { finiteOrNull } from '../../../core/api/api-results.js';
+import { withTotals } from '../../../core/table-export/descriptor.js';
 
 /**
  * @typedef {import('../../../core/table-export/descriptor.js').TableDescriptor} TableDescriptor
@@ -34,10 +35,10 @@ export function statsTable({ datasets: [row], aggregation }, stats, t) {
       { key: quantity, label: t(QUANTITY_LABELS[quantity]), type: 'numeric' },
       { key: 'cumPct', label: t('statCumPct'), type: 'numeric' },
     ],
-    rows: [
-      ...stats.rows.map((r) => [r.name, finiteOrNull(r.value), finiteOrNull(r.cumPct)]),
-      [t(quantity === 'mean' ? 'statTotalMean' : 'statTotal'), finiteOrNull(stats.total), stats.total > 0 ? 100 : 0],
-    ],
+    ...withTotals(
+      stats.rows.map((r) => [r.name, finiteOrNull(r.value), finiteOrNull(r.cumPct)]),
+      [[t(quantity === 'mean' ? 'statTotalMean' : 'statTotal'), finiteOrNull(stats.total), stats.total > 0 ? 100 : 0]],
+    ),
   };
 }
 

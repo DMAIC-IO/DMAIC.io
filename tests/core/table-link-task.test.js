@@ -64,7 +64,7 @@ suite('table-link task', () => {
     const links = metasOf(stacks[0]).map((meta) => readLink({ meta }));
     assertDeepEqual(links.map((l) => l.key), ['name', 'x']);
     const { id, ...ref } = links[0].ref;
-    assertDeepEqual(ref, { source: 'src', table: 'stats', params: { q: 1 }, lang: 'en' });
+    assertDeepEqual(ref, { source: 'src', table: 'stats', params: { q: 1 }, lang: 'en', totals: [] });
     assertTrue(id.length > 0);
     assertEqual(links[1].ref.id, id, 'one id per link');
     assertEqual(metasOf(stacks[0])[0].managedBy, 'Stichprobe');

@@ -36,5 +36,7 @@
   },
   "placeholderText": "Fügen Sie Datensätze mit X- und Y-Spalten hinzu, um ein Diagramm zu erstellen.",
   "errTooFew": "Nicht gezeichnet, weil weniger als 2 Wertepaare: {names}",
-  "errNoGroupLevels": "Nicht gezeichnet, weil die Gruppierungsspalte keine gültigen Werte enthält: {names}"
+  "errNoGroupLevels": "Nicht gezeichnet, weil die Gruppierungsspalte keine gültigen Werte enthält: {names}",
+  "showTotals": "Summenzeile mitzeichnen",
+  "totalsLeftOut": "Die Summenzeile der verknüpften Tabelle ist nicht mitgezeichnet."
 }

@@ -8,6 +8,7 @@
  * the currency in their key, because switching it converts nothing and a linked
  * column keeps its heading. Pure; `t` is the translator of the module.
  */
+import { withTotals } from '../../../core/table-export/descriptor.js';
 import { summarize } from './summary.js';
 import { computePayback } from './payback.js';
 import { monthIndex, realizedQuantityOf } from './monthly.js';
@@ -62,14 +63,13 @@ export function benefitTable(m, t, linked = false) {
       numeric('share', t('share')),
       text('confirmedBy', t('confirmedBy')),
     ],
-    rows: [
-      ...m.benefits.map((b, i) => [
+    ...withTotals(
+      m.benefits.map((b, i) => [
         nameOf(b, t('unnamedBenefit', { n: i + 1 }), linked), t(`kind_${b.kind}`), cell(b.unit, linked), b.unitValue, b.plannedQuantity, realizedQuantityOf(b),
         lines[i].planned, lines[i].realized, lines[i].share, cell(b.confirmedBy, linked),
       ]),
-      ...total('totalHard', hard),
-      ...total('totalSoft', soft),
-    ],
+      [...total('totalHard', hard), ...total('totalSoft', soft)],
+    ),
   };
 }
 
@@ -92,12 +92,11 @@ export function costTable(m, t, linked = false) {
       numeric(`planned:${currency}`, t('exportPlanned', { currency })),
       numeric(`actual:${currency}`, t('exportActual', { currency })),
     ],
-    rows: [
-      ...m.costs.map((c, i) => [nameOf(c, t('unnamedCost', { n: i + 1 }), linked), t(`recurrence_${c.recurrence}`), c.planned, c.actual]),
-      ...total('once', 'totalOnce'),
-      ...total('yearly', 'totalYearly'),
-      [t('payback'), null, planned.months, realized.months],
-    ],
+    ...withTotals(
+      m.costs.map((c, i) => [nameOf(c, t('unnamedCost', { n: i + 1 }), linked), t(`recurrence_${c.recurrence}`), c.planned, c.actual]),
+      // Payback is no cost: months between amounts.
+      [...total('once', 'totalOnce'), ...total('yearly', 'totalYearly'), [t('payback'), null, planned.months, realized.months]],
+    ),
   };
 }
 
@@ -148,13 +147,12 @@ export function cautiousTable(m, cautious, t, linked = false) {
       numeric('quantity', t('cautiousQuantity')),
       numeric(`amount:${m.currency}`, t('exportCautious', { currency: m.currency })),
     ],
-    rows: [
-      ...withGoal.map(({ b, i, line }) => [
+    ...withTotals(
+      withGoal.map(({ b, i, line }) => [
         nameOf(b, t('unnamedBenefit', { n: i + 1 }), linked), line.baseline, line.current, line.limit, line.factor, line.quantity, line.amount,
       ]),
-      ...total('hard', 'totalHard'),
-      ...total('soft', 'totalSoft'),
-    ],
+      [...total('hard', 'totalHard'), ...total('soft', 'totalSoft')],
+    ),
   };
 }
 

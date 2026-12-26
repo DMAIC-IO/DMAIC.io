@@ -132,6 +132,12 @@
     },
     "areaRows": {
       "help": "The rows of the table of areas, ready formatted; without a value the reason stands in the place of the size."
+    },
+    "showTotals": {
+      "help": "Whether total rows of a linked table are drawn. Off by default: a total is no entry of its own and would distort points, statistics and the fitted line. Takes effect only if the chosen columns come from a linked table with a total row."
+    },
+    "totalRows": {
+      "help": "Number of total rows of linked tables in the chosen columns; 0 if there are none. They are missing in the chart and its figures while showTotals is off."
     }
   },
   "actions": {

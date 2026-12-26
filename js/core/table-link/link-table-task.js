@@ -55,7 +55,7 @@ export function createLinkTableTask(services) {
         taken.push(columnName);
         const cells = worksheetCells(descriptor, i, yesNo);
         builder.column({
-          name: columnName, role: c.role, meta: linkMeta(ref, c.key, sourceTitle, 'ok'), ...cells,
+          name: columnName, role: c.role, meta: linkMeta({ ...ref, totals: descriptor.totalRows ?? [] }, c.key, sourceTitle, 'ok'), ...cells,
           ...(i < START_COLUMNS ? {} : appendedFormat(cells)),
         });
       });

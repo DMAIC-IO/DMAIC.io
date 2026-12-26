@@ -5,6 +5,7 @@
  * An update of a linked table matches columns by `key`: keys never change.
  */
 import { finiteOrNull } from '../../../core/api/api-results.js';
+import { withTotals } from '../../../core/table-export/descriptor.js';
 
 /**
  * @typedef {import('../../../core/table-export/descriptor.js').TableDescriptor} TableDescriptor
@@ -27,10 +28,10 @@ export function statsTable(stats, t) {
       { key: 'value', label: t('statValue'), type: 'numeric' },
       { key: 'share', label: t('statPercent'), type: 'numeric' },
     ],
-    rows: [
-      ...stats.slices.map((s) => [s.name, finiteOrNull(s.value), finiteOrNull(s.share)]),
-      [t('statTotal'), finiteOrNull(stats.total), 1],
-    ],
+    ...withTotals(
+      stats.slices.map((s) => [s.name, finiteOrNull(s.value), finiteOrNull(s.share)]),
+      [[t('statTotal'), finiteOrNull(stats.total), 1]],
+    ),
   };
 }
 

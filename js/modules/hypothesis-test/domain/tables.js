@@ -4,6 +4,7 @@
  * Table descriptors with raw values, for the table menu and for linked tables.
  */
 import { finiteOrNull } from '../../../core/api/api-results.js';
+import { withTotals } from '../../../core/table-export/descriptor.js';
 
 /**
  * @typedef {import('../../../core/table-export/descriptor.js').TableDescriptor} TableDescriptor
@@ -69,15 +70,17 @@ const shownTables = {
     if (!a.isK || !rows || rows.length === 0) return null;
     /** @type {Record<string, string>} */
     const SRC = { factor: 'between', error: 'within', total: 'total' };
+    const cells = (/** @type {any} */ row) => [
+      t(SRC[row.source]), finiteOrNull(row.ss), finiteOrNull(row.df), finiteOrNull(row.ms), finiteOrNull(row.f), finiteOrNull(row.p),
+    ];
+    const isTotal = (/** @type {any} */ row) => row.source === 'total';
     return {
       title: t('sectionResult'),
       columns: [
         textCol('source', t('source')), numCol('ss', t('common.sym.ss')), numCol('df', t('common.sym.df')),
         numCol('ms', t('common.sym.ms')), numCol('f', t('common.sym.f')), numCol('p', t('common.sym.p')),
       ],
-      rows: rows.map((/** @type {any} */ row) => [
-        t(SRC[row.source]), finiteOrNull(row.ss), finiteOrNull(row.df), finiteOrNull(row.ms), finiteOrNull(row.f), finiteOrNull(row.p),
-      ]),
+      ...withTotals(rows.filter((/** @type {any} */ row) => !isTotal(row)).map(cells), rows.filter(isTotal).map(cells)),
     };
   },
 
