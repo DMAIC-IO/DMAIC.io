@@ -16,6 +16,7 @@
  * @property {any[]} stakeholders
  * @property {string[]} pickedStakeholders
  * @property {boolean} hasTrees
+ * @property {boolean} nodesOpen
  * @property {string} nodeQuestionId
  * @property {any[]} nodeTrees
  * @property {'need'|'driver'|'req'} nodeLevel

@@ -128,6 +128,7 @@ export const treeNodesView = (ctx) => {
         // The level some were taken from before, else the first with nodes.
         const known = this.knownNodes;
         this.showNodeLevel(filled.find((l) => treeNodes(sources, l).some((n) => known.includes(n.key))) ?? filled[0]);
+        this.state.nodesOpen = true;
         // The dialog borrows the form only after its rows are rendered.
         await this.$nextTick();
         await ctx.dialog.form({
@@ -139,6 +140,7 @@ export const treeNodesView = (ctx) => {
         if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
       } finally {
         busy = false;
+        this.state.nodesOpen = false;
       }
     },
 

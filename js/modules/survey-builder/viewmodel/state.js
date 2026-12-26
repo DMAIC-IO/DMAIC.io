@@ -8,7 +8,7 @@
  * the free texts and the rating rows ticked for the VoC tree, a counter that renews the list of
  * Kano instances, the stakeholders on offer as recipients with those
  * ticked, and the VoC trees on offer for a Kano question with the level shown
- * and the nodes ticked.
+ * and the nodes ticked, and whether that dialog is open.
  */
 import { defineState, list, object, oneOf, text, boolean, number, unchecked } from '../../../core/model.js';
 
@@ -26,6 +26,7 @@ export const UiState = defineState({
   stakeholders: list(unchecked()),
   pickedStakeholders: list(text()),
   hasTrees: boolean(),
+  nodesOpen: boolean(),
   nodeQuestionId: text(),
   nodeTrees: list(unchecked()),
   nodeLevel: oneOf(['need', 'driver', 'req']),
