@@ -38,7 +38,7 @@ export const importsView = (ctx) => {
 
   /**
    * Read the sources, then lend the form to the dialog; one dialog at a time.
-   * @param {any} vm @param {{ ref: string, titleKey: string, prepare: () => Promise<boolean>, apply: () => boolean }} opts
+   * @param {any} vm @param {{ ref: 'conceptForm'|'criteriaForm', titleKey: string, prepare: () => Promise<boolean>, apply: () => boolean }} opts
    *   `prepare` returns false when there is nothing to show
    */
   const openImport = async (vm, { ref, titleKey, prepare, apply }) => {
@@ -54,12 +54,14 @@ export const importsView = (ctx) => {
         ctx.notify(vm.t('importFailed'), 'error');
       }
       if (!ready) return;
+      vm.state.openForm = ref;
       // The dialog borrows the form only after its rows are rendered.
       await vm.$nextTick();
       await ctx.dialog.form({ title: vm.t(titleKey), content: vm.$refs[ref], confirmLabel: vm.t('importConfirm'), onConfirm: apply });
       if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
     } finally {
       busy = false;
+      vm.state.openForm = null;
     }
   };
 
