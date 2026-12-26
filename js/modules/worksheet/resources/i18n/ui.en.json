@@ -23,6 +23,7 @@
   "suggestChartTitle": "Suggestions for the selected column(s)",
   "suggestChartNoSelection": "Select column(s) first, then request a suggestion",
   "suggestChartFailed": "The columns could not be handed to the chart suggestion.",
+  "suggestChartNotSaved": "The columns are in the chart suggestion, but the project could not be saved.",
   "dialogClosedByApi": "An open dialog was closed because an external tool is writing to another sheet through the API. The input was not applied.",
   "confirmRolesTitle": "Confirm column roles",
   "confirmRolesIntro": "The roles of the following columns were detected automatically. Please confirm or correct them — the role drives which charts are suggested.",

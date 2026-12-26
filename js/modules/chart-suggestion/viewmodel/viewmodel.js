@@ -5,14 +5,16 @@
  * live über den Leser `ctx.source`. Auswahl, Rangliste, gezeigte Wahl und Zielmodul
  * sind Ableitungen des Models, die Vorschau ist `computed`; die Vorschau zeichnen Diagramm-Widgets.
  *
- * Die Datensammlung setzt die Spalten über `ctx.instances`. Ausgang:
- * `module:added` beim Öffnen im eigenen Modul.
+ * Die Datensammlung setzt die Spalten über `ctx.instances`; the run
+ * `openInModule` adds the chart the same way, and its button then shows it.
  */
 import { createModule } from '../../../core/template-module.js';
-import { command, list, columnRef, text, object, setFields } from '../../../core/model.js';
+import { command, list, columnRef, text, setFields } from '../../../core/model.js';
 import { requireEnum } from '../../../core/validate.js';
 import { getSuggestionsFor } from '../../../core/chart-suggestions/chart-suggestions.js';
-import { openInstance } from '../../../core/instance-handoff.js';
+import { asyncTask, rejectedText } from '../../../core/async-task.js';
+import { fillInstance } from '../../../core/instance-handoff.js';
+import { readOnlyReason } from '../../../core/write-guard.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { liveColumns, checkRefs, shownType } from '../domain/columns.js';
@@ -29,7 +31,7 @@ import { thumbIcon, thumbRaw } from './thumbs.js';
  * @property {Selection|null} selection  the selected columns and their source sheet, or null without a selection
  * @property {import('../domain/model.js').SuggestionEntry[]} suggestions  the matching charts in rank order, with translation keys instead of texts
  * @property {string|null} selectedChartType  the picked chart type, or null without suggestions
- * @property {string|null} openTarget  module id openInModule would create, or null for a preview-only type
+ * @property {string|null} openTarget  module id openInModule creates, or null for a preview-only type
  * @property {object[]} pickableColumns  the columns setColumns accepts, each `{ key, name }`
  * @property {import('../domain/panels.js').Preview} preview  the chart data of the shown preview: one chart, a panel set or none
  */
@@ -74,14 +76,18 @@ export default createModule({
         setFields(this.model, { pick: type });
       },
     }),
-    openInModule: command({
-      params: {},
-      returns: object({ instanceId: text(), moduleId: text() }, { nullable: true }),
-      run() {
+  },
+  asyncTasks: {
+    openInModule: asyncTask({
+      /** @returns {string|null} why nothing can be created */
+      blocked() { return readOnlyReason(this.model); },
+      /** @returns {Promise<{ instanceId: string, moduleId: string }|null>} the new chart, or null for a preview-only type */
+      async run() {
         const { cols, shown } = this.snapshot(this.model.columns);
         const prefill = prefillFor(this.model.columns, shown, cols);
         if (!prefill) return null;
-        return openInstance(this._ui.services, { moduleId: prefill.target, state: prefill.state });
+        const texts = { failed: this.t('openFailed'), notSaved: this.t('openNotSaved') };
+        return fillInstance(this._ui.services, { moduleId: prefill.target, values: prefill.values }, texts);
       },
     }),
   },
@@ -159,6 +165,17 @@ export default createModule({
       thumbIcon(type) { return thumbIcon(type); },
       /** @param {string} type @returns {boolean} */
       thumbRaw(type) { return thumbRaw(type); },
+
+      // ─── Im eigenen Modul öffnen ──────────────────────────
+      /** Why the chart cannot be opened, else `null`. @returns {string|null} */
+      get openBlocked() { return this._asyncTaskHost.blockedReason('openInModule'); },
+      get isOpenLocked() { return this.openBlocked !== null || this._asyncTasks.openInModule.running; },
+      /** Create the chart and show it, once it is complete. @returns {Promise<void>} */
+      async openChart() {
+        const out = await this._asyncTaskHost.start('openInModule', {});
+        if (out.status === 'rejected') ctx.notify(rejectedText(ctx.i18n, out), 'error');
+        if (out.status === 'done' && out.value) ctx.eventBus.emit('module:activated', { instanceId: out.value.instanceId });
+      },
 
       // ─── Vorschau ─────────────────────────────────────────
       /** Der gezeigte Vorschlag, oder null. */

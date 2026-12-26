@@ -16,7 +16,8 @@
  *   Doppelklick auf eine Formelzelle im Raster, Hinweisknopf „=“ mit `text`);
  * - `pasteClipboard` — the paste of the grid: `pasteBlock` of the model, with a
  *   question before it when the type of a column drops or changes texts;
- * - `suggestChart` — `chart-suggestion` mit den gewählten Spalten öffnen;
+ * - `suggestChart` — `chart-suggestion` mit den gewählten Spalten öffnen (the
+ *   run `toChartSuggestion` hands them over, `suggestion.js`);
  * - `confirmRoles` — die Rollen aus der Bestätigung vor dem Vorschlag setzen,
  *   alle zusammen als ein Schritt im Verlauf.
  *
@@ -46,6 +47,7 @@ import { UiState } from './state.js';
 import { sheetsView, activeSheetOf } from './sheets.js';
 import { toolbarView } from './toolbar.js';
 import { dialogsView } from './dialogs.js';
+import { suggestionTasks } from './suggestion.js';
 import { worksheetChanged } from './changed.js';
 
 const optional = { optional: true };
@@ -140,6 +142,7 @@ export default createModule({
       },
     }),
   },
+  asyncTasks: suggestionTasks,
   view: [sheetsView, toolbarView, dialogsView],
 
   exports: {

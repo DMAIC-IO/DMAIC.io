@@ -651,8 +651,9 @@ export function createApiRuntime(deps) {
             outcome = await ops[action.op](resolved.value, {
               callerPhase, assertDispatch, isCurrentProject, canDispatch: local?.isAuthorized, onRemoveCommit,
               // Re-entered from a run an API client started: the new instance
-              // must not take the view. A button's stack is never inline.
-              silent: inline,
+              // must not take the view. A button's stack is never inline; with
+              // `quiet` its caller shows the target itself, once all is written.
+              silent: inline || caller?.quiet === true,
               mountOptions: local ? EXACT_ACTIVATION : undefined, taskSignal: local?.signal,
             });
           } finally {
@@ -934,7 +935,8 @@ export function createApiRuntime(deps) {
      * @param {object|object[]} input
      * @param {{ instanceId: string|null, moduleId: string, quiet?: boolean, onBackgroundChange?: (ids: string[]) => void }} caller  `instanceId`
      *   null für einen Kerndienst (`Workspace#interactAsKernel`); `quiet`
-     *   unterdrückt den Hintergrund-Toast (im Wiedereintritt gilt der äußere Stapel);
+     *   unterdrückt den Hintergrund-Toast (im Wiedereintritt gilt der äußere Stapel)
+     *   and keeps the view when the stack adds an instance;
      *   `onBackgroundChange` gets the changed instances that are not displayed
      *   instead of the toast (set only by the workspace's example channel)
      * @returns {Promise<object>}

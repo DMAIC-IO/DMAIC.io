@@ -851,12 +851,12 @@ suite('worksheet: Viewmodel der Zielform im Browser', () => {
   test('suggestChart hands the columns to an existing chart-suggestion as one ctx.instances stack', async () => {
     const stacks = [];
     const instances = {
-      list: () => [
+      list: ({ modules }) => [
         { instanceId: WS, moduleId: ID, phase: 'data' },
         { instanceId: 'cs-other', moduleId: 'chart-suggestion', phase: 'analyze' },
         { instanceId: 'cs-1', moduleId: 'chart-suggestion', phase: 'data' },
-      ],
-      interact: async (stack, opts) => { stacks.push({ stack, opts }); return { ok: true }; },
+      ].filter((i) => modules.includes(i.moduleId)),
+      interact: async (stack, opts) => { stacks.push({ stack, opts }); return { ok: true, results: [{ ok: true, result: {} }] }; },
     };
     const h = await mount(twoSheets(), {
       instances,
@@ -871,12 +871,35 @@ suite('worksheet: Viewmodel der Zielform im Browser', () => {
     assertEqual(stacks.length, 1, 'one stack');
     assertDeepEqual(stacks[0].stack, [
       { op: 'instance.set', module: 'chart-suggestion', instance: 'cs-1', values: { columns: [{ instanceId: WS, sheetId: sheet.id, columnId: sheet.columns[0].id }] } },
-      { op: 'instance.open', instance: 'cs-1' },
     ]);
+    assertDeepEqual(stacks[0].opts, { quiet: true });
+    assertDeepEqual(h.events.filter(([n]) => n === 'module:activated').map(([, e]) => e), [{ instanceId: 'cs-1' }], 'shown afterwards');
     assertEqual(h.events.filter(([n]) => n.startsWith('chart-suggestion:')).length, 0, 'no directed event');
     assertEqual(h.stateManager.getModuleState('cs-1'), before, 'target state not written directly');
     assertEqual(h.notes.filter(([, type]) => type === 'error').length, 0, 'no error message');
   });
+
+  for (const [name, refused, shown] of [['adds a new chart-suggestion and shows it', false, ['cs-new']], ['a refused hand-over stays here and says so', true, []]]) {
+    test(`suggestChart: ${name}`, async () => {
+      const stacks = [];
+      const instances = {
+        list: () => [],
+        interact: async (stack) => {
+          stacks.push(stack);
+          return refused ? { ok: false, results: [], rolledBack: true } : { ok: true, results: [{ ok: true, result: { instanceId: 'cs-new' } }, { ok: true, result: {} }] };
+        },
+      };
+      const h = await mount(twoSheets(), { instances, form: async (o) => { o.onConfirm?.(); return true; } });
+      const sheet = h.vm().model.sheets[0];
+      h.vm().gridView({ sheetId: sheet.id, colWidths: {}, selection: { startCol: 0, startRow: 0, endCol: 0, endRow: 2, activeCol: 0, activeRow: 0 } });
+      await settle();
+      h.vm().suggestChart({});
+      await settle();
+      assertDeepEqual(stacks[0].map((a) => [a.op, a.module, a.phase ?? null]), [['module.add', 'chart-suggestion', 'data'], ['instance.set', 'chart-suggestion', null]]);
+      assertDeepEqual(h.events.filter(([n]) => n === 'module:activated').map(([, e]) => e.instanceId), shown);
+      assertEqual(h.notes.filter(([, type]) => type === 'error').length, refused ? 1 : 0, JSON.stringify(h.notes));
+    });
+  }
 
   test('destroy: eine noch nicht gemeldete Auswahl des Rasters landet im gespeicherten Stand', async () => {
     const h = await mount(twoSheets());

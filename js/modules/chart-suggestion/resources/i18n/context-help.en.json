@@ -45,9 +45,16 @@
       }
     },
     "openInModule": {
-      "help": "Create the chosen chart as a module of its own with the same columns. If the type exists only as a preview, nothing is created.",
       "params": {
-        "command": "An empty object; the command takes no arguments."
+        "command": "An empty object; the run takes no values."
+      }
+    }
+  },
+  "asyncTasks": {
+    "openInModule": {
+      "help": "Creates the chosen chart as a module of its own with the same columns, next to this suggestion. The button then opens it; an API client gets the id of the new chart and the view stays. If the type exists only as a preview, nothing is created.",
+      "cancel": {
+        "help": "Stops waiting and does not open the chart. Creating it is not stopped: the chart may still appear, then complete."
       }
     }
   },

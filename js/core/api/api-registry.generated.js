@@ -10731,7 +10731,7 @@ export const API_REGISTRY = {
         }
       },
       "openInModule": {
-        "target": "viewmodel",
+        "target": "asyncTask",
         "params": [
           {
             "name": "command",
@@ -10740,11 +10740,23 @@ export const API_REGISTRY = {
             "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
           }
         ],
-        "returns": "void",
+        "returns": "any",
         "help": "",
         "keysOf": "openInModule",
-        "keysHelp": "actions.openInModule.params",
-        "keys": {}
+        "keysHelp": "asyncTasks.openInModule.params",
+        "keys": {},
+        "task": "openInModule",
+        "op": "start",
+        "helpKey": "asyncTasks.openInModule.help"
+      },
+      "openInModule.cancel": {
+        "target": "asyncTask",
+        "task": "openInModule",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.openInModule.cancel.help"
       }
     },
     "fields": {
@@ -10841,9 +10853,21 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false,
         "derived": true
+      },
+      "asyncTasks": {
+        "type": "object",
+        "help": "",
+        "bulk": false,
+        "derived": true
       }
     },
-    "asyncTasks": [],
+    "asyncTasks": [
+      {
+        "name": "openInModule",
+        "auto": false,
+        "params": []
+      }
+    ],
     "viewFields": [
       "exampleWorksheetId"
     ],
@@ -39832,6 +39856,43 @@ export const API_REGISTRY = {
             "help": ""
           }
         }
+      },
+      "toChartSuggestion": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "toChartSuggestion",
+        "keysHelp": "asyncTasks.toChartSuggestion.params",
+        "keys": {
+          "sheetId": {
+            "type": "unknown",
+            "help": ""
+          },
+          "columnIds": {
+            "type": "unknown",
+            "help": ""
+          }
+        },
+        "task": "toChartSuggestion",
+        "op": "start",
+        "helpKey": "asyncTasks.toChartSuggestion.help"
+      },
+      "toChartSuggestion.cancel": {
+        "target": "asyncTask",
+        "task": "toChartSuggestion",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.toChartSuggestion.cancel.help"
       }
     },
     "fields": {
@@ -39884,7 +39945,16 @@ export const API_REGISTRY = {
         "derived": true
       }
     },
-    "asyncTasks": [],
+    "asyncTasks": [
+      {
+        "name": "toChartSuggestion",
+        "auto": false,
+        "params": [
+          "sheetId",
+          "columnIds"
+        ]
+      }
+    ],
     "viewFields": [
       "activeSheetId",
       "gridView"

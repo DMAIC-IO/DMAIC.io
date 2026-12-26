@@ -1947,6 +1947,9 @@ suite('api runtime — interactAsModule (Modulweg)', () => {
     assertEqual((await button.runtime.interactAsModule(add, CALLER)).ok, true);
     assertTrue(button.log.includes('add-end:worksheet'));
     assertEqual(button.log.includes('add-silent:worksheet'), false);
+    const quiet = setup();
+    assertEqual((await quiet.runtime.interactAsModule(add, { ...CALLER, quiet: true })).ok, true);
+    assertTrue(quiet.log.includes('add-silent:worksheet'), 'a quiet stack leaves showing it to its caller');
     const client = makeRuntime();
     assertEqual((await client.runtime.interact(add)).ok, true);
     assertTrue(client.log.includes('add-end:worksheet'));

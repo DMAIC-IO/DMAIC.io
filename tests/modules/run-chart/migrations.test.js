@@ -5,7 +5,6 @@
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
 import { State } from '../../../js/modules/run-chart/domain/model.js';
 import { from0 } from '../../../js/modules/run-chart/domain/migrations.js';
-import { buildPrefill } from '../../../js/modules/chart-suggestion/domain/prefill.js';
 
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const load = (json) => State.fromJSON(json);
@@ -53,12 +52,10 @@ suite('run-chart: Migration — Altprojekt', () => {
   });
 });
 
+/** What the chart suggestion stored in a new instance up to 2.15.0; projects may hold it unopened. */
 suite('run-chart: Migration — Vorbelegung aus dem Diagrammvorschlag', () => {
-  test('buildPrefill(run-chart) → columnRef gesetzt, α auf der Vorgabe', () => {
-    const cols = [{ id: 'a', name: 'a', role: 'continuous', type: 'numeric', values: [1, 2, 3, 4], roleConfirmed: false }];
-    const p = buildPrefill('run-chart', cols, 'ws', 's');
-    assertEqual(p.target, 'run-chart');
-    const m = load(p.state);
+  test('{ columnRef } → columnRef gesetzt, α auf der Vorgabe', () => {
+    const m = load({ columnRef: { instanceId: 'ws', sheetId: 's', columnId: 'a' } });
     assertDeepEqual(plain(m.columnRef), { instanceId: 'ws', sheetId: 's', columnId: 'a' });
     assertEqual(m.alpha, 0.05);
     assertEqual(m.exampleWorksheetId, null);

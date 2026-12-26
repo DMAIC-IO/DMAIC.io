@@ -8,6 +8,8 @@
   "emptyStateNoMatch": "No chart type matches the current selection. Try another combination — for example one continuous and one categorical column.",
   "selectionLabel": "Selection ({n} column(s))",
   "openInModule": "Open in module",
+  "openFailed": "The chart could not be created; nothing was changed.",
+  "openNotSaved": "The chart was created, but the project could not be saved.",
   "whenToUse": "You have columns of a worksheet and need to know which chart fits their roles — a ranked list with a preview, from which the chosen chart opens as a module of its own.",
   "role": {
     "continuous": "continuous",

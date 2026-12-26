@@ -407,6 +407,23 @@
         "header": "false treats every row as data, true makes the first row the header; if omitted it is guessed.",
         "command": "The command as one object with sheetId, columnId, startRow, rows and header."
       }
+    },
+    "toChartSuggestion": {
+      "params": {
+        "command": "The order as one object with sheetId and columnIds."
+      }
+    }
+  },
+  "asyncTasks": {
+    "toChartSuggestion": {
+      "help": "Hands columns of one sheet to the chart suggestion of the same phase; without one there, it is created. Its former selection is replaced and can be brought back there with undo. Roles are not asked for. The view stays; the result names the instanceId of the suggestion.",
+      "params": {
+        "sheetId": "The id of the sheet.",
+        "columnIds": "The ids of the columns, at least one, in the order wanted."
+      },
+      "cancel": {
+        "help": "Stops waiting for the hand-over and does not open the chart suggestion. The hand-over itself is not stopped: the columns may still arrive there, then all together."
+      }
     }
   }
 }

@@ -5,7 +5,6 @@ import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
 import { State } from '../../../js/modules/individual-value-plot/domain/model.js';
 import { from0 } from '../../../js/modules/individual-value-plot/domain/migrations.js';
 import { loadModel } from '../../../js/core/initial-model.js';
-import { buildPrefill } from '../../../js/modules/chart-suggestion/domain/prefill.js';
 
 const ref = (c) => ({ instanceId: 'w', sheetId: 's', columnId: c });
 const row = (value, group = null, group2 = null, group3 = null) => ({ value, group, group2, group3 });
@@ -105,12 +104,11 @@ suite('individual-value-plot: Migration', () => {
   });
 
   test('Vorbelegung der Diagrammempfehlung: zwei Reihen mit gleicher Gruppe bzw. ohne', () => {
-    const col = (id, role) => ({ id, name: id, role, type: role === 'continuous' ? 'numeric' : 'text', values: [1, 2], roleConfirmed: false });
-    const withGroup = buildPrefill('individual-value-plot', [col('a', 'continuous'), col('b', 'continuous'), col('g', 'categorical')], 'w', 's');
-    const m = State.fromJSON(withGroup.state);
+    // What the chart suggestion stored in a new instance up to 2.15.0; projects may hold it unopened.
+    const seriesRefs = [ref('a'), ref('b')];
+    const m = State.fromJSON({ seriesRefs, groupRefs: [ref('g'), ref('g')] });
     assertDeepEqual(plain(m.datasets), [row(ref('a'), ref('g')), row(ref('b'), ref('g'))]);
     assertEqual(m.confLevel, 95);
-    const without = buildPrefill('individual-value-plot', [col('a', 'continuous'), col('b', 'continuous')], 'w', 's');
-    assertDeepEqual(plain(State.fromJSON(without.state).datasets), [row(ref('a')), row(ref('b'))]);
+    assertDeepEqual(plain(State.fromJSON({ seriesRefs, groupRefs: [null, null] }).datasets), [row(ref('a')), row(ref('b'))]);
   });
 });

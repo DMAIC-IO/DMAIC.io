@@ -13,8 +13,7 @@ import { userError } from '../../../core/user-error.js';
 import { validRolesForType } from '../../../core/datagrid/datagrid-roles.js';
 import { importKind, readImportText } from '../io/import.js';
 import { commandErrorText } from '../../../core/command-directives.js';
-import { openInstance } from '../../../core/instance-handoff.js';
-import { readOnlyError } from '../../../core/write-guard.js';
+import { rejectedText } from '../../../core/async-task.js';
 import { hasLinkedColumns, planCsv, planPaste, sheetOf } from '../domain/commands-cells.js';
 import { lossLists, lossTotals } from '../../../core/parser/type-loss.js';
 import { activeSheetOf } from './sheets.js';
@@ -391,8 +390,9 @@ export function toolbarView(ctx) {
       const sheet = activeSheetOf(this);
       const idx = suggestColumns(sheet, this.activeView?.selection);
       const unconfirmed = idx.filter((i) => sheet.columns[i].roleManual !== true);
-      if (unconfirmed.length === 0) { this.openChartSuggestion(sheet.id, idx); return; }
-      void this.confirmRolesThen(sheet, unconfirmed, () => this.openChartSuggestion(sheet.id, idx));
+      const columnIds = idx.map((i) => sheet.columns[i].id);
+      if (unconfirmed.length === 0) { void this.openChartSuggestion(sheet.id, columnIds); return; }
+      void this.confirmRolesThen(sheet, unconfirmed, () => { void this.openChartSuggestion(sheet.id, columnIds); });
     },
 
     /**
@@ -451,31 +451,15 @@ export function toolbarView(ctx) {
     },
 
     /**
-     * Opens `chart-suggestion` with these columns: the instance in the own
-     * phase, or a new one.
-     * @param {string} sheetId @param {number[]} indices
+     * Hand the columns to `chart-suggestion` and show it, once they are there.
+     * A failure leaves the view here; the core reports it.
+     * @param {string} sheetId @param {string[]} columnIds
+     * @returns {Promise<void>}
      */
-    openChartSuggestion(sheetId, indices) {
-      const sheet = this.model.sheets.find((/** @type {{ id: string }} */ s) => s.id === sheetId);
-      if (!sheet) return;
-      const columns = indices.map((i) => ({ instanceId: ctx.instanceId, sheetId, columnId: sheet.columns[i].id }));
-      const instances = ctx.instances.list();
-      const phase = instances.find((i) => i.instanceId === ctx.instanceId)?.phase;
-      const target = instances.find((i) => i.moduleId === 'chart-suggestion' && i.phase === phase);
-      if (!target) {
-        openInstance(this._ui.services, { moduleId: 'chart-suggestion', state: { columns } });
-        return;
-      }
-      if (this.state.projectCompleted) throw readOnlyError(ctx.i18n.t('app.projectReadOnly'));
-      const failed = (/** @type {unknown} */ cause) => {
-        console.warn('[worksheet] handing columns to chart-suggestion failed', cause);
-        ctx.notify(this.t('suggestChartFailed'), 'error');
-      };
-      // Opening is part of the stack: nothing is written here after the view has changed.
-      ctx.instances.interact([
-        { op: 'instance.set', module: 'chart-suggestion', instance: target.instanceId, values: { columns } },
-        { op: 'instance.open', instance: target.instanceId },
-      ], { quiet: true }).then((res) => { if (/** @type {any} */ (res)?.ok !== true) failed(res); }, failed);
+    async openChartSuggestion(sheetId, columnIds) {
+      const out = await this._asyncTaskHost.start('toChartSuggestion', { sheetId, columnIds });
+      if (out.status === 'rejected') ctx.notify(rejectedText(ctx.i18n, out), 'error');
+      if (out.status === 'done') ctx.eventBus.emit('module:activated', out.value);
     },
   };
 }

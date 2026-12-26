@@ -221,10 +221,16 @@ export function allowedPhasesFor(def, activeCycle) {
 /**
  * Module, die ein Modul-Stapel (`ctx.instances.interact`) auch in der Phase
  * der aufrufenden Instanz anlegen darf, obwohl sie sonst nur in ihrer
- * eigenen Phase leben: ein Werkzeug legt sein Arbeitsblatt neben sich an.
+ * eigenen Phase leben: ein Werkzeug legt sein Arbeitsblatt neben sich an, the
+ * worksheet its chart suggestion, and that one the chart it suggests.
  * Ein API-Client von außen bleibt bei `allowedPhasesFor`.
  */
-export const CALLER_PHASE_MODULES = Object.freeze(['worksheet']);
+export const CALLER_PHASE_MODULES = Object.freeze([
+  'worksheet', 'chart-suggestion',
+  // Targets of chart-suggestion (domain/prefill.js, checked by its test).
+  'histogram', 'xy-plot', 'run-chart', 'control-chart', 'transformed-imr-chart', 'boxplot',
+  'individual-value-plot', 'dot-plot', 'probability-plot', 'bar', 'pareto', 'mosaic', 'heatmap',
+]);
 
 /**
  * Darf ein Modul-Stapel dieses Modul in diese Phase legen, weil sie die

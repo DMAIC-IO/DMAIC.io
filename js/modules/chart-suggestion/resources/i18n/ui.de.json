@@ -8,6 +8,8 @@
   "emptyStateNoMatch": "Für die aktuelle Auswahl gibt es keinen passenden Diagrammtyp. Probiere eine andere Spaltenkombination — z. B. eine stetige und eine kategoriale Spalte.",
   "selectionLabel": "Auswahl ({n} Spalte(n))",
   "openInModule": "Im eigenen Modul öffnen",
+  "openFailed": "Das Diagramm ließ sich nicht anlegen; es wurde nichts verändert.",
+  "openNotSaved": "Das Diagramm ist angelegt, das Projekt ließ sich aber nicht speichern.",
   "whenToUse": "Spalten einer Datensammlung liegen vor und es ist offen, welches Diagramm zu ihren Rollen passt — eine Rangliste mit Vorschau, aus der das gewählte Diagramm als eigenes Modul geöffnet wird.",
   "role": {
     "continuous": "stetig",

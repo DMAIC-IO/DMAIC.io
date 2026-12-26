@@ -8,7 +8,6 @@ import { suite, test, assert, assertEqual, assertDeepEqual, assertTrue, assertDe
 import { State } from '../../../js/modules/control-chart/domain/model.js';
 import { from0 } from '../../../js/modules/control-chart/domain/migrations.js';
 import { frozenApplies } from '../../../js/modules/control-chart/domain/analyze.js';
-import { buildPrefill } from '../../../js/modules/chart-suggestion/domain/prefill.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
 import { sheetSource } from '../../helpers/sheet-source.js';
 import {
@@ -357,13 +356,10 @@ suite('control-chart: Migration — eingefrorene Grenzen', () => {
   });
 });
 
+/** What the chart suggestion stored in a new instance up to 2.15.0; projects may hold it unopened. */
 suite('control-chart: Migration — Vorbelegung aus chart-suggestion', () => {
   test('{ chartTypeId: i-mr, columnRef } → Bezug, I-MR, Untergruppe 1, sonst Vorgaben', () => {
-    const cont = { id: 'a', name: 'a', role: 'continuous', type: 'numeric', values: Array.from({ length: 30 }, (_, i) => i + 1), roleConfirmed: false };
-    const p = buildPrefill('control-chart', [cont], 'ws', 's');
-    assertEqual(p.target, 'control-chart');
-    assertDeepEqual(Object.keys(p.state).sort(), ['chartTypeId', 'columnRef']);
-    const m = State.fromJSON(p.state);
+    const m = State.fromJSON({ chartTypeId: 'i-mr', columnRef: { instanceId: 'ws', sheetId: 's', columnId: 'a' } });
     assertDeepEqual(stored(m), { ...DEFAULTS, columnRef: { instanceId: 'ws', sheetId: 's', columnId: 'a' } });
     assertEqual(m.hasContent(), true);
   });

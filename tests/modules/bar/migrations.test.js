@@ -5,7 +5,6 @@
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
 import { State } from '../../../js/modules/bar/domain/model.js';
 import { from0 } from '../../../js/modules/bar/domain/migrations.js';
-import { buildPrefill } from '../../../js/modules/chart-suggestion/domain/prefill.js';
 
 const ref = (c) => ({ instanceId: 'w', sheetId: 's', columnId: c });
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -116,15 +115,10 @@ suite('bar: Migration', () => {
   });
 });
 
+/** What the chart suggestion stored in a new instance up to 2.15.0; projects may hold it unopened. */
 suite('bar: Migration — Vorbelegung der Diagrammempfehlung', () => {
-  const cat = (id) => ({ id, name: id, role: 'categorical', type: 'text', values: ['a', 'b'], roleConfirmed: false });
-  const cont = (id) => ({ id, name: id, role: 'continuous', type: 'numeric', values: [1, 2], roleConfirmed: false });
-
   test('zwei Kategorienspalten → x und g, gestapelt, Aggregation Vorgabe, Darstellung leer', () => {
-    const p = buildPrefill('bar', [cat('a'), cat('b')], 'w', 's');
-    assertEqual(p.target, 'bar');
-    assertDeepEqual(p.state, { xRef: ref('a'), gRef: ref('b'), yRef: null, chartConfig: { stacked: true, aggregation: 'mean' } });
-    const m = State.fromJSON(p.state);
+    const m = State.fromJSON({ xRef: ref('a'), gRef: ref('b'), yRef: null, chartConfig: { stacked: true, aggregation: 'mean' } });
     assertDeepEqual(plain(m.datasets), [{ x: ref('a'), y: null, g: ref('b') }]);
     assertEqual(m.stacked, true);
     assertEqual(m.aggregation, 'mean');
@@ -133,9 +127,7 @@ suite('bar: Migration — Vorbelegung der Diagrammempfehlung', () => {
   });
 
   test('stetig und kategorial → x und y', () => {
-    const p = buildPrefill('bar', [cont('k'), cat('a')], 'w', 's');
-    assertDeepEqual(p.state, { xRef: ref('a'), yRef: ref('k'), gRef: null });
-    const m = State.fromJSON(p.state);
+    const m = State.fromJSON({ xRef: ref('a'), yRef: ref('k'), gRef: null });
     assertDeepEqual(plain(m.datasets), [{ x: ref('a'), y: ref('k'), g: null }]);
     assertEqual(m.stacked, false);
     assertEqual(m.aggregation, 'mean');
@@ -143,9 +135,7 @@ suite('bar: Migration — Vorbelegung der Diagrammempfehlung', () => {
   });
 
   test('eine Spalte → nur x', () => {
-    const p = buildPrefill('bar', [cont('k')], 'w', 's');
-    assertDeepEqual(p.state, { xRef: ref('k'), yRef: null, gRef: null });
-    const m = State.fromJSON(p.state);
+    const m = State.fromJSON({ xRef: ref('k'), yRef: null, gRef: null });
     assertDeepEqual(plain(m.datasets), [{ x: ref('k'), y: null, g: null }]);
     assertEqual(m.stacked, false);
     assertDeepEqual(plain(m.chart), {});

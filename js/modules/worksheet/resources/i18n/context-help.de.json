@@ -407,6 +407,23 @@
         "header": "Mit false gelten alle Zeilen als Daten, mit true ist die erste Zeile die Kopfzeile; ohne Angabe wird geraten.",
         "command": "Das Kommando als ein Objekt mit sheetId, columnId, startRow, rows und header."
       }
+    },
+    "toChartSuggestion": {
+      "params": {
+        "command": "Der Auftrag als ein Objekt mit sheetId und columnIds."
+      }
+    }
+  },
+  "asyncTasks": {
+    "toChartSuggestion": {
+      "help": "Übergibt Spalten eines Blatts an den Diagrammvorschlag derselben Phase; gibt es dort keinen, entsteht einer. Seine bisherige Auswahl wird ersetzt und lässt sich dort zurücknehmen. Rollen werden nicht abgefragt. Die Ansicht bleibt; das Ergebnis nennt die instanceId des Vorschlags.",
+      "params": {
+        "sheetId": "Die Kennung des Blatts.",
+        "columnIds": "Die Kennungen der Spalten, mindestens eine, in der gewünschten Reihenfolge."
+      },
+      "cancel": {
+        "help": "Wartet nicht länger auf die Übergabe und öffnet den Diagrammvorschlag nicht. Die Übergabe selbst hält das nicht auf: Die Spalten können trotzdem noch dort ankommen, dann alle zusammen."
+      }
     }
   }
 }

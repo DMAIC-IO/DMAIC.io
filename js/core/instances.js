@@ -40,7 +40,7 @@ import { stripPaths } from './view-fields.js';
  * Was Module davon bekommen: Lesen und Stapel an andere Instanzen.
  * @typedef {Pick<InstancesService, 'list' | 'read' | 'readSync'> & {
  *   interact: (stack: import('./api/api-types.generated.js').ModuleStack, opts?: { quiet?: boolean }) => Promise<object>,
- * }} ModuleInstances `quiet`: no toast for changed instances that are not displayed
+ * }} ModuleInstances `quiet`: no toast for changed instances that are not displayed, and an added one does not take the view
  */
 /** Alias der früheren, nur lesenden Form. @typedef {ModuleInstances} InstancesReader */
 

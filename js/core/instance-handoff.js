@@ -1,14 +1,12 @@
 /**
  * D.Mike — Übergabe an eine Instanz eines anderen Moduls (instance-handoff.js)
  *
- * Ein Werkzeug legt in der eigenen Phase eine Instanz eines anderen Moduls
- * an, schreibt deren Anfangszustand und meldet `module:added`
- * (`openInstance`).
+ * A tool fills an instance of another module, or adds one in its own phase
+ * (`fillInstance`), through the stack every module writes with.
  *
  * Rein: kein DOM, kein `window`.
  */
-import { uid } from './uid.js';
-import { readOnlyError } from './write-guard.js';
+import { userError } from './user-error.js';
 
 /**
  * Die Phase, in der eine Instanz registriert ist.
@@ -25,35 +23,46 @@ export function findOwnPhase(stateManager, instanceId) {
 }
 
 /**
- * Storage drops writes in a closed project silently; the announced instance
- * would not exist.
- * @param {{ stateManager: any, i18n?: { t: (key: string) => string } }} services
- * @returns {void} @throws {Error} `readOnlyError`
+ * The first instance of a module in the phase of the caller.
+ * @param {{ stateManager: object, instances: import('./instances.js').ModuleInstances, instanceId: string }} services
+ *   context (`this._ui.services`) of the calling instance
+ * @param {string} moduleId the module looked for
+ * @returns {string|null} its instance id, or null without one there
  */
-function requireOpenProject({ stateManager, i18n }) {
-  if (stateManager.isCompleted?.() === true) throw readOnlyError(i18n?.t('app.projectReadOnly'));
+export function findInOwnPhase(services, moduleId) {
+  const phase = findOwnPhase(services.stateManager, services.instanceId);
+  return services.instances.list({ modules: [moduleId] }).find((i) => i.phase === phase)?.instanceId ?? null;
 }
 
 /**
- * Eine Instanz eines anderen Moduls in der Phase der aufrufenden Instanz
- * anlegen, ihren Zustand setzen, `module:added` melden und sie nach vorn holen
- * (`module:activated`).
- * @param {{ stateManager: object, eventBus: object, instanceId: string }} services
- *   `module._context` der aufrufenden Instanz
- * @param {{ moduleId: string, state: object }} target Zielmodul und dessen Anfangszustand
- * @returns {{ instanceId: string, moduleId: string }} die neue Instanz
- * @throws {Error} `readOnlyError` in a closed project
+ * Fill an instance of another module: `instanceId`, or without one a new
+ * instance in the phase of the caller. One quiet stack, so either all of it is
+ * written or nothing, and the view stays: showing the target is up to the
+ * caller, once this has succeeded.
+ * @param {{ stateManager: object, instances: import('./instances.js').ModuleInstances, instanceId: string }} services
+ *   context (`this._ui.services`) of the calling instance
+ * @param {{ moduleId: string, instanceId?: string|null, values: Record<string, any> }} target
+ *   the module, its instance and the values as `instance.set` takes them
+ * @param {{ failed: string, notSaved: string }} texts translated messages:
+ *   nothing was changed, or written but the project could not be saved
+ * @returns {Promise<{ instanceId: string, moduleId: string }>} the filled instance
+ * @throws {Error} a `userError` with one of the texts
  */
-export function openInstance(services, { moduleId, state }) {
-  const sm = services.stateManager;
-  requireOpenProject(services);
-  const phase = findOwnPhase(sm, services.instanceId);
-  const updated = (sm.get(`phases.${phase}`) || []).slice();
-  const instanceId = uid();
-  updated.push({ instanceId, moduleId, order: updated.length, state: {} });
-  sm.set(`phases.${phase}`, updated);
-  sm.setModuleState(instanceId, state);
-  services.eventBus.emit('module:added', { moduleId, phase, instanceId });
-  services.eventBus.emit('module:activated', { instanceId });
-  return { instanceId, moduleId };
+export async function fillInstance(services, { moduleId, instanceId = null, values }, texts) {
+  const stack = instanceId === null ? [
+    { op: 'module.add', id: 'target', module: moduleId, phase: findOwnPhase(services.stateManager, services.instanceId) },
+    { op: 'instance.set', module: moduleId, instance: { $from: 'target', path: 'instanceId' }, values },
+  ] : [{ op: 'instance.set', module: moduleId, instance: instanceId, values }];
+  let res;
+  let cause;
+  try {
+    res = /** @type {any} */ (await services.instances.interact(/** @type {any} */ (stack), { quiet: true }));
+  } catch (err) {
+    cause = err;
+  }
+  const filled = instanceId ?? res?.results?.[0]?.result?.instanceId;
+  if (res?.ok === true && filled) return { instanceId: filled, moduleId };
+  console.warn(`[instance-handoff] filling ${moduleId} failed`, cause ?? res);
+  // With `flush_failed` the stack ran, only saving the project failed: nothing is taken back.
+  throw userError(res?.error === 'flush_failed' ? texts.notSaved : texts.failed, { cause: cause ?? res });
 }
