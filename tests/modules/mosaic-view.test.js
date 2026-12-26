@@ -177,6 +177,7 @@ suite('mosaic: Viewmodel im Browser', () => {
         { key: 'total', label: tr('statTotal'), type: 'numeric' },
       ],
       rows: [['A', 2, 1, 3], ['B', 1, 1, 2], ['C', 0, 1, 1], [tr('statTotal'), 3, 3, 6]],
+      totalRows: [3],
       link: { table: 'stats', params: {} },
     });
     assertTrue(h.container.querySelector('[data-ref="stats-panel"] [x-table-export="statsTableExport"] table.mosaic-module__stats-table') !== null, 'Tabelle ohne x-table-export');

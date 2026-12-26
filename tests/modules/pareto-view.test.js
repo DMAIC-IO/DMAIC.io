@@ -295,6 +295,7 @@ suite('pareto: Viewmodel im Browser', () => {
         { key: 'cumPct', label: tr('statCumPct'), type: 'numeric' },
       ],
       rows: [['A', 34, (34 / 42.5) * 100], ['B', 7.5, (41.5 / 42.5) * 100], ['C', 1, 100], [tr('statTotal'), 42.5, 100]],
+      totalRows: [3],
       link: { table: 'stats', params: {} },
     });
     assertTrue(h.container.querySelector('[data-ref="stats-panel"] [x-table-export="statsTableExport"] table.pareto-module__stats-table') !== null, 'Tabelle ohne x-table-export');

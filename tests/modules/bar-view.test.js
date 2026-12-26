@@ -214,6 +214,7 @@ suite('bar: Viewmodel im Browser', () => {
         { key: 'count', label: tr('statCount'), type: 'numeric' },
       ],
       rows: [['A', 'W1', 2], ['B', 'W1', 1], ['C', 'W1', 0], ['A', 'W2', 1], ['B', 'W2', 1], ['C', 'W2', 1], [tr('statTotal'), null, 6]],
+      totalRows: [6],
       link: { table: 'stats', params: {} },
     });
     assertTrue(h.container.querySelector('[data-ref="stats-panel"] [x-table-export="statsTableExport"] table.bar-module__stats-table') !== null, 'Tabelle ohne x-table-export');

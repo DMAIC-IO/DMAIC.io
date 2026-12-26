@@ -2,7 +2,7 @@
  * bar, pareto and xy-plot leave out the total rows of a linked table, also in
  * stored projects; `showTotals` draws them.
  */
-import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-utils.js';
+import { suite, test, assertEqual, assertDeepEqual } from '../test-utils.js';
 import { derivedReader } from '../../js/core/derived.js';
 import { setFields } from '../../js/core/model.js';
 import { linkMeta } from '../../js/core/table-link/link-meta.js';

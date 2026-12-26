@@ -196,6 +196,7 @@ suite('heatmap: Viewmodel im Browser', () => {
         { key: 'total', label: tr('statTotal'), type: 'numeric' },
       ],
       rows: [['W1', 2, 1, 0, 3], ['W2', 1, 1, 1, 3], [tr('statTotal'), 3, 2, 1, 6]],
+      totalRows: [2],
       link: { table: 'stats', params: {} },
     });
     const total = h.container.querySelector('table.heatmap-module__stats-table tbody tr:last-child');
