@@ -75,5 +75,7 @@ export async function runLimited(items, limit, fn) {
       }
     }
   };
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  const results = await Promise.allSettled(Array.from({ length: Math.min(limit, items.length) }, worker));
+  const rejection = results.find((result) => result.status === 'rejected');
+  if (rejection) throw rejection.reason;
 }

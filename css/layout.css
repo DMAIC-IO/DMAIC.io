@@ -2730,7 +2730,13 @@ body.training-area-open .dmaic-tiles {
   opacity: 1;
 }
 
-.app-footer__licenses {
+.app-footer__offline {
+  min-inline-size: 13rem;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.app-footer__action {
   background: none;
   border: none;
   padding: 0;
@@ -2741,8 +2747,13 @@ body.training-area-open .dmaic-tiles {
   text-decoration: none;
 }
 
-.app-footer__licenses:hover {
+.app-footer__action:hover:not([aria-disabled="true"]) {
   color: var(--color-accent);
+}
+
+.app-footer__action[aria-disabled="true"] {
+  color: var(--color-text-secondary);
+  cursor: default;
 }
 
 /* ===== Scrollbars ===== */

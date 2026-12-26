@@ -15,7 +15,8 @@ import { ExportReminder }    from './core/export-reminder.js';
 import { notify }            from './core/notify.js';
 import { reportReadOnlyErrors } from './core/write-guard.js';
 import { setChunkErrorHandler, guardChunkRejections, prefetchChunks } from './core/chunks.js';
-import { registerServiceWorker, waitForOfflineWorker } from './core/service-worker.js';
+import { registerServiceWorker } from './core/service-worker.js';
+import { initOfflineFooter } from './frame/footer/offline.js';
 import Alpine from '@alpinejs/csp';
 import { buildFrame } from './frame/index.js';
 import { validateExtensionIds } from './frame/extensions.js';
@@ -227,16 +228,18 @@ export async function startApp({ createExtensions, registerOfflineWorker = true 
   const initialInstanceId = workspace.getActiveInstanceId();
   if (initialInstanceId) await workspace.whenInstanceReady(initialInstanceId);
   document.getElementById('app-loading')?.remove();
-  const registration = registerOfflineWorker ? registerServiceWorker() : Promise.resolve(null);
-  void registration.then(waitForOfflineWorker).then(async (offlineWorkerReady) => {
-    if (offlineWorkerReady) return;
-    // Keep the open tab usable offline if no worker could precache the app.
-    await prefetchChunks();
-    await moduleResources.prefetch();
-    await examplesRegistry.prefetch();
-    await moduleResources.prefetchTexts(
-      i18n.getLoadedLanguages().filter((lang) => lang !== i18n.getLanguage()));
-  });
+  if (registerOfflineWorker) {
+    void initOfflineFooter({
+      i18n, eventBus, registration: registerServiceWorker(),
+      prepareTab: async () => {
+        await prefetchChunks();
+        await moduleResources.prefetch();
+        await examplesRegistry.prefetch();
+        await moduleResources.prefetchTexts(
+          i18n.getLoadedLanguages().filter((lang) => lang !== i18n.getLanguage()));
+      },
+    });
+  }
 
   console.log(`Qprovement v${VERSION} ready.`);
 }

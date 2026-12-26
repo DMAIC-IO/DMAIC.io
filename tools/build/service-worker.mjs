@@ -18,7 +18,10 @@ const FLAT = [
 ];
 
 /** Single files, listed when present. */
-const FILES = ['js/core/tips/tips.json', 'release.json'];
+const SHELL_FILES = [
+  'assets/favicon.svg', 'assets/logo.svg', 'examples/index.json', 'examples/shared/scenarios.json',
+  'js/core/tips/tips.json', 'release.json', 'videos/index.json',
+];
 
 /** URLs whose content a hash in the URL (or in the CSS that names them) already covers. */
 const HASHED = /\?|^js\/chunks\/|^css\/fonts\//;
@@ -64,7 +67,7 @@ export function fontUrlsFromCss(css) {
  * @returns {string[]}
  */
 export function collectPrecache(appDir, { jsHref, cssHref, cssCode, chunks, i18nHash, moduleUrls = [] }) {
-  const urls = new Set(['./', 'index.html', jsHref, cssHref, ...chunks, ...fontUrlsFromCss(cssCode), ...moduleUrls]);
+  const urls = new Set(['index.html', jsHref, cssHref, ...chunks, ...fontUrlsFromCss(cssCode), ...moduleUrls]);
   // Same query i18n.js appends from the i18n-version meta.
   for (const f of filesIn(appDir, 'i18n', { match: /\.json$/ })) urls.add(`${f}?v=${i18nHash}`);
   for (const f of filesIn(appDir, 'js/modules', { match: /^catalog\.[a-z]+\.json$/ })) urls.add(`${f}?v=${i18nHash}`);
@@ -73,8 +76,22 @@ export function collectPrecache(appDir, { jsHref, cssHref, cssCode, chunks, i18n
   for (const mod of readdirSync(abs(appDir, 'js/modules'))) {
     for (const f of filesIn(appDir, `js/modules/${mod}/data`, { match: /\.json$/ })) urls.add(f);
   }
-  for (const f of FILES) if (existsSync(abs(appDir, f))) urls.add(f);
+  for (const f of SHELL_FILES) if (existsSync(abs(appDir, f))) urls.add(f);
   return [...urls].sort();
+}
+
+/**
+ * The app shell, its static JS dependencies, and catalogs read during boot.
+ * @param {string[]} urls all offline URLs
+ * @param {Set<string>} staticOutputs outputs from the JS entry's static closure
+ * @returns {string[]}
+ */
+export function collectShellPrecache(urls, staticOutputs) {
+  return urls.filter((url) => {
+    const path = url.split('?')[0];
+    return path === 'index.html' || path === 'css/app.min.css' || staticOutputs.has(path)
+      || SHELL_FILES.includes(path) || /^(i18n\/|js\/modules\/catalog\.)/.test(path);
+  });
 }
 
 /**
@@ -83,11 +100,12 @@ export function collectPrecache(appDir, { jsHref, cssHref, cssCode, chunks, i18n
  * check mode they are not on disk.
  * @param {string} appDir
  * @param {string[]} urls
- * @param {{ html: string }} shell  the index.html being written
+ * @param {{ html: string, shell?: string[] }} build the generated HTML and list used during installation
  * @returns {string}  8 hex chars
  */
-export function precacheVersion(appDir, urls, { html }) {
+export function precacheVersion(appDir, urls, { html, shell = [] }) {
   const hash = createHash('sha256');
+  hash.update(JSON.stringify(shell));
   for (const url of urls) {
     hash.update(`${url}\n`);
     if (url === './' || url === 'index.html') hash.update(html);
@@ -99,10 +117,10 @@ export function precacheVersion(appDir, urls, { html }) {
 /**
  * Bundle js/sw/sw.js into one classic script (in memory).
  * @param {string} appDir
- * @param {{ version: string, precache: string[] }} defs
+ * @param {{ version: string, precache: string[], shell: string[] }} defs
  * @returns {Promise<string>}
  */
-export async function bundleServiceWorker(appDir, { version, precache }) {
+export async function bundleServiceWorker(appDir, { version, precache, shell }) {
   const result = await esbuild({
     absWorkingDir: appDir,
     entryPoints: [join(appDir, 'js', 'sw', 'sw.js')],
@@ -112,7 +130,7 @@ export async function bundleServiceWorker(appDir, { version, precache }) {
     target: 'es2022',
     legalComments: 'none',
     write: false,
-    define: { VERSION: JSON.stringify(version), PRECACHE: JSON.stringify(precache) },
+    define: { VERSION: JSON.stringify(version), OFFLINE_FILES: JSON.stringify(precache), SHELL: JSON.stringify(shell) },
   });
   return result.outputFiles[0].text;
 }

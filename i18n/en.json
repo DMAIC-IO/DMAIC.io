@@ -75,7 +75,16 @@
   },
   "footer": {
     "versionsLink": "Show all versions",
-    "licenses": "Licenses"
+    "licenses": "Licenses",
+    "offline": {
+      "start": "Make available offline",
+      "startTab": "Preload for this tab",
+      "downloading": "Downloading for offline use …",
+      "ready": "Available offline",
+      "tabReady": "Preloaded for this tab",
+      "retry": "Retry offline download",
+      "failed": "The offline download could not be completed."
+    }
   },
   "licenses": {
     "title": "Open-Source Licenses",

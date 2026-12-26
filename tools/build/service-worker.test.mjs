@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { collectPrecache, fontUrlsFromCss, precacheVersion, bundleServiceWorker } from './service-worker.mjs';
+import { collectPrecache, collectShellPrecache, fontUrlsFromCss, precacheVersion, bundleServiceWorker } from './service-worker.mjs';
 import { assertEvalFree } from './build.mjs';
 
 const APP_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -57,7 +57,7 @@ test('collectPrecache lists every runtime file and nothing else', () => {
   try {
     const urls = collectPrecache(dir, BUILD);
     for (const expected of [
-      './', 'index.html', BUILD.jsHref, BUILD.cssHref, ...BUILD.chunks,
+      'index.html', BUILD.jsHref, BUILD.cssHref, ...BUILD.chunks,
       'css/fonts/KaTeX_Main-Regular.woff2',
       'i18n/de.json?v=33333333', 'i18n/en.json?v=33333333',
       'examples/index.json', 'examples/projects/pareto.json', 'examples/data/werte.csv',
@@ -73,6 +73,22 @@ test('collectPrecache lists every runtime file and nothing else', () => {
     assert.ok(!urls.includes('js/modules/triz-sufield/triz-sufield.js'), 'module source listed');
     assert.ok(!urls.includes('assets/icons/icon-map.json'), 'icon map listed');
     assert.deepEqual(urls, [...urls].sort(), 'sorted');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('install caches the shell and static imports, leaving unused chunks and examples for download', () => {
+  const dir = fixtureTree();
+  try {
+    const urls = collectPrecache(dir, BUILD);
+    const shell = collectShellPrecache(urls, new Set(['js/app.min.js', BUILD.chunks[0]]));
+    for (const url of ['index.html', BUILD.jsHref, BUILD.cssHref, BUILD.chunks[0], 'examples/index.json']) {
+      assert.ok(shell.includes(url), url);
+    }
+    for (const url of [BUILD.chunks[1], 'examples/projects/pareto.json', 'assets/fonts/dmsans-latin.ttf']) {
+      assert.ok(!shell.includes(url), url);
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -100,7 +116,7 @@ test('precacheVersion follows the content of listed files and the shell', () => 
 });
 
 test('bundleServiceWorker emits one eval-free classic script with both constants', async () => {
-  const code = await bundleServiceWorker(APP_DIR, { version: 'abcd1234', precache: ['./', 'js/app.min.js?v=11111111'] });
+  const code = await bundleServiceWorker(APP_DIR, { version: 'abcd1234', precache: ['index.html', 'js/app.min.js?v=11111111'], shell: ['index.html'] });
   assert.doesNotThrow(() => assertEvalFree(code));
   assert.ok(!/\bimport\b|\bexport\b/.test(code), 'no module syntax left');
   assert.ok(code.includes('abcd1234'), 'VERSION inlined');

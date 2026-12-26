@@ -26,8 +26,10 @@ export function createHandlers({ caches, cacheName, fetch, timeoutMs }) {
     },
 
     /** Hashed files: the cache (own version first), else the network with retries. */
-    async 'cache-first'(request) {
-      return (await fromCache(request)) ?? fetchWithRetry(request, { fetch });
+    async 'cache-first'(request, waitUntil) {
+      const cached = await fromCache(request);
+      if (cached) return cached;
+      return remember(request, await fetchWithRetry(request, { fetch }), waitUntil);
     },
 
     /**
@@ -35,11 +37,11 @@ export function createHandlers({ caches, cacheName, fetch, timeoutMs }) {
      * request, an error status and a redirect (captive portal) count as
      * offline; without a cached copy an error status is passed through.
      */
-    async 'network-first'(request) {
+    async 'network-first'(request, waitUntil) {
       let response;
       try {
         response = await withTimeout(fetch(request), timeoutMs);
-        if (response.ok && !response.redirected) return response;
+        if (response.ok && !response.redirected) return remember(request, response, waitUntil);
       } catch (err) {
         const cached = await fromCache(request);
         if (cached) return cached;
@@ -53,5 +55,13 @@ export function createHandlers({ caches, cacheName, fetch, timeoutMs }) {
   async function fromCache(request) {
     return (await (await caches.open(cacheName)).match(request, MATCH))
       ?? (await caches.match(request, MATCH));
+  }
+
+  function remember(request, response, waitUntil) {
+    if (waitUntil && response.ok && !response.redirected) {
+      const copy = response.clone();
+      waitUntil(caches.open(cacheName).then((cache) => cache.put(request, copy)).catch(() => {}));
+    }
+    return response;
   }
 }

@@ -1,14 +1,8 @@
 /**
  * D.Mike — service worker registration.
  *
- * The worker (built to sw.js next to index.html, scope = the deployment
- * directory) makes the app work offline after a reload. Without service
- * worker support or after a failed installation, the idle prefetches
- * started in start-app.js cover the
- * open page: chunks, module templates, styles, texts and handbooks of the
- * active language, references, example files and the module texts of the
- * other language. Not covered: videos and the Algorithm Lab's algorithm
- * files; after a reload only the worker helps.
+ * The worker caches the app shell and serves additional offline files once
+ * the user downloads them using the footer action.
  */
 
 const SW_URL = 'sw.js';
@@ -74,4 +68,28 @@ export async function waitForOfflineWorker(registration) {
     worker.addEventListener('statechange', checkState);
     checkState();
   });
+}
+
+/**
+ * Ask the active worker about its offline files or start the full download.
+ * @param {ServiceWorker} worker
+ * @param {'offline-status'|'offline-download'} command
+ * @returns {Promise<boolean>}
+ */
+export async function requestOfflineFiles(worker, command) {
+  const { port1, port2 } = new MessageChannel();
+  let timeout;
+  try {
+    return await new Promise((resolve) => {
+      timeout = setTimeout(() => resolve(false), command === 'offline-status' ? 5000 : 300000);
+      port1.onmessage = (event) => resolve(event.data?.ready === true);
+      worker.postMessage(command, [port2]);
+    });
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timeout);
+    port1.close();
+    port2.close();
+  }
 }

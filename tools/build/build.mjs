@@ -33,7 +33,7 @@ import {
   renderCatalogModule, collectExampleCatalog, collectCatalogTexts, renderCatalogTexts, catalogConflicts, moduleOrderDiff, readLegacyIds, withAdditionalModules, CATALOG_LANGS,
 } from './catalog.mjs';
 import { validateValue } from './json-schemas.mjs';
-import { collectPrecache, precacheVersion, bundleServiceWorker } from './service-worker.mjs';
+import { collectPrecache, collectShellPrecache, precacheVersion, bundleServiceWorker } from './service-worker.mjs';
 
 export const APP_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DEFAULT_ENTRY = 'js/app.js';
@@ -484,7 +484,7 @@ export async function runBuild(appDir = APP_DIR, {
   }
 
   // 2. JS bundle (in check mode: in-memory only — compare, do not write)
-  const { code: jsCode, chunks, outputFiles } = await bundleJs(appDir, { write: !check, converted: allConverted, entry });
+  const { code: jsCode, chunks, outputFiles, metafile } = await bundleJs(appDir, { write: !check, converted: allConverted, entry });
   if (check) {
     for (const f of outputFiles) {
       if (!f.path.endsWith('.js')) continue;
@@ -549,9 +549,18 @@ export async function runBuild(appDir = APP_DIR, {
   // 5. Service worker — git-ignored like index.html: written on every run,
   //    also in check mode, never added to changed[].
   const precache = collectPrecache(appDir, { jsHref, cssHref, cssCode, chunks, i18nHash, moduleUrls: moduleResourceUrls(moduleResources) });
+  const shellOutputs = staticClosure(metafile).outputs;
+  // bootKernel awaits the REST API redactor even on an empty project.
+  const redactor = Object.entries(metafile.outputs)
+    .find(([, output]) => output.entryPoint === 'js/modules/rest-api/domain/redact.js');
+  if (redactor) {
+    for (const dep of staticClosure(metafile, redactor[0]).outputs) shellOutputs.add(dep);
+  }
+  const shell = collectShellPrecache(precache, shellOutputs);
   const swCode = await bundleServiceWorker(appDir, {
-    version: precacheVersion(appDir, precache, { html }),
+    version: precacheVersion(appDir, precache, { html, shell }),
     precache,
+    shell,
   });
   assertEvalFree(swCode);
   writeFileAtomicSync(join(appDir, 'sw.js'), swCode);
