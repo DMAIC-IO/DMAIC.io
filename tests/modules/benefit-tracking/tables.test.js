@@ -1,6 +1,6 @@
 /** Benefit tracking: the linkable tables (domain/tables.js) — keys, row names and what empties a link. */
 import { suite, test, assertDeepEqual, assertEqual, assertTrue } from '../../test-utils.js';
-import tables from '../../../js/modules/benefit-tracking/domain/tables.js';
+import tables, { selections } from '../../../js/modules/benefit-tracking/domain/tables.js';
 import { State } from '../../../js/modules/benefit-tracking/domain/model.js';
 import { derivedReader } from '../../../js/core/derived.js';
 import { valueChoices } from '../../../js/core/table-pin/pins.js';
@@ -100,5 +100,12 @@ suite('Benefit tracking — linkable tables', () => {
   test('nothing to show gives no table', () => {
     const EMPTY = { currency: 'EUR', benefits: [], costs: [] };
     assertDeepEqual([build('benefits', EMPTY), build('costs', EMPTY), build('cautious', FULL)], [null, null, null]);
+  });
+
+  test('selections of the bookings: the benefits that have some, by name', () => {
+    const of = (/** @type {any} */ state) => selections.bookings(/** @type {any} */ ({ model: State.fromJSON(structuredClone(state)), t }));
+    assertDeepEqual(of(BOOKED).map((s) => s.params), [{ benefitId: 'scrap' }]);
+    assertDeepEqual(of(withLine('scrap', { name: ' ', bookings: bookings([2026, 1, 3]) })).map((s) => s.suffix), ['unnamedBenefit 1']);
+    assertDeepEqual(of(FULL), []);
   });
 });

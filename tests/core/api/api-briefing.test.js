@@ -114,9 +114,9 @@ suite('api-briefing — eine Quelle, Klartext für den API-Client', () => {
 
 suite('api-briefing — das API-Briefing', () => {
   /** Die sechs Abschnitte, in der Reihenfolge, die die Quelle meint. */
-  const SECTIONS = ['zugriff', 'arbeitsweise', 'ausschliesslich', 'vertrag', 'fehlgriffe', 'grenzen'];
+  const SECTIONS = ['zugriff', 'arbeitsweise', 'ausschliesslich', 'vertrag', 'fehlgriffe', 'tabellenstaende', 'grenzen'];
 
-  test('das Kapitel hat genau diese sechs Abschnitte in dieser Reihenfolge', () => {
+  test('das Kapitel hat genau diese sieben Abschnitte in dieser Reihenfolge', () => {
     assertEqual(Object.keys(apiText.sections).join(','), SECTIONS.join(','));
   });
 

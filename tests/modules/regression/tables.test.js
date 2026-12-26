@@ -3,7 +3,7 @@
  * independent of what the view shows.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
-import tables from '../../../js/modules/regression/domain/tables.js';
+import tables, { selections } from '../../../js/modules/regression/domain/tables.js';
 import { State } from '../../../js/modules/regression/domain/model.js';
 import { checkLinkable } from '../../helpers/row-names.js';
 import { derivedReader } from '../../../js/core/derived.js';
@@ -59,6 +59,18 @@ suite('regression linkable tables', () => {
       assertEqual(build(single, name), null, `${name}: link to the polynomial`);
       assertEqual(build(make(), name, keyOf('x1')), null, `${name}: link to a single model`);
       assertEqual(build(new State(), name), null, `${name}: no data`);
+    }
+  });
+
+  test('selections: the polynomial, or each single model by the name of its X', () => {
+    const of = (m, name) => selections[name]({ model: m, d: derivedReader(m, SRC, t), src: SRC, t });
+    for (const name of ['anova', 'coefficients']) {
+      assertDeepEqual(of(make(), name), [{ params: { xKey: null } }]);
+      const single = make({ regType: 'exponential' });
+      const all = of(single, name);
+      assertDeepEqual(all.map((s) => s.params.xKey), [keyOf('x1'), keyOf('x2')]);
+      assertEqual(new Set(all.map((s) => s.suffix)).size, 2);
+      for (const { params } of all) assertTrue(build(single, name, params.xKey) !== null);
     }
   });
 });

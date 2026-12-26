@@ -1,12 +1,13 @@
 /**
- * D.Mike — Die acht Kernaktionen (api-ops.js)
+ * D.Mike — Die Kernaktionen (api-ops.js)
  *
  * Alles Fachliche ist eine Modulaktion; die Kernschicht kennt nur
- * Projekt, Katalog und Instanzen. Darum sind es acht und nicht fünfzehn —
- * kein `help.read`, kein `instance.read`, kein `worksheet.import`, kein
- * `connect`. Die Begründung steht in der Spec, die Konsequenz hier: diese
- * Datei wächst nicht, wenn Module dazukommen. Die achte, `instance.set`, setzt
- * Felder eines Schema-Moduls.
+ * Projekt, Katalog und Instanzen, dazu die gemerkten Tabellenstände, die am
+ * Datensatz der Instanz liegen (`tableState.*`, api-table-states.js) — kein
+ * `help.read`, kein `instance.read`, kein `worksheet.import`, kein `connect`.
+ * Die Begründung steht in der Spec, die Konsequenz hier: diese Datei wächst
+ * nicht, wenn Module dazukommen. `instance.set` setzt Felder eines
+ * Schema-Moduls.
  *
  * Jede Funktion WIRFT NICHT. Sie liefert entweder ihr Ergebnis oder ein
  * AXI-Fehlerobjekt (`{ ok: false, error, message, available? }`); die
@@ -25,6 +26,7 @@ import { requireArity, requireForm } from './api-argcheck.js';
 import { createEntryResolver } from './api-entries.js';
 import { stripPaths } from '../view-fields.js';
 import { setFields } from '../model.js';
+import { createTableStateOps } from './api-table-states.js';
 
 /**
  * Ein Dienst, der jede Instanz an den Ansichtswechsel verweist — für Aufrufer
@@ -39,7 +41,8 @@ const MOUNT_ONLY = Object.freeze({
 /**
  * @param {object} deps  { stateManager, moduleRegistry, i18n, registry, getHelp, host, appVersion }
  *   plus optional `entries` (Auflöser, api-entries.js), `loadModule` (for the default resolver)
- *   and `instances` (core/instances.js: Lesen und Schreiben ohne Mount)
+ *   and `instances` (core/instances.js: Lesen und Schreiben ohne Mount); `tableState.*` also needs
+ *   `moduleResources` and `host.confirmDelete`
  * @returns {Record<string, (action: object, options?: { callerPhase?: string|null,
  *   assertDispatch?: () => void, canDispatch?: () => boolean, isCurrentProject?: () => boolean,
  *   taskSignal?: AbortSignal,
@@ -52,6 +55,8 @@ export function createOps(deps) {
   const t = (key, params) => i18n.t(key, params);
 
   return {
+    ...createTableStateOps({ stateManager, moduleRegistry, moduleResources: deps.moduleResources, instances: deps.instances, i18n, host }),
+
     'project.read': async () => ({
       contract: CONTRACT_VERSION,
       appVersion,

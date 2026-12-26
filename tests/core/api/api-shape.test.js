@@ -126,10 +126,11 @@ suite('api contract', () => {
     assertEqual(CONTRACT_VERSION, 5);
   });
 
-  test('exactly the nine core ops are declared', () => {
+  test('exactly the core ops are declared', () => {
     assertDeepEqual(Object.keys(OPS).sort(), [
       'catalog.read', 'instance.call', 'instance.open', 'instance.set',
       'module.add', 'module.describe', 'module.duplicate', 'module.remove', 'project.read',
+      'tableState.compare', 'tableState.list', 'tableState.remember', 'tableState.remove', 'tableState.rename',
     ]);
   });
 

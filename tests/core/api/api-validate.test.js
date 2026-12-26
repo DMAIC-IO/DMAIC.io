@@ -78,7 +78,7 @@ suite('api validate — Stufe 2: op existiert', () => {
     assertEqual(r.ok, false);
     assertEqual(r.cause.error, 'unknown_op');
     assertTrue(r.cause.available.includes('instance.call'));
-    assertEqual(r.cause.available.length, 9);
+    assertEqual(r.cause.available.length, Object.keys(OPS).length);
   });
 
   test('nothing in the batch validates once one op is unknown — the LAST entry counts too', () => {

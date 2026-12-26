@@ -27,6 +27,7 @@ const SETTLE_TASKS_TIMEOUT_MS = 20000;
  * @param {object} deps.eventBus
  * @param {object} deps.router
  * @param {object} deps.workspace
+ * @param {{ confirm: (options: object) => Promise<boolean> }} [deps.dialog]  without it `confirmDelete` answers no
  * @param {(message: string, type?: string, icon?: string|null, options?: object) => void} deps.notify
  * @param {{ t: (key: string, params?: object) => string }} deps.i18n
  * @param {(callback: () => void) => void} deps.nextTick  `Alpine.nextTick` — von
@@ -34,6 +35,7 @@ const SETTLE_TASKS_TIMEOUT_MS = 20000;
  *   geladen werden kann
  * @returns {{
  *   isCompleted: () => boolean,
+ *   confirmDelete: (message: string) => Promise<boolean>,
  *   getCurrentView: () => ({ instanceId: string, module: string, phase: string }|null),
  *   openInstance: (instanceId: string, options?: { activateFallback?: boolean }) => Promise<{ instanceId: string, module: string, phase: string }|null>,
  *   getViewmodel: (instanceId: string, isCurrentProject?: () => boolean, options?: { activateFallback?: boolean }) => Promise<object|null>,
@@ -53,7 +55,7 @@ const SETTLE_TASKS_TIMEOUT_MS = 20000;
  *   settle: (instanceId?: string, isCurrentProject?: () => boolean) => Promise<void>,
  * }}
  */
-export function createApiHost({ stateManager, moduleRegistry, eventBus, router, workspace, nextTick, notify, i18n }) {
+export function createApiHost({ stateManager, moduleRegistry, eventBus, router, workspace, nextTick, notify, i18n, dialog }) {
   /** Der Datensatz einer Instanz samt Phase, oder null. */
   function locate(instanceId) {
     const phase = findInstancePhase(stateManager, instanceId);
@@ -129,6 +131,16 @@ export function createApiHost({ stateManager, moduleRegistry, eventBus, router, 
     // hierher (Review-Befund I2).
     isCompleted() {
       return stateManager.isCompleted() === true;
+    },
+
+    /**
+     * Ask the user before something is deleted for an api client, with the
+     * same dialog as every delete button (core/delete-confirm.js).
+     * @param {string} message
+     * @returns {Promise<boolean>}
+     */
+    async confirmDelete(message) {
+      return await dialog?.confirm({ message, danger: true, confirmLabel: i18n.t('common.delete') }) === true;
     },
 
     getCurrentView() {

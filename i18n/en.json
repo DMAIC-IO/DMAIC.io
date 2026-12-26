@@ -2928,7 +2928,15 @@
       "opFailed": "Action \"{op}\" failed unexpectedly: {detail}",
       "flushFailed": "The batch wrote successfully, but the state could not be saved: {detail}",
       "staleRevision": "Instance {instance} has changed since you last read it, or was never read. Read it with instance.call, method: 'read', then write again.",
-      "staleStructure": "The project structure has changed since you last read it, or was never read. Read it with project.read (or a parameterless interact()), then try again."
+      "staleStructure": "The project structure has changed since you last read it, or was never read. Read it with project.read (or a parameterless interact()), then try again.",
+      "unknownTable": "The module \"{module}\" has no table \"{table}\" whose state can be remembered.",
+      "unknownSelection": "The table \"{table}\" needs a selection in \"params\", or this selection does not exist.",
+      "unknownState": "The table \"{table}\" has no remembered state \"{state}\".",
+      "stateNameTooLong": "The name of the state may have at most {max} characters.",
+      "userDeclined": "The user declined the deletion. Nothing was deleted."
+    },
+    "confirm": {
+      "removeState": "An external tool wants to delete the remembered state of {state} of the table ‘{table}’. This cannot be undone."
     },
     "consent": {
       "title": "Access by external tools",

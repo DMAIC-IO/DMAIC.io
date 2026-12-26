@@ -82,6 +82,11 @@ eindeutig sein (`duplicate_id`).
 | `instance.open` | `instance` | `{ instanceId, module, phase }` | nein |
 | `instance.call` | `instance`, `method`, `args?`, `module?` | `{ instanceId, method, value }` | ja, außer `method: 'read'` |
 | `instance.set` | `instance`, `values`, `module?` | `{ instanceId, values }` | ja |
+| `tableState.list` | `instance`, `table?` | `{ instanceId, module, tables: [{ table, selectionCount, selections, states }] }` | nein |
+| `tableState.compare` | `instance`, `table`, `params?`, `state` | der Stand, dazu `{ counts, columns, rows, ambiguous }` | nein |
+| `tableState.remember` | `instance`, `table`, `params?`, `name?` | der neue Stand | ja |
+| `tableState.rename` | `instance`, `table`, `params?`, `state`, `name` | der Stand | ja |
+| `tableState.remove` | `instance`, `table`, `params?`, `state` | `{ instanceId, state, removed }` | ja, nach Rückfrage beim Nutzer |
 
 **Ansichtswechsel.** `instance.call` mit `method: 'read'`, `instance.set` und
 die Model-Kommandos eines Moduls wechseln die Ansicht
@@ -361,6 +366,37 @@ lebende, nach dem Abwarten ihrer Persistenz), gleiche Diagramm-Anpassungen,
 Name „‹Name› (Kopie)“. Verweise auf andere Instanzen bleiben unverändert.
 `source` im Ergebnis ist die Id des Originals.
 
+### Gemerkte Tabellenstände: `tableState.*`
+
+Dieselben Stände wie im Tabellenmenü („Stand merken …“, „Mit Stand vergleichen …“),
+mit denselben Grenzen. Sie liegen am Datensatz der Instanz, nicht im Zustand des
+Moduls: `read()` führt sie nicht, und ein Modul braucht dafür keine Freigabe.
+
+- **Tabelle und Auswahl.** `tableState.list` nennt die Tabellen einer Instanz, deren
+  Stand sich merken lässt. Hängt eine Tabelle davon ab, was die Ansicht zeigt (Filter,
+  Nutzen, X), steht jede gültige Auswahl unter `selections` als
+  `{ params, name }`. Dieses `params` geht unverändert in die anderen Aktionen. Es darf
+  fehlen, wenn es nur eine Auswahl gibt. Gültig ist auch die Auswahl eines schon
+  gemerkten Standes. Alles andere ist `unknown_table`.
+- **Viele Auswahlen.** Hat eine Tabelle mehr als 50, bleibt `selections` leer und
+  `selectionCount` nennt die Zahl; mit `table` kommen alle. `available` in einem Fehler
+  nennt höchstens 50.
+- **Ein Stand** ist `{ state, name, table, params, date, lang, title, rowCount }`;
+  `state` ist seine Id. Merken ersetzt nichts, es fügt einen Stand hinzu.
+- **Name.** Leerzeichen am Rand fallen weg, ein leerer Name entfernt ihn. Über 120
+  Zeichen: `op_failed` mit `param: 'name'`, der Name wird nicht gekürzt.
+- **Vergleich.** Rohwerte in der Sprache, in der der Stand gemerkt wurde (`lang`).
+  `rows` enthält nur Zeilen mit einem Unterschied: `state` ist `changed`, `added` oder
+  `removed`, `name` sind die Zellen, die die Zeile benennen, `cells` die Unterschiede als
+  `{ column, before, after }`. `ambiguous` nennt Zeilen ohne eindeutigen Namen; sie sind
+  nicht verglichen.
+- **Kein Ergebnis oder kein Platz** (alle Stände eines Projekts zusammen höchstens
+  500 000 Zeichen): `op_failed`, gemerkt wird nichts.
+- **Löschen fragt den Nutzer** im Dialog der App. Das Promise löst erst nach seiner
+  Antwort auf. Lehnt er ab, meldet die Aktion `user_declined`. Nach der Antwort prüft die
+  API Projekt und Stand noch einmal.
+- **Kein Lesen vorher nötig**, siehe „Lesen vor Schreiben“.
+
 ## Referenzen
 
 Eine Aktion darf sich auf das Ergebnis jeder **vorherigen** Aktion desselben
@@ -462,6 +498,9 @@ Sonderformen ohne `results`-Liste: `consent_denied` und `surface_failed`
 | `op_failed` | eine Aktion ist unerwartet gescheitert; die Meldung nennt die `op` |
 | `surface_failed` | äußerer Fang-Punkt von `interact()` |
 | `flush_failed` | der Stapel hat geschrieben, der Zustand konnte aber nicht gespeichert werden |
+| `unknown_table` | die Instanz hat diese Tabelle nicht (`available`: ihre Tabellen), oder die Auswahl in `params` fehlt oder existiert nicht (`available`: gültige `params`) |
+| `unknown_state` | die Tabelle hat diesen gemerkten Stand nicht (`available`: Ids ihrer Stände) |
+| `user_declined` | der Nutzer hat eine Rückfrage der App abgelehnt |
 | `stale_revision` | der API-Client schreibt in eine Instanz (oder ändert die Projektstruktur), deren aktuellen Stand er nicht gelesen hat — erst `read` bzw. `project.read`, dann erneut |
 
 `op_failed` bleibt dem Wurf *aus einer Aktion* vorbehalten, `call_failed`
@@ -787,6 +826,8 @@ Laufzeitfehler.
 - **Nie gelesen heißt veraltet**, auch nach einem Neuladen der Seite.
 - **Eine Nebenwirkung auf eine andere Instanz** macht diese veraltet: der
   API-Client hat ihren neuen Inhalt nicht gesehen.
+- **Gemerkte Tabellenstände** (`tableState.*`) verlangen kein Lesen und setzen keinen
+  Merker: ein Stand ist eine Kopie der Tabelle von jetzt und ändert keine Revision.
 - **Eine unbekannte Instanz** meldet weiter `unknown_instance`, vor jeder
   Revisionsprüfung.
 
@@ -802,7 +843,8 @@ also nicht halb und scheitert dann am Schreibschutz:
 | `instance.call` mit `method !== 'read'` | abgelehnt (`project_completed`); Ausnahme: ein Ablauf, der nichts schreibt (derzeit `buildReport` des Fragebogen-Baukastens, mit der Instanz-Id als Text statt als Referenz) |
 | `instance.set` | abgelehnt (`project_completed`) |
 | `instance.call` mit `method: 'read'` | **erlaubt** |
-| `project.read`, `catalog.read`, `module.describe`, `instance.open` | erlaubt |
+| `tableState.remember`, `tableState.rename`, `tableState.remove` | abgelehnt (`project_completed`) |
+| `project.read`, `catalog.read`, `module.describe`, `instance.open`, `tableState.list`, `tableState.compare` | erlaubt |
 
 Die Ausnahme für `read` ist notwendig: sie ist der einzige Weg zu
 Feldwerten, und ein abgeschlossenes Projekt ist genau der Zustand, in dem
@@ -851,7 +893,7 @@ zusätzlich `appVersion`. Änderungen an Aktionsform, Referenzsyntax,
 Fehler- oder Ergebnisform erhöhen die Vertragsversion. Das gilt auch
 für die Entfernung oder Umbenennung bestehender Fehlercodes. Neue
 Aktionen, Fehlercodes, Antwortfelder oder neu freigegebene Module sind
-kompatible Erweiterungen. Die API kennt heute 26 Fehlercodes (`ERRORS`
+kompatible Erweiterungen. Die API kennt heute 29 Fehlercodes (`ERRORS`
 in `api-contract.js`). Ein Test prüft `ERRORS[k] === k.toLowerCase()`.
 
 Geschichte: `contract: 2` gilt seit 2026-10-28 (Hülle ohne `usage`, stärkere
@@ -942,3 +984,8 @@ mehrere gleichartige Diagramme, steht je Diagramm ein Eintrag unter seinem
 Schlüssel; die Hilfe des Feldes nennt die Zuordnung. Ändert der Nutzer sie nach
 dem Lesen, ist die Instanz veraltet (`stale_revision`). Neue Antwortfelder,
 gleiche Hülle, keine neuen Fehlercodes — kein Bruch.
+
+Gemerkte Tabellenstände (2026-12-26, `contract` bleibt `5`): neue Aktionen
+`tableState.list`, `.compare`, `.remember`, `.rename`, `.remove` und die
+Fehlercodes `unknown_table`, `unknown_state`, `user_declined`. Gleiche Hülle,
+bestehende Aufrufe unverändert — kein Bruch.

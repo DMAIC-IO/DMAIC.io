@@ -2928,7 +2928,15 @@
       "opFailed": "Aktion \"{op}\" ist unerwartet fehlgeschlagen: {detail}",
       "flushFailed": "Der Stapel hat geschrieben, aber der Zustand konnte nicht gespeichert werden: {detail}",
       "staleRevision": "Instanz {instance} hat sich seit deinem letzten Lesen geändert oder wurde nie gelesen. Lies sie mit instance.call, method: 'read', und schreibe dann erneut.",
-      "staleStructure": "Die Projektstruktur hat sich seit deinem letzten Lesen geändert oder wurde nie gelesen. Lies sie mit project.read (oder interact() ohne Parameter) und versuche es erneut."
+      "staleStructure": "Die Projektstruktur hat sich seit deinem letzten Lesen geändert oder wurde nie gelesen. Lies sie mit project.read (oder interact() ohne Parameter) und versuche es erneut.",
+      "unknownTable": "Das Modul \"{module}\" hat keine Tabelle \"{table}\", deren Stand sich merken lässt.",
+      "unknownSelection": "Für die Tabelle \"{table}\" fehlt die Auswahl in \"params\", oder es gibt diese Auswahl nicht.",
+      "unknownState": "Die Tabelle \"{table}\" hat keinen gemerkten Stand \"{state}\".",
+      "stateNameTooLong": "Der Name des Standes darf höchstens {max} Zeichen haben.",
+      "userDeclined": "Der Nutzer hat das Löschen abgelehnt. Es wurde nichts gelöscht."
+    },
+    "confirm": {
+      "removeState": "Ein externes Werkzeug möchte den gemerkten Stand vom {state} der Tabelle ‚{table}‘ löschen. Das lässt sich nicht rückgängig machen."
     },
     "consent": {
       "title": "Zugriff durch externe Werkzeuge",

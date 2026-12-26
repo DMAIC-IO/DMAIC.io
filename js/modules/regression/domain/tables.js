@@ -279,6 +279,21 @@ function linkedFit({ model, src, params }) {
   return (xKey ? a.perX?.[xKey] : a.poly) ?? null;
 }
 
+/**
+ * The models a link can refer to, named like in the view.
+ * @param {import('../../../core/table-link/linkable.js').SelectionContext} c
+ * @returns {import('../../../core/table-link/linkable.js').TableSelection[]}
+ */
+function fits({ model, src }) {
+  const a = analyze(model, src);
+  return a.kind === 'single'
+    ? Object.entries(a.perX ?? {}).map(([xKey, fit]) => ({ params: { xKey }, suffix: fit._nameX }))
+    : [{ params: { xKey: null } }];
+}
+
+/** What the tables can be asked for. */
+export const selections = { anova: fits, coefficients: fits };
+
 /** The linkable tables. */
 export default {
   /** @param {TableContext} c */

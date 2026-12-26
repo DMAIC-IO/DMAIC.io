@@ -13,7 +13,7 @@ const DEFS = {
 };
 
 function makeHost({ notify = () => {}, i18n = null, phases, activeInstance = null, completed = false, ready = null, route = null,
-                   activeId = null, pending = [] } = {}) {
+                   activeId = null, pending = [], dialog } = {}) {
   const state = structuredClone(phases ?? {
     data: [],
     define: [{ instanceId: 'fw-1', moduleId: 'five-why', order: 0 }],
@@ -57,7 +57,7 @@ function makeHost({ notify = () => {}, i18n = null, phases, activeInstance = nul
   };
   return {
     host: createApiHost({
-      stateManager, moduleRegistry, eventBus, router, workspace, notify,
+      stateManager, moduleRegistry, eventBus, router, workspace, notify, dialog,
       i18n: i18n ?? { t: (key, params) => `${key}|${JSON.stringify(params ?? {})}` },
       nextTick: (cb) => { calls.push(['tick']); cb(); },
     }),
@@ -570,5 +570,17 @@ suite('api host — Verlaufsgruppe einer erst eingehängten Instanz', () => {
     host.historyBegin(added.instanceId);
     host.historyEnd(added.instanceId);
     assertDeepEqual(got, ['begin', 'end']);
+  });
+});
+
+suite('api host — asking before deleting', () => {
+  test('asks with the delete dialog of the app; only a clear yes counts', async () => {
+    const asked = [];
+    const answering = (answer) => makeHost({ dialog: { confirm: async (o) => { asked.push(o); return answer; } } }).host;
+    assertEqual(await answering(true).confirmDelete('Delete it?'), true);
+    assertEqual(await answering(false).confirmDelete('Delete it?'), false);
+    assertEqual(await answering(undefined).confirmDelete('Delete it?'), false);
+    assertDeepEqual([asked[0].message, asked[0].danger], ['Delete it?', true]);
+    assertEqual(await makeHost().host.confirmDelete('Delete it?'), false, 'nobody to ask');
   });
 });

@@ -156,6 +156,13 @@ export function cautiousTable(m, cautious, t, linked = false) {
   };
 }
 
+/** What the tables can be asked for. */
+export const selections = {
+  /** The benefits with bookings. @param {import('../../../core/table-link/linkable.js').SelectionContext} c */
+  bookings: ({ model, t }) => /** @type {Model} */ (model).benefits.flatMap((b, i) => (b.bookings?.length
+    ? [{ params: { benefitId: b.id }, suffix: b.name.trim() || t('unnamedBenefit', { n: i + 1 }) }] : [])),
+};
+
 /** The linkable tables. */
 export default {
   /** @param {TableContext} c */

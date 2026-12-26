@@ -136,6 +136,32 @@ export default {
         ],
       },
     },
+    tabellenstaende: {
+      de: {
+        title: 'Vorher und nachher vergleichen',
+        blocks: [
+          { type: 'paragraph', content: 'Mit tableState.remember merkst du dir eine Ergebnistabelle, wie sie jetzt ist, zum Beispiel vor einer Verbesserung. tableState.compare zeigt später je Zelle, was sich geändert hat. Es sind dieselben Stände, die der Nutzer im Menü der Tabelle sieht.' },
+          { type: 'list', items: [
+            'tableState.list nennt die Tabellen einer Instanz, ihre Auswahlen und ihre Stände. Gibt es mehrere Auswahlen, übergib eine davon unverändert als params.',
+            'compare liefert Rohwerte, und zwar nur für Zeilen mit einem Unterschied.',
+            'Ein vorheriges read ist für diese Aktionen nicht nötig.',
+            'tableState.remove fragt den Nutzer. Lehnt er ab, kommt user_declined: respektiere das und frage nicht sofort noch einmal.',
+          ] },
+        ],
+      },
+      en: {
+        title: 'Comparing before and after',
+        blocks: [
+          { type: 'paragraph', content: 'tableState.remember keeps a result table as it is now, for example before an improvement. Later tableState.compare shows per cell what has changed. These are the same states the user sees in the menu of the table.' },
+          { type: 'list', items: [
+            'tableState.list names the tables of an instance, their selections and their states. If there are several selections, pass one of them unchanged as params.',
+            'compare returns raw values, and only for rows with a difference.',
+            'These actions need no read before.',
+            'tableState.remove asks the user. If they decline, you get user_declined: respect that and do not ask again at once.',
+          ] },
+        ],
+      },
+    },
     grenzen: {
       de: {
         title: 'Grenzen',

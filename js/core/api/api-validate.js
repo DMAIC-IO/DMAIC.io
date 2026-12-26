@@ -53,7 +53,8 @@ const UNIVERSAL_FIELDS = new Set(['id', 'op']);
  * `CONDITIONAL_WRITE_OPS` unten für die feinere Regel. `instance.set`
  * schreibt immer.
  */
-export const WRITE_OPS = new Set(['module.add', 'module.remove', 'module.duplicate', 'instance.set']);
+export const WRITE_OPS = new Set(['module.add', 'module.remove', 'module.duplicate', 'instance.set',
+  'tableState.remember', 'tableState.rename', 'tableState.remove']);
 
 /**
  * `instance.call` schreibt NUR, wenn die aufgerufene Methode nicht `read`
@@ -91,7 +92,8 @@ export function isWritingAction(action) {
  * unklassifizierter `op` muss den Vollständigkeits-Test unten ROT machen,
  * nicht lautlos als „lesend" durchrutschen.
  */
-export const READ_OPS = new Set(['project.read', 'catalog.read', 'module.describe', 'instance.open']);
+export const READ_OPS = new Set(['project.read', 'catalog.read', 'module.describe', 'instance.open',
+  'tableState.list', 'tableState.compare']);
 
 /**
  * @param {object|object[]} input  ein Aktionsobjekt oder ein Stapel

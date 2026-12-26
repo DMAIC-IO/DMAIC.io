@@ -3,7 +3,7 @@
  * fixed filter and grouping, no result once what they refer to is gone.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
-import tables from '../../../js/modules/survey-builder/domain/tables.js';
+import tables, { selections } from '../../../js/modules/survey-builder/domain/tables.js';
 import { checkLinkable } from '../../helpers/row-names.js';
 import { EXAMPLE, copy, load } from './cases.js';
 
@@ -105,5 +105,22 @@ suite('survey-builder linkable tables', () => {
     const keys = (d) => d.columns.map((c) => c.key);
     assertDeepEqual(keys(build(renamed, 'comparison', params)), keys(build(model(), 'comparison', params)));
     assertDeepEqual(keys(build(renamed, 'answers', {})), keys(build(model(), 'answers', {})));
+  });
+
+  test('selections: every filter, question and grouping once, each one a valid table', () => {
+    const m = model();
+    const of = (name) => selections[name]({ model: m, t, d: () => null, src: null });
+    const options = m.survey.sections.flatMap((s) => s.questions).filter((q) => ['single', 'multi'].includes(q.type)).flatMap((q) => q.options);
+    assertDeepEqual(of('ranking')[0], { params: { filter: null } });
+    assertEqual(of('ranking').length, 1 + options.length);
+    const trade = of('rating').find((s) => s.params.filter?.optionId === 'o-handel');
+    assertDeepEqual(trade.params, { filter: TRADE, questionId: 'q-rating' });
+    assertEqual(trade.suffix, options.find((o) => o.id === 'o-handel').text);
+    assertTrue(of('comparison').every((s) => s.params.groupBy !== s.params.questionId));
+    for (const name of Object.keys(selections)) {
+      const all = of(name);
+      assertEqual(new Set(all.map((s) => JSON.stringify(s.params))).size, all.length, `${name}: no selection twice`);
+      for (const { params } of all.filter((s) => s.params.filter === null)) assertTrue(build(m, name, params) !== null, `${name} ${JSON.stringify(params)}`);
+    }
   });
 });

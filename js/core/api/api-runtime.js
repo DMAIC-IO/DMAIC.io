@@ -74,6 +74,7 @@ function opShapes() {
  * @param {{ ensure: () => Promise<object> }} deps.consent
  * @param {object} deps.host  siehe ui/api-host.js
  * @param {string} deps.appVersion
+ * @param {object} [deps.moduleResources]  texts of the modules, for the operations `tableState.*`
  * @param {object} [deps.instances]  Dienst aus core/instances.js; ohne ihn
  *   laufen Lesen und Schreiben über den Ansichtswechsel
  * @param {object} [deps.entries]  Auflöser aus api-entries.js (Naht für Tests)
@@ -116,6 +117,9 @@ export function createApiRuntime(deps) {
    */
   function staleRevision(op, params, revisions) {
     if (!isWritingAction({ op, method: params.method })) return null;
+    // A remembered state changes neither revision, and it is a copy of the
+    // table as it is now, not a value taken from an earlier reading.
+    if (op.startsWith('tableState.')) return null;
     if (op === 'instance.call' || op === 'instance.set') {
       // Eine Instanz, die es nicht gibt, meldet die Op selbst als
       // `unknown_instance` mit den gültigen Ids — die nützlichere Antwort.

@@ -234,6 +234,12 @@ export function disagreementsTable(r, t) {
 /** @param {TableContext} c @returns {any} */
 const analysisOf = ({ d }) => resultOf(d('analysis'));
 
+/** What the tables can be asked for. */
+export const selections = {
+  /** @param {import('../../../core/table-link/linkable.js').SelectionContext} c */
+  parts: ({ t }) => [{ params: { onlyDisputed: false } }, { params: { onlyDisputed: true }, suffix: t('table.onlyDisputed') }],
+};
+
 /** The linkable tables. `parts` keeps the filter `onlyDisputed` in its `params`. */
 export default {
   /** @param {TableContext} c */

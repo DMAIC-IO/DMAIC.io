@@ -11,8 +11,8 @@
  * `params`, never from the view. If what they refer to is gone, there is no
  * result rather than one over all responses.
  */
-import { findQuestion } from './conditions.js';
-import { catLabel, questionLabel } from './labels.js';
+import { documentOrder, findQuestion } from './conditions.js';
+import { catLabel, optionText, questionLabel } from './labels.js';
 import { legacyResponses } from './answers.js';
 import { activeFilter, activeGroupBy, resultsSnapshot } from './results.js';
 import { worksheetColumns } from './stats.js';
@@ -269,6 +269,43 @@ function evaluation({ model, t, params }) {
 const fixed = (build) => (c) => {
   const e = evaluation(c);
   return e && build(e, /** @type {any} */ (c.params).questionId);
+};
+
+/** @typedef {import('../../../core/table-link/linkable.js').SelectionContext} SelectionContext */
+/** @typedef {import('../../../core/table-link/linkable.js').TableSelection} TableSelection */
+
+/** Types of question the group comparison covers. */
+const COMPARABLE = ['single', 'multi', 'rating', 'kano'];
+
+/** @param {SelectionContext} c @param {string[]} types @returns {any[]} the questions of these types */
+const questionsOf = ({ model }, types) => documentOrder(model.survey).map((e) => e.question).filter((q) => types.includes(q.type));
+
+/**
+ * Every filter with each of the further parameters.
+ * @param {(c: SelectionContext) => object[]} [rest] what the table depends on besides the filter
+ * @returns {(c: SelectionContext) => TableSelection[]}
+ */
+const filtered = (rest = () => [{}]) => (c) => {
+  /** @type {{ filter: Filter, suffix?: string }[]} */
+  const filters = [{ filter: null }, ...questionsOf(c, ['single', 'multi']).flatMap((q) => q.options.map((/** @type {any} */ o) => (
+    { filter: { questionId: q.id, optionId: o.id }, suffix: optionText(o, c.t) })))];
+  const params = rest(c);
+  return filters.flatMap(({ filter, suffix }) => params.map((p) => ({ params: { filter, ...p }, ...(suffix ? { suffix } : {}) })));
+};
+
+/** @param {string[]} types @returns {(c: SelectionContext) => object[]} */
+const perQuestion = (types) => (c) => questionsOf(c, types).map((q) => ({ questionId: q.id }));
+
+/** What the tables can be asked for. */
+export const selections = {
+  ranking: filtered(),
+  kanoOverview: filtered(),
+  quality: filtered(),
+  choice: filtered(perQuestion(['single', 'multi'])),
+  rating: filtered(perQuestion(['rating'])),
+  kano: filtered(perQuestion(['kano'])),
+  comparison: filtered((c) => questionsOf(c, ['single']).flatMap((group) => questionsOf(c, COMPARABLE)
+    .filter((q) => q.id !== group.id).map((q) => ({ groupBy: group.id, questionId: q.id })))),
 };
 
 /** @type {Record<string, (c: TableContext) => TableDescriptor|null>} */

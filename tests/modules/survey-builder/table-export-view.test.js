@@ -6,7 +6,8 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { mount, stored, de } from './view-harness.js';
-import tables from '../../../js/modules/survey-builder/domain/tables.js';
+import tables, { selections } from '../../../js/modules/survey-builder/domain/tables.js';
+import { stableText } from '../../../js/core/table-pin/pins.js';
 
 /** @param {string} path relative to this file @returns {Promise<any>} */
 async function loadJson(path) {
@@ -120,6 +121,9 @@ suite('survey-builder table export', () => {
     ].map(plain);
     for (const { link, ...d } of shown) {
       assertDeepEqual(plain(tables[link.table]({ model: vm.model, t: vm.t, params: link.params })), d, link.table);
+      const offered = selections[link.table]?.({ model: vm.model, t: vm.t });
+      if (!offered) assertDeepEqual(link.params, {}, link.table);
+      else assertEqual(offered.find((o) => stableText(o.params) === stableText(link.params))?.suffix, link.suffix, `${link.table}: the selection shown is offered`);
     }
     assertEqual(shown[1].link.suffix, 'Handel', 'the filter names the sheet');
     assertEqual(shown[0].link.suffix, undefined, 'the response rate is not filtered');

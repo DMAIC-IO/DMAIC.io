@@ -2,7 +2,7 @@
  * MSA type 5: the linkable tables (domain/tables.js).
  */
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
-import tables from '../../../js/modules/msa-typ5/domain/tables.js';
+import tables, { selections } from '../../../js/modules/msa-typ5/domain/tables.js';
 import descriptor from '../../../js/modules/msa-typ5/module.js';
 import { State } from '../../../js/modules/msa-typ5/domain/model.js';
 import { checkLinkable } from '../../helpers/row-names.js';
@@ -73,5 +73,11 @@ suite('msa-typ5 linkable tables', () => {
   test('parts: an appraiser named like another column keeps a key of its own', () => {
     const d = build('parts', result({ ids: ['A', 'part'] }), { onlyDisputed: false });
     assertDeepEqual(keys(d), ['part', 'reference', 'appraiser:A', 'appraiser:part', 'vsRefErrors', 'mixedAppraisers']);
+  });
+
+  test('selections: all parts, or the disputed ones', () => {
+    assertDeepEqual(selections.parts({ model: new State(), d: () => null, src: EMPTY, t }), [
+      { params: { onlyDisputed: false } }, { params: { onlyDisputed: true }, suffix: 'table.onlyDisputed' },
+    ]);
   });
 });

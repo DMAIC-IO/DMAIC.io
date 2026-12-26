@@ -153,6 +153,23 @@ export function listSnapshots(stateManager, instanceId, link) {
 }
 
 /**
+ * The tables and selections of an instance that have remembered states.
+ * @param {any} stateManager
+ * @param {string} instanceId
+ * @returns {TableLink[]} without those whose entries are all malformed (edited file)
+ */
+export function snapshotLinks(stateManager, instanceId) {
+  return Object.entries(statesOf(placeOf(stateManager, instanceId)?.record)).flatMap(([id, raw]) => {
+    const named = (Array.isArray(raw) ? raw : [raw])
+      .find((s) => isObject(s) && typeof s.table === 'string' && isObject(s.params) && snapshotId(s) === id);
+    if (!named) return [];
+    const { table, params, suffix } = named;
+    const link = { table, params, ...(typeof suffix === 'string' ? { suffix } : {}) };
+    return listSnapshots(stateManager, instanceId, link).length ? [link] : [];
+  });
+}
+
+/**
  * One remembered state of a table.
  * @param {any} stateManager
  * @param {string} instanceId

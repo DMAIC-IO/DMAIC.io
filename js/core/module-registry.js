@@ -234,6 +234,18 @@ export class ModuleRegistry {
   }
 
   /**
+   * What a module's tables can be asked for: the named export `selections` next
+   * to its linkable tables. A table that depends on what the view shows lists
+   * its valid `params` there.
+   * @param {string} moduleId
+   * @returns {Promise<Record<string, (c: import('./table-link/linkable.js').SelectionContext) => import('./table-link/linkable.js').TableSelection[]>>}
+   */
+  async loadTableSelections(moduleId) {
+    const definition = this._registry.get(moduleId);
+    return typeof definition?.tables === 'function' ? (await definition.tables()).selections ?? {} : {};
+  }
+
+  /**
    * Alle erklärten Haken `redact` laden — beim Start, damit der synchrone
    * Projekt-Export (`StateManager.exportJSON`) sie hat. Wirft nie: ein Haken,
    * der nicht lädt, wird gemeldet und bleibt ungeladen — der Start läuft
