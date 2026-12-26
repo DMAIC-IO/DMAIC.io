@@ -2,7 +2,6 @@
  * Remembered table states on the api (core/api/api-table-states.js), through
  * the runtime and with the real store: `tableState.list`, `.compare`,
  * `.remember`, `.rename`, `.remove`.
- * Spec: docs/superpowers/specs/2026-12-25-table-totals-small-numbers-agent-states-design.md
  */
 import { suite, test, assertDeepEqual, assertEqual, assertTrue } from '../../test-utils.js';
 import { createApiRuntime } from '../../../js/core/api/api-runtime.js';
