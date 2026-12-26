@@ -907,7 +907,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'heatmap', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/heatmap/domain/model.types.js').StateFields, 'datasets'|'aggregation'|'chart'>>> }} ModuleSet_heatmap
+ * @typedef {{ op: 'instance.set', id?: string, module: 'heatmap', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/heatmap/domain/model.types.js').StateFields, 'datasets'|'aggregation'|'showTotals'|'chart'>>> }} ModuleSet_heatmap
  */
 
 /**
@@ -1319,7 +1319,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'mosaic', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/mosaic/domain/model.types.js').StateFields, 'datasets'|'chart'>>> }} ModuleSet_mosaic
+ * @typedef {{ op: 'instance.set', id?: string, module: 'mosaic', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/mosaic/domain/model.types.js').StateFields, 'datasets'|'showTotals'|'chart'>>> }} ModuleSet_mosaic
  */
 
 /**
@@ -1515,7 +1515,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'pie-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/pie-chart/domain/model.types.js').StateFields, 'datasets'|'chart'>>> }} ModuleSet_pieChart
+ * @typedef {{ op: 'instance.set', id?: string, module: 'pie-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/pie-chart/domain/model.types.js').StateFields, 'datasets'|'showTotals'|'chart'>>> }} ModuleSet_pieChart
  */
 
 /**

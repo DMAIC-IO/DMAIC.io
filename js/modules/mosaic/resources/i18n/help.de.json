@@ -24,6 +24,11 @@
           "content": "Das Mosaikdiagramm ist ein visueller Test auf statistische Unabhängigkeit — rechnerisch prüft das der {{term:chi-quadrat-test|Chi-Quadrat-Test}}, den das Modul „Attributtests“ rechnet. Sind die Segment-Anteile (Höhen) über alle X-Spalten konstant, gilt P(G | X) = P(G) für alle X — die beiden Merkmale sind unabhängig. Weicht ein Segment in einer Spalte deutlich vom Gesamtanteil ab, liegt ein Zusammenhang vor."
         },
         {
+          "type": "definition",
+          "term": "Summenzeile einer verknüpften Tabelle",
+          "content": "Stammen die Spalten aus einer verknüpften Tabelle mit Summenzeile, fehlt die Summe im Diagramm und in den Kennzahlen: Sie ist kein eigener Eintrag. Über dem Diagramm steht dann ein Hinweis, und mit „Summenzeile mitzeichnen“ kommt sie zurück."
+        },
+        {
           "type": "paragraph",
           "content": "Anwendungsbereiche im Six-Sigma-Kontext: Reklamationsgrund × Vertriebsregion, Defektart × Schicht, Sortenausschuss × Maschine. Wenn das gestapelte Säulendiagramm „alle Säulen sehen gleich aus\" suggeriert, deckt das Mosaikdiagramm zusätzlich auf, welche X-Kategorien überhaupt häufig sind."
         }

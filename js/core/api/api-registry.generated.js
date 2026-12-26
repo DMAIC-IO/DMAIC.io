@@ -17630,6 +17630,11 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "showTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "chart": {
         "type": SETTINGS_TYPE_13,
         "help": "",
@@ -17679,6 +17684,12 @@ export const API_REGISTRY = {
         "bulk": false,
         "derived": true
       },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
       "activeColumnSlots": {
         "type": "object|null",
         "help": "",
@@ -17693,6 +17704,7 @@ export const API_REGISTRY = {
     "settable": [
       "datasets",
       "aggregation",
+      "showTotals",
       "chart"
     ],
     "invariants": []
@@ -22003,6 +22015,11 @@ export const API_REGISTRY = {
           ]
         }
       },
+      "showTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "chart": {
         "type": SETTINGS_TYPE_16,
         "help": "",
@@ -22053,6 +22070,12 @@ export const API_REGISTRY = {
           }
         }
       },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
       "activeColumnSlots": {
         "type": "object|null",
         "help": "",
@@ -22066,6 +22089,7 @@ export const API_REGISTRY = {
     ],
     "settable": [
       "datasets",
+      "showTotals",
       "chart"
     ],
     "invariants": []
@@ -26742,6 +26766,11 @@ export const API_REGISTRY = {
           ]
         }
       },
+      "showTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "chart": {
         "type": SETTINGS_TYPE_18,
         "help": "",
@@ -26784,6 +26813,12 @@ export const API_REGISTRY = {
           }
         }
       },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
       "activeColumnSlots": {
         "type": "object|null",
         "help": "",
@@ -26797,6 +26832,7 @@ export const API_REGISTRY = {
     ],
     "settable": [
       "datasets",
+      "showTotals",
       "chart"
     ],
     "invariants": []

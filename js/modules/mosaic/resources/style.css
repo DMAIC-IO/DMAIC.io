@@ -11,6 +11,19 @@
   padding: var(--spacing-md);
 }
 
+/* Switch for the total rows of a linked table, above the chart */
+.mosaic-module__totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs) var(--spacing-md);
+  padding: var(--spacing-xs) var(--spacing-md);
+}
+
+.mosaic-module__totals .field-hint {
+  margin: 0;
+}
+
 .mosaic-module__chart-area {
   display: flex;
   flex-direction: column;

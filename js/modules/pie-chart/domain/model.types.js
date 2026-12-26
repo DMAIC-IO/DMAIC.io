@@ -4,6 +4,7 @@
 /**
  * @typedef {object} StateFields
  * @property {Array<{ value: { instanceId: string, sheetId?: string, columnId: string }|null, label: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>} datasets
+ * @property {boolean} showTotals
  * @property {{ title?: string, showTitle?: boolean, titleColor?: string, showLegend?: boolean, showLabels?: boolean, labelMode?: 'percent'|'value'|'name'|'both', labelSize?: number, innerRadius?: number, padAngle?: number, startAngle?: number, explodeDistance?: number, strokeWidth?: number, sortSlices?: 'none'|'asc'|'desc', centerLabel?: string, centerSub?: string, bgColor?: string|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean }} chart
  */
 

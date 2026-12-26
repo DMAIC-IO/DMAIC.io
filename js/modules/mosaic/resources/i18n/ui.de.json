@@ -8,5 +8,7 @@
   "statsTitle": "Kreuztabelle",
   "statX": "X-Kategorie",
   "statG": "G-Kategorie",
-  "statTotal": "Gesamt"
+  "statTotal": "Gesamt",
+  "showTotals": "Summenzeile mitzeichnen",
+  "totalsLeftOut": "Die Summenzeile der verknüpften Tabelle ist nicht mitgezeichnet."
 }

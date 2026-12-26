@@ -7,6 +7,7 @@
  * fallen ganz heraus. Eine Quelle für Diagramm, Tabelle und `stats`.
  */
 import { cleanCat } from '../../../core/chart/chart-data-prep.js';
+import { sourceColumns, totalRowsOf, withoutTotals } from '../../../core/source-columns.js';
 import { parseDecimalInput } from '../../../core/parse-decimal.js';
 
 /**
@@ -89,6 +90,28 @@ export function buildGrid(row, read, aggregation) {
     return mode === 'sum' ? c.sum : c.sum / c.count;
   }));
   return { xCategories: xLevels, yCategories: yLevels, cells };
+}
+
+/** @param {DatasetRow|undefined} row @returns {(object|null|undefined)[]} */
+const slotsOf = (row) => [row?.x, row?.g, row?.v];
+
+/**
+ * Number of total rows of a linked table in the chosen columns.
+ * @param {any} model @param {import('../../../core/source-reader.js').Source} src
+ * @returns {number}
+ */
+export function totalRowCount({ datasets: [row] }, src) {
+  return totalRowsOf(sourceColumns(src), slotsOf(row)).size;
+}
+
+/**
+ * The chart data of a model; without the total rows of a linked table unless `showTotals` is set.
+ * @param {any} model @param {import('../../../core/source-reader.js').Source} src
+ * @returns {HeatmapGrid}
+ */
+export function gridOf({ datasets: [row], aggregation, showTotals }, src) {
+  const read = sourceColumns(src);
+  return buildGrid(row, showTotals ? read : withoutTotals(read, slotsOf(row)), aggregation);
 }
 
 /**

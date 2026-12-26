@@ -6,6 +6,7 @@
  * Geometrie (Spaltenbreite, Segmenthöhe) rechnet der Diagrammtyp.
  */
 import { PALETTE, cleanCat } from '../../../core/chart/chart-data-prep.js';
+import { sourceColumns, totalRowsOf, withoutTotals } from '../../../core/source-columns.js';
 
 /**
  * @typedef {{ id?: string, x: object|null, g: object|null }} DatasetRow
@@ -68,6 +69,28 @@ export function buildCrossTab(row, read) {
       color: PALETTE[gi % PALETTE.length],
     })),
   };
+}
+
+/** @param {DatasetRow|undefined} row @returns {(object|null|undefined)[]} */
+const slotsOf = (row) => [row?.x, row?.g];
+
+/**
+ * Number of total rows of a linked table in the chosen columns.
+ * @param {any} model @param {import('../../../core/source-reader.js').Source} src
+ * @returns {number}
+ */
+export function totalRowCount({ datasets: [row] }, src) {
+  return totalRowsOf(sourceColumns(src), slotsOf(row)).size;
+}
+
+/**
+ * The chart data of a model; without the total rows of a linked table unless `showTotals` is set.
+ * @param {any} model @param {import('../../../core/source-reader.js').Source} src
+ * @returns {CrossTab}
+ */
+export function crossTabOf({ datasets: [row], showTotals }, src) {
+  const read = sourceColumns(src);
+  return buildCrossTab(row, showTotals ? read : withoutTotals(read, slotsOf(row)));
 }
 
 /**

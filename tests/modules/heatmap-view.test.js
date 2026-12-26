@@ -161,7 +161,7 @@ suite('heatmap: Viewmodel im Browser', () => {
     });
     assertEqual(vm.legacyEditKey, 'heatmap');
     assertEqual(vm.decimals, 0);
-    assertEqual(vm.showTotals, true);
+    assertEqual(vm.hasSums, true);
     assertEqual(h.charts.length, 1);
     assertEqual(h.charts[0].type, 'heatmap');
     assertEqual(h.shown().showTitle, false);
@@ -221,7 +221,7 @@ suite('heatmap: Viewmodel im Browser', () => {
     assertEqual('valueDecimals' in cfg, false);
     assertEqual(h.shown().valueDecimals, undefined);
     assertEqual(vm.decimals, 1);
-    assertEqual(vm.showTotals, false);
+    assertEqual(vm.hasSums, false);
     assertDeepEqual(JSON.parse(JSON.stringify(vm.statsRows)), [
       { label: 'W1', cells: ['15,0', '2,5', '—'], total: '' },
       { label: 'W2', cells: ['4,0', '5,0', '1,0'], total: '' },
@@ -247,7 +247,7 @@ suite('heatmap: Viewmodel im Browser', () => {
     const vm = h.vm();
     assertEqual(vm.heatmapChart.valueLabel, `${tr('axisSumOf')} Zeit`);
     assertEqual(vm.decimals, 2);
-    assertEqual(vm.showTotals, true);
+    assertEqual(vm.hasSums, true);
     assertEqual(h.shown().valueDecimals, 2);
     assertDeepEqual(tableText(h.container), [
       ['Schicht \\ Linie', 'A', 'B', 'C', tr('statTotal')],
@@ -287,7 +287,7 @@ suite('heatmap: Viewmodel im Browser', () => {
     await settle();
     assertEqual(vm.model.aggregation, 'sum');
     assertEqual(vm.aggregationOptions[1].selected, true);
-    assertEqual(vm.showTotals, true);
+    assertEqual(vm.hasSums, true);
     assertEqual(h.shown().valueLabel, `${tr('axisSumOf')} Zeit`);
     assertEqual(mod.historyCan('undo'), true);
   });

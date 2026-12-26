@@ -24,6 +24,11 @@
           "content": "Bei vielen kleinen Kategorien werden diese sinnvollerweise unter „Sonstige\" zusammengefasst, sonst wird das Diagramm unübersichtlich. Ein gesundes Tortendiagramm hat meist nicht mehr als 5–7 Sektoren."
         },
         {
+          "type": "definition",
+          "term": "Summenzeile einer verknüpften Tabelle",
+          "content": "Stammen die Spalten aus einer verknüpften Tabelle mit Summenzeile, fehlt die Summe im Diagramm und in den Kennzahlen: Sie ist kein eigener Eintrag. Über dem Diagramm steht dann ein Hinweis, und mit „Summenzeile mitzeichnen“ kommt sie zurück."
+        },
+        {
           "type": "paragraph",
           "content": "Tortendiagramme eignen sich, um den Anteil weniger, klar voneinander unterscheidbarer Kategorien an einem Ganzen zu kommunizieren — z. B. „Wie verteilt sich der Ausschuss auf die fünf Defektarten?\"."
         }

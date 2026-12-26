@@ -14,5 +14,7 @@
   "statsTitle": "Cross-tabulation",
   "statX": "X category",
   "statG": "G category",
-  "statTotal": "Total"
+  "statTotal": "Total",
+  "showTotals": "Draw the total row",
+  "totalsLeftOut": "The total row of the linked table is not drawn."
 }

@@ -12,7 +12,7 @@ import { formatNum, formatPct } from '../../../core/chart/chart-core.js';
 import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { buildSlices, sliceStats } from '../domain/slices.js';
+import { slicesOf, sliceStats } from '../domain/slices.js';
 import { statsTable } from '../domain/tables.js';
 import { fromExample } from '../io/example.js';
 
@@ -34,7 +34,7 @@ export default createModule({
       computed: {
         /** Segmente (Name, Wert, Farbe) der gewählten Spalten; leer ohne Werte. */
         slices() {
-          return buildSlices(this.model.datasets[0], sourceColumns(ctx.source));
+          return slicesOf(this.model, ctx.source);
         },
       },
       get hasSlices() { return this.slices.length > 0; },

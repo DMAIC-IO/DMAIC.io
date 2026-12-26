@@ -7,12 +7,12 @@
  * `stats*`-Getter liefern die Texte der Kreuztabelle.
  */
 import { createModule } from '../../../core/template-module.js';
-import { sourceColumns, columnName } from '../../../core/source-columns.js';
+import { columnName } from '../../../core/source-columns.js';
 import { formatNumber } from '../../../core/number-format.js';
 import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { buildCrossTab, totalsOf } from '../domain/crosstab.js';
+import { crossTabOf, totalsOf } from '../domain/crosstab.js';
 import { cornerLabel, statsTable } from '../domain/tables.js';
 
 export default createModule({
@@ -29,7 +29,7 @@ export default createModule({
       computed: {
         /** Kategorien und Gruppen (mit Farbe) der gewählten Spalten; leer ohne beide. */
         crossTab() {
-          return buildCrossTab(this.model.datasets[0], sourceColumns(ctx.source));
+          return crossTabOf(this.model, ctx.source);
         },
       },
       get hasSeries() { return this.crossTab.categories.length > 0 && this.crossTab.groups.length > 0; },
