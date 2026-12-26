@@ -169,6 +169,43 @@
   border-radius: 3px;
 }
 
+/* ─── Question before texts are dropped (import, paste) ─── */
+.worksheet-loss__list {
+  margin: var(--spacing-sm) 0 0;
+  padding: 0 var(--spacing-lg);
+  list-style: none;
+  max-height: 320px;
+  overflow-y: auto;
+  font-size: var(--font-size-sm);
+}
+
+.worksheet-loss__row {
+  padding: var(--spacing-sm) 0;
+  border-top: 1px solid var(--color-border-secondary);
+}
+
+.worksheet-loss__head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.worksheet-loss__name {
+  font-weight: var(--font-weight-semibold);
+}
+
+.worksheet-loss__type {
+  color: var(--color-text-secondary);
+}
+
+.worksheet-loss__choice {
+  margin-left: auto;
+}
+
+.worksheet-loss__texts {
+  overflow-wrap: anywhere;
+}
+
 /* ─── Raster: füllt die Fläche zwischen Werkzeugleiste und Reitern ─── */
 .worksheet__grid {
   border: none;

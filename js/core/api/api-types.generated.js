@@ -543,7 +543,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'data-import', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/data-import/domain/model.types.js').StateFields, 'file'|'options'|'activeSheet'>>> }} ModuleSet_dataImport
+ * @typedef {{ op: 'instance.set', id?: string, module: 'data-import', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/data-import/domain/model.types.js').StateFields, 'file'|'options'|'activeSheet'|'textColumns'>>> }} ModuleSet_dataImport
  */
 
 /**

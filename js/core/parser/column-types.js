@@ -94,12 +94,13 @@ function detectCell(v) {
  * Die Eingaben werden nicht verändert.
  *
  * @param {any[]} values Zellwerte (Text, Zahlen oder `null`)
- * @param {{ format?: object, asText?: boolean }} [opts] Ausgangsformat der Spalte;
- *   `asText` leaves every cell as text and still reports what the detected type would cost
+ * @param {{ format?: object, asText?: boolean, computed?: (index: number) => boolean }} [opts] Ausgangsformat der Spalte;
+ *   `asText` leaves every cell as text and still reports what the detected type would cost;
+ *   `computed` names the cells a formula fills again, their texts are never reported
  * @returns {TypedColumn|null}
  *   `null`, wenn kein Wert ungleich `null` vorhanden ist.
  */
-export function detectColumnType(values, { format = {}, asText = false } = {}) {
+export function detectColumnType(values, { format = {}, asText = false, computed = undefined } = {}) {
   const vals = values.filter(v => v != null);
   if (vals.length === 0) return null;
 
@@ -146,7 +147,7 @@ export function detectColumnType(values, { format = {}, asText = false } = {}) {
     outValues = values.map(v => (v == null ? null : String(v)));
   }
 
-  const report = bestType === 'text' ? {} : reportOf(values, outValues, bestType);
+  const report = bestType === 'text' ? {} : reportOf(values, outValues, bestType, computed);
   if (asText) {
     return { type: 'text', values: values.map(v => (v == null ? null : String(v))), format: { ...format }, detected: bestType, ...report };
   }
@@ -156,16 +157,17 @@ export function detectColumnType(values, { format = {}, asText = false } = {}) {
 /**
  * What the texts of a column lose by its type.
  * @param {any[]} cells @param {any[]} values the cells in the type @param {string} type
+ * @param {((index: number) => boolean)|undefined} computed
  * @returns {{ lost?: LostTexts, changed?: ChangedTexts }}
  */
-function reportOf(cells, values, type) {
+function reportOf(cells, values, type, computed) {
   const lost = new TextCount();
   const changed = new TextCount();
   cells.forEach((cell, i) => {
     // A number only changes in a date or time column.
     if (cell == null || (typeof cell === 'number' && isNumericType(type))) return;
     const text = String(cell).trim();
-    if (text === '') return;
+    if (text === '' || computed?.(i)) return;
     if (values[i] === null) lost.add(text);
     else if (isChanged(cell, detectCell(cell), values[i], type)) changed.add(text, String(values[i]));
   });

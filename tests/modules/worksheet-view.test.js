@@ -658,6 +658,77 @@ suite('worksheet: Viewmodel der Zielform im Browser', () => {
     assertEqual(h.vm().model.sheets[0].data.columns[0].slice(0, 3).join(), '1,2,3', 'ein Rückgängig stellt das Blatt wieder her');
   });
 
+  /** Seven numbers and a text without a number: a numeric column that drops the text. */
+  const WITH_TEXT = ['1', '2', '3', '4', '5', '6', '7', 'n/a'];
+
+  /**
+   * A stand-in for `dialog.form` that answers the question about dropped texts.
+   * @param {{ asText?: boolean, confirm: boolean }} answer
+   */
+  function lossForm({ asText = false, confirm }) {
+    const seen = [];
+    const form = async ({ content, confirmLabel }) => {
+      seen.push({ confirmLabel, rows: [...content.querySelectorAll('.worksheet-loss__row')].map((r) => r.textContent) });
+      if (asText) {
+        const box = content.querySelector('.worksheet-loss__row input');
+        box.checked = true;
+        box.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      return confirm;
+    };
+    return { form, seen };
+  }
+
+  const csvFile = () => new File([`Wert\n${WITH_TEXT.join('\n')}\n`], 'daten.csv');
+
+  test('importFile: asks before a text is dropped and names the number afterwards', async () => {
+    const { form, seen } = lossForm({ confirm: true });
+    const h = await mount(twoSheets(), { form });
+    await h.vm().importFile(csvFile());
+    await settle();
+    assertEqual(seen.length, 1);
+    assertEqual(seen[0].confirmLabel, tr('lossImport'));
+    assertEqual(seen[0].rows.length, 1);
+    assertTrue(seen[0].rows[0].includes(tr('lossText', { text: 'n/a', n: 1 })), seen[0].rows[0]);
+    assertEqual(h.vm().model.sheets[0].columns[0].type, 'numeric');
+    assertDeepEqual(h.notes.at(-1), [tr('importDoneWithLoss', { name: 'daten.csv', cols: 1, rows: 8, lost: 1, changed: 0 }), 'warning']);
+  });
+
+  test('importFile: taken as text nothing is dropped; cancelled nothing is written', async () => {
+    const asText = await mount(twoSheets(), { form: lossForm({ asText: true, confirm: true }).form });
+    await asText.vm().importFile(csvFile());
+    await settle();
+    assertDeepEqual(asText.vm().model.sheets[0].data.columns[0].slice(), WITH_TEXT);
+    assertEqual(asText.notes.at(-1)[1], 'success');
+
+    const cancelled = await mount(twoSheets(), { form: lossForm({ confirm: false }).form });
+    const before = JSON.stringify(cancelled.vm().model.toJSON());
+    await cancelled.vm().importFile(csvFile());
+    await settle();
+    assertEqual(JSON.stringify(cancelled.vm().model.toJSON()), before);
+    assertEqual(cancelled.notes.length, 0);
+  });
+
+  test('pasteClipboard: writes at once without a loss, else asks; one step to undo', async () => {
+    const { form, seen } = lossForm({ asText: true, confirm: true });
+    const h = await mount(twoSheets(), { form });
+    const sheet = () => h.vm().model.sheets[0];
+    const paste = (cells) => h.vm().pasteClipboard({ sheetId: sheet().id, columnId: sheet().columns[1].id, startRow: 0, rows: cells.map((v) => [v]) });
+    paste(['4', '5']);
+    assertDeepEqual(sheet().data.columns[1].slice(0, 2), [4, 5]);
+    assertEqual(seen.length, 0);
+    paste(WITH_TEXT);
+    await settle();
+    await frame();
+    await settle();
+    assertEqual(seen.length, 1);
+    assertEqual(seen[0].confirmLabel, tr('lossPaste'));
+    assertDeepEqual(sheet().data.columns[1].slice(0, WITH_TEXT.length), WITH_TEXT);
+    assertEqual(h.vm().stepHistory('undo'), true);
+    await settle();
+    assertDeepEqual(sheet().data.columns[1].slice(0, 2), [4, 5]);
+  });
+
   // Das Raster meldet die Auswahl entprellt (300 ms). Ein Knopf der Werkzeugleiste
   // direkt nach dem Klick in eine Zelle las sonst die ALTE Auswahl: „Löschen“
   // leerte die vorher gewählte Zelle, der Formel-Editor öffnete dort.

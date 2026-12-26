@@ -16,6 +16,7 @@
  * @property {{ startCol: number, startRow: number, endCol: number, endRow: number, activeCol: number, activeRow: number }|null} liveSelection
  * @property {boolean} projectCompleted
  * @property {{ columnId: string, name: string, type: string, role: string, options: { value: string, label: string }[] }[]} roleDraft
+ * @property {{ column: number, name: string, typeLabel: string, lost: string, changed: string, asText: boolean }[]} lossDraft
  */
 
 /**

@@ -43,6 +43,7 @@
  * @typedef {object} ImportCsvCommand
  * @property {string} sheetId
  * @property {string} csvText
+ * @property {number[]} [textColumns]
  */
 
 /**
@@ -52,6 +53,7 @@
  * @property {number} startRow
  * @property {string[][]} rows
  * @property {boolean} [header]
+ * @property {number[]} [textColumns]
  */
 
 /**
@@ -256,8 +258,8 @@
  *   setCells(cmd: SetCellsCommand): number,
  *   setFormula(cmd: SetFormulaCommand): { value: number|string|boolean|null, error: string|null },
  *   writeColumns(cmd: WriteColumnsCommand): string[],
- *   importCsv(cmd: ImportCsvCommand): { columns: number, rows: number },
- *   pasteBlock(cmd: PasteBlockCommand): { columns: number, rows: number },
+ *   importCsv(cmd: ImportCsvCommand): { columns: number, rows: number, losses?: { column: number, name: string, type: string, lost?: { count: number, texts: { text: string, count: number }[], more: number }, changed?: { count: number, texts: { text: string, value: string, count: number }[], more: number } }[] },
+ *   pasteBlock(cmd: PasteBlockCommand): { columns: number, rows: number, losses?: { column: number, name: string, type: string, lost?: { count: number, texts: { text: string, count: number }[], more: number }, changed?: { count: number, texts: { text: string, value: string, count: number }[], more: number } }[] },
  *   fillRange(cmd: FillRangeCommand): number,
  *   moveCells(cmd: MoveCellsCommand): { c0: number, r0: number, c1: number, r1: number }|null,
  *   clearRange(cmd: ClearRangeCommand): number,

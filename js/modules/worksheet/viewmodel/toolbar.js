@@ -15,12 +15,13 @@ import { importKind, readImportText } from '../io/import.js';
 import { commandErrorText } from '../../../core/command-directives.js';
 import { openInstance } from '../../../core/instance-handoff.js';
 import { readOnlyError } from '../../../core/write-guard.js';
-import { hasLinkedColumns } from '../domain/commands-cells.js';
+import { hasLinkedColumns, planCsv, planPaste, sheetOf } from '../domain/commands-cells.js';
+import { lossLists, lossTotals } from '../../../core/parser/type-loss.js';
 import { activeSheetOf } from './sheets.js';
 
-/** Rollen des Rasters → Kommandos (Model; `gridView`, `openFormulaEditor`, `exportAs`: Viewmodel). */
+/** Rollen des Rasters → Kommandos (Model; `pasteClipboard`, `gridView`, `openFormulaEditor`, `exportAs`: Viewmodel). */
 const GRID_COMMANDS = Object.freeze({
-  setCells: 'setCells', setFormula: 'setFormula', pasteBlock: 'pasteBlock', fillRange: 'fillRange',
+  setCells: 'setCells', setFormula: 'setFormula', pasteBlock: 'pasteClipboard', fillRange: 'fillRange',
   moveCells: 'moveCells', clearRange: 'clearRange', addColumn: 'addColumn', removeColumn: 'removeColumn',
   moveColumn: 'moveColumn',
   renameColumn: 'renameColumn', addRows: 'addRows', removeRows: 'removeRows', moveRow: 'moveRow',
@@ -38,6 +39,11 @@ const LINKED_GRID_COMMANDS = Object.freeze(Object.fromEntries(
 const GRID_FEATURES = Object.freeze({
   formulas: true, roles: true, structure: true, sort: true, fill: true, clipboard: true,
   stats: true, scan: true, formulaEditor: true,
+});
+
+/** Types that can drop or change a text, with the keys of their names. */
+const LOSS_TYPE_KEYS = Object.freeze({
+  numeric: 'typeNumeric', currency: 'typeCurrency', percent: 'typePercent', date: 'typeDate', time: 'typeTime',
 });
 
 /** @param {any[]|undefined} values @returns {boolean} hat die Spalte einen Wert? */
@@ -87,6 +93,8 @@ export function toolbarView(ctx) {
   let onDocClick = null;
   /** Die offene Rollenbestätigung (Dialogdienst), zum Abbrechen beim Abbau. @type {{ cancel: () => void }|null} */
   let roleApi = null;
+  /** The open question about dropped texts, to cancel it on teardown. @type {{ cancel: () => void }|null} */
+  let lossApi = null;
   /** @type {(() => void)|null} */
   let onStatus = null;
   return {
@@ -105,6 +113,8 @@ export function toolbarView(ctx) {
       onStatus = null;
       roleApi?.cancel();
       roleApi = null;
+      lossApi?.cancel();
+      lossApi = null;
     },
 
     /** Gespeicherte Ansicht des aktiven Blatts (Spaltenbreiten, Auswahl) oder `null`. */
@@ -195,7 +205,8 @@ export function toolbarView(ctx) {
 
     /**
      * Gewählte oder abgelegte Datei: CSV/TSV ersetzt den Inhalt des aktiven
-     * Blatts (Kommando `importCsv`), andere Endungen melden sich ab.
+     * Blatts (Kommando `importCsv`), andere Endungen melden sich ab. When the
+     * type of a column drops or changes texts, it asks before it writes.
      * @param {File} file
      * @returns {Promise<void>}
      */
@@ -208,13 +219,98 @@ export function toolbarView(ctx) {
       const sheetId = activeSheetOf(this).id;
       let out;
       try {
-        out = this.model.importCsv({ sheetId, csvText: await readImportText(file) });
+        const csvText = await readImportText(file);
+        const { losses } = planCsv(sheetOf(this.model, sheetId), { csvText });
+        const textColumns = await this.askLosses(losses, this.t('lossImport'));
+        if (!textColumns) return;
+        out = this.model.importCsv({ sheetId, csvText, textColumns });
       } catch (err) {
         console.warn('[worksheet] importCsv', err);
         ctx.notify(this.t('importFailed'), 'error');
         return;
       }
-      ctx.notify(this.t('importDone', { name: file.name, cols: out.columns, rows: out.rows }), 'success');
+      const done = { name: file.name, cols: out.columns, rows: out.rows };
+      if (out.losses) ctx.notify(this.t('importDoneWithLoss', { ...done, ...lossTotals(out.losses) }), 'warning');
+      else ctx.notify(this.t('importDone', done), 'success');
+    },
+
+    /**
+     * Body of the viewmodel command `pasteClipboard`: writes at once when no
+     * text is dropped or changed, else asks first.
+     * @param {{ sheetId: string, columnId: string, startRow: number, rows: string[][], header?: boolean }} args
+     */
+    startPaste({ sheetId, ...block }) {
+      const { losses } = planPaste(sheetOf(this.model, sheetId), block);
+      if (losses.length === 0) this.model.pasteBlock({ sheetId, ...block });
+      else void this.askThenPaste({ sheetId, ...block }, losses);
+    },
+
+    /**
+     * @param {any} args of `pasteBlock` @param {import('../domain/commands-cells.js').ColumnLoss[]} losses
+     * @returns {Promise<void>}
+     */
+    async askThenPaste(args, losses) {
+      const textColumns = await this.askLosses(losses, this.t('lossPaste'));
+      if (!textColumns) return;
+      let out;
+      try {
+        out = this.model.pasteBlock({ ...args, textColumns });
+      } catch (err) {
+        console.warn('[worksheet] pasteBlock', err);
+        ctx.notify(commandErrorText(this._ui, err, this.t('pasteFailed')), 'error');
+        return;
+      }
+      if (out.losses) ctx.notify(this.t('pasteDoneWithLoss', lossTotals(out.losses)), 'warning');
+    },
+
+    /**
+     * Names the texts that find no place in the type of their column and lets
+     * the user take a column as text. Asks nothing when there is none.
+     * @param {import('../domain/commands-cells.js').ColumnLoss[]} losses
+     * @param {string} confirmLabel
+     * @returns {Promise<number[]|null>} positions of the columns taken as text; `null`: cancelled
+     */
+    async askLosses(losses, confirmLabel) {
+      if (losses.length === 0) return [];
+      const lang = this._ui.i18n.getLanguage();
+      this.state.lossDraft = losses.map((l) => {
+        const lists = lossLists(l, this.t, lang);
+        return {
+          column: l.column,
+          name: l.name,
+          typeLabel: this.t(LOSS_TYPE_KEYS[l.type]),
+          lost: l.lost ? this.t('lossLost', { n: l.lost.count, list: lists.lost }) : '',
+          changed: l.changed ? this.t('lossChanged', { n: l.changed.count, list: lists.changed }) : '',
+          asText: false,
+        };
+      });
+      await this.$nextTick();
+      let ok;
+      try {
+        ok = await ctx.dialog.form({
+          title: this.t('lossTitle'),
+          content: this.$refs.lossForm,
+          confirmLabel,
+          cancelLabel: ctx.i18n.t('common.cancel'),
+          onMount: (/** @type {HTMLElement} */ body, /** @type {any} */ dialogApi) => {
+            lossApi = dialogApi ?? null;
+            this.$nextTick(() => /** @type {HTMLElement|null} */ (body.querySelector('input'))?.focus());
+          },
+        });
+      } finally {
+        lossApi = null;
+      }
+      const picked = this.state.lossDraft.filter((r) => r.asText).map((r) => r.column);
+      this.state.lossDraft = [];
+      return ok === true ? picked : null;
+    },
+
+    /** @param {{ name: string }} row @returns {string} name of the checkbox for screen readers */
+    lossAsTextLabel(row) { return this.t('lossAsTextOf', { name: row.name }); },
+
+    /** @param {Event} event @param {{ asText: boolean }} row */
+    onLossAsText(event, row) {
+      row.asText = /** @type {HTMLInputElement} */ (event.target).checked;
     },
 
     // ─── Statuszeile ─────────────────────────────────────────

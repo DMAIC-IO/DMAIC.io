@@ -128,5 +128,25 @@
     "cellsFitType": "Jede Zelle passt zum Typ ihrer Spalte (Formelzellen ausgenommen); geprüft beim Laden.",
     "rolesSet": "Jede Spalte hat eine Rolle; fehlt sie, wird sie aus Typ und Werten abgeleitet.",
     "activeSheet": "Das angezeigte Blatt ist ein vorhandenes Blatt."
-  }
+  },
+  "lossTitle": "Nicht alles passt zum erkannten Spaltentyp",
+  "lossIntro": "Die genannten Texte gehen verloren oder werden zu einem anderen Wert. Als Text übernommen bleibt jede Zelle der Spalte, wie sie ist.",
+  "pasteFailed": "Der Block konnte nicht eingefügt werden.",
+  "lossImport": "Importieren",
+  "lossPaste": "Einfügen",
+  "importDoneWithLoss": "{name}: {cols} Spalten × {rows} Zeilen. Leer geworden: {lost} Zelle(n), anderer Wert als in der Datei: {changed} Zelle(n).",
+  "pasteDoneWithLoss": "Eingefügt. Leer geworden: {lost} Zelle(n), anderer Wert als vorher: {changed} Zelle(n).",
+  "lossLost": "Wird leer: {n} Zelle(n) – {list}",
+  "lossChanged": "Wird zu einem anderen Wert: {n} Zelle(n) – {list}",
+  "lossText": "„{text}“ ({n}×)",
+  "lossChange": "„{text}“ → {value} ({n}×)",
+  "lossMore": "{list} und {n} weitere Texte",
+  "lossAsText": "Als Text übernehmen",
+  "lossAsTextOf": "Spalte „{name}“ als Text übernehmen",
+  "lossKept": "Wird als Text übernommen, es geht nichts verloren.",
+  "typeNumeric": "Numerisch",
+  "typeCurrency": "Währung",
+  "typePercent": "Prozent",
+  "typeDate": "Datum",
+  "typeTime": "Uhrzeit"
 }

@@ -14,6 +14,8 @@
  *   (`sheetCsv`), XLSX und JSON über die Mapper unten;
  * - `openFormulaEditor` — den Formel-Editor zeigen (Werkzeugleiste, F4,
  *   Doppelklick auf eine Formelzelle im Raster, Hinweisknopf „=“ mit `text`);
+ * - `pasteClipboard` — the paste of the grid: `pasteBlock` of the model, with a
+ *   question before it when the type of a column drops or changes texts;
  * - `suggestChart` — `chart-suggestion` mit den gewählten Spalten öffnen;
  * - `confirmRoles` — die Rollen aus der Bestätigung vor dem Vorschlag setzen,
  *   alle zusammen als ein Schritt im Verlauf.
@@ -31,7 +33,7 @@
  * Tabelle.
  */
 import { createModule } from '../../../core/template-module.js';
-import { command, text, number, oneOf, list, object } from '../../../core/model.js';
+import { command, text, number, boolean, oneOf, list, object } from '../../../core/model.js';
 import { runExport } from '../../../core/exporter.js';
 import { downloadFile } from '../../../core/export-utils.js';
 import descriptor from '../module.js';
@@ -113,6 +115,12 @@ export default createModule({
         text: text(optional),
       },
       run(args) { this.showFormulaEditor(args, args.text ?? null); },
+    }),
+    pasteClipboard: command({
+      params: {
+        sheetId: text(), columnId: text(), startRow: number({ integer: true, min: 0 }), rows: list(list(text())), header: boolean(optional),
+      },
+      run(args) { this.startPaste(args); },
     }),
     suggestChart: command({
       params: {},

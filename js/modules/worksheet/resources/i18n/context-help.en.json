@@ -64,22 +64,24 @@
       }
     },
     "importCsv": {
-      "help": "Replaces the sheet's content with CSV data. Delimiter and header row are detected; the step can be reverted with undo.",
+      "help": "Replaces the sheet's content with CSV data. Delimiter and header row are detected; the step can be reverted with undo. Texts that do not fit the detected type of a column become empty or another value; losses then names the number of cells and the texts per column. Without losses nothing was lost.",
       "params": {
         "sheetId": "The id of the sheet, listed under sheets in the read state. An inactive sheet is written without bringing it into view.",
         "csvText": "The full CSV or TSV text, header row included if present.",
-        "command": "The command as one object with sheetId and csvText."
+        "textColumns": "The numbers of the columns in the CSV text, from 0, that are taken as text; every cell then stays as it is written. A number without a column is an error.",
+        "command": "The command as one object with sheetId, csvText and textColumns."
       }
     },
     "pasteBlock": {
-      "help": "Pastes a block as from the clipboard at a cell, like Ctrl+V in the grid. If every cell of the first row is text and the second row holds a number, the first row is a header and names unnamed columns. Each column hit gets its type from its values. Missing rows and columns are added. Formulas in the cells hit are removed. Locked columns in the block stay unchanged as with fill, the others are written; if the block hits only locked columns, the command is rejected. Returns the number of written columns and of rows without the header.",
+      "help": "Pastes a block as from the clipboard at a cell, like Ctrl+V in the grid. If every cell of the first row is text and the second row holds a number, the first row is a header and names unnamed columns. Each column hit gets its type from its values. Missing rows and columns are added. Formulas in the cells hit are removed. Locked columns in the block stay unchanged as with fill, the others are written; if the block hits only locked columns, the command is rejected. Returns the number of written columns and of rows without the header. Texts that do not fit the detected type of a column become empty or another value; losses then names the number of cells and the texts per column. Without losses nothing was lost.",
       "params": {
         "sheetId": "The id of the sheet, as read().sheets[].id names it.",
         "columnId": "The id of the column at the top left of the block, as read().columns[].id names it.",
         "startRow": "Zero-based row of the top left cell; the row count appends below the last row.",
         "rows": "The block as rows of cell texts, each row in column order, e.g. [[\"Length\", \"Site\"], [\"1.5\", \"A\"]]. Empty texts become empty cells.",
         "header": "false treats every row as data, true makes the first row the header; if omitted it is guessed.",
-        "command": "The command as one object with sheetId, columnId, startRow, rows and header."
+        "textColumns": "The numbers of the columns in the block, from 0, that become text, including the cells already in the column. A number without a column is an error.",
+        "command": "The command as one object with sheetId, columnId, startRow, rows, header and textColumns."
       }
     },
     "fillRange": {
@@ -393,6 +395,17 @@
       "help": "Returns the sheet list, the sheet id and the column headers; the rows come only on request via options.fields = ['rows'].",
       "params": {
         "options": "Optional: sheetId chooses the sheet (the first if omitted; reading does not switch), fields: ['rows'] returns the rows, rows: { from, to } trims them."
+      }
+    },
+    "pasteClipboard": {
+      "help": "Pastes a block like Ctrl+V in the grid. When texts do not fit the type of their column and would become empty or another value, it asks first and offers to take the column as text. pasteBlock writes without asking.",
+      "params": {
+        "sheetId": "The id of the sheet, as read().sheets[].id names it.",
+        "columnId": "The id of the column at the top left of the block, as read().columns[].id names it.",
+        "startRow": "Zero-based row of the top left cell; the row count appends below the last row.",
+        "rows": "The block as rows of cell texts, each row in column order, e.g. [[\"Length\", \"Site\"], [\"1.5\", \"A\"]]. Empty texts become empty cells.",
+        "header": "false treats every row as data, true makes the first row the header; if omitted it is guessed.",
+        "command": "The command as one object with sheetId, columnId, startRow, rows and header."
       }
     }
   }

@@ -214,5 +214,26 @@
         </template>
       </div>
     </div>
+
+    <div class="worksheet-loss" x-ref="lossForm">
+      <div class="dmike-popout-message" x-text="t('lossIntro')"></div>
+      <ul class="worksheet-loss__list">
+        <template x-for="row in state.lossDraft" :key="row.column">
+          <li class="worksheet-loss__row" :data-column="row.column">
+            <div class="worksheet-loss__head">
+              <span class="worksheet-loss__name" x-text="row.name"></span>
+              <span class="worksheet-loss__type" x-text="row.typeLabel"></span>
+              <label class="field-check worksheet-loss__choice">
+                <input type="checkbox" :checked="row.asText" :aria-label="lossAsTextLabel(row)" @change="onLossAsText($event, row)">
+                <span data-help-key="modules.worksheet.actions.pasteClipboard.help" x-text="t('lossAsText')"></span>
+              </label>
+            </div>
+            <div class="worksheet-loss__texts" x-show="!row.asText && row.lost" x-text="row.lost"></div>
+            <div class="worksheet-loss__texts" x-show="!row.asText && row.changed" x-text="row.changed"></div>
+            <div class="worksheet-loss__texts" x-show="row.asText" x-text="t('lossKept')"></div>
+          </li>
+        </template>
+      </ul>
+    </div>
   </div>
 </section>

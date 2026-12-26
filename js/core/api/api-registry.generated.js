@@ -12963,6 +12963,31 @@ export const API_REGISTRY = {
           }
         }
       },
+      "takeAsText": {
+        "target": "viewmodel",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "takeAsText",
+        "keysHelp": "actions.takeAsText.params",
+        "keys": {
+          "column": {
+            "type": "unknown",
+            "help": ""
+          },
+          "on": {
+            "type": "unknown",
+            "help": ""
+          }
+        }
+      },
       "importText": {
         "target": "asyncTask",
         "params": [
@@ -13045,6 +13070,11 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "textColumns": {
+        "type": "{ sheet: number, column: number, name: string }[]",
+        "help": "",
+        "bulk": false
+      },
       "activeParams": {
         "type": "object|null",
         "help": "",
@@ -13088,7 +13118,8 @@ export const API_REGISTRY = {
     "settable": [
       "file",
       "options",
-      "activeSheet"
+      "activeSheet",
+      "textColumns"
     ],
     "invariants": []
   },
@@ -38921,7 +38952,7 @@ export const API_REGISTRY = {
             "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
           }
         ],
-        "returns": "{ columns: number, rows: number }",
+        "returns": "{ columns: number, rows: number, losses?: { column: number, name: string, type: string, lost?: { count: number, texts: { text: string, count: number }[], more: number }, changed?: { count: number, texts: { text: string, value: string, count: number }[], more: number } }[] }",
         "help": "",
         "keysOf": "importCsv",
         "keysHelp": "actions.importCsv.params",
@@ -38933,6 +38964,11 @@ export const API_REGISTRY = {
           "csvText": {
             "type": "string",
             "help": ""
+          },
+          "textColumns": {
+            "type": "number[]",
+            "help": "",
+            "optional": true
           }
         }
       },
@@ -38946,7 +38982,7 @@ export const API_REGISTRY = {
             "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
           }
         ],
-        "returns": "{ columns: number, rows: number }",
+        "returns": "{ columns: number, rows: number, losses?: { column: number, name: string, type: string, lost?: { count: number, texts: { text: string, count: number }[], more: number }, changed?: { count: number, texts: { text: string, value: string, count: number }[], more: number } }[] }",
         "help": "",
         "keysOf": "pasteBlock",
         "keysHelp": "actions.pasteBlock.params",
@@ -38969,6 +39005,11 @@ export const API_REGISTRY = {
           },
           "header": {
             "type": "boolean",
+            "help": "",
+            "optional": true
+          },
+          "textColumns": {
+            "type": "number[]",
             "help": "",
             "optional": true
           }
@@ -39673,6 +39714,43 @@ export const API_REGISTRY = {
             "help": ""
           },
           "text": {
+            "type": "unknown",
+            "help": ""
+          }
+        }
+      },
+      "pasteClipboard": {
+        "target": "viewmodel",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "pasteClipboard",
+        "keysHelp": "actions.pasteClipboard.params",
+        "keys": {
+          "sheetId": {
+            "type": "unknown",
+            "help": ""
+          },
+          "columnId": {
+            "type": "unknown",
+            "help": ""
+          },
+          "startRow": {
+            "type": "unknown",
+            "help": ""
+          },
+          "rows": {
+            "type": "unknown",
+            "help": ""
+          },
+          "header": {
             "type": "unknown",
             "help": ""
           }

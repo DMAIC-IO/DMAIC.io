@@ -3,8 +3,9 @@
  *
  * Flüchtiger Zustand der Oberfläche, nicht gespeichert: Inline-Umbenennen
  * eines Reiters, Kontextmenü der Reiter, Exportmenü der Werkzeugleiste,
- * Entwurf des Formel-Editors samt offenem Funktionsmenü und die Zeilen der
- * Rollenbestätigung vor dem Diagrammvorschlag.
+ * Entwurf des Formel-Editors samt offenem Funktionsmenü, die Zeilen der
+ * Rollenbestätigung vor dem Diagrammvorschlag und die Spalten der Rückfrage
+ * vor einem Import oder Einfügen, bei dem Texte wegfallen.
  */
 import { defineState, text, number, boolean, object, list } from '../../../core/model.js';
 
@@ -47,5 +48,9 @@ export const UiState = defineState({
   roleDraft: list(object({
     columnId: text(), name: text(), type: text(), role: text(),
     options: list(object({ value: text(), label: text() })),
+  })),
+  /** Columns of an import or a paste whose type drops or changes texts, for the question before it. */
+  lossDraft: list(object({
+    column: number(), name: text(), typeLabel: text(), lost: text(), changed: text(), asText: boolean(),
   })),
 });

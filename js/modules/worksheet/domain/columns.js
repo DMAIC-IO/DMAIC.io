@@ -10,7 +10,7 @@
  *
  * Rein: kein DOM, kein i18n.
  */
-import { object, map, text, number, boolean, oneOf } from '../../../core/model.js';
+import { object, list, map, text, number, boolean, oneOf } from '../../../core/model.js';
 
 /**
  * Felder eines Spaltenkopfs; `meta` mit den Schlüsseln von `COLUMN_META_KEYS`.
@@ -40,6 +40,22 @@ export const COLUMN_SHAPE = Object.freeze({
     managedRef: text({ optional: true }),
     categoricalCoding: map(text(), number(), { optional: true }),
   }, { nullable: true }),
+});
+
+/**
+ * A column of an import or a paste whose type drops (`lost`) or changes
+ * (`changed`) texts; `column` is its position in the file or block, from 0.
+ */
+export const LOSS_SHAPE = Object.freeze({
+  column: number({ integer: true, min: 0 }),
+  name: text(),
+  type: text(),
+  lost: object({
+    count: number(), texts: list(object({ text: text(), count: number() })), more: number(),
+  }, { optional: true }),
+  changed: object({
+    count: number(), texts: list(object({ text: text(), value: text(), count: number() })), more: number(),
+  }, { optional: true }),
 });
 
 /**

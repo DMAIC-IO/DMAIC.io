@@ -60,7 +60,7 @@
           "type": "list",
           "items": [
             "CSV- oder TSV-Dateien lassen sich per Drag & Drop oder über den Importknopf laden.",
-            "Beim Import wird der Spaltentyp automatisch erkannt; bei Bedarf manuell korrigieren.",
+            "Beim Import und beim Einfügen wird der Spaltentyp automatisch erkannt. Passen Texte nicht dazu (etwa „n/a“ oder „<0,5“ in einer Zahlenspalte), nennt eine Rückfrage sie je Spalte; mit „Als Text übernehmen“ bleibt die Spalte, wie sie ist.",
             "Export als CSV oder XLSX über die Exportleiste — der gesamte aktive Sheet wird ausgegeben."
           ]
         },

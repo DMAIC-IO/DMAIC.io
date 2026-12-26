@@ -5,6 +5,7 @@
  */
 import { suite, test, assert, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { WorksheetModel } from '../../../js/modules/worksheet/domain/model.js';
+import { planCsv, planPaste } from '../../../js/modules/worksheet/domain/commands-cells.js';
 import { setCommandObserver, setHistoryMode, collectInverses } from '../../../js/core/model.js';
 import { recalcFormulas } from '../../../js/core/datagrid/table/formulas.js';
 import { schemaApiEntry } from '../../../js/core/api/api-schema.js';
@@ -553,6 +554,41 @@ suite('worksheet: importCsv', () => {
     assertDeepEqual(s.values(0), [24.5, -0.000012]);
   });
 
+  // Seven of nine cells are numbers: the column is numeric, "n/a" has no place in it.
+  const MIXED = `Nr;Wert\n${[1, 2, 3, 4, 5, 6, 7].map((n) => `${n};${n}`).join('\n')}\n8;n/a\n9;3 €\n`;
+  const LOSS = {
+    column: 1, name: 'Wert', type: 'numeric',
+    lost: { count: 1, texts: [{ text: 'n/a', count: 1 }], more: 0 },
+    changed: { count: 1, texts: [{ text: '3 €', value: '3', count: 1 }], more: 0 },
+  };
+
+  test('names the texts a number column drops or changes', () => {
+    const w = setup();
+    const r = roundTrip(w, { type: 'importCsv', sheetId: 's1', csvText: MIXED });
+    assertDeepEqual(r, { columns: 2, rows: 9, losses: [LOSS] });
+    assertDeepEqual(values(w, 1), [1, 2, 3, 4, 5, 6, 7, null, 3], 'the detected type still applies');
+  });
+
+  test('textColumns: the column keeps every cell as text, no loss', () => {
+    const w = setup();
+    const r = roundTrip(w, { type: 'importCsv', sheetId: 's1', csvText: MIXED, textColumns: [1] });
+    assertDeepEqual(r, { columns: 2, rows: 9 });
+    assertDeepEqual(sheet(w).columns.map((c) => c.type), ['numeric', 'text']);
+    assertDeepEqual(values(w, 1), ['1', '2', '3', '4', '5', '6', '7', 'n/a', '3 €']);
+  });
+
+  test('textColumns: a position without a column is rejected', () => {
+    const w = setup();
+    rejects(w, () => w.m.importCsv({ sheetId: 's1', csvText: MIXED, textColumns: [2] }), 'invalid textColumns 2; allowed: 0..1');
+  });
+
+  test('planCsv names the same losses and changes nothing', () => {
+    const w = setup();
+    const before = w.json();
+    assertDeepEqual(planCsv(sheet(w), { csvText: MIXED }).losses, [LOSS]);
+    assertEqual(w.json(), before);
+  });
+
   test('leerer Text: nichts geändert, { columns: 0, rows: 0 }', () => {
     const w = setup();
     const before = w.json();
@@ -662,6 +698,49 @@ suite('worksheet: pasteBlock (Verhalten aus importFromClipboard)', () => {
     w.m.pasteBlock({ sheetId: 's1', columnId: 'a', startRow: 0, rows: [['N'], ['x']], header: true });
     assertEqual(sheet(w).columns[0].name, 'N');
     assertEqual(values(w, 0)[0], 'x');
+  });
+
+  const FIVE = ['1', '2', '3', '4', '5'];
+
+  test('names the texts of the block that find no place in a number column', () => {
+    const w = setup({ cells: [[null, null, null], [null, null, null], [null, null, null]] });
+    const r = roundTrip(w, { type: 'pasteBlock', sheetId: 's1', columnId: 'b', startRow: 0, rows: [...FIVE, '<0,5', '007'].map((v) => [v, 'x']) });
+    assertDeepEqual(r, { columns: 2, rows: 7, losses: [{
+      column: 0, name: 'C2', type: 'numeric',
+      lost: { count: 1, texts: [{ text: '<0,5', count: 1 }], more: 0 },
+      changed: { count: 1, texts: [{ text: '007', value: '7', count: 1 }], more: 0 },
+    }] });
+  });
+
+  test('a text that was in the column before the paste is named too', () => {
+    const w = setup({ heads: [col('a', { name: 'Ort', type: 'text', role: 'categorical' })], cells: [['Halle 1', null, null]] });
+    const { losses } = w.m.pasteBlock({ sheetId: 's1', columnId: 'a', startRow: 1, rows: FIVE.map((v) => [v]) });
+    assertDeepEqual(losses.map((l) => [l.name, l.lost.texts]), [['Ort', [{ text: 'Halle 1', count: 1 }]]]);
+    assertEqual(values(w, 0)[0], null);
+  });
+
+  test('textColumns: the whole column becomes text, the cells before included', () => {
+    const w = setup({ heads: [col('a')], cells: [[1.5, 2, 3]] });
+    const r = roundTrip(w, { type: 'pasteBlock', sheetId: 's1', columnId: 'a', startRow: 3, rows: [...FIVE, 'n/a'].map((v) => [v]), textColumns: [0] });
+    assertDeepEqual(r, { columns: 1, rows: 6 });
+    assertEqual(sheet(w).columns[0].type, 'text');
+    assertDeepEqual(values(w, 0), ['1.5', '2', '3', ...FIVE, 'n/a']);
+  });
+
+  test('a formula with a text result is no loss: it is calculated again', () => {
+    const w = setup({ heads: [col('a'), col('b')], cells: [[1, 2, 3, 4, 5, 6], [null, null, null, null, null, null]], formulas: { b: { 5: '=CONCAT("Teil "; C1[2])' } } });
+    assertEqual(values(w, 1)[5], 'Teil 2');
+    const r = w.m.pasteBlock({ sheetId: 's1', columnId: 'b', startRow: 0, rows: FIVE.map((v) => [v]) });
+    assertDeepEqual(r, { columns: 1, rows: 5 });
+    assertEqual(values(w, 1)[5], 'Teil 2');
+  });
+
+  test('textColumns beyond the block is rejected; planPaste changes nothing', () => {
+    const w = setup();
+    rejects(w, () => w.m.pasteBlock({ sheetId: 's1', columnId: 'a', startRow: 0, rows: [['1']], textColumns: [1] }), 'invalid textColumns 1; allowed: 0..0');
+    const before = w.json();
+    assertEqual(planPaste(sheet(w), { columnId: 'a', startRow: 0, rows: [...FIVE, 'n/a'].map((v) => [v]) }).losses[0].lost.count, 1);
+    assertEqual(w.json(), before);
   });
 
   test('startRow hinter dem Blattende und unbekannte Spalte werden abgelehnt', () => {
