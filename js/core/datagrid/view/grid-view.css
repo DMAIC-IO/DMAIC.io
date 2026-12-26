@@ -8,6 +8,12 @@
   background: transparent;
 }
 
+/* Stands for the columns left or right of the drawn ones. */
+.datagrid__table--virtual tbody td.datagrid__col-spacer {
+  padding: 0;
+  border-right: 0;
+}
+
 .datagrid__table--virtual tbody tr[data-pool] {
   height: var(--datagrid-row-height);
 }

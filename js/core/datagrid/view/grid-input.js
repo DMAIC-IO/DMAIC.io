@@ -287,12 +287,13 @@ export function createGridInput(view, {
     const fullWidth = rng && rng.c0 === 0 && rng.c1 === nCols() - 1;
     for (const tr of el.querySelectorAll('tbody tr[data-pool]')) {
       if (tr.hidden) continue;
-      const cells = tr.children;
+      const cells = /** @type {HTMLElement[]} */ ([...tr.children]);
       const r = Number(cells[0].dataset.rowIdx);
       cells[0].classList.toggle('row-header-selected', Boolean(fullWidth && r >= rng.r0 && r <= rng.r1));
       for (let i = 1; i < cells.length; i++) {
-        const c = i - 1;
         const td = cells[i];
+        if (td.dataset.colIdx === undefined) continue; // stands for columns that are not drawn
+        const c = Number(td.dataset.colIdx);
         td.classList.toggle('cell-selected', S.contains(sel, c, r));
         td.classList.toggle('cell-active', Boolean(sel && sel.activeCol === c && sel.activeRow === r));
         td.classList.toggle('col-hover', hoverCol === c);
