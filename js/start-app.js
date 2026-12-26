@@ -222,7 +222,10 @@ export async function startApp({ createExtensions, registerOfflineWorker = true 
   eventBus.on('state:saved', () => _updateTitle(stateManager));
   _updateTitle(stateManager);
 
-  // App is interactive — remove the pre-JS loading overlay.
+  // The initial tab starts mounting asynchronously. Reveal it once its
+  // resources and saved state are ready.
+  const initialInstanceId = workspace.getActiveInstanceId();
+  if (initialInstanceId) await workspace.whenInstanceReady(initialInstanceId);
   document.getElementById('app-loading')?.remove();
   const registration = registerOfflineWorker ? registerServiceWorker() : Promise.resolve(null);
   void registration.then(waitForOfflineWorker).then(async (offlineWorkerReady) => {
