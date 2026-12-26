@@ -26,9 +26,10 @@ import { findQuestion } from '../domain/conditions.js';
 import { legacyResponses } from '../domain/answers.js';
 import { worksheetColumnsFor, worksheetStrings } from '../domain/handover/worksheet.js';
 import { vocStack, openTexts } from '../domain/handover/voc.js';
+import { planKanoNodes } from '../domain/handover/kano-nodes.js';
 import { kanoOwnEntries, kanoLegacyEntries, kanoStack } from '../domain/handover/kano.js';
 import {
-  KANO_FIELDS, HTML_TYPE, plain, buildFile, buildAllFiles, failure, send, resultOf, kanoQuestionIds, snapshot, titleOf,
+  KANO_FIELDS, HTML_TYPE, plain, buildFile, buildAllFiles, failure, readTrees, send, resultOf, kanoQuestionIds, snapshot, titleOf,
 } from './tasks.js';
 import { reportDocument, reportFileName } from './report.js';
 import { outlineView } from './outline.js';
@@ -198,7 +199,9 @@ export default createModule({
       /**
        * A Kano question with all responses, filter aside, to its chosen Kano
        * instance or to a new one in this phase. Only what came from this
-       * question is replaced. Order: Kano is read, then the write stack.
+       * question is replaced. Rows from the VoC tree keep their node
+       * (domain/handover/kano-nodes.js). Order: Kano is read, then the trees if
+       * there are such rows, then the write stack.
        * @param {{ questionId: string }} args @param {{ signal: AbortSignal }} ctl
        * @returns {Promise<{ instanceId: string|null }>}
        * @throws {Error} if the question is no Kano question
@@ -214,6 +217,8 @@ export default createModule({
         const labels = responses.map((_r, i) => this.t('respondentLabel', { n: i + 1 }));
         const failed = this.t('handoverFailed');
         const done = this.t('kanoHandedOver');
+        const reportUnlinked = (/** @type {number} */ n) => this.t('kanoUnlinked', { n });
+        const markers = (data.transfers.vocTree.nodes ?? []).filter((/** @type {any} */ m) => m.questionId === questionId);
         const notifyFail = { signal, notify: services.notify };
 
         const surveys = services.instances.list({ modules: ['survey-builder'] });
@@ -251,17 +256,21 @@ export default createModule({
             throw failure(failed, 'handOverToKano', err, notifyFail);
           }
         }
+        const trees = markers.length > 0 ? await readTrees(services, 'handOverToKano', failed, signal) : [];
         let stack;
+        let nodes;
         try {
+          nodes = planKanoNodes({ question, markers, trees, kanoRead, ownItemIds: own.itemIds });
           stack = kanoStack({
             kanoId, phase, kanoRead, question, responses, recipients: data.recipients, anonymous: data.survey.anonymous,
-            respondentLabel: (n) => labels[n - 1] ?? '', surveyInstanceId: instanceId, own,
+            respondentLabel: (n) => labels[n - 1] ?? '', surveyInstanceId: instanceId, own, nodes,
           });
         } catch (err) {
           throw failure(failed, 'handOverToKano', err, notifyFail);
         }
         const res = await send(services, stack, 'handOverToKano', failed, signal);
-        services.notify(done, 'success');
+        if (nodes.unlinked > 0) services.notify(`${done} ${reportUnlinked(nodes.unlinked)}`, 'warning');
+        else services.notify(done, 'success');
         return { instanceId: kanoId ?? resultOf(res, 'kano')?.instanceId ?? null };
       },
     }),

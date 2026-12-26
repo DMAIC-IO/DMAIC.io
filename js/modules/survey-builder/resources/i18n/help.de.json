@@ -34,7 +34,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "content": "Zuerst die Frage klären, die die Befragung beantworten soll, dann die Fragetypen wählen: Einfach- und Mehrfachauswahl für Zuordnungen, die Bewertungsmatrix (1 bis 5) für Zufriedenheit, die Kano-Frage für Anforderungen nach dem {{term:kano-fragebogen|Kano-Fragebogen}}, Freitext für alles, was sich nicht vorhersehen lässt. Die Zeilen einer Kano-Frage lassen sich mit „Aus VoC-Baum“ aus Bedürfnissen, Treibern oder Anforderungen übernehmen."
+          "content": "Zuerst die Frage klären, die die Befragung beantworten soll, dann die Fragetypen wählen: Einfach- und Mehrfachauswahl für Zuordnungen, die Bewertungsmatrix (1 bis 5) für Zufriedenheit, die Kano-Frage für Anforderungen nach dem {{term:kano-fragebogen|Kano-Fragebogen}}, Freitext für alles, was sich nicht vorhersehen lässt. Die Zeilen einer Kano-Frage lassen sich mit „Aus VoC-Baum“ aus Bedürfnissen, Treibern oder Anforderungen übernehmen; nach der Übergabe an das Kano-Modul steht die Kano-Kategorie am Knoten im Baum."
         },
         {
           "type": "paragraph",

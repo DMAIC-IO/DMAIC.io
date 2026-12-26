@@ -179,6 +179,7 @@
   "kanoExisting": "Kano instance {n}",
   "handOverKano": "Hand over to Kano module",
   "kanoHandedOver": "Kano question handed over to the Kano module",
+  "kanoUnlinked": "– rows from the VoC tree without a link: {n}. Their node is no longer in the tree, or the Kano analysis belongs to another tree or level.",
   "respondentLabel": "Respondent {n}",
   "toWorksheet": "As worksheet",
   "linkAnswers": "Link answers …",

@@ -522,7 +522,7 @@
       }
     },
     "handOverToKano": {
-      "help": "Hand over a Kano question with all its responses, without filter, to the chosen Kano instance or to a new one in this phase. A repeated hand-over replaces only what came from this question. If it fails midway, everything stays unchanged. Returns the Kano instance.",
+      "help": "Hand over a Kano question with all its responses, without filter, to the chosen Kano instance or to a new one in this phase. A repeated hand-over replaces only what came from this question. Rows from the VoC tree stay linked to their node, so the Kano category appears in the tree; this holds for the rows of one level, and only if the Kano analysis belongs to this tree and level or can be put on them. The message names rows without a link. If it fails midway, everything stays unchanged. Returns the Kano instance.",
       "cancel": {
         "help": "Cancels the hand-over; nothing half-done remains."
       },

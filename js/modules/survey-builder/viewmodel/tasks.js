@@ -152,6 +152,24 @@ export async function send(services, stack, where, failed, signal, notSaved = fa
 }
 
 /**
+ * The VoC trees of the project with their voices, read in one stack.
+ * @param {any} services @param {string} where name of the run @param {string} failed error text @param {AbortSignal} signal
+ * @returns {Promise<Array<{ instanceId: string, vocs: any[] }>>}
+ * @throws {Error} if a tree cannot be read
+ */
+export async function readTrees(services, where, failed, signal) {
+  const ids = services.instances.list({ modules: ['voc-ctx-tree'] }).map((/** @type {any} */ i) => i.instanceId);
+  if (ids.length === 0) return [];
+  const read = await send(services, ids.map((/** @type {string} */ instance) => (
+    { op: 'instance.call', module: 'voc-ctx-tree', instance, method: 'read', args: [{ fields: ['vocs'] }] })), where, failed, signal);
+  return ids.map((/** @type {string} */ instanceId, /** @type {number} */ i) => {
+    const vocs = read.results?.[i]?.result?.value?.vocs;
+    if (!Array.isArray(vocs)) throw failure(failed, where, new Error('the tree read gave no vocs'), { signal, notify: services.notify });
+    return { instanceId, vocs };
+  });
+}
+
+/**
  * @param {any} res answer of a stack @param {string} id id of a step
  * @returns {any} the result of that step
  */

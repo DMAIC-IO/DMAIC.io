@@ -34,7 +34,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "content": "First settle the question the survey has to answer, then pick the question types: single and multiple choice for classification, the rating matrix (1 to 5) for satisfaction, the Kano question for requirements following the {{term:kano-fragebogen|Kano questionnaire}}, free text for everything that cannot be foreseen. The rows of a Kano question can be taken from needs, drivers or requirements with \"From VoC tree\"."
+          "content": "First settle the question the survey has to answer, then pick the question types: single and multiple choice for classification, the rating matrix (1 to 5) for satisfaction, the Kano question for requirements following the {{term:kano-fragebogen|Kano questionnaire}}, free text for everything that cannot be foreseen. The rows of a Kano question can be taken from needs, drivers or requirements with \"From VoC tree\"; after the hand-over to the Kano module the Kano category stands at the node in the tree."
         },
         {
           "type": "paragraph",

@@ -49,9 +49,9 @@ function remembered() {
 /**
  * The stand-in of the instances service.
  * @param {{ kano?: any[], trees?: any[], surveys?: any[], reads?: Record<string, any>, readErrors?: Record<string, Error>,
- *   kanoRead?: any, failWrite?: boolean }} [opts] `readErrors`: what `read` of an instance throws
+ *   kanoRead?: any, treeRead?: any, failWrite?: boolean }} [opts] `readErrors`: what `read` of an instance throws
  */
-function fakeInstances({ kano = [], trees = [], surveys = [{ instanceId: INSTANCE, phase: 'define' }], reads = {}, readErrors = {}, kanoRead = KANO_READ, failWrite = false } = {}) {
+function fakeInstances({ kano = [], trees = [], surveys = [{ instanceId: INSTANCE, phase: 'define' }], reads = {}, readErrors = {}, kanoRead = KANO_READ, treeRead = { vocs: [] }, failWrite = false } = {}) {
   /** @type {any[]} */
   const log = [];
   /** @type {Record<string, any[]>} */
@@ -87,7 +87,7 @@ function fakeInstances({ kano = [], trees = [], surveys = [{ instanceId: INSTANC
       await flush();
       if (stack.length === 1 && stack[0].method === 'read') {
         hooks.onReadStack?.();
-        return { ok: true, results: [{ ok: true, id: null, result: { instanceId: stack[0].instance, method: 'read', value: copy(kanoRead) } }] };
+        return { ok: true, results: [{ ok: true, id: null, result: { instanceId: stack[0].instance, method: 'read', value: copy(stack[0].module === 'kano' ? kanoRead : treeRead) } }] };
       }
       if (failWrite) {
         return { ok: false, results: [{ ok: false, id: null, error: 'call_failed', message: 'unknown item it-own' }], rolledBack: true };
@@ -272,6 +272,36 @@ suite('survey-builder handover: Kano', () => {
     assertDeepEqual(transfer.args[0].instanceId, { $from: 'kano', path: 'instanceId' }, 'the references are for the new instance');
     assertEqual(target.method, 'setKanoTarget');
     assertDeepEqual(target.args[0], { questionId: 'q4', instanceId: { $from: 'kano', path: 'instanceId' } }, 'the target points at the new instance');
+  });
+
+  test('rows from the VoC tree: the tree is read before writing, the feature is linked, rows without a link are named', async () => {
+    const VOCS = [{ id: 'v1', text: 'Zu langsam', needs: [{ id: 'n1', text: 'Tempo', drivers: [] }] }];
+    const fromTree = (/** @type {string[]} */ nodeIds) => {
+      const state = remembered();
+      const { rows } = state.survey.sections.flatMap((/** @type {any} */ s) => s.questions).find((/** @type {any} */ q) => q.id === 'q4');
+      state.transfers.vocTree.nodes = nodeIds.map((nodeId, i) => ({ questionId: 'q4', rowId: rows[i].id, instanceId: 'T', nodeId, text: rows[i].text }));
+      return state;
+    };
+    // Only own features there, so the tree can be set.
+    const kanoRead = { ...KANO_READ, items: [KANO_READ.items[0]] };
+    const options = { kano: [{ instanceId: 'kano-1' }], trees: [{ instanceId: 'T' }], kanoRead, treeRead: { vocs: VOCS } };
+    const fake = fakeInstances(options);
+    const h = await mount(fromTree(['n1']), { instances: fake });
+    assertEqual((await start(h, 'handOverToKano', { questionId: 'q4' })).status, 'done');
+    assertDeepEqual(fake.stacks().map((s) => (s.length === 1 ? s[0].module : 'write')), ['kano', 'voc-ctx-tree', 'write']);
+    const call = (/** @type {string} */ method) => fake.stacks()[2].find((/** @type {any} */ a) => a.method === method)?.args[0];
+    assertDeepEqual(call('setSourceTree'), { instanceId: 'T' });
+    assertDeepEqual([call('setItems').items[0].nodeId, call('setItems').items[0].path], ['n1', 'Zu langsam']);
+    assertDeepEqual(h.notes, [[de('kanoHandedOver'), 'success']]);
+
+    const gone = await mount(fromTree(['deleted']), { instances: fakeInstances(options) });
+    await start(gone, 'handOverToKano', { questionId: 'q4' });
+    assertDeepEqual(gone.notes, [[`${de('kanoHandedOver')} ${de('kanoUnlinked', { n: 1 })}`, 'warning']]);
+
+    const broken = fakeInstances({ ...options, treeRead: {} });
+    const b = await mount(fromTree(['n1']), { instances: broken });
+    assertEqual((await start(b, 'handOverToKano', { questionId: 'q4' })).status, 'failed');
+    assertEqual(broken.stacks().length, 2, 'an unreadable tree: nothing is written');
   });
 
   test('a stack that fails: handoverFailed, own model unchanged', async () => {

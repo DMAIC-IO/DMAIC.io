@@ -179,6 +179,7 @@
   "kanoExisting": "Kano-Instanz {n}",
   "handOverKano": "An Kano-Modul übergeben",
   "kanoHandedOver": "Kano-Frage an das Kano-Modul übergeben",
+  "kanoUnlinked": "– Zeilen aus dem VoC-Baum ohne Verknüpfung: {n}. Ihr Knoten ist nicht mehr im Baum, oder die Kano-Analyse gehört zu einem anderen Baum oder einer anderen Ebene.",
   "respondentLabel": "Befragte {n}",
   "toWorksheet": "Als Worksheet",
   "linkAnswers": "Antworten verknüpfen …",

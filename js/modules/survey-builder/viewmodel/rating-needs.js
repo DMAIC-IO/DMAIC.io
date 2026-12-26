@@ -14,7 +14,7 @@ import { requireKnownId } from '../../../core/api/api-argcheck.js';
 import { documentOrder } from '../domain/conditions.js';
 import { planRatingNeeds, ratingNeedStack } from '../domain/handover/needs.js';
 import { countOutcomes } from '../domain/handover/links.js';
-import { failure, resultOf, send, snapshot, titleOf } from './tasks.js';
+import { readTrees, resultOf, send, snapshot, titleOf } from './tasks.js';
 
 /** @typedef {import('./results.js').Block} Block */
 
@@ -47,14 +47,7 @@ export const ratingNeedTasks = {
       const report = (/** @type {any} */ n) => this.t('needsDone', n);
       const reportKept = (/** @type {number} */ n) => this.t('needsKept', { n });
 
-      const treeIds = services.instances.list({ modules: ['voc-ctx-tree'] }).map((/** @type {any} */ i) => i.instanceId);
-      const read = treeIds.length === 0 ? null : await send(services, treeIds.map((/** @type {string} */ instance) => (
-        { op: 'instance.call', module: 'voc-ctx-tree', instance, method: 'read', args: [{ fields: ['vocs'] }] })), 'ratingToNeeds', failed, signal);
-      const trees = treeIds.map((/** @type {string} */ instanceId, /** @type {number} */ i) => {
-        const vocs = read.results?.[i]?.result?.value?.vocs;
-        if (!Array.isArray(vocs)) throw failure(failed, 'ratingToNeeds', new Error('the tree read gave no vocs'), { signal, notify: services.notify });
-        return { instanceId, vocs };
-      });
+      const trees = await readTrees(services, 'ratingToNeeds', failed, signal);
       const plan = planRatingNeeds({ question, rowIds, markers: data.transfers.vocTree.needs ?? [], trees });
       const stack = ratingNeedStack({ plan, source, surveyInstanceId });
       const res = stack.length > 0 ? await send(services, stack, 'ratingToNeeds', failed, signal, notSaved) : null;

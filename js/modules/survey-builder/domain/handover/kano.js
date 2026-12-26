@@ -10,6 +10,7 @@
  * `kanoLegacyEntries` die alten Einträge über Merkmalname und Befragtenname.
  */
 import { uid } from '../../../../core/uid.js';
+import { NO_NODES } from './kano-nodes.js';
 
 /**
  * @typedef {string|{ $from: string, path: string }} Ref
@@ -112,18 +113,24 @@ function onScale(v, max) {
  * je Antwortendem eine Befragte samt Antworten, zuletzt die eigenen
  * Referenzen für die Zielinstanz und das Ziel selbst (bei neuer Instanz über
  * die Referenz auf `module.add`).
+ *
+ * Rows from the VoC tree are linked as `nodes` says (kano-nodes.js): tree and
+ * level are set once the own entries are gone. A feature Kano has for the
+ * node takes the answers; one of others stays theirs, one of an earlier
+ * hand-over is kept, with the answers others gave to it.
  * @param {{ kanoId: string|null, phase: string, kanoRead: KanoRead|null,
  *   question: { id: string, rows: ReadonlyArray<{ id: string, text: string }>, importance?: boolean },
  *   responses: ReadonlyArray<{ recipientId: string|null, answers: Record<string, any> }>,
  *   recipients: ReadonlyArray<{ id: string, name: string }>, anonymous: boolean,
  *   respondentLabel: (n: number) => string, surveyInstanceId: string,
- *   own: { itemIds: ReadonlyArray<string>, respondentIds: ReadonlyArray<string> } }} input
+ *   own: { itemIds: ReadonlyArray<string>, respondentIds: ReadonlyArray<string> },
+ *   nodes?: import('./kano-nodes.js').NodePlan }} input
  *   `kanoId` die Zielinstanz oder `null` für eine neue (in `phase`);
  *   `responses` in der früheren Form (`legacyResponses`)
  * @returns {Array<AddOp|CallOp|SetOp>}
  */
 export function kanoStack(input) {
-  const { kanoId, phase, kanoRead, question, responses, recipients, anonymous, respondentLabel, surveyInstanceId, own } = input;
+  const { kanoId, phase, kanoRead, question, responses, recipients, anonymous, respondentLabel, surveyInstanceId, own, nodes = NO_NODES } = input;
   /** @type {Array<AddOp|CallOp|SetOp>} */
   const stack = [];
   /** @type {Ref} */
@@ -135,20 +142,29 @@ export function kanoStack(input) {
 
   if (!kanoId) {
     stack.push({ op: 'module.add', id: 'kano', module: 'kano', phase });
-    call('setSourceTree', { instanceId: null });
+    call('setSourceTree', { instanceId: nodes.source?.instanceId ?? null });
     setImportance(Boolean(question.importance));
   } else if (question.importance) {
     setImportance(true);
   }
   for (const id of own.respondentIds) call('removeRespondent', { id });
-  for (const id of own.itemIds) call('removeItem', { id });
+  const links = [...nodes.links.values()];
+  for (const id of own.itemIds) if (!links.some((l) => l.ownItemId === id)) call('removeItem', { id });
+  if (kanoId && nodes.source && nodes.setTree) call('setSourceTree', { instanceId: nodes.source.instanceId });
+  if (nodes.source && nodes.setLevel) call('setSourceLevel', { level: nodes.source.level });
 
   const ownItems = new Set(own.itemIds);
   const foreign = (kanoRead?.items ?? []).filter((i) => !ownItems.has(i.id)).map((i) => ({
     id: i.id, nodeId: i.nodeId ?? null, label: i.label ?? '', path: i.path ?? '', missing: i.missing ?? false,
   }));
-  const itemIdByRow = new Map(question.rows.map((row) => [row.id, uid()]));
-  const fresh = question.rows.map((row) => ({ id: itemIdByRow.get(row.id), nodeId: null, label: row.text, path: '', missing: false }));
+  const itemIdByRow = new Map(question.rows.map((row) => {
+    const link = nodes.links.get(row.id);
+    return [row.id, link?.foreignItemId ?? link?.ownItemId ?? uid()];
+  }));
+  const fresh = question.rows.filter((row) => !nodes.links.get(row.id)?.foreignItemId).map((row) => {
+    const link = nodes.links.get(row.id);
+    return { id: itemIdByRow.get(row.id), nodeId: link?.nodeId ?? null, label: row.text, path: link?.path ?? '', missing: false };
+  });
   call('setItems', { items: [...foreign, ...fresh] });
 
   const answering = answeringRespondents({ question, responses, recipients, anonymous, respondentLabel });

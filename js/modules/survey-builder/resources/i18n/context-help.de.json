@@ -522,7 +522,7 @@
       }
     },
     "handOverToKano": {
-      "help": "Eine Kano-Frage mit allen Antworten, ohne Filter, an die gewählte Kano-Instanz übergeben oder an eine neue in dieser Phase. Eine wiederholte Übergabe ersetzt nur, was von dieser Frage kam. Scheitert sie mittendrin, bleibt alles unverändert. Liefert die Kano-Instanz.",
+      "help": "Eine Kano-Frage mit allen Antworten, ohne Filter, an die gewählte Kano-Instanz übergeben oder an eine neue in dieser Phase. Eine wiederholte Übergabe ersetzt nur, was von dieser Frage kam. Zeilen aus dem VoC-Baum bleiben mit ihrem Knoten verknüpft, die Kano-Kategorie erscheint dann im Baum; das gilt für die Zeilen einer Ebene, und nur, wenn die Kano-Analyse zu diesem Baum und dieser Ebene gehört oder sich darauf einstellen lässt. Zeilen ohne Verknüpfung nennt die Meldung. Scheitert sie mittendrin, bleibt alles unverändert. Liefert die Kano-Instanz.",
       "cancel": {
         "help": "Bricht die Übergabe ab; es entsteht nichts Halbes."
       },
