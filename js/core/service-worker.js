@@ -3,8 +3,8 @@
  *
  * The worker (built to sw.js next to index.html, scope = the deployment
  * directory) makes the app work offline after a reload. Without service
- * worker support — plain http on a non-localhost host, an old browser — the
- * app runs as before; the idle prefetches started in app.js still cover the
+ * worker support or after a failed installation, the idle prefetches
+ * started in start-app.js cover the
  * open page: chunks, module templates, styles, texts and handbooks of the
  * active language, references, example files and the module texts of the
  * other language. Not covered: videos and the Algorithm Lab's algorithm
@@ -54,4 +54,24 @@ export function registerServiceWorker({
       console.warn('[sw] registration failed:', err?.message ?? err);
       return null;
     });
+}
+
+/**
+ * Wait for the worker to finish installing and activating. Registration
+ * itself can succeed before precaching completes or fails.
+ * @param {ServiceWorkerRegistration|null} registration
+ * @returns {Promise<boolean>}
+ */
+export async function waitForOfflineWorker(registration) {
+  const worker = registration?.active ?? registration?.waiting ?? registration?.installing;
+  if (!worker) return false;
+  return new Promise((resolve) => {
+    const checkState = () => {
+      if (worker.state !== 'activated' && worker.state !== 'redundant') return;
+      worker.removeEventListener('statechange', checkState);
+      resolve(worker.state === 'activated');
+    };
+    worker.addEventListener('statechange', checkState);
+    checkState();
+  });
 }

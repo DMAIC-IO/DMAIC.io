@@ -15,7 +15,7 @@ import { ExportReminder }    from './core/export-reminder.js';
 import { notify }            from './core/notify.js';
 import { reportReadOnlyErrors } from './core/write-guard.js';
 import { setChunkErrorHandler, guardChunkRejections, prefetchChunks } from './core/chunks.js';
-import { registerServiceWorker } from './core/service-worker.js';
+import { registerServiceWorker, waitForOfflineWorker } from './core/service-worker.js';
 import Alpine from '@alpinejs/csp';
 import { buildFrame } from './frame/index.js';
 import { validateExtensionIds } from './frame/extensions.js';
@@ -224,27 +224,16 @@ export async function startApp({ createExtensions, registerOfflineWorker = true 
 
   // App is interactive — remove the pre-JS loading overlay.
   document.getElementById('app-loading')?.remove();
-  // Warm on idle, one stage after the other so the code comes first: every
-  // chunk; every module's template, stylesheet, texts and handbook of the
-  // active language plus its references (ModuleResources.prefetch); every
-  // example file (ExamplesRegistry.prefetch); last the module texts of the
-  // other languages (ModuleResources.prefetchTexts) — the core catalogs of
-  // both languages are loaded at boot already (kernel.js). Once all settled,
-  // the open page works offline even without a service worker, the help
-  // panel and a language switch included; a handbook not loaded in the new
-  // language is stood in for by the one at hand. The markers
-  // data-chunks-prefetched, data-module-resources-prefetched,
-  // data-examples-prefetched and data-module-texts-prefetched="1" only say
-  // all settled (failures included).
-  void prefetchChunks()
-    .then(() => moduleResources.prefetch())
-    .then(() => examplesRegistry.prefetch())
-    .then(() => moduleResources.prefetchTexts(
-      i18n.getLoadedLanguages().filter((lang) => lang !== i18n.getLanguage())));
-  // Offline after a reload: the worker precaches every runtime file. Until its
-  // install finishes — or where there is no worker (plain http on a foreign
-  // host, an old browser) — the prefetches above cover the open page.
-  if (registerOfflineWorker) registerServiceWorker();
+  const registration = registerOfflineWorker ? registerServiceWorker() : Promise.resolve(null);
+  void registration.then(waitForOfflineWorker).then(async (offlineWorkerReady) => {
+    if (offlineWorkerReady) return;
+    // Keep the open tab usable offline if no worker could precache the app.
+    await prefetchChunks();
+    await moduleResources.prefetch();
+    await examplesRegistry.prefetch();
+    await moduleResources.prefetchTexts(
+      i18n.getLoadedLanguages().filter((lang) => lang !== i18n.getLanguage()));
+  });
 
   console.log(`Qprovement v${VERSION} ready.`);
 }

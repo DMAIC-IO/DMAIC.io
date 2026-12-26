@@ -1,5 +1,5 @@
 import { suite, test, assert, assertEqual, assertDeepEqual } from '../test-utils.js';
-import { registerServiceWorker } from '../../js/core/service-worker.js';
+import { registerServiceWorker, waitForOfflineWorker } from '../../js/core/service-worker.js';
 
 /** Run `fn` with console.warn captured; returns the warnings. */
 async function captureWarnings(fn) {
@@ -60,4 +60,32 @@ suite('registerServiceWorker', () => {
     assertEqual(warned.length, 1);
     assert(warned[0].startsWith('[sw]'), `prefixed warning: ${warned[0]}`);
   });
+});
+
+suite('waitForOfflineWorker', () => {
+  test('allows fallback when no worker was registered', async () => {
+    assertEqual(await waitForOfflineWorker(null), false);
+  });
+
+  test('keeps using an activated worker during an update', async () => {
+    const active = Object.assign(new EventTarget(), { state: 'activated' });
+    const installing = Object.assign(new EventTarget(), { state: 'installing' });
+    assertEqual(await waitForOfflineWorker({ active, installing }), true);
+  });
+
+  for (const [state, expected] of [['activated', true], ['redundant', false]]) {
+    test(`waits for installation to end as ${state}`, async () => {
+      const installing = Object.assign(new EventTarget(), { state: 'installing' });
+      let settled = false;
+      const ready = waitForOfflineWorker({ installing }).then((result) => {
+        settled = true;
+        return result;
+      });
+      await Promise.resolve();
+      assertEqual(settled, false);
+      installing.state = state;
+      installing.dispatchEvent(new Event('statechange'));
+      assertEqual(await ready, expected);
+    });
+  }
 });
