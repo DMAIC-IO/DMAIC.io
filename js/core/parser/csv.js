@@ -139,8 +139,9 @@ function emptyError() {
  * Liest CSV-Text.
  *
  * @param {string} text
- * @param {{ delimiter?: string, hasHeader?: boolean|'auto', skipRows?: number, filename?: string }} [opts]
+ * @param {{ delimiter?: string, hasHeader?: boolean|'auto', skipRows?: number, filename?: string, detectTypes?: boolean }} [opts]
  *   `delimiter`: `auto`, `comma`, `semicolon`, `tab`, `pipe` oder ein Zeichen;
+ *   `detectTypes: false` lässt jede Zelle, wie sie in der Datei steht (Spaltentyp `text`);
  *   `hasHeader`: `'auto'` wertet die erste Zeile aus (Kopf, wenn nicht alle Felder Zahlen sind und Daten folgen)
  * @returns {{ format: 'csv', sheets: Array<{ name: string, rowCount: number, columns: Array<{ name: string, shortName: string, type: string, values: any[], format: object }> }> }}
  * @throws {Error} mit `code: 'errCsvEmpty'`, wenn keine Datensätze übrig bleiben
@@ -171,7 +172,7 @@ export function parseCsvText(text, opts = {}) {
       const v = c < r.length ? r[c].trim() : '';
       return v === '' ? null : v;
     });
-    const detected = detectColumnType(raw) ?? { type: 'text', values: raw, format: {} };
+    const detected = (opts.detectTypes === false ? null : detectColumnType(raw)) ?? { type: 'text', values: raw, format: {} };
     columns.push({
       name: header ? (header[c] || '').trim() : '',
       shortName: `C${c + 1}`,
@@ -188,7 +189,7 @@ export function parseCsvText(text, opts = {}) {
  * UTF-8 zurück), entfernt das BOM und ruft `parseCsvText`.
  *
  * @param {ArrayBuffer} buffer
- * @param {{ encoding?: string, delimiter?: string, hasHeader?: boolean|'auto', skipRows?: number, filename?: string }} [opts]
+ * @param {{ encoding?: string, delimiter?: string, hasHeader?: boolean|'auto', skipRows?: number, filename?: string, detectTypes?: boolean }} [opts]
  * @returns {Promise<ReturnType<typeof parseCsvText>>}
  */
 export async function parseCsv(buffer, opts = {}) {

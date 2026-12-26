@@ -61,6 +61,10 @@
         },
         {
           "type": "paragraph",
+          "content": "Antworten aus einer Online-Umfrage lassen sich über „Antworten importieren“ aus einer CSV-, Excel- oder ODS-Datei übernehmen: eine Zeile je Befragter, eine Spalte je Frage. Das Modul schlägt vor, welche Spalte zu welchem Merkmal und zu welcher der beiden Fragen gehört und welche der fünf Stufen ein Antworttext meint; beides lässt sich vor dem Import ändern. Fehlende Antworten und Texte, die zu keiner Stufe passen, werden gezählt und genannt, nicht geraten. Sollen die Items mit dem Baum verknüpft sein, werden sie zuerst aus dem Baum übernommen: Der Import ordnet die Spalten dann den vorhandenen Items gleichen Namens zu."
+        },
+        {
+          "type": "paragraph",
           "content": "Beide Fragen sind nötig, weil erst ihre Kombination die Kategorie ergibt. Eine einzelne Frage kann nicht unterscheiden, ob Zustimmung zu „das ist mir wichtig“ auf ein Basis-, Leistungs- oder Begeisterungsmerkmal zurückgeht — dieselbe hohe Wichtigkeit sieht bei allen dreien gleich aus. Erst das Antwortpaar, nachgeschlagen in der klassischen Kano-Auswertungstabelle, trennt die sechs Kategorien."
         },
         {
@@ -117,6 +121,11 @@
           "type": "definition",
           "term": "Basismerkmale nach CS abwerten",
           "content": "Ein niedriger CS-Wert bei hohem DS bedeutet nicht „unwichtig“ — im Gegenteil, ein Fehlen dieser Anforderung kostet stark. Basismerkmale gehören trotzdem sichergestellt, auch wenn sie im Diagramm nicht durch hohes CS auffallen."
+        },
+        {
+          "type": "definition",
+          "term": "Dieselbe Datei zweimal importieren",
+          "content": "Wer schon da ist, erkennt das Modul am Namen. Fehlt in der Datei eine Spalte mit Namen oder Kennung, werden die Zeilen nummeriert — dann passt ein zweiter Import nur, wenn die Reihenfolge gleich geblieben ist. Vorgabe ist, vorhandene Befragte auszulassen; „ersetzen“ nennt vorher, wie viele Antworten sich ändern."
         }
       ]
     }

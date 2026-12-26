@@ -40,14 +40,20 @@
     <div class="dmike-split__output" data-ref="output">
       <div class="dmike-split__output-section-header">
         <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('captureTitle')"></span></div>
-        <button class="btn btn--sm btn--secondary kano__add-btn" type="button" data-ref="addRespondent"
-                x-command="addRespondent" :data-arg-name="nextRespondentName"
-                data-help-key="modules.kano.actions.addRespondent.help"
-                x-text="t('respondentAdd')"></button>
+        <div class="kano__capture-actions" data-ref="importDrop" x-file-drop="openImport" :data-file-drop-accept="importAccept">
+          <button class="btn btn--sm btn--secondary" type="button" data-ref="importAnswers" data-file-drop-open
+                  data-help-key="modules.kano.actions.importAnswers.help"
+                  :disabled="importBlocked !== null" :title="importBlocked"
+                  x-text="t('importButton')"></button>
+          <button class="btn btn--sm btn--secondary kano__add-btn" type="button" data-ref="addRespondent"
+                  x-command="addRespondent" :data-arg-name="nextRespondentName"
+                  data-help-key="modules.kano.actions.addRespondent.help"
+                  x-text="t('respondentAdd')"></button>
+        </div>
       </div>
 
       <!-- data-help-key="" am Tablist ist gewollt: die Hilfe hängt am Reiternamen (fields.activeRespondentId). -->
-      <div class="dmike-tabs" data-ref="respondentTabs" role="tablist" x-tablist
+      <div class="dmike-tabs kano__tabs" data-ref="respondentTabs" role="tablist" x-tablist
            x-set="model.activeRespondentId" data-help-key="">
         <template x-for="r in model.respondents" :key="r.id">
           <span class="kano__tab-wrap dmike-del-btn-host">
@@ -221,6 +227,137 @@
           <span class="kano__chart-legend-cat" x-text="t('quadrantM')"></span>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Form of the import dialog: kept hidden here, lent to the dialog service. The x-if keeps the scope of the
+       module for rows that come into being while the dialog holds the form. -->
+  <div hidden>
+    <div x-ref="importForm" data-ref="importForm">
+      <template x-if="state.importRev > 0">
+        <div class="kano__import">
+          <p class="kano__import-hint" x-text="t('importHint', { file: state.importFile })"></p>
+          <div class="kano__import-top">
+            <label class="kano__import-field" x-show="hasImportSheets">
+              <span data-help-key="modules.kano.actions.importAnswers.help" x-text="t('importSheet')"></span>
+              <select class="field" data-ref="importSheet" @change="importSheetChanged($event)">
+                <template x-for="(name, i) in state.importSheets" :key="i">
+                  <option :value="i" :selected="isImportSheet(i)" x-text="name"></option>
+                </template>
+              </select>
+            </label>
+            <label class="kano__import-field">
+              <span data-help-key="modules.kano.actions.importAnswers.params.respondents" x-text="t('importRespondent')"></span>
+              <select class="field" data-ref="importRespondent" @change="respondentColumnChanged($event)">
+                <option value="" x-text="t('importRespondentNone')"></option>
+                <template x-for="c in state.importColumns" :key="c.index">
+                  <option :value="c.index" :selected="isRespondentColumn(c.index)" x-text="c.name"></option>
+                </template>
+              </select>
+            </label>
+          </div>
+
+          <section class="kano__import-section">
+            <h3 class="kano__import-title" x-text="t('importColumnsTitle')"></h3>
+            <div class="dmike-infobox dmike-infobox--warn" data-ref="importGuessed" x-show="state.importGuessed" x-text="t('importGuessed')"></div>
+            <div class="kano__import-scroll">
+              <table class="kano__import-table kano__import-features" data-ref="importFeatures">
+                <thead>
+                  <tr>
+                    <th><span data-help-key="modules.kano.actions.importAnswers.params.items" x-text="t('colItem')"></span></th>
+                    <th><span data-help-key="modules.kano.types.AnswerField.f" x-text="t('importPresent')"></span></th>
+                    <th><span data-help-key="modules.kano.types.AnswerField.d" x-text="t('importAbsent')"></span></th>
+                    <th><span data-help-key="modules.kano.types.AnswerField.w" x-text="t('colImportance')"></span></th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template x-for="(row, i) in state.importFeatures" :key="row.key">
+                    <tr>
+                      <td>
+                        <span x-show="!isNewFeature(row)" x-text="row.label"></span>
+                        <input class="field" type="text" data-ref="importLabel" x-show="isNewFeature(row)" :value="row.label"
+                               :aria-label="t('importNewFeature')" :placeholder="t('importNewFeature')" @input="featureRenamed(row, $event)">
+                        <span class="kano__import-problem" role="status" data-ref="importProblem" x-text="importProblem(i)"></span>
+                      </td>
+                      <template x-for="q in importQuestions" :key="q">
+                        <td>
+                          <select class="field kano__import-column" :data-question="q" :aria-label="importColumnLabel(row, q)" :title="importColumnName(row, q)"
+                                  @change="featureColumnChanged(row, q, $event)">
+                            <option value="" x-text="t('importNoColumn')"></option>
+                            <template x-for="c in state.importColumns" :key="c.index">
+                              <option :value="c.index" :selected="isFeatureColumn(row, q, c.index)" x-text="c.name"></option>
+                            </template>
+                          </select>
+                        </td>
+                      </template>
+                      <td class="dmike-del-btn-host">
+                        <button class="dmike-del-btn" type="button" x-show="isNewFeature(row)" :title="t('importRemoveFeature')"
+                                @click="removeImportFeature(row)"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
+                      </td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+            <button class="btn btn--sm btn--secondary" type="button" data-ref="importAddFeature" @click="addImportFeature()">
+              <span class="icon icon--sm" data-icon="action.add" aria-hidden="true"></span><span x-text="t('importAddFeature')"></span>
+            </button>
+          </section>
+
+          <section class="kano__import-section" x-show="hasImportTexts">
+            <h3 class="kano__import-title" x-text="t('importTextsTitle')"></h3>
+            <div class="kano__import-scroll">
+              <table class="kano__import-table" data-ref="importTexts">
+                <thead>
+                  <tr>
+                    <th><span data-help-key="modules.kano.actions.importAnswers.params.respondents" x-text="t('importText')"></span></th>
+                    <th><span data-help-key="modules.kano.actions.importAnswers.params.respondents" x-text="t('importCount')"></span></th>
+                    <th><span data-help-key="modules.kano.types.AnswerField.f" x-text="t('importLevel')"></span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template x-for="x in state.importTexts" :key="x.key">
+                    <tr>
+                      <td x-text="x.text"></td>
+                      <td x-text="x.count"></td>
+                      <td>
+                        <select class="field" :aria-label="importLevelLabel(x)" @change="textLevelChanged(x, $event)">
+                          <option value="" x-text="t('importNoLevel')"></option>
+                          <template x-for="n in importLevels" :key="n">
+                            <option :value="n" :selected="isTextLevel(x, n)" x-text="importLevelText(n)"></option>
+                          </template>
+                        </select>
+                      </td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="kano__import-section" data-ref="importExisting" x-show="hasKnownRespondents">
+            <h3 class="kano__import-title"><span data-help-key="modules.kano.actions.importAnswers.params.existing" x-text="t('importExisting')"></span></h3>
+            <div class="field-checks" role="radiogroup" :aria-label="t('importExisting')">
+              <template x-for="m in importModes" :key="m">
+                <label class="field-check" data-help-key="">
+                  <input type="radio" :name="importModeGroup" :value="m" :checked="isImportMode(m)" @change="chooseImportMode(m)">
+                  <span x-text="importModeLabel(m)"></span>
+                </label>
+              </template>
+            </div>
+          </section>
+
+          <section class="kano__import-section">
+            <h3 class="kano__import-title" x-text="t('importSummaryTitle')"></h3>
+            <div class="dmike-infobox dmike-infobox--warn" data-ref="importSeen" x-show="importSeenBefore" x-text="t('importSeen')"></div>
+            <ul class="kano__import-summary" data-ref="importSummary" aria-live="polite">
+              <template x-for="line in importSummary" :key="line"><li x-text="line"></li></template>
+            </ul>
+            <div class="dmike-infobox dmike-infobox--warn" data-ref="importStop" x-show="importStop" x-text="importStop"></div>
+          </section>
+        </div>
+      </template>
     </div>
   </div>
 </div>

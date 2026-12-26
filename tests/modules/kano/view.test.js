@@ -18,7 +18,10 @@ import { registerAsyncTaskDirectives } from '../../../js/core/async-task-directi
 import { WIDGETS } from '../../../js/widgets/registry.js';
 import { WIDGET_I18N } from '../../widget-i18n.js';
 import { formatNumber } from '../../../js/core/number-format.js';
+import { registerFileDropDirective } from '../../../js/core/file-drop-directive.js';
+import { fakeDialog } from '../../helpers/fake-dialog.js';
 import { withStoredWorksheetReader } from '../../helpers/worksheet-reader.js';
+import { ensureXLSX } from '../../../js/core/export-utils.js';
 import { runExport } from '../../../js/core/exporter.js';
 import mod from '../../../js/modules/kano/viewmodel/viewmodel.js';
 
@@ -48,6 +51,7 @@ async function prepare() {
     registerCommandDirectives(Alpine);
     registerFieldDirective(Alpine, { i18n: WIDGET_I18N, widgets: WIDGETS });
     registerWidgetDirective(Alpine, { i18n: WIDGET_I18N, widgets: WIDGETS });
+    registerFileDropDirective(Alpine);
     registerAsyncTaskDirectives(Alpine, { i18n: { t: (k, p) => (p ? `${k}${JSON.stringify(p)}` : k) } });
     if (!Alpine.version) Alpine.start();
     UI = await (await fetch(new URL(`../../../js/modules/${ID}/resources/i18n/ui.de.json`, import.meta.url), { cache: 'no-cache' })).json();
@@ -117,6 +121,7 @@ async function mount(model, { inst = INST, keep = false, w = world(), confirm = 
   const charts = [];
   const asked = [];
   const notes = [];
+  const dialog = fakeDialog();
   const chartManager = {
     create: async (el, type, config) => { const c = { el, type, config: { ...config } }; charts.push(c); return c; },
     update: (chart, config) => { Object.assign(chart.config, config); },
@@ -141,7 +146,7 @@ async function mount(model, { inst = INST, keep = false, w = world(), confirm = 
     eventBus: w.bus,
     chartManager,
     notify: (...a) => notes.push(a),
-    dialog: { confirm: async (o) => { asked.push(o); return confirm; } },
+    dialog: { form: dialog.form, confirm: async (o) => { asked.push(o); return confirm; } },
     theme: 'light',
     language: 'de',
   };
@@ -151,7 +156,7 @@ async function mount(model, { inst = INST, keep = false, w = world(), confirm = 
   await mod.init(container, context);
   await settle();
   return {
-    states, charts, chartEdits, container, asked, notes, w,
+    states, charts, chartEdits, container, asked, notes, dialog, w,
     vm: () => Alpine.$data(container.querySelector('[x-data]')),
     q: (sel) => container.querySelector(sel),
     qa: (sel) => [...container.querySelectorAll(sel)],
@@ -530,5 +535,150 @@ suite('kano: Viewmodel im Browser', () => {
     const noResp = await mount(filled({ respondents: [], answers: {}, activeRespondentId: null }));
     assertEqual(noResp.vm().captureTableExport(), null);
     unmountAll();
+  });
+});
+
+suite('kano: Antworten importieren', () => {
+  const FREUT = () => tr('scale1');
+  const EGAL = () => tr('scale3');
+  const STOERT = () => tr('scale5');
+  const csv = (rows, name = 'umfrage.csv') => new File([rows.map((r) => r.join(';')).join('\n')], name);
+  /** The file goes the way of the user: the hidden input of `x-file-drop`. */
+  async function drop(h, file) {
+    const input = h.q('[data-ref="importDrop"] input[type="file"]');
+    const data = new DataTransfer();
+    data.items.add(file);
+    input.files = data.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    await until(() => h.dialog.open !== null || h.notes.length > 0);
+  }
+  const inForm = (h, sel) => [...h.dialog.open.body.querySelectorAll(sel)];
+  const summary = (h) => inForm(h, '[data-ref="importSummary"] li').map(text);
+  const column = (h, row, q) => inForm(h, `[data-ref="importFeatures"] tbody tr:nth-of-type(${row + 1}) select[data-question="${q}"]`)[0];
+  const answers = (vm, name) => {
+    const { id } = vm.model.respondents.find((r) => r.name === name);
+    return vm.model.items.map((i) => { const a = vm.model.answers[id][i.id]; return a ? [a.f, a.d, a.w] : null; });
+  };
+  const rows = () => [
+    ['ID', 'Schnell (funktional)', 'Schnell (dysfunktional)', 'Neu (funktional)', 'Neu (dysfunktional)', 'Alter'],
+    ['P1', FREUT(), STOERT(), 'super', EGAL(), '30'],
+    ['Ben', FREUT(), '', EGAL(), EGAL(), '40'],
+  ];
+
+  test('proposal, changed level, preview and one history step', async () => {
+    const h = await mount(filled());
+    const vm = h.vm();
+    await drop(h, csv(rows()));
+    assertEqual(h.dialog.open.opts.size, 'wide');
+    await until(() => column(h, 2, 'f')?.value === '3');
+    assertDeepEqual([0, 1, 2].map((r) => ['f', 'd', 'w'].map((q) => column(h, r, q).value)), [['1', '2', ''], ['', '', ''], ['3', '4', '']]);
+    assertEqual(inForm(h, '[data-ref="importRespondent"]')[0].value, '0');
+    assertEqual(inForm(h, '[data-ref="importLabel"]').filter(shown)[0].value, 'Neu');
+    await until(() => summary(h).length === 4);
+    assertDeepEqual(summary(h), [
+      tr('importSumRespondents', { rows: 2, added: 1, known: 1 }), tr('importSumAnswers', { assigned: 6, missing: 1, unassignable: 1 }),
+      tr('importSumTexts', { list: '„super“ (1)' }), tr('importSumUnused', { list: 'Alter' }),
+    ]);
+    // The user says what the unknown text means.
+    const row = inForm(h, '[data-ref="importTexts"] tbody tr').find((r) => text(r.cells[0]) === 'super');
+    choose(row.querySelector('select'), '1');
+    await until(() => summary(h).includes(tr('importSumAnswers', { assigned: 7, missing: 1, unassignable: 0 })));
+    // Ben is there: left out unless the user says otherwise.
+    const [skip, replace] = inForm(h, '[data-ref="importExisting"] input[type="radio"]');
+    assertTrue(skip.checked);
+    replace.click();
+    await until(() => vm.state.importExisting === 'replace');
+    assertEqual(vm.model.items.length, 2, 'nothing written yet');
+    h.dialog.open.api.confirm();
+    await until(() => h.notes.length > 0);
+    assertDeepEqual(vm.model.items.map((i) => [i.label, i.nodeId]), [['Schnell', 'n1'], ['Günstig', 'n2'], ['Neu', null]]);
+    assertDeepEqual(vm.model.respondents.map((r) => r.name), ['Ada', 'Ben', 'P1']);
+    assertDeepEqual([answers(vm, 'P1'), answers(vm, 'Ben')], [[[1, 5, null], null, [1, 3, null]], [[1, null, null], null, [3, 3, null]]]);
+    assertDeepEqual(h.notes, [[`${tr('importDone', { added: 1, replaced: 1, skipped: 0, itemsAdded: 1 })} ${tr('importDoneLost', { missing: 1, unassignable: 0 })}`, 'warning']]);
+    assertTrue(mod.historyStep('undo'));
+    await until(() => vm.model.items.length === 2);
+    assertDeepEqual([vm.model.respondents.length, mod.historyCan('undo')], [2, false]);
+  });
+
+  test('one question without a column, a name that exists: the dialog says so and stays open', async () => {
+    const h = await mount(filled());
+    const vm = h.vm();
+    await drop(h, csv(rows()));
+    await until(() => column(h, 2, 'd')?.value === '4');
+    choose(column(h, 2, 'd'), '');
+    const problem = () => text(inForm(h, '[data-ref="importProblem"]')[2]);
+    await until(() => problem() === tr('importIncomplete'));
+    h.dialog.open.api.confirm();
+    assertTrue(h.dialog.open !== null, 'still open');
+    assertDeepEqual(h.notes.at(-1), [tr('importHasProblems'), 'warning']);
+    choose(column(h, 2, 'd'), '4');
+    const label = inForm(h, '[data-ref="importLabel"]')[2];
+    label.value = 'günstig';
+    label.dispatchEvent(new Event('input', { bubbles: true }));
+    await until(() => problem() === tr('importSameName'));
+    // Without the new feature the rest can be taken over.
+    inForm(h, '[data-ref="importFeatures"] tbody tr')[2].querySelector('.dmike-del-btn').click();
+    await until(() => inForm(h, '[data-ref="importFeatures"] tbody tr').length === 2);
+    await until(() => !shown(inForm(h, '[data-ref="importStop"]')[0]));
+    h.dialog.open.api.cancel();
+    await until(() => h.dialog.open === null);
+    assertDeepEqual([vm.model.items.length, vm.model.respondents.length, mod.historyCan('undo')], [2, 2, false]);
+  });
+
+  test('the same file again: nothing to take over; by hand with a further feature', async () => {
+    const h = await mount(null);
+    const vm = h.vm();
+    await drop(h, csv(rows()));
+    h.dialog.open.api.confirm();
+    await until(() => h.dialog.open === null);
+    const before = JSON.stringify(vm.model.toJSON());
+    h.notes.length = 0;
+    await drop(h, csv(rows()));
+    await until(() => shown(inForm(h, '[data-ref="importStop"]')[0]));
+    assertEqual(text(inForm(h, '[data-ref="importStop"]')[0]), tr('importNothing'));
+    h.dialog.open.api.confirm();
+    assertTrue(h.dialog.open !== null);
+    assertEqual(JSON.stringify(vm.model.toJSON()), before);
+    inForm(h, '[data-ref="importAddFeature"]')[0].click();
+    await until(() => inForm(h, '[data-ref="importFeatures"] tbody tr').length === 3);
+    h.dialog.open.api.cancel();
+  });
+
+  test('unmarked columns: the dialog says that their order was the only clue', async () => {
+    const h = await mount(null);
+    await drop(h, csv([['Chat', 'Chat 2'], [FREUT(), EGAL()]]));
+    await until(() => shown(inForm(h, '[data-ref="importGuessed"]')[0]));
+    assertDeepEqual(['f', 'd'].map((q) => column(h, 0, q).value), ['0', '1']);
+    h.dialog.open.api.cancel();
+  });
+
+  test('several sheets: a choice, each with its own proposal', async () => {
+    const XLSX = await ensureXLSX();
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Notiz'], ['x']]), 'Info');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Chat_f', 'Chat_d'], [1, 5], [2, 5]]), 'Antworten');
+    const h = await mount(null);
+    await drop(h, new File([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], 'umfrage.xlsx'));
+    const sheet = inForm(h, '[data-ref="importSheet"]')[0];
+    await until(() => sheet.options.length === 2);
+    assertEqual(inForm(h, '[data-ref="importFeatures"] tbody tr').length, 0);
+    choose(sheet, '1');
+    await until(() => column(h, 0, 'd')?.value === '1');
+    h.dialog.open.api.confirm();
+    await until(() => h.vm().model.respondents.length === 2);
+    assertDeepEqual(h.vm().model.respondents.map((r) => r.name), ['Zeile 1', 'Zeile 2']);
+    assertDeepEqual(answers(h.vm(), 'Zeile 2'), [[2, 5, null]]);
+  });
+
+  test('files that cannot be read or hold no answers: a notice, no dialog, nothing written', async () => {
+    for (const [file, key] of [
+      [new File(['{}'], 'a.json'), 'importUnsupported'], [new File([''], 'leer.csv'), 'importUnreadable'], [new File(['Chat_f;Chat_d\n'], 'kopf.csv'), 'importNoRows'],
+    ]) {
+      const h = await mount(filled());
+      await drop(h, file);
+      assertEqual(h.notes[0][0], tr(key, { file: file.name }));
+      assertEqual(h.dialog.open, null);
+      assertEqual(mod.historyCan('undo'), false);
+    }
   });
 });

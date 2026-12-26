@@ -67,6 +67,13 @@
  */
 
 /**
+ * @typedef {object} ImportAnswersCommand
+ * @property {{ id?: string, label?: string }[]} items
+ * @property {Array<{ name: string, answers: Array<{ f: number|null, d: number|null, w?: number|null }> }>} respondents
+ * @property {'skip'|'replace'|'add'} existing
+ */
+
+/**
  * @typedef {StateFields & StateView & {
  *   setSourceTree(cmd: SetSourceTreeCommand): void,
  *   setSourceLevel(cmd: SetSourceLevelCommand): void,
@@ -77,7 +84,8 @@
  *   renameRespondent(cmd: RenameRespondentCommand): void,
  *   removeRespondent(cmd: RemoveRespondentCommand): void,
  *   setAnswer(cmd: SetAnswerCommand): void,
- *   execute(cmd: ({ type: 'setSourceTree' } & SetSourceTreeCommand) | ({ type: 'setSourceLevel' } & SetSourceLevelCommand) | ({ type: 'syncItems' } & SyncItemsCommand) | ({ type: 'setItems' } & SetItemsCommand) | ({ type: 'removeItem' } & RemoveItemCommand) | ({ type: 'addRespondent' } & AddRespondentCommand) | ({ type: 'renameRespondent' } & RenameRespondentCommand) | ({ type: 'removeRespondent' } & RemoveRespondentCommand) | ({ type: 'setAnswer' } & SetAnswerCommand)): unknown,
+ *   importAnswers(cmd: ImportAnswersCommand): { itemsAdded: number, added: number, replaced: number, skipped: number },
+ *   execute(cmd: ({ type: 'setSourceTree' } & SetSourceTreeCommand) | ({ type: 'setSourceLevel' } & SetSourceLevelCommand) | ({ type: 'syncItems' } & SyncItemsCommand) | ({ type: 'setItems' } & SetItemsCommand) | ({ type: 'removeItem' } & RemoveItemCommand) | ({ type: 'addRespondent' } & AddRespondentCommand) | ({ type: 'renameRespondent' } & RenameRespondentCommand) | ({ type: 'removeRespondent' } & RemoveRespondentCommand) | ({ type: 'setAnswer' } & SetAnswerCommand) | ({ type: 'importAnswers' } & ImportAnswersCommand)): unknown,
  *   toJSON(): object,
  *   hasContent(): boolean,
  *   readonly context: import('../../../core/model.js').ModelContext,

@@ -20014,6 +20014,35 @@ export const API_REGISTRY = {
           }
         }
       },
+      "importAnswers": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "{ itemsAdded: number, added: number, replaced: number, skipped: number }",
+        "help": "",
+        "keysOf": "importAnswers",
+        "keysHelp": "actions.importAnswers.params",
+        "keys": {
+          "items": {
+            "type": "{ id?: string, label?: string }[]",
+            "help": ""
+          },
+          "respondents": {
+            "type": "Array<{ name: string, answers: Array<{ f: number|null, d: number|null, w?: number|null }> }>",
+            "help": ""
+          },
+          "existing": {
+            "type": "'skip'|'replace'|'add'",
+            "help": ""
+          }
+        }
+      },
       "applySync": {
         "target": "asyncTask",
         "params": [

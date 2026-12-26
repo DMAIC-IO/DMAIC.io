@@ -61,6 +61,10 @@
         },
         {
           "type": "paragraph",
+          "content": "Answers from an online survey can be taken over from a CSV, Excel or ODS file with “Import answers”: one row per respondent, one column per question. The module proposes which column belongs to which feature and to which of the two questions, and which of the five levels an answer text means; both can be changed before the import. Missing answers and texts that fit no level are counted and named, not guessed. If the items should be linked to the tree, pull them in from the tree first: the import then assigns the columns to the existing items of the same name."
+        },
+        {
+          "type": "paragraph",
           "content": "Both questions are needed because only their combination yields the category. A single question cannot tell whether agreeing with \"this matters to me\" reflects a must-be, performance, or attractive feature — the same high importance looks identical for all three. Only the answer pair, looked up in the classic Kano evaluation table, separates the six categories."
         },
         {
@@ -117,6 +121,11 @@
           "type": "definition",
           "term": "Downgrading must-be features by their CS value",
           "content": "A low CS combined with a high DS does not mean \"unimportant\" — quite the opposite, missing this requirement is costly. Must-be features still need to be secured even though they never stand out with a high CS in the chart."
+        },
+        {
+          "type": "definition",
+          "term": "Importing the same file twice",
+          "content": "The module recognizes by the name who is there already. If the file has no column with a name or an id, the rows are numbered — a second import then only fits if the order has stayed the same. The preset is to leave existing respondents out; “replace” says before how many answers change."
         }
       ]
     }

@@ -7,6 +7,16 @@
  * @property {boolean} unlinked
  * @property {string|null} renamingRespondentId
  * @property {string} renameDraft
+ * @property {string} importFile
+ * @property {string[]} importSheets
+ * @property {number} importSheet
+ * @property {{ index: number, name: string }[]} importColumns
+ * @property {number|null} importRespondent
+ * @property {Array<{ key: string, itemId: string|null, label: string, f: number|null, d: number|null, w: number|null }>} importFeatures
+ * @property {boolean} importGuessed
+ * @property {Array<{ key: string, text: string, count: number, level: number|null }>} importTexts
+ * @property {'skip'|'replace'|'add'} importExisting
+ * @property {number} importRev
  */
 
 /**

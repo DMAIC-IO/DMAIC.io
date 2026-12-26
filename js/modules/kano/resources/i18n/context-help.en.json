@@ -95,6 +95,15 @@
         "command": "The command as one object with respondentId, itemId, field and value."
       }
     },
+    "importAnswers": {
+      "help": "Takes over the answers of many respondents at once, for example from an online survey, in one history step; new features and respondents are created. The interface reads a CSV, Excel or ODS file with one row per respondent and one column per question, and shows before which column belongs to which feature and question and which level each answer text stands for; both can be changed. Missing answers and answers that cannot be assigned are counted and named. The file does not leave the browser. Over the API the caller does the assignment. Returns how many features and respondents were added, how many replaced and how many left out.",
+      "params": {
+        "items": "The features the answers belong to: an existing one by its id or a new one by its name. A new feature has no link to the tree. Each may occur only once; an unknown id and a new name that a feature has already are rejected.",
+        "respondents": "The respondents, each with a name and their answers. The name tells who is there already; each name may occur only once. There is one answer per feature, in the order of the features: the level from 1 to 5 for “present” and for “absent” and optionally the importance from 1 to 9; empty means no answer. An importance switches the third question on. A value off the scale is rejected.",
+        "existing": "What happens to respondents whose name exists already: leave them out (skip), replace their answers (replace) or add them again with a number at the name (add). Replacing keeps an old answer where the new one is empty.",
+        "command": "The command as one object with items, respondents and existing."
+      }
+    },
     "applySync": {
       "params": {
         "command": "The command as an empty object; it takes no input."

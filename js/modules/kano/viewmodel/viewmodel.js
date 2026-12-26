@@ -13,6 +13,7 @@
  *  - die Handler der Auswahlfelder (Baum, Ebene mit Rückfrage, Antworten)
  *    und das Umbenennen eines Reiters;
  *  - die Anzeige in der App-Sprache und die Konfiguration des Diagramms.
+ * Der Import von Antworten aus einer Datei steht in import.js.
  * Exporte: die Ergebnistabelle (CSV, XLSX) und das Diagramm (PNG, SVG).
  */
 import { createModule } from '../../../core/template-module.js';
@@ -32,6 +33,7 @@ import { resultTable } from '../domain/tables.js';
 import { toRows } from '../io/table.js';
 import { UiState } from './state.js';
 import { beforeLoadExample } from './example.js';
+import { importView } from './import.js';
 
 /** @typedef {import('../domain/evaluate.js').KanoEvaluation} KanoEvaluation */
 /** @typedef {import('../domain/evaluate.js').KanoRow} KanoRow */
@@ -120,8 +122,7 @@ export default createModule({
       },
     }),
   },
-  /** @type {import('./state.types.js').KanoViewFn} */
-  view(ctx) {
+  view: [importView, /** @type {import('./state.types.js').KanoViewFn} */ ((ctx) => {
     /** Zähler der Lesevorgänge: ein älterer überschreibt keinen neueren, nach `destroy` keiner. */
     let readSeq = 0;
     /** @type {(() => void)|null} */
@@ -415,5 +416,5 @@ export default createModule({
         };
       },
     };
-  },
+  })],
 });

@@ -218,3 +218,22 @@ suite('Parser — Formatregister', () => {
     assertEqual(get('mpx'), null);
   });
 });
+
+suite('Parser — detectTypes', () => {
+  // Mostly numbers and one text: type detection drops the text.
+  const rows = [['Antwort'], [1], [2], [5], ['keine Angabe']];
+  /** @type {Array<[string, (opts: object) => Promise<any>, any[]]>} */
+  const cases = [
+    ['CSV', async (opts) => parseCsv(buf(rows.map((r) => r.join(';')).join('\n')), opts), ['1', '2', '5', 'keine Angabe']],
+    ['XLSX', async (opts) => parseXlsx(await xlsxBuf(rows), opts), [1, 2, 5, 'keine Angabe']],
+  ];
+  for (const [name, parse, cells] of cases) {
+    test(`${name}: without the option as before, with false the cells stay`, async () => {
+      const [before] = (await parse({})).sheets[0].columns;
+      assertDeepEqual([before.name, before.type, before.values], ['Antwort', 'numeric', [1, 2, 5, null]]);
+      assertDeepEqual((await parse({ detectTypes: true })).sheets[0].columns, [before]);
+      const [raw] = (await parse({ detectTypes: false })).sheets[0].columns;
+      assertDeepEqual([raw.name, raw.type, raw.values], ['Antwort', 'text', cells]);
+    });
+  }
+});

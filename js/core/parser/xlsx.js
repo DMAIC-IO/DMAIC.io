@@ -35,7 +35,8 @@ function normalize(v) {
  * Parse an XLSX/XLSM/XLS/ODS file from an ArrayBuffer.
  *
  * @param {ArrayBuffer} buffer
- * @param {{hasHeader?:boolean}} [opts]
+ * @param {{hasHeader?:boolean, detectTypes?:boolean}} [opts]
+ *   `detectTypes: false` leaves every cell as SheetJS reads it (column type `text`)
  * @returns {Promise<import('./index.js').ParseResult>}
  */
 export async function parseXlsx(buffer, opts = {}) {
@@ -88,7 +89,7 @@ export async function parseXlsx(buffer, opts = {}) {
       const rawValues = dataRows.map((r) =>
         normalize(c < r.length ? r[c] : null)
       );
-      const detected = detectColumnType(rawValues) ?? { type: 'text', values: rawValues, format: {} };
+      const detected = (opts.detectTypes === false ? null : detectColumnType(rawValues)) ?? { type: 'text', values: rawValues, format: {} };
       columns.push({
         name: colName,
         shortName: `C${c + 1}`,
