@@ -28,9 +28,25 @@ import { readZip, bytesToText } from './zip.js';
 /**
  * Parse a Minitab .mpx file from an ArrayBuffer.
  * @param {ArrayBuffer} buffer
+ * @param {{ textColumns?: import('./column-types.js').TextColumn[] }} [opts] `textColumns`: columns taken as text
  * @returns {Promise<import('./index.js').ParseResult>}
  */
-export async function parseMpx(buffer) {
+export async function parseMpx(buffer, opts = {}) {
+  const parsed = await readMpx(buffer);
+  for (const { sheet, column, name } of opts.textColumns ?? []) {
+    const col = parsed.sheets[sheet]?.columns[column];
+    if (!col || (col.name || col.shortName) !== name || col.type === 'text') continue;
+    Object.assign(col, { detected: col.type, type: 'text', values: col.values.map(v => (v == null ? null : String(v))) });
+  }
+  return parsed;
+}
+
+/**
+ * The sheets of the file, with the column types it names.
+ * @param {ArrayBuffer} buffer
+ * @returns {Promise<import('./index.js').ParseResult>}
+ */
+async function readMpx(buffer) {
   let entries;
   try {
     entries = await readZip(buffer);

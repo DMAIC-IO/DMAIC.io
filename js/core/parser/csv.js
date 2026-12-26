@@ -3,12 +3,12 @@
  *
  * Zeilenenden werden vor dem Lesen vereinheitlicht, leere Datensätze
  * (ein einziges leeres Feld) entfallen, Textzellen sind getrimmt. Die
- * Spaltentypen bestimmt `detectColumnType`.
+ * Spaltentypen bestimmt `typeFileColumn`.
  */
 import { Papa } from '../vendor/papaparse.js';
 import { object, oneOf, boolean, number } from '../model.js';
 import { parseNumeric } from '../datagrid/datagrid-utils.js';
-import { detectColumnType } from './column-types.js';
+import { typeFileColumn } from './column-types.js';
 
 /** Schlüssel der Oberfläche → Trennzeichen. */
 const DELIMITER_MAP = { comma: ',', semicolon: ';', tab: '\t', pipe: '|' };
@@ -139,11 +139,12 @@ function emptyError() {
  * Liest CSV-Text.
  *
  * @param {string} text
- * @param {{ delimiter?: string, hasHeader?: boolean|'auto', skipRows?: number, filename?: string, detectTypes?: boolean }} [opts]
+ * @param {{ delimiter?: string, hasHeader?: boolean|'auto', skipRows?: number, filename?: string, detectTypes?: boolean, textColumns?: import('./column-types.js').TextColumn[] }} [opts]
  *   `delimiter`: `auto`, `comma`, `semicolon`, `tab`, `pipe` oder ein Zeichen;
  *   `detectTypes: false` lässt jede Zelle, wie sie in der Datei steht (Spaltentyp `text`);
+ *   `textColumns`: columns taken as text;
  *   `hasHeader`: `'auto'` wertet die erste Zeile aus (Kopf, wenn nicht alle Felder Zahlen sind und Daten folgen)
- * @returns {{ format: 'csv', sheets: Array<{ name: string, rowCount: number, columns: Array<{ name: string, shortName: string, type: string, values: any[], format: object }> }> }}
+ * @returns {{ format: 'csv', sheets: Array<{ name: string, rowCount: number, columns: Array<{ name: string, shortName: string } & import('./column-types.js').TypedColumn> }> }}
  * @throws {Error} mit `code: 'errCsvEmpty'`, wenn keine Datensätze übrig bleiben
  */
 export function parseCsvText(text, opts = {}) {
@@ -172,14 +173,9 @@ export function parseCsvText(text, opts = {}) {
       const v = c < r.length ? r[c].trim() : '';
       return v === '' ? null : v;
     });
-    const detected = (opts.detectTypes === false ? null : detectColumnType(raw)) ?? { type: 'text', values: raw, format: {} };
-    columns.push({
-      name: header ? (header[c] || '').trim() : '',
-      shortName: `C${c + 1}`,
-      type: detected.type,
-      values: detected.values,
-      format: detected.format,
-    });
+    const name = header ? (header[c] || '').trim() : '';
+    const shortName = `C${c + 1}`;
+    columns.push({ name, shortName, ...typeFileColumn(raw, { sheet: 0, column: c, name: name || shortName }, opts) });
   }
   return { format: 'csv', sheets: [{ name: basename(opts.filename), rowCount: data.length, columns }] };
 }
@@ -189,7 +185,7 @@ export function parseCsvText(text, opts = {}) {
  * UTF-8 zurück), entfernt das BOM und ruft `parseCsvText`.
  *
  * @param {ArrayBuffer} buffer
- * @param {{ encoding?: string, delimiter?: string, hasHeader?: boolean|'auto', skipRows?: number, filename?: string, detectTypes?: boolean }} [opts]
+ * @param {{ encoding?: string, delimiter?: string, hasHeader?: boolean|'auto', skipRows?: number, filename?: string, detectTypes?: boolean, textColumns?: import('./column-types.js').TextColumn[] }} [opts]
  * @returns {Promise<ReturnType<typeof parseCsvText>>}
  */
 export async function parseCsv(buffer, opts = {}) {

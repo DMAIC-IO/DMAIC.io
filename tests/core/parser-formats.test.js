@@ -237,3 +237,28 @@ suite('Parser — detectTypes', () => {
     });
   }
 });
+
+suite('Parser — texts that do not fit the type of their column', () => {
+  const cells = [1, 2, 3, 4, 5, 'keine Angabe'];
+  /** @type {Array<[string, (opts?: object) => Promise<any>]>} */
+  const cases = [
+    ['CSV', async (opts) => parseCsv(buf(['Wert', ...cells].join('\n')), opts)],
+    ['XLSX', async (opts) => parseXlsx(await xlsxBuf([['Wert'], ...cells.map((c) => [c])]), opts)],
+    ['JSON', async (opts) => parseJson(buf(JSON.stringify(cells.map((Wert) => ({ Wert })))), opts)],
+    ['AQDEF', async (opts) => parseAqdef(buf(['K0100 1', 'K2002/1 Wert', ...cells.map((c) => `K0001/1 ${c}`)].join('\n')), opts)],
+  ];
+  const lost = { count: 1, texts: [{ text: 'keine Angabe', count: 1 }], more: 0 };
+  for (const [name, parse] of cases) {
+    test(`${name}: counted, and kept when the column is taken as text`, async () => {
+      const [col] = (await parse()).sheets[0].columns;
+      assertDeepEqual([col.name, col.type, col.values, col.lost], ['Wert', 'numeric', [1, 2, 3, 4, 5, null], lost]);
+      const [text] = (await parse({ textColumns: [{ sheet: 0, column: 0, name: 'Wert' }] })).sheets[0].columns;
+      assertDeepEqual([text.type, text.values, text.detected, text.lost], ['text', cells.map(String), 'numeric', lost]);
+    });
+    test(`${name}: a choice for another column does not apply`, async () => {
+      for (const textColumns of [[{ sheet: 0, column: 0, name: 'Andere' }], [{ sheet: 1, column: 0, name: 'Wert' }], [{ sheet: 0, column: 1, name: 'Wert' }]]) {
+        assertEqual((await parse({ textColumns })).sheets[0].columns[0].type, 'numeric');
+      }
+    });
+  }
+});

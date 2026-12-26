@@ -30,7 +30,7 @@
  * Output: see `ParseResult` in index.js.
  */
 
-import { detectColumnType } from './column-types.js';
+import { typeFileColumn } from './column-types.js';
 
 /** Decode buffer with fallback. */
 function decode(buffer, encoding) {
@@ -88,7 +88,8 @@ function splitRow(line, delim) {
 
 /**
  * @param {ArrayBuffer} buffer
- * @param {{filename?:string, encoding?:string}} [opts]
+ * @param {{filename?:string, encoding?:string, detectTypes?:boolean, textColumns?:import('./column-types.js').TextColumn[]}} [opts]
+ *   `textColumns`: columns taken as text
  * @returns {Promise<import('./index.js').ParseResult>}
  */
 export async function parseAqdef(buffer, opts = {}) {
@@ -209,14 +210,7 @@ export async function parseAqdef(buffer, opts = {}) {
     const padded = c.values.length === maxLen
       ? c.values
       : c.values.concat(new Array(maxLen - c.values.length).fill(null));
-    const detected = detectColumnType(padded) ?? { type: 'text', values: padded, format: {} };
-    return {
-      name,
-      shortName: `C${colPos + 1}`,
-      type: detected.type,
-      values: detected.values,
-      format: detected.format,
-    };
+    return { name, shortName: `C${colPos + 1}`, ...typeFileColumn(padded, { sheet: 0, column: colPos, name }, opts) };
   });
 
   if (maxLen === 0) {

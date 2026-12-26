@@ -4,12 +4,12 @@
  * Reads spreadsheet files via SheetJS (core/vendor/xlsx.js).
  * Each sheet in the workbook becomes one entry in the output `sheets[]`,
  * preserving the sheet name from the source file. Column types (numeric/text)
- * come from `detectColumnType`; cells SheetJS reads as numbers enter it as numbers.
+ * come from `typeFileColumn`; cells SheetJS reads as numbers enter it as numbers.
  *
  * Output: see `ParseResult` in index.js.
  */
 
-import { detectColumnType } from './column-types.js';
+import { typeFileColumn } from './column-types.js';
 import { ensureXLSX } from '../export-utils.js';
 
 /** Format a JS Date in compact ISO; drop trailing midnight time. */
@@ -35,8 +35,9 @@ function normalize(v) {
  * Parse an XLSX/XLSM/XLS/ODS file from an ArrayBuffer.
  *
  * @param {ArrayBuffer} buffer
- * @param {{hasHeader?:boolean, detectTypes?:boolean}} [opts]
- *   `detectTypes: false` leaves every cell as SheetJS reads it (column type `text`)
+ * @param {{hasHeader?:boolean, detectTypes?:boolean, textColumns?:import('./column-types.js').TextColumn[]}} [opts]
+ *   `detectTypes: false` leaves every cell as SheetJS reads it (column type `text`);
+ *   `textColumns`: columns taken as text, `sheet` counts the sheets of the result
  * @returns {Promise<import('./index.js').ParseResult>}
  */
 export async function parseXlsx(buffer, opts = {}) {
@@ -89,14 +90,8 @@ export async function parseXlsx(buffer, opts = {}) {
       const rawValues = dataRows.map((r) =>
         normalize(c < r.length ? r[c] : null)
       );
-      const detected = (opts.detectTypes === false ? null : detectColumnType(rawValues)) ?? { type: 'text', values: rawValues, format: {} };
-      columns.push({
-        name: colName,
-        shortName: `C${c + 1}`,
-        type: detected.type,
-        values: detected.values,
-        format: detected.format,
-      });
+      const at = { sheet: sheets.length, column: c, name: colName };
+      columns.push({ name: colName, shortName: `C${c + 1}`, ...typeFileColumn(rawValues, at, opts) });
     }
 
     if (columns.length === 0) continue;
