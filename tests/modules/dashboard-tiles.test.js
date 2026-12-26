@@ -917,7 +917,7 @@ suite('dashboard tiles: zeg-timeline', () => {
 
   test('a stored legend edit beats the showLegend setting (tile-bound manager)', async () => {
     const { createEditBoundChartManager, LABEL_EDIT_KEYS, TILE_EDIT_KEYS } =
-      await import('../../js/core/chart/instance-chart-manager.js');
+      await import('../../js/core/chart/edit-bound-chart-manager.js');
     const host = document.createElement('div'); document.body.appendChild(host);
     const base = fakeChartManager();
     const cm = createEditBoundChartManager(base, {

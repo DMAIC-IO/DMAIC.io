@@ -275,9 +275,12 @@ export class StateManager {
   }
 
   /**
-   * Stored chart-editor label edits for one chart of a module instance.
+   * Chart settings of a module instance from before the chart widgets. New
+   * settings live in the module's model; the widget takes an old entry over
+   * when the instance is opened for the first time (widgets/chart-mount.js).
+   * Until then this is the only place that holds them.
    * @param {string} instanceId
-   * @param {string} chartKey - see ChartManager.forInstance
+   * @param {string} chartKey - the widget's `legacyEditKey`
    * @returns {object|null} e.g. { title, xLabel, showYLabel }
    */
   getChartEdits(instanceId, chartKey) {
@@ -285,9 +288,8 @@ export class StateManager {
   }
 
   /**
-   * Store one chart-editor edit. Arrays and objects are stored as given, so
-   * the caller passes a copy it no longer mutates (instance-chart-manager
-   * does). An empty value ('' / null / undefined) removes the key; empty
+   * Change one entry of the old chart settings (see getChartEdits); the app only
+   * clears entries it has taken over. An empty value ('' / null / undefined) removes the key; empty
    * chart and instance entries are pruned.
    * @param {string} instanceId
    * @param {string} chartKey

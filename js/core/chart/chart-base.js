@@ -96,8 +96,8 @@ function paintedLuminance(...colors) {
 /** Abstract base class of all chart types: container, axes, grid, legend, title, zoom/pan, tooltip, crosshair, modebar, PNG/SVG export and cleanup. */
 export default class ChartBase {
   /**
-   * Config keys the chart editor may change and that are persisted per
-   * module instance (see instance-chart-manager.js). Chart types with their
+   * Config keys the chart editor may change; the widget schema of the type
+   * stores exactly these (widgets/chart-parts.js). Chart types with their
    * own editor settings extend this list:
    * `static editorKeys = [...ChartBase.editorKeys, 'cellGap']`.
    * @type {string[]}
@@ -838,12 +838,10 @@ export default class ChartBase {
   }
 
   /**
-   * Report an editor edit: to the edit binding of the instance chart manager
-   * (`_onEditorChange`, persists the changed editor keys) and to the
-   * consumer (`config.onEditorChange`). Call after the edit is applied.
+   * Report an editor edit to the consumer (`config.onEditorChange`; the chart
+   * widget stores the changed editor keys). Call after the edit is applied.
    */
   _notifyEditorChange() {
-    this._onEditorChange?.(this);
     if (typeof this.config.onEditorChange === 'function') this.config.onEditorChange(this);
   }
 

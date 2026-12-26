@@ -10,7 +10,7 @@
 import { isReadOnlyError } from '../core/write-guard.js';
 import { checkValue } from '../core/model.js';
 import { applyEdits, diffEdits, ownedKeys, pickShown, rekeyEdits } from './chart-edits.js';
-import { LABEL_EDIT_KEYS } from '../core/chart/instance-chart-manager.js';
+import { LABEL_EDIT_KEYS } from '../core/chart/edit-bound-chart-manager.js';
 
 /**
  * Titel und Achsentitel der Modulkonfiguration: die automatischen Werte, die der

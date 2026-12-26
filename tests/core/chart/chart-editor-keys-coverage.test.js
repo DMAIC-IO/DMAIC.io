@@ -2,7 +2,7 @@
  * D.Mike — every chart-level editor setting is listed in the type's editorKeys.
  *
  * Module charts persist chart-editor edits only for the keys in
- * `Ctor.editorKeys` (instance-chart-manager.js). A setting the editor writes
+ * `Ctor.editorKeys` (via the widget schemas). A setting the editor writes
  * to another top-level config key is silently lost on reload. This guard
  * opens the editor of every chart type, changes each form control once and
  * checks that every top-level config key that changed is listed.

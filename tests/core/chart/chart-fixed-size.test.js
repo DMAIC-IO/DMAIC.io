@@ -201,11 +201,11 @@ suite('ChartBase fixed size', () => {
     done(m);
   });
 
-  test('a size edit reports via _onEditorChange', () => {
+  test('a size edit reports via config.onEditorChange', () => {
     const m = mount({ series: SERIES });
     const inner = openEditor(m.chart);
     let calls = 0;
-    m.chart._onEditorChange = (c) => { calls++; assertEqual(c.config.chartHeight, 300); };
+    m.chart.config.onEditorChange = (c) => { calls++; assertEqual(c.config.chartHeight, 300); };
     setSize(inner, 'chartHeight', '300');
     assertEqual(calls, 1);
     done(m);

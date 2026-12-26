@@ -1150,7 +1150,7 @@ export class Workspace {
       dialog: this._dialog?.forView?.() ?? this._dialog,
       notify: this._context.notify,
       coreTasks: this._context.coreTasks ?? null,
-      chartManager: this._context.chartManager?.forInstance?.(instanceId, container) ?? this._context.chartManager,
+      chartManager: this._context.chartManager,
       examples: this._context.examples,
       theme: document.documentElement.dataset.theme || 'light',
       // Getter, not a snapshot: modules keep this context across a language

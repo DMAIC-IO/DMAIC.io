@@ -19,7 +19,6 @@ import { defineComputedSlots, bindComputed } from './computed.js';
 import { derivedAccessor, evaluateDerived } from './derived.js';
 import { checkAsyncTasks, defineAsyncTaskSlots, createAsyncTasks } from './async-task.js';
 import { deferredSource } from './source-reader.js';
-import { withoutStoredEdits } from './chart/instance-chart-manager.js';
 import { createFieldErrors } from './field-errors.js';
 import { formatNumber } from './number-format.js';
 import { setWriteGuard } from './write-guard.js';
@@ -878,7 +877,6 @@ export function createModule(base) {
           // exports/component, von runExport (core/exporter.js). Nicht
           // aufzählbar; `this` ist Alpines Proxy, `this.model` also reaktiv.
           // Den Dialog-Dienst gibt es erst nach Alpine.start() — beim Lesen holen.
-          const storedEditsOff = withoutStoredEdits(context.chartManager ?? null);
           // A stack may open another phase and so unmount this component: its run
           // must know that it has written (core/async-task.js, `noteWrite`).
           const taskInstances = taskNames.length > 0 && context.instances ? Object.freeze({
@@ -904,7 +902,7 @@ export function createModule(base) {
                 // write queue as proxies and IndexedDB refused them (DataCloneError).
                 services: Object.freeze({
                   eventBus: context.eventBus, stateManager: context.stateManager, i18n: context.i18n,
-                  chartManager: storedEditsOff, instances: taskInstances,
+                  chartManager: context.chartManager ?? null, instances: taskInstances,
                   instanceId: context.instanceId, moduleId: id,
                   dialog: context.dialog, notify: (...args) => context.notify?.(...args),
                   coreTasks: context.coreTasks ?? null,
