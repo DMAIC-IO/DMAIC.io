@@ -25,6 +25,7 @@
  */
 
 import { uid } from './uid.js';
+import { cloneState } from './plain-state.js';
 import { cyrb53 } from './hash.js';
 import { stripPaths } from './view-fields.js';
 import { VERSION } from './version.js';
@@ -457,7 +458,7 @@ export class StateManager {
     if (this.isCompleted()) return;
     let snapshot;
     try {
-      snapshot = structuredClone(state);
+      snapshot = cloneState(state);
     } catch {
       // A module's toJSON that copies only shallowly leaves Alpine's reactive
       // proxies in the state, and structuredClone throws on proxies. Losing

@@ -171,6 +171,7 @@ const SKIP = new Set([
   'core/idb-store.test.js',
   'core/markdown-parser.test.js',
   'core/notify.test.js',
+  'core/plain-state-alpine.test.js',
   'core/readonly-lock.test.js',
   'core/references-renderer-dom.test.js',
   'core/spacing-tokens.test.js',

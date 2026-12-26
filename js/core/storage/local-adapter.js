@@ -3,7 +3,7 @@ import { StorageAdapter } from './storage-adapter.js';
 import { VERSION } from '../version.js';
 import { stripPatch } from '../version-utils.js';
 import { DEFAULT_CYCLE, getCycle } from '../cycles/cycles.js';
-import { cyrb53 } from '../hash.js';
+import { cloneState, sameState } from '../plain-state.js';
 import { ANSWER_LIMIT, openDB, idbGet, idbGetAllForProject, idbBatch, idbBatchSync, idbDeleteAllForProject, idbReplaceProjects } from '../idb-store.js';
 import { readItem, writeItem, writeAll, storageKeys } from './local-store.js';
 
@@ -18,9 +18,25 @@ const SHORT_LIMIT = 3000;
 /** Marks a deleted instance in `_unstored`. */
 const DELETED = Symbol('deleted');
 
-/** NaN equals nothing: a state JSON cannot express always counts as changed. */
-const hashOf = (state) => {
-  try { return cyrb53(JSON.stringify(state) ?? ''); } catch { return NaN; }
+/** Stands for a stored state this tab does not know: a write is on its way. Equals no state. */
+const UNKNOWN = Symbol('unknown');
+
+/**
+ * What a state is compared with later. An own copy: the state itself is the
+ * cached one that `getModuleState` hands out. If a reader wrote into it, the
+ * change would show in both and never be announced to other tabs, which would
+ * then overwrite it without asking.
+ * @param {any} state
+ * @returns {any}
+ */
+const known = (state) => {
+  try { return cloneState(state); } catch { return UNKNOWN; }
+};
+
+/** @param {any} base what `known` returned, or undefined: nothing stored @param {any} state or undefined @returns {boolean} */
+const isKnown = (base, state) => {
+  if (base === undefined || state === undefined) return base === state;
+  return base !== UNKNOWN && sameState(base, state);
 };
 
 /**
@@ -55,8 +71,8 @@ export class LocalAdapter extends StorageAdapter {
     this._idb = { ...IDB, ...idb };
     /**
      * What this tab last read or stored, for the open project and the held
-     * ones. Module hash null: a write is on its way. `entry`: registry entry.
-     * @type {Map<string, { entry: any, rev: string|null, meta: string|null, modules: Map<string, number|null> }>}
+     * ones. `modules`: own copies of the states (see `known`). `entry`: registry entry.
+     * @type {Map<string, { entry: any, rev: string|null, meta: string|null, modules: Map<string, any> }>}
      */
     this._base = new Map();
     /** @type {Set<string>} projects another tab changed or deleted */
@@ -306,12 +322,11 @@ export class LocalAdapter extends StorageAdapter {
       if (!stillCurrent() || this._base.get(id) !== base || base.rev !== revision || this.readLocalProjectBinding(id) !== binding) return 'unavailable';
       if (JSON.stringify(stored ?? null) === JSON.stringify(expected)) return 'current';
       const previous = base.modules.get(instanceId);
-      const committed = stored === undefined ? undefined : hashOf(stored);
-      // In flight, the base hash is unknown. A queued local edit can also
+      // In flight, the base state is unknown. A queued local edit can also
       // legitimately differ from the last committed version. A queued rewrite
       // of the very snapshot we loaded is not a local edit.
       if (this._unstored.get(id)?.has(instanceId)
-          && (previous === null || (previous === committed && previous !== (expected === null ? undefined : hashOf(expected))))) return 'pending';
+          && (previous === UNKNOWN || (isKnown(previous, stored) && !isKnown(previous, expected ?? undefined)))) return 'pending';
       // A revision is announced before its IDB transaction starts. A tab may
       // have loaded that revision with the preceding module value. Use the
       // existing conflict guard so ordinary flush/reload cannot replace it.
@@ -370,7 +385,7 @@ export class LocalAdapter extends StorageAdapter {
     if (!base) return this._isUnsaved(id);
     if (base.meta !== this._metaText(doc)) return true;
     return [...this._unstored.get(id) ?? []].some(([k, state]) => (
-      state === DELETED ? base.modules.has(k) : base.modules.get(k) !== hashOf(state)));
+      state === DELETED ? base.modules.has(k) : !isKnown(base.modules.get(k), state)));
   }
 
   /** @override */
@@ -470,7 +485,7 @@ export class LocalAdapter extends StorageAdapter {
       }
       this._base.set(id, {
         entry, rev, meta: null,
-        modules: new Map(Object.entries(doc.moduleStates).map(([k, state]) => [k, hashOf(state)])),
+        modules: new Map(Object.entries(doc.moduleStates).map(([k, state]) => [k, known(state)])),
       });
       if (this._conflicts.delete(id)) this._notifyStatus();
     }
@@ -714,13 +729,16 @@ export class LocalAdapter extends StorageAdapter {
    * like an edit to other tabs.
    * @private
    */
-  _announceModules(id, { puts, deletes }) {
+  _announceModules(id, batch) {
+    const { puts, deletes } = batch;
     const base = this._base.get(id);
     let changed = !base;
     if (base) {
-      const changes = [...puts].filter(([k, state]) => base.modules.get(k) !== hashOf(state)).map(([k]) => k)
+      const changes = [...puts].filter(([k, state]) => !isKnown(base.modules.get(k), state)).map(([k]) => k)
         .concat([...deletes].filter((k) => base.modules.has(k)));
-      for (const k of changes) base.modules.set(k, null); // known again once committed
+      // Copied now, with the write, and known again once that is committed.
+      batch.copies = new Map(changes.filter((k) => puts.has(k)).map((k) => [k, known(puts.get(k))]));
+      for (const k of changes) base.modules.set(k, UNKNOWN);
       changed = changes.length > 0;
     }
     if (changed) this._bumpRevision(id);
@@ -743,12 +761,12 @@ export class LocalAdapter extends StorageAdapter {
   }
 
   /** @private */
-  _markStored(id, { puts, deletes }) {
+  _markStored(id, { puts, deletes, copies }) {
     const base = this._base.get(id);
     for (const [k, state] of puts) {
       if (!this._isNewest(id, k, state)) continue;
       this._unstored.get(id).delete(k);
-      base?.modules.set(k, hashOf(state));
+      if (copies?.has(k)) base?.modules.set(k, copies.get(k)); // else: rewritten unchanged
     }
     for (const k of deletes) {
       if (!this._isNewest(id, k, DELETED)) continue;
@@ -886,7 +904,7 @@ export class LocalAdapter extends StorageAdapter {
       if (base) {
         this._base.set(id, {
           entry: { ...base.entry, ...entry }, rev: revs.get(id), meta: this._metaText(doc),
-          modules: new Map(Object.entries(doc.moduleStates || {}).map(([k, state]) => [k, hashOf(state)])),
+          modules: new Map(Object.entries(doc.moduleStates || {}).map(([k, state]) => [k, known(state)])),
         });
       }
       this._deleted.delete(id);

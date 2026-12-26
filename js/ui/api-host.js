@@ -16,6 +16,7 @@
  * bleibt derselbe, nur der Aufrufer wird ein HTTP-Client statt `window`.
  */
 import { createInstance, findInstancePhase } from '../core/router/instance-ops.js';
+import { sameState } from '../core/plain-state.js';
 
 // Zeitgrenze für laufende Abläufe, wie `MOUNT_TIMEOUT_MS` in `workspace.js`.
 const SETTLE_TASKS_TIMEOUT_MS = 20000;
@@ -84,7 +85,7 @@ export function createApiHost({ stateManager, moduleRegistry, eventBus, router, 
     const state = instance?.getState?.();
     if (!state) return;
     const stored = stateManager.getModuleState(instanceId);
-    if (stored && JSON.stringify(stored) === JSON.stringify(state)) return;
+    if (stored && sameState(stored, state)) return;
     stateManager.setModuleState(instanceId, state);
   }
 
