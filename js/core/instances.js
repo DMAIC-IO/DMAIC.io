@@ -21,6 +21,7 @@
  * bleibt dem Kern vorbehalten. `interact` schickt einen Stapel der
  * API an andere Instanzen; die Workspace bindet den Aufrufer.
  */
+import { rememberDetachedWrite } from './detached-history.js';
 import { stripPaths } from './view-fields.js';
 
 /**
@@ -281,10 +282,22 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
     const run = (model) => fn(model, createSource());
     if (vm) return { mounted: true, result: run(vm.model) };
     // Ab hier kein `await`: Laden, Anwenden und Speichern in einem Zug.
-    const model = m.loadDetached(stateManager.getModuleState(instanceId), { instanceId, eventBus, stateManager });
+    const saved = stateManager.getModuleState(instanceId);
+    /** @type {object[]} */
+    const inverses = [];
+    let covered = 0; // content writes the inverses take back
+    const onInverses = (/** @type {object[]} */ list, /** @type {number} */ count) => {
+      inverses.push(...list);
+      if (list.length > 0) covered += count;
+    };
+    const model = m.loadDetached(saved, { instanceId, eventBus, stateManager, onInverses });
+    const writes = model.$contentWrites;
     const result = run(model);
     assertScope?.();
     stateManager.setModuleState(instanceId, model.toJSON());
+    // For the undo history of the instance, once it is opened.
+    const traced = model.$contentWrites - writes === covered;
+    rememberDetachedWrite(instanceId, saved, stateManager.getModuleState(instanceId), traced ? inverses : null);
     return { mounted: false, result };
   }
 

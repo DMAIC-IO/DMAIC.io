@@ -15,6 +15,7 @@
  * Stufe 2 (App als eigener Harness) tauscht diesen Adapter NICHT aus: er
  * bleibt derselbe, nur der Aufrufer wird ein HTTP-Client statt `window`.
  */
+import { beginDetachedGroup, endDetachedGroup } from '../core/detached-history.js';
 import { createInstance, findInstancePhase } from '../core/router/instance-ops.js';
 import { sameState } from '../core/plain-state.js';
 
@@ -328,6 +329,7 @@ export function createApiHost({ stateManager, moduleRegistry, eventBus, router, 
     historyBegin(instanceId) {
       if (historyGroups.has(instanceId)) return;
       historyGroups.set(instanceId, false);
+      beginDetachedGroup(instanceId);
       applyPendingBegin(instanceId);
     },
 
@@ -339,6 +341,7 @@ export function createApiHost({ stateManager, moduleRegistry, eventBus, router, 
     historyEnd(instanceId, isCurrentProject) {
       const applied = historyGroups.get(instanceId) === true;
       historyGroups.delete(instanceId);
+      endDetachedGroup(instanceId);
       if (applied && isCurrentProject?.() !== false) callHistoryHook(instanceId, 'historyEnd');
     },
 

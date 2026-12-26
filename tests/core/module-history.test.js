@@ -218,4 +218,28 @@ suite('ModuleHistory — Umkehr-Kommandos', () => {
     h.amend(at('a', 1), ['tab']);
     assertEqual(h.redo(), at('b', 1));
   });
+
+  test('joinLast: the open step goes on with the last inverse step', () => {
+    const h = new ModuleHistory();
+    h.reset(null);
+    h.recordInverse([{ type: 'a' }], []);
+    h.begin();
+    h.joinLast();
+    h.recordInverse([{ type: 'b' }], []);
+    h.end();
+    assertDeepEqual(h.undo(), { kind: 'inverse', cmds: [{ type: 'b' }, { type: 'a' }] });
+    assertEqual(h.canUndo, false);
+  });
+
+  test('joinLast without a step or without an open one changes nothing', () => {
+    const h = new ModuleHistory();
+    h.reset(null);
+    h.begin(); h.joinLast(); h.end();
+    assertEqual(h.canUndo, false);
+    h.recordInverse([{ type: 'a' }], []);
+    h.joinLast();
+    h.recordInverse([{ type: 'b' }], []);
+    assertDeepEqual(h.undo(), { kind: 'inverse', cmds: [{ type: 'b' }] });
+    assertTrue(h.canUndo);
+  });
 });

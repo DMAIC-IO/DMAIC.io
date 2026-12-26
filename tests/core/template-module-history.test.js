@@ -8,6 +8,8 @@ import { registerFieldDirective } from '../../js/core/field-directive.js';
 import { createModule } from '../../js/core/template-module.js';
 import { defineModel, command, text, number, boolean, list, object, index, recordInverse, table, markTableChanged, datasets, columnRef } from '../../js/core/model.js';
 import { deepFreeze } from '../../js/core/deep-freeze.js';
+import { beginDetachedGroup, endDetachedGroup } from '../../js/core/detached-history.js';
+import { createInstances } from '../../js/core/instances.js';
 import { Workspace } from '../../js/ui/workspace.js';
 
 /** A Model of its own per module: `createModule` names the Model after the module id. */
@@ -71,7 +73,7 @@ const Faulty = defineModel({
   },
 });
 
-async function mount(history, { Model = Doc, html = '<input class="f" x-model="model.name"><span x-text="model.n"></span>', initial, base = {} } = {}) {
+async function mount(history, { Model = Doc, html = '<input class="f" x-model="model.name"><span x-text="model.n"></span>', initial, base = {}, beforeOpen } = {}) {
   if (!Alpine.version) Alpine.start();
   const id = `hist-test-${++seq}`;
   const key = `js/modules/${id}/resources/view.html`;
@@ -92,7 +94,10 @@ async function mount(history, { Model = Doc, html = '<input class="f" x-model="m
   mounted.push(container, tpl);
   const context = fakeContext(`h${seq}`);
   if (initial) stored[context.instanceId] = initial;
+  await beforeOpen?.({ mod, context });
   await mod.init(container, context);
+  // The workspace restores the saved state once more after `init`.
+  if (beforeOpen) mod.setState(context.stateManager.getModuleState(context.instanceId));
   await flush();
   const data = () => Alpine.$data(container.querySelector('[x-data]'));
   return { mod, container, context, data };
@@ -936,5 +941,133 @@ suite('createModule history — datasets row ids', () => {
     mod.historyAmend(() => { data().model.chart = { title: 'auto' }; });
     await flush();
     assertDeepEqual(ids(data), [null, null]);
+  });
+});
+
+suite('createModule history — writes into a closed instance', () => {
+  const opts = { Model: Vals, html: '<span></span>', initial: { vals: [0, 0, 0] } };
+  const inverse = { mode: 'inverse' };
+
+  /** Writes through the real service, which finds the instance not mounted. */
+  async function writeClosed({ mod, context }, fn) {
+    const { instanceId } = context;
+    const stateManager = {
+      ...context.stateManager,
+      isCompleted: () => false,
+      get: (path) => (path === 'phases' ? { define: [{ instanceId, moduleId: mod.id, order: 0 }] } : undefined),
+    };
+    const svc = createInstances({
+      stateManager, eventBus: context.eventBus,
+      moduleRegistry: { loadModule: async () => mod, getLoaded: () => mod },
+      workspace: { getLiveViewmodel: () => null, isPending: () => false },
+      createSource: () => ({ read: () => ({}), list: () => [] }),
+    });
+    const { mounted: isMounted } = await svc.write(instanceId, fn);
+    assertEqual(isMounted, false, 'the instance is closed');
+  }
+  const vals = (m) => [...m.data().model.vals];
+  const undoVals = (m) => undoAll(m.mod, () => vals(m));
+
+  test('never opened: undo takes each write back, redo brings it again', async () => {
+    const m = await mount(inverse, { ...opts, beforeOpen: async (closed) => {
+      await writeClosed(closed, (model) => model.set({ i: 0, v: 5 }));
+      await writeClosed(closed, (model) => model.set({ i: 0, v: 6 }));
+    } });
+    assertDeepEqual(vals(m), [6, 0, 0]);
+    assertDeepEqual(await undoVals(m), [[5, 0, 0], [0, 0, 0]]);
+    m.mod.historyStep('redo'); m.mod.historyStep('redo'); await flush();
+    assertDeepEqual(vals(m), [6, 0, 0]);
+  });
+
+  test('one write with several commands is one step', async () => {
+    const m = await mount(inverse, { ...opts, beforeOpen: (closed) => writeClosed(closed, (model) => {
+      model.set({ i: 0, v: 5 }); model.set({ i: 0, v: 6 });
+    }) });
+    assertDeepEqual(await undoVals(m), [[0, 0, 0]]);
+  });
+
+  test('opened again: the steps from before stay below the write', async () => {
+    const m = await mount(inverse, opts);
+    m.data().model.set({ i: 0, v: 1 }); await flush();
+    m.mod.flushPersist();
+    await detach(m.container);
+    await writeClosed(m, (model) => model.set({ i: 1, v: 9 }));
+    await attach(m.container);
+    m.data().model.set({ i: 2, v: 3 }); await flush();
+    assertDeepEqual(await undoVals(m), [[1, 9, 0], [1, 0, 0], [0, 0, 0]]);
+  });
+
+  test('opened again: a write that did not go through a command restarts the history', async () => {
+    const m = await mount(inverse, opts);
+    m.data().model.set({ i: 0, v: 1 }); await flush();
+    m.mod.flushPersist();
+    await detach(m.container);
+    await writeClosed(m, (model) => model.set({ i: 1, v: 9 }));
+    await writeClosed(m, (model) => { model.vals = [7, 7, 7]; });
+    await writeClosed(m, (model) => model.set({ i: 2, v: 8 }));
+    await attach(m.container);
+    // Only the last write is known to lead back; what lies before it is not.
+    assertDeepEqual(await undoVals(m), [[7, 7, 7]]);
+  });
+
+  for (const [name, both] of [
+    ['before a command', (model) => { model.vals = [7, 7, 7]; model.set({ i: 0, v: 5 }); }],
+    ['after a command', (model) => { model.set({ i: 0, v: 5 }); model.vals = [7, 7, 7]; }],
+    ['by a command without an inverse', (model) => { model.set({ i: 0, v: 5 }); model.raw({}); }],
+  ]) {
+    test(`content changed without an inverse ${name}, in one write: no step leads past it`, async () => {
+      const Raw = defineModel({ fields: { vals: list(number(), { default: () => [0, 0, 0] }) }, commands: {
+        set: Vals.schema.commands.set,
+        raw: command({ params: {}, run() { this.vals = [7, 7, 7]; } }),
+      } });
+      const m = await mount(inverse, { ...opts, Model: Raw, beforeOpen: async (closed) => {
+        await writeClosed(closed, (model) => model.set({ i: 2, v: 1 }));
+        await writeClosed(closed, both);
+      } });
+      assertEqual(m.mod.historyCan('undo'), false);
+    });
+  }
+
+  test('loading another state after opening drops the steps', async () => {
+    const m = await mount(inverse, { ...opts, beforeOpen: (closed) => writeClosed(closed, (model) => model.set({ i: 0, v: 5 })) });
+    assertTrue(m.mod.historyCan('undo'));
+    m.mod.setState({ vals: [3, 3, 3] }); await flush();
+    assertEqual(m.mod.historyCan('undo'), false);
+  });
+
+  test('opened again after a remote state: no step leads back past it', async () => {
+    const m = await mount(inverse, opts);
+    m.data().model.set({ i: 0, v: 1 }); await flush();
+    m.mod.flushPersist();
+    await detach(m.container);
+    await writeClosed(m, (model) => model.set({ i: 1, v: 9 }));
+    stored[m.context.instanceId] = { vals: [4, 4, 4] };
+    try { m.mod.applyRemoteState(stored[m.context.instanceId]); } catch { /* the workspace ignores it, too */ }
+    await attach(m.container);
+    assertDeepEqual(vals(m), [4, 4, 4]);
+    assertEqual(m.mod.historyCan('undo'), false);
+  });
+
+  test('a run that starts while the instance is closed and ends while it is open is one step', async () => {
+    const id = `h${seq + 1}`;
+    try {
+      const m = await mount(inverse, { ...opts, beforeOpen: async (closed) => {
+        await writeClosed(closed, (model) => model.set({ i: 0, v: 5 }));
+        beginDetachedGroup(id);
+        await writeClosed(closed, (model) => model.set({ i: 0, v: 6 }));
+      } });
+      assertEqual(m.context.instanceId, id);
+      m.mod.historyBegin();
+      m.data().model.set({ i: 1, v: 7 }); await flush();
+      endDetachedGroup(id);
+      m.mod.historyEnd();
+      assertDeepEqual(await undoVals(m), [[5, 0, 0], [0, 0, 0]]);
+    } finally { endDetachedGroup(id); }
+  });
+
+  test('snapshot history: a write before the first opening is the starting point, as before', async () => {
+    const m = await mount(true, { beforeOpen: (closed) => writeClosed(closed, (model) => model.inc({})) });
+    assertEqual(m.data().model.n, 1);
+    assertEqual(m.mod.historyCan('undo'), false);
   });
 });

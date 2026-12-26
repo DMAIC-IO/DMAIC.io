@@ -5,6 +5,7 @@
  */
 import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../test-utils.js';
 import { createApiHost } from '../../js/ui/api-host.js';
+import { detachedGroupStarted, endDetachedGroup, rememberDetachedWrite } from '../../js/core/detached-history.js';
 import { createRevisionTracker } from '../../js/core/api/api-revisions.js';
 
 const DEFS = {
@@ -506,6 +507,17 @@ suite('api host — Verlaufsgruppen', () => {
     host.historyBegin('nope');
     host.historyEnd('nope');
     assertDeepEqual(got, []);
+  });
+
+  test('not mounted: the writes between begin and end are one step for later', () => {
+    const { host } = makeHost();
+    try {
+      host.historyBegin('closed-1');
+      rememberDetachedWrite('closed-1', {}, {}, [{ type: 'a' }]);
+      assertTrue(detachedGroupStarted('closed-1'));
+      host.historyEnd('closed-1');
+      assertEqual(detachedGroupStarted('closed-1'), false);
+    } finally { endDetachedGroup('closed-1'); }
   });
 
   test('ein werfender Haken hält den Lauf nicht auf', () => {

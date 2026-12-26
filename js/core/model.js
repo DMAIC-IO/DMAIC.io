@@ -1393,7 +1393,7 @@ export function runCommand(name, def, self, root, cmd, src = null) {
     throw new Error(`command ${name} changed content without recordInverse`);
   }
   const observer = root?._obs;
-  if (typeof observer === 'function') observer(name, cloneJSON(args), result, top ? inv : null);
+  if (typeof observer === 'function') observer(name, cloneJSON(args), result, top ? inv : null, root.$contentWrites - writes0);
   return result;
 }
 
@@ -1472,7 +1472,8 @@ export function confirmOf(model, name, args) {
  * Nicht aufzählbar: weder in `Object.keys`, noch in `Object.assign`, noch in `toJSON`.
  * `inverses`: die gesammelten Umkehrungen des Top-Level-Kommandos (Ausführungsreihenfolge),
  * `null` bei geschachtelten Kommandos und in einem offenen Sammler (`collectInverses`).
- * @param {object} model @param {(command: string, args: object, result: any, inverses: object[]|null) => void} fn
+ * `writes`: how often the command wrote content, nested commands included.
+ * @param {object} model @param {(command: string, args: object, result: any, inverses: object[]|null, writes?: number) => void} fn
  * @returns {void}
  */
 export function setCommandObserver(model, fn) {
