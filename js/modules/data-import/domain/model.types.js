@@ -6,6 +6,7 @@
  * @property {{ name: string, size: number, formatId: 'mpx'|'csv'|'xlsx'|'json'|'aqdef'|null, source: 'file'|'text' }|null} file
  * @property {{ csv: { preset: 'generic'|'zeiss-calypso'|'hexagon-pcdmis'|'mitutoyo-measurlink', delimiter: 'auto'|'comma'|'semicolon'|'tab'|'pipe', encoding: 'utf-8'|'windows-1252'|'iso-8859-1', hasHeader: boolean, skipRows: number }, xlsx: { hasHeader: boolean }, aqdef: { encoding: 'windows-1252'|'iso-8859-1'|'utf-8' } }} options
  * @property {number} activeSheet
+ * @property {{ sheet: number, column: number, name: string }[]} textColumns
  */
 
 /**

@@ -172,6 +172,23 @@ suite('Parser — MPX', () => {
     assertEqual(col.type, 'text');
     assertDeepEqual(col.values, ['1', '2', '3']);
   });
+
+  test('textColumns takes a number column as text, only under its name', async () => {
+    const sheet = { Data: { Name: 'Blatt', Columns: [{ WorksheetVarBody: {
+      Name: 'Wert',
+      VarData: { VarDataBody: { CellCt: 2, HasNumericData: true, NumericData: '/blobs/blob1?size=2' } },
+    } }] } };
+    const zip = () => storedZip({
+      'sheets/1/sheet.json': new TextEncoder().encode(JSON.stringify(sheet)),
+      'blobs/blob1': new Uint8Array(new Float64Array([1.5, 2]).buffer),
+    });
+    const read = async (name) => {
+      const [c] = (await parseMpx(zip(), { textColumns: [{ sheet: 0, column: 0, name }] })).sheets[0].columns;
+      return [c.type, c.detected, c.values];
+    };
+    assertDeepEqual(await read('Wert'), ['text', 'numeric', ['1.5', '2']]);
+    assertDeepEqual(await read('Anderer'), ['numeric', undefined, [1.5, 2]]);
+  });
 });
 
 suite('Parser — AQDEF', () => {

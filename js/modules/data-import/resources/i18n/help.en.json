@@ -74,8 +74,13 @@
         },
         {
           "type": "definition",
+          "term": "Texts in number columns",
+          "content": "From 70 % fitting values on, a column counts as number, currency, percent, date or time. Texts that do not fit become empty when sending (such as \"n/a\" or \"<0.5\") or another value (such as \"007\" → 7). Above the preview, each column names these texts and the number of cells affected. \"Take as text\" keeps every cell as it is in the file."
+        },
+        {
+          "type": "definition",
           "term": "Date and time columns",
-          "content": "Date / time columns are currently imported as text, not as native date values. For time-series analyses you may want to add a helper numeric column."
+          "content": "In CSV, Excel, ODS and JSON files, date and time columns are recognised by their values. From Minitab projects (.mpx) they do not always come along: check in the preview that every column is there."
         },
         {
           "type": "definition",

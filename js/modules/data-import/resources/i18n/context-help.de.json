@@ -57,6 +57,18 @@
     },
     "textFormats": {
       "help": "Die Formate, die importText annimmt."
+    },
+    "textColumns": {
+      "help": "Die Spalten, die als Text übernommen werden statt mit dem erkannten Typ; setzen über takeAsText. Eine Angabe gilt nur, solange an ihrer Stelle eine Spalte mit diesem Namen steht. Eine neue Quelle leert die Liste.",
+      "sheet": {
+        "help": "Die Nummer des Blatts, ab 0."
+      },
+      "column": {
+        "help": "Die Nummer der Spalte im Blatt, ab 0."
+      },
+      "name": {
+        "help": "Der Name der Spalte, wie ihn die Vorschau zeigt."
+      }
     }
   },
   "actions": {
@@ -83,17 +95,25 @@
       "params": {
         "command": "Ein leeres Objekt; der Ablauf nimmt keine Angaben."
       }
+    },
+    "takeAsText": {
+      "help": "Übernimmt eine Spalte des gezeigten Blatts als Text, sodass jede Zelle bleibt, wie sie in der Datei steht. Ohne Haken gilt der erkannte Typ: Texte, die nicht dazu passen, werden leer oder zu einem anderen Wert.",
+      "params": {
+        "column": "Die Nummer der Spalte im gezeigten Blatt, ab 0, in der Reihenfolge von asyncTasks.parse.value.sheets[…].columns; jede andere Zahl ist ein Fehler.",
+        "on": "true übernimmt die Spalte als Text, false wieder mit dem erkannten Typ.",
+        "command": "Das Kommando als ein Objekt mit column und on."
+      }
     }
   },
   "asyncTasks": {
     "parse": {
-      "help": "Liest die gewählte Quelle mit den Optionen ihres Formats; läuft von selbst nach einer neuen Quelle und nach jeder Änderung dieser Optionen (zusammengefasst, 120 ms Verzögerung). Der Wert nennt Format und Blätter mit Name, Zeilenzahl und Spalten (Name, Typ), ohne die Werte; ohne Quelle, auch nach einem Neuladen, ist er null ohne Fehler. Scheitert das Lesen, ist der Wert null und der Fehler nennt den Grund.",
+      "help": "Liest die gewählte Quelle mit den Optionen ihres Formats; läuft von selbst nach einer neuen Quelle und nach jeder Änderung dieser Optionen (zusammengefasst, 120 ms Verzögerung). Der Wert nennt Format und Blätter mit Name, Zeilenzahl und Spalten (Name, Typ), ohne die Werte; ohne Quelle, auch nach einem Neuladen, ist er null ohne Fehler. Scheitert das Lesen, ist der Wert null und der Fehler nennt den Grund. Eine Spalte nennt unter lost die Texte, die durch ihren Typ leer werden, und unter changed jene, die zu einem anderen Wert werden: count Zellen, bis zu 20 verschiedene texts und unter more die Zahl der übrigen. Beide fehlen, wenn nichts verloren geht. detected steht nur an einer Spalte, die als Text übernommen wird, und nennt den erkannten Typ.",
       "cancel": {
         "help": "Bricht das laufende Lesen ab; die Vorschau bleibt, wie sie war."
       }
     },
     "importText": {
-      "help": "Liest CSV- oder JSON-Text wie eine Datei ein und wartet, bis parse fertig ist. Gibt die Zahl der Blätter zurück, bei einem Parse-Fehler null; der Grund steht dann in asyncTasks.parse.error. Ein leerer Text ist ein Parse-Fehler, keine Absage. Dauert das Parsen länger als 20 Sekunden, scheitert der Ablauf.",
+      "help": "Liest CSV- oder JSON-Text wie eine Datei ein und wartet, bis parse fertig ist. Gibt die Zahl der Blätter zurück, bei einem Parse-Fehler null; der Grund steht dann in asyncTasks.parse.error. Ein leerer Text ist ein Parse-Fehler, keine Absage. Dauert das Parsen länger als 20 Sekunden, scheitert der Ablauf. Werden Zellen durch den erkannten Spaltentyp leer oder zu einem anderen Wert, stehen ihre Zahlen unter lost und changed; welche es sind, nennt parse, und takeAsText behält sie.",
       "params": {
         "text": "Der Inhalt als Text; bei CSV gilt immer UTF-8.",
         "format": "Eines der Formate in textFormats, csv oder json; jeder andere Wert ist ein Fehler."
@@ -103,7 +123,7 @@
       }
     },
     "sendToWorksheet": {
-      "help": "Sendet die Spalten des gezeigten Blatts mit Typ und Format an ein neues Worksheet, ganz oder gar nicht. Gibt es keine Daten, wird nichts gesendet; ohne Spalten erscheint ein Hinweis. Der Wert ist das neue Worksheet; ohne Daten oder Spalten entsteht keines. Zuerst wartet er, bis parse fertig ist, und sendet dessen Ergebnis; ein Start direkt nach einer Optionsänderung sendet also schon das neue Ergebnis. Dauert das länger als 20 Sekunden, scheitert er, ohne zu senden.",
+      "help": "Sendet die Spalten des gezeigten Blatts mit Typ und Format an ein neues Worksheet, ganz oder gar nicht. Gibt es keine Daten, wird nichts gesendet; ohne Spalten erscheint ein Hinweis. Der Wert ist das neue Worksheet; ohne Daten oder Spalten entsteht keines. Zuerst wartet er, bis parse fertig ist, und sendet dessen Ergebnis; ein Start direkt nach einer Optionsänderung sendet also schon das neue Ergebnis. Dauert das länger als 20 Sekunden, scheitert er, ohne zu senden. Sind Zellen durch den Spaltentyp leer oder zu einem anderen Wert geworden, nennen die Meldung und der Wert (lost, changed) ihre Zahl.",
       "cancel": {
         "help": "Bricht den Ablauf ab. Solange er noch auf parse wartet, wird nichts gesendet; ein schon begonnenes Senden läuft zu Ende."
       }

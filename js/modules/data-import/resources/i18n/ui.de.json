@@ -73,5 +73,16 @@
   "typeCurrency": "Währung",
   "typePercent": "Prozent",
   "typeBinary": "Binär",
-  "parseTimeout": "Das Einlesen dauert zu lange; bitte erneut versuchen."
+  "parseTimeout": "Das Einlesen dauert zu lange; bitte erneut versuchen.",
+  "lossTitle": "Nicht alles passt zum erkannten Spaltentyp",
+  "lossHint": "Die genannten Texte gehen beim Senden verloren oder werden zu einem anderen Wert. Als Text übernommen bleibt jede Zelle, wie sie in der Datei steht.",
+  "lossLost": "Wird leer: {n} Zelle(n) – {list}",
+  "lossChanged": "Wird zu einem anderen Wert: {n} Zelle(n) – {list}",
+  "lossText": "„{text}“ ({n}×)",
+  "lossChange": "„{text}“ → {value} ({n}×)",
+  "lossMore": "{list} und {n} weitere Texte",
+  "lossAsText": "Als Text übernehmen",
+  "lossAsTextOf": "Spalte „{name}“ als Text übernehmen",
+  "lossKept": "Wird als Text übernommen, es geht nichts verloren.",
+  "sentWithLoss": "{count} Spalte(n) ans Worksheet gesendet. Leer geworden: {lost} Zelle(n), anderer Wert als in der Datei: {changed} Zelle(n)."
 }

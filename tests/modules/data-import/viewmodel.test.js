@@ -213,6 +213,48 @@ suite('data-import: Viewmodel im Browser', () => {
     assertDeepEqual(h.notes.at(-1), [tf('sentToWorksheet', { count: 2 }), 'success']);
   });
 
+  const ODD = `Wert;Ort\n${[1, 2, 3, 4, 5, 6].map((n) => `${n};x`).join('\n')}\nkeine Angabe;y\n50 %;z\n`;
+
+  test('texts that do not fit the type: named before, counted after sending', async () => {
+    const h = await mount();
+    const out = await h.run('importText', { text: ODD, format: 'csv' });
+    assertDeepEqual(out.value, { sheets: 1, lost: 1, changed: 1 });
+    const [col] = h.vm().read().asyncTasks.parse.value.sheets[0].columns;
+    assertDeepEqual(col.lost.texts, [{ text: 'keine Angabe', count: 1 }]);
+    assertDeepEqual(h.vm().lossRows.map((r) => [r.column, r.asText]), [[0, false]]);
+    const sent = await h.run('sendToWorksheet');
+    assertDeepEqual([sent.value.lost, sent.value.changed], [1, 1]);
+    assertDeepEqual(h.notes.at(-1), [tf('sentWithLoss', { count: 2, lost: 1, changed: 1 }), 'warning']);
+  });
+
+  test('takeAsText keeps every cell and can be taken back', async () => {
+    const h = await mount();
+    await h.run('importText', { text: ODD, format: 'csv' });
+    h.vm().takeAsText({ column: 0, on: true });
+    await h.settle();
+    assertDeepEqual(h.vm().lossRows.map((r) => [r.column, r.asText]), [[0, true]]);
+    const sent = await h.run('sendToWorksheet');
+    assertEqual('lost' in sent.value || 'changed' in sent.value, false);
+    const [col] = h.states[sent.value.instanceId].sheets[0].state.columns.filter((c) => c.name);
+    assertDeepEqual([col.type, col.values.slice(0, 8)], ['text', ['1', '2', '3', '4', '5', '6', 'keine Angabe', '50 %']]);
+    assertEqual(h.notes.at(-1)[1], 'success');
+    h.vm().takeAsText({ column: 0, on: false });
+    await h.settle();
+    assertEqual(h.vm().read().asyncTasks.parse.value.sheets[0].columns[0].type, 'numeric');
+  });
+
+  test('takeAsText: an unknown column is refused, a new source forgets the choice', async () => {
+    const h = await mount();
+    await h.run('importText', { text: ODD, format: 'csv' });
+    let err = null;
+    try { h.vm().takeAsText({ column: 2, on: true }); } catch (e) { err = e; }
+    assertEqual(err?.param, 'column');
+    h.vm().takeAsText({ column: 0, on: true });
+    assertEqual(h.vm().model.textColumns.length, 1);
+    await h.run('importText', { text: ODD, format: 'csv' });
+    assertEqual(h.vm().model.textColumns.length, 0);
+  });
+
   test('sendToWorksheet direkt nach einer Optionsänderung sendet das neue Ergebnis', async () => {
     const h = await mount();
     await h.run('importText', { text: 'A;B;C\n1;2;3\n4;5;6\n', format: 'csv' });

@@ -15,16 +15,17 @@
 import { userError } from '../../../core/user-error.js';
 import { createModule } from '../../../core/template-module.js';
 import { asyncTask } from '../../../core/async-task.js';
-import { command, number, text, oneOf, setFields } from '../../../core/model.js';
+import { command, number, boolean, text, oneOf, setFields } from '../../../core/model.js';
 import { requireIndex } from '../../../core/validate.js';
 import { FORMATS, ACCEPT, formatForFilename } from '../../../core/parser/index.js';
+import { lossTotals, nonZero } from '../../../core/parser/type-loss.js';
 import { worksheetWrite, commitWorksheetWrite } from '../../../core/worksheet-write.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { UiState } from './state.js';
 import {
   RERUN_DELAY, OPTION_LABEL_KEYS, pause, fmtBytes, parseFailure, summarize, clampSheet,
-  previewColumns, previewRows, moreRows,
+  previewColumns, previewRows, moreRows, lossRows,
 } from './present.js';
 
 /** Frist, in der `importText` und `sendToWorksheet` auf das Ende des Parsens warten. */
@@ -53,6 +54,17 @@ export default createModule({
         setFields(this.model, { activeSheet: index });
       },
     }),
+    /** Take a column of the shown sheet as text, or with its detected type again. */
+    takeAsText: command({
+      params: { column: number({ integer: true, min: 0 }), on: boolean() },
+      run({ column, on }) {
+        const sheet = clampSheet(this.model.activeSheet, this.parse?.sheets.length ?? 0);
+        const columns = this.parse?.sheets[sheet]?.columns ?? [];
+        requireIndex('column', column, columns.length, { existing: true });
+        const others = this.model.textColumns.filter((c) => c.sheet !== sheet || c.column !== column).map((c) => ({ ...c }));
+        setFields(this.model, { textColumns: on ? [...others, { sheet, column, name: columns[column].name }] : others });
+      },
+    }),
   },
   asyncTasks: {
     parse: asyncTask({
@@ -64,6 +76,7 @@ export default createModule({
         const formatId = file?.formatId ?? null;
         const own = formatId ? this.model.options[formatId] : null;
         const options = own ? { ...own } : {};
+        const textColumns = this.model.textColumns.map((c) => ({ ...c }));
         const source = this.sourceOf();
         if (!source || !file) {
           this.keepParsed(null);
@@ -78,6 +91,7 @@ export default createModule({
         const opts = {
           filename: isText ? `text.${fmt.id}` : file.name,
           ...options,
+          textColumns,
           ...(fmt.id === 'csv' && isText ? { encoding: 'utf-8' } : {}),
         };
         let parsed;
@@ -101,7 +115,7 @@ export default createModule({
         this.loadSource({ buffer }, { name: this.t('textInputName'), size: buffer.byteLength, formatId: format, source: 'text' });
         if (!(await this._asyncTaskHost.settle(SETTLE_MS))) throw userError(this.t('parseTimeout'));
         const summary = this.parse;
-        return summary ? { sheets: summary.sheets.length } : null;
+        return summary ? { sheets: summary.sheets.length, ...nonZero(lossTotals(summary.sheets.flatMap((s) => s.columns))) } : null;
       },
     }),
     sendToWorksheet: asyncTask({
@@ -122,8 +136,11 @@ export default createModule({
           write = write.column({ name: c.name || c.shortName || `C${i + 1}`, type: c.type, values: c.values, format: c.format });
         });
         const { instanceId } = await commitWorksheetWrite(services, write.build());
-        this._ui.notify(this.t('sentToWorksheet', { count: sheet.columns.length }), 'success');
-        return { instanceId };
+        const totals = lossTotals(sheet.columns);
+        const count = sheet.columns.length;
+        if (totals.lost + totals.changed > 0) this._ui.notify(this.t('sentWithLoss', { count, ...totals }), 'warning');
+        else this._ui.notify(this.t('sentToWorksheet', { count }), 'success');
+        return { instanceId, ...nonZero(totals) };
       },
     }),
   },
@@ -139,7 +156,7 @@ export default createModule({
       /** Das volle Ergebnis des Laufs `parse` behalten. @param {any} next @returns {void} */
       keepParsed(next) { parsed = next; },
       /**
-       * Eine neue Quelle übernehmen: Beschreibung ins Model, erstes Blatt, Lauf neu.
+       * Eine neue Quelle übernehmen: Beschreibung ins Model, erstes Blatt, keine Spalte als Text, Lauf neu.
        * @param {{ buffer: ArrayBuffer|null, error?: unknown }} next
        * @param {{ name: string, size: number, formatId: any, source: 'file'|'text' }} file
        * @returns {void}
@@ -147,7 +164,7 @@ export default createModule({
       loadSource(next, file) {
         source = next;
         parsed = null;
-        setFields(this.model, { file, activeSheet: 0 });
+        setFields(this.model, { file, activeSheet: 0, textColumns: [] });
         this.state.sourceRev = this.state.sourceRev + 1;
       },
       /**
@@ -225,6 +242,17 @@ export default createModule({
        */
       sheetTabClass(i) {
         return i === this.shownIndex ? 'data-import__sheet-tab data-import__sheet-tab--active' : 'data-import__sheet-tab';
+      },
+      /** Columns of the shown sheet whose type drops or changes texts. */
+      get lossRows() { return lossRows(this.shownSheet, this.t, this._ui.i18n.getLanguage()); },
+      /** @returns {boolean} */
+      get hasLoss() { return this.lossRows.length > 0; },
+      /** @param {{ name: string }} row @returns {string} name of the checkbox for screen readers */
+      asTextLabel(row) { return this.t('lossAsTextOf', { name: row.name }); },
+      /** @param {{ column: number }} row @param {Event} event @returns {void} */
+      asTextChanged(row, event) {
+        const on = /** @type {HTMLInputElement} */ (event.target).checked;
+        /** @type {any} */ (this).takeAsText({ column: row.column, on });
       },
       /** Köpfe der Vorschau. */
       get previewColumns() { return previewColumns(this.shownSheet, this.t); },

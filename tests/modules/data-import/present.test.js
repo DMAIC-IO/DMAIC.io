@@ -1,10 +1,10 @@
 /**
  * Datenimport: Anzeige-Bausteine (viewmodel/present.js) ohne DOM.
  */
-import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
+import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { ChunkLoadError } from '../../../js/core/chunks.js';
 import {
-  parseErrorMessage, fmtBytes, summarize, clampSheet, typeLabel, previewColumns, previewRows, moreRows, PREVIEW_ROWS,
+  parseErrorMessage, fmtBytes, summarize, clampSheet, typeLabel, previewColumns, previewRows, moreRows, lossRows, PREVIEW_ROWS,
 } from '../../../js/modules/data-import/viewmodel/present.js';
 
 suite('data-import present — parseErrorMessage', () => {
@@ -41,6 +41,37 @@ suite('data-import present — Anzeige', () => {
       format: 'csv',
       sheets: [{ name: 'S', rowCount: 2, columns: [{ name: 'A', type: 'numeric' }, { name: 'C2', type: 'text' }] }],
     });
+  });
+
+  const lost = { count: 3, texts: [{ text: 'n/a', count: 2 }, { text: '-', count: 1 }], more: 0 };
+  const changed = { count: 1, texts: [{ text: '1,5 €', value: '1.5', count: 1 }], more: 0 };
+
+  test('summarize names what a type costs, and the detected type of a column taken as text', () => {
+    const columns = [
+      { name: 'A', shortName: 'C1', type: 'numeric', values: [], format: {}, lost, changed },
+      { name: 'B', shortName: 'C2', type: 'text', detected: 'numeric', values: [], format: {}, lost },
+    ];
+    assertDeepEqual(summarize({ format: 'csv', sheets: [{ name: 'S', rowCount: 0, columns }] }).sheets[0].columns, [
+      { name: 'A', type: 'numeric', lost, changed }, { name: 'B', type: 'text', detected: 'numeric', lost },
+    ]);
+  });
+
+  test('lossRows: only the columns that lose something, numbers in the language of the app', () => {
+    const t = (k, p) => (p ? `${k}(${Object.values(p).join('|')})` : k);
+    const many = { count: 7, texts: Array.from({ length: 7 }, (_, i) => ({ text: `t${i}`, count: 1 })), more: 2 };
+    const rows = lossRows({ columns: [
+      { name: 'ok', type: 'numeric' },
+      { name: '', shortName: 'C2', type: 'numeric', lost, changed },
+      { name: 'B', type: 'text', detected: 'date', lost: many },
+    ] }, t, 'de');
+    assertDeepEqual(rows[0], {
+      column: 1, name: 'C2', typeLabel: 'typeNumeric', asText: false,
+      lost: 'lossLost(3|lossText(n/a|2), lossText(-|1))', changed: 'lossChanged(1|lossChange(1,5 €|1,5|1))',
+    });
+    assertEqual(rows.length, 2);
+    assertDeepEqual([rows[1].column, rows[1].asText, rows[1].typeLabel], [2, true, 'typeDate']);
+    assertTrue(rows[1].lost.includes('lossText(t4|1)|4)'), rows[1].lost);
+    assertDeepEqual(lossRows(null, t, 'de'), []);
   });
 
   test('clampSheet klemmt auf das letzte Blatt, -1 ohne Blätter', () => {

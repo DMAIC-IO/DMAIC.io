@@ -7,6 +7,7 @@
  */
 import { userError } from '../../../core/user-error.js';
 import { ChunkLoadError } from '../../../core/chunks.js';
+import { lossLists } from '../../../core/parser/type-loss.js';
 
 /** Wartezeit vor dem Parsen: eine schnelle Folge von Änderungen parst einmal. */
 export const RERUN_DELAY = 120;
@@ -80,9 +81,15 @@ export function parseErrorMessage(err, t, tApp) {
 export const parseFailure = (err, t, tApp) => userError(parseErrorMessage(err, t, tApp), { cause: err, message: err?.message || String(err) });
 
 /**
- * Die Zusammenfassung eines Parse-Ergebnisses, ohne Werte.
- * @param {{ format: string, sheets: Array<{ name: string, rowCount: number, columns: Array<{ name: string, shortName?: string, type: string }> }> }} parsed
- * @returns {{ format: string, sheets: Array<{ name: string, rowCount: number, columns: Array<{ name: string, type: string }> }> }}
+ * A column of a parse result.
+ * @typedef {{ name: string, shortName?: string } & Pick<import('../../../core/parser/column-types.js').TypedColumn, 'type'|'detected'|'lost'|'changed'>} ParsedColumn
+ */
+
+/**
+ * Die Zusammenfassung eines Parse-Ergebnisses, ohne Werte. A column names the
+ * texts its type drops or changes, and for one taken as text the detected type.
+ * @param {{ format: string, sheets: Array<{ name: string, rowCount: number, columns: ParsedColumn[] }> }} parsed
+ * @returns {{ format: string, sheets: Array<{ name: string, rowCount: number, columns: ParsedColumn[] }> }}
  */
 export function summarize(parsed) {
   return {
@@ -90,7 +97,13 @@ export function summarize(parsed) {
     sheets: parsed.sheets.map((s) => ({
       name: s.name,
       rowCount: s.rowCount,
-      columns: s.columns.map((c) => ({ name: c.name || c.shortName || '', type: c.type })),
+      columns: s.columns.map((c) => ({
+        name: c.name || c.shortName || '',
+        type: c.type,
+        ...(c.detected ? { detected: c.detected } : {}),
+        ...(c.lost ? { lost: c.lost } : {}),
+        ...(c.changed ? { changed: c.changed } : {}),
+      })),
     })),
   };
 }
@@ -122,6 +135,28 @@ export function typeLabel(type, t) {
 export function previewColumns(sheet, t) {
   if (!sheet) return [];
   return sheet.columns.map((c) => ({ name: c.name || c.shortName || '', typeLabel: typeLabel(c.type, t) }));
+}
+
+/**
+ * The columns whose type drops or changes texts, for the choice above the preview.
+ * @param {{ columns: ParsedColumn[] }|null} sheet
+ * @param {Translate} t
+ * @param {string} lang
+ * @returns {Array<{ column: number, name: string, typeLabel: string, asText: boolean, lost: string, changed: string }>}
+ */
+export function lossRows(sheet, t, lang) {
+  return (sheet?.columns ?? []).flatMap((c, column) => {
+    if (!c.lost && !c.changed) return [];
+    const lists = lossLists(c, t, lang);
+    return [{
+      column,
+      name: c.name || c.shortName || '',
+      typeLabel: typeLabel(c.detected ?? c.type, t),
+      asText: c.detected !== undefined,
+      lost: c.lost ? t('lossLost', { n: c.lost.count, list: lists.lost }) : '',
+      changed: c.changed ? t('lossChanged', { n: c.changed.count, list: lists.changed }) : '',
+    }];
+  });
 }
 
 /** Zahlenartige Typen: rechtsbündig in der Vorschau. */

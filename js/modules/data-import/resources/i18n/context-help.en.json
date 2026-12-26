@@ -57,6 +57,18 @@
     },
     "textFormats": {
       "help": "The formats importText accepts."
+    },
+    "textColumns": {
+      "help": "The columns taken as text instead of their detected type; set them with takeAsText. An entry only applies while a column with this name is at its position. A new source empties the list.",
+      "sheet": {
+        "help": "The number of the sheet, from 0."
+      },
+      "column": {
+        "help": "The number of the column in the sheet, from 0."
+      },
+      "name": {
+        "help": "The name of the column as the preview shows it."
+      }
     }
   },
   "actions": {
@@ -83,17 +95,25 @@
       "params": {
         "command": "An empty object; the task takes no arguments."
       }
+    },
+    "takeAsText": {
+      "help": "Takes a column of the shown sheet as text, so that every cell stays as it is in the file. Without the tick the detected type applies: texts that do not fit it become empty or another value.",
+      "params": {
+        "column": "The number of the column in the shown sheet, from 0, in the order of asyncTasks.parse.value.sheets[…].columns; any other number is an error.",
+        "on": "true takes the column as text, false with its detected type again.",
+        "command": "The command as one object with column and on."
+      }
     }
   },
   "asyncTasks": {
     "parse": {
-      "help": "Reads the chosen source with the options of its format; runs by itself after a new source and after every change of those options (combined, 120 ms delay). The value names format and sheets with name, row count and columns (name, type), without the values; without a source, also after a reload, it is null without error. If reading fails, the value is null and the error names the reason.",
+      "help": "Reads the chosen source with the options of its format; runs by itself after a new source and after every change of those options (combined, 120 ms delay). The value names format and sheets with name, row count and columns (name, type), without the values; without a source, also after a reload, it is null without error. If reading fails, the value is null and the error names the reason. A column names under lost the texts its type leaves empty and under changed those that become another value: count cells, up to 20 different texts and under more the number of the others. Both are missing when nothing is lost. detected is only there for a column taken as text and names the detected type.",
       "cancel": {
         "help": "Cancels the running read; the preview stays as it was."
       }
     },
     "importText": {
-      "help": "Reads CSV or JSON text like a file and waits until parse has finished. Returns the number of sheets, or null when the parse failed; the reason is then in asyncTasks.parse.error. An empty text is a parse failure, not a rejection. If parsing takes longer than 20 seconds, the task fails.",
+      "help": "Reads CSV or JSON text like a file and waits until parse has finished. Returns the number of sheets, or null when the parse failed; the reason is then in asyncTasks.parse.error. An empty text is a parse failure, not a rejection. If parsing takes longer than 20 seconds, the task fails. If the detected column type leaves cells empty or turns them into another value, their numbers are under lost and changed; parse names them, and takeAsText keeps them.",
       "params": {
         "text": "The content as text; CSV is always read as UTF-8.",
         "format": "One of the formats in textFormats, csv or json; any other value is an error."
@@ -103,7 +123,7 @@
       }
     },
     "sendToWorksheet": {
-      "help": "Sends the columns of the shown sheet with type and format to a new worksheet, all or nothing. Without data nothing is sent; without columns a notice appears. The value is the new worksheet; without data or columns none is created. It first waits until parse has finished and sends its result, so a start right after an option change already sends the new result. If that takes longer than 20 seconds it fails without sending.",
+      "help": "Sends the columns of the shown sheet with type and format to a new worksheet, all or nothing. Without data nothing is sent; without columns a notice appears. The value is the new worksheet; without data or columns none is created. It first waits until parse has finished and sends its result, so a start right after an option change already sends the new result. If that takes longer than 20 seconds it fails without sending. If the column type left cells empty or turned them into another value, the notice and the value (lost, changed) give their number.",
       "cancel": {
         "help": "Cancels the task. While it is still waiting for parse, nothing is sent; a send already under way runs to its end."
       }

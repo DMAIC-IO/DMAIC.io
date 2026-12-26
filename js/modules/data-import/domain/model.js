@@ -2,9 +2,9 @@
  * D.Mike — Datenimport: Model.
  *
  * Gespeichert werden die Beschreibung der gewählten Quelle, die Parser-Optionen
- * je Format und das aktive Blatt. Rohdaten und Parse-Ergebnis leben im Viewmodel.
+ * je Format, das aktive Blatt und die Spalten, die als Text übernommen werden. Rohdaten und Parse-Ergebnis leben im Viewmodel.
  */
-import { defineModel, command, number, boolean, text, oneOf, object } from '../../../core/model.js';
+import { defineModel, command, number, boolean, text, oneOf, object, list } from '../../../core/model.js';
 import { from0 } from './migrations.js';
 
 /** Profile für CSV-Exporte von Messmaschinen; Schlüssel wie `options.csv.preset`. */
@@ -40,6 +40,12 @@ export const State = defineModel({
       aqdef: object({ encoding: oneOf(['windows-1252', 'iso-8859-1', 'utf-8'], { default: 'windows-1252' }) }),
     }),
     activeSheet: number({ integer: true, min: 0, default: 0 }),
+    // `name` guards the choice: after another delimiter or header row the position is another column.
+    textColumns: list(object({
+      sheet: number({ integer: true, min: 0 }),
+      column: number({ integer: true, min: 0 }),
+      name: text(),
+    })),
   },
   derived: {
     /**
