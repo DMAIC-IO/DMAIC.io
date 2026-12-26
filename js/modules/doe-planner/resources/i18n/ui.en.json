@@ -90,6 +90,7 @@
   "worksheetStaleWarning": "The design has changed — the linked datasheet no longer matches the current plan. \"Recreate\" discards the old datasheet.",
   "bbTitle": "Box-Behnken Design",
   "bbDetail": "{k} factors · {pairs} pairs · {runs} runs (incl. center)",
+  "bbDetailCrossed": "{k} continuous factors · {pairs} pairs · {copies} combinations of the categorical levels · {runs} runs (incl. center)",
   "bbNotAvailable": "Box-Behnken is not available for k={k} (supported: {min}–{max} factors).",
   "bbCenterPoints": "Center points (BB)",
   "taguchiTitle": "Taguchi Orthogonal Array",

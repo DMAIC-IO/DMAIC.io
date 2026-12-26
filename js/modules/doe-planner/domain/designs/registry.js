@@ -70,12 +70,17 @@ export function checkConfig(model, env) {
 }
 
 /**
- * Planned runs including replicates.
+ * Planned runs including replicates. An optimal design on a source worksheet has the usable rows of the sheet and
+ * the new runs, at least as many as the model terms still need, without replicates.
  * @param {object} model a State
+ * @param {?number} [sourceRows] usable rows of the source worksheet, null without one
  * @returns {?number} null while the type gives no number (no type, frac without a cell, bb without pairs)
  */
-export function plannedRuns(model) {
+export function plannedRuns(model, sourceRows = null) {
   const type = designOf(model);
+  if (type === optimal && sourceRows !== null) {
+    return sourceRows + Math.max(model.options.optimalRuns || 0, optimal.minRuns(model) - sourceRows);
+  }
   const runs = type ? type.runs(model) : null;
   if (typeof runs !== 'number') return null;
   // The type counts the center points of one block.

@@ -699,7 +699,7 @@
       "higher": "Interactions of three factors that can no longer be estimated, and longer ones where a block difference has no shorter one."
     },
     "Summary": {
-      "runs": "Planned runs including replicates; the number is missing while the design type gives none.",
+      "runs": "Planned runs including replicates; for an optimal design on a source worksheet its usable rows and the new runs. The number is missing while no plan is possible.",
       "resolution": "The resolution: III, IV, V, Full, CCD and so on; empty without.",
       "generatedRuns": "Runs of the generated design, 0 without a design."
     },

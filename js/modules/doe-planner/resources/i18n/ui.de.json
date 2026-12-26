@@ -90,6 +90,7 @@
   "worksheetStaleWarning": "Das Design wurde geändert — das verlinkte Datenblatt passt nicht mehr zum aktuellen Plan. „Neu anlegen\" verwirft die alte Datensammlung.",
   "bbTitle": "Box-Behnken-Design",
   "bbDetail": "{k} Faktoren · {pairs} Paare · {runs} Runs (inkl. Zentrum)",
+  "bbDetailCrossed": "{k} stetige Faktoren · {pairs} Paare · {copies} Kombinationen der kategorialen Stufen · {runs} Runs (inkl. Zentrum)",
   "bbNotAvailable": "Box-Behnken ist für k={k} nicht verfügbar (unterstützt: {min}–{max} Faktoren).",
   "bbCenterPoints": "Zentrumspunkte (BB)",
   "taguchiTitle": "Taguchi-Orthogonalarray",

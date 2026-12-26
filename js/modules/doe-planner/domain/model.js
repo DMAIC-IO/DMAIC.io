@@ -967,7 +967,7 @@ export class State extends defineModel({
      * @this {import('./model.types.js').StateModel}
      * @returns {Summary}
      */
-    summary(src, d) { return summaryOf(this, d.pending); },
+    summary(src, d) { return summaryOf(this, d.pending, src); },
     /**
      * Evaluation of the current design; null without one or while a new one is pending.
      * @param {import('../../../core/source-reader.js').Source} src reader of the worksheets

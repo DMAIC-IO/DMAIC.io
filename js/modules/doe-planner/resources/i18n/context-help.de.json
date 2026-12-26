@@ -699,7 +699,7 @@
       "higher": "Wechselwirkungen aus drei Faktoren, die nicht mehr schätzbar sind, und längere, wo ein Blockunterschied keiner kürzeren entspricht."
     },
     "Summary": {
-      "runs": "Geplante Läufe mit Wiederholungen; die Zahl fehlt, solange der Plantyp keine liefert.",
+      "runs": "Geplante Läufe mit Wiederholungen; bei einem optimalen Plan auf einem Quellblatt dessen brauchbare Zeilen und die neuen Läufe. Die Zahl fehlt, solange kein Plan möglich ist.",
       "resolution": "Die Auflösung: III, IV, V, Full, CCD und so weiter; leer ohne.",
       "generatedRuns": "Läufe des erzeugten Plans, 0 ohne Plan."
     },

@@ -14,6 +14,7 @@ import { hasMultiLevel } from '../domain/designs/check.js';
 import { PB_DESIGNS, ALL_RUNS, K_RANGE, BOX_BEHNKEN } from '../domain/tables.js';
 import fracType from '../domain/designs/frac.js';
 import bbType from '../domain/designs/bb.js';
+import { splitByKind } from '../domain/designs/crossed.js';
 import taguchiType from '../domain/designs/taguchi.js';
 import { fractionGenerators, overstatedResolution } from '../domain/designs/fraction.js';
 import { correlatedPB, isOptimal, letter } from '../domain/design.js';
@@ -297,8 +298,9 @@ export const designView = (ctx) => ({
 
   /** @returns {string} */
   get bbDetailText() {
-    const k = this.model.factors.length;
-    return BOX_BEHNKEN[k] ? this.t('bbDetail', { k, pairs: BOX_BEHNKEN[k].length, runs: bb.runs(this.model) }) : '';
+    const { continuous: k, copies } = splitByKind(this.model.factors);
+    if (!BOX_BEHNKEN[k]) return '';
+    return this.t(copies > 1 ? 'bbDetailCrossed' : 'bbDetail', { k, copies, pairs: BOX_BEHNKEN[k].length, runs: bb.runs(this.model) });
   },
 
   /** @returns {string} */

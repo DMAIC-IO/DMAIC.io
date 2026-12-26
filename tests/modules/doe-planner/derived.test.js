@@ -12,6 +12,8 @@ import { configSignature, designSignature } from '../../../js/modules/doe-planne
 import { snapshotOf } from '../../../js/modules/doe-planner/domain/experiment.js';
 import { withEdit } from '../../../js/modules/doe-planner/domain/runtable.js';
 import { actualRows } from '../../../js/modules/doe-planner/domain/design.js';
+import { sourceData } from '../../../js/modules/doe-planner/domain/source.js';
+import { designFor } from '../../../js/modules/doe-planner/domain/generate.js';
 import { storedSource } from '../../helpers/stored-source.js';
 import { spySource } from '../../helpers/sheet-source.js';
 
@@ -115,6 +117,24 @@ suite('doe-planner derived — Plan', () => {
     assertEqual(noRows.invalidReason, 'tooFewOptimalRuns');
     assertEqual(read(s, fakeData()).invalidReason, 'source-not-found');
     assertEqual(rows.valid, true);
+  });
+
+  test('optimal plan on a source sheet: announces its usable rows and the new runs, without replicates', () => {
+    const s = planned({ designType: 'dopt', sourceWorksheet: { instanceId: 'ws-1', sheetId: 'src' } });
+    const [a, b] = s.factors;
+    const sheet = (/** @type {any[]} */ first) => fakeData({ src: {
+      rowCount: first.length,
+      columns: { [a.name]: first, [b.name]: first.map((_, i) => b.levels[i % 2]) },
+    } });
+    s.options = { ...s.options, optimalRuns: 4, replicates: 3 };
+    const values = Array.from({ length: 6 }, (_, i) => a.levels[i % 2]);
+    assertEqual(read(s, sheet(values)).summary.runs, 10);
+    assertEqual(read(s, sheet([...values, 'broken'])).summary.runs, 10, 'an unusable row does not count');
+    const source = sourceData(sheet(values), s.sourceWorksheet, s.factors, s.responses);
+    assertEqual(designFor(s, source).codedMatrix.length, 10, 'the generated plan');
+    assertEqual(read(s, sheet(['broken'])).summary.runs, null, 'no usable row, no plan');
+    s.sourceWorksheet = null;
+    assertEqual(read(s).summary.runs, 12);
   });
 });
 

@@ -3,6 +3,7 @@
  */
 import { BOX_BEHNKEN } from '../tables.js';
 import { OK, fail } from './check.js';
+import { splitByKind } from './crossed.js';
 import { blocksPerReplicate } from '../blocks.js';
 
 /** @typedef {import('./registry.js').DesignType & {available: function(object): boolean}} BbDesign */
@@ -17,10 +18,16 @@ const bb = {
   check(model) { return bb.available(model) ? OK : fail('bbUnavailable'); },
   /** @param {object} model @param {{sourceRowCount: number}} env @returns {boolean} */
   isValid(model, env) { return bb.check(model, env).ok; },
-  /** @param {object} model @returns {number|'?'} pairs × 4 + BB center points, those of every block when the replicate is split */
+  /**
+   * Pairs × 4 + BB center points over the continuous factors, those of every block when the replicate is
+   * split; once per combination of the categorical levels.
+   * @param {object} model
+   * @returns {number|'?'} '?' without a table for the continuous factors
+   */
   runs(model) {
-    const pairs = BOX_BEHNKEN[model.factors.length];
-    return pairs ? pairs.length * 4 + model.options.bbCenterPoints * blocksPerReplicate(model) : '?';
+    const { continuous, copies } = splitByKind(model.factors);
+    const pairs = BOX_BEHNKEN[continuous];
+    return pairs ? (pairs.length * 4 + model.options.bbCenterPoints * blocksPerReplicate(model)) * copies : '?';
   },
   /** @returns {string} */
   resolution() { return 'BB'; },

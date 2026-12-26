@@ -11,7 +11,7 @@ import { designSignature } from './signatures.js';
 import { actualRows, modelTerms, isOptimal, letter } from './design.js';
 import { varianceRatioOf } from './split-plot.js';
 import { runRows } from './runtable.js';
-import { numberOf } from './source.js';
+import { numberOf, sourceData } from './source.js';
 import { readSheet, readColumn } from '../../../core/source-columns.js';
 import { parseTermId } from '../../../engines/doe-terms.js';
 
@@ -93,12 +93,15 @@ export function recommendation(m) {
  * Planned and generated runs, resolution.
  * @param {any} m planner model
  * @param {boolean} pending the design does not belong to the configuration
+ * @param {import('../../../core/source-reader.js').Source|null|undefined} src reader of the worksheets
  * @returns {{ runs: number|null, resolution: string, generatedRuns: number }}
  */
-export function summaryOf(m, pending) {
+export function summaryOf(m, pending, src) {
   const type = designOf(m);
+  // Rows of the source sheet that cannot be used are not in the plan; without a usable one there is no plan.
+  const source = src && isOptimal(m) && m.sourceWorksheet ? sourceData(src, m.sourceWorksheet, m.factors, m.responses) : null;
   return {
-    runs: plannedRuns(m),
+    runs: source && !source.ok ? null : plannedRuns(m, source ? source.rowCount : null),
     resolution: type ? type.resolution(m) : '',
     generatedRuns: !pending && m.design ? m.design.actualMatrix.length : 0,
   };
