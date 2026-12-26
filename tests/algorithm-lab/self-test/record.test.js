@@ -77,7 +77,7 @@ suite('self-test record: content', () => {
   test('deviations, missing runs and missing references are named with their reason', async () => {
     const texts = await loadTexts();
     const by = (title) => sectionsOf(contextOf(texts, 'en')).find((s) => s.title === title).blocks.at(-1).rows;
-    assertDeepEqual(by('Deviations'), [['wrong en', 'off', 'rel. 1e-10 / abs. 1e-12', 'cp: 1.7 ≠ 1.6']]);
+    assertDeepEqual(by('Deviations'), [['wrong en', 'off', 'rel.\u00a01e\u201110 / abs.\u00a01e\u201112', 'cp: 1.7 ≠ 1.6']]);
     assertDeepEqual(by('Checks that did not run'), [['unloaded en', '1 of 1', 'The procedure could not be loaded.']]);
     assertTrue(by('Procedures without an independent expected value')[0][1].includes('listed under Cp'));
   });
@@ -104,7 +104,12 @@ suite('self-test record: content', () => {
   test('a tolerance of zero reads as equality', () => {
     const t = (key, p) => (p ? `${key}=${p.value}` : key);
     assertEqual(toleranceText({ relative: 0, absolute: 0 }, t), 'toleranceExact');
-    assertEqual(toleranceText({ relative: 0, absolute: 0.05 }, t), 'toleranceAbsolute=5e-2');
+    assertEqual(toleranceText({ relative: 0, absolute: 0.05 }, t), 'toleranceAbsolute=5e\u20112');
+  });
+
+  test('a line never breaks inside a tolerance, only between two of them', () => {
+    const t = (key, p) => (p ? `${key === 'toleranceRelative' ? 'rel.' : 'abs.'} ${p.value}` : key);
+    assertEqual(toleranceText({ relative: 1e-10, absolute: 1e-8 }, t), 'rel.\u00a01e\u201110 / abs.\u00a01e\u20118');
   });
 });
 

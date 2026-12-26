@@ -33,13 +33,15 @@ const nameOf = (p, c) => algoPlainName(p, c.lang);
 
 /**
  * A tolerance in words: "rel. 1e-10 / abs. 1e-12", or that the values must be equal.
+ * No-break spaces and hyphens keep each number on one line.
  * @param {Tolerance} tolerance @param {(key: string, params?: object) => string} t
  * @returns {string}
  */
 export function toleranceText({ relative, absolute }, t) {
   if (relative === 0 && absolute === 0) return t('toleranceExact');
   return [relative > 0 ? t('toleranceRelative', { value: relative.toExponential() }) : '',
-    absolute > 0 ? t('toleranceAbsolute', { value: absolute.toExponential() }) : ''].filter(Boolean).join(' / ');
+    absolute > 0 ? t('toleranceAbsolute', { value: absolute.toExponential() }) : '']
+    .filter(Boolean).map((text) => text.replaceAll(' ', '\u00a0').replaceAll('-', '\u2011')).join(' / ');
 }
 
 /**
