@@ -36,7 +36,9 @@ function filesIn(appDir, rel, { deep = false, match = null } = {}) {
   const out = [];
   for (const name of readdirSync(dir)) {
     const child = `${rel}/${name}`;
-    if (statSync(join(dir, name)).isDirectory()) {
+    const stat = statSync(join(dir, name), { throwIfNoEntry: false });
+    if (!stat) continue; // temp file of a parallel build:watch, gone since the listing
+    if (stat.isDirectory()) {
       if (deep) out.push(...filesIn(appDir, child, { deep, match }));
     } else if (!name.endsWith('.map') && (!match || match.test(name))) {
       out.push(child);

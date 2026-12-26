@@ -83,7 +83,8 @@ function htmlFiles(dir) {
   const out = [];
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
-    if (statSync(p).isDirectory()) {
+    // A parallel build:watch may have removed its temp file since the listing.
+    if (statSync(p, { throwIfNoEntry: false })?.isDirectory()) {
       if (name === 'chunks' && basename(dir) === 'js') continue;
       out.push(...htmlFiles(p));
     }

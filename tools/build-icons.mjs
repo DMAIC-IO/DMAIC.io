@@ -63,7 +63,7 @@ function sourceFiles(dir) {
   const out = [];
   for (const entry of readdirSync(dir)) {
     const path = join(dir, entry);
-    if (statSync(path).isDirectory()) { out.push(...sourceFiles(path)); continue; }
+    if (statSync(path, { throwIfNoEntry: false })?.isDirectory()) { out.push(...sourceFiles(path)); continue; }
     if (!/\.(js|html)$/.test(entry) || SKIP_FILE.test(entry)) continue;
     out.push({ path, text: readFileSync(path, 'utf8') });
   }
@@ -112,7 +112,7 @@ function walk(dir, ext) {
   for (const entry of readdirSync(dir)) {
     const path = join(dir, entry);
     if (path === SKIP_DIR) continue;
-    if (statSync(path).isDirectory()) { out.push(...walk(path, ext)); continue; }
+    if (statSync(path, { throwIfNoEntry: false })?.isDirectory()) { out.push(...walk(path, ext)); continue; }
     if (!ext.test(entry) || SKIP_FILE.test(entry)) continue;
     out.push(path);
   }

@@ -1,5 +1,8 @@
 import { strict as assert } from 'node:assert';
-import { buildTemplateBlock, validateTemplate, expandIncludes, isPartial, KEY_PREFIX } from './build.mjs';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { buildTemplateBlock, collectTemplateRecords, validateTemplate, expandIncludes, isPartial, KEY_PREFIX } from './build.mjs';
 
 // validateTemplate rejects scripts and inline handlers
 assert.throws(() => validateTemplate('x.html', '<div><script>x()</script></div>'), /script/i);
@@ -74,5 +77,23 @@ assert.throws(
 // partials are not emitted as templates of their own
 assert.equal(isPartial('js/core/flowchart/substeps.view.part.html'), true);
 assert.equal(isPartial('js/modules/sipoc/sipoc.html'), false);
+
+// a file that vanishes between listing and reading (the temp file of a parallel
+// build:watch) does not end the build; a dangling symlink behaves the same.
+// Linked directories are still followed: the build tests use a symlinked tree.
+{
+  const dir = mkdtempSync(join(tmpdir(), 'templates-'));
+  try {
+    mkdirSync(join(dir, 'js'));
+    mkdirSync(join(dir, 'linked'));
+    writeFileSync(join(dir, 'js', 'a.html'), '<a></a>');
+    writeFileSync(join(dir, 'linked', 'b.html'), '<b></b>');
+    symlinkSync(join(dir, 'gone'), join(dir, 'js', 'app.min.js.map.1.tmp'));
+    symlinkSync(join(dir, 'linked'), join(dir, 'js', 'sub'));
+    assert.deepEqual(collectTemplateRecords(dir).map((r) => r.key).sort(), ['js/a.html', 'js/sub/b.html']);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
 
 console.log('build-templates: all assertions passed');

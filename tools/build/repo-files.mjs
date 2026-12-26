@@ -117,7 +117,7 @@ export function listRepoFiles(root) {
         if (ALWAYS_SKIPPED.has(name)) continue;
         const full = join(dir, name);
         const rel = base ? `${base}/${name}` : name;
-        const isDir = statSync(full).isDirectory();
+        const isDir = statSync(full, { throwIfNoEntry: false })?.isDirectory() ?? false;
         if (isIgnored(rules, rel, isDir)) continue;
         if (isDir) walk(full, rules);
         else files.push(rel);
