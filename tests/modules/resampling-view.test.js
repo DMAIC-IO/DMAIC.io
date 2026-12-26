@@ -15,6 +15,7 @@ import { createApiRuntime } from '../../js/core/api/api-runtime.js';
 import { API_REGISTRY } from '../../js/core/api/api-registry.generated.js';
 import { createInlineRunner } from '../../js/engines/resampling-runner.js';
 import descriptor from '../../js/modules/resampling/module.js';
+import { liveInstances } from '../helpers/live-instances.js';
 
 const ID = 'resampling';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
@@ -142,6 +143,7 @@ function scopedResamplingClient({ stateManager, vm }, scope) {
     registry: API_REGISTRY,
     moduleRegistry: { get: () => descriptor, getAll: () => [descriptor], getActiveCycle: () => 'dmaic', loadModule: async () => mod },
     i18n: { ...I18N, exists: () => false, t: (key, values) => values ? `${key}: ${JSON.stringify(values)}` : key },
+    instances: liveInstances(() => vm()),
     host: {
       isCompleted: () => false,
       isMounted: () => true,

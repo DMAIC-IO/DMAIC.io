@@ -54,16 +54,6 @@ function codeError(code) {
 }
 
 /**
- * Zielform: ein `createModule`-Objekt mit Schema-Model, das ohne Mount laden
- * und lesen kann.
- * @param {any} m geladenes Modulobjekt
- * @returns {boolean}
- */
-function isTargetForm(m) {
-  return Boolean(m?.Model?.schema) && typeof m.loadDetached === 'function' && typeof m.readDetached === 'function';
-}
-
-/**
  * Trägt der gespeicherte Stand die Version des Models? Dann ist er vom Model
  * geschrieben und kann ohne Laden gelesen werden (`readStored`).
  * @param {any} saved @param {any} Model
@@ -276,14 +266,13 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
    *   foreign instances, which it hands to a model command declared `reads: true`
    * @param {() => void} [assertScope]
    * @returns {Promise<{ mounted: boolean, result: any }>}
-   * @throws {Error} `project_completed`; `unknown_instance`; `needs_mount` für ein Altmodul
+   * @throws {Error} `project_completed`; `unknown_instance`
    */
   async function write(instanceId, fn, assertScope) {
     if (stateManager.isCompleted()) throw codeError('project_completed');
     const { record } = locate(instanceId);
     const m = await moduleRegistry.loadModule(record.moduleId);
     assertScope?.();
-    if (!isTargetForm(m)) throw codeError('needs_mount');
     await settle(instanceId);
     assertScope?.();
     if (assertScope && stateManager.isCompleted()) throw codeError('project_completed');
@@ -306,12 +295,11 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
    * @param {string} instanceId
    * @param {(model: any) => any} fn
    * @returns {Promise<any>} what `fn` returns
-   * @throws {Error} `unknown_instance`; `needs_mount` for a module of the old form
+   * @throws {Error} `unknown_instance`
    */
   async function withModel(instanceId, fn) {
     const { record } = locate(instanceId);
     const m = await moduleRegistry.loadModule(record.moduleId);
-    if (!isTargetForm(m)) throw codeError('needs_mount');
     await settle(instanceId);
     const vm = workspace.getLiveViewmodel(instanceId);
     return fn(vm ? vm.model : m.loadDetached(stateManager.getModuleState(instanceId), { instanceId, eventBus, stateManager }));

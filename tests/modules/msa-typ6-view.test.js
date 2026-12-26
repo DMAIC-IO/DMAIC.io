@@ -259,7 +259,7 @@ suite('msa-typ6: Viewmodel im Browser', () => {
     const instances = typ1Instances({
       t1: { params: { name: 'Normal Ø10' }, columnStats: { n: 30, mean: 10.000267, stdDev: 0.0020331 } },
       t2: { params: { name: 'Leer' }, columnStats: null },
-      t3: new Error('needs_mount'),
+      t3: new Error('unknown_instance'),
       t4: { params: { name: '' }, columnStats: { n: 2, mean: 1, stdDev: 0.5 } },
     });
     const warn = console.warn;

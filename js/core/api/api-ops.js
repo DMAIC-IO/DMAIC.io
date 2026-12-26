@@ -24,24 +24,13 @@ import { canAddInstance, defaultPhaseFor, instanceWorld } from '../router/instan
 import { getAllPhaseIds } from '../cycles/cycles.js';
 import { requireArity, requireForm } from './api-argcheck.js';
 import { createEntryResolver } from './api-entries.js';
-import { stripPaths } from '../view-fields.js';
 import { setFields } from '../model.js';
 import { createTableStateOps } from './api-table-states.js';
 
 /**
- * Ein Dienst, der jede Instanz an den Ansichtswechsel verweist — für Aufrufer
- * ohne `instances` (Tests, die nur den Host fälschen).
- * @type {Pick<import('../instances.js').InstancesService, 'read' | 'write'>}
- */
-const MOUNT_ONLY = Object.freeze({
-  read: async () => { throw Object.assign(new Error('needs_mount'), { code: 'needs_mount' }); },
-  write: async () => { throw Object.assign(new Error('needs_mount'), { code: 'needs_mount' }); },
-});
-
-/**
- * @param {object} deps  { stateManager, moduleRegistry, i18n, registry, getHelp, host, appVersion }
- *   plus optional `entries` (Auflöser, api-entries.js), `loadModule` (for the default resolver)
- *   and `instances` (core/instances.js: Lesen und Schreiben ohne Mount); `tableState.*` also needs
+ * @param {object} deps  { stateManager, moduleRegistry, i18n, registry, getHelp, host, appVersion,
+ *   instances } — `instances` (core/instances.js) reads and writes without mounting;
+ *   plus optional `entries` (Auflöser, api-entries.js), `loadModule` (for the default resolver); `tableState.*` also needs
  *   `moduleResources` and `host.confirmDelete`
  * @returns {Record<string, (action: object, options?: { callerPhase?: string|null,
  *   assertDispatch?: () => void, canDispatch?: () => boolean, isCurrentProject?: () => boolean,
@@ -49,13 +38,12 @@ const MOUNT_ONLY = Object.freeze({
  *   onRemoveCommit?: () => void, mountOptions?: { activateFallback?: boolean } }) => Promise<any>>}
  */
 export function createOps(deps) {
-  const { stateManager, moduleRegistry, i18n, registry, getHelp, host, appVersion } = deps;
+  const { stateManager, moduleRegistry, i18n, registry, getHelp, host, appVersion, instances: instancesService } = deps;
   const entries = deps.entries ?? createEntryResolver(registry, deps.loadModule);
-  const instancesService = deps.instances ?? MOUNT_ONLY;
   const t = (key, params) => i18n.t(key, params);
 
   return {
-    ...createTableStateOps({ stateManager, moduleRegistry, moduleResources: deps.moduleResources, instances: deps.instances, i18n, host }),
+    ...createTableStateOps({ stateManager, moduleRegistry, moduleResources: deps.moduleResources, instances: instancesService, i18n, host }),
 
     'project.read': async () => ({
       contract: CONTRACT_VERSION,
@@ -223,10 +211,8 @@ export function createOps(deps) {
       const args = action.args ?? [];
       // Was der Aufrufer als `param` zurückbekommen darf: seine eigenen Schlüssel und die erklärten.
       const context = { moduleId: found.module, i18n, names: [...Object.keys(spec.keys ?? {}), ...Object.keys(args[0] ?? {})] };
-      // Ohne Ansichtswechsel: `read` jeder Instanz und die Model-Kommandos
-      // eines Schema-Moduls. Der Dienst verweist mit `needs_mount` an den
-      // alten Weg (Altmodul mit eigenem `read()`). Viewmodel-Kommandos,
-      // Abläufe und Aktionen von Altmodulen brauchen das lebende Viewmodel.
+      // Ohne Ansichtswechsel: `read` und die Model-Kommandos. Nur
+      // Viewmodel-Kommandos und Abläufe brauchen das lebende Viewmodel.
       if (action.method === 'read' || spec.target === 'model') {
         try {
           let value;
@@ -251,7 +237,7 @@ export function createOps(deps) {
               t('api.errors.unknownMethod', { module: found.module, method: action.method }),
               { available: Object.keys(entry.actions ?? {}).sort() });
           }
-          if (err?.code !== 'needs_mount') return serviceError(t, action, action.method, err, context);
+          return serviceError(t, action, action.method, err, context);
         }
       }
       assertDispatch?.();
@@ -268,47 +254,25 @@ export function createOps(deps) {
         return axiError(ERRORS.UNKNOWN_INSTANCE,
           t('api.errors.viewmodelNotAlive', { instance: action.instance }), { available: [] });
       }
-      // Schema-Kommandos (api-schema.js) tragen `target`: das Model, das
-      // Viewmodel oder `asyncTask` (Ablauf-Host, eigener Zweig darunter).
-      // Die Fläche ruft das REAKTIVE Model des Viewmodels.
-      if (spec.target === 'asyncTask') return callAsyncTask(viewmodel, spec, action, entry, t, context, taskSignal);
-      const target = spec.target === 'model'
-        ? { object: viewmodel.model, name: action.method }
-        : callTarget(viewmodel, action.method);
-      if (typeof target.object?.[target.name] !== 'function') {
+      // Hier bleiben die Ziele `asyncTask` (Ablauf-Host) und `viewmodel` (api-schema.js).
+      if (spec.target === 'asyncTask') return callAsyncTask(viewmodel, spec, action, t, context, taskSignal);
+      if (typeof viewmodel[action.method] !== 'function') {
         // Die Methodenliste der LEBENDEN Komponente, nicht die der Registry:
         // weicht sie ab, ist die generierte Registry stale, und genau das
         // soll der API-Client sehen.
-        return unknownMethodError(t, found.module, action.method, viewmodel, entry);
+        return unknownMethodError(t, found.module, action.method, viewmodel);
       }
       try {
-        // Die Argumentzahl gegen den Parametersatz der Registry — dieselbe
-        // Quelle, aus der der API-Client die Signatur liest. Ohne sie kam ein
-        // FEHLENDES Argument als `undefined` bei der Senke an und wurde dort
-        // wie der dokumentierte Leerwert behandelt: der Aufruf löschte einen
-        // Wert und meldete Erfolg. Der Parametersatz ist immer da
-        // — ein Aufruf ohne Katalogeintrag ist oben schon abgewiesen, die
-        // Prüfung läuft also nie mehr fail open.
-        let value;
-        if (spec.target) {
-          // Ein Kommando nimmt genau EIN Objekt; die Prüfung seiner Schlüssel
-          // macht das Model selbst (requireKeys, gleiche Meldungsform).
-          requireForm('args', args, args.length <= 1, `one command object for ${action.method}`);
-          value = await target.object[target.name](args[0]);
-        } else {
-          requireArity(action.method, args, spec.params ?? []);
-          value = await target.object[target.name](...args);
-        }
-        // Auf dem alten Weg fallen die Ansichtsfelder hier aus jedem `read()` —
-        // auch aus einem handgeschriebenen; der Dienst streicht sie selbst.
-        const shown = action.method === 'read' ? stripPaths(value, entry.viewFields) : value;
-        return callResult(action, shown);
+        // Ein Kommando nimmt genau EIN Objekt; die Prüfung seiner Schlüssel
+        // macht das Kommando selbst (requireKeys).
+        requireForm('args', args, args.length <= 1, `one command object for ${action.method}`);
+        return callResult(action, await viewmodel[action.method](args[0]));
       } catch (err) {
         return callFailedError(t, action.method, err, context);
       }
     },
 
-    'instance.set': async (action, { assertDispatch, isCurrentProject, mountOptions } = {}) => {
+    'instance.set': async (action, { assertDispatch } = {}) => {
       const instances = buildInstanceList({ stateManager, i18n });
       const found = instances.find(i => i.id === action.instance);
       if (!found) return unknownInstanceError(t, instances, action.instance);
@@ -317,11 +281,6 @@ export function createOps(deps) {
       if (entry?.available !== true) {
         return axiError(ERRORS.MODULE_NOT_API_READY,
           t('api.errors.moduleNotApiReady', { module: found.module }));
-      }
-      // Nur ein Schema-Modul kennt setzbare Felder; ein Modul alter Form ändert
-      // seine Felder über Aktionen. Kein neuer Fehlercode (contract bleibt 2).
-      if (!Array.isArray(entry.settable)) {
-        return axiError(ERRORS.CALL_FAILED, t('api.errors.setNotSupported', { module: found.module }));
       }
       // Gesperrt sind nur echte Felder außerhalb von `settable`; unbekannte
       // Schlüssel und Ansichtsfelder prüft weiter `setFields` (unknown field).
@@ -341,21 +300,7 @@ export function createOps(deps) {
         }, assertDispatch);
         return { instanceId: action.instance, values };
       } catch (err) {
-        if (err?.code !== 'needs_mount') return serviceError(t, action, 'instance.set', err, context);
-      }
-      assertDispatch?.();
-      const viewmodel = await host.getViewmodel(action.instance, isCurrentProject, mountOptions);
-      assertDispatch?.();
-      if (!viewmodel) {
-        return axiError(ERRORS.UNKNOWN_INSTANCE,
-          t('api.errors.viewmodelNotAlive', { instance: action.instance }), { available: [] });
-      }
-      try {
-        // Alles prüfen, dann alles schreiben — auf dem REAKTIVEN Model.
-        const values = setFields(viewmodel.model, action.values);
-        return { instanceId: action.instance, values };
-      } catch (err) {
-        return callFailedError(t, 'instance.set', err, context);
+        return serviceError(t, action, 'instance.set', err, context);
       }
     },
   };
@@ -377,74 +322,25 @@ function unknownInstanceError(t, instances, instance) {
 }
 
 /**
- * Die aufrufbaren, nicht-privaten Methoden eines lebenden Viewmodels, dazu
- * je Teil-Viewmodel dessen Methoden mit Präfix (`draft.addQuestion`).
+ * Die aufrufbaren, nicht-privaten Methoden eines lebenden Viewmodels.
  * Alpine-Interna (`$el`, `$watch`, …) und `_`-Präfixe bleiben draußen.
  * @param {object} viewmodel
- * @param {string[]} [subNames]  die Teil-Viewmodels laut Katalog
  * @returns {string[]}
  */
-function publicMethodsOf(viewmodel, subNames = []) {
-  const out = methodNames(viewmodel, false);
-  for (const sub of subNames) {
-    const vm = viewmodel[sub];
-    if (vm && typeof vm === 'object') for (const key of methodNames(vm, true)) out.push(`${sub}.${key}`);
-  }
-  return out.sort();
-}
-
-/**
- * @param {object} obj
- * @param {boolean} withPrototype  Klassenmethoden liegen am Prototyp
- * @returns {string[]} öffentliche Funktionsnamen
- */
-function methodNames(obj, withPrototype) {
-  const keys = new Set(Object.keys(obj));
-  if (withPrototype) {
-    for (let p = Object.getPrototypeOf(obj); p && p !== Object.prototype; p = Object.getPrototypeOf(p)) {
-      for (const k of Object.getOwnPropertyNames(p)) if (k !== 'constructor') keys.add(k);
-    }
-  }
-  return [...keys].filter((k) => !k.startsWith('_') && !k.startsWith('$') && typeof obj[k] === 'function');
-}
-
-/**
- * Das Objekt, an dem eine Aktion läuft: die Wurzel, oder bei
- * `<teil>.<methode>` das Teil-Viewmodel `<teil>` — damit `this` in der
- * Methode das Teil-Viewmodel ist. Genau eine Ebene:
- * ein weiterer Punkt bleibt Teil des Methodennamens und trifft nichts.
- * @param {object} viewmodel
- * @param {string} method
- * @returns {{ object: object|undefined, name: string }}
- */
-function callTarget(viewmodel, method) {
-  const dot = method.indexOf('.');
-  if (dot < 0) return { object: viewmodel, name: method };
-  const sub = viewmodel[method.slice(0, dot)];
-  return { object: sub && typeof sub === 'object' ? sub : undefined, name: method.slice(dot + 1) };
-}
-
-/**
- * Die Teil-Viewmodels eines Moduls, abgelesen an seinen Katalogaktionen.
- * @param {{ actions?: Record<string, object> }} entry
- * @returns {string[]}
- */
-function subViewModelNames(entry) {
-  const names = Object.entries(entry.actions ?? {})
-    .filter(([k, a]) => k.includes('.') && a?.target !== 'asyncTask')
-    .map(([k]) => k.slice(0, k.indexOf('.')));
-  return [...new Set(names)];
+function publicMethodsOf(viewmodel) {
+  return Object.keys(viewmodel)
+    .filter((k) => !k.startsWith('_') && !k.startsWith('$') && typeof viewmodel[k] === 'function').sort();
 }
 
 /**
  * Der Fehler für eine Methode, die das lebende Viewmodel nicht hat.
  * @param {Function} t @param {string} moduleId @param {string} method
- * @param {object} viewmodel @param {object} entry
+ * @param {object} viewmodel
  * @returns {object}
  */
-function unknownMethodError(t, moduleId, method, viewmodel, entry) {
+function unknownMethodError(t, moduleId, method, viewmodel) {
   return axiError(ERRORS.UNKNOWN_METHOD, t('api.errors.unknownMethod', { module: moduleId, method }),
-    { available: publicMethodsOf(viewmodel, subViewModelNames(entry)) });
+    { available: publicMethodsOf(viewmodel) });
 }
 
 /**
@@ -502,14 +398,14 @@ function serviceError(t, action, method, err, context) {
  * Ruft eine Aufgabenaktion (Start oder Abbrechen) am Ablauf-Host des Viewmodels.
  * Der Start wartet bis zum Ende: Wert, `{ cancelled: true }` oder `call_failed`.
  * @param {object} viewmodel @param {object} spec Katalogaktion @param {{ instance: string, method: string, args?: any[] }} action
- * @param {object} entry @param {Function} t @param {{ moduleId: string, i18n: object, names: string[] }} context wie bei `callFailedError`
+ * @param {Function} t @param {{ moduleId: string, i18n: object, names: string[] }} context wie bei `callFailedError`
  * @param {AbortSignal} [taskSignal]
  * @returns {Promise<object>}
  */
-async function callAsyncTask(viewmodel, spec, action, entry, t, context, taskSignal) {
+async function callAsyncTask(viewmodel, spec, action, t, context, taskSignal) {
   const host = viewmodel._asyncTaskHost;
   if (!host) {
-    return unknownMethodError(t, context.moduleId, action.method, viewmodel, entry);
+    return unknownMethodError(t, context.moduleId, action.method, viewmodel);
   }
   const args = action.args ?? [];
   try {

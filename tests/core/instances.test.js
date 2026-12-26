@@ -369,13 +369,6 @@ suite('instances.write', () => {
     assertEqual(sm.getModuleState('d1').n, 9);
     noRemote(bus);
   });
-
-  test('Altform: needs_mount', async () => {
-    const { svc } = setup({ states: { dx: {} } });
-    let err = null;
-    try { await svc.write('dx', () => {}); } catch (e) { err = e; }
-    assertEqual(err?.code, 'needs_mount');
-  });
 });
 
 suite('instances.read: redact (B6)', () => {

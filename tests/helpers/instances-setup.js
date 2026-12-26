@@ -8,12 +8,6 @@ import { initialModel } from '../../js/core/initial-model.js';
 import { StateManager } from '../../js/core/state-manager.js';
 import { deepFreeze } from '../../js/core/deep-freeze.js';
 
-/**
- * Ein Modul der Altform (kein `createModule`, kein `readStored`) — synthetisch,
- * damit die Tests nicht an einem Modul hängen, das bald umgestellt wird.
- */
-export const LEGACY_MODULE_ID = 'legacy-module';
-
 export const Doc = defineModel({
   version: '1.0',
   migrations: { '0→1.0': (j) => ({ n: j.old ?? 0 }) },
@@ -95,7 +89,6 @@ export const PHASES = () => ({
   define: [
     { instanceId: 'd2', moduleId: 'sipoc', order: 1 },
     { instanceId: 'd1', moduleId: 'sipoc', order: 0, customName: 'Erster' },
-    { instanceId: 'dx', moduleId: LEGACY_MODULE_ID, order: 2 },
   ],
   measure: [
     { instanceId: 'm1', moduleId: 'sipoc', order: 0 },
@@ -106,7 +99,7 @@ export const PHASES = () => ({
 export function setup({ states = {}, completed = false, modules = {}, live, workspace, i18n, redactors = {} } = {}) {
   const bus = makeBus();
   const sm = makeState({ phases: PHASES(), states, completed, bus });
-  const mods = { sipoc: targetModule(), [LEGACY_MODULE_ID]: { id: LEGACY_MODULE_ID }, kano: { id: 'kano' }, ...modules };
+  const mods = { sipoc: targetModule(), kano: { id: 'kano' }, ...modules };
   const loaded = new Set(Object.keys(mods));
   const moduleRegistry = {
     loadModule: async (id) => mods[id], getLoaded: (id) => (loaded.has(id) ? mods[id] : null),

@@ -26,6 +26,7 @@ import { readColumn } from '../../js/core/source-columns.js';
 import { createApiRuntime } from '../../js/core/api/api-runtime.js';
 import { API_REGISTRY } from '../../js/core/api/api-registry.generated.js';
 import { worksheetWrite, commitWorksheetWrite } from '../../js/core/worksheet-write.js';
+import { liveInstances } from '../helpers/live-instances.js';
 
 const ID = 'worksheet';
 const WS = 'ws-1';
@@ -908,6 +909,7 @@ suite('worksheet: Viewmodel der Zielform im Browser', () => {
       registry: { worksheet: API_REGISTRY.worksheet },
       getHelp: async () => null,
       appVersion: 'test',
+      instances: liveInstances(() => h.vm()),
       consent: { ensure: async () => ({ ok: true }) },
       host: {
         isCompleted: () => false,

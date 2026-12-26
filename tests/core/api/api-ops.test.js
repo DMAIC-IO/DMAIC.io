@@ -9,6 +9,7 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { createOps } from '../../../js/core/api/api-ops.js';
+import { liveInstances } from '../../helpers/live-instances.js';
 import { defineModel, command, oneOf, index, list, record, text } from '../../../js/core/model.js';
 import { I18n } from '../../../js/core/i18n.js';
 import { asyncTask } from '../../../js/core/async-task.js';
@@ -138,69 +139,6 @@ suite('api ops — runtime defence for a completed project', () => {
   });
 });
 
-suite('api ops — Teil-Viewmodels', () => {
-  class Draft {
-    constructor() { this.calls = []; this.inner = { go() {} }; }
-    addQuestion(text) { this.calls.push(text); return this; }
-    questionClass() { return {}; }
-    _private() {}
-  }
-  const registry = {
-    'survey-builder': {
-      available: true, fields: {},
-      actions: {
-        read: { params: [] },
-        'draft.addQuestion': { params: [{ name: 'text' }] },
-        'draft.gone': { params: [] },
-        'draft.inner.go': { params: [] },
-      },
-    },
-  };
-  function depsWith(viewmodel) {
-    const base = makeDeps({ completed: false });
-    const phases = { define: [{ instanceId: 'sb-1', moduleId: 'survey-builder', order: 0 }] };
-    return {
-      ...base,
-      registry,
-      stateManager: { get: (path) => (path === 'phases' ? phases : path.startsWith('phases.') ? phases[path.slice(7)] : undefined) },
-      host: { ...base.host, getViewmodel: async () => viewmodel },
-    };
-  }
-  const call = (vm, method, args = []) => createOps(depsWith(vm))['instance.call']({ instance: 'sb-1', method, args });
-
-  test('a dotted method runs on the sub-viewmodel, with this bound to it', async () => {
-    const vm = { model: {}, draft: new Draft() };
-    const out = await call(vm, 'draft.addQuestion', ['Q1']);
-    assertTrue(out.value === vm.draft, JSON.stringify(out));
-    assertDeepEqual(vm.draft.calls, ['Q1']);
-  });
-
-  test('a dotted name outside the catalog is refused with the catalog actions', async () => {
-    const out = await call({ model: {}, draft: new Draft() }, 'draft.questionClass');
-    assertEqual(out.error, 'unknown_method');
-    assertDeepEqual(out.available, ['draft.addQuestion', 'draft.gone', 'draft.inner.go', 'read']);
-  });
-
-  test('a catalog action the live sub-viewmodel lacks lists its prefixed methods', async () => {
-    const out = await call({ model: {}, draft: new Draft() }, 'draft.gone');
-    assertEqual(out.error, 'unknown_method');
-    assertDeepEqual(out.available, ['draft.addQuestion', 'draft.questionClass']);
-  });
-
-  test('inherited Object.prototype names are refused as unknown_method with the catalog actions', async () => {
-    for (const name of ['constructor', 'valueOf']) {
-      const out = await call({ model: {}, draft: new Draft() }, name);
-      assertEqual(out.error, 'unknown_method', name);
-      assertDeepEqual(out.available, ['draft.addQuestion', 'draft.gone', 'draft.inner.go', 'read'], name);
-    }
-  });
-
-  test('only one level: draft.inner.go is not resolved', async () => {
-    const out = await call({ model: {}, draft: new Draft() }, 'draft.inner.go');
-    assertEqual(out.error, 'unknown_method');
-  });
-});
-
 suite('api ops — Schema-Module', () => {
   const COLS = ['a', 'b'];
   const Board = defineModel({
@@ -231,6 +169,7 @@ suite('api ops — Schema-Module', () => {
       getHelp: async () => null,
       appVersion: '1.2.3',
       host: { isCompleted: () => false, getViewmodel: async () => viewmodel, getCurrentView: () => null },
+      instances: liveInstances(() => viewmodel),
     };
     return { deps, model };
   }
@@ -283,13 +222,6 @@ suite('api ops — Schema-Module', () => {
     const { deps } = schemaDeps();
     const out = await createOps(deps)['instance.call']({ instance: 'b-1', method: 'label', args: [] });
     assertEqual(out.value, '#T');
-  });
-
-  test('read lässt Ansichtsfelder weg', async () => {
-    const { deps } = schemaDeps();
-    const out = await createOps(deps)['instance.call']({ instance: 'b-1', method: 'read' });
-    assertEqual(out.value.title, 'T');
-    assertEqual('mode' in out.value, false);
   });
 
   test('describe lädt das Modul und nennt die Kommandos', async () => {
@@ -378,13 +310,13 @@ suite('api ops — Schema-Module', () => {
     assertEqual(out.error, 'unknown_method');
   });
 
-  test('instance.set auf einem Modul ohne Schema → call_failed setNotSupported', async () => {
-    const deps = makeDeps({ completed: false });
-    // Vor createOps setzen: createOps liest deps.registry beim Erzeugen.
-    deps.registry = { 'five-why': { available: true, actions: { read: { params: [] } }, fields: {} } };
-    const out = await createOps(deps)['instance.set']({ instance: 'fw-1', values: { problem: 'x' } });
-    assertEqual(out.error, 'call_failed');
-    assertTrue(out.message.startsWith('api.errors.setNotSupported'), out.message);
+  test('inherited Object.prototype names are refused as unknown_method with the catalog actions', async () => {
+    const { deps } = schemaDeps();
+    for (const method of ['constructor', 'valueOf']) {
+      const out = await createOps(deps)['instance.call']({ instance: 'b-1', method, args: [] });
+      assertEqual(out.error, 'unknown_method', method);
+      assertDeepEqual(out.available, ['label', 'moveItem', 'read'], method);
+    }
   });
 
   test('instance.set mit unbekannter Instanz → unknown_instance', async () => {
@@ -416,6 +348,7 @@ suite('api ops — asynchrone Abläufe', () => {
       getHelp: async () => null,
       appVersion: '1.2.3',
       host: { isCompleted: () => false, getViewmodel: async () => viewmodel, getCurrentView: () => null },
+      instances: liveInstances(() => viewmodel),
     });
     return { ops, cancelled };
   }
@@ -482,39 +415,33 @@ suite('api ops — Lesen und Schreiben ohne Ansichtswechsel', () => {
 
   /**
    * Ein Host, der jede Navigation protokolliert, und ein `instances`-Dienst,
-   * der ein nicht gemountetes Model hält. `legacy: true` lässt den Dienst wie
-   * für ein Altmodul mit eigenem `read()` `needs_mount` werfen.
+   * der ein nicht gemountetes Model hält.
    */
-  function setup({ legacy = false, registry = { board: STUB }, moduleId = 'board' } = {}) {
+  function setup() {
     const log = [];
     const model = Board.fromJSON({ title: 'T', mode: 'week' });
     const viewmodel = {
       model,
       label() { return `#${this.model.title}`; },
-      read() { log.push('vm.read'); return { ...model.toJSON(), from: 'vm' }; },
-      doIt() { log.push('vm.doIt'); return 'done'; },
       _asyncTaskHost: { start: async () => ({ status: 'done', value: 7 }), cancel: () => true },
     };
-    const needsMount = () => Object.assign(new Error('needs_mount'), { code: 'needs_mount' });
     const instances = {
       read: async (id, options) => {
         log.push(`instances.read:${id}:${JSON.stringify(options ?? null)}`);
-        if (legacy) throw needsMount();
         return { title: model.title, from: 'instances' };
       },
       write: async (id, fn) => {
         log.push(`instances.write:${id}`);
-        if (legacy) throw needsMount();
         return { mounted: false, result: fn(model) };
       },
     };
-    const defs = [{ id: moduleId, phase: 'define', cycles: { dmaic: { phase: 'define' } } }];
-    const phases = { define: [{ instanceId: 'b-1', moduleId, order: 0 }] };
+    const defs = [{ id: 'board', phase: 'define', cycles: { dmaic: { phase: 'define' } } }];
+    const phases = { define: [{ instanceId: 'b-1', moduleId: 'board', order: 0 }] };
     const ops = createOps({
       stateManager: { get: (p) => (p === 'phases' ? phases : p.startsWith('phases.') ? phases[p.slice(7)] : undefined) },
       moduleRegistry: { getAll: () => defs, get: (id) => defs.find(d => d.id === id), getActiveCycle: () => 'dmaic' },
       i18n: I18N,
-      registry,
+      registry: { board: STUB },
       loadModule: async () => ({ apiEntry: ENTRY }),
       getHelp: async () => null,
       appVersion: '1.2.3',
@@ -536,14 +463,6 @@ suite('api ops — Lesen und Schreiben ohne Ansichtswechsel', () => {
     assertDeepEqual(out.value, { title: 'T', from: 'instances' });
     assertDeepEqual(log, ['instances.read:b-1:{"fields":["title"]}']);
     assertEqual(navigated(log), false);
-  });
-
-  test('read eines Altmoduls mit eigenem read() fällt auf den Ansichtswechsel zurück', async () => {
-    const { ops, log } = setup({ legacy: true });
-    const out = await ops['instance.call']({ instance: 'b-1', method: 'read' });
-    assertEqual(out.value.from, 'vm');
-    assertEqual('mode' in out.value, false, 'Ansichtsfelder fallen auch auf dem alten Weg');
-    assertDeepEqual(log, ['instances.read:b-1:null', 'getViewmodel:b-1', 'vm.read']);
   });
 
   test('instance.set auf eine Zielform geht über instances.write, nicht über getViewmodel', async () => {
@@ -636,15 +555,6 @@ suite('api ops — Lesen und Schreiben ohne Ansichtswechsel', () => {
       { cancelled: true });
     assertDeepEqual(log, ['getViewmodel:b-1', 'getViewmodel:b-1']);
   });
-
-  test('Aktion eines Altmoduls bleibt beim Ansichtswechsel', async () => {
-    const legacyEntry = { available: true, fields: {},
-      actions: { read: { params: [] }, doIt: { params: [] } } };
-    const { ops, log } = setup({ registry: { 'old-mod': legacyEntry }, moduleId: 'old-mod' });
-    const out = await ops['instance.call']({ instance: 'b-1', method: 'doIt', args: [] });
-    assertEqual(out.value, 'done');
-    assertDeepEqual(log, ['getViewmodel:b-1', 'vm.doIt']);
-  });
 });
 
 suite('api ops — Ablehnung wegen einer Invariante', () => {
@@ -663,8 +573,7 @@ suite('api ops — Ablehnung wegen einer Invariante', () => {
     },
   };
 
-  /** `mounted: true` lässt den Dienst `needs_mount` werfen: dann schreibt die Fläche ins lebende Model. */
-  function setup({ mounted = false } = {}) {
+  function setup() {
     const model = new MsaTyp2State(CTX);
     const defs = [{ id: 'msa-typ2', phase: 'measure', cycles: { dmaic: { phase: 'measure' } } }];
     const phases = { measure: [{ instanceId: 'm-1', moduleId: 'msa-typ2', order: 0 }] };
@@ -678,10 +587,7 @@ suite('api ops — Ablehnung wegen einer Invariante', () => {
       appVersion: '1.2.3',
       instances: {
         read: async () => ({}),
-        write: async (id, fn) => {
-          if (mounted) throw Object.assign(new Error('needs_mount'), { code: 'needs_mount' });
-          return { mounted: false, result: fn(model) };
-        },
+        write: async (id, fn) => ({ mounted: false, result: fn(model) }),
       },
       host: {
         isCompleted: () => false,
@@ -693,32 +599,28 @@ suite('api ops — Ablehnung wegen einer Invariante', () => {
     return { ops, model };
   }
 
-  for (const mounted of [false, true]) {
-    test(`instance.set mit lsl über usl nennt die Regel (${mounted ? 'eingehängt' : 'nicht eingehängt'})`, async () => {
-      const { ops } = setup({ mounted });
-      const out = await ops['instance.set']({ instance: 'm-1', values: { lsl: 5, usl: 1 } });
-      assertEqual(out.error, 'call_failed', JSON.stringify(out));
-      assertEqual(out.invariant, 'limitsOrder');
-      assertEqual(out.param, 'lsl');
-      assertTrue(out.message.includes('allowed: USG muss kleiner als OSG sein'), out.message);
-      assertTrue(!out.message.includes('a value that keeps'), out.message);
-    });
-  }
+  test('instance.set mit lsl über usl nennt die Regel', async () => {
+    const { ops } = setup();
+    const out = await ops['instance.set']({ instance: 'm-1', values: { lsl: 5, usl: 1 } });
+    assertEqual(out.error, 'call_failed', JSON.stringify(out));
+    assertEqual(out.invariant, 'limitsOrder');
+    assertEqual(out.param, 'lsl');
+    assertTrue(out.message.includes('allowed: USG muss kleiner als OSG sein'), out.message);
+    assertTrue(!out.message.includes('a value that keeps'), out.message);
+  });
 
-  for (const mounted of [false, true]) {
-    test(`instance.set prüft die Regel am Endstand und schreibt bei Ablehnung nichts (${mounted ? 'eingehängt' : 'nicht eingehängt'})`, async () => {
-      const { ops, model } = setup({ mounted });
-      model.lsl = 1;
-      model.usl = 2;
-      const ok = await ops['instance.set']({ instance: 'm-1', values: { lsl: 10, usl: 20 } });
-      assertDeepEqual(ok.values, { lsl: 10, usl: 20 }, JSON.stringify(ok));
-      const bad = await ops['instance.set']({ instance: 'm-1', values: { lsl: 30, usl: 25, k: 5.15 } });
-      assertEqual(bad.invariant, 'limitsOrder', JSON.stringify(bad));
-      assertEqual(model.lsl, 10);
-      assertEqual(model.usl, 20);
-      assertEqual(model.k, 6);
-    });
-  }
+  test('instance.set prüft die Regel am Endstand und schreibt bei Ablehnung nichts', async () => {
+    const { ops, model } = setup();
+    model.lsl = 1;
+    model.usl = 2;
+    const ok = await ops['instance.set']({ instance: 'm-1', values: { lsl: 10, usl: 20 } });
+    assertDeepEqual(ok.values, { lsl: 10, usl: 20 }, JSON.stringify(ok));
+    const bad = await ops['instance.set']({ instance: 'm-1', values: { lsl: 30, usl: 25, k: 5.15 } });
+    assertEqual(bad.invariant, 'limitsOrder', JSON.stringify(bad));
+    assertEqual(model.lsl, 10);
+    assertEqual(model.usl, 20);
+    assertEqual(model.k, 6);
+  });
 
   test('module.describe lädt das Modul vor dem Beschreiben: notes auch ohne geöffnetes Modul', async () => {
     const texts = { 'api.errors.callFailed': TABLE['api.errors.callFailed'] };
