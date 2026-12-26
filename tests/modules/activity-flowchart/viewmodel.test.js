@@ -663,7 +663,8 @@ suite('activity-flowchart: Viewmodel im Browser', () => {
       assertTrue(short >= 2 * line - 1, `${sel}: ${short}px, erwartet ≥ ${2 * line}px`);
       const box = /** @type {HTMLElement} */ (el.closest('.af__card, .af__diamond'));
       const boxWidth = box.getBoundingClientRect().width;
-      el.value = 'Ein recht langer Text, der sicher über mehrere Zeilen des schmalen Feldes umbricht und weiter';
+      // Long enough for more than two lines in the wide description field, with narrow fonts too.
+      el.value = 'Ein recht langer Text, der sicher über mehrere Zeilen des schmalen Feldes umbricht und weiter '.repeat(3).trim();
       await settle();
       assertTrue(el.getBoundingClientRect().height > short + line / 2, `${sel} wächst nicht`);
       // Die Beschreibung füllt die Karte; für sie gilt nur die Kartenbreite unten.

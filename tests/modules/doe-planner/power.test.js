@@ -3,7 +3,7 @@
  * errors, the assumed variance ratio, the kinds of terms, and two-level plans
  * of 2.14.0 without any of these, whose values stay.
  */
-import { suite, test, assert, assertEqual, assertDeepEqual } from '../../test-utils.js';
+import { suite, test, assert, assertEqual, assertDeepEqual, assertDeepClose } from '../../test-utils.js';
 import { State } from '../../../js/modules/doe-planner/domain/model.js';
 import { configSignature, designSignature } from '../../../js/modules/doe-planner/domain/signatures.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
@@ -45,7 +45,9 @@ suite('doe-planner power — two-level plans without whole plots, blocks and cen
   const same = PLANS.filter(({ state }) => UNCHANGED.includes(state.doeName));
   test('all are there', () => assertEqual(same.length, UNCHANGED.length));
   for (const { state, evaluation } of same) {
-    test(`${state.doeName}: the evaluation of 2.14.0, bit for bit`, () => assertDeepEqual(plain(read(load(state)).evaluation), evaluation));
+    // Relative 1e-12, not bit for bit: the power goes through Math.exp and Math.log, whose
+    // last bits differ between Chromium 149 and 151 (measured: two power values, last digit).
+    test(`${state.doeName}: the evaluation of 2.14.0`, () => assertDeepClose(plain(read(load(state)).evaluation), evaluation));
   }
 });
 

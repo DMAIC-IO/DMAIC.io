@@ -1,11 +1,11 @@
 /**
  * D.Mike — Resampling runners, inline and web worker: contract, specifics, and
- * the numbers of release 2.14.0 bit by bit. The worker is a stand-in that
+ * the numbers of release 2.14.0. The worker is a stand-in that
  * answers like the real one (structured clone, own macrotask); the real one
  * runs in tests/modules/resampling.spec.js (E2E).
  */
 
-import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../test-utils.js';
+import { suite, test, assertEqual, assertTrue, assertDeepEqual, assertDeepClose } from '../test-utils.js';
 import { defineRunnerContract } from './resampling-runner-contract.js';
 import { digest } from '../helpers/float-digest.js';
 import { createInlineRunner, createWorkerRunner } from '../../js/engines/resampling-runner.js';
@@ -48,6 +48,12 @@ defineRunnerContract('web worker, computing inline', (chunkSize) => createWorker
 const digests = (r) => ({ replicates: digest(r.replicates), distribution: digest(r.test?.distribution) });
 
 /**
+ * What is compared bit by bit and what is not: Math.log and Math.exp give other
+ * last bits in Chromium 151 than in 149, on the same machine (measured
+ * 2026-12-26). BCa limits go through both (normal quantile), so they are
+ * compared with assertDeepClose (relative 1e-12). Replicates, estimate, standard
+ * error, bias and p-values do not and stay exact.
+ *
  * Math.log may round the last bit differently in another JS engine (Node 22 and
  * Chromium do), so the permutation distribution of a ratio, a difference of
  * logs, is compared with the engine on the page; its p-value with 2.14.0.
@@ -63,9 +69,15 @@ suite('resampling runners — the numbers of release 2.14.0', () => {
         for (const job of c.jobs) results.push(await runner.run(job));
         assertDeepEqual(results.map(digests), c.jobs.map((job, i) => (usesLog(job) ? digests(runJobSync(job)) : c.digests[i])));
         const { boot, perm, k } = c.summary;
-        if (boot) assertDeepEqual([results[0].estimate, results[0].se, results[0].bias, results[0].ci.bca], [boot.estimate, boot.se, boot.bias, boot.ci.bca]);
+        if (boot) {
+          assertDeepEqual([results[0].estimate, results[0].se, results[0].bias], [boot.estimate, boot.se, boot.bias]);
+          assertDeepClose(results[0].ci.bca, boot.ci.bca);
+        }
         if (perm) assertEqual(results[1].test.pValue, perm.pValue);
-        if (k) assertDeepEqual(results[0].posthoc.map((h) => [h.pHolm, h.ci.bca]), k.posthoc.map((h) => [h.pHolm, h.ci.bca]));
+        if (k) {
+          assertDeepEqual(results[0].posthoc.map((h) => h.pHolm), k.posthoc.map((h) => h.pHolm));
+          assertDeepClose(results[0].posthoc.map((h) => h.ci.bca), k.posthoc.map((h) => h.ci.bca));
+        }
       });
     }
   }

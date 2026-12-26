@@ -27,11 +27,24 @@ function mount(title) {
 
 suite('ChartBase — title centring', () => {
   test('a long title stays inside the image and centres on it', () => {
-    const title = 'Monatliche Reklamationen je Produktlinie und Werk im Geschäftsjahr 2026';
-    const m = mount(title);
+    // The fonts of the machine decide how wide a text is, so the title is built
+    // to the width: as long as the image allows, too long for the plot area.
+    const words = 'Monatliche Reklamationen je Produktlinie und Werk im Geschäftsjahr 2026'.split(' ');
+    let m = mount(words[0]);
     const w = Number(m.svg.getAttribute('width'));
+    for (let n = 2; n <= words.length; n++) {
+      const next = mount(words.slice(0, n).join(' '));
+      const tooWide = next.el.getComputedTextLength() > w - 8;
+      const drop = tooWide ? next : m;
+      if (!tooWide) m = next;
+      drop.chart.destroy(); drop.host.remove();
+      if (tooWide) break;
+    }
     const x = Number(m.el.getAttribute('x'));
     const len = m.el.getComputedTextLength();
+    const pa = m.chart._getPlotArea();
+    const plotCentre = pa.x + pa.w / 2;
+    assertTrue(plotCentre - len / 2 < 0 || plotCentre + len / 2 > w, `centred on the plot area it would leave the image (${len} px)`);
     assertTrue(x - len / 2 >= 0, `left edge inside (${x - len / 2})`);
     assertTrue(x + len / 2 <= w, `right edge inside (${x + len / 2} > ${w})`);
     assertTrue(Math.abs(x - w / 2) < 1, `centred on the image (x=${x}, w/2=${w / 2})`);
