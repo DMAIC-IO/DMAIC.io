@@ -95,6 +95,11 @@ export function toolbarView(ctx) {
   let roleApi = null;
   /** The open question about dropped texts, to cancel it on teardown. @type {{ cancel: () => void }|null} */
   let lossApi = null;
+  /**
+   * From the request for that question until its answer, also before the dialog
+   * stands: its rows and its answer belong to one import or paste.
+   */
+  let lossAsked = false;
   /** @type {(() => void)|null} */
   let onStatus = null;
   return {
@@ -221,6 +226,10 @@ export function toolbarView(ctx) {
       try {
         const csvText = await readImportText(file);
         const { losses } = planCsv(sheetOf(this.model, sheetId), { csvText });
+        if (losses.length > 0 && lossAsked) {
+          ctx.notify(this.t('lossOpen'), 'error');
+          return;
+        }
         const textColumns = await this.askLosses(losses, this.t('lossImport'));
         if (!textColumns) return;
         out = this.model.importCsv({ sheetId, csvText, textColumns });
@@ -238,11 +247,20 @@ export function toolbarView(ctx) {
      * Body of the viewmodel command `pasteClipboard`: writes at once when no
      * text is dropped or changed, else asks first.
      * @param {{ sheetId: string, columnId: string, startRow: number, rows: string[][], header?: boolean }} args
+     * @throws {Error} it has to ask while another question is open
      */
     startPaste({ sheetId, ...block }) {
       const { losses } = planPaste(sheetOf(this.model, sheetId), block);
-      if (losses.length === 0) this.model.pasteBlock({ sheetId, ...block });
-      else void this.askThenPaste({ sheetId, ...block }, losses);
+      if (losses.length === 0) {
+        this.model.pasteBlock({ sheetId, ...block });
+        return;
+      }
+      if (lossAsked) {
+        throw userError(this.t('lossOpen'), {
+          message: 'pasteClipboard has to ask about dropped texts, but such a question is already open; answer it first or use pasteBlock, which does not ask',
+        });
+      }
+      void this.askThenPaste({ sheetId, ...block }, losses);
     },
 
     /**
@@ -265,13 +283,15 @@ export function toolbarView(ctx) {
 
     /**
      * Names the texts that find no place in the type of their column and lets
-     * the user take a column as text. Asks nothing when there is none.
+     * the user take a column as text. Asks nothing when there is none. The
+     * caller checks `lossAsked` first: one question at a time.
      * @param {import('../domain/commands-cells.js').ColumnLoss[]} losses
      * @param {string} confirmLabel
      * @returns {Promise<number[]|null>} positions of the columns taken as text; `null`: cancelled
      */
     async askLosses(losses, confirmLabel) {
       if (losses.length === 0) return [];
+      lossAsked = true;
       const lang = this._ui.i18n.getLanguage();
       this.state.lossDraft = losses.map((l) => {
         const lists = lossLists(l, this.t, lang);
@@ -284,9 +304,9 @@ export function toolbarView(ctx) {
           asText: false,
         };
       });
-      await this.$nextTick();
       let ok;
       try {
+        await this.$nextTick();
         ok = await ctx.dialog.form({
           title: this.t('lossTitle'),
           content: this.$refs.lossForm,
@@ -299,6 +319,7 @@ export function toolbarView(ctx) {
         });
       } finally {
         lossApi = null;
+        lossAsked = false;
       }
       const picked = this.state.lossDraft.filter((r) => r.asText).map((r) => r.column);
       this.state.lossDraft = [];

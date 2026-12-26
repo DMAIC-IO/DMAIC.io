@@ -398,7 +398,7 @@
       }
     },
     "pasteClipboard": {
-      "help": "Pastes a block like Ctrl+V in the grid. When texts do not fit the type of their column and would become empty or another value, it asks first and offers to take the column as text. pasteBlock writes without asking.",
+      "help": "Pastes a block like Ctrl+V in the grid. When texts do not fit the type of their column and would become empty or another value, it asks first and offers to take the column as text. A second question while one is open is rejected. Agents use pasteBlock: it writes without asking and names in its result what was lost.",
       "params": {
         "sheetId": "The id of the sheet, as read().sheets[].id names it.",
         "columnId": "The id of the column at the top left of the block, as read().columns[].id names it.",

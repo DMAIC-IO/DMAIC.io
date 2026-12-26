@@ -129,6 +129,7 @@
     "rolesSet": "Every column has a role; a missing one is derived from type and values.",
     "activeSheet": "The sheet shown is an existing sheet."
   },
+  "lossOpen": "A question about texts that do not fit the column type is still open. Please answer it first.",
   "lossTitle": "Not everything fits the detected column type",
   "lossIntro": "The texts named here are lost or become another value. Taken as text, every cell of the column stays as it is.",
   "pasteFailed": "The block could not be pasted.",

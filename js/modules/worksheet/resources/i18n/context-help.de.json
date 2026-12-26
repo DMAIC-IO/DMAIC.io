@@ -398,7 +398,7 @@
       }
     },
     "pasteClipboard": {
-      "help": "Fügt einen Block wie Strg+V im Raster ein. Passen Texte nicht zum Typ ihrer Spalte und würden leer oder zu einem anderen Wert, fragt es vorher und bietet an, die Spalte als Text zu übernehmen. Ohne Rückfrage schreibt pasteBlock.",
+      "help": "Fügt einen Block wie Strg+V im Raster ein. Passen Texte nicht zum Typ ihrer Spalte und würden leer oder zu einem anderen Wert, fragt es vorher und bietet an, die Spalte als Text zu übernehmen. Eine zweite Rückfrage, solange eine offen ist, wird abgelehnt. Agenten nehmen pasteBlock: Es schreibt ohne Rückfrage und nennt im Ergebnis, was verloren ging.",
       "params": {
         "sheetId": "Die id des Blatts, wie read().sheets[].id sie nennt.",
         "columnId": "Die id der Spalte links oben im Block, wie read().columns[].id sie nennt.",

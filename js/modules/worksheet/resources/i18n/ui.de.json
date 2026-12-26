@@ -129,6 +129,7 @@
     "rolesSet": "Jede Spalte hat eine Rolle; fehlt sie, wird sie aus Typ und Werten abgeleitet.",
     "activeSheet": "Das angezeigte Blatt ist ein vorhandenes Blatt."
   },
+  "lossOpen": "Es ist noch eine Rückfrage zu Texten offen, die nicht zum Spaltentyp passen. Bitte erst diese beantworten.",
   "lossTitle": "Nicht alles passt zum erkannten Spaltentyp",
   "lossIntro": "Die genannten Texte gehen verloren oder werden zu einem anderen Wert. Als Text übernommen bleibt jede Zelle der Spalte, wie sie ist.",
   "pasteFailed": "Der Block konnte nicht eingefügt werden.",

@@ -729,6 +729,42 @@ suite('worksheet: Viewmodel der Zielform im Browser', () => {
     assertDeepEqual(sheet().data.columns[1].slice(0, 2), [4, 5]);
   });
 
+  test('a second paste or import while the question is open is rejected and leaves the first alone', async () => {
+    const answers = [];
+    const form = () => new Promise((resolve) => { answers.push(resolve); });
+    const h = await mount(twoSheets(), { form });
+    const sheet = () => h.vm().model.sheets[0];
+    const paste = (cells) => h.vm().pasteClipboard({ sheetId: sheet().id, columnId: sheet().columns[1].id, startRow: 0, rows: cells.map((v) => [v]) });
+    const before = JSON.stringify(h.vm().model.toJSON());
+    paste(WITH_TEXT);
+    let err = null;
+    // At once, before the dialog has opened, as a stack of an agent does.
+    try { paste(['1', '2', '3', '4', '5', '6', 'other']); } catch (e) { err = e; }
+    await settle();
+    await frame();
+    await settle();
+    assertEqual(answers.length, 1, 'one question');
+    assertTrue(err !== null && err.message.includes('pasteBlock'), `reason: ${err?.message}`);
+    assertTrue(h.vm().state.lossDraft[0].lost.includes('n/a'), h.vm().state.lossDraft[0].lost);
+
+    await h.vm().importFile(csvFile());
+    assertEqual(answers.length, 1, 'still one question');
+    assertDeepEqual(h.notes.at(-1), [tr('lossOpen'), 'error']);
+    assertTrue(tr('lossOpen') !== 'lossOpen', 'text exists');
+    assertEqual(JSON.stringify(h.vm().model.toJSON()), before, 'nothing written');
+
+    answers[0](true);
+    await settle();
+    assertDeepEqual(sheet().data.columns[1].slice(0, 8), [1, 2, 3, 4, 5, 6, 7, null], 'the first block');
+    paste(WITH_TEXT);
+    await settle();
+    await frame();
+    await settle();
+    assertEqual(answers.length, 2, 'asks again afterwards');
+    answers[1](false);
+    await settle();
+  });
+
   // Das Raster meldet die Auswahl entprellt (300 ms). Ein Knopf der Werkzeugleiste
   // direkt nach dem Klick in eine Zelle las sonst die ALTE Auswahl: „Löschen“
   // leerte die vorher gewählte Zelle, der Formel-Editor öffnete dort.
