@@ -61,6 +61,7 @@ Aktueller Stand:
 | v2.13.0_single_project.json     | 1        | 11              |
 | v2.14.0_single_project.json     | 1        | 11              |
 | v2.15.0_single_project.json     | 1        | 11              |
+| v2.16.0_single_project.json     | 1        | 11              |
 | v2.0.0_schema_project.json      | 1        | 77              |
 | v2.3.0_schema_project.json      | 1        | 77              |
 | v2.4.0_schema_project.json      | 1        | 77              |
@@ -76,6 +77,7 @@ Aktueller Stand:
 | v2.13.0_schema_project.json     | 1        | 85              |
 | v2.14.0_schema_project.json     | 1        | 85              |
 | v2.15.0_schema_project.json     | 1        | 87              |
+| v2.16.0_schema_project.json     | 1        | 87              |
 
 Die v0.3-Fixtures decken zusammen **alle produktiven Module** aus
 `js/modules/manifest.js` mindestens einmal ab. Wenn ein neues Modul hinzukommt,
@@ -337,6 +339,11 @@ Versionsfeldern. 2.15 bringt zwei neue Module (`affinity-diagram`,
 Module sind optional und fehlen in älteren Zuständen einfach. Deshalb gibt es
 keinen Migrationsschritt `2.14→2.15`.
 
+Die v2.16.0-Fixture ist die v2.15.0-Fixture mit auf 2.16.0 gesetzten
+Versionsfeldern. 2.16 bringt keinen neuen Formatstand des Projekts; 17 Module
+haben eine neue Schemaversion und migrieren ihren Zustand selbst (Tabelle
+unten). Deshalb gibt es keinen Migrationsschritt `2.15→2.16`.
+
 ## v2-Form mit `_schema` (erzeugt)
 
 Die Dateien `v2.x.0_single_project.json` oben sind Kopien der v1.9-Fixture mit
@@ -373,12 +380,13 @@ dem ersten Release, das sie schrieb:
 | v2.13.0_schema_project.json | `benefit-tracking`, `brainwriting`, `dot-plot`, `risk-register` neu (85 Module); `control-chart` 1.6, `attribute-control-chart` 1.4 (`stageRef`, `labelRef`), `run-chart` (`labelRef`), `control-plan`, `fmea` (MSR-Felder), `todo` 1.1; ohne Versionssprung neue Felder in `correlation`, `data-transformation`, `hypothesis-test`, `process-capability` | — |
 | v2.14.0_schema_project.json | ohne Versionssprung neue Felder in `brainwriting` (`pointsPerPerson`, `groups`, `voterId`, `sort`), `doe-planner` (`evopGoal`), `fmea` (`elements`), `risk-register` (`handovers`) | — |
 | v2.15.0_schema_project.json | `affinity-diagram`, `project-closure` neu (87 Module); die übrigen Module schreiben dieselbe Form wie 2.14.0 | — |
+| v2.16.0_schema_project.json | `includeTotals` neu in `attribute-capability`, `attribute-test`, `correlation`, `distribution-fit`, `dot-plot`, `glm-regression`, `multi-vari`, `outlier-test`, `regression` 1.1, `boxplot`, `hypothesis-test`, `individual-value-plot`, `probability-plot`, `process-capability`, `resampling` 1.2, `contour-plot` 1.3, `histogram` 2.2; ohne Versionssprung neue Felder in `bar`, `heatmap`, `mosaic`, `pareto`, `pie-chart`, `xy-plot` (`showTotals`) und `data-import` (`textColumns`) | — |
 
 `tests/core/golden-schema-exports.test.js` liest jede Datei über
 `readImportFile` und stellt jede Instanz wie `createModule` wieder her
 (`setModelName`, `loadModel`): ohne Reparatur, und Wort für Wort — gleiche
 `_schema.version` ergibt den gespeicherten Zustand (plus Vorgabe der ohne
 Versionssprung ergänzten Felder), eine ältere den Zustand, den das aktuelle
-Release für dieselbe Eingabe schreibt (`v2.15.0_schema_project.json`). Der
+Release für dieselbe Eingabe schreibt (`v2.16.0_schema_project.json`). Der
 Vorgabezustand des Worksheets enthält per `uid()` erzeugte Spalten-ids; ein
 neuer Lauf des Generators ändert sie, die Form nicht.
