@@ -14,6 +14,7 @@
  * @property {number|null} exposurePerRow
  * @property {{ x: number|null, n: number|null, x1: number|null, n1: number|null, x2: number|null, n2: number|null, t: number|null, t1: number|null, t2: number|null, lambda0: number|null, diff0: number|null, pairs: { labels: { before: string, after: string }, counts: Array<Array<number|null>> }, table: { rows: string[], cols: string[], counts: Array<Array<number|null>> } }} summary
  * @property {{ response: { instanceId: string, sheetId?: string, columnId: string }|null, group: { instanceId: string, sheetId?: string, columnId: string }|null, rowVar: { instanceId: string, sheetId?: string, columnId: string }|null, colVar: { instanceId: string, sheetId?: string, columnId: string }|null, counts: { instanceId: string, sheetId?: string, columnId: string }|null, before: { instanceId: string, sheetId?: string, columnId: string }|null, after: { instanceId: string, sheetId?: string, columnId: string }|null }} colRefs
+ * @property {boolean} includeTotals
  * @property {string|null} eventValue
  * @property {boolean} bayesView
  * @property {'uniform'|'jeffreys'|'sceptical'} bayesPrior

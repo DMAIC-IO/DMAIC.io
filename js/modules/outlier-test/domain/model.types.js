@@ -4,6 +4,7 @@
 /**
  * @typedef {object} StateFields
  * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} colRef
+ * @property {boolean} includeTotals
  * @property {number} alpha
  * @property {'two-sided'|'upper'|'lower'} side
  * @property {number} tukeyFactor

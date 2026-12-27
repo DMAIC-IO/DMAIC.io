@@ -293,5 +293,8 @@
   "bayesReference": "Zielwert",
   "bayesSpreadPlugIn": "Das Modell behandelt die Streuung der Stichprobe als bekannt. Dadurch ist das Intervall zu schmal: Mit t- statt Normalverteilung wäre es rund {percent} % breiter.",
   "bayesSpreadGiven": "Gerechnet mit der eingegebenen Streuung σ = {sigma} statt der Streuung der Stichprobe.",
-  "bayesNoDifference": "Kein Unterschied"
+  "bayesNoDifference": "Kein Unterschied",
+  "includeTotals": "Summenzeile mitrechnen",
+  "totalsIncluded": "Die Summenzeile der verknüpften Tabelle zählt hier wie ein Messwert mit. Ohne sie ändern sich die Ergebnisse.",
+  "totalsLeftOut": "Die Summenzeile der verknüpften Tabelle ist nicht mitgerechnet."
 }

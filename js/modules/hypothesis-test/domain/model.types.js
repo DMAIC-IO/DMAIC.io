@@ -13,6 +13,7 @@
  * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} colRef1
  * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} colRef2
  * @property {{ instanceId: string, sheetId?: string, columnId: string }[]} colRefsK
+ * @property {boolean} includeTotals
  * @property {boolean} equalVariances
  * @property {'interval'|'greater'|'less'} equivHypothesis
  * @property {boolean} equivSymmetric

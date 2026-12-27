@@ -178,7 +178,8 @@ function withIncludedTotals(moduleId) {
   return (saved) => ({
     ...Object.assign({}, ...(ADDED_WITHOUT_BUMP[moduleId] ?? []).map((a) => a.fields)),
     ...saved,
-    includeTotals: [...saved.colRefs, saved.yRef, saved.wholePlotRef, saved.blockRef, saved.trialsRef].some(Boolean),
+    includeTotals: [...Object.values(saved.colRefs ?? {}), ...(saved.colRefsK ?? []), saved.colRef, saved.colRef1, saved.colRef2,
+      saved.yRef, saved.wholePlotRef, saved.blockRef, saved.trialsRef].some(Boolean),
   });
 }
 
@@ -192,6 +193,16 @@ const CONTENT_BUMPS = {
   correlation: { from: ['1.0'], expected: withIncludedTotals('correlation') },
   regression: { from: ['1.0'], expected: withIncludedTotals('regression') },
   'glm-regression': { from: ['1.0'], expected: withIncludedTotals('glm-regression') },
+  'hypothesis-test': {
+    from: ['1.0', '1.1'],
+    // 1.1 brought the bounds of the equivalence test.
+    expected: (/** @type {any} */ saved) => withIncludedTotals('hypothesis-test')({
+      equivHypothesis: 'interval', equivSymmetric: true, equivDelta: null, equivLower: null, equivUpper: null, equivChart: {}, ...saved,
+    }),
+  },
+  'outlier-test': { from: ['1.0'], expected: withIncludedTotals('outlier-test') },
+  'attribute-test': { from: ['1.0'], expected: withIncludedTotals('attribute-test') },
+  resampling: { from: ['1.0', '1.1'], expected: withIncludedTotals('resampling') },
   'project-charter': {
     from: ['1.0'],
     expected: (/** @type {any} */ saved) => ({

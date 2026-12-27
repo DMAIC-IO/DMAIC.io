@@ -4,6 +4,7 @@
  * Reine Funktionen; jede beschreibt einen FESTEN Formatstand und importiert
  * darum nichts aus model.js.
  */
+import { keepIncludedTotals } from '../../../core/include-totals.js';
 
 const CATEGORIES_0 = ['variance', 'mean'];
 const TEST_TYPES_0 = ['one', 'two', 'paired', 'k'];
@@ -54,6 +55,7 @@ function refOrNull(r) {
  */
 export function from0(json) {
   const out = {};
+  if (typeof json.includeTotals === 'boolean') out.includeTotals = json.includeTotals;
   if (CATEGORIES_0.includes(json.category)) out.category = json.category;
   if (TEST_TYPES_0.includes(json.testType)) out.testType = json.testType;
   if (DIRECTIONS_0.includes(json.direction)) out.direction = json.direction;
@@ -85,3 +87,11 @@ export function from1_0(json) {
     equivDelta: null, equivLower: null, equivUpper: null,
   };
 }
+
+/**
+ * '1.1→1.2': `includeTotals` is new; an analysis with a chosen column goes on
+ * counting the total rows of linked tables, so its results stay.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export const from1_1 = (json) => keepIncludedTotals(json, [json.colRef1, json.colRef2, ...(json.colRefsK ?? [])]);

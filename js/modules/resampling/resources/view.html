@@ -135,6 +135,16 @@
   <!-- ─── Output (right) ───────────────────────────────────────── -->
   <div class="resampling__output dmike-split__output" data-ref="output">
 
+    <template x-if="totalRows">
+      <div class="totals-switch" data-ref="totals">
+        <label class="field-check" data-help-anchor="box" data-help-key="modules.resampling.fields.includeTotals.help">
+          <input type="checkbox" data-action="include-totals" x-model="model.includeTotals">
+          <span x-text="t('includeTotals')"></span>
+        </label>
+        <span class="field-hint" data-ref="totals-hint" x-text="t(model.includeTotals ? 'totalsIncluded' : 'totalsLeftOut')"></span>
+      </div>
+    </template>
+
     <div class="resampling__placeholder" data-ref="placeholder" x-show="noResult">
       <span class="icon icon--lg icon--empty-state" data-icon="status.no-data" aria-hidden="true"></span>
       <p x-text="t('placeholderText')"></p>

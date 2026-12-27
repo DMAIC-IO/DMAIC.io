@@ -5,8 +5,7 @@
  * An update of a linked table matches columns by `key`: keys never change.
  */
 import { finiteOrNull } from '../../../core/api/api-results.js';
-import { columnValues } from '../../../core/source-columns.js';
-import { computeInputsHash, pickCI, readInputs } from './analyze.js';
+import { computeInputsHash, inputsOf, pickCI } from './analyze.js';
 import { bootDecision, CI_METHOD_LABEL_KEYS, DECISION_KEYS } from './format.js';
 
 /**
@@ -62,7 +61,7 @@ export default {
   /** @param {TableContext} c */
   result: ({ model, src, t }) => {
     if (!model.result) return null;
-    const inputs = readInputs(model, (ref) => columnValues(src, ref));
+    const inputs = inputsOf(model, src);
     return resultTable(model, model.result.inputsHash !== computeInputsHash(model, inputs), t);
   },
 };

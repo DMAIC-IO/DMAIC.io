@@ -273,5 +273,8 @@
   "bayesPosteriorGroup": "Posterior {group}",
   "bayesAssumption": "Annahme: unabhängige Versuche mit gleichbleibender Wahrscheinlichkeit.",
   "bayesAssumptionRate": "Annahme: unabhängige Ereignisse mit gleichbleibender Rate.",
-  "bayesRate": "Rate"
+  "bayesRate": "Rate",
+  "includeTotals": "Summenzeile mitrechnen",
+  "totalsIncluded": "Die Summenzeile der verknüpften Tabelle zählt hier wie ein Messwert mit. Ohne sie ändern sich die Ergebnisse.",
+  "totalsLeftOut": "Die Summenzeile der verknüpften Tabelle ist nicht mitgerechnet."
 }

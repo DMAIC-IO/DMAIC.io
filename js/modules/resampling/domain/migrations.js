@@ -4,6 +4,7 @@
  * Reine Funktionen; jede beschreibt einen FESTEN Formatstand und importiert
  * darum nichts aus model.js.
  */
+import { keepIncludedTotals } from '../../../core/include-totals.js';
 
 const MODES = ['one', 'two', 'paired', 'k'];
 const CONTRASTS = ['difference', 'ratio'];
@@ -92,6 +93,7 @@ export function normalizeResult(r) {
 export function from0(json) {
   const d = isObj(json) ? json : {};
   const out = {};
+  if (typeof d.includeTotals === 'boolean') out.includeTotals = d.includeTotals;
   if (MODES.includes(d.mode)) out.mode = d.mode;
   if (STATS[out.mode ?? 'one'].includes(d.statisticId)) out.statisticId = d.statisticId;
   const sp = isObj(d.statParams) ? d.statParams : {};
@@ -127,3 +129,11 @@ export function from1_0(json) {
   if (typeof json.B !== 'number') return { ...json };
   return { ...json, B: Math.min(B_MAX, Math.max(B_MIN, json.B)) };
 }
+
+/**
+ * '1.1→1.2': `includeTotals` is new; an analysis with a chosen column goes on
+ * counting the total rows of linked tables, so its results stay.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export const from1_1 = (json) => keepIncludedTotals(json, [json.colRef1, json.colRef2, ...(json.colRefsK ?? [])]);

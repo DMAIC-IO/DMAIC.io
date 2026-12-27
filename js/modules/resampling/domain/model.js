@@ -7,17 +7,17 @@
  */
 import { defineModel, command, text, number, boolean, oneOf, list, object, columnRef } from '../../../core/model.js';
 import histogramChart from '../../../widgets/histogram-chart/schema.js';
-import { from0, from1_0 } from './migrations.js';
+import { from0, from1_0, from1_1 } from './migrations.js';
 import { MODES, CONTRASTS, DIRECTIONS, CI_METHODS, SEED_MAX, STATISTIC_IDS, STATS_BY_MODE } from './constants.js';
-import { readInputs, validateInputs } from './analyze.js';
+import { inputsOf, refsOf, validateInputs } from './analyze.js';
 import { bootDecision } from './format.js';
-import { columnValues } from '../../../core/source-columns.js';
+import { totalRowCount } from '../../../core/include-totals.js';
 
 export { MODES, CONTRASTS, DIRECTIONS, CI_METHODS, SEED_MAX, STATISTIC_IDS, STATS_BY_MODE };
 
 export const State = defineModel({
-  version: '1.1',
-  migrations: { '0→1.0': from0, '1.0→1.1': from1_0 },
+  version: '1.2',
+  migrations: { '0→1.0': from0, '1.0→1.1': from1_0, '1.1→1.2': from1_1 },
   fields: {
     mode: oneOf(['one', 'two', 'paired', 'k']),
     statisticId: oneOf(['mean', 'median', 'stddev', 'variance', 'trimmedMean', 'quantile', 'cv', 'ppk']),
@@ -33,6 +33,8 @@ export const State = defineModel({
     colRef1: columnRef({ types: ['numeric'], minCount: 2 }),
     colRef2: columnRef({ types: ['numeric'], minCount: 2 }),
     colRefsK: list(columnRef({ types: ['numeric'], minCount: 2, nullable: false })),
+    /** Total rows of a linked table count as well; off for a new analysis, on for one stored before the field existed. */
+    includeTotals: boolean({ default: false }),
     B: number({ integer: true, min: 1000, max: 100000, default: 10000 }),
     seed: number({ integer: true, min: 0, max: 2147483647, default: 42 }),
     confidence: number({ exclusiveMin: 0, exclusiveMax: 1, default: 0.95 }),
@@ -81,13 +83,22 @@ export const State = defineModel({
   },
   derived: {
     /**
+     * How many total rows of linked tables the chosen columns hold; the
+     * analysis leaves them out unless `includeTotals` is set.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
+     * @this {any}
+     * @returns {number}
+     */
+    totalRows(src) { return totalRowCount(src, refsOf(this)); },
+    /**
      * Erster Grund, warum nicht gerechnet werden kann (Textschlüssel), sonst null.
      *
      * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
      * @this {import('./model.types.js').StateModel}
      * @returns {string|null}
      */
-    validation(src) { return validateInputs(this, readInputs(this, (ref) => columnValues(src, ref))); },
+    validation(src) { return validateInputs(this, inputsOf(this, src)); },
     /**
      * Urteil des Einstichproben-Bootstraps gegen den Sollwert, sonst null.
      *

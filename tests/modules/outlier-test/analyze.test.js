@@ -58,18 +58,18 @@ const BOLZEN_RESULT = {
   ],
 };
 
-/** @param {any[]|null} values @returns {{ values: () => any[]|null }} */
-const reader = (values) => ({ values: () => values });
+/** @param {any[]|null} values @returns {any} a reader whose sheet has the column `c` */
+const reader = (values) => ({ read: () => ({ columns: values ? [{ id: 'c', values }] : [] }), list: () => [] });
 
 suite('outlier-test: inputValues', () => {
   test('nur Werte vom Typ Zahl: Text „2,5“, null, NaN, Wahrheitswerte entfallen', () => {
-    const m = { colRef: { instanceId: 'w', sheetId: 's', columnId: 'c' } };
+    const m = { colRef: { instanceId: 'w', sheetId: 's', columnId: 'c' }, includeTotals: false };
     assertDeepEqual(inputValues(m, reader([1, '2,5', null, NaN, 3, '', true, 4.5, undefined])), [1, 3, 4.5]);
   });
 
   test('ohne colRef oder bei fehlender Spalte → []', () => {
-    assertDeepEqual(inputValues({ colRef: null }, reader([1, 2, 3])), []);
-    assertDeepEqual(inputValues({ colRef: { instanceId: 'w', sheetId: 's', columnId: 'x' } }, reader(null)), []);
+    assertDeepEqual(inputValues({ colRef: null, includeTotals: false }, reader([1, 2, 3])), []);
+    assertDeepEqual(inputValues({ colRef: { instanceId: 'w', sheetId: 's', columnId: 'x' }, includeTotals: false }, reader(null)), []);
   });
 });
 

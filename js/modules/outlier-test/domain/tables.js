@@ -5,7 +5,6 @@
  * An update of a linked table matches columns by `key`: keys never change.
  */
 import { finiteOrNull } from '../../../core/api/api-results.js';
-import { sourceColumns } from '../../../core/source-columns.js';
 import { ALL_METHODS, analyze, flagsByIndex, inputValues } from './analyze.js';
 import { methodLabel, shortLabel } from './labels.js';
 
@@ -67,7 +66,7 @@ export function esdStepsTable(analysis, t) {
 
 /** @param {TableContext} c @returns {{ values: number[], analysis: Analysis|null }} */
 function resultOf({ model, src }) {
-  const values = inputValues(model, sourceColumns(src));
+  const values = inputValues(model, src);
   return { values, analysis: analyze(values, model) };
 }
 

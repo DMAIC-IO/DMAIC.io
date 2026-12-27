@@ -75,6 +75,11 @@
           "type": "definition",
           "term": "Two-sided permutation test",
           "content": "The two-sided test compares |T|. For statistics that are not centred at zero under H₀ (e.g. median or variance differences with unequal n), the two-sided p-value is only approximate."
+        },
+        {
+          "type": "definition",
+          "term": "Total row of a linked table",
+          "content": "If the columns come from a linked table with a total row, a new analysis calculates without the total: it is no measured value. Analyses made before this setting existed go on including it, so that their results stay the same. A hint above the result says so, and “Include the total row” switches it. With older links the app recognises the total row only after it has read the source; if the source is gone, the total counts without a hint."
         }
       ]
     },

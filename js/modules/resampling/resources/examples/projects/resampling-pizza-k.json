@@ -1,21 +1,44 @@
 {
+  "_schema": {
+    "version": "1.2"
+  },
+  "includeTotals": false,
   "mode": "k",
   "statisticId": "mean",
-  "statParams": { "trim": 0.1, "p": 0.95, "lsl": "", "usl": "" },
+  "statParams": {
+    "trim": 0.1,
+    "p": 0.95,
+    "lsl": "",
+    "usl": ""
+  },
   "contrast": "difference",
   "direction": "two-sided",
   "target": "",
   "colRef1": null,
   "colRef2": null,
   "colRefsK": [
-    { "instanceId": "__source__", "sheetId": "sheet-pizza-fahrer", "columnId": "c-fahrer-a" },
-    { "instanceId": "__source__", "sheetId": "sheet-pizza-fahrer", "columnId": "c-fahrer-b" },
-    { "instanceId": "__source__", "sheetId": "sheet-pizza-fahrer", "columnId": "c-fahrer-c" }
+    {
+      "instanceId": "__source__",
+      "sheetId": "sheet-pizza-fahrer",
+      "columnId": "c-fahrer-a"
+    },
+    {
+      "instanceId": "__source__",
+      "sheetId": "sheet-pizza-fahrer",
+      "columnId": "c-fahrer-b"
+    },
+    {
+      "instanceId": "__source__",
+      "sheetId": "sheet-pizza-fahrer",
+      "columnId": "c-fahrer-c"
+    }
   ],
   "B": 10000,
   "seed": 42,
   "confidence": 0.95,
   "ciMethod": "bca",
   "result": null,
+  "bootChartEdits": {},
+  "permChartEdits": {},
   "sourceWorksheetFile": "shared/worksheets/hypothesis-pizza-fahrer.json"
 }

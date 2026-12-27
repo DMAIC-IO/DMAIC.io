@@ -11,18 +11,15 @@ import { setFields } from '../../../core/model.js';
 import { asyncTask } from '../../../core/async-task.js';
 import { createWorkerRunner } from '../../../engines/resampling-runner.js';
 import { openResamplingWorker } from '../../../core/resampling-worker.js';
-import { columnName, columnValues } from '../../../core/source-columns.js';
+import { columnName } from '../../../core/source-columns.js';
 import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State, MODES, CONTRASTS, DIRECTIONS, CI_METHODS, STATS_BY_MODE } from '../domain/model.js';
-import { readInputs, errorKeyForCode, buildJobs, computeInputsHash, summarize } from '../domain/analyze.js';
+import { inputsOf, refsOf, errorKeyForCode, buildJobs, computeInputsHash, summarize } from '../domain/analyze.js';
 import { statementParts, renderStatement } from '../domain/statement.js';
 import { statisticKey, CI_METHOD_LABEL_KEYS } from '../domain/format.js';
 import { resultTable } from '../domain/tables.js';
 import { resultView, bootChartConfig, permChartConfig } from './present.js';
-
-/** @param {any} m @returns {any[]} Spaltenbezüge je Aufbau */
-const refsOf = (m) => (m.mode === 'k' ? m.colRefsK : m.mode === 'one' ? [m.colRef1] : [m.colRef1, m.colRef2]);
 
 /** @param {any} src @param {any} ref @returns {string} Spaltenname, leer wenn nicht lesbar */
 const labelOf = (src, ref) => columnName(src, ref) ?? '';
@@ -72,7 +69,7 @@ const mod = createModule({
     return {
       computed: {
         /** Stichproben aus dem Arbeitsblatt (roh gelesen: gepaart bleiben die Zeilen zusammen). */
-        inputs() { return readInputs(this.model, (ref) => columnValues(ctx.source, ref)); },
+        inputs() { return inputsOf(this.model, ctx.source); },
         /** Fingerabdruck der Eingaben, gegen den ein gespeichertes Ergebnis veraltet. */
         inputsHash() { return computeInputsHash(this.model, this.inputs); },
         /** Spaltennamen je Stichprobe. */

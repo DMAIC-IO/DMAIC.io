@@ -1,4 +1,8 @@
 {
+  "_schema": {
+    "version": "1.2"
+  },
+  "includeTotals": false,
   "category": "mean",
   "testType": "k",
   "direction": "two-sided",
@@ -25,5 +29,25 @@
       "columnId": "c-fahrer-c"
     }
   ],
+  "equalVariances": false,
+  "equivHypothesis": "interval",
+  "equivSymmetric": true,
+  "equivDelta": null,
+  "equivLower": null,
+  "equivUpper": null,
+  "permutationCheck": false,
+  "permutationB": 10000,
+  "permutationSeed": 42,
+  "permutationResult": null,
+  "bayesView": false,
+  "bayesPrior": "weak",
+  "bayesSigma": null,
+  "bayesChart": {},
+  "residFittedChart": {},
+  "residProbChart": {},
+  "residHistChart": {},
+  "residOrderChart": {},
+  "equivChart": {},
+  "spreadChart": {},
   "sourceWorksheetFile": "shared/worksheets/hypothesis-pizza-fahrer.json"
 }

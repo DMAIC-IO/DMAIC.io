@@ -9,18 +9,20 @@
  */
 import { defineModel, command, list, text, number, boolean, oneOf, columnRef } from '../../../core/model.js';
 import { roundTo } from '../../../core/number-format.js';
-import { sourceColumns } from '../../../core/source-columns.js';
+import { totalRowCount } from '../../../core/include-totals.js';
 import individualValuePlotChart from '../../../widgets/individual-value-plot-chart/schema.js';
 import { ALL_METHODS, PARAM_KEYS, inputValues, analyze, buildResult, chartMethodOptions } from './analyze.js';
-import { from0 } from './migrations.js';
+import { from0, from1_0 } from './migrations.js';
 
 /** @typedef {import('./analyze.js').Result} Result */
 
 export const State = defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': from1_0 },
   fields: {
     colRef: columnRef({ types: ['numeric'], minCount: 3 }),
+    /** Total rows of a linked table count as well; off for a new analysis, on for one stored before the field existed. */
+    includeTotals: boolean({ default: false }),
     alpha: number({
       min: 0.0001,
       max: 0.5,
@@ -51,6 +53,15 @@ export const State = defineModel({
   },
   derived: {
     /**
+     * How many total rows of linked tables the chosen columns hold; the
+     * analysis leaves them out unless `includeTotals` is set.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
+     * @this {any}
+     * @returns {number}
+     */
+    totalRows(src) { return totalRowCount(src, [this.colRef]); },
+    /**
      * Die markierten Punkte je aktivem Verfahren samt Kennzahlen; `null`,
      * solange keine Spalte gewählt ist, sie nicht lesbar ist oder weniger als
      * drei Zahlen hat. Die Indizes zählen die Zahlen der Spalte ab 0 (leere
@@ -61,7 +72,7 @@ export const State = defineModel({
      * @returns {Result|null}
      */
     result(src) {
-      const values = inputValues(this, sourceColumns(src));
+      const values = inputValues(this, src);
       const analysis = analyze(values, this);
       return analysis ? buildResult(values, analysis) : null;
     },
@@ -74,7 +85,7 @@ export const State = defineModel({
      * @returns {string[]}
      */
     chartMethodOptions(src) {
-      const values = inputValues(this, sourceColumns(src));
+      const values = inputValues(this, src);
       return chartMethodOptions(this, analyze(values, this));
     },
     /**

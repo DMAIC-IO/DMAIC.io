@@ -1,0 +1,5280 @@
+{
+ "writtenBy": "v2.15.0",
+ "totalRow": 4,
+ "columns": [
+  {
+   "id": "line",
+   "name": "line",
+   "shortName": "line",
+   "type": "text",
+   "unit": null,
+   "role": null,
+   "roleConfirmed": false,
+   "format": {},
+   "meta": {
+    "lock": "hard",
+    "reason": "linked-table",
+    "managedBy": "Source",
+    "managedRef": "table-link:{\"id\":\"link-1\",\"source\":\"src-1\",\"table\":\"stats\",\"params\":{},\"lang\":\"en\",\"key\":\"line\"}"
+   },
+   "values": [
+    "A",
+    "B",
+    "A",
+    "B",
+    "Total",
+    "A",
+    "B",
+    "A",
+    "B",
+    "A",
+    "B",
+    "A"
+   ],
+   "valueCount": 12
+  },
+  {
+   "id": "x",
+   "name": "x",
+   "shortName": "x",
+   "type": "numeric",
+   "unit": null,
+   "role": null,
+   "roleConfirmed": false,
+   "format": {},
+   "meta": {
+    "lock": "hard",
+    "reason": "linked-table",
+    "managedBy": "Source",
+    "managedRef": "table-link:{\"id\":\"link-1\",\"source\":\"src-1\",\"table\":\"stats\",\"params\":{},\"lang\":\"en\",\"key\":\"x\"}"
+   },
+   "values": [
+    1,
+    2,
+    3,
+    4,
+    66,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "valueCount": 12
+  },
+  {
+   "id": "z",
+   "name": "z",
+   "shortName": "z",
+   "type": "numeric",
+   "unit": null,
+   "role": null,
+   "roleConfirmed": false,
+   "format": {},
+   "meta": {
+    "lock": "hard",
+    "reason": "linked-table",
+    "managedBy": "Source",
+    "managedRef": "table-link:{\"id\":\"link-1\",\"source\":\"src-1\",\"table\":\"stats\",\"params\":{},\"lang\":\"en\",\"key\":\"z\"}"
+   },
+   "values": [
+    4,
+    9,
+    2,
+    7,
+    60,
+    5,
+    8,
+    1,
+    6,
+    3,
+    10,
+    5
+   ],
+   "valueCount": 12
+  },
+  {
+   "id": "y",
+   "name": "y",
+   "shortName": "y",
+   "type": "numeric",
+   "unit": null,
+   "role": null,
+   "roleConfirmed": false,
+   "format": {},
+   "meta": {
+    "lock": "hard",
+    "reason": "linked-table",
+    "managedBy": "Source",
+    "managedRef": "table-link:{\"id\":\"link-1\",\"source\":\"src-1\",\"table\":\"stats\",\"params\":{},\"lang\":\"en\",\"key\":\"y\"}"
+   },
+   "values": [
+    2.1,
+    4.3,
+    5.8,
+    8.4,
+    131.2,
+    9.7,
+    12.5,
+    13.6,
+    16.4,
+    17.7,
+    20.9,
+    19.8
+   ],
+   "valueCount": 12
+  },
+  {
+   "id": "defects",
+   "name": "defects",
+   "shortName": "defects",
+   "type": "numeric",
+   "unit": null,
+   "role": null,
+   "roleConfirmed": false,
+   "format": {},
+   "meta": {
+    "lock": "hard",
+    "reason": "linked-table",
+    "managedBy": "Source",
+    "managedRef": "table-link:{\"id\":\"link-1\",\"source\":\"src-1\",\"table\":\"stats\",\"params\":{},\"lang\":\"en\",\"key\":\"defects\"}"
+   },
+   "values": [
+    1,
+    2,
+    2,
+    4,
+    58,
+    3,
+    6,
+    5,
+    8,
+    7,
+    11,
+    9
+   ],
+   "valueCount": 12
+  },
+  {
+   "id": "ok",
+   "name": "ok",
+   "shortName": "ok",
+   "type": "numeric",
+   "unit": null,
+   "role": null,
+   "roleConfirmed": false,
+   "format": {},
+   "meta": {
+    "lock": "hard",
+    "reason": "linked-table",
+    "managedBy": "Source",
+    "managedRef": "table-link:{\"id\":\"link-1\",\"source\":\"src-1\",\"table\":\"stats\",\"params\":{},\"lang\":\"en\",\"key\":\"ok\"}"
+   },
+   "values": [
+    0,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueCount": 12
+  },
+  {
+   "id": "shift",
+   "name": "shift",
+   "shortName": "shift",
+   "type": "text",
+   "unit": null,
+   "role": null,
+   "roleConfirmed": false,
+   "format": {},
+   "meta": {
+    "lock": "hard",
+    "reason": "linked-table",
+    "managedBy": "Source",
+    "managedRef": "table-link:{\"id\":\"link-1\",\"source\":\"src-1\",\"table\":\"stats\",\"params\":{},\"lang\":\"en\",\"key\":\"shift\"}"
+   },
+   "values": [
+    "early",
+    "early",
+    "late",
+    "late",
+    "early",
+    "early",
+    "late",
+    "late",
+    "early",
+    "late",
+    "early",
+    "late"
+   ],
+   "valueCount": 12
+  },
+  {
+   "id": "after",
+   "name": "after",
+   "shortName": "after",
+   "type": "numeric",
+   "unit": null,
+   "role": null,
+   "roleConfirmed": false,
+   "format": {},
+   "meta": {
+    "lock": "hard",
+    "reason": "linked-table",
+    "managedBy": "Source",
+    "managedRef": "table-link:{\"id\":\"link-1\",\"source\":\"src-1\",\"table\":\"stats\",\"params\":{},\"lang\":\"en\",\"key\":\"after\"}"
+   },
+   "values": [
+    0,
+    1,
+    1,
+    1,
+    1,
+    0,
+    1,
+    1,
+    0,
+    1,
+    1,
+    1
+   ],
+   "valueCount": 12
+  }
+ ],
+ "cases": [
+  {
+   "name": "mean, one sample",
+   "moduleId": "hypothesis-test",
+   "state": {
+    "_schema": {
+     "version": "1.1"
+    },
+    "category": "mean",
+    "testType": "one",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "targetValue": "5",
+    "targetType": "variance",
+    "colRef1": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "x"
+    },
+    "colRef2": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "y"
+    },
+    "colRefsK": [],
+    "equalVariances": false,
+    "equivHypothesis": "interval",
+    "equivSymmetric": true,
+    "equivDelta": null,
+    "equivLower": null,
+    "equivUpper": null,
+    "permutationCheck": true,
+    "permutationB": 1000,
+    "permutationSeed": 42,
+    "permutationResult": {
+     "inputsHash": "675c8924",
+     "pValue": 0.1904296875,
+     "exact": true,
+     "permutations": 4096,
+     "smallestP": 0.0009765625,
+     "studentized": false
+    },
+    "bayesView": true,
+    "bayesPrior": "weak",
+    "bayesSigma": null,
+    "bayesChart": {},
+    "residFittedChart": {},
+    "residProbChart": {},
+    "residHistChart": {},
+    "residOrderChart": {},
+    "equivChart": {},
+    "spreadChart": {},
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "result": {
+     "status": "ok",
+     "isK": false,
+     "allNormal": false,
+     "alpha": 0.05,
+     "target": 5,
+     "samples": [
+      {
+       "name": "x",
+       "n": 12,
+       "mean": 11,
+       "sd": 17.60681686165901,
+       "variance": 310,
+       "sw": {
+        "w": 0.5006888557128244,
+        "p": 0.000017874710760658833
+       },
+       "ad": {
+        "a2": 2.5211790183424068,
+        "p": 7.624159763690805e-7
+       },
+       "normal": false,
+       "ciMean": [
+        -0.18683772428012269,
+        22.186837724280124
+       ],
+       "ciVariance": [
+        155.5653438272035,
+        893.664826551824
+       ]
+      }
+     ],
+     "route": {
+      "name": "Wilcoxon Signed-Rank Test",
+      "algoId": "wilcoxon-signed-rank"
+     },
+     "varEquality": null,
+     "main": {
+      "name": "Wilcoxon Signed-Rank Test",
+      "algoId": "wilcoxon-signed-rank",
+      "statistic": 48,
+      "df": null,
+      "df2": null,
+      "p": 0.18231456299847393,
+      "ci": null,
+      "reject": false,
+      "pMethod": null,
+      "ciUndefined": false,
+      "ciSigma": null,
+      "hl": null,
+      "extra": {},
+      "decision": "keep"
+     },
+     "anova": null,
+     "numeric": {
+      "statistic": 48,
+      "df": null,
+      "df2": null,
+      "p": 0.18231456299847393,
+      "ci": null,
+      "decision": "keep",
+      "power": 0.19048509817449188,
+      "powerApprox": false,
+      "notes": []
+     },
+     "secondary": null,
+     "power": {
+      "power": 0.19048509817449188,
+      "effect": 0.3407771005482389,
+      "effectKind": "cohenD",
+      "requiredN": 70,
+      "capExceeded": false,
+      "goal": 0.8,
+      "n": [
+       12
+      ],
+      "approx": false
+     },
+     "pairwise": null,
+     "residualPlot": null,
+     "notes": [],
+     "offerEquivalence": true
+    },
+    "permutation": {
+     "status": "ok",
+     "pValue": 0.1904296875,
+     "exact": true,
+     "permutations": 4096,
+     "smallestP": 0.0009765625,
+     "studentized": false,
+     "decision": "keep",
+     "agrees": true
+    },
+    "bayes": {
+     "status": "ok",
+     "prior": "weak",
+     "priorSd": 17.60681686165901,
+     "mean": 10.538461538461538,
+     "sd": 4.883252384031963,
+     "lower": 0.9674627383395364,
+     "upper": 20.10946033858354,
+     "pGreater": 0.8716393727582776,
+     "pLess": 0.12836062724172237,
+     "reference": 5,
+     "estimate": 11,
+     "standardError": 5.082650227325636,
+     "level": 0.95,
+     "tWidening": 0.1229722471702186,
+     "priorsAgree": true,
+     "sensitivity": [
+      {
+       "prior": "sceptical",
+       "priorSd": 8.803408430829505,
+       "mean": 9.5,
+       "lower": 0.8728182671889515,
+       "upper": 18.127181732811046,
+       "pGreater": 0.846687938467583,
+       "pLess": 0.15331206153241705
+      },
+      {
+       "prior": "weak",
+       "priorSd": 17.60681686165901,
+       "mean": 10.538461538461538,
+       "lower": 0.9674627383395364,
+       "upper": 20.10946033858354,
+       "pGreater": 0.8716393727582776,
+       "pLess": 0.12836062724172237
+      },
+      {
+       "prior": "wide",
+       "priorSd": 176.0681686165901,
+       "mean": 10.995004163197336,
+       "lower": 1.0373409339497748,
+       "upper": 20.952667392444898,
+       "pGreater": 0.8809988867397296,
+       "pLess": 0.11900111326027041
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "mean, two samples",
+   "moduleId": "hypothesis-test",
+   "state": {
+    "_schema": {
+     "version": "1.1"
+    },
+    "category": "mean",
+    "testType": "two",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "targetValue": "0",
+    "targetType": "variance",
+    "colRef1": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "x"
+    },
+    "colRef2": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "y"
+    },
+    "colRefsK": [],
+    "equalVariances": false,
+    "equivHypothesis": "interval",
+    "equivSymmetric": true,
+    "equivDelta": null,
+    "equivLower": null,
+    "equivUpper": null,
+    "permutationCheck": true,
+    "permutationB": 1000,
+    "permutationSeed": 42,
+    "permutationResult": {
+     "inputsHash": "330777b1",
+     "pValue": 0.47652347652347654,
+     "exact": false,
+     "permutations": 1000,
+     "smallestP": null,
+     "studentized": true
+    },
+    "bayesView": true,
+    "bayesPrior": "weak",
+    "bayesSigma": null,
+    "bayesChart": {},
+    "residFittedChart": {},
+    "residProbChart": {},
+    "residHistChart": {},
+    "residOrderChart": {},
+    "equivChart": {},
+    "spreadChart": {},
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "result": {
+     "status": "ok",
+     "isK": false,
+     "allNormal": false,
+     "alpha": 0.05,
+     "target": null,
+     "samples": [
+      {
+       "name": "x",
+       "n": 12,
+       "mean": 11,
+       "sd": 17.60681686165901,
+       "variance": 310,
+       "sw": {
+        "w": 0.5006888557128244,
+        "p": 0.000017874710760658833
+       },
+       "ad": {
+        "a2": 2.5211790183424068,
+        "p": 7.624159763690805e-7
+       },
+       "normal": false,
+       "ciMean": [
+        -0.18683772428012269,
+        22.186837724280124
+       ],
+       "ciVariance": [
+        155.5653438272035,
+        893.664826551824
+       ]
+      },
+      {
+       "name": "y",
+       "n": 12,
+       "mean": 21.866666666666664,
+       "sd": 34.966382123232,
+       "variance": 1222.6478787878787,
+       "sw": {
+        "w": 0.49518971800432,
+        "p": 0.000016285425801312365
+       },
+       "ad": {
+        "a2": 2.562349939480052,
+        "p": 5.944339002838691e-7
+       },
+       "normal": false,
+       "ciMean": [
+        -0.349912610054929,
+        44.083245943388256
+       ],
+       "ciVariance": [
+        613.5536698168947,
+        3524.636788809436
+       ]
+      }
+     ],
+     "route": {
+      "name": "Mann-Whitney U Test",
+      "algoId": "mann-whitney-u"
+     },
+     "varEquality": null,
+     "main": {
+      "name": "Mann-Whitney U Test",
+      "algoId": "mann-whitney-u",
+      "statistic": 38,
+      "df": null,
+      "df2": null,
+      "p": 0.0518646113612,
+      "ci": null,
+      "reject": false,
+      "pMethod": "exact",
+      "ciUndefined": false,
+      "ciSigma": null,
+      "hl": {
+       "estimate": -6.3999999999999995,
+       "lower": -11.899999999999999,
+       "upper": 0.20000000000000018,
+       "achievedConfidence": 0.9550980047009122,
+       "method": "exact",
+       "K": 38
+      },
+      "extra": {},
+      "decision": "keep"
+     },
+     "anova": null,
+     "numeric": {
+      "statistic": 38,
+      "df": null,
+      "df2": null,
+      "p": 0.0518646113612,
+      "ci": [
+       -11.899999999999999,
+       0.20000000000000018
+      ],
+      "decision": "keep",
+      "power": 0.1511757193047537,
+      "powerApprox": false,
+      "notes": [
+       {
+        "code": "ciShiftNote",
+        "values": {
+         "lo": -11.899999999999999,
+         "hi": 0.20000000000000018
+        }
+       }
+      ]
+     },
+     "secondary": null,
+     "power": {
+      "power": 0.1511757193047537,
+      "effect": 0.3925456317983731,
+      "effectKind": "cohenD",
+      "requiredN": 103,
+      "capExceeded": false,
+      "goal": 0.8,
+      "n": [
+       12,
+       12
+      ],
+      "approx": false
+     },
+     "pairwise": null,
+     "residualPlot": null,
+     "notes": [
+      {
+       "code": "ciShiftNote",
+       "values": {
+        "lo": -11.899999999999999,
+        "hi": 0.20000000000000018
+       }
+      }
+     ],
+     "offerEquivalence": true
+    },
+    "permutation": {
+     "status": "ok",
+     "pValue": 0.47652347652347654,
+     "exact": false,
+     "permutations": 1000,
+     "smallestP": null,
+     "studentized": true,
+     "decision": "keep",
+     "agrees": true
+    },
+    "bayes": {
+     "status": "ok",
+     "prior": "weak",
+     "priorSd": 27.68255659063915,
+     "mean": -9.314285714285711,
+     "sd": 10.463022913329038,
+     "lower": -29.82143379382797,
+     "upper": 11.19286236525655,
+     "pGreater": 0.18667661713931505,
+     "pLess": 0.813323382860685,
+     "reference": 0,
+     "estimate": -10.866666666666664,
+     "standardError": 11.301356403797579,
+     "level": 0.95,
+     "tWidening": 0.08030060064857958,
+     "priorsAgree": false,
+     "sensitivity": [
+      {
+       "prior": "sceptical",
+       "priorSd": 13.841278295319576,
+       "mean": -6.519999999999999,
+       "lower": -23.677511056368044,
+       "upper": 10.637511056368044,
+       "pGreater": 0.228195419829395,
+       "pLess": 0.771804580170605
+      },
+      {
+       "prior": "weak",
+       "priorSd": 27.68255659063915,
+       "mean": -9.314285714285711,
+       "lower": -29.82143379382797,
+       "upper": 11.19286236525655,
+       "pGreater": 0.18667661713931505,
+       "pLess": 0.813323382860685
+      },
+      {
+       "prior": "wide",
+       "priorSd": 276.8255659063915,
+       "mean": -10.848585690515804,
+       "lower": -32.9804017166495,
+       "upper": 11.283230335617894,
+       "pGreater": 0.1683424077287085,
+       "pLess": 0.8316575922712914
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "mean, paired",
+   "moduleId": "hypothesis-test",
+   "state": {
+    "_schema": {
+     "version": "1.1"
+    },
+    "category": "mean",
+    "testType": "paired",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "targetValue": "",
+    "targetType": "variance",
+    "colRef1": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "x"
+    },
+    "colRef2": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "y"
+    },
+    "colRefsK": [],
+    "equalVariances": false,
+    "equivHypothesis": "interval",
+    "equivSymmetric": true,
+    "equivDelta": null,
+    "equivLower": null,
+    "equivUpper": null,
+    "permutationCheck": true,
+    "permutationB": 1000,
+    "permutationSeed": 42,
+    "permutationResult": {
+     "inputsHash": "1f8f0b66",
+     "pValue": 0.00048828125,
+     "exact": true,
+     "permutations": 4096,
+     "smallestP": 0.00048828125,
+     "studentized": false
+    },
+    "bayesView": true,
+    "bayesPrior": "weak",
+    "bayesSigma": null,
+    "bayesChart": {},
+    "residFittedChart": {},
+    "residProbChart": {},
+    "residHistChart": {},
+    "residOrderChart": {},
+    "equivChart": {},
+    "spreadChart": {},
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "result": {
+     "status": "ok",
+     "isK": false,
+     "allNormal": false,
+     "alpha": 0.05,
+     "target": 0,
+     "samples": [
+      {
+       "name": "x − y",
+       "n": 12,
+       "mean": -10.866666666666665,
+       "sd": 17.36801309269079,
+       "variance": 301.6478787878787,
+       "sw": {
+        "w": 0.491550586158501,
+        "p": 0.000015317090690248076
+       },
+       "ad": {
+        "a2": 2.595444730702342,
+        "p": 4.866771561991098e-7
+       },
+       "normal": false,
+       "ciMean": [
+        -21.90177571492407,
+        0.16844238159074187
+       ],
+       "ciVariance": [
+        151.37405154317082,
+        869.5874170215975
+       ]
+      }
+     ],
+     "route": {
+      "name": "Wilcoxon Signed-Rank Test",
+      "algoId": "wilcoxon-signed-rank"
+     },
+     "varEquality": null,
+     "main": {
+      "name": "Wilcoxon Signed-Rank Test",
+      "algoId": "wilcoxon-signed-rank",
+      "statistic": 0,
+      "df": null,
+      "df2": null,
+      "p": 0.0022178593029882343,
+      "ci": null,
+      "reject": true,
+      "pMethod": null,
+      "ciUndefined": false,
+      "ciSigma": null,
+      "hl": null,
+      "extra": {
+       "mean1": 11,
+       "mean2": 21.866666666666664,
+       "meanDiff": -10.866666666666665
+      },
+      "decision": "reject"
+     },
+     "anova": null,
+     "numeric": {
+      "statistic": 0,
+      "df": null,
+      "df2": null,
+      "p": 0.0022178593029882343,
+      "ci": null,
+      "decision": "reject",
+      "power": 0.5068724144427076,
+      "powerApprox": false,
+      "notes": []
+     },
+     "secondary": null,
+     "power": {
+      "power": 0.5068724144427076,
+      "effect": 0.6256712618002244,
+      "effectKind": "cohenDz",
+      "requiredN": 23,
+      "capExceeded": false,
+      "goal": 0.8,
+      "n": [
+       12
+      ],
+      "approx": false
+     },
+     "pairwise": null,
+     "residualPlot": null,
+     "notes": [],
+     "offerEquivalence": false,
+     "pairInfo": {
+      "n": 12,
+      "dropped": 0
+     }
+    },
+    "permutation": {
+     "status": "ok",
+     "pValue": 0.00048828125,
+     "exact": true,
+     "permutations": 4096,
+     "smallestP": 0.00048828125,
+     "studentized": false,
+     "decision": "reject",
+     "agrees": true
+    },
+    "bayes": {
+     "status": "ok",
+     "prior": "weak",
+     "priorSd": 17.36801309269079,
+     "mean": -10.03076923076923,
+     "sd": 4.817020135278965,
+     "lower": -19.47195520872026,
+     "upper": -0.5895832528182012,
+     "pGreater": 0.018654807356823844,
+     "pLess": 0.9813451926431762,
+     "reference": 0,
+     "estimate": -10.866666666666665,
+     "standardError": 5.013713517176987,
+     "level": 0.95,
+     "tWidening": 0.1229722471702186,
+     "priorsAgree": false,
+     "sensitivity": [
+      {
+       "prior": "sceptical",
+       "priorSd": 8.684006546345396,
+       "mean": -8.149999999999999,
+       "lower": -16.660170036173515,
+       "upper": 0.3601700361735176,
+       "pGreater": 0.03025810224846931,
+       "pLess": 0.9697418977515306
+      },
+      {
+       "prior": "weak",
+       "priorSd": 17.36801309269079,
+       "mean": -10.03076923076923,
+       "lower": -19.47195520872026,
+       "upper": -0.5895832528182012,
+       "pGreater": 0.018654807356823844,
+       "pLess": 0.9813451926431762
+      },
+      {
+       "prior": "wide",
+       "priorSd": 173.6801309269079,
+       "mean": -10.857618651124064,
+       "lower": -20.680224673385005,
+       "upper": -1.0350126288631198,
+       "pGreater": 0.015137022285937662,
+       "pLess": 0.9848629777140623
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "mean, three samples",
+   "moduleId": "hypothesis-test",
+   "state": {
+    "_schema": {
+     "version": "1.1"
+    },
+    "category": "mean",
+    "testType": "k",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "targetValue": "",
+    "targetType": "variance",
+    "colRef1": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "x"
+    },
+    "colRef2": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "y"
+    },
+    "colRefsK": [
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "x"
+     },
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "y"
+     },
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "z"
+     }
+    ],
+    "equalVariances": false,
+    "equivHypothesis": "interval",
+    "equivSymmetric": true,
+    "equivDelta": null,
+    "equivLower": null,
+    "equivUpper": null,
+    "permutationCheck": true,
+    "permutationB": 1000,
+    "permutationSeed": 42,
+    "permutationResult": {
+     "inputsHash": "4f656896",
+     "pValue": 0.7282717282717283,
+     "exact": false,
+     "permutations": 1000,
+     "smallestP": null,
+     "studentized": true
+    },
+    "bayesView": false,
+    "bayesPrior": "weak",
+    "bayesSigma": null,
+    "bayesChart": {},
+    "residFittedChart": {},
+    "residProbChart": {},
+    "residHistChart": {},
+    "residOrderChart": {},
+    "equivChart": {},
+    "spreadChart": {},
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "result": {
+     "status": "ok",
+     "isK": true,
+     "allNormal": false,
+     "alpha": 0.05,
+     "target": null,
+     "samples": [
+      {
+       "name": "x",
+       "n": 12,
+       "mean": 11,
+       "sd": 17.60681686165901,
+       "variance": 310,
+       "sw": {
+        "w": 0.5006888557128244,
+        "p": 0.000017874710760658833
+       },
+       "ad": {
+        "a2": 2.5211790183424068,
+        "p": 7.624159763690805e-7
+       },
+       "normal": false,
+       "ciMean": [
+        -0.18683772428012269,
+        22.186837724280124
+       ],
+       "ciVariance": [
+        155.5653438272035,
+        893.664826551824
+       ]
+      },
+      {
+       "name": "y",
+       "n": 12,
+       "mean": 21.866666666666664,
+       "sd": 34.966382123232,
+       "variance": 1222.6478787878787,
+       "sw": {
+        "w": 0.49518971800432,
+        "p": 0.000016285425801312365
+       },
+       "ad": {
+        "a2": 2.562349939480052,
+        "p": 5.944339002838691e-7
+       },
+       "normal": false,
+       "ciMean": [
+        -0.349912610054929,
+        44.083245943388256
+       ],
+       "ciVariance": [
+        613.5536698168947,
+        3524.636788809436
+       ]
+      },
+      {
+       "name": "z",
+       "n": 12,
+       "mean": 10,
+       "sd": 15.982945456158745,
+       "variance": 255.45454545454547,
+       "sw": {
+        "w": 0.49292225095232467,
+        "p": 0.0000156746584415035
+       },
+       "ad": {
+        "a2": 2.586370878138247,
+        "p": 5.141084025186701e-7
+       },
+       "normal": false,
+       "ciMean": [
+        -0.15507905710225245,
+        20.155079057102252
+       ],
+       "ciVariance": [
+        128.19314256728498,
+        736.4217485661658
+       ]
+      }
+     ],
+     "route": {
+      "name": "Kruskal-Wallis Test",
+      "algoId": "kruskal-wallis"
+     },
+     "varEquality": {
+      "varsEqual": true,
+      "test": {
+       "name": "Levene Test (Brown-Forsythe)",
+       "algoId": "levene-test",
+       "statistic": 0.4511627090262607,
+       "df": null,
+       "df2": 33,
+       "p": 0.6407571371825935,
+       "ci": null,
+       "reject": false,
+       "pMethod": null,
+       "ciUndefined": false,
+       "ciSigma": null,
+       "hl": null,
+       "extra": {
+        "df1": 2,
+        "k": 3
+       }
+      },
+      "trailLabelKey": "varEqualLabel",
+      "trailYes": false
+     },
+     "main": {
+      "name": "Kruskal-Wallis Test",
+      "algoId": "kruskal-wallis",
+      "statistic": 5.782572730007299,
+      "df": 2,
+      "df2": null,
+      "p": 0.05550476727878406,
+      "ci": null,
+      "reject": false,
+      "pMethod": null,
+      "ciUndefined": false,
+      "ciSigma": null,
+      "hl": null,
+      "extra": {
+       "k": 3,
+       "N": 36
+      },
+      "decision": "keep"
+     },
+     "anova": {
+      "rows": null,
+      "summary": null,
+      "groups": [
+       {
+        "name": "x",
+        "n": 12,
+        "mean": 11,
+        "variance": 310,
+        "ci": null,
+        "letters": "a"
+       },
+       {
+        "name": "y",
+        "n": 12,
+        "mean": 21.866666666666664,
+        "variance": 1222.6478787878787,
+        "ci": null,
+        "letters": "a"
+       },
+       {
+        "name": "z",
+        "n": 12,
+        "mean": 10,
+        "variance": 255.45454545454547,
+        "ci": null,
+        "letters": "a"
+       }
+      ]
+     },
+     "numeric": {
+      "statistic": 5.782572730007299,
+      "df": 2,
+      "df2": null,
+      "p": 0.05550476727878406,
+      "ci": null,
+      "decision": "keep",
+      "power": null,
+      "powerApprox": false,
+      "notes": []
+     },
+     "secondary": null,
+     "power": null,
+     "pairwise": {
+      "comparisons": [
+       {
+        "i": 0,
+        "j": 1,
+        "p": 0.0518646113612,
+        "pAdj": 0.1555938340836,
+        "ci": [
+         -13.7,
+         1.5999999999999996
+        ],
+        "equal": true
+       },
+       {
+        "i": 0,
+        "j": 2,
+        "p": 0.7282959851477493,
+        "pAdj": 1,
+        "ci": [
+         -4,
+         5
+        ],
+        "equal": true
+       },
+       {
+        "i": 1,
+        "j": 2,
+        "p": 0.03504931656380883,
+        "pAdj": 0.10514794969142649,
+        "ci": [
+         -0.7000000000000002,
+         13.899999999999999
+        ],
+        "equal": true
+       }
+      ],
+      "letters": [
+       "a",
+       "a",
+       "a"
+      ],
+      "m": 3,
+      "methodName": "Mann-Whitney U Test",
+      "isRank": true,
+      "simultaneous": false,
+      "algoId": "mann-whitney-u"
+     },
+     "residualPlot": null,
+     "notes": [],
+     "offerEquivalence": false
+    },
+    "permutation": {
+     "status": "ok",
+     "pValue": 0.7282717282717283,
+     "exact": false,
+     "permutations": 1000,
+     "smallestP": null,
+     "studentized": true,
+     "decision": "keep",
+     "agrees": true
+    },
+    "bayes": {
+     "status": "off",
+     "prior": null,
+     "reference": null,
+     "estimate": null,
+     "standardError": null,
+     "level": null,
+     "mean": null,
+     "sd": null,
+     "lower": null,
+     "upper": null,
+     "pGreater": null,
+     "pLess": null,
+     "priorSd": null,
+     "tWidening": null,
+     "priorsAgree": null,
+     "sensitivity": []
+    }
+   }
+  },
+  {
+   "name": "variance, two samples",
+   "moduleId": "hypothesis-test",
+   "state": {
+    "_schema": {
+     "version": "1.1"
+    },
+    "category": "variance",
+    "testType": "two",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "targetValue": "",
+    "targetType": "variance",
+    "colRef1": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "x"
+    },
+    "colRef2": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "y"
+    },
+    "colRefsK": [],
+    "equalVariances": false,
+    "equivHypothesis": "interval",
+    "equivSymmetric": true,
+    "equivDelta": null,
+    "equivLower": null,
+    "equivUpper": null,
+    "permutationCheck": false,
+    "permutationB": 10000,
+    "permutationSeed": 42,
+    "permutationResult": null,
+    "bayesView": false,
+    "bayesPrior": "weak",
+    "bayesSigma": null,
+    "bayesChart": {},
+    "residFittedChart": {},
+    "residProbChart": {},
+    "residHistChart": {},
+    "residOrderChart": {},
+    "equivChart": {},
+    "spreadChart": {},
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "result": {
+     "status": "ok",
+     "isK": false,
+     "allNormal": false,
+     "alpha": 0.05,
+     "target": null,
+     "samples": [
+      {
+       "name": "x",
+       "n": 12,
+       "mean": 11,
+       "sd": 17.60681686165901,
+       "variance": 310,
+       "sw": {
+        "w": 0.5006888557128244,
+        "p": 0.000017874710760658833
+       },
+       "ad": {
+        "a2": 2.5211790183424068,
+        "p": 7.624159763690805e-7
+       },
+       "normal": false,
+       "ciMean": [
+        -0.18683772428012269,
+        22.186837724280124
+       ],
+       "ciVariance": [
+        155.5653438272035,
+        893.664826551824
+       ]
+      },
+      {
+       "name": "y",
+       "n": 12,
+       "mean": 21.866666666666664,
+       "sd": 34.966382123232,
+       "variance": 1222.6478787878787,
+       "sw": {
+        "w": 0.49518971800432,
+        "p": 0.000016285425801312365
+       },
+       "ad": {
+        "a2": 2.562349939480052,
+        "p": 5.944339002838691e-7
+       },
+       "normal": false,
+       "ciMean": [
+        -0.349912610054929,
+        44.083245943388256
+       ],
+       "ciVariance": [
+        613.5536698168947,
+        3524.636788809436
+       ]
+      }
+     ],
+     "route": {
+      "name": "Bonett Ratio Test",
+      "algoId": "bonett-ratio"
+     },
+     "varEquality": null,
+     "main": {
+      "name": "Bonett Ratio Test",
+      "algoId": "bonett-ratio",
+      "statistic": 0.6165579968058662,
+      "df": null,
+      "df2": null,
+      "p": 0.4323292391182588,
+      "ci": [
+       0.004116575428213199,
+       15.666731739299527
+      ],
+      "reject": false,
+      "pMethod": null,
+      "ciUndefined": false,
+      "ciSigma": null,
+      "hl": null,
+      "extra": {
+       "ratio": 0.2535480618568046,
+       "variance1": 310,
+       "variance2": 1222.6478787878787
+      },
+      "decision": "keep"
+     },
+     "anova": null,
+     "numeric": {
+      "statistic": 0.6165579968058662,
+      "df": null,
+      "df2": null,
+      "p": 0.4323292391182588,
+      "ci": [
+       0.004116575428213199,
+       15.666731739299527
+      ],
+      "decision": "keep",
+      "power": 0.15150783921446925,
+      "powerApprox": true,
+      "notes": []
+     },
+     "secondary": {
+      "test": {
+       "name": "Levene Test (Brown-Forsythe)",
+       "algoId": "levene-test",
+       "statistic": 0.46806850433172964,
+       "df": null,
+       "df2": 22,
+       "p": 0.5010209816863438,
+       "ci": null,
+       "reject": false,
+       "pMethod": null,
+       "ciUndefined": false,
+       "ciSigma": null,
+       "hl": null,
+       "extra": {
+        "df1": 1,
+        "variance1": 310,
+        "variance2": 1222.6478787878787
+       }
+      },
+      "titleKey": "sectionSecondaryLevene",
+      "noteKey": "secondaryNoteLevene",
+      "twoSidedSuffix": false
+     },
+     "power": {
+      "power": 0.15150783921446925,
+      "effect": 0.2535480618568046,
+      "effectKind": "varianceRatio",
+      "requiredN": 101,
+      "capExceeded": false,
+      "goal": 0.8,
+      "n": [
+       12,
+       12
+      ],
+      "approx": true
+     },
+     "pairwise": null,
+     "residualPlot": null,
+     "notes": [],
+     "offerEquivalence": false
+    },
+    "permutation": {
+     "status": "off",
+     "pValue": null,
+     "exact": null,
+     "permutations": null,
+     "smallestP": null,
+     "studentized": null,
+     "decision": null,
+     "agrees": null
+    },
+    "bayes": {
+     "status": "off",
+     "prior": null,
+     "reference": null,
+     "estimate": null,
+     "standardError": null,
+     "level": null,
+     "mean": null,
+     "sd": null,
+     "lower": null,
+     "upper": null,
+     "pGreater": null,
+     "pLess": null,
+     "priorSd": null,
+     "tWidening": null,
+     "priorsAgree": null,
+     "sensitivity": []
+    }
+   }
+  },
+  {
+   "name": "variance, three samples",
+   "moduleId": "hypothesis-test",
+   "state": {
+    "_schema": {
+     "version": "1.1"
+    },
+    "category": "variance",
+    "testType": "k",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "targetValue": "",
+    "targetType": "variance",
+    "colRef1": null,
+    "colRef2": null,
+    "colRefsK": [
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "x"
+     },
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "y"
+     },
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "z"
+     }
+    ],
+    "equalVariances": false,
+    "equivHypothesis": "interval",
+    "equivSymmetric": true,
+    "equivDelta": null,
+    "equivLower": null,
+    "equivUpper": null,
+    "permutationCheck": false,
+    "permutationB": 10000,
+    "permutationSeed": 42,
+    "permutationResult": null,
+    "bayesView": false,
+    "bayesPrior": "weak",
+    "bayesSigma": null,
+    "bayesChart": {},
+    "residFittedChart": {},
+    "residProbChart": {},
+    "residHistChart": {},
+    "residOrderChart": {},
+    "equivChart": {},
+    "spreadChart": {},
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "result": {
+     "status": "ok",
+     "isK": true,
+     "allNormal": false,
+     "alpha": 0.05,
+     "target": null,
+     "samples": [
+      {
+       "name": "x",
+       "n": 12,
+       "mean": 11,
+       "sd": 17.60681686165901,
+       "variance": 310,
+       "sw": {
+        "w": 0.5006888557128244,
+        "p": 0.000017874710760658833
+       },
+       "ad": {
+        "a2": 2.5211790183424068,
+        "p": 7.624159763690805e-7
+       },
+       "normal": false,
+       "ciMean": [
+        -0.18683772428012269,
+        22.186837724280124
+       ],
+       "ciVariance": [
+        155.5653438272035,
+        893.664826551824
+       ]
+      },
+      {
+       "name": "y",
+       "n": 12,
+       "mean": 21.866666666666664,
+       "sd": 34.966382123232,
+       "variance": 1222.6478787878787,
+       "sw": {
+        "w": 0.49518971800432,
+        "p": 0.000016285425801312365
+       },
+       "ad": {
+        "a2": 2.562349939480052,
+        "p": 5.944339002838691e-7
+       },
+       "normal": false,
+       "ciMean": [
+        -0.349912610054929,
+        44.083245943388256
+       ],
+       "ciVariance": [
+        613.5536698168947,
+        3524.636788809436
+       ]
+      },
+      {
+       "name": "z",
+       "n": 12,
+       "mean": 10,
+       "sd": 15.982945456158745,
+       "variance": 255.45454545454547,
+       "sw": {
+        "w": 0.49292225095232467,
+        "p": 0.0000156746584415035
+       },
+       "ad": {
+        "a2": 2.586370878138247,
+        "p": 5.141084025186701e-7
+       },
+       "normal": false,
+       "ciMean": [
+        -0.15507905710225245,
+        20.155079057102252
+       ],
+       "ciVariance": [
+        128.19314256728498,
+        736.4217485661658
+       ]
+      }
+     ],
+     "route": {
+      "name": "Levene Test (Brown-Forsythe)",
+      "algoId": "levene-test"
+     },
+     "varEquality": null,
+     "main": {
+      "name": "Levene Test (Brown-Forsythe)",
+      "algoId": "levene-test",
+      "statistic": 0.4511627090262607,
+      "df": null,
+      "df2": 33,
+      "p": 0.6407571371825935,
+      "ci": null,
+      "reject": false,
+      "pMethod": null,
+      "ciUndefined": false,
+      "ciSigma": null,
+      "hl": null,
+      "extra": {
+       "df1": 2,
+       "k": 3
+      },
+      "decision": "keep"
+     },
+     "anova": {
+      "rows": null,
+      "summary": null,
+      "groups": [
+       {
+        "name": "x",
+        "n": 12,
+        "mean": 11,
+        "variance": 310,
+        "ci": null,
+        "letters": "a",
+        "sdInterval": [
+         8.395650475360858,
+         45.88575336681081
+        ]
+       },
+       {
+        "name": "y",
+        "n": 12,
+        "mean": 21.866666666666664,
+        "variance": 1222.6478787878787,
+        "ci": null,
+        "letters": "a",
+        "sdInterval": [
+         11.756213285390333,
+         129.2422364761641
+        ]
+       },
+       {
+        "name": "z",
+        "n": 12,
+        "mean": 10,
+        "variance": 255.45454545454547,
+        "ci": null,
+        "letters": "a",
+        "sdInterval": [
+         7.1938033426240215,
+         44.129153422070175
+        ]
+       }
+      ]
+     },
+     "numeric": {
+      "statistic": 0.4511627090262607,
+      "df": 2,
+      "df2": 33,
+      "p": 0.6407571371825935,
+      "ci": null,
+      "decision": "keep",
+      "power": null,
+      "powerApprox": false,
+      "notes": []
+     },
+     "secondary": {
+      "test": {
+       "name": "Bonett Multiple Comparisons",
+       "algoId": "bonett-multiple-comparisons",
+       "statistic": null,
+       "df": null,
+       "df2": null,
+       "p": 0.6583823689955338,
+       "ci": null,
+       "reject": false,
+       "pMethod": null,
+       "ciUndefined": false,
+       "ciSigma": null,
+       "hl": null,
+       "extra": {
+        "k": 3,
+        "N": 36
+       }
+      },
+      "titleKey": "sectionSecondarySpread",
+      "noteKey": "secondaryNoteSpread",
+      "twoSidedSuffix": false
+     },
+     "power": null,
+     "pairwise": {
+      "comparisons": [
+       {
+        "i": 0,
+        "j": 1,
+        "p": null,
+        "pAdj": 0.7121357585073402,
+        "ci": null,
+        "equal": true
+       },
+       {
+        "i": 0,
+        "j": 2,
+        "p": null,
+        "pAdj": 0.9908483771531742,
+        "ci": null,
+        "equal": true
+       },
+       {
+        "i": 1,
+        "j": 2,
+        "p": null,
+        "pAdj": 0.6583823689955338,
+        "ci": null,
+        "equal": true
+       }
+      ],
+      "letters": [
+       "a",
+       "a",
+       "a"
+      ],
+      "m": 3,
+      "methodName": "Bonett Multiple Comparisons",
+      "isRank": false,
+      "simultaneous": true,
+      "algoId": "bonett-multiple-comparisons"
+     },
+     "residualPlot": null,
+     "notes": [],
+     "offerEquivalence": false
+    },
+    "permutation": {
+     "status": "off",
+     "pValue": null,
+     "exact": null,
+     "permutations": null,
+     "smallestP": null,
+     "studentized": null,
+     "decision": null,
+     "agrees": null
+    },
+    "bayes": {
+     "status": "off",
+     "prior": null,
+     "reference": null,
+     "estimate": null,
+     "standardError": null,
+     "level": null,
+     "mean": null,
+     "sd": null,
+     "lower": null,
+     "upper": null,
+     "pGreater": null,
+     "pLess": null,
+     "priorSd": null,
+     "tWidening": null,
+     "priorsAgree": null,
+     "sensitivity": []
+    }
+   }
+  },
+  {
+   "name": "equivalence, two samples",
+   "moduleId": "hypothesis-test",
+   "state": {
+    "_schema": {
+     "version": "1.1"
+    },
+    "category": "equivalence",
+    "testType": "two",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "targetValue": "0",
+    "targetType": "variance",
+    "colRef1": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "x"
+    },
+    "colRef2": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "y"
+    },
+    "colRefsK": [],
+    "equalVariances": false,
+    "equivHypothesis": "interval",
+    "equivSymmetric": true,
+    "equivDelta": 5,
+    "equivLower": null,
+    "equivUpper": null,
+    "permutationCheck": false,
+    "permutationB": 10000,
+    "permutationSeed": 42,
+    "permutationResult": null,
+    "bayesView": false,
+    "bayesPrior": "weak",
+    "bayesSigma": null,
+    "bayesChart": {},
+    "residFittedChart": {},
+    "residProbChart": {},
+    "residHistChart": {},
+    "residOrderChart": {},
+    "equivChart": {},
+    "spreadChart": {},
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "result": {
+     "status": "ok",
+     "kind": "equivalence",
+     "hypothesis": "interval",
+     "bounds": {
+      "lower": -5,
+      "upper": 5
+     },
+     "alpha": 0.05,
+     "target": null,
+     "samples": [
+      {
+       "name": "x",
+       "n": 12,
+       "mean": 11,
+       "sd": 17.60681686165901,
+       "variance": 310,
+       "sw": {
+        "w": 0.5006888557128244,
+        "p": 0.000017874710760658833
+       },
+       "ad": {
+        "a2": 2.5211790183424068,
+        "p": 7.624159763690805e-7
+       },
+       "normal": false,
+       "ciMean": [
+        -0.18683772428012269,
+        22.186837724280124
+       ],
+       "ciVariance": [
+        155.5653438272035,
+        893.664826551824
+       ]
+      },
+      {
+       "name": "y",
+       "n": 12,
+       "mean": 21.866666666666664,
+       "sd": 34.966382123232,
+       "variance": 1222.6478787878787,
+       "sw": {
+        "w": 0.49518971800432,
+        "p": 0.000016285425801312365
+       },
+       "ad": {
+        "a2": 2.562349939480052,
+        "p": 5.944339002838691e-7
+       },
+       "normal": false,
+       "ciMean": [
+        -0.349912610054929,
+        44.083245943388256
+       ],
+       "ciVariance": [
+        613.5536698168947,
+        3524.636788809436
+       ]
+      }
+     ],
+     "allNormal": false,
+     "route": {
+      "name": "Equivalence Test (2 samples)",
+      "algoId": "equivalence-t-test"
+     },
+     "method": "welch",
+     "diff": -10.866666666666664,
+     "se": 11.301356403797579,
+     "df": 16.241123262991163,
+     "tLower": -0.5191117293403202,
+     "pLower": 0.6946577554487783,
+     "tUpper": -1.4039612679885938,
+     "pUpper": 0.08958172618413829,
+     "p": 0.6946577554487783,
+     "ci": [
+      -30.579569874640136,
+      8.846236541306808
+     ],
+     "ciLevel": 0.9,
+     "ciMinitab": [
+      -30.579569874640136,
+      8.846236541306808
+     ],
+     "decision": "notEquivalent",
+     "crosses": [
+      "lower",
+      "upper"
+     ],
+     "notes": [
+      {
+       "code": "equivApprox",
+       "values": {
+        "n": 12
+       }
+      }
+     ]
+    },
+    "permutation": {
+     "status": "off",
+     "pValue": null,
+     "exact": null,
+     "permutations": null,
+     "smallestP": null,
+     "studentized": null,
+     "decision": null,
+     "agrees": null
+    },
+    "bayes": {
+     "status": "off",
+     "prior": null,
+     "reference": null,
+     "estimate": null,
+     "standardError": null,
+     "level": null,
+     "mean": null,
+     "sd": null,
+     "lower": null,
+     "upper": null,
+     "pGreater": null,
+     "pLess": null,
+     "priorSd": null,
+     "tWidening": null,
+     "priorsAgree": null,
+     "sensitivity": []
+    }
+   }
+  },
+  {
+   "name": "equivalence, paired",
+   "moduleId": "hypothesis-test",
+   "state": {
+    "_schema": {
+     "version": "1.1"
+    },
+    "category": "equivalence",
+    "testType": "paired",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "targetValue": "",
+    "targetType": "variance",
+    "colRef1": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "x"
+    },
+    "colRef2": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "y"
+    },
+    "colRefsK": [],
+    "equalVariances": false,
+    "equivHypothesis": "interval",
+    "equivSymmetric": true,
+    "equivDelta": 8,
+    "equivLower": null,
+    "equivUpper": null,
+    "permutationCheck": false,
+    "permutationB": 10000,
+    "permutationSeed": 42,
+    "permutationResult": null,
+    "bayesView": false,
+    "bayesPrior": "weak",
+    "bayesSigma": null,
+    "bayesChart": {},
+    "residFittedChart": {},
+    "residProbChart": {},
+    "residHistChart": {},
+    "residOrderChart": {},
+    "equivChart": {},
+    "spreadChart": {},
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "result": {
+     "status": "ok",
+     "kind": "equivalence",
+     "hypothesis": "interval",
+     "bounds": {
+      "lower": -8,
+      "upper": 8
+     },
+     "alpha": 0.05,
+     "target": 0,
+     "samples": [
+      {
+       "name": "x − y",
+       "n": 12,
+       "mean": -10.866666666666665,
+       "sd": 17.36801309269079,
+       "variance": 301.6478787878787,
+       "sw": {
+        "w": 0.491550586158501,
+        "p": 0.000015317090690248076
+       },
+       "ad": {
+        "a2": 2.595444730702342,
+        "p": 4.866771561991098e-7
+       },
+       "normal": false,
+       "ciMean": [
+        -21.90177571492407,
+        0.16844238159074187
+       ],
+       "ciVariance": [
+        151.37405154317082,
+        869.5874170215975
+       ]
+      }
+     ],
+     "allNormal": false,
+     "route": {
+      "name": "Equivalence Test (paired)",
+      "algoId": "equivalence-t-test"
+     },
+     "method": "paired",
+     "diff": -10.866666666666665,
+     "se": 5.013713517176987,
+     "df": 11,
+     "tLower": -0.5717651510892002,
+     "pLower": 0.710511342906655,
+     "tUpper": -3.7630125060056687,
+     "pUpper": 0.0015691049736899646,
+     "p": 0.710511342906655,
+     "ci": [
+      -19.87071865749607,
+      -1.8626146758372624
+     ],
+     "ciLevel": 0.9,
+     "ciMinitab": [
+      -19.87071865749607,
+      0
+     ],
+     "decision": "notEquivalent",
+     "crosses": [
+      "lower"
+     ],
+     "notes": [
+      {
+       "code": "equivApprox",
+       "values": {
+        "n": 12
+       }
+      }
+     ],
+     "pairInfo": {
+      "n": 12,
+      "dropped": 0
+     }
+    },
+    "permutation": {
+     "status": "off",
+     "pValue": null,
+     "exact": null,
+     "permutations": null,
+     "smallestP": null,
+     "studentized": null,
+     "decision": null,
+     "agrees": null
+    },
+    "bayes": {
+     "status": "off",
+     "prior": null,
+     "reference": null,
+     "estimate": null,
+     "standardError": null,
+     "level": null,
+     "mean": null,
+     "sd": null,
+     "lower": null,
+     "upper": null,
+     "pGreater": null,
+     "pLess": null,
+     "priorSd": null,
+     "tWidening": null,
+     "priorsAgree": null,
+     "sensitivity": []
+    }
+   }
+  },
+  {
+   "name": "all methods",
+   "moduleId": "outlier-test",
+   "state": {
+    "_schema": {
+     "version": "1.0"
+    },
+    "colRef": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "y"
+    },
+    "alpha": 0.05,
+    "side": "two-sided",
+    "tukeyFactor": 1.5,
+    "hampelK": 3,
+    "zThreshold": 3,
+    "modZThreshold": 3.5,
+    "esdMaxOutliers": null,
+    "enabled": [
+     "grubbs",
+     "dixon-q",
+     "generalized-esd",
+     "tukey-iqr",
+     "hampel",
+     "z-score",
+     "modified-z"
+    ],
+    "chartMethod": "all",
+    "chart": {},
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "result": {
+     "n": 12,
+     "flaggedIdxs": [
+      4
+     ],
+     "methods": [
+      {
+       "id": "grubbs",
+       "flagged": [
+        4
+       ],
+       "error": null,
+       "metrics": {
+        "statistic": 3.1268128612222426,
+        "critical": 2.4115595184316545,
+        "pValue": 7.746289885316255e-8,
+        "mean": 21.866666666666664,
+        "sd": 34.966382123232
+       },
+       "steps": null
+      },
+      {
+       "id": "dixon-q",
+       "flagged": [
+        4
+       ],
+       "error": null,
+       "metrics": {
+        "statistic": 0.8778565799842396,
+        "critical": 0.592
+       },
+       "steps": null
+      },
+      {
+       "id": "generalized-esd",
+       "flagged": [
+        4
+       ],
+       "error": null,
+       "metrics": {
+        "detected": 1,
+        "maxOutliers": 3
+       },
+       "steps": [
+        {
+         "i": 1,
+         "value": 131.2,
+         "R": 3.1268128612222426,
+         "lambda": 2.4115595184316545
+        },
+        {
+         "i": 2,
+         "value": 2.1,
+         "R": 1.5373105402506477,
+         "lambda": 2.3547300515655354
+        },
+        {
+         "i": 3,
+         "value": 4.3,
+         "R": 1.4853440133153433,
+         "lambda": 2.289954084479603
+        }
+       ]
+      },
+      {
+       "id": "tukey-iqr",
+       "flagged": [
+        4
+       ],
+       "error": null,
+       "metrics": {
+        "q1": 7.75,
+        "median": 13.05,
+        "q3": 18.225,
+        "iqr": 10.475000000000001,
+        "fenceLower": -7.962500000000002,
+        "fenceUpper": 33.9375
+       },
+       "steps": null
+      },
+      {
+       "id": "hampel",
+       "flagged": [
+        4
+       ],
+       "error": null,
+       "metrics": {
+        "median": 13.05,
+        "mad": 5.7,
+        "madScaled": 8.45082,
+        "k": 3,
+        "threshold": 25.35246
+       },
+       "steps": null
+      },
+      {
+       "id": "z-score",
+       "flagged": [
+        4
+       ],
+       "error": null,
+       "metrics": {
+        "mean": 21.866666666666664,
+        "sd": 34.966382123232,
+        "threshold": 3
+       },
+       "steps": null
+      },
+      {
+       "id": "modified-z",
+       "flagged": [
+        4
+       ],
+       "error": null,
+       "metrics": {
+        "median": 13.05,
+        "mad": 5.7,
+        "threshold": 3.5
+       },
+       "steps": null
+      }
+     ]
+    },
+    "chartMethodOptions": [
+     "all",
+     "grubbs",
+     "dixon-q",
+     "generalized-esd",
+     "tukey-iqr",
+     "hampel",
+     "z-score",
+     "modified-z"
+    ],
+    "activeParams": [
+     "alpha",
+     "side",
+     "tukeyFactor",
+     "hampelK",
+     "zThreshold",
+     "modZThreshold",
+     "esdMaxOutliers",
+     "enabled"
+    ],
+    "activeColumnSlots": [
+     "colRef"
+    ]
+   }
+  },
+  {
+   "name": "one proportion",
+   "moduleId": "attribute-test",
+   "state": {
+    "_schema": {
+     "version": "1.0"
+    },
+    "testKind": "one",
+    "inputMode": "columns",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "p0": 0.5,
+    "pooled": false,
+    "ratePooled": false,
+    "equiv": {
+     "samples": 2,
+     "symmetric": true,
+     "delta": null,
+     "lower": null,
+     "upper": null
+    },
+    "exposurePerRow": 1,
+    "summary": {
+     "x": null,
+     "n": null,
+     "x1": null,
+     "n1": null,
+     "x2": null,
+     "n2": null,
+     "t": null,
+     "t1": null,
+     "t2": null,
+     "lambda0": null,
+     "diff0": 0,
+     "pairs": {
+      "labels": {
+       "before": "",
+       "after": ""
+      },
+      "counts": [
+       [
+        null,
+        null
+       ],
+       [
+        null,
+        null
+       ]
+      ]
+     },
+     "table": {
+      "rows": [
+       "A",
+       "B"
+      ],
+      "cols": [
+       "X",
+       "Y"
+      ],
+      "counts": [
+       [
+        null,
+        null
+       ],
+       [
+        null,
+        null
+       ]
+      ]
+     }
+    },
+    "colRefs": {
+     "response": {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "ok"
+     },
+     "group": null,
+     "rowVar": null,
+     "colVar": null,
+     "counts": null,
+     "before": null,
+     "after": null
+    },
+    "eventValue": null,
+    "bayesView": false,
+    "bayesPrior": "uniform",
+    "bayesChart": {},
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "activeParams": [
+     "testKind",
+     "inputMode",
+     "alpha",
+     "eventValue",
+     "p0",
+     "direction"
+    ],
+    "activeColumnSlots": [
+     "response"
+    ],
+    "eventValueOptions": [
+     "0",
+     "1"
+    ],
+    "effectiveEventValue": "1",
+    "result": {
+     "status": "ok",
+     "kind": "one",
+     "stats": [
+      {
+       "num": null,
+       "key": "counts",
+       "labelKey": "statCounts",
+       "value": "7 / 12"
+      },
+      {
+       "num": 0.5833333333333334,
+       "key": "pHat",
+       "labelKey": "statPHat",
+       "value": "0.5833"
+      },
+      {
+       "num": null,
+       "key": "ci",
+       "labelKey": "statCi",
+       "params": {
+        "level": 95
+       },
+       "value": "[0.2767, 0.8483]"
+      },
+      {
+       "num": 0.7744140624999967,
+       "key": "pExact",
+       "labelKey": "statPExact",
+       "value": "0.7744"
+      },
+      {
+       "num": 0.5773502691896261,
+       "key": "z",
+       "labelKey": "statZ",
+       "value": "0.5774"
+      },
+      {
+       "num": 0.5637028616507727,
+       "key": "pNormal",
+       "labelKey": "statPNormal",
+       "value": "0.5637"
+      }
+     ],
+     "notes": [],
+     "pValue": 0.7744140624999967,
+     "ci": [
+      0.27666968568210615,
+      0.8483477701915698
+     ],
+     "noteDetails": [],
+     "decision": "keep",
+     "basisKey": "basisExact",
+     "table": null
+    },
+    "bayes": {
+     "status": "off",
+     "prior": null,
+     "reference": null,
+     "level": null,
+     "mean": null,
+     "lower": null,
+     "upper": null,
+     "pGreater": null,
+     "pLess": null,
+     "priorA": null,
+     "priorB": null,
+     "priorsAgree": null,
+     "groups": [],
+     "sensitivity": []
+    }
+   }
+  },
+  {
+   "name": "two proportions",
+   "moduleId": "attribute-test",
+   "state": {
+    "_schema": {
+     "version": "1.0"
+    },
+    "testKind": "two",
+    "inputMode": "columns",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "p0": 0.5,
+    "pooled": false,
+    "ratePooled": false,
+    "equiv": {
+     "samples": 2,
+     "symmetric": true,
+     "delta": null,
+     "lower": null,
+     "upper": null
+    },
+    "exposurePerRow": 1,
+    "summary": {
+     "x": null,
+     "n": null,
+     "x1": null,
+     "n1": null,
+     "x2": null,
+     "n2": null,
+     "t": null,
+     "t1": null,
+     "t2": null,
+     "lambda0": null,
+     "diff0": 0,
+     "pairs": {
+      "labels": {
+       "before": "",
+       "after": ""
+      },
+      "counts": [
+       [
+        null,
+        null
+       ],
+       [
+        null,
+        null
+       ]
+      ]
+     },
+     "table": {
+      "rows": [
+       "A",
+       "B"
+      ],
+      "cols": [
+       "X",
+       "Y"
+      ],
+      "counts": [
+       [
+        null,
+        null
+       ],
+       [
+        null,
+        null
+       ]
+      ]
+     }
+    },
+    "colRefs": {
+     "response": {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "ok"
+     },
+     "group": {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "shift"
+     },
+     "rowVar": null,
+     "colVar": null,
+     "counts": null,
+     "before": null,
+     "after": null
+    },
+    "eventValue": null,
+    "bayesView": true,
+    "bayesPrior": "uniform",
+    "bayesChart": {},
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "activeParams": [
+     "testKind",
+     "inputMode",
+     "alpha",
+     "eventValue",
+     "direction",
+     "pooled",
+     "bayesView",
+     "bayesPrior"
+    ],
+    "activeColumnSlots": [
+     "response",
+     "group"
+    ],
+    "eventValueOptions": [
+     "0",
+     "1"
+    ],
+    "effectiveEventValue": "1",
+    "result": {
+     "status": "ok",
+     "kind": "two",
+     "stats": [
+      {
+       "num": null,
+       "key": "counts1",
+       "labelKey": "statCountsGroup",
+       "params": {
+        "group": "early"
+       },
+       "value": "3 / 6"
+      },
+      {
+       "num": null,
+       "key": "counts2",
+       "labelKey": "statCountsGroup",
+       "params": {
+        "group": "late"
+       },
+       "value": "4 / 6"
+      },
+      {
+       "num": 0.5,
+       "key": "p1",
+       "labelKey": "statPGroup",
+       "params": {
+        "group": "early"
+       },
+       "value": "0.5000"
+      },
+      {
+       "num": 0.6666666666666666,
+       "key": "p2",
+       "labelKey": "statPGroup",
+       "params": {
+        "group": "late"
+       },
+       "value": "0.6667"
+      },
+      {
+       "num": -0.16666666666666663,
+       "key": "diff",
+       "labelKey": "statDiff",
+       "value": "-0.1667"
+      },
+      {
+       "num": null,
+       "key": "ci",
+       "labelKey": "statCiDiff",
+       "params": {
+        "level": 95
+       },
+       "value": "[-0.7165, 0.3832]"
+      },
+      {
+       "num": -0.5940885257860045,
+       "key": "z",
+       "labelKey": "statZ",
+       "value": "-0.5941"
+      },
+      {
+       "num": 0.5524529048817778,
+       "key": "pValue",
+       "labelKey": "statPValue",
+       "value": "0.5525"
+      },
+      {
+       "num": 1,
+       "key": "pFisher",
+       "labelKey": "statPFisher",
+       "value": "1.0000"
+      }
+     ],
+     "notes": [
+      {
+       "key": "noteNotEquivalentIsNotEqual"
+      },
+      {
+       "key": "notePairedUseMcNemar"
+      }
+     ],
+     "pValue": 0.5524529048817778,
+     "ci": [
+      -0.7165184983576119,
+      0.3831851650242787
+     ],
+     "noteDetails": [
+      {
+       "code": "noteNotEquivalentIsNotEqual",
+       "values": {}
+      },
+      {
+       "code": "notePairedUseMcNemar",
+       "values": {}
+      }
+     ],
+     "decision": "keep",
+     "basisKey": "basisZ",
+     "table": null,
+     "actions": [
+      {
+       "key": "actionCheckEquivalence"
+      }
+     ]
+    },
+    "bayes": {
+     "status": "ok",
+     "prior": "uniform",
+     "priorA": 1,
+     "priorB": 1,
+     "mean": -0.125,
+     "lower": -0.562359551169441,
+     "upper": 0.3374719300695557,
+     "pGreater": 0.29603729603729756,
+     "pLess": 0.7039627039627024,
+     "reference": 0,
+     "level": 0.95,
+     "priorsAgree": false,
+     "groups": [
+      {
+       "name": "early",
+       "a": 4,
+       "b": 4,
+       "mean": 0.5,
+       "lower": 0.18405156764008285,
+       "upper": 0.8159484323599171
+      },
+      {
+       "name": "late",
+       "a": 5,
+       "b": 3,
+       "mean": 0.625,
+       "lower": 0.29042086373734255,
+       "upper": 0.9010117215574922
+      }
+     ],
+     "sensitivity": [
+      {
+       "prior": "uniform",
+       "priorA": 1,
+       "priorB": 1,
+       "mean": -0.125,
+       "lower": -0.562359551169441,
+       "upper": 0.3374719300695557,
+       "pGreater": 0.29603729603729756,
+       "pLess": 0.7039627039627024
+      },
+      {
+       "prior": "jeffreys",
+       "priorA": 0.5,
+       "priorB": 0.5,
+       "mean": -0.1428571428571429,
+       "lower": -0.601348347988942,
+       "upper": 0.347527322640592,
+       "pGreater": 0.2809875047228447,
+       "pLess": 0.7190124952771553
+      },
+      {
+       "prior": "sceptical",
+       "priorA": 5.7142857142857135,
+       "priorB": 4.2857142857142865,
+       "mean": -0.0625,
+       "lower": -0.3890024170665493,
+       "upper": 0.2705606137596506,
+       "pGreater": 0.3561492250044986,
+       "pLess": 0.6438507749955014
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "equivalence of two proportions",
+   "moduleId": "attribute-test",
+   "state": {
+    "_schema": {
+     "version": "1.0"
+    },
+    "testKind": "equiv",
+    "inputMode": "columns",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "p0": 0.5,
+    "pooled": false,
+    "ratePooled": false,
+    "equiv": {
+     "samples": 2,
+     "symmetric": true,
+     "delta": 0.3,
+     "lower": null,
+     "upper": null
+    },
+    "exposurePerRow": 1,
+    "summary": {
+     "x": null,
+     "n": null,
+     "x1": null,
+     "n1": null,
+     "x2": null,
+     "n2": null,
+     "t": null,
+     "t1": null,
+     "t2": null,
+     "lambda0": null,
+     "diff0": 0,
+     "pairs": {
+      "labels": {
+       "before": "",
+       "after": ""
+      },
+      "counts": [
+       [
+        null,
+        null
+       ],
+       [
+        null,
+        null
+       ]
+      ]
+     },
+     "table": {
+      "rows": [
+       "A",
+       "B"
+      ],
+      "cols": [
+       "X",
+       "Y"
+      ],
+      "counts": [
+       [
+        null,
+        null
+       ],
+       [
+        null,
+        null
+       ]
+      ]
+     }
+    },
+    "colRefs": {
+     "response": {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "ok"
+     },
+     "group": {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "shift"
+     },
+     "rowVar": null,
+     "colVar": null,
+     "counts": null,
+     "before": null,
+     "after": null
+    },
+    "eventValue": null,
+    "bayesView": false,
+    "bayesPrior": "uniform",
+    "bayesChart": {},
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "activeParams": [
+     "testKind",
+     "inputMode",
+     "alpha",
+     "equiv.samples",
+     "equiv.symmetric",
+     "equiv.delta",
+     "eventValue"
+    ],
+    "activeColumnSlots": [
+     "response",
+     "group"
+    ],
+    "eventValueOptions": [
+     "0",
+     "1"
+    ],
+    "effectiveEventValue": "1",
+    "result": {
+     "status": "ok",
+     "kind": "equiv",
+     "stats": [
+      {
+       "num": null,
+       "key": "counts1",
+       "labelKey": "statCountsGroup",
+       "params": {
+        "group": "early"
+       },
+       "value": "3 / 6"
+      },
+      {
+       "num": null,
+       "key": "counts2",
+       "labelKey": "statCountsGroup",
+       "params": {
+        "group": "late"
+       },
+       "value": "4 / 6"
+      },
+      {
+       "num": -0.16666666666666663,
+       "key": "estimate",
+       "labelKey": "statEquivEstimate2",
+       "value": "-16.67"
+      },
+      {
+       "num": null,
+       "key": "ci",
+       "labelKey": "statEquivCi",
+       "params": {
+        "level": 90,
+        "unit": "pp"
+       },
+       "value": "[-62.81; 29.48]"
+      },
+      {
+       "num": null,
+       "key": "bounds",
+       "labelKey": "statEquivBounds",
+       "params": {
+        "unit": "pp"
+       },
+       "value": "[-0.30; 0.30]"
+      },
+      {
+       "num": 0.72018626573974,
+       "key": "pLower",
+       "labelKey": "statPLower",
+       "value": "0.7202"
+      },
+      {
+       "num": 0.27266188795805946,
+       "key": "pUpper",
+       "labelKey": "statPUpper",
+       "value": "0.2727"
+      },
+      {
+       "num": 0.72018626573974,
+       "key": "pValue",
+       "labelKey": "statPTost",
+       "value": "0.7202"
+      }
+     ],
+     "notes": [
+      {
+       "key": "noteEquivBoundsPractical"
+      },
+      {
+       "key": "noteEquivCiOutside"
+      }
+     ],
+     "pValue": 0.72018626573974,
+     "ci": [
+      -0.6281168702299761,
+      0.29478353689664283
+     ],
+     "noteDetails": [
+      {
+       "code": "noteEquivBoundsPractical",
+       "values": {}
+      },
+      {
+       "code": "noteEquivCiOutside",
+       "values": {}
+      }
+     ],
+     "decision": "notEquivalent",
+     "decisionParams": {
+      "lower": "-0.30",
+      "upper": "0.30",
+      "unit": "pp",
+      "alpha": 0.05
+     },
+     "basisKey": "basisTost",
+     "table": null
+    },
+    "bayes": {
+     "status": "off",
+     "prior": null,
+     "reference": null,
+     "level": null,
+     "mean": null,
+     "lower": null,
+     "upper": null,
+     "pGreater": null,
+     "pLess": null,
+     "priorA": null,
+     "priorB": null,
+     "priorsAgree": null,
+     "groups": [],
+     "sensitivity": []
+    }
+   }
+  },
+  {
+   "name": "McNemar",
+   "moduleId": "attribute-test",
+   "state": {
+    "_schema": {
+     "version": "1.0"
+    },
+    "testKind": "mcnemar",
+    "inputMode": "columns",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "p0": 0.5,
+    "pooled": false,
+    "ratePooled": false,
+    "equiv": {
+     "samples": 2,
+     "symmetric": true,
+     "delta": null,
+     "lower": null,
+     "upper": null
+    },
+    "exposurePerRow": 1,
+    "summary": {
+     "x": null,
+     "n": null,
+     "x1": null,
+     "n1": null,
+     "x2": null,
+     "n2": null,
+     "t": null,
+     "t1": null,
+     "t2": null,
+     "lambda0": null,
+     "diff0": 0,
+     "pairs": {
+      "labels": {
+       "before": "",
+       "after": ""
+      },
+      "counts": [
+       [
+        null,
+        null
+       ],
+       [
+        null,
+        null
+       ]
+      ]
+     },
+     "table": {
+      "rows": [
+       "A",
+       "B"
+      ],
+      "cols": [
+       "X",
+       "Y"
+      ],
+      "counts": [
+       [
+        null,
+        null
+       ],
+       [
+        null,
+        null
+       ]
+      ]
+     }
+    },
+    "colRefs": {
+     "response": null,
+     "group": null,
+     "rowVar": null,
+     "colVar": null,
+     "counts": null,
+     "before": {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "ok"
+     },
+     "after": {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "after"
+     }
+    },
+    "eventValue": null,
+    "bayesView": false,
+    "bayesPrior": "uniform",
+    "bayesChart": {},
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "activeParams": [
+     "testKind",
+     "inputMode",
+     "alpha",
+     "eventValue",
+     "direction"
+    ],
+    "activeColumnSlots": [
+     "before",
+     "after"
+    ],
+    "eventValueOptions": [
+     "0",
+     "1"
+    ],
+    "effectiveEventValue": "1",
+    "result": {
+     "status": "ok",
+     "kind": "mcnemar",
+     "stats": [
+      {
+       "num": null,
+       "key": "discordant",
+       "labelKey": "statDiscordant",
+       "value": "1 / 3"
+      },
+      {
+       "num": 0.5833333333333334,
+       "key": "pBefore",
+       "labelKey": "statPBeforeLabeled",
+       "params": {
+        "label": "ok"
+       },
+       "value": "0.5833"
+      },
+      {
+       "num": 0.75,
+       "key": "pAfter",
+       "labelKey": "statPAfterLabeled",
+       "params": {
+        "label": "after"
+       },
+       "value": "0.7500"
+      },
+      {
+       "num": 0.16666666666666666,
+       "key": "diff",
+       "labelKey": "statPairedDiff",
+       "value": "0.1667"
+      },
+      {
+       "num": null,
+       "key": "ci",
+       "labelKey": "statCiPairedDiff",
+       "params": {
+        "level": 95
+       },
+       "value": "[-0.1461, 0.4794]"
+      },
+      {
+       "num": 0.6249999999999986,
+       "key": "pExact",
+       "labelKey": "statPExactMcNemar",
+       "value": "0.6250"
+      },
+      {
+       "num": 1,
+       "key": "chi2",
+       "labelKey": "statChi2McNemar",
+       "value": "1.000"
+      },
+      {
+       "num": 0.3173105078629138,
+       "key": "pChi2",
+       "labelKey": "statPChi2",
+       "value": "0.3173"
+      },
+      {
+       "num": 0.25,
+       "key": "chi2Cc",
+       "labelKey": "statChi2McNemarCc",
+       "value": "0.250"
+      },
+      {
+       "num": 0.6170750774519737,
+       "key": "pChi2Cc",
+       "labelKey": "statPChi2Cc",
+       "value": "0.6171"
+      }
+     ],
+     "notes": [
+      {
+       "key": "noteSmallDiscordant"
+      }
+     ],
+     "pValue": 0.6249999999999986,
+     "ci": [
+      -0.14608710817079443,
+      0.47942044150412777
+     ],
+     "noteDetails": [
+      {
+       "code": "noteSmallDiscordant",
+       "values": {}
+      }
+     ],
+     "decision": "keep",
+     "basisKey": "basisExactMcNemar",
+     "table": null
+    },
+    "bayes": {
+     "status": "off",
+     "prior": null,
+     "reference": null,
+     "level": null,
+     "mean": null,
+     "lower": null,
+     "upper": null,
+     "pGreater": null,
+     "pLess": null,
+     "priorA": null,
+     "priorB": null,
+     "priorsAgree": null,
+     "groups": [],
+     "sensitivity": []
+    }
+   }
+  },
+  {
+   "name": "one rate",
+   "moduleId": "attribute-test",
+   "state": {
+    "_schema": {
+     "version": "1.0"
+    },
+    "testKind": "rate1",
+    "inputMode": "columns",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "p0": 0.5,
+    "pooled": false,
+    "ratePooled": false,
+    "equiv": {
+     "samples": 2,
+     "symmetric": true,
+     "delta": null,
+     "lower": null,
+     "upper": null
+    },
+    "exposurePerRow": 1,
+    "summary": {
+     "x": null,
+     "n": null,
+     "x1": null,
+     "n1": null,
+     "x2": null,
+     "n2": null,
+     "t": null,
+     "t1": null,
+     "t2": null,
+     "lambda0": 4,
+     "diff0": 0,
+     "pairs": {
+      "labels": {
+       "before": "",
+       "after": ""
+      },
+      "counts": [
+       [
+        null,
+        null
+       ],
+       [
+        null,
+        null
+       ]
+      ]
+     },
+     "table": {
+      "rows": [
+       "A",
+       "B"
+      ],
+      "cols": [
+       "X",
+       "Y"
+      ],
+      "counts": [
+       [
+        null,
+        null
+       ],
+       [
+        null,
+        null
+       ]
+      ]
+     }
+    },
+    "colRefs": {
+     "response": null,
+     "group": null,
+     "rowVar": null,
+     "colVar": null,
+     "counts": {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "defects"
+     },
+     "before": null,
+     "after": null
+    },
+    "eventValue": null,
+    "bayesView": false,
+    "bayesPrior": "uniform",
+    "bayesChart": {},
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "activeParams": [
+     "testKind",
+     "inputMode",
+     "alpha",
+     "exposurePerRow",
+     "summary.lambda0",
+     "direction"
+    ],
+    "activeColumnSlots": [
+     "counts"
+    ],
+    "eventValueOptions": [],
+    "effectiveEventValue": null,
+    "result": {
+     "status": "ok",
+     "kind": "rate1",
+     "stats": [
+      {
+       "num": null,
+       "key": "counts",
+       "labelKey": "statRateCounts",
+       "value": "116 / 12"
+      },
+      {
+       "num": 9.666666666666666,
+       "key": "rate",
+       "labelKey": "statRate",
+       "value": "9.6667"
+      },
+      {
+       "num": null,
+       "key": "ci",
+       "labelKey": "statCiRate",
+       "params": {
+        "level": 95
+       },
+       "value": "[7.9878, 11.5942]"
+      },
+      {
+       "num": 1.499314690858017e-16,
+       "key": "pExact",
+       "labelKey": "statPExactPoisson",
+       "value": "< 0.0001"
+      },
+      {
+       "num": 9.814954576223638,
+       "key": "z",
+       "labelKey": "statZ",
+       "value": "9.8150"
+      },
+      {
+       "num": 0,
+       "key": "pNormal",
+       "labelKey": "statPNormal",
+       "value": "< 0.0001"
+      }
+     ],
+     "notes": [],
+     "pValue": 1.499314690858017e-16,
+     "ci": [
+      7.9877537084511046,
+      11.59424587319142
+     ],
+     "noteDetails": [],
+     "decision": "reject",
+     "basisKey": "basisExactPoisson",
+     "table": null
+    },
+    "bayes": {
+     "status": "off",
+     "prior": null,
+     "reference": null,
+     "level": null,
+     "mean": null,
+     "lower": null,
+     "upper": null,
+     "pGreater": null,
+     "pLess": null,
+     "priorA": null,
+     "priorB": null,
+     "priorsAgree": null,
+     "groups": [],
+     "sensitivity": []
+    }
+   }
+  },
+  {
+   "name": "two rates",
+   "moduleId": "attribute-test",
+   "state": {
+    "_schema": {
+     "version": "1.0"
+    },
+    "testKind": "rate2",
+    "inputMode": "columns",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "p0": 0.5,
+    "pooled": false,
+    "ratePooled": false,
+    "equiv": {
+     "samples": 2,
+     "symmetric": true,
+     "delta": null,
+     "lower": null,
+     "upper": null
+    },
+    "exposurePerRow": 1,
+    "summary": {
+     "x": null,
+     "n": null,
+     "x1": null,
+     "n1": null,
+     "x2": null,
+     "n2": null,
+     "t": null,
+     "t1": null,
+     "t2": null,
+     "lambda0": null,
+     "diff0": 0,
+     "pairs": {
+      "labels": {
+       "before": "",
+       "after": ""
+      },
+      "counts": [
+       [
+        null,
+        null
+       ],
+       [
+        null,
+        null
+       ]
+      ]
+     },
+     "table": {
+      "rows": [
+       "A",
+       "B"
+      ],
+      "cols": [
+       "X",
+       "Y"
+      ],
+      "counts": [
+       [
+        null,
+        null
+       ],
+       [
+        null,
+        null
+       ]
+      ]
+     }
+    },
+    "colRefs": {
+     "response": null,
+     "group": {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "shift"
+     },
+     "rowVar": null,
+     "colVar": null,
+     "counts": {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "defects"
+     },
+     "before": null,
+     "after": null
+    },
+    "eventValue": null,
+    "bayesView": false,
+    "bayesPrior": "uniform",
+    "bayesChart": {},
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "activeParams": [
+     "testKind",
+     "inputMode",
+     "alpha",
+     "exposurePerRow",
+     "summary.diff0",
+     "ratePooled",
+     "direction"
+    ],
+    "activeColumnSlots": [
+     "counts",
+     "group"
+    ],
+    "eventValueOptions": [],
+    "effectiveEventValue": null,
+    "result": {
+     "status": "ok",
+     "kind": "rate2",
+     "stats": [
+      {
+       "num": 13.833333333333334,
+       "key": "rate1",
+       "labelKey": "statRateGroup",
+       "params": {
+        "group": "early"
+       },
+       "value": "13.8333"
+      },
+      {
+       "num": 5.5,
+       "key": "rate2",
+       "labelKey": "statRateGroup",
+       "params": {
+        "group": "late"
+       },
+       "value": "5.5000"
+      },
+      {
+       "num": 8.333333333333334,
+       "key": "diff",
+       "labelKey": "statRateDiff",
+       "value": "8.3333"
+      },
+      {
+       "num": null,
+       "key": "ci",
+       "labelKey": "statCiRateDiff",
+       "params": {
+        "level": 95
+       },
+       "value": "[4.8151, 11.8516]"
+      },
+      {
+       "num": 4.642383454426297,
+       "key": "z",
+       "labelKey": "statZ",
+       "value": "4.6424"
+      },
+      {
+       "num": 0.000003444129156648934,
+       "key": "pValue",
+       "labelKey": "statPValue",
+       "value": "< 0.0001"
+      },
+      {
+       "num": 0.000003865427244353061,
+       "key": "pExactCond",
+       "labelKey": "statPExactCond",
+       "value": "< 0.0001"
+      },
+      {
+       "num": 2.515151515151515,
+       "key": "ratio",
+       "labelKey": "statRateRatio",
+       "value": "2.5152"
+      },
+      {
+       "num": null,
+       "key": "ratioCi",
+       "labelKey": "statCiRatio",
+       "params": {
+        "level": 95
+       },
+       "value": "[1.6616, 3.8878]"
+      }
+     ],
+     "notes": [],
+     "pValue": 0.000003444129156648934,
+     "ci": [
+      4.81509030906794,
+      11.851576357598727
+     ],
+     "noteDetails": [],
+     "decision": "reject",
+     "ratioCi": [
+      1.6616365815427516,
+      3.8877889298412267
+     ],
+     "basisKey": "basisZRate",
+     "table": null
+    },
+    "bayes": {
+     "status": "off",
+     "prior": null,
+     "reference": null,
+     "level": null,
+     "mean": null,
+     "lower": null,
+     "upper": null,
+     "pGreater": null,
+     "pLess": null,
+     "priorA": null,
+     "priorB": null,
+     "priorsAgree": null,
+     "groups": [],
+     "sensitivity": []
+    }
+   }
+  },
+  {
+   "name": "association",
+   "moduleId": "attribute-test",
+   "state": {
+    "_schema": {
+     "version": "1.0"
+    },
+    "testKind": "assoc",
+    "inputMode": "columns",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "p0": 0.5,
+    "pooled": false,
+    "ratePooled": false,
+    "equiv": {
+     "samples": 2,
+     "symmetric": true,
+     "delta": null,
+     "lower": null,
+     "upper": null
+    },
+    "exposurePerRow": 1,
+    "summary": {
+     "x": null,
+     "n": null,
+     "x1": null,
+     "n1": null,
+     "x2": null,
+     "n2": null,
+     "t": null,
+     "t1": null,
+     "t2": null,
+     "lambda0": null,
+     "diff0": 0,
+     "pairs": {
+      "labels": {
+       "before": "",
+       "after": ""
+      },
+      "counts": [
+       [
+        null,
+        null
+       ],
+       [
+        null,
+        null
+       ]
+      ]
+     },
+     "table": {
+      "rows": [
+       "A",
+       "B"
+      ],
+      "cols": [
+       "X",
+       "Y"
+      ],
+      "counts": [
+       [
+        null,
+        null
+       ],
+       [
+        null,
+        null
+       ]
+      ]
+     }
+    },
+    "colRefs": {
+     "response": null,
+     "group": null,
+     "rowVar": {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "ok"
+     },
+     "colVar": {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "shift"
+     },
+     "counts": null,
+     "before": null,
+     "after": null
+    },
+    "eventValue": null,
+    "bayesView": false,
+    "bayesPrior": "uniform",
+    "bayesChart": {},
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "activeParams": [
+     "testKind",
+     "inputMode",
+     "alpha",
+     "direction"
+    ],
+    "activeColumnSlots": [
+     "rowVar",
+     "colVar"
+    ],
+    "eventValueOptions": [],
+    "effectiveEventValue": null,
+    "result": {
+     "status": "ok",
+     "kind": "assoc",
+     "stats": [
+      {
+       "num": 0.34285714285714286,
+       "key": "pearson",
+       "labelKey": "statPearson",
+       "params": {
+        "df": 1
+       },
+       "value": "0.343"
+      },
+      {
+       "num": 0.5581846494226571,
+       "key": "pPearson",
+       "labelKey": "statPValue",
+       "value": "0.5582"
+      },
+      {
+       "num": 0.34470219753951925,
+       "key": "lr",
+       "labelKey": "statLr",
+       "params": {
+        "df": 1
+       },
+       "value": "0.345"
+      },
+      {
+       "num": 0.557127518196296,
+       "key": "pLR",
+       "labelKey": "statPLr",
+       "value": "0.5571"
+      },
+      {
+       "num": 0,
+       "key": "yates",
+       "labelKey": "statYates",
+       "value": "0.000"
+      },
+      {
+       "num": 1,
+       "key": "pYates",
+       "labelKey": "statPYates",
+       "value": "1.0000"
+      },
+      {
+       "num": 1,
+       "key": "pFisher",
+       "labelKey": "statPFisher",
+       "value": "1.0000"
+      }
+     ],
+     "notes": [
+      {
+       "key": "warnShareBelow5",
+       "params": {
+        "share": 100
+       }
+      }
+     ],
+     "pValue": 0.5581846494226571,
+     "ci": null,
+     "noteDetails": [
+      {
+       "code": "warnShareBelow5",
+       "values": {
+        "share": 1
+       }
+      }
+     ],
+     "decision": "keep",
+     "basisKey": "basisPearson",
+     "table": {
+      "cols": [
+       "early",
+       "late"
+      ],
+      "rows": [
+       {
+        "name": "0",
+        "cells": [
+         {
+          "obs": "3",
+          "exp": "2.50",
+          "contrib": "0.100"
+         },
+         {
+          "obs": "2",
+          "exp": "2.50",
+          "contrib": "0.100"
+         }
+        ]
+       },
+       {
+        "name": "1",
+        "cells": [
+         {
+          "obs": "3",
+          "exp": "3.50",
+          "contrib": "0.071"
+         },
+         {
+          "obs": "4",
+          "exp": "3.50",
+          "contrib": "0.071"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "bayes": {
+     "status": "off",
+     "prior": null,
+     "reference": null,
+     "level": null,
+     "mean": null,
+     "lower": null,
+     "upper": null,
+     "pGreater": null,
+     "pLess": null,
+     "priorA": null,
+     "priorB": null,
+     "priorsAgree": null,
+     "groups": [],
+     "sensitivity": []
+    }
+   }
+  },
+  {
+   "name": "one sample",
+   "moduleId": "resampling",
+   "state": {
+    "_schema": {
+     "version": "1.1"
+    },
+    "mode": "one",
+    "statisticId": "mean",
+    "statParams": {
+     "trim": 0.1,
+     "p": 0.95,
+     "lsl": "",
+     "usl": ""
+    },
+    "contrast": "difference",
+    "direction": "two-sided",
+    "target": "",
+    "colRef1": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "x"
+    },
+    "colRef2": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "y"
+    },
+    "colRefsK": [],
+    "B": 1000,
+    "seed": 42,
+    "confidence": 0.95,
+    "ciMethod": "bca",
+    "result": {
+     "inputsHash": "f7bdc1c9",
+     "mode": "one",
+     "statisticId": "mean",
+     "contrast": "difference",
+     "direction": "two-sided",
+     "confidence": 0.95,
+     "B": 1000,
+     "seed": 42,
+     "labels": [
+      "x",
+      "y"
+     ],
+     "n": [
+      12
+     ],
+     "boot": {
+      "estimate": 11,
+      "se": 4.858425827034363,
+      "bias": -0.17091666666666683,
+      "ci": {
+       "percentile": [
+        4.585450422567127,
+        21.57909915486575
+       ],
+       "bca": [
+        5.333333333333333,
+        31.666026563394013
+       ],
+       "bcaFallback": false
+      },
+      "bins": [
+       {
+        "x0": 3.6666666666666665,
+        "x1": 4.602777777777778,
+        "count": 25
+       },
+       {
+        "x0": 4.602777777777778,
+        "x1": 5.538888888888889,
+        "count": 82
+       },
+       {
+        "x0": 5.538888888888889,
+        "x1": 6.475,
+        "count": 152
+       },
+       {
+        "x0": 6.475,
+        "x1": 7.411111111111111,
+        "count": 82
+       },
+       {
+        "x0": 7.411111111111111,
+        "x1": 8.347222222222221,
+        "count": 25
+       },
+       {
+        "x0": 8.347222222222221,
+        "x1": 9.283333333333333,
+        "count": 12
+       },
+       {
+        "x0": 9.283333333333333,
+        "x1": 10.219444444444445,
+        "count": 65
+       },
+       {
+        "x0": 10.219444444444445,
+        "x1": 11.155555555555555,
+        "count": 127
+       },
+       {
+        "x0": 11.155555555555555,
+        "x1": 12.091666666666667,
+        "count": 136
+       },
+       {
+        "x0": 12.091666666666667,
+        "x1": 13.027777777777777,
+        "count": 43
+       },
+       {
+        "x0": 13.027777777777777,
+        "x1": 13.963888888888889,
+        "count": 4
+       },
+       {
+        "x0": 13.963888888888889,
+        "x1": 14.9,
+        "count": 23
+       },
+       {
+        "x0": 14.9,
+        "x1": 15.83611111111111,
+        "count": 62
+       },
+       {
+        "x0": 15.83611111111111,
+        "x1": 16.772222222222222,
+        "count": 72
+       },
+       {
+        "x0": 16.772222222222222,
+        "x1": 17.708333333333332,
+        "count": 21
+       },
+       {
+        "x0": 17.708333333333332,
+        "x1": 18.644444444444446,
+        "count": 2
+       },
+       {
+        "x0": 18.644444444444446,
+        "x1": 19.580555555555556,
+        "count": 1
+       },
+       {
+        "x0": 19.580555555555556,
+        "x1": 20.51666666666667,
+        "count": 10
+       },
+       {
+        "x0": 20.51666666666667,
+        "x1": 21.45277777777778,
+        "count": 31
+       },
+       {
+        "x0": 21.45277777777778,
+        "x1": 22.38888888888889,
+        "count": 8
+       },
+       {
+        "x0": 22.38888888888889,
+        "x1": 23.325000000000003,
+        "count": 0
+       },
+       {
+        "x0": 23.325000000000003,
+        "x1": 24.261111111111113,
+        "count": 0
+       },
+       {
+        "x0": 24.261111111111113,
+        "x1": 25.197222222222223,
+        "count": 2
+       },
+       {
+        "x0": 25.197222222222223,
+        "x1": 26.133333333333336,
+        "count": 6
+       },
+       {
+        "x0": 26.133333333333336,
+        "x1": 27.069444444444446,
+        "count": 6
+       },
+       {
+        "x0": 27.069444444444446,
+        "x1": 28.005555555555556,
+        "count": 0
+       },
+       {
+        "x0": 28.005555555555556,
+        "x1": 28.941666666666666,
+        "count": 0
+       },
+       {
+        "x0": 28.941666666666666,
+        "x1": 29.87777777777778,
+        "count": 0
+       },
+       {
+        "x0": 29.87777777777778,
+        "x1": 30.81388888888889,
+        "count": 0
+       },
+       {
+        "x0": 30.81388888888889,
+        "x1": 31.75,
+        "count": 3
+       }
+      ]
+     },
+     "perm": null,
+     "k": null
+    },
+    "bootChartEdits": {},
+    "permChartEdits": {},
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "validation": null,
+    "decision": null,
+    "inputs": {
+     "x": [
+      1,
+      2,
+      3,
+      4,
+      66,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ]
+    },
+    "upToDate": true
+   }
+  },
+  {
+   "name": "two samples",
+   "moduleId": "resampling",
+   "state": {
+    "_schema": {
+     "version": "1.1"
+    },
+    "mode": "two",
+    "statisticId": "mean",
+    "statParams": {
+     "trim": 0.1,
+     "p": 0.95,
+     "lsl": "",
+     "usl": ""
+    },
+    "contrast": "difference",
+    "direction": "two-sided",
+    "target": "",
+    "colRef1": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "x"
+    },
+    "colRef2": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "y"
+    },
+    "colRefsK": [],
+    "B": 1000,
+    "seed": 42,
+    "confidence": 0.95,
+    "ciMethod": "bca",
+    "result": {
+     "inputsHash": "52c5106d",
+     "mode": "two",
+     "statisticId": "mean",
+     "contrast": "difference",
+     "direction": "two-sided",
+     "confidence": 0.95,
+     "B": 1000,
+     "seed": 42,
+     "labels": [
+      "x",
+      "y"
+     ],
+     "n": [
+      12,
+      12
+     ],
+     "boot": {
+      "estimate": -10.866666666666664,
+      "se": 10.979428213368111,
+      "bias": 0.137249999999991,
+      "ci": {
+       "percentile": [
+        -36.04957658215323,
+        7.339972995279634
+       ],
+       "bca": [
+        -47.00315842004557,
+        3.8055673346656507
+       ],
+       "bcaFallback": false
+      },
+      "bins": [
+       {
+        "x0": -54.583333333333314,
+        "x1": -52.08666666666665,
+        "count": 1
+       },
+       {
+        "x0": -52.08666666666665,
+        "x1": -49.58999999999998,
+        "count": 1
+       },
+       {
+        "x0": -49.58999999999998,
+        "x1": -47.09333333333332,
+        "count": 2
+       },
+       {
+        "x0": -47.09333333333332,
+        "x1": -44.59666666666665,
+        "count": 3
+       },
+       {
+        "x0": -44.59666666666665,
+        "x1": -42.09999999999999,
+        "count": 2
+       },
+       {
+        "x0": -42.09999999999999,
+        "x1": -39.603333333333325,
+        "count": 3
+       },
+       {
+        "x0": -39.603333333333325,
+        "x1": -37.106666666666655,
+        "count": 5
+       },
+       {
+        "x0": -37.106666666666655,
+        "x1": -34.609999999999985,
+        "count": 17
+       },
+       {
+        "x0": -34.609999999999985,
+        "x1": -32.11333333333332,
+        "count": 6
+       },
+       {
+        "x0": -32.11333333333332,
+        "x1": -29.616666666666656,
+        "count": 13
+       },
+       {
+        "x0": -29.616666666666656,
+        "x1": -27.11999999999999,
+        "count": 14
+       },
+       {
+        "x0": -27.11999999999999,
+        "x1": -24.623333333333328,
+        "count": 43
+       },
+       {
+        "x0": -24.623333333333328,
+        "x1": -22.126666666666658,
+        "count": 34
+       },
+       {
+        "x0": -22.126666666666658,
+        "x1": -19.629999999999995,
+        "count": 52
+       },
+       {
+        "x0": -19.629999999999995,
+        "x1": -17.133333333333326,
+        "count": 57
+       },
+       {
+        "x0": -17.133333333333326,
+        "x1": -14.636666666666663,
+        "count": 86
+       },
+       {
+        "x0": -14.636666666666663,
+        "x1": -12.14,
+        "count": 81
+       },
+       {
+        "x0": -12.14,
+        "x1": -9.64333333333333,
+        "count": 74
+       },
+       {
+        "x0": -9.64333333333333,
+        "x1": -7.146666666666668,
+        "count": 81
+       },
+       {
+        "x0": -7.146666666666668,
+        "x1": -4.649999999999999,
+        "count": 108
+       },
+       {
+        "x0": -4.649999999999999,
+        "x1": -2.153333333333336,
+        "count": 87
+       },
+       {
+        "x0": -2.153333333333336,
+        "x1": 0.3433333333333337,
+        "count": 91
+       },
+       {
+        "x0": 0.3433333333333337,
+        "x1": 2.8399999999999963,
+        "count": 53
+       },
+       {
+        "x0": 2.8399999999999963,
+        "x1": 5.336666666666659,
+        "count": 46
+       },
+       {
+        "x0": 5.336666666666659,
+        "x1": 7.833333333333329,
+        "count": 19
+       },
+       {
+        "x0": 7.833333333333329,
+        "x1": 10.329999999999998,
+        "count": 11
+       },
+       {
+        "x0": 10.329999999999998,
+        "x1": 12.826666666666654,
+        "count": 3
+       },
+       {
+        "x0": 12.826666666666654,
+        "x1": 15.323333333333323,
+        "count": 2
+       },
+       {
+        "x0": 15.323333333333323,
+        "x1": 17.819999999999993,
+        "count": 4
+       },
+       {
+        "x0": 17.819999999999993,
+        "x1": 20.316666666666666,
+        "count": 1
+       }
+      ]
+     },
+     "perm": {
+      "observed": -10.866666666666664,
+      "pValue": 0.47652347652347654,
+      "exact": false,
+      "permutations": 1000,
+      "bins": [
+       {
+        "x0": -20.28333333333333,
+        "x1": -18.92111111111111,
+        "count": 7
+       },
+       {
+        "x0": -18.92111111111111,
+        "x1": -17.558888888888887,
+        "count": 25
+       },
+       {
+        "x0": -17.558888888888887,
+        "x1": -16.196666666666665,
+        "count": 48
+       },
+       {
+        "x0": -16.196666666666665,
+        "x1": -14.834444444444443,
+        "count": 53
+       },
+       {
+        "x0": -14.834444444444443,
+        "x1": -13.472222222222221,
+        "count": 54
+       },
+       {
+        "x0": -13.472222222222221,
+        "x1": -12.11,
+        "count": 38
+       },
+       {
+        "x0": -12.11,
+        "x1": -10.747777777777777,
+        "count": 12
+       },
+       {
+        "x0": -10.747777777777777,
+        "x1": -9.385555555555555,
+        "count": 11
+       },
+       {
+        "x0": -9.385555555555555,
+        "x1": -8.023333333333333,
+        "count": 23
+       },
+       {
+        "x0": -8.023333333333333,
+        "x1": -6.661111111111111,
+        "count": 42
+       },
+       {
+        "x0": -6.661111111111111,
+        "x1": -5.298888888888889,
+        "count": 63
+       },
+       {
+        "x0": -5.298888888888889,
+        "x1": -3.9366666666666674,
+        "count": 58
+       },
+       {
+        "x0": -3.9366666666666674,
+        "x1": -2.5744444444444454,
+        "count": 33
+       },
+       {
+        "x0": -2.5744444444444454,
+        "x1": -1.2122222222222234,
+        "count": 18
+       },
+       {
+        "x0": -1.2122222222222234,
+        "x1": 0.14999999999999858,
+        "count": 6
+       },
+       {
+        "x0": 0.14999999999999858,
+        "x1": 1.5122222222222206,
+        "count": 5
+       },
+       {
+        "x0": 1.5122222222222206,
+        "x1": 2.8744444444444426,
+        "count": 29
+       },
+       {
+        "x0": 2.8744444444444426,
+        "x1": 4.236666666666665,
+        "count": 39
+       },
+       {
+        "x0": 4.236666666666665,
+        "x1": 5.598888888888887,
+        "count": 65
+       },
+       {
+        "x0": 5.598888888888887,
+        "x1": 6.961111111111109,
+        "count": 53
+       },
+       {
+        "x0": 6.961111111111109,
+        "x1": 8.32333333333333,
+        "count": 30
+       },
+       {
+        "x0": 8.32333333333333,
+        "x1": 9.685555555555553,
+        "count": 28
+       },
+       {
+        "x0": 9.685555555555553,
+        "x1": 11.047777777777775,
+        "count": 21
+       },
+       {
+        "x0": 11.047777777777775,
+        "x1": 12.409999999999997,
+        "count": 25
+       },
+       {
+        "x0": 12.409999999999997,
+        "x1": 13.772222222222219,
+        "count": 46
+       },
+       {
+        "x0": 13.772222222222219,
+        "x1": 15.13444444444444,
+        "count": 58
+       },
+       {
+        "x0": 15.13444444444444,
+        "x1": 16.496666666666663,
+        "count": 49
+       },
+       {
+        "x0": 16.496666666666663,
+        "x1": 17.858888888888885,
+        "count": 30
+       },
+       {
+        "x0": 17.858888888888885,
+        "x1": 19.221111111111107,
+        "count": 19
+       },
+       {
+        "x0": 19.221111111111107,
+        "x1": 20.583333333333332,
+        "count": 12
+       }
+      ]
+     },
+     "k": null
+    },
+    "bootChartEdits": {},
+    "permChartEdits": {},
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "validation": null,
+    "decision": null,
+    "inputs": {
+     "x": [
+      1,
+      2,
+      3,
+      4,
+      66,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "y": [
+      2.1,
+      4.3,
+      5.8,
+      8.4,
+      131.2,
+      9.7,
+      12.5,
+      13.6,
+      16.4,
+      17.7,
+      20.9,
+      19.8
+     ]
+    },
+    "upToDate": true
+   }
+  },
+  {
+   "name": "paired",
+   "moduleId": "resampling",
+   "state": {
+    "_schema": {
+     "version": "1.1"
+    },
+    "mode": "paired",
+    "statisticId": "mean",
+    "statParams": {
+     "trim": 0.1,
+     "p": 0.95,
+     "lsl": "",
+     "usl": ""
+    },
+    "contrast": "difference",
+    "direction": "two-sided",
+    "target": "",
+    "colRef1": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "x"
+    },
+    "colRef2": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "y"
+    },
+    "colRefsK": [],
+    "B": 1000,
+    "seed": 42,
+    "confidence": 0.95,
+    "ciMethod": "bca",
+    "result": {
+     "inputsHash": "206d0c48",
+     "mode": "paired",
+     "statisticId": "mean",
+     "contrast": "difference",
+     "direction": "two-sided",
+     "confidence": 0.95,
+     "B": 1000,
+     "seed": 42,
+     "labels": [
+      "x",
+      "y"
+     ],
+     "n": [
+      12,
+      12
+     ],
+     "boot": {
+      "estimate": -10.866666666666665,
+      "se": 4.8014639650057696,
+      "bias": 0.16704166666666076,
+      "ci": {
+       "percentile": [
+        -21.291666666666664,
+        -4.600423417846758
+       ],
+       "bca": [
+        -31.092791489668688,
+        -5.342011891943227
+       ],
+       "bcaFallback": false
+      },
+      "bins": [
+       {
+        "x0": -31.099999999999994,
+        "x1": -30.191388888888884,
+        "count": 3
+       },
+       {
+        "x0": -30.191388888888884,
+        "x1": -29.282777777777774,
+        "count": 0
+       },
+       {
+        "x0": -29.282777777777774,
+        "x1": -28.37416666666666,
+        "count": 0
+       },
+       {
+        "x0": -28.37416666666666,
+        "x1": -27.46555555555555,
+        "count": 0
+       },
+       {
+        "x0": -27.46555555555555,
+        "x1": -26.55694444444444,
+        "count": 1
+       },
+       {
+        "x0": -26.55694444444444,
+        "x1": -25.64833333333333,
+        "count": 7
+       },
+       {
+        "x0": -25.64833333333333,
+        "x1": -24.73972222222222,
+        "count": 5
+       },
+       {
+        "x0": -24.73972222222222,
+        "x1": -23.831111111111106,
+        "count": 1
+       },
+       {
+        "x0": -23.831111111111106,
+        "x1": -22.9225,
+        "count": 0
+       },
+       {
+        "x0": -22.9225,
+        "x1": -22.013888888888886,
+        "count": 2
+       },
+       {
+        "x0": -22.013888888888886,
+        "x1": -21.105277777777776,
+        "count": 13
+       },
+       {
+        "x0": -21.105277777777776,
+        "x1": -20.196666666666665,
+        "count": 25
+       },
+       {
+        "x0": -20.196666666666665,
+        "x1": -19.28805555555555,
+        "count": 9
+       },
+       {
+        "x0": -19.28805555555555,
+        "x1": -18.379444444444445,
+        "count": 1
+       },
+       {
+        "x0": -18.379444444444445,
+        "x1": -17.47083333333333,
+        "count": 1
+       },
+       {
+        "x0": -17.47083333333333,
+        "x1": -16.56222222222222,
+        "count": 26
+       },
+       {
+        "x0": -16.56222222222222,
+        "x1": -15.653611111111111,
+        "count": 68
+       },
+       {
+        "x0": -15.653611111111111,
+        "x1": -14.745000000000001,
+        "count": 62
+       },
+       {
+        "x0": -14.745000000000001,
+        "x1": -13.836388888888887,
+        "count": 23
+       },
+       {
+        "x0": -13.836388888888887,
+        "x1": -12.927777777777777,
+        "count": 1
+       },
+       {
+        "x0": -12.927777777777777,
+        "x1": -12.019166666666667,
+        "count": 34
+       },
+       {
+        "x0": -12.019166666666667,
+        "x1": -11.110555555555557,
+        "count": 133
+       },
+       {
+        "x0": -11.110555555555557,
+        "x1": -10.201944444444447,
+        "count": 137
+       },
+       {
+        "x0": -10.201944444444447,
+        "x1": -9.293333333333337,
+        "count": 68
+       },
+       {
+        "x0": -9.293333333333337,
+        "x1": -8.384722222222223,
+        "count": 13
+       },
+       {
+        "x0": -8.384722222222223,
+        "x1": -7.476111111111113,
+        "count": 10
+       },
+       {
+        "x0": -7.476111111111113,
+        "x1": -6.567500000000003,
+        "count": 72
+       },
+       {
+        "x0": -6.567500000000003,
+        "x1": -5.658888888888892,
+        "count": 158
+       },
+       {
+        "x0": -5.658888888888892,
+        "x1": -4.750277777777782,
+        "count": 91
+       },
+       {
+        "x0": -4.750277777777782,
+        "x1": -3.841666666666667,
+        "count": 36
+       }
+      ]
+     },
+     "perm": {
+      "observed": -10.866666666666665,
+      "pValue": 0.00048828125,
+      "exact": true,
+      "permutations": 4096,
+      "bins": [
+       {
+        "x0": -10.866666666666665,
+        "x1": -10.142222222222221,
+        "count": 6
+       },
+       {
+        "x0": -10.142222222222221,
+        "x1": -9.417777777777777,
+        "count": 19
+       },
+       {
+        "x0": -9.417777777777777,
+        "x1": -8.693333333333332,
+        "count": 50
+       },
+       {
+        "x0": -8.693333333333332,
+        "x1": -7.968888888888888,
+        "count": 100
+       },
+       {
+        "x0": -7.968888888888888,
+        "x1": -7.244444444444444,
+        "count": 167
+       },
+       {
+        "x0": -7.244444444444444,
+        "x1": -6.52,
+        "count": 236
+       },
+       {
+        "x0": -6.52,
+        "x1": -5.795555555555555,
+        "count": 291
+       },
+       {
+        "x0": -5.795555555555555,
+        "x1": -5.071111111111111,
+        "count": 310
+       },
+       {
+        "x0": -5.071111111111111,
+        "x1": -4.346666666666667,
+        "count": 291
+       },
+       {
+        "x0": -4.346666666666667,
+        "x1": -3.622222222222222,
+        "count": 236
+       },
+       {
+        "x0": -3.622222222222222,
+        "x1": -2.897777777777778,
+        "count": 167
+       },
+       {
+        "x0": -2.897777777777778,
+        "x1": -2.173333333333334,
+        "count": 100
+       },
+       {
+        "x0": -2.173333333333334,
+        "x1": -1.4488888888888898,
+        "count": 50
+       },
+       {
+        "x0": -1.4488888888888898,
+        "x1": -0.724444444444444,
+        "count": 19
+       },
+       {
+        "x0": -0.724444444444444,
+        "x1": 0,
+        "count": 5
+       },
+       {
+        "x0": 0,
+        "x1": 0.724444444444444,
+        "count": 7
+       },
+       {
+        "x0": 0.724444444444444,
+        "x1": 1.448888888888888,
+        "count": 19
+       },
+       {
+        "x0": 1.448888888888888,
+        "x1": 2.173333333333332,
+        "count": 50
+       },
+       {
+        "x0": 2.173333333333332,
+        "x1": 2.897777777777778,
+        "count": 100
+       },
+       {
+        "x0": 2.897777777777778,
+        "x1": 3.622222222222222,
+        "count": 167
+       },
+       {
+        "x0": 3.622222222222222,
+        "x1": 4.346666666666666,
+        "count": 236
+       },
+       {
+        "x0": 4.346666666666666,
+        "x1": 5.07111111111111,
+        "count": 291
+       },
+       {
+        "x0": 5.07111111111111,
+        "x1": 5.795555555555554,
+        "count": 310
+       },
+       {
+        "x0": 5.795555555555554,
+        "x1": 6.519999999999998,
+        "count": 291
+       },
+       {
+        "x0": 6.519999999999998,
+        "x1": 7.244444444444442,
+        "count": 236
+       },
+       {
+        "x0": 7.244444444444442,
+        "x1": 7.968888888888886,
+        "count": 167
+       },
+       {
+        "x0": 7.968888888888886,
+        "x1": 8.693333333333333,
+        "count": 100
+       },
+       {
+        "x0": 8.693333333333333,
+        "x1": 9.417777777777777,
+        "count": 50
+       },
+       {
+        "x0": 9.417777777777777,
+        "x1": 10.142222222222221,
+        "count": 19
+       },
+       {
+        "x0": 10.142222222222221,
+        "x1": 10.866666666666665,
+        "count": 6
+       }
+      ]
+     },
+     "k": null
+    },
+    "bootChartEdits": {},
+    "permChartEdits": {},
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "validation": null,
+    "decision": null,
+    "inputs": {
+     "x": [
+      1,
+      2,
+      3,
+      4,
+      66,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "y": [
+      2.1,
+      4.3,
+      5.8,
+      8.4,
+      131.2,
+      9.7,
+      12.5,
+      13.6,
+      16.4,
+      17.7,
+      20.9,
+      19.8
+     ]
+    },
+    "upToDate": true
+   }
+  },
+  {
+   "name": "three samples",
+   "moduleId": "resampling",
+   "state": {
+    "_schema": {
+     "version": "1.1"
+    },
+    "mode": "k",
+    "statisticId": "mean",
+    "statParams": {
+     "trim": 0.1,
+     "p": 0.95,
+     "lsl": "",
+     "usl": ""
+    },
+    "contrast": "difference",
+    "direction": "two-sided",
+    "target": "",
+    "colRef1": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "x"
+    },
+    "colRef2": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "y"
+    },
+    "colRefsK": [
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "x"
+     },
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "y"
+     },
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "z"
+     }
+    ],
+    "B": 1000,
+    "seed": 42,
+    "confidence": 0.95,
+    "ciMethod": "bca",
+    "result": {
+     "inputsHash": "56e11fd4",
+     "mode": "k",
+     "statisticId": "mean",
+     "contrast": "difference",
+     "direction": "two-sided",
+     "confidence": 0.95,
+     "B": 1000,
+     "seed": 42,
+     "labels": [
+      "x",
+      "y",
+      "z"
+     ],
+     "n": [
+      12,
+      12,
+      12
+     ],
+     "boot": null,
+     "perm": null,
+     "k": {
+      "estimate": 14.288888888888888,
+      "observed": 1039.6088888888883,
+      "pValue": 0.5064935064935064,
+      "exact": false,
+      "permutations": 1000,
+      "bins": [
+       {
+        "x0": 33.45388888888887,
+        "x1": 179.19055555555553,
+        "count": 56
+       },
+       {
+        "x0": 179.19055555555553,
+        "x1": 324.92722222222216,
+        "count": 91
+       },
+       {
+        "x0": 324.92722222222216,
+        "x1": 470.6638888888888,
+        "count": 69
+       },
+       {
+        "x0": 470.6638888888888,
+        "x1": 616.4005555555555,
+        "count": 80
+       },
+       {
+        "x0": 616.4005555555555,
+        "x1": 762.1372222222221,
+        "count": 59
+       },
+       {
+        "x0": 762.1372222222221,
+        "x1": 907.8738888888887,
+        "count": 68
+       },
+       {
+        "x0": 907.8738888888887,
+        "x1": 1053.6105555555555,
+        "count": 79
+       },
+       {
+        "x0": 1053.6105555555555,
+        "x1": 1199.3472222222222,
+        "count": 67
+       },
+       {
+        "x0": 1199.3472222222222,
+        "x1": 1345.0838888888889,
+        "count": 69
+       },
+       {
+        "x0": 1345.0838888888889,
+        "x1": 1490.8205555555555,
+        "count": 83
+       },
+       {
+        "x0": 1490.8205555555555,
+        "x1": 1636.5572222222222,
+        "count": 64
+       },
+       {
+        "x0": 1636.5572222222222,
+        "x1": 1782.2938888888887,
+        "count": 43
+       },
+       {
+        "x0": 1782.2938888888887,
+        "x1": 1928.0305555555553,
+        "count": 29
+       },
+       {
+        "x0": 1928.0305555555553,
+        "x1": 2073.767222222222,
+        "count": 22
+       },
+       {
+        "x0": 2073.767222222222,
+        "x1": 2219.5038888888885,
+        "count": 23
+       },
+       {
+        "x0": 2219.5038888888885,
+        "x1": 2365.240555555555,
+        "count": 11
+       },
+       {
+        "x0": 2365.240555555555,
+        "x1": 2510.977222222222,
+        "count": 5
+       },
+       {
+        "x0": 2510.977222222222,
+        "x1": 2656.7138888888885,
+        "count": 11
+       },
+       {
+        "x0": 2656.7138888888885,
+        "x1": 2802.450555555555,
+        "count": 10
+       },
+       {
+        "x0": 2802.450555555555,
+        "x1": 2948.187222222222,
+        "count": 7
+       },
+       {
+        "x0": 2948.187222222222,
+        "x1": 3093.9238888888885,
+        "count": 14
+       },
+       {
+        "x0": 3093.9238888888885,
+        "x1": 3239.660555555555,
+        "count": 11
+       },
+       {
+        "x0": 3239.660555555555,
+        "x1": 3385.397222222222,
+        "count": 6
+       },
+       {
+        "x0": 3385.397222222222,
+        "x1": 3531.133888888888,
+        "count": 7
+       },
+       {
+        "x0": 3531.133888888888,
+        "x1": 3676.870555555555,
+        "count": 2
+       },
+       {
+        "x0": 3676.870555555555,
+        "x1": 3822.6072222222215,
+        "count": 5
+       },
+       {
+        "x0": 3822.6072222222215,
+        "x1": 3968.343888888888,
+        "count": 3
+       },
+       {
+        "x0": 3968.343888888888,
+        "x1": 4114.080555555555,
+        "count": 3
+       },
+       {
+        "x0": 4114.080555555555,
+        "x1": 4259.817222222222,
+        "count": 1
+       },
+       {
+        "x0": 4259.817222222222,
+        "x1": 4405.553888888889,
+        "count": 2
+       }
+      ],
+      "groups": [
+       {
+        "estimate": 11,
+        "ci": {
+         "percentile": [
+          4.583333333333333,
+          21.58121624409954
+         ],
+         "bca": [
+          5.303166908246466,
+          29.77153940843995
+         ],
+         "bcaFallback": false
+        }
+       },
+       {
+        "estimate": 21.866666666666664,
+        "ci": {
+         "percentile": [
+          9.300211708923378,
+          42.50282890132548
+         ],
+         "bca": [
+          10.52363968013316,
+          61.841309724468246
+         ],
+         "bcaFallback": false
+        }
+       },
+       {
+        "estimate": 10,
+        "ci": {
+         "percentile": [
+          4.416666666666667,
+          20.083333333333332
+         ],
+         "bca": [
+          4.75,
+          27.768301738974255
+         ],
+         "bcaFallback": false
+        }
+       }
+      ],
+      "posthoc": [
+       {
+        "i": 0,
+        "j": 1,
+        "contrast": -10.866666666666664,
+        "ci": {
+         "percentile": [
+          -35.14915316430648,
+          6.9962659247007295
+         ],
+         "bca": [
+          -46.11680889281346,
+          3.867884386306794
+         ],
+         "bcaFallback": false
+        },
+        "pRaw": 0.4595404595404595,
+        "pHolm": 1,
+        "exact": false
+       },
+       {
+        "i": 0,
+        "j": 2,
+        "contrast": 1,
+        "ci": {
+         "percentile": [
+          -12.074864976398159,
+          14.99788291076621
+         ],
+         "bca": [
+          -12.022572105690395,
+          15.011295173008092
+         ],
+         "bcaFallback": false
+        },
+        "pRaw": 0.7282717282717283,
+        "pHolm": 1,
+        "exact": false
+       },
+       {
+        "i": 1,
+        "j": 2,
+        "contrast": 11.866666666666664,
+        "ci": {
+         "percentile": [
+          -5.0634910328159775,
+          36.896400948302556
+         ],
+         "bca": [
+          -3.0164951021251536,
+          45.01075424037259
+         ],
+         "bcaFallback": false
+        },
+        "pRaw": 0.4385614385614386,
+        "pHolm": 1,
+        "exact": false
+       }
+      ]
+     }
+    },
+    "bootChartEdits": {},
+    "permChartEdits": {},
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "validation": null,
+    "decision": null,
+    "inputs": {
+     "groups": [
+      [
+       1,
+       2,
+       3,
+       4,
+       66,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11
+      ],
+      [
+       2.1,
+       4.3,
+       5.8,
+       8.4,
+       131.2,
+       9.7,
+       12.5,
+       13.6,
+       16.4,
+       17.7,
+       20.9,
+       19.8
+      ],
+      [
+       4,
+       9,
+       2,
+       7,
+       60,
+       5,
+       8,
+       1,
+       6,
+       3,
+       10,
+       5
+      ]
+     ]
+    },
+    "upToDate": true
+   }
+  }
+ ]
+}

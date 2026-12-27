@@ -6,6 +6,7 @@
  * works on the reader `Source` and on stored states.
  */
 import { sourceColumns, totalRowsOf } from './source-columns.js';
+import { linkTotals } from './table-link/link-meta.js';
 
 /** @typedef {import('./source-reader.js').Source} Source */
 
@@ -22,22 +23,58 @@ export function totalRowCount(src, refs) {
 }
 
 /**
+ * The indices of the rows to leave out of columns whose rows belong together.
+ * @param {Source} src
+ * @param {readonly (object|null|undefined)[]} refs the columns read together
+ * @param {boolean} includeTotals the field of the model; required, because leaving it out would change stored results
+ * @returns {Set<number>}
+ * @throws {TypeError} without a boolean `includeTotals`
+ */
+export function rowsLeftOut(src, refs, includeTotals) {
+  if (typeof includeTotals !== 'boolean') throw new TypeError('includeTotals must be a boolean');
+  return includeTotals ? new Set() : totalRowsOf(sourceColumns(src), [...refs]);
+}
+
+/**
  * The reader for columns whose rows belong together: a total row in any of
  * them is empty in every column read through it, unless `includeTotals`. Rows
  * keep their place, so row numbers stay those of the worksheet.
  * @param {Source} src
  * @param {readonly (object|null|undefined)[]} refs the columns read together
- * @param {boolean} includeTotals the field of the model; required, because leaving it out would change stored results
+ * @param {boolean} includeTotals the field of the model
  * @returns {Source}
  * @throws {TypeError} without a boolean `includeTotals`
  */
 export function rowsReader(src, refs, includeTotals) {
-  if (typeof includeTotals !== 'boolean') throw new TypeError('rowsReader: includeTotals must be a boolean');
-  if (includeTotals) return src;
-  const totals = totalRowsOf(sourceColumns(src), [...refs]);
-  if (totals.size === 0) return src;
-  const blank = (/** @type {any} */ col) => (Array.isArray(col?.values)
-    ? { ...col, values: col.values.map((/** @type {any} */ v, /** @type {number} */ i) => (totals.has(i) ? null : v)) } : col);
+  const totals = rowsLeftOut(src, refs, includeTotals);
+  return totals.size === 0 ? src : emptying(src, () => totals);
+}
+
+/**
+ * The reader for independent samples in separate columns: each column leaves
+ * out only its own total rows, unless `includeTotals`. The same row of another
+ * column is a measured value.
+ * @param {Source} src
+ * @param {boolean} includeTotals the field of the model
+ * @returns {Source}
+ * @throws {TypeError} without a boolean `includeTotals`
+ */
+export function samplesReader(src, includeTotals) {
+  if (typeof includeTotals !== 'boolean') throw new TypeError('includeTotals must be a boolean');
+  return includeTotals ? src : emptying(src, (col) => new Set(linkTotals(col)));
+}
+
+/**
+ * A reader with the given rows of each column empty.
+ * @param {Source} src
+ * @param {(col: any) => Set<number>} rowsOf
+ * @returns {Source}
+ */
+function emptying(src, rowsOf) {
+  const blank = (/** @type {any} */ col) => {
+    const rows = Array.isArray(col?.values) ? rowsOf(col) : null;
+    return rows?.size ? { ...col, values: col.values.map((/** @type {any} */ v, /** @type {number} */ i) => (rows.has(i) ? null : v)) } : col;
+  };
   return Object.freeze({
     ...src,
     read: (/** @type {string} */ id, /** @type {any} */ options) => {

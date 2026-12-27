@@ -1,6 +1,7 @@
 /**
  * D.Mike — Ausreißertest: Migrationen. Rein.
  */
+import { keepIncludedTotals } from '../../../core/include-totals.js';
 
 /** Die Verfahren in der festen Reihenfolge (Formatstand 1.0). */
 const METHODS = ['grubbs', 'dixon-q', 'generalized-esd', 'tukey-iqr', 'hampel', 'z-score', 'modified-z'];
@@ -52,6 +53,7 @@ function inRange(v, min, max) {
 export function from0(json) {
   /** @type {Record<string, any>} */
   const out = {};
+  if (typeof json.includeTotals === 'boolean') out.includeTotals = json.includeTotals;
   out.colRef = refOrNull(json.colRef);
 
   const alpha = inRange(json.alpha, 0.0001, 0.5);
@@ -79,3 +81,11 @@ export function from0(json) {
   if (typeof json.exampleWorksheetId === 'string') out.exampleWorksheetId = json.exampleWorksheetId;
   return out;
 }
+
+/**
+ * '1.0→1.1': `includeTotals` is new; an analysis with a chosen column goes on
+ * counting the total rows of linked tables, so its results stay.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export const from1_0 = (json) => keepIncludedTotals(json, [json.colRef]);

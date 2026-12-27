@@ -42,6 +42,11 @@
           "type": "definition",
           "term": "Z-score and Modified Z-score",
           "content": "Z = (xᵢ − x̄)/s, typical threshold 3. Beware: mean and standard deviation are themselves distorted by outliers (\"masking\"). The Modified Z-score (Iglewicz & Hoaglin 1993) uses median and MAD and is more robust — typical threshold 3.5."
+        },
+        {
+          "type": "definition",
+          "term": "Total row of a linked table",
+          "content": "If the columns come from a linked table with a total row, a new analysis calculates without the total: it is no measured value. Analyses made before this setting existed go on including it, so that their results stay the same. A hint above the result says so, and “Include the total row” switches it. With older links the app recognises the total row only after it has read the source; if the source is gone, the total counts without a hint."
         }
       ]
     },

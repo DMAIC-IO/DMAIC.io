@@ -288,6 +288,16 @@
   <div class="attrtest__results dmike-split__output">
     <div class="dmike-split__section-title" x-text="t('sectionResults')"></div>
 
+    <template x-if="totalRows">
+      <div class="totals-switch" data-ref="totals">
+        <label class="field-check" data-help-anchor="box" data-help-key="modules.attribute-test.fields.includeTotals.help">
+          <input type="checkbox" data-action="include-totals" x-model="model.includeTotals">
+          <span x-text="t('includeTotals')"></span>
+        </label>
+        <span class="field-hint" data-ref="totals-hint" x-text="t(model.includeTotals ? 'totalsIncluded' : 'totalsLeftOut')"></span>
+      </div>
+    </template>
+
     <div class="attrtest__message" data-ref="message" x-show="!hasResult" :class="messageClass" x-text="message"></div>
 
     <template x-if="hasResult">

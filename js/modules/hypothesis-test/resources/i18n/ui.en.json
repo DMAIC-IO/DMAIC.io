@@ -293,5 +293,8 @@
   "bayesReference": "Target",
   "bayesSpreadPlugIn": "The model treats the spread of the sample as known. This makes the interval too narrow: with the t instead of the normal distribution it would be about {percent}% wider.",
   "bayesSpreadGiven": "Computed with the entered spread σ = {sigma} instead of the spread of the sample.",
-  "bayesNoDifference": "No difference"
+  "bayesNoDifference": "No difference",
+  "includeTotals": "Include the total row",
+  "totalsIncluded": "The total row of the linked table counts here like a measured value. Without it the results change.",
+  "totalsLeftOut": "The total row of the linked table is not included."
 }

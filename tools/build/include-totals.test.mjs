@@ -25,20 +25,34 @@ const IDS = readdirSync(MODULES).filter((id) => {
 }).sort();
 
 /** The version before the field came, for comparing an example with its older form. */
-const VERSION_BEFORE = { correlation: '1.0', 'glm-regression': '1.0', regression: '1.0' };
+const VERSION_BEFORE = {
+  'attribute-test': '1.0', correlation: '1.0', 'glm-regression': '1.0', 'hypothesis-test': '1.1', 'outlier-test': '1.0', regression: '1.0', resampling: '1.1',
+};
 
 test('the modules with the field are the ones compared here', () => {
   assert.deepEqual(IDS, Object.keys(VERSION_BEFORE).sort());
 });
 
+/** The examples of a module: its own and those of the shared catalog. @param {string} id @returns {{ example: string, file: string, examples: URL }[]} */
+function examplesOf(id) {
+  const own = new URL(`${id}/resources/examples/`, MODULES);
+  const shared = new URL('examples/', APP);
+  const list = existsSync(own) ? json(new URL('examples.json', own)).examples.map((/** @type {any} */ e) => ({ example: e.id, file: e.file, examples: own })) : [];
+  for (const e of json(new URL('index.json', shared)).examples) {
+    if (e.modules?.[0] === id) list.push({ example: e.id, file: e.file, examples: shared });
+  }
+  assert.ok(list.length > 0, `${id}: has an example`);
+  return list;
+}
+
 for (const id of IDS) {
-  const examples = new URL(`${id}/resources/examples/`, MODULES);
-  for (const { id: example, file } of json(new URL('examples.json', examples)).examples) {
+  for (const { example, file, examples } of examplesOf(id)) {
     test(`${id}: example ${example} is a new analysis with the numbers of its older form`, async () => {
       const { State } = await import(new URL(`${id}/domain/model.js`, MODULES).href);
       const { sourceWorksheetFile, ...data } = json(new URL(file, examples));
-      const sheet = sourceWorksheetFile.startsWith('shared/') ? new URL(`examples/${sourceWorksheetFile}`, APP) : new URL(sourceWorksheetFile, examples);
-      const src = storedSource({ ws1: json(sheet) });
+      // An example with typed numbers has no worksheet and no column: it counts as new in every form.
+      const sheet = sourceWorksheetFile?.startsWith('shared/') ? new URL(`examples/${sourceWorksheetFile}`, APP) : new URL(sourceWorksheetFile ?? file, examples);
+      const src = storedSource(sourceWorksheetFile ? { ws1: json(sheet) } : {});
       const load = (/** @type {any} */ state) => State.fromJSON(rewriteColumnRefs(State, plain(state), '__source__', 'ws1'));
       const results = (/** @type {any} */ m) => plain(evaluateDerived(m, src, undefined, (/** @type {string} */ k) => k));
 
@@ -47,7 +61,7 @@ for (const id of IDS) {
 
       const { includeTotals: _new, ...older } = data;
       const before = load({ ...older, _schema: { ...data._schema, version: /** @type {any} */ (VERSION_BEFORE)[id] } });
-      assert.equal(before.includeTotals, true, 'the older form is an existing analysis');
+      assert.equal(before.includeTotals, Boolean(sourceWorksheetFile), 'the older form with columns is an existing analysis');
       assert.deepEqual(results(now), results(before));
     });
   }

@@ -8,7 +8,7 @@
  * dem API-Client dieselben Zahlen.
  */
 import { createModule } from '../../../core/template-module.js';
-import { sourceColumns, columnName } from '../../../core/source-columns.js';
+import { columnName } from '../../../core/source-columns.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import {
@@ -49,7 +49,7 @@ export default createModule({
       computed: {
         /** Die Zahlen der gewählten Spalte. */
         values() {
-          return inputValues(this.model, sourceColumns(ctx.source));
+          return inputValues(this.model, ctx.source);
         },
         /** Rohergebnis der aktiven Verfahren; `null` unter drei Zahlen. */
         analysis() {

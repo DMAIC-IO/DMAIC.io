@@ -8357,6 +8357,11 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "eventValue": {
         "type": "string|null",
         "help": "",
@@ -8382,6 +8387,12 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_2
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "activeParams": {
         "type": "object|null",
@@ -8730,6 +8741,7 @@ export const API_REGISTRY = {
       "exposurePerRow",
       "summary",
       "colRefs",
+      "includeTotals",
       "eventValue",
       "bayesView",
       "bayesPrior",
@@ -18078,6 +18090,11 @@ export const API_REGISTRY = {
           "minCount:3"
         ]
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "equalVariances": {
         "type": "boolean",
         "help": "",
@@ -18246,6 +18263,12 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_12
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "result": {
         "type": "object|null",
@@ -18717,6 +18740,7 @@ export const API_REGISTRY = {
       "colRef1",
       "colRef2",
       "colRefsK",
+      "includeTotals",
       "equalVariances",
       "equivHypothesis",
       "equivSymmetric",
@@ -26121,6 +26145,11 @@ export const API_REGISTRY = {
           "minCount:3"
         ]
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "alpha": {
         "type": "number",
         "help": "",
@@ -26178,6 +26207,12 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_13
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "result": {
         "type": "object|null",
@@ -26355,6 +26390,7 @@ export const API_REGISTRY = {
     ],
     "settable": [
       "colRef",
+      "includeTotals",
       "alpha",
       "side",
       "tukeyFactor",
@@ -31252,6 +31288,11 @@ export const API_REGISTRY = {
           "minCount:2"
         ]
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "B": {
         "type": "number",
         "help": "",
@@ -31567,6 +31608,12 @@ export const API_REGISTRY = {
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_3
       },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
       "validation": {
         "type": "object|null",
         "help": "",
@@ -31606,6 +31653,7 @@ export const API_REGISTRY = {
       "colRef1",
       "colRef2",
       "colRefsK",
+      "includeTotals",
       "B",
       "seed",
       "confidence",

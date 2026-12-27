@@ -159,7 +159,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'attribute-test', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/attribute-test/domain/model.types.js').StateFields, 'testKind'|'inputMode'|'direction'|'alpha'|'p0'|'pooled'|'ratePooled'|'equiv'|'exposurePerRow'|'summary'|'colRefs'|'eventValue'|'bayesView'|'bayesPrior'|'bayesChart'>>> }} ModuleSet_attributeTest
+ * @typedef {{ op: 'instance.set', id?: string, module: 'attribute-test', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/attribute-test/domain/model.types.js').StateFields, 'testKind'|'inputMode'|'direction'|'alpha'|'p0'|'pooled'|'ratePooled'|'equiv'|'exposurePerRow'|'summary'|'colRefs'|'includeTotals'|'eventValue'|'bayesView'|'bayesPrior'|'bayesChart'>>> }} ModuleSet_attributeTest
  */
 
 /**
@@ -947,7 +947,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'hypothesis-test', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/hypothesis-test/domain/model.types.js').StateFields, 'category'|'testType'|'direction'|'alpha'|'powerGoal'|'targetValue'|'targetType'|'colRef1'|'colRef2'|'colRefsK'|'equalVariances'|'equivHypothesis'|'equivSymmetric'|'equivDelta'|'equivLower'|'equivUpper'|'permutationCheck'|'permutationB'|'permutationSeed'|'bayesView'|'bayesPrior'|'bayesSigma'|'bayesChart'|'residFittedChart'|'residProbChart'|'residHistChart'|'residOrderChart'|'equivChart'|'spreadChart'>>> }} ModuleSet_hypothesisTest
+ * @typedef {{ op: 'instance.set', id?: string, module: 'hypothesis-test', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/hypothesis-test/domain/model.types.js').StateFields, 'category'|'testType'|'direction'|'alpha'|'powerGoal'|'targetValue'|'targetType'|'colRef1'|'colRef2'|'colRefsK'|'includeTotals'|'equalVariances'|'equivHypothesis'|'equivSymmetric'|'equivDelta'|'equivLower'|'equivUpper'|'permutationCheck'|'permutationB'|'permutationSeed'|'bayesView'|'bayesPrior'|'bayesSigma'|'bayesChart'|'residFittedChart'|'residProbChart'|'residHistChart'|'residOrderChart'|'equivChart'|'spreadChart'>>> }} ModuleSet_hypothesisTest
  */
 
 /**
@@ -1463,7 +1463,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'outlier-test', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/outlier-test/domain/model.types.js').StateFields, 'colRef'|'alpha'|'side'|'tukeyFactor'|'hampelK'|'zThreshold'|'modZThreshold'|'esdMaxOutliers'|'enabled'|'chartMethod'|'chart'>>> }} ModuleSet_outlierTest
+ * @typedef {{ op: 'instance.set', id?: string, module: 'outlier-test', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/outlier-test/domain/model.types.js').StateFields, 'colRef'|'includeTotals'|'alpha'|'side'|'tukeyFactor'|'hampelK'|'zThreshold'|'modZThreshold'|'esdMaxOutliers'|'enabled'|'chartMethod'|'chart'>>> }} ModuleSet_outlierTest
  */
 
 /**
@@ -1827,7 +1827,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'resampling', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/resampling/domain/model.types.js').StateFields, 'mode'|'statisticId'|'statParams'|'contrast'|'direction'|'target'|'colRef1'|'colRef2'|'colRefsK'|'B'|'seed'|'confidence'|'ciMethod'|'result'|'bootChartEdits'|'permChartEdits'>>> }} ModuleSet_resampling
+ * @typedef {{ op: 'instance.set', id?: string, module: 'resampling', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/resampling/domain/model.types.js').StateFields, 'mode'|'statisticId'|'statParams'|'contrast'|'direction'|'target'|'colRef1'|'colRef2'|'colRefsK'|'includeTotals'|'B'|'seed'|'confidence'|'ciMethod'|'result'|'bootChartEdits'|'permChartEdits'>>> }} ModuleSet_resampling
  */
 
 /**

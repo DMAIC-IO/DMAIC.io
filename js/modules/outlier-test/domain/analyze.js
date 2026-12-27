@@ -6,6 +6,8 @@
  * Verfahren nicht rechenbar ist, steht sein Fehlercode der Engine. Den Text
  * baut der Presenter.
  */
+import { samplesReader } from '../../../core/include-totals.js';
+import { columnValues } from '../../../core/source-columns.js';
 import {
   grubbsTest, dixonQTest, generalizedESD,
   tukeyIQR, hampelIdentifier, zScoreOutliers, modifiedZScore,
@@ -118,13 +120,14 @@ const num = (/** @type {any} */ v) => (typeof v === 'number' && Number.isFinite(
  * Die Zahlen der gewählten Spalte in Zeilenreihenfolge. Es zählen nur Werte
  * vom Typ Zahl (ohne `NaN`), wie im Altmodul; Text wie „2,5“ zählt nicht.
  * Ohne Bezug oder bei unlesbarer Spalte eine leere Liste.
- * @param {{ colRef: object|null }} model
- * @param {{ values: (ref: object) => any[]|null }} read Spaltenleser (`sourceColumns`)
+ * Summenzeilen verknüpfter Tabellen zählen nur mit `includeTotals`.
+ * @param {{ colRef: any, includeTotals: boolean }} model
+ * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
  * @returns {number[]}
  */
-export function inputValues(model, read) {
+export function inputValues(model, src) {
   if (!model.colRef) return [];
-  const raw = read.values(model.colRef) ?? [];
+  const raw = columnValues(samplesReader(src, model.includeTotals), model.colRef) ?? [];
   return raw.filter((v) => typeof v === 'number' && !Number.isNaN(v));
 }
 

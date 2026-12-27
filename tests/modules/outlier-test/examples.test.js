@@ -32,8 +32,8 @@ suite('outlier-test: Beispiel outlier-bolzen-grubbs', () => {
     const { sourceWorksheetFile, ...data } = await fetchJson(FILE);
     assertEqual(sourceWorksheetFile, 'shared/worksheets/outlier-bolzen-grubbs.json');
     const ws = await fetchJson(`${SHARED}${sourceWorksheetFile}`);
-    assertEqual(data._schema?.version, '1.0');
-    assertDeepEqual(Object.keys(data).sort(), ['_schema', 'alpha', 'colRef', 'enabled']);
+    assertEqual(data._schema?.version, '1.1');
+    assertDeepEqual(Object.keys(data).sort(), ['_schema', 'alpha', 'colRef', 'enabled', 'includeTotals']);
     const model = State.fromJSON(rewriteColumnRefs(State, data, '__source__', 'ws1'), { context: { cycle: 'dmaic', confidenceLevel: 90, power: 80 } });
     assertEqual(model.colRef.instanceId, 'ws1');
     assertEqual(model.alpha, 0.05, 'alpha hängt nicht von der Einstellung ab');
