@@ -96,16 +96,18 @@ const withoutFractions = (v, expected) => {
   if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, item]) => [k, withoutFractions(item, expected?.[k])]));
   return v;
 };
+/** The files were written with Node 22; another engine rounds the last bits of Math.exp and Math.log differently. */
+const WRITING_ENGINE = globalThis.process?.versions?.node?.startsWith('22.') === true;
 /**
- * Compares with the results 2.15.0 wrote in Node: there bit by bit. Browsers
- * round the last bits of Math.exp and Math.log differently, the code of 2.15.0
- * itself misses its own file there by up to 7e-13 (relative). So in a browser
- * fractions may differ by 1e-12, everything else stays exact. In the same
- * browser 2.15.0 and today's code agree bit by bit (measured 2026-12-27 in
+ * Compares with the results 2.15.0 wrote: bit by bit on the engine that wrote
+ * them. On others the code of 2.15.0 itself misses its own file, in browsers
+ * by up to 7e-13 (relative), on Node 24 by 1.2e-16. So there fractions may
+ * differ by 1e-12, everything else stays exact. On the same engine 2.15.0 and
+ * today's code agree bit by bit (measured 2026-12-27 on Node 22 and 24 and in
  * Chromium 149, 151 and 160, all cases of the three files).
  */
 const assertAsWritten = (actual, expected) => {
-  if (globalThis.process?.versions?.node) {
+  if (WRITING_ENGINE) {
     assertDeepEqual(actual, expected);
     return;
   }
