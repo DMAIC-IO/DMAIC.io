@@ -195,5 +195,8 @@
   "blockReason_singular": "No tests: the terms of the model cannot be separated from each other.",
   "blockReason_hierarchy": "No tests: the interactions or powers need these terms, which are not in the model: {terms}. Please include them again.",
   "ssPieChart": "SS contributions as pie",
-  "ssBarChart": "SS contributions as bars"
+  "ssBarChart": "SS contributions as bars",
+  "includeTotals": "Include the total row",
+  "totalsIncluded": "The total row of the linked table counts here like a measured value. Without it the results change.",
+  "totalsLeftOut": "The total row of the linked table is not included."
 }

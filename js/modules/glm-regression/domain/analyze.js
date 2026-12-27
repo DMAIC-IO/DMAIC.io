@@ -35,6 +35,7 @@ export const METHODS = Object.freeze(/** @type {const} */ (['auto', 'binomial', 
  * @property {number|null} successClass
  * @property {string} method
  * @property {number} confLevel
+ * @property {boolean} includeTotals  total rows of a linked table count as well
  */
 
 /**

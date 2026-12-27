@@ -4,6 +4,7 @@
 /**
  * @typedef {object} StateFields
  * @property {{ instanceId: string, sheetId?: string, columnId: string }[]} colRefs
+ * @property {boolean} includeTotals
  * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} yRef
  * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} wholePlotRef
  * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} blockRef

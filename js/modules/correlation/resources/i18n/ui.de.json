@@ -87,5 +87,8 @@
   "errColumnMissing": "Eine gewählte Spalte ist nicht mehr vorhanden. Spalten neu wählen.",
   "invariants": {
     "uniqueColumnRefs": "Jede Spalte darf nur einmal gewählt sein."
-  }
+  },
+  "includeTotals": "Summenzeile mitrechnen",
+  "totalsIncluded": "Die Summenzeile der verknüpften Tabelle zählt hier wie ein Messwert mit. Ohne sie ändern sich die Ergebnisse.",
+  "totalsLeftOut": "Die Summenzeile der verknüpften Tabelle ist nicht mitgerechnet."
 }

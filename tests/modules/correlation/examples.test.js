@@ -50,7 +50,8 @@ suite('correlation: Beispiele', () => {
     test(`${id}: lädt ohne Reparatur, derived wie das read() der Altform`, async () => {
       const legacy = (await fetchJson('./legacy-read.json'))[id];
       const { sourceWorksheetFile, ...data } = await fetchJson(`${BASE}projects/${id}.json`);
-      assertEqual(data._schema?.version, '1.0', id);
+      assertEqual(data._schema?.version, '1.1', id);
+      assertEqual(data.includeTotals, false, id);
       const repaired = [];
       const raw = rewriteColumnRefs(State, data, '__source__', 'ws1');
       const m = State.fromJSON(raw, { repair: true, onRepair: (f) => repaired.push(f), context: CTX });

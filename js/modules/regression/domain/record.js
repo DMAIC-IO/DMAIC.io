@@ -71,7 +71,7 @@ export function lofPValueOf(experimentId, experiments, r, y, originalToFiltered)
 /**
  * Der Datensatz eines Polynoms; `null`, wenn die Spalten nicht lesbar sind.
  * `createdAt` bleibt beim Aktualisieren, `updatedAt` ist `now`.
- * @param {{ colRefs: readonly any[], yRef: any, activeImportSource: any, modelRecord: any }} m
+ * @param {{ colRefs: readonly any[], yRef: any, activeImportSource: any, modelRecord: any, includeTotals: boolean }} m
  * @param {Source} src
  * @param {any} r volles Polynomergebnis zum Stand
  * @param {PlannerExperiment[]} experiments

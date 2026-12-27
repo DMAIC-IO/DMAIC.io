@@ -475,7 +475,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'correlation', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/correlation/domain/model.types.js').StateFields, 'colRefs'|'confidenceLevel'|'matrixMethod'|'lagAnalysis'|'maxLag'|'ccfEdits'|'pairEdits'|'matrixEdits'>>> }} ModuleSet_correlation
+ * @typedef {{ op: 'instance.set', id?: string, module: 'correlation', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/correlation/domain/model.types.js').StateFields, 'colRefs'|'includeTotals'|'confidenceLevel'|'matrixMethod'|'lagAnalysis'|'maxLag'|'ccfEdits'|'pairEdits'|'matrixEdits'>>> }} ModuleSet_correlation
  */
 
 /**
@@ -899,7 +899,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'glm-regression', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/glm-regression/domain/model.types.js').StateFields, 'colRefs'|'yRef'|'trialsRef'|'successClass'|'method'|'confLevel'|'alpha'|'cutoff'|'residualsEdits'|'qqEdits'|'cooksEdits'|'rocEdits'|'probabilityEdits'>>> }} ModuleSet_glmRegression
+ * @typedef {{ op: 'instance.set', id?: string, module: 'glm-regression', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/glm-regression/domain/model.types.js').StateFields, 'colRefs'|'includeTotals'|'yRef'|'trialsRef'|'successClass'|'method'|'confLevel'|'alpha'|'cutoff'|'residualsEdits'|'qqEdits'|'cooksEdits'|'rocEdits'|'probabilityEdits'>>> }} ModuleSet_glmRegression
  */
 
 /**
@@ -1811,7 +1811,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'regression', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/regression/domain/model.types.js').StateFields, 'colRefs'|'yRef'|'wholePlotRef'|'blockRef'|'regType'|'polyDegree'|'centerPredictors'|'confLevel'|'alpha'|'excludedTerms'|'scatterEdits'|'residualsEdits'|'orderEdits'|'qqEdits'|'histogramEdits'|'pieEdits'|'barEdits'|'effectsParetoEdits'|'effectsNormalEdits'|'mainEffectsEdits'|'interactionEdits'>>> }} ModuleSet_regression
+ * @typedef {{ op: 'instance.set', id?: string, module: 'regression', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/regression/domain/model.types.js').StateFields, 'colRefs'|'includeTotals'|'yRef'|'wholePlotRef'|'blockRef'|'regType'|'polyDegree'|'centerPredictors'|'confLevel'|'alpha'|'excludedTerms'|'scatterEdits'|'residualsEdits'|'orderEdits'|'qqEdits'|'histogramEdits'|'pieEdits'|'barEdits'|'effectsParetoEdits'|'effectsNormalEdits'|'mainEffectsEdits'|'interactionEdits'>>> }} ModuleSet_regression
  */
 
 /**

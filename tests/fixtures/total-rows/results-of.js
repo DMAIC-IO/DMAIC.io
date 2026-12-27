@@ -1,0 +1,26 @@
+/**
+ * Everything a stored analysis shows or hands on, computed with the modules
+ * given, so that the code of an older version and today's run the same calls.
+ * @param {string} moduleId
+ * @param {{ evaluateDerived: Function, regression: any, glm: any }} code
+ *   `regression`: exports of domain/analyze, record, design-preset; `glm`: of domain/analyze, record
+ * @param {any} model
+ * @param {any} src reader of the worksheet
+ * @returns {Record<string, any>} plain data
+ */
+export function resultsOf(moduleId, { evaluateDerived, regression, glm }, model, src) {
+  /** @type {Record<string, any>} */
+  const out = { ...evaluateDerived(model, src, undefined, (/** @type {string} */ k, /** @type {any} */ p) => (p ? `${k} ${JSON.stringify(p)}` : k)) };
+  delete out.totalRows;
+  const now = '2026-12-25T00:00:00.000Z';
+  if (moduleId === 'regression') {
+    const a = regression.analyze(model, src);
+    const fit = regression.activeResultOf(a, model.activeXKey);
+    out.degrees = regression.degreeAvailability(model, src);
+    out.fitsWithTerms = regression.fitsWith(model, src, model.excludedTerms);
+    out.pendingPreset = regression.pendingPresetFields(model, src);
+    out.savedModel = a.kind === 'poly' ? regression.buildRecord(model, src, fit, [], now) : null;
+  }
+  if (moduleId === 'glm-regression') out.savedModel = glm.buildRecord(model, glm.analyze(model, src), now);
+  return JSON.parse(JSON.stringify(out));
+}

@@ -48,6 +48,15 @@
     </div>
 
     <div class="corr__output dmike-split__output">
+      <template x-if="totalRows">
+        <div class="totals-switch" data-ref="totals">
+          <label class="field-check" data-help-anchor="box" data-help-key="modules.correlation.fields.includeTotals.help">
+            <input type="checkbox" data-action="include-totals" x-model="model.includeTotals">
+            <span x-text="t('includeTotals')"></span>
+          </label>
+          <span class="field-hint" data-ref="totals-hint" x-text="t(model.includeTotals ? 'totalsIncluded' : 'totalsLeftOut')"></span>
+        </div>
+      </template>
       <div data-ref="results">
 
         <!-- ── Paarweise (2 Spalten) ──────────────────────────────── -->

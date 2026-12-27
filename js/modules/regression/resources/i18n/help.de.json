@@ -37,6 +37,11 @@
           "type": "definition",
           "term": "Residuen",
           "content": "{{term:residuen|Residuen}} sind die Differenz zwischen tatsächlichem Y und vorhergesagtem Y. Eine gute Regression hat zufällig verteilte Residuen ohne Muster — Muster deuten auf nicht erfasste Effekte hin."
+        },
+        {
+          "type": "definition",
+          "term": "Summenzeile einer verknüpften Tabelle",
+          "content": "Stammen die Spalten aus einer verknüpften Tabelle mit Summenzeile, rechnet eine neue Auswertung ohne die Summe: Sie ist kein Messwert. Auswertungen, die es vor dieser Einstellung schon gab, rechnen weiter mit ihr, damit ihre Ergebnisse gleich bleiben. Über dem Ergebnis steht ein Hinweis, und „Summenzeile mitrechnen“ schaltet um. Bei älteren Verknüpfungen erkennt die App die Summenzeile erst, wenn sie die Quelle gelesen hat; gibt es die Quelle nicht mehr, zählt die Summe ohne Hinweis mit."
         }
       ]
     },

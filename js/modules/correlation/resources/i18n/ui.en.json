@@ -87,5 +87,8 @@
   "errColumnMissing": "A chosen column no longer exists. Choose the columns again.",
   "invariants": {
     "uniqueColumnRefs": "Each column may be chosen only once."
-  }
+  },
+  "includeTotals": "Include the total row",
+  "totalsIncluded": "The total row of the linked table counts here like a measured value. Without it the results change.",
+  "totalsLeftOut": "The total row of the linked table is not included."
 }

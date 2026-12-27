@@ -120,5 +120,8 @@
   "predictCi": "KI {level} %:",
   "referenceLine": "Referenz",
   "swapUnavailable": "Ohne binäre Zielgröße gibt es keine Erfolgsklasse zu tauschen.",
-  "noWorksheet": "Kein Arbeitsblatt im Projekt. Bitte zuerst ein Arbeitsblatt mit Daten anlegen."
+  "noWorksheet": "Kein Arbeitsblatt im Projekt. Bitte zuerst ein Arbeitsblatt mit Daten anlegen.",
+  "includeTotals": "Summenzeile mitrechnen",
+  "totalsIncluded": "Die Summenzeile der verknüpften Tabelle zählt hier wie ein Messwert mit. Ohne sie ändern sich die Ergebnisse.",
+  "totalsLeftOut": "Die Summenzeile der verknüpften Tabelle ist nicht mitgerechnet."
 }

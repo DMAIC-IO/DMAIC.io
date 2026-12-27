@@ -25,7 +25,7 @@ const ref = (c) => ({ instanceId: 'ws', sheetId: 'sh', columnId: c });
  */
 function sheet(xs, y) {
   const src = storedSource({ ws: { sheets: [{ id: 'sh', name: 'S', state: { columns: [...xs, y] } }] } });
-  return { src, refs: { colRefs: xs.map((c) => ref(c.id)), yRef: ref(y.id) } };
+  return { src, refs: { colRefs: xs.map((c) => ref(c.id)), yRef: ref(y.id), includeTotals: false } };
 }
 const num = (id, name, values) => ({ id, name, type: 'numeric', values });
 

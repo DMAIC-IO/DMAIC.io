@@ -34,6 +34,11 @@
           "content": "Die wichtigste Begleitgrafik. Eine einzelne Zahl (r oder ρ) kann irreführen — das Diagramm zeigt nichtlineare Muster, Ausreißer und Cluster, die der Koeffizient verschweigt."
         },
         {
+          "type": "definition",
+          "term": "Summenzeile einer verknüpften Tabelle",
+          "content": "Stammen die Spalten aus einer verknüpften Tabelle mit Summenzeile, rechnet eine neue Auswertung ohne die Summe: Sie ist kein Messwert. Auswertungen, die es vor dieser Einstellung schon gab, rechnen weiter mit ihr, damit ihre Ergebnisse gleich bleiben. Über dem Ergebnis steht ein Hinweis, und „Summenzeile mitrechnen“ schaltet um. Bei älteren Verknüpfungen erkennt die App die Summenzeile erst, wenn sie die Quelle gelesen hat; gibt es die Quelle nicht mehr, zählt die Summe ohne Hinweis mit."
+        },
+        {
           "type": "paragraph",
           "content": "Zentrale Warnung: Korrelation bedeutet nicht Kausalität. Eine starke Korrelation zwischen zwei Variablen kann auf eine direkte Ursache, eine gemeinsame dritte Ursache, einen Zufall oder eine umgekehrte Wirkung hindeuten. Die Methode beantwortet die Frage „bewegen sie sich gemeinsam?\", nicht „verursacht das eine das andere?\"."
         }

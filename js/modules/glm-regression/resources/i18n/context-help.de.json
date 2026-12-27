@@ -72,6 +72,12 @@
     },
     "savedModel": {
       "help": "Das gespeicherte Modell mit Kennung und Namen, wie die Zielgrößenoptimierung es liest: Familie, Terme, Koeffizienten, Faktorbereiche, Modellspezifikation und Trainingsdaten. Leer, solange kein Modell gespeichert ist."
+    },
+    "includeTotals": {
+      "help": "Ob Summenzeilen einer verknüpften Tabelle mitgerechnet werden. In neuen Auswertungen aus: Eine Summe ist kein Messwert und verfälscht das Ergebnis. In Auswertungen aus der Zeit vor dieser Einstellung an, damit ihre Ergebnisse gleich bleiben, auch nach der Wahl einer anderen Spalte. Wirkt nur, wenn die gewählten Spalten aus einer verknüpften Tabelle mit Summenzeile stammen."
+    },
+    "totalRows": {
+      "help": "Anzahl der Summenzeilen verknüpfter Tabellen in den gewählten Spalten; 0, wenn es keine gibt. Sie fehlen in der Rechnung, solange includeTotals aus ist."
     }
   },
   "actions": {

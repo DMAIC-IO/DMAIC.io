@@ -44,7 +44,7 @@ suite('correlation Texte in ui.<lang>.json', () => {
 suite('correlation Kontexthilfe in context-help.<lang>.json', () => {
   test('jedes Feld und jede Ableitung hat einen Hilfetext', async () => {
     const top = [...fieldsWithOwnHelp(State), ...Object.keys(State.schema.view),
-      'matrixEdits', 'activeParams', 'activeMultiSlots', 'mode', 'result', 'matrixResult', 'crossCorrelation', 'error', 'pairs'];
+      'matrixEdits', 'activeParams', 'totalRows', 'activeMultiSlots', 'mode', 'result', 'matrixResult', 'crossCorrelation', 'error', 'pairs'];
     for (const lang of LANGS) {
       const { fields } = await contextHelp(lang);
       assertDeepEqual(Object.keys(fields).sort(), [...top].sort(), lang);

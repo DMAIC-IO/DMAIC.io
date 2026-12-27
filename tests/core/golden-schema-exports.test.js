@@ -169,12 +169,29 @@ const VERSION_ONLY_BUMPS = {
 const withAnnotationSets = (saved) => ({ ...saved, annotationSets: [] });
 
 /**
+ * `includeTotals`: on for a stored analysis with a chosen column, else off;
+ * fields added before the bump have their defaults unless the state holds them.
+ * @param {string} moduleId
+ * @returns {(saved: any) => any}
+ */
+function withIncludedTotals(moduleId) {
+  return (saved) => ({
+    ...Object.assign({}, ...(ADDED_WITHOUT_BUMP[moduleId] ?? []).map((a) => a.fields)),
+    ...saved,
+    includeTotals: [...saved.colRefs, saved.yRef, saved.wholePlotRef, saved.blockRef, saved.trialsRef].some(Boolean),
+  });
+}
+
+/**
  * Schema bumps that change the stored form, written down independently of the
  * migration: the state an older golden must come out as. Needed as long as
  * the newest golden (written at a release) predates the bump, and valid after.
  * Per module: the saved versions concerned and the expected state.
  */
 const CONTENT_BUMPS = {
+  correlation: { from: ['1.0'], expected: withIncludedTotals('correlation') },
+  regression: { from: ['1.0'], expected: withIncludedTotals('regression') },
+  'glm-regression': { from: ['1.0'], expected: withIncludedTotals('glm-regression') },
   'project-charter': {
     from: ['1.0'],
     expected: (/** @type {any} */ saved) => ({

@@ -143,6 +143,7 @@ export default createModule({
         const failText = this.t('saveFailed');
         const inputs = {
           colRefs: plain(model.colRefs), yRef: plain(model.yRef),
+          wholePlotRef: plain(model.wholePlotRef), blockRef: plain(model.blockRef), includeTotals: model.includeTotals,
           activeImportSource: plain(model.activeImportSource), modelRecord: plain(model.modelRecord),
         };
         // Die Spalten jetzt, zum Ergebnis `r`: ändert sich das Blatt, während

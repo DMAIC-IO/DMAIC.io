@@ -4,6 +4,7 @@
  * Rows stay in place: a missing value must not move the values below it,
  * otherwise every later lag would be wrong.
  */
+import { rowsReader } from '../../../core/include-totals.js';
 import { crossCorrelation } from '../../../engines/cross-correlation-engine.js';
 import { numericColumn } from './values.js';
 
@@ -28,12 +29,13 @@ import { numericColumn } from './values.js';
 
 /**
  * The cross-correlation of the two chosen columns.
- * @param {{ colRefs: readonly object[], confidenceLevel: number, maxLag: number|null }} m
+ * @param {{ colRefs: readonly object[], confidenceLevel: number, maxLag: number|null, includeTotals: boolean }} m
  * @param {import('../../../core/source-reader.js').Source} src
  * @returns {CrossCorrelation|null}
  */
 export function lagResult(m, src) {
-  const [x, y] = m.colRefs.map((ref) => numericColumn(src, /** @type {any} */ (ref)));
+  const rows = rowsReader(src, m.colRefs, m.includeTotals);
+  const [x, y] = m.colRefs.map((ref) => numericColumn(rows, /** @type {any} */ (ref)));
   if (!x || !y) return null;
   return crossCorrelation(x.values, y.values, { maxLag: m.maxLag, confidenceLevel: m.confidenceLevel });
 }

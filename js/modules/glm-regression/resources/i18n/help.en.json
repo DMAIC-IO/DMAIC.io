@@ -27,6 +27,11 @@
           "type": "definition",
           "term": "IRLS",
           "content": "Iteratively Reweighted Least Squares — the universal algorithm behind all GLMs. It reduces the problem to weighted OLS at each step until the coefficients converge."
+        },
+        {
+          "type": "definition",
+          "term": "Total row of a linked table",
+          "content": "If the columns come from a linked table with a total row, a new analysis calculates without the total: it is no measured value. Analyses made before this setting existed go on including it, so that their results stay the same. A hint above the result says so, and “Include the total row” switches it. With older links the app recognises the total row only after it has read the source; if the source is gone, the total counts without a hint."
         }
       ]
     },

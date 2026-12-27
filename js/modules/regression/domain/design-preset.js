@@ -14,7 +14,7 @@
  */
 import { generatePolynomialTerms, compileModelSpec, estimableTerms } from '../../../engines/regression-engine.js';
 import { defaultActiveTerms, quadTermId, parseTermId, compareTermIds } from '../../../engines/doe-terms.js';
-import { readInputs, polyData, wholePlotsOf } from './analyze.js';
+import { readInputs, inputReader, polyData, wholePlotsOf } from './analyze.js';
 import { lenthApplies } from './effects.js';
 import { noticeBasis, readCol } from './columns.js';
 
@@ -208,18 +208,19 @@ function saturatedModel(planned, wanted, predictors, data, wholePlots, blocks) {
  * die Vorgabe nicht, sie blieb offen).
  * @param {string[]} designTerms
  * @param {import('../../../core/source-reader.js').Source} src
- * @param {{ colRefs: readonly any[], yRef: any, wholePlotRef?: any, blockRef?: any }} refs
+ * @param {{ colRefs: readonly any[], yRef: any, wholePlotRef?: any, blockRef?: any, includeTotals: boolean }} refs
  * @returns {Preset|null}
  */
 export function presetFromColumns(designTerms, src, refs) {
   if (!Array.isArray(designTerms) || designTerms.length === 0 || refs.colRefs.length === 0 || !refs.yRef) return null;
-  const cols = readInputs(/** @type {any} */ (refs), src);
+  const cols = readInputs(refs, src);
   if (!cols) return null;
   const { predictors, data, rows } = polyData(cols.xs, cols.y);
   if (data.y.length < 3) return null;
-  const wpCol = refs.wholePlotRef ? readCol(src, refs.wholePlotRef) : null;
+  const reader = inputReader(refs, src);
+  const wpCol = refs.wholePlotRef ? readCol(reader, refs.wholePlotRef) : null;
   if (refs.wholePlotRef && !wpCol) return null;
-  const blockCol = refs.blockRef ? readCol(src, refs.blockRef) : null;
+  const blockCol = refs.blockRef ? readCol(reader, refs.blockRef) : null;
   if (refs.blockRef && !blockCol) return null;
   return designPreset(designTerms, predictors, data, wpCol ? wholePlotsOf(wpCol, rows) : null, blockCol ? wholePlotsOf(blockCol, rows) : null);
 }
@@ -246,14 +247,14 @@ export function importArgsOf(o) {
  * `fullModel` (gesättigt, nach Lenth beurteilt);
  * `null`, solange keine offen ist, die Form kein Polynom ist oder die Daten
  * sie nicht tragen (Spalte fehlt, unter drei Zeilen) — dann bleibt sie offen.
- * @param {{ pendingDesignTerms: readonly string[], regType: string, colRefs: readonly any[], yRef: any, wholePlotRef?: any, blockRef?: any }} model
+ * @param {{ pendingDesignTerms: readonly string[], regType: string, colRefs: readonly any[], yRef: any, wholePlotRef?: any, blockRef?: any, includeTotals: boolean }} model
  * @param {import('../../../core/source-reader.js').Source} src
  * @returns {{ fullModel: boolean, fields: { polyDegree: 1|2|3, excludedTerms: string[], designNotice: { aliased: Array<{ term: string, with: string[] }>, saturated: string[], basis: string }, pendingDesignTerms: string[] } }|null}
  */
 export function pendingPresetFields(model, src) {
   const terms = model.pendingDesignTerms;
   if (!terms || terms.length === 0 || model.regType !== 'polynomial') return null;
-  const p = presetFromColumns([...terms], src, { colRefs: model.colRefs, yRef: model.yRef, wholePlotRef: model.wholePlotRef, blockRef: model.blockRef });
+  const p = presetFromColumns([...terms], src, { colRefs: model.colRefs, yRef: model.yRef, wholePlotRef: model.wholePlotRef, blockRef: model.blockRef, includeTotals: model.includeTotals });
   if (!p) return null;
   return {
     fullModel: p.fullModel,

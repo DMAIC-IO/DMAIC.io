@@ -9,6 +9,7 @@
  * Ansicht die Engine einmal je Änderung rufen. Das volle Ergebnis (mit den
  * Vorhersagefunktionen der Engine) bleibt im Merker und geht nie ins Model.
  */
+import { rowsReader } from '../../../core/include-totals.js';
 import {
   runRegression, computeVIF, generatePolynomialTerms, fitFromSpec,
   compileModelSpec, ModelDataError, estimableTerms, predictMulti, predictValue,
@@ -17,7 +18,7 @@ import { tInv } from '../../../engines/math-utils.js';
 import { parseDecimalInput } from '../../../core/parse-decimal.js';
 import { splitPlotOf, withSplitPlot } from './split-plot.js';
 import { centeredColumns, centeringOf, missingLowerTerms } from './centering.js';
-import { readCol, descriptorOf, numericOf, pairedOf, refKey, isCategoricalColumn } from './columns.js';
+import { readCol, rowRefsOf, descriptorOf, numericOf, pairedOf, refKey, isCategoricalColumn } from './columns.js';
 
 /** @typedef {import('../../../core/source-reader.js').Source} Source */
 /** @typedef {import('./columns.js').ColumnRef} ColumnRef */
@@ -41,6 +42,7 @@ export const DEGREES = Object.freeze(/** @type {const} */ ([1, 2, 3]));
  * @property {number} polyDegree
  * @property {number} confLevel
  * @property {readonly string[]} excludedTerms
+ * @property {boolean} includeTotals  total rows of a linked table count as well
  * @property {string|null} [activeXKey]
  */
 
@@ -98,11 +100,20 @@ export function polyTermCount(k, degree) {
 }
 
 /**
+ * The reader for the columns of a state: without the total rows of a linked
+ * table, unless they count.
+ * @param {Parameters<typeof rowRefsOf>[0] & { includeTotals: boolean }} m @param {Source} src
+ * @returns {Source}
+ */
+export const inputReader = (m, src) => rowsReader(src, rowRefsOf(m), m.includeTotals);
+
+/**
  * Die Spalten des Stands; `null`, wenn ein Bezug nicht lesbar ist.
- * @param {Inputs} m @param {Source} src
+ * @param {Parameters<typeof inputReader>[0]} m @param {Source} source
  * @returns {{ xs: Column[], y: Column }|null}
  */
-export function readInputs(m, src) {
+export function readInputs(m, source) {
+  const src = inputReader(m, source);
   /** @type {Column[]} */
   const xs = [];
   for (const r of m.colRefs) {
@@ -384,10 +395,11 @@ export function analyze(m, src) {
   const cols = readInputs(m, src);
   if (!cols) return fail('errColumnMissing');
   const wpRef = m.regType === 'polynomial' ? m.wholePlotRef : null;
-  const wpCol = wpRef ? readCol(src, wpRef) : null;
+  const rows = inputReader(m, src);
+  const wpCol = wpRef ? readCol(rows, wpRef) : null;
   if (wpRef && !wpCol) return fail('errColumnMissing');
   const blockRef = m.regType === 'polynomial' ? m.blockRef : null;
-  const blockCol = blockRef ? readCol(src, blockRef) : null;
+  const blockCol = blockRef ? readCol(rows, blockRef) : null;
   if (blockRef && !blockCol) return fail('errColumnMissing');
   const key = JSON.stringify([m.regType, m.polyDegree, m.confLevel, m.excludedTerms, m.colRefs, cols, wpCol, blockCol, Boolean(m.activeImportSource), m.centerPredictors]);
   const memo = memos.get(m);
@@ -404,9 +416,9 @@ export function analyze(m, src) {
  * @returns {boolean}
  */
 export function fitsWith(m, src, terms) {
-  const { colRefs, yRef, wholePlotRef, blockRef, activeImportSource, centerPredictors, regType, polyDegree, confLevel } = m;
+  const { colRefs, yRef, wholePlotRef, blockRef, activeImportSource, centerPredictors, regType, polyDegree, confLevel, includeTotals } = m;
   const excludedTerms = m.excludedTerms.filter((term) => !terms.includes(term));
-  return analyze({ colRefs, yRef, wholePlotRef, blockRef, activeImportSource, centerPredictors, regType, polyDegree, confLevel, excludedTerms }, src).kind === 'poly';
+  return analyze({ colRefs, yRef, wholePlotRef, blockRef, activeImportSource, centerPredictors, regType, polyDegree, confLevel, includeTotals, excludedTerms }, src).kind === 'poly';
 }
 
 /**

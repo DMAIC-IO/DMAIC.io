@@ -22,8 +22,9 @@ import { requireForm } from '../../../core/validate.js';
 import { parseTermId } from '../../../engines/doe-terms.js';
 import { plannerExperiments } from './record.js';
 import { effectsOf } from './effects.js';
-import { noticeBasis, refKey } from './columns.js';
-import { from0 } from './migrations.js';
+import { noticeBasis, refKey, rowRefsOf } from './columns.js';
+import { totalRowCount } from '../../../core/include-totals.js';
+import { from0, from1_0 } from './migrations.js';
 
 /**
  * Ein Anteil der Kontextvorgabe, auf (0; 1) geklemmt.
@@ -217,10 +218,12 @@ const X_COLUMN_TYPES = [...COLUMN_TYPES, 'text'];
 
 /** Persisted state of the regression: predictors, response, model form, degree, confidence and α, excluded terms and the saved model. */
 export class State extends defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': from1_0 },
   fields: {
     colRefs: list(columnRef({ nullable: false, types: X_COLUMN_TYPES, minCount: 1 }), { default: [] }),
+    /** Total rows of a linked table count as well; off for a new analysis, on for one stored before the field existed. */
+    includeTotals: boolean({ default: false }),
     yRef: columnRef({ types: COLUMN_TYPES, minCount: 1 }),
     wholePlotRef: columnRef({ types: ['numeric', 'text'], minCount: 1 }),
     blockRef: columnRef({ types: ['numeric', 'text'], minCount: 1 }),
@@ -399,6 +402,15 @@ export class State extends defineModel({
     }),
   },
   derived: {
+    /**
+     * How many total rows of linked tables the chosen columns hold; the
+     * analysis leaves them out unless `includeTotals` is set.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
+     * @this {any}
+     * @returns {number}
+     */
+    totalRows(src) { return totalRowCount(src, rowRefsOf(this)); },
     /**
      * Das gezeigte Modell als Zahlen: beim Polynom das Gesamtmodell, sonst
      * das gewählte Einzelmodell; `null` ohne X oder Y oder wenn der Fit

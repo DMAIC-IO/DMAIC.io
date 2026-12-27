@@ -1,0 +1,3389 @@
+{
+ "writtenBy": "v2.15.0",
+ "totalRow": 4,
+ "columns": [
+  {
+   "id": "line",
+   "name": "line",
+   "shortName": "line",
+   "type": "text",
+   "unit": null,
+   "role": null,
+   "roleConfirmed": false,
+   "format": {},
+   "meta": {
+    "lock": "hard",
+    "reason": "linked-table",
+    "managedBy": "Source",
+    "managedRef": "table-link:{\"id\":\"link-1\",\"source\":\"src-1\",\"table\":\"stats\",\"params\":{},\"lang\":\"en\",\"key\":\"line\"}"
+   },
+   "values": [
+    "A",
+    "B",
+    "A",
+    "B",
+    "Total",
+    "A",
+    "B",
+    "A",
+    "B",
+    "A",
+    "B",
+    "A"
+   ],
+   "valueCount": 12
+  },
+  {
+   "id": "x",
+   "name": "x",
+   "shortName": "x",
+   "type": "numeric",
+   "unit": null,
+   "role": null,
+   "roleConfirmed": false,
+   "format": {},
+   "meta": {
+    "lock": "hard",
+    "reason": "linked-table",
+    "managedBy": "Source",
+    "managedRef": "table-link:{\"id\":\"link-1\",\"source\":\"src-1\",\"table\":\"stats\",\"params\":{},\"lang\":\"en\",\"key\":\"x\"}"
+   },
+   "values": [
+    1,
+    2,
+    3,
+    4,
+    66,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "valueCount": 12
+  },
+  {
+   "id": "z",
+   "name": "z",
+   "shortName": "z",
+   "type": "numeric",
+   "unit": null,
+   "role": null,
+   "roleConfirmed": false,
+   "format": {},
+   "meta": {
+    "lock": "hard",
+    "reason": "linked-table",
+    "managedBy": "Source",
+    "managedRef": "table-link:{\"id\":\"link-1\",\"source\":\"src-1\",\"table\":\"stats\",\"params\":{},\"lang\":\"en\",\"key\":\"z\"}"
+   },
+   "values": [
+    4,
+    9,
+    2,
+    7,
+    60,
+    5,
+    8,
+    1,
+    6,
+    3,
+    10,
+    5
+   ],
+   "valueCount": 12
+  },
+  {
+   "id": "y",
+   "name": "y",
+   "shortName": "y",
+   "type": "numeric",
+   "unit": null,
+   "role": null,
+   "roleConfirmed": false,
+   "format": {},
+   "meta": {
+    "lock": "hard",
+    "reason": "linked-table",
+    "managedBy": "Source",
+    "managedRef": "table-link:{\"id\":\"link-1\",\"source\":\"src-1\",\"table\":\"stats\",\"params\":{},\"lang\":\"en\",\"key\":\"y\"}"
+   },
+   "values": [
+    2.1,
+    4.3,
+    5.8,
+    8.4,
+    131.2,
+    9.7,
+    12.5,
+    13.6,
+    16.4,
+    17.7,
+    20.9,
+    19.8
+   ],
+   "valueCount": 12
+  },
+  {
+   "id": "defects",
+   "name": "defects",
+   "shortName": "defects",
+   "type": "numeric",
+   "unit": null,
+   "role": null,
+   "roleConfirmed": false,
+   "format": {},
+   "meta": {
+    "lock": "hard",
+    "reason": "linked-table",
+    "managedBy": "Source",
+    "managedRef": "table-link:{\"id\":\"link-1\",\"source\":\"src-1\",\"table\":\"stats\",\"params\":{},\"lang\":\"en\",\"key\":\"defects\"}"
+   },
+   "values": [
+    1,
+    2,
+    2,
+    4,
+    58,
+    3,
+    6,
+    5,
+    8,
+    7,
+    11,
+    9
+   ],
+   "valueCount": 12
+  },
+  {
+   "id": "ok",
+   "name": "ok",
+   "shortName": "ok",
+   "type": "numeric",
+   "unit": null,
+   "role": null,
+   "roleConfirmed": false,
+   "format": {},
+   "meta": {
+    "lock": "hard",
+    "reason": "linked-table",
+    "managedBy": "Source",
+    "managedRef": "table-link:{\"id\":\"link-1\",\"source\":\"src-1\",\"table\":\"stats\",\"params\":{},\"lang\":\"en\",\"key\":\"ok\"}"
+   },
+   "values": [
+    0,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueCount": 12
+  }
+ ],
+ "cases": [
+  {
+   "name": "pair",
+   "moduleId": "correlation",
+   "state": {
+    "_schema": {
+     "version": "1.0"
+    },
+    "colRefs": [
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "x"
+     },
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "y"
+     }
+    ],
+    "confidenceLevel": 0.95,
+    "matrixMethod": "pearson",
+    "lagAnalysis": false,
+    "maxLag": null,
+    "ccfEdits": {},
+    "pairEdits": {},
+    "matrixEdits": {},
+    "filterMinR": null,
+    "filterMaxP": null,
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "activeParams": [
+     "confidenceLevel",
+     "lagAnalysis"
+    ],
+    "activeMultiSlots": [
+     "colRefs"
+    ],
+    "mode": "pairwise",
+    "result": {
+     "n": 12,
+     "df": 10,
+     "confidenceLevel": 0.95,
+     "pearson": {
+      "r": 0.999761736135703,
+      "t": 144.83659065581304,
+      "p": 6.044619936027996e-18,
+      "r2": 0.999523529041075,
+      "ci": [
+       0.9991201947905116,
+       0.9999354898252727
+      ]
+     },
+     "spearman": {
+      "r": 0.9930069930069931,
+      "t": 26.59903704892031,
+      "p": 1.3016730560634626e-10,
+      "r2": 0.9860628881607905,
+      "ci": [
+       0.9659502024233898,
+       0.9985793416360852
+      ]
+     },
+     "kendall": {
+      "tau": 0.9696969696969697,
+      "z": 4.3886430804719465,
+      "p": 0.000011415168187589586,
+      "concordant": 65,
+      "discordant": 1,
+      "ci": [
+       0.5366311898633628,
+       1
+      ]
+     },
+     "descriptive": {
+      "meanX": 11,
+      "meanY": 21.866666666666664,
+      "stdX": 17.60681686165901,
+      "stdY": 34.966382123232,
+      "cov": 615.4999999999999
+     },
+     "diagnostics": {
+      "normX": {
+       "normal": false,
+       "jb": 81.95671091112376,
+       "label": "≠ normal"
+      },
+      "normY": {
+       "normal": false,
+       "jb": 82.72987355965616,
+       "label": "≠ normal"
+      },
+      "skewX": 3.26486447944603,
+      "skewY": 3.2758718209011306,
+      "kurtX": 11.012541103017684,
+      "kurtY": 11.069525842212753,
+      "mono": 0.9848484848484849,
+      "outliers": 1
+     },
+     "recommendation": {
+      "best": "kendall",
+      "reasons": [
+       {
+        "ok": false,
+        "key": "recNotNormal"
+       },
+       {
+        "ok": false,
+        "key": "recOutliers",
+        "params": {
+         "count": 1
+        }
+       },
+       {
+        "ok": true,
+        "key": "recLinear",
+        "params": {
+         "delta": "0.007"
+        }
+       },
+       {
+        "ok": false,
+        "key": "recSmallN",
+        "params": {
+         "n": 12
+        }
+       }
+      ],
+      "scores": {
+       "pearson": -1,
+       "spearman": 4,
+       "kendall": 7
+      }
+     },
+     "_nameX": "x",
+     "_nameY": "y"
+    },
+    "matrixResult": null,
+    "crossCorrelation": null,
+    "pairs": [
+     {
+      "i": 0,
+      "j": 1,
+      "x": [
+       1,
+       2,
+       3,
+       4,
+       66,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11
+      ],
+      "y": [
+       2.1,
+       4.3,
+       5.8,
+       8.4,
+       131.2,
+       9.7,
+       12.5,
+       13.6,
+       16.4,
+       17.7,
+       20.9,
+       19.8
+      ]
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "name": "pair with time lag",
+   "moduleId": "correlation",
+   "state": {
+    "_schema": {
+     "version": "1.0"
+    },
+    "colRefs": [
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "x"
+     },
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "y"
+     }
+    ],
+    "confidenceLevel": 0.95,
+    "matrixMethod": "pearson",
+    "lagAnalysis": true,
+    "maxLag": 3,
+    "ccfEdits": {},
+    "pairEdits": {},
+    "matrixEdits": {},
+    "filterMinR": null,
+    "filterMaxP": null,
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "activeParams": [
+     "confidenceLevel",
+     "lagAnalysis",
+     "maxLag"
+    ],
+    "activeMultiSlots": [
+     "colRefs"
+    ],
+    "mode": "pairwise",
+    "result": {
+     "n": 12,
+     "df": 10,
+     "confidenceLevel": 0.95,
+     "pearson": {
+      "r": 0.999761736135703,
+      "t": 144.83659065581304,
+      "p": 6.044619936027996e-18,
+      "r2": 0.999523529041075,
+      "ci": [
+       0.9991201947905116,
+       0.9999354898252727
+      ]
+     },
+     "spearman": {
+      "r": 0.9930069930069931,
+      "t": 26.59903704892031,
+      "p": 1.3016730560634626e-10,
+      "r2": 0.9860628881607905,
+      "ci": [
+       0.9659502024233898,
+       0.9985793416360852
+      ]
+     },
+     "kendall": {
+      "tau": 0.9696969696969697,
+      "z": 4.3886430804719465,
+      "p": 0.000011415168187589586,
+      "concordant": 65,
+      "discordant": 1,
+      "ci": [
+       0.5366311898633628,
+       1
+      ]
+     },
+     "descriptive": {
+      "meanX": 11,
+      "meanY": 21.866666666666664,
+      "stdX": 17.60681686165901,
+      "stdY": 34.966382123232,
+      "cov": 615.4999999999999
+     },
+     "diagnostics": {
+      "normX": {
+       "normal": false,
+       "jb": 81.95671091112376,
+       "label": "≠ normal"
+      },
+      "normY": {
+       "normal": false,
+       "jb": 82.72987355965616,
+       "label": "≠ normal"
+      },
+      "skewX": 3.26486447944603,
+      "skewY": 3.2758718209011306,
+      "kurtX": 11.012541103017684,
+      "kurtY": 11.069525842212753,
+      "mono": 0.9848484848484849,
+      "outliers": 1
+     },
+     "recommendation": {
+      "best": "kendall",
+      "reasons": [
+       {
+        "ok": false,
+        "key": "recNotNormal"
+       },
+       {
+        "ok": false,
+        "key": "recOutliers",
+        "params": {
+         "count": 1
+        }
+       },
+       {
+        "ok": true,
+        "key": "recLinear",
+        "params": {
+         "delta": "0.007"
+        }
+       },
+       {
+        "ok": false,
+        "key": "recSmallN",
+        "params": {
+         "n": 12
+        }
+       }
+      ],
+      "scores": {
+       "pearson": -1,
+       "spearman": 4,
+       "kendall": 7
+      }
+     },
+     "_nameX": "x",
+     "_nameY": "y"
+    },
+    "matrixResult": null,
+    "crossCorrelation": {
+     "n": 12,
+     "maxLag": 3,
+     "limit": 0.5657928674942333,
+     "lags": [
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3
+     ],
+     "r": [
+      -0.1532608678731624,
+      -0.14318523449369863,
+      -0.12220212501804938,
+      0.9997617361357026,
+      -0.12855661583040293,
+      -0.13617117608347104,
+      -0.1590936111827201
+     ],
+     "strongest": {
+      "lag": 0,
+      "r": 0.9997617361357026,
+      "beyondLimit": true
+     }
+    },
+    "pairs": [
+     {
+      "i": 0,
+      "j": 1,
+      "x": [
+       1,
+       2,
+       3,
+       4,
+       66,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11
+      ],
+      "y": [
+       2.1,
+       4.3,
+       5.8,
+       8.4,
+       131.2,
+       9.7,
+       12.5,
+       13.6,
+       16.4,
+       17.7,
+       20.9,
+       19.8
+      ]
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "name": "matrix",
+   "moduleId": "correlation",
+   "state": {
+    "_schema": {
+     "version": "1.0"
+    },
+    "colRefs": [
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "x"
+     },
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "z"
+     },
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "y"
+     }
+    ],
+    "confidenceLevel": 0.95,
+    "matrixMethod": "spearman",
+    "lagAnalysis": false,
+    "maxLag": null,
+    "ccfEdits": {},
+    "pairEdits": {},
+    "matrixEdits": {},
+    "filterMinR": null,
+    "filterMaxP": null,
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "activeParams": [
+     "confidenceLevel",
+     "matrixMethod"
+    ],
+    "activeMultiSlots": [
+     "colRefs"
+    ],
+    "mode": "matrix",
+    "result": null,
+    "matrixResult": {
+     "names": [
+      "x",
+      "z",
+      "y"
+     ],
+     "matrix": {
+      "pearson": [
+       [
+        1,
+        0.9710880879701007,
+        0.999761736135703
+       ],
+       [
+        0.9710880879701007,
+        1,
+        0.9739043601166226
+       ],
+       [
+        0.999761736135703,
+        0.9739043601166226,
+        1
+       ]
+      ],
+      "spearman": [
+       [
+        1,
+        0.28721585201872196,
+        0.9930069930069931
+       ],
+       [
+        0.28721585201872196,
+        1,
+        0.32574480777733106
+       ],
+       [
+        0.9930069930069931,
+        0.32574480777733106,
+        1
+       ]
+      ],
+      "kendall": [
+       [
+        1,
+        0.19847906537954926,
+        0.9696969696969697
+       ],
+       [
+        0.19847906537954926,
+        1,
+        0.22901430620717222
+       ],
+       [
+        0.9696969696969697,
+        0.22901430620717222,
+        1
+       ]
+      ]
+     },
+     "ciMatrix": {
+      "pearson": [
+       [
+        null,
+        [
+         0.8972093229776787,
+         0.9920893549303996
+        ],
+        [
+         0.9991201947905116,
+         0.9999354898252727
+        ]
+       ],
+       [
+        [
+         0.8972093229776787,
+         0.9920893549303996
+        ],
+        null,
+        [
+         0.9068820572840608,
+         0.9928673233811729
+        ]
+       ],
+       [
+        [
+         0.9991201947905116,
+         0.9999354898252727
+        ],
+        [
+         0.9068820572840608,
+         0.9928673233811729
+        ],
+        null
+       ]
+      ],
+      "spearman": [
+       [
+        null,
+        [
+         -0.35497941123260396,
+         0.7452512072531733
+        ],
+        [
+         0.9659502024233898,
+         0.9985793416360852
+        ]
+       ],
+       [
+        [
+         -0.35497941123260396,
+         0.7452512072531733
+        ],
+        null,
+        [
+         -0.3206467163779461,
+         0.7651362522195633
+        ]
+       ],
+       [
+        [
+         0.9659502024233898,
+         0.9985793416360852
+        ],
+        [
+         -0.3206467163779461,
+         0.7651362522195633
+        ],
+        null
+       ]
+      ],
+      "kendall": [
+       [
+        null,
+        [
+         -0.23458671445405768,
+         0.6315448452131562
+        ],
+        [
+         0.5366311898633628,
+         1
+        ]
+       ],
+       [
+        [
+         -0.23458671445405768,
+         0.6315448452131562
+        ],
+        null,
+        [
+         -0.20405147362643472,
+         0.6620800860407792
+        ]
+       ],
+       [
+        [
+         0.5366311898633628,
+         1
+        ],
+        [
+         -0.20405147362643472,
+         0.6620800860407792
+        ],
+        null
+       ]
+      ]
+     },
+     "pMatrix": {
+      "pearson": [
+       [
+        null,
+        1.5156241149870902e-7,
+        6.044619936027911e-18
+       ],
+       [
+        1.5156241149870902e-7,
+        null,
+        9.122360490803785e-8
+       ],
+       [
+        6.044619936027911e-18,
+        9.122360490803785e-8,
+        null
+       ]
+      ],
+      "spearman": [
+       [
+        null,
+        0.3653744519386979,
+        1.3016730560634626e-10
+       ],
+       [
+        0.3653744519386979,
+        null,
+        0.30148269746145373
+       ],
+       [
+        1.3016730560634626e-10,
+        0.30148269746145373,
+        null
+       ]
+      ],
+      "kendall": [
+       [
+        null,
+        0.36903932003233786,
+        0.000011415168187589586
+       ],
+       [
+        0.36903932003233786,
+        null,
+        0.29998286374471617
+       ],
+       [
+        0.000011415168187589586,
+        0.29998286374471617,
+        null
+       ]
+      ]
+     },
+     "nMatrix": [
+      [
+       12,
+       12,
+       12
+      ],
+      [
+       12,
+       12,
+       12
+      ],
+      [
+       12,
+       12,
+       12
+      ]
+     ]
+    },
+    "crossCorrelation": null,
+    "pairs": [
+     {
+      "i": 0,
+      "j": 1,
+      "x": [
+       1,
+       2,
+       3,
+       4,
+       66,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11
+      ],
+      "y": [
+       4,
+       9,
+       2,
+       7,
+       60,
+       5,
+       8,
+       1,
+       6,
+       3,
+       10,
+       5
+      ]
+     },
+     {
+      "i": 0,
+      "j": 2,
+      "x": [
+       1,
+       2,
+       3,
+       4,
+       66,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11
+      ],
+      "y": [
+       2.1,
+       4.3,
+       5.8,
+       8.4,
+       131.2,
+       9.7,
+       12.5,
+       13.6,
+       16.4,
+       17.7,
+       20.9,
+       19.8
+      ]
+     },
+     {
+      "i": 1,
+      "j": 2,
+      "x": [
+       4,
+       9,
+       2,
+       7,
+       60,
+       5,
+       8,
+       1,
+       6,
+       3,
+       10,
+       5
+      ],
+      "y": [
+       2.1,
+       4.3,
+       5.8,
+       8.4,
+       131.2,
+       9.7,
+       12.5,
+       13.6,
+       16.4,
+       17.7,
+       20.9,
+       19.8
+      ]
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "name": "linear",
+   "moduleId": "regression",
+   "state": {
+    "_schema": {
+     "version": "1.0"
+    },
+    "colRefs": [
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "x"
+     }
+    ],
+    "yRef": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "y"
+    },
+    "wholePlotRef": null,
+    "blockRef": null,
+    "regType": "polynomial",
+    "polyDegree": 1,
+    "centerPredictors": "none",
+    "confLevel": 0.95,
+    "alpha": 0.05,
+    "excludedTerms": [],
+    "designNotice": null,
+    "activeImportSource": null,
+    "pendingDesignTerms": [],
+    "savedModelId": null,
+    "savedModelName": null,
+    "modelRecord": null,
+    "scatterEdits": {},
+    "residualsEdits": {},
+    "orderEdits": {},
+    "qqEdits": {},
+    "histogramEdits": {},
+    "pieEdits": {},
+    "barEdits": {},
+    "effectsParetoEdits": {},
+    "effectsNormalEdits": {},
+    "mainEffectsEdits": {},
+    "interactionEdits": {},
+    "activeTab": "scatter",
+    "activeXKey": null,
+    "coefSortByP": false,
+    "showCI": true,
+    "showPI": false,
+    "residualType": "plain",
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "result": {
+     "type": "polynomial",
+     "scale": {
+      "y": "identity",
+      "x": "identity"
+     },
+     "equation": "ŷ = 0.0263 + 1.9855·x",
+     "n": 12,
+     "R2": 0.999523529041075,
+     "adjR2": 0.9994758819451826,
+     "R2pred": 0.997957077294633,
+     "Se": 0.8005072316706379,
+     "Fstat": 20977.637992801498,
+     "fPVal": 6.044619936025164e-18,
+     "dw": 2.258704042657477,
+     "coefficients": [
+      {
+       "term": "Intercept",
+       "coeff": 0.02634408602149918,
+       "se": 0.2759338143122567,
+       "t": 0.09547248164259875,
+       "pval": 0.9258256521419903,
+       "ciLow": -0.5884747662244062,
+       "ciHigh": 0.6411629382674046,
+       "vif": null
+      },
+      {
+       "term": "x",
+       "coeff": 1.9854838709677425,
+       "se": 0.013708441091974586,
+       "t": 144.8365906558198,
+       "pval": 6.044619936025164e-18,
+       "ciLow": 1.9549395607705489,
+       "ciHigh": 2.0160281811649363,
+       "vif": null
+      }
+     ],
+     "excludedTerms": [],
+     "anova": {
+      "regression": {
+       "ss": 13442.718548387094,
+       "df": 1,
+       "ms": 13442.718548387094,
+       "f": 20977.637992801498,
+       "p": 6.044619936025164e-18
+      },
+      "terms": [
+       {
+        "term": "x",
+        "ss": 13442.718548387102,
+        "df": 1,
+        "ms": 13442.718548387102,
+        "f": 20977.63799280151,
+        "p": 6.044619936025164e-18
+       }
+      ],
+      "error": {
+       "ss": 6.408118279569883,
+       "df": 10,
+       "ms": 0.6408118279569883
+      },
+      "total": {
+       "ss": 13449.126666666665,
+       "df": 11
+      }
+     }
+    },
+    "effects": {
+     "reason": null,
+     "missing": [],
+     "omitted": [],
+     "groups": [
+      {
+       "error": "residual",
+       "method": "t",
+       "reason": null,
+       "df": 10,
+       "limit": 2.228138851986274,
+       "pse": null,
+       "effects": [
+        {
+         "term": "x",
+         "value": 144.8365906558198,
+         "significant": true
+        }
+       ]
+      }
+     ]
+    },
+    "error": null,
+    "aliased": [],
+    "terms": [
+     "x"
+    ],
+    "perXKeys": [],
+    "activeX": null,
+    "activeDegrees": [
+     1,
+     2,
+     3
+    ],
+    "activeParams": [
+     "regType",
+     "polyDegree",
+     "centerPredictors",
+     "confLevel",
+     "alpha"
+    ],
+    "experimentImports": [],
+    "importMissing": false,
+    "predictors": [
+     {
+      "id": "x",
+      "label": "x",
+      "kind": "numeric"
+     }
+    ],
+    "canSaveModel": true,
+    "effectiveDesignNotice": null,
+    "savedModel": {
+     "experimentId": null,
+     "responseSpec": {
+      "sourceColumn": "ws-1|sheet-1|y",
+      "transform": "identity",
+      "aggregateOver": null
+     },
+     "termSet": [
+      "Intercept",
+      "x"
+     ],
+     "coef": [
+      0.02634408602149918,
+      1.9854838709677425
+     ],
+     "vcov": null,
+     "sigma2": 0.6408118279569883,
+     "df": 10,
+     "rSqAdj": 0.9994758819451826,
+     "lofPValue": null,
+     "factorSpec": [
+      {
+       "name": "x",
+       "low": 1,
+       "high": 66
+      }
+     ],
+     "spec": {
+      "predictors": [
+       {
+        "id": "x",
+        "kind": "continuous"
+       }
+      ],
+      "terms": [
+       {
+        "id": "x",
+        "factors": [
+         {
+          "id": "x",
+          "degree": 1
+         }
+        ]
+       }
+      ]
+     },
+     "dataSnapshot": {
+      "X": [
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3
+       ],
+       [
+        4
+       ],
+       [
+        66
+       ],
+       [
+        5
+       ],
+       [
+        6
+       ],
+       [
+        7
+       ],
+       [
+        8
+       ],
+       [
+        9
+       ],
+       [
+        10
+       ],
+       [
+        11
+       ]
+      ],
+      "y": [
+       2.1,
+       4.3,
+       5.8,
+       8.4,
+       131.2,
+       9.7,
+       12.5,
+       13.6,
+       16.4,
+       17.7,
+       20.9,
+       19.8
+      ],
+      "factorSpec": [
+       {
+        "name": "x",
+        "low": 1,
+        "high": 66
+       }
+      ],
+      "termSet": [
+       "Intercept",
+       "x"
+      ],
+      "trainedAt": "2026-12-25T00:00:00.000Z",
+      "sourceFingerprint": {
+       "experimentId": null,
+       "responseColumn": "ws-1|sheet-1|y",
+       "workbookHash": "c9275eef"
+      }
+     },
+     "dataHash": "c9275eef",
+     "createdAt": "2026-12-25T00:00:00.000Z",
+     "updatedAt": "2026-12-25T00:00:00.000Z"
+    },
+    "degrees": {
+     "n": 12,
+     "options": [
+      {
+       "deg": 1,
+       "terms": 2,
+       "disabled": false
+      },
+      {
+       "deg": 2,
+       "terms": 3,
+       "disabled": false
+      },
+      {
+       "deg": 3,
+       "terms": 4,
+       "disabled": false
+      }
+     ]
+    },
+    "fitsWithTerms": true,
+    "pendingPreset": null
+   }
+  },
+  {
+   "name": "quadratic, two factors",
+   "moduleId": "regression",
+   "state": {
+    "_schema": {
+     "version": "1.0"
+    },
+    "colRefs": [
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "x"
+     },
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "z"
+     }
+    ],
+    "yRef": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "y"
+    },
+    "wholePlotRef": null,
+    "blockRef": null,
+    "regType": "polynomial",
+    "polyDegree": 2,
+    "centerPredictors": "none",
+    "confLevel": 0.95,
+    "alpha": 0.05,
+    "excludedTerms": [
+     "x²"
+    ],
+    "designNotice": null,
+    "activeImportSource": null,
+    "pendingDesignTerms": [],
+    "savedModelId": null,
+    "savedModelName": null,
+    "modelRecord": null,
+    "scatterEdits": {},
+    "residualsEdits": {},
+    "orderEdits": {},
+    "qqEdits": {},
+    "histogramEdits": {},
+    "pieEdits": {},
+    "barEdits": {},
+    "effectsParetoEdits": {},
+    "effectsNormalEdits": {},
+    "mainEffectsEdits": {},
+    "interactionEdits": {},
+    "activeTab": "scatter",
+    "activeXKey": null,
+    "coefSortByP": false,
+    "showCI": true,
+    "showPI": false,
+    "residualType": "plain",
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "result": {
+     "type": "polynomial",
+     "scale": {
+      "y": "identity",
+      "x": "identity"
+     },
+     "equation": "ŷ = -0.3074 + 1.9205·x + 0.1317·z + 0.0027·z² − 0.0033·x·z",
+     "n": 12,
+     "R2": 0.9996947074373971,
+     "adjR2": 0.9995202545444812,
+     "R2pred": -0.8184302506309828,
+     "Se": 0.7658718976096471,
+     "Fstat": 5730.456461499576,
+     "fPVal": 2.2367433952394475e-12,
+     "dw": 1.5946228123045685,
+     "coefficients": [
+      {
+       "term": "Intercept",
+       "coeff": -0.3074358503217809,
+       "se": 0.7373704345577645,
+       "t": -0.4169354179574131,
+       "pval": 0.6892143525144772,
+       "ciLow": -2.051039862284581,
+       "ciHigh": 1.436168161641019,
+       "vif": null
+      },
+      {
+       "term": "x",
+       "coeff": 1.920533331056049,
+       "se": 0.14647263258704057,
+       "t": 13.111891942781751,
+       "pval": 0.000003500846591753452,
+       "ciLow": 1.5741805918460934,
+       "ciHigh": 2.2668860702660045,
+       "vif": 17.54757684080986
+      },
+      {
+       "term": "z",
+       "coeff": 0.1316782663052436,
+       "se": 0.16487911647644007,
+       "t": 0.7986352008628054,
+       "pval": 0.4507436969208526,
+       "ciLow": -0.258198891096138,
+       "ciHigh": 0.5215554237066251,
+       "vif": 17.54757684080986
+      },
+      {
+       "term": "z²",
+       "coeff": 0.0027135916076304056,
+       "se": 0.02479639139980957,
+       "t": 0.10943494010387518,
+       "pval": 0.9159286913098127,
+       "ciLow": -0.05592055684834604,
+       "ciHigh": 0.061347740063606854,
+       "vif": null
+      },
+      {
+       "term": "x·z",
+       "coeff": -0.003260301386660558,
+       "se": 0.022553350960447603,
+       "t": -0.14455951101804043,
+       "pval": 0.8891327318708956,
+       "ciLow": -0.05659050202241837,
+       "ciHigh": 0.05006989924909725,
+       "vif": null
+      }
+     ],
+     "excludedTerms": [
+      "x²"
+     ],
+     "anova": {
+      "regression": {
+       "ss": 13445.020748321827,
+       "df": 4,
+       "ms": 3361.255187080457,
+       "f": 5730.456461499576,
+       "p": 2.2367433952394475e-12
+      },
+      "terms": [
+       {
+        "term": "x",
+        "ss": 100.84235775362362,
+        "df": 1,
+        "ms": 100.84235775362362,
+        "f": 171.92171031918502,
+        "p": 0.000003500846591753452
+       },
+       {
+        "term": "z",
+        "ss": 0.3741184832273191,
+        "df": 1,
+        "ms": 0.3741184832273191,
+        "f": 0.6378181840571734,
+        "p": 0.4507436969208526
+       },
+       {
+        "term": "z²",
+        "ss": 0.007024643315382227,
+        "df": 1,
+        "ms": 0.007024643315382227,
+        "f": 0.011976006115538748,
+        "p": 0.9159286913098127
+       },
+       {
+        "term": "x·z",
+        "ss": 0.012257604636310397,
+        "df": 1,
+        "ms": 0.012257604636310397,
+        "f": 0.020897452225774948,
+        "p": 0.8891327318708956
+       }
+      ],
+      "error": {
+       "ss": 4.105918344837413,
+       "df": 7,
+       "ms": 0.5865597635482018
+      },
+      "total": {
+       "ss": 13449.126666666665,
+       "df": 11
+      }
+     }
+    },
+    "effects": {
+     "reason": null,
+     "missing": [],
+     "omitted": [],
+     "groups": [
+      {
+       "error": "residual",
+       "method": "t",
+       "reason": null,
+       "df": 7,
+       "limit": 2.364624251592784,
+       "pse": null,
+       "effects": [
+        {
+         "term": "x",
+         "value": 3.218239268615639,
+         "significant": true
+        },
+        {
+         "term": "z",
+         "value": 0.3000422390569738,
+         "significant": false
+        },
+        {
+         "term": "x·z",
+         "value": -0.14455951102189304,
+         "significant": false
+        },
+        {
+         "term": "z²",
+         "value": 0.1094349401050767,
+         "significant": false
+        }
+       ]
+      }
+     ]
+    },
+    "error": null,
+    "aliased": [],
+    "terms": [
+     "x",
+     "z",
+     "x²",
+     "z²",
+     "x·z"
+    ],
+    "perXKeys": [],
+    "activeX": null,
+    "activeDegrees": [
+     1,
+     2,
+     3
+    ],
+    "activeParams": [
+     "regType",
+     "polyDegree",
+     "centerPredictors",
+     "confLevel",
+     "alpha"
+    ],
+    "experimentImports": [],
+    "importMissing": false,
+    "predictors": [
+     {
+      "id": "x",
+      "label": "x",
+      "kind": "numeric"
+     },
+     {
+      "id": "z",
+      "label": "z",
+      "kind": "numeric"
+     }
+    ],
+    "canSaveModel": true,
+    "effectiveDesignNotice": null,
+    "savedModel": {
+     "experimentId": null,
+     "responseSpec": {
+      "sourceColumn": "ws-1|sheet-1|y",
+      "transform": "identity",
+      "aggregateOver": null
+     },
+     "termSet": [
+      "Intercept",
+      "x",
+      "z",
+      "z²",
+      "x·z"
+     ],
+     "coef": [
+      -0.3074358503217809,
+      1.920533331056049,
+      0.1316782663052436,
+      0.0027135916076304056,
+      -0.003260301386660558
+     ],
+     "vcov": null,
+     "sigma2": 0.5865597635482018,
+     "df": 7,
+     "rSqAdj": 0.9995202545444812,
+     "lofPValue": null,
+     "factorSpec": [
+      {
+       "name": "x",
+       "low": 1,
+       "high": 66
+      },
+      {
+       "name": "z",
+       "low": 1,
+       "high": 60
+      }
+     ],
+     "spec": {
+      "predictors": [
+       {
+        "id": "x",
+        "kind": "continuous"
+       },
+       {
+        "id": "z",
+        "kind": "continuous"
+       }
+      ],
+      "terms": [
+       {
+        "id": "x",
+        "factors": [
+         {
+          "id": "x",
+          "degree": 1
+         }
+        ]
+       },
+       {
+        "id": "z",
+        "factors": [
+         {
+          "id": "z",
+          "degree": 1
+         }
+        ]
+       },
+       {
+        "id": "z²",
+        "factors": [
+         {
+          "id": "z",
+          "degree": 2
+         }
+        ]
+       },
+       {
+        "id": "x·z",
+        "factors": [
+         {
+          "id": "x",
+          "degree": 1
+         },
+         {
+          "id": "z",
+          "degree": 1
+         }
+        ]
+       }
+      ]
+     },
+     "dataSnapshot": {
+      "X": [
+       [
+        1,
+        4
+       ],
+       [
+        2,
+        9
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        4,
+        7
+       ],
+       [
+        66,
+        60
+       ],
+       [
+        5,
+        5
+       ],
+       [
+        6,
+        8
+       ],
+       [
+        7,
+        1
+       ],
+       [
+        8,
+        6
+       ],
+       [
+        9,
+        3
+       ],
+       [
+        10,
+        10
+       ],
+       [
+        11,
+        5
+       ]
+      ],
+      "y": [
+       2.1,
+       4.3,
+       5.8,
+       8.4,
+       131.2,
+       9.7,
+       12.5,
+       13.6,
+       16.4,
+       17.7,
+       20.9,
+       19.8
+      ],
+      "factorSpec": [
+       {
+        "name": "x",
+        "low": 1,
+        "high": 66
+       },
+       {
+        "name": "z",
+        "low": 1,
+        "high": 60
+       }
+      ],
+      "termSet": [
+       "Intercept",
+       "x",
+       "z",
+       "z²",
+       "x·z"
+      ],
+      "trainedAt": "2026-12-25T00:00:00.000Z",
+      "sourceFingerprint": {
+       "experimentId": null,
+       "responseColumn": "ws-1|sheet-1|y",
+       "workbookHash": "9b64d67e"
+      }
+     },
+     "dataHash": "9b64d67e",
+     "createdAt": "2026-12-25T00:00:00.000Z",
+     "updatedAt": "2026-12-25T00:00:00.000Z"
+    },
+    "degrees": {
+     "n": 12,
+     "options": [
+      {
+       "deg": 1,
+       "terms": 3,
+       "disabled": false
+      },
+      {
+       "deg": 2,
+       "terms": 5,
+       "disabled": false
+      },
+      {
+       "deg": 3,
+       "terms": 10,
+       "disabled": false
+      }
+     ]
+    },
+    "fitsWithTerms": true,
+    "pendingPreset": null
+   }
+  },
+  {
+   "name": "text factor, centred",
+   "moduleId": "regression",
+   "state": {
+    "_schema": {
+     "version": "1.0"
+    },
+    "colRefs": [
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "x"
+     },
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "line"
+     }
+    ],
+    "yRef": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "y"
+    },
+    "wholePlotRef": null,
+    "blockRef": null,
+    "regType": "polynomial",
+    "polyDegree": 1,
+    "centerPredictors": "mean",
+    "confLevel": 0.95,
+    "alpha": 0.05,
+    "excludedTerms": [],
+    "designNotice": null,
+    "activeImportSource": null,
+    "pendingDesignTerms": [],
+    "savedModelId": null,
+    "savedModelName": null,
+    "modelRecord": null,
+    "scatterEdits": {},
+    "residualsEdits": {},
+    "orderEdits": {},
+    "qqEdits": {},
+    "histogramEdits": {},
+    "pieEdits": {},
+    "barEdits": {},
+    "effectsParetoEdits": {},
+    "effectsNormalEdits": {},
+    "mainEffectsEdits": {},
+    "interactionEdits": {},
+    "activeTab": "scatter",
+    "activeXKey": null,
+    "coefSortByP": false,
+    "showCI": true,
+    "showPI": false,
+    "residualType": "plain",
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "result": {
+     "type": "polynomial",
+     "scale": {
+      "y": "identity",
+      "x": "identity"
+     },
+     "equation": "ŷ = 1.9621 + 1.9136·x − 0.9439·line=B + 2.9379·line=Total",
+     "n": 12,
+     "R2": 0.9997907265263907,
+     "adjR2": 0.9997122489737872,
+     "R2pred": null,
+     "Se": 0.5931426319344961,
+     "Fstat": 12739.830605799623,
+     "fPVal": 4.71977133601261e-15,
+     "dw": 1.9303500117453407,
+     "coefficients": [
+      {
+       "term": "Intercept",
+       "coeff": 23.012121212120974,
+       "se": 0.8792339515724987,
+       "t": 26.172921519879992,
+       "pval": 4.878043043612384e-9,
+       "ciLow": 20.984604083982894,
+       "ciHigh": 25.039638340259053,
+       "vif": null
+      },
+      {
+       "term": "x",
+       "coeff": 1.9136363636363711,
+       "se": 0.056553930963620866,
+       "t": 33.837371355624164,
+       "pval": 6.355626818994432e-10,
+       "ciLow": 1.7832227649722106,
+       "ciHigh": 2.044049962300532,
+       "vif": null
+      },
+      {
+       "term": "line=B",
+       "coeff": -0.9439393939392744,
+       "se": 1.1645675724722826,
+       "t": -0.8105492684596803,
+       "pval": 0.44106815151187795,
+       "ciLow": -3.6294370317850344,
+       "ciHigh": 1.7415582439064856,
+       "vif": null
+      },
+      {
+       "term": "line=Total",
+       "coeff": 2.937878787877935,
+       "se": 2.299576557020392,
+       "t": 1.2775738119737157,
+       "pval": 0.23722488038094336,
+       "ciLow": -2.364954261829647,
+       "ciHigh": 8.240711837585517,
+       "vif": null
+      }
+     ],
+     "excludedTerms": [],
+     "centering": {
+      "reference": "mean",
+      "points": [
+       {
+        "predictor": "x",
+        "at": 11
+       }
+      ],
+      "missing": []
+     },
+     "anova": {
+      "regression": {
+       "ss": 13446.31212121212,
+       "df": 3,
+       "ms": 4482.1040404040405,
+       "f": 12739.830605799623,
+       "p": 4.71977133601261e-15
+      },
+      "terms": [
+       {
+        "term": "x",
+        "ss": 402.8204545454597,
+        "df": 1,
+        "ms": 402.8204545454597,
+        "f": 1144.9677002584147,
+        "p": 6.355626818994432e-10
+       },
+       {
+        "term": "line",
+        "ss": 3.5935728250205727,
+        "df": 2,
+        "ms": 1.7967864125102864,
+        "f": 5.107144841760513,
+        "p": 0.03721439734672623
+       }
+      ],
+      "error": {
+       "ss": 2.814545454545449,
+       "df": 8,
+       "ms": 0.35181818181818114
+      },
+      "total": {
+       "ss": 13449.126666666665,
+       "df": 11
+      }
+     }
+    },
+    "effects": {
+     "reason": null,
+     "missing": [],
+     "omitted": [
+      "line"
+     ],
+     "groups": [
+      {
+       "error": "residual",
+       "method": "t",
+       "reason": null,
+       "df": 8,
+       "limit": 2.3060041352041654,
+       "pse": null,
+       "effects": [
+        {
+         "term": "x",
+         "value": 33.83737135562417,
+         "significant": true
+        }
+       ]
+      }
+     ]
+    },
+    "error": null,
+    "aliased": [],
+    "terms": [
+     "x",
+     "line"
+    ],
+    "perXKeys": [],
+    "activeX": null,
+    "activeDegrees": [
+     1,
+     2,
+     3
+    ],
+    "activeParams": [
+     "regType",
+     "polyDegree",
+     "centerPredictors",
+     "confLevel",
+     "alpha"
+    ],
+    "experimentImports": [],
+    "importMissing": false,
+    "predictors": [
+     {
+      "id": "x",
+      "label": "x",
+      "kind": "numeric"
+     },
+     {
+      "id": "line",
+      "label": "line",
+      "kind": "categorical",
+      "levels": [
+       "A",
+       "B",
+       "Total"
+      ]
+     }
+    ],
+    "canSaveModel": true,
+    "effectiveDesignNotice": null,
+    "savedModel": {
+     "experimentId": null,
+     "responseSpec": {
+      "sourceColumn": "ws-1|sheet-1|y",
+      "transform": "identity",
+      "aggregateOver": null
+     },
+     "termSet": [
+      "Intercept",
+      "x",
+      "line"
+     ],
+     "coef": [
+      1.9621212121213603,
+      1.9136363636363356,
+      -0.9439393939396155,
+      2.9378787878790718
+     ],
+     "vcov": null,
+     "sigma2": 0.35181818181818114,
+     "df": 8,
+     "rSqAdj": 0.9997122489737872,
+     "lofPValue": null,
+     "factorSpec": [
+      {
+       "name": "x",
+       "low": 1,
+       "high": 66
+      },
+      {
+       "name": "line",
+       "low": -1,
+       "high": 1
+      }
+     ],
+     "spec": {
+      "predictors": [
+       {
+        "id": "x",
+        "kind": "continuous"
+       },
+       {
+        "id": "line",
+        "kind": "categorical",
+        "levels": [
+         "A",
+         "B",
+         "Total"
+        ],
+        "reference": "A"
+       }
+      ],
+      "terms": [
+       {
+        "id": "x",
+        "factors": [
+         {
+          "id": "x",
+          "degree": 1
+         }
+        ]
+       },
+       {
+        "id": "line",
+        "factors": [
+         {
+          "id": "line",
+          "degree": 1
+         }
+        ]
+       }
+      ]
+     },
+     "dataSnapshot": {
+      "X": [
+       [
+        1,
+        -1
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        3,
+        -1
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        66,
+        1
+       ],
+       [
+        5,
+        -1
+       ],
+       [
+        6,
+        0
+       ],
+       [
+        7,
+        -1
+       ],
+       [
+        8,
+        0
+       ],
+       [
+        9,
+        -1
+       ],
+       [
+        10,
+        0
+       ],
+       [
+        11,
+        -1
+       ]
+      ],
+      "y": [
+       2.1,
+       4.3,
+       5.8,
+       8.4,
+       131.2,
+       9.7,
+       12.5,
+       13.6,
+       16.4,
+       17.7,
+       20.9,
+       19.8
+      ],
+      "factorSpec": [
+       {
+        "name": "x",
+        "low": 1,
+        "high": 66
+       },
+       {
+        "name": "line",
+        "low": -1,
+        "high": 1
+       }
+      ],
+      "termSet": [
+       "Intercept",
+       "x",
+       "line"
+      ],
+      "trainedAt": "2026-12-25T00:00:00.000Z",
+      "sourceFingerprint": {
+       "experimentId": null,
+       "responseColumn": "ws-1|sheet-1|y",
+       "workbookHash": "febe0850"
+      }
+     },
+     "dataHash": "febe0850",
+     "createdAt": "2026-12-25T00:00:00.000Z",
+     "updatedAt": "2026-12-25T00:00:00.000Z"
+    },
+    "degrees": {
+     "n": 12,
+     "options": [
+      {
+       "deg": 1,
+       "terms": 3,
+       "disabled": false
+      },
+      {
+       "deg": 2,
+       "terms": 6,
+       "disabled": false
+      },
+      {
+       "deg": 3,
+       "terms": 10,
+       "disabled": false
+      }
+     ]
+    },
+    "fitsWithTerms": true,
+    "pendingPreset": null
+   }
+  },
+  {
+   "name": "power, two single models",
+   "moduleId": "regression",
+   "state": {
+    "_schema": {
+     "version": "1.0"
+    },
+    "colRefs": [
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "x"
+     },
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "z"
+     }
+    ],
+    "yRef": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "y"
+    },
+    "wholePlotRef": null,
+    "blockRef": null,
+    "regType": "power",
+    "polyDegree": 1,
+    "centerPredictors": "none",
+    "confLevel": 0.95,
+    "alpha": 0.05,
+    "excludedTerms": [],
+    "designNotice": null,
+    "activeImportSource": null,
+    "pendingDesignTerms": [],
+    "savedModelId": null,
+    "savedModelName": null,
+    "modelRecord": null,
+    "scatterEdits": {},
+    "residualsEdits": {},
+    "orderEdits": {},
+    "qqEdits": {},
+    "histogramEdits": {},
+    "pieEdits": {},
+    "barEdits": {},
+    "effectsParetoEdits": {},
+    "effectsNormalEdits": {},
+    "mainEffectsEdits": {},
+    "interactionEdits": {},
+    "activeTab": "scatter",
+    "activeXKey": "ws-1|sheet-1|z",
+    "coefSortByP": false,
+    "showCI": true,
+    "showPI": false,
+    "residualType": "plain",
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "result": {
+     "type": "power",
+     "scale": {
+      "y": "ln",
+      "x": "ln"
+     },
+     "equation": "ŷ = 4.5026 · x^0.5773",
+     "n": 12,
+     "R2": 0.3211691850952071,
+     "adjR2": 0.2532861036047278,
+     "R2pred": -0.39829554123352806,
+     "Se": 0.8770901648459617,
+     "Fstat": 4.731211047634182,
+     "fPVal": 0.05469339047677341,
+     "dw": 1.0643930800638268,
+     "coefficients": [
+      {
+       "term": "ln(a)",
+       "coeff": 1.5046545117712016,
+       "se": 0.5252451068295575,
+       "t": 2.8646711643892826,
+       "pval": 0.016821674253165296,
+       "ciLow": 0.3343354824285836,
+       "ciHigh": 2.6749735411138196,
+       "vif": null
+      },
+      {
+       "term": "b",
+       "coeff": 0.5772587238909163,
+       "se": 0.26538987159579835,
+       "t": 2.175134719421807,
+       "pval": 0.05469339047677341,
+       "ciLow": -0.014066759935330575,
+       "ciHigh": 1.168584207717163,
+       "vif": null
+      }
+     ],
+     "excludedTerms": [],
+     "anova": {
+      "regression": {
+       "ss": 3.63965989727663,
+       "df": 1,
+       "ms": 3.63965989727663,
+       "f": 4.731211047634182,
+       "p": 0.05469339047677341
+      },
+      "terms": [
+       {
+        "term": "b",
+        "ss": 3.6396598972766303,
+        "df": 1,
+        "ms": 3.6396598972766303,
+        "f": 4.731211047634183,
+        "p": 0.05469339047677341
+       }
+      ],
+      "error": {
+       "ss": 7.692871572695163,
+       "df": 10,
+       "ms": 0.7692871572695162
+      },
+      "total": {
+       "ss": 11.332531469971793,
+       "df": 11
+      }
+     }
+    },
+    "effects": null,
+    "error": null,
+    "aliased": [],
+    "terms": [],
+    "perXKeys": [
+     "ws-1|sheet-1|x",
+     "ws-1|sheet-1|z"
+    ],
+    "activeX": "ws-1|sheet-1|z",
+    "activeDegrees": [
+     1,
+     2,
+     3
+    ],
+    "activeParams": [
+     "regType",
+     "confLevel",
+     "alpha"
+    ],
+    "experimentImports": [],
+    "importMissing": false,
+    "predictors": [
+     {
+      "id": "single",
+      "label": "z",
+      "kind": "single"
+     }
+    ],
+    "canSaveModel": false,
+    "effectiveDesignNotice": null,
+    "savedModel": null,
+    "degrees": {
+     "n": 12,
+     "options": [
+      {
+       "deg": 1,
+       "terms": 3,
+       "disabled": false
+      },
+      {
+       "deg": 2,
+       "terms": 6,
+       "disabled": false
+      },
+      {
+       "deg": 3,
+       "terms": 10,
+       "disabled": false
+      }
+     ]
+    },
+    "fitsWithTerms": false,
+    "pendingPreset": null
+   }
+  },
+  {
+   "name": "open design preset",
+   "moduleId": "regression",
+   "state": {
+    "_schema": {
+     "version": "1.0"
+    },
+    "colRefs": [
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "x"
+     },
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "z"
+     }
+    ],
+    "yRef": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "y"
+    },
+    "wholePlotRef": null,
+    "blockRef": null,
+    "regType": "polynomial",
+    "polyDegree": 1,
+    "centerPredictors": "none",
+    "confLevel": 0.95,
+    "alpha": 0.05,
+    "excludedTerms": [],
+    "designNotice": null,
+    "activeImportSource": {
+     "experimentId": "p1",
+     "sourceColumn": "y",
+     "transform": "identity"
+    },
+    "pendingDesignTerms": [
+     "M0",
+     "M1",
+     "I0_1"
+    ],
+    "savedModelId": null,
+    "savedModelName": null,
+    "modelRecord": null,
+    "scatterEdits": {},
+    "residualsEdits": {},
+    "orderEdits": {},
+    "qqEdits": {},
+    "histogramEdits": {},
+    "pieEdits": {},
+    "barEdits": {},
+    "effectsParetoEdits": {},
+    "effectsNormalEdits": {},
+    "mainEffectsEdits": {},
+    "interactionEdits": {},
+    "activeTab": "scatter",
+    "activeXKey": null,
+    "coefSortByP": false,
+    "showCI": true,
+    "showPI": false,
+    "residualType": "plain",
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "result": {
+     "type": "polynomial",
+     "scale": {
+      "y": "identity",
+      "x": "identity"
+     },
+     "equation": "ŷ = -0.0091 + 1.8823·x + 0.1170·z",
+     "n": 12,
+     "R2": 0.9996865136432633,
+     "adjR2": 0.999616850008433,
+     "R2pred": 0.9988204218393081,
+     "Se": 0.6844395696093298,
+     "Fstat": 14350.191690076725,
+     "fPVal": 1.7099519262519047e-16,
+     "dw": 1.6205016038225397,
+     "coefficients": [
+      {
+       "term": "Intercept",
+       "coeff": -0.009132507056566652,
+       "se": 0.23649479759596437,
+       "t": -0.03861610128172432,
+       "pval": 0.9700394826930584,
+       "ciLow": -0.5441209074027893,
+       "ciHigh": 0.525855893289656,
+       "vif": null
+      },
+      {
+       "term": "x",
+       "coeff": 1.8823478566614895,
+       "se": 0.04909830466606693,
+       "t": 38.33834731084772,
+       "pval": 2.7753916696786142e-11,
+       "ciLow": 1.7712797750798976,
+       "ciHigh": 1.9934159382430814,
+       "vif": 17.54757684080986
+      },
+      {
+       "term": "z",
+       "coeff": 0.11699727504468171,
+       "se": 0.05408670515985978,
+       "t": 2.1631429516529463,
+       "pval": 0.05876600774051233,
+       "ciLow": -0.005355352444849762,
+       "ciHigh": 0.23934990253421318,
+       "vif": 17.54757684080986
+      }
+     ],
+     "excludedTerms": [],
+     "anova": {
+      "regression": {
+       "ss": 13444.910548946642,
+       "df": 2,
+       "ms": 6722.455274473321,
+       "f": 14350.191690076725,
+       "p": 1.7099519262519047e-16
+      },
+      "terms": [
+       {
+        "term": "x",
+        "ss": 688.5523959217321,
+        "df": 1,
+        "ms": 688.5523959217321,
+        "f": 1469.8288745271848,
+        "p": 2.7753916696786142e-11
+       },
+       {
+        "term": "z",
+        "ss": 2.1920005595467797,
+        "df": 1,
+        "ms": 2.1920005595467797,
+        "f": 4.679187429285821,
+        "p": 0.05876600774051233
+       }
+      ],
+      "error": {
+       "ss": 4.216117720023043,
+       "df": 9,
+       "ms": 0.4684575244470047
+      },
+      "total": {
+       "ss": 13449.126666666665,
+       "df": 11
+      }
+     }
+    },
+    "effects": {
+     "reason": null,
+     "missing": [],
+     "omitted": [],
+     "groups": [
+      {
+       "error": "residual",
+       "method": "t",
+       "reason": null,
+       "df": 9,
+       "limit": 2.262157162798206,
+       "pse": null,
+       "effects": [
+        {
+         "term": "x",
+         "value": 38.338347310848,
+         "significant": true
+        },
+        {
+         "term": "z",
+         "value": 2.1631429516527856,
+         "significant": false
+        }
+       ]
+      }
+     ]
+    },
+    "error": null,
+    "aliased": [],
+    "terms": [
+     "x",
+     "z"
+    ],
+    "perXKeys": [],
+    "activeX": null,
+    "activeDegrees": [
+     1,
+     2,
+     3
+    ],
+    "activeParams": [
+     "regType",
+     "polyDegree",
+     "confLevel",
+     "alpha"
+    ],
+    "experimentImports": [],
+    "importMissing": true,
+    "predictors": [
+     {
+      "id": "x",
+      "label": "x",
+      "kind": "numeric"
+     },
+     {
+      "id": "z",
+      "label": "z",
+      "kind": "numeric"
+     }
+    ],
+    "canSaveModel": true,
+    "effectiveDesignNotice": null,
+    "savedModel": {
+     "experimentId": "p1",
+     "responseSpec": {
+      "sourceColumn": "y",
+      "transform": "identity",
+      "aggregateOver": null
+     },
+     "termSet": [
+      "Intercept",
+      "x",
+      "z"
+     ],
+     "coef": [
+      -0.009132507056566652,
+      1.8823478566614895,
+      0.11699727504468171
+     ],
+     "vcov": null,
+     "sigma2": 0.46845752444700467,
+     "df": 9,
+     "rSqAdj": 0.999616850008433,
+     "lofPValue": null,
+     "factorSpec": [
+      {
+       "name": "x",
+       "low": 1,
+       "high": 66
+      },
+      {
+       "name": "z",
+       "low": 1,
+       "high": 60
+      }
+     ],
+     "spec": {
+      "predictors": [
+       {
+        "id": "x",
+        "kind": "continuous"
+       },
+       {
+        "id": "z",
+        "kind": "continuous"
+       }
+      ],
+      "terms": [
+       {
+        "id": "x",
+        "factors": [
+         {
+          "id": "x",
+          "degree": 1
+         }
+        ]
+       },
+       {
+        "id": "z",
+        "factors": [
+         {
+          "id": "z",
+          "degree": 1
+         }
+        ]
+       }
+      ]
+     },
+     "dataSnapshot": {
+      "X": [
+       [
+        1,
+        4
+       ],
+       [
+        2,
+        9
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        4,
+        7
+       ],
+       [
+        66,
+        60
+       ],
+       [
+        5,
+        5
+       ],
+       [
+        6,
+        8
+       ],
+       [
+        7,
+        1
+       ],
+       [
+        8,
+        6
+       ],
+       [
+        9,
+        3
+       ],
+       [
+        10,
+        10
+       ],
+       [
+        11,
+        5
+       ]
+      ],
+      "y": [
+       2.1,
+       4.3,
+       5.8,
+       8.4,
+       131.2,
+       9.7,
+       12.5,
+       13.6,
+       16.4,
+       17.7,
+       20.9,
+       19.8
+      ],
+      "factorSpec": [
+       {
+        "name": "x",
+        "low": 1,
+        "high": 66
+       },
+       {
+        "name": "z",
+        "low": 1,
+        "high": 60
+       }
+      ],
+      "termSet": [
+       "Intercept",
+       "x",
+       "z"
+      ],
+      "trainedAt": "2026-12-25T00:00:00.000Z",
+      "sourceFingerprint": {
+       "experimentId": "p1",
+       "responseColumn": "y",
+       "workbookHash": "9b64d67e"
+      }
+     },
+     "dataHash": "9b64d67e",
+     "createdAt": "2026-12-25T00:00:00.000Z",
+     "updatedAt": "2026-12-25T00:00:00.000Z"
+    },
+    "degrees": {
+     "n": 12,
+     "options": [
+      {
+       "deg": 1,
+       "terms": 3,
+       "disabled": false
+      },
+      {
+       "deg": 2,
+       "terms": 6,
+       "disabled": false
+      },
+      {
+       "deg": 3,
+       "terms": 10,
+       "disabled": false
+      }
+     ]
+    },
+    "fitsWithTerms": true,
+    "pendingPreset": {
+     "fullModel": false,
+     "fields": {
+      "polyDegree": 2,
+      "excludedTerms": [
+       "x²",
+       "z²"
+      ],
+      "designNotice": {
+       "aliased": [],
+       "saturated": [],
+       "basis": "[[\"ws-1|sheet-1|x\",\"ws-1|sheet-1|z\"],\"ws-1|sheet-1|y\",2]"
+      },
+      "pendingDesignTerms": []
+     }
+    }
+   }
+  },
+  {
+   "name": "poisson with text factor",
+   "moduleId": "glm-regression",
+   "state": {
+    "_schema": {
+     "version": "1.0"
+    },
+    "colRefs": [
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "x"
+     },
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "line"
+     }
+    ],
+    "yRef": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "defects"
+    },
+    "trialsRef": null,
+    "successClass": null,
+    "method": "poisson",
+    "confLevel": 0.95,
+    "alpha": 0.05,
+    "cutoff": 0.5,
+    "savedModelId": null,
+    "savedModelName": null,
+    "modelRecord": null,
+    "residualsEdits": {},
+    "qqEdits": {},
+    "cooksEdits": {},
+    "rocEdits": {},
+    "probabilityEdits": {},
+    "activeTab": "model",
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "result": {
+     "family": {
+      "name": "poisson",
+      "link": "log",
+      "theta": null
+     },
+     "quasi": false,
+     "autoReason": null,
+     "n": 12,
+     "iterations": 9,
+     "aic": 51.07861866310009,
+     "bic": 53.01824526225209,
+     "deviance": 0.5041686086818785,
+     "nullDeviance": 158.31705160531698,
+     "logLikelihood": -21.539309331550044,
+     "pseudoR2": {
+      "mcfadden": 0.785562762450422,
+      "nagelkerke": 0.9999981102445262,
+      "coxSnell": 0.9999980566039675
+     },
+     "coefficients": [
+      {
+       "term": "Intercept",
+       "estimate": 0.13555162045125257,
+       "se": 0.426493761917105,
+       "z": 0.317827908764581,
+       "p": 0.7506156172092684,
+       "ciLower": -0.7003607932111939,
+       "ciUpper": 0.9714640341136991,
+       "ratio": null
+      },
+      {
+       "term": "x",
+       "estimate": 0.1933034686876418,
+       "se": 0.04715800638194181,
+       "z": 4.099059386057156,
+       "p": 0.00004150573956951398,
+       "ciLower": 0.10087547452180956,
+       "ciUpper": 0.28573146285347406,
+       "ratio": {
+        "value": 1.2132509213235378,
+        "lower": 1.1061388907125327,
+        "upper": 1.3307350554723023
+       }
+      },
+      {
+       "term": "line[B]",
+       "estimate": 0.3842834275042293,
+       "se": 0.26483972634419123,
+       "z": 1.4510037176401795,
+       "p": 0.14677891091626427,
+       "ciLower": -0.1347928982243134,
+       "ciUpper": 0.903359753232772,
+       "ratio": {
+        "value": 1.4685616134548485,
+        "lower": 0.8738968785434224,
+        "upper": 2.467880668149047
+       }
+      },
+      {
+       "term": "line[Total]",
+       "estimate": -8.833137543289467,
+       "se": 2.7417402481646413,
+       "z": -3.2217266202378183,
+       "p": 0.0012743326079456274,
+       "ciLower": -14.20684968898841,
+       "ciUpper": -3.4594253975905245,
+       "ratio": {
+        "value": 0.00014582000441783896,
+        "lower": 6.761508134350609e-7,
+        "upper": 0.03144782682489635
+       }
+      }
+     ],
+     "auc": null,
+     "hosmerLemeshow": null,
+     "overdispersionRatio": 0.06150051996056775,
+     "overdispersion": {
+      "pearsonChi2": 0.492004159684542,
+      "df": 8,
+      "ratio": 0.06150051996056775,
+      "overdispersed": false
+     },
+     "vif": [
+      219.90388100526755,
+      1.5932682119129924,
+      217.99704828684415
+     ],
+     "vifTerms": [
+      "x",
+      "line[B]",
+      "line[Total]"
+     ],
+     "warnings": [
+      "warnSmallN"
+     ],
+     "warningDetails": [
+      {
+       "code": "warnSmallN",
+       "values": {
+        "n": 12,
+        "p": 4
+       }
+      }
+     ],
+     "equation": "log(μ) = 0.1356 + 0.1933·x + 0.3843·line[B] − 8.8331·line[Total]"
+    },
+    "error": null,
+    "detection": null,
+    "successClassInfo": null,
+    "classification": null,
+    "predictionTerms": [
+     "x",
+     "line[B]",
+     "line[Total]"
+    ],
+    "effectiveTab": "model",
+    "activeParams": [
+     "method",
+     "confLevel",
+     "alpha"
+    ],
+    "canSaveModel": true,
+    "savedModel": {
+     "experimentId": null,
+     "responseSpec": {
+      "sourceColumn": "ws-1|sheet-1|defects",
+      "transform": "identity",
+      "aggregateOver": null
+     },
+     "family": {
+      "name": "poisson",
+      "link": "log"
+     },
+     "terms": [
+      "Intercept",
+      "x",
+      "line[B]",
+      "line[Total]"
+     ],
+     "termSet": [
+      "Intercept",
+      "x",
+      "line[B]",
+      "line[Total]"
+     ],
+     "coef": [
+      0.13555162045125257,
+      0.1933034686876418,
+      0.3842834275042293,
+      -8.833137543289467
+     ],
+     "vcov": null,
+     "sigma2": null,
+     "df": 8,
+     "rSqAdj": 0.9999981102445262,
+     "lofPValue": null,
+     "factorSpec": [
+      {
+       "name": "x",
+       "kind": "continuous",
+       "low": 1,
+       "high": 66
+      },
+      {
+       "name": "line",
+       "kind": "categorical",
+       "levels": [
+        "A",
+        "B",
+        "Total"
+       ],
+       "reference": "A"
+      }
+     ],
+     "spec": {
+      "predictors": [
+       {
+        "id": "x",
+        "kind": "continuous"
+       },
+       {
+        "id": "line",
+        "kind": "categorical",
+        "levels": [
+         "A",
+         "B",
+         "Total"
+        ],
+        "reference": "A"
+       }
+      ],
+      "terms": []
+     },
+     "dataSnapshot": {
+      "X": [
+       [
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        1,
+        2,
+        1,
+        0
+       ],
+       [
+        1,
+        3,
+        0,
+        0
+       ],
+       [
+        1,
+        4,
+        1,
+        0
+       ],
+       [
+        1,
+        66,
+        0,
+        1
+       ],
+       [
+        1,
+        5,
+        0,
+        0
+       ],
+       [
+        1,
+        6,
+        1,
+        0
+       ],
+       [
+        1,
+        7,
+        0,
+        0
+       ],
+       [
+        1,
+        8,
+        1,
+        0
+       ],
+       [
+        1,
+        9,
+        0,
+        0
+       ],
+       [
+        1,
+        10,
+        1,
+        0
+       ],
+       [
+        1,
+        11,
+        0,
+        0
+       ]
+      ],
+      "y": [
+       1,
+       2,
+       2,
+       4,
+       58,
+       3,
+       6,
+       5,
+       8,
+       7,
+       11,
+       9
+      ],
+      "factorSpec": [
+       {
+        "name": "x",
+        "kind": "continuous",
+        "low": 1,
+        "high": 66
+       },
+       {
+        "name": "line",
+        "kind": "categorical",
+        "levels": [
+         "A",
+         "B",
+         "Total"
+        ],
+        "reference": "A"
+       }
+      ],
+      "termSet": [
+       "Intercept",
+       "x",
+       "line[B]",
+       "line[Total]"
+      ],
+      "trainedAt": "2026-12-25T00:00:00.000Z",
+      "sourceFingerprint": {
+       "experimentId": null,
+       "responseColumn": "ws-1|sheet-1|defects",
+       "workbookHash": "ab4f242c"
+      }
+     },
+     "dataHash": "ab4f242c",
+     "createdAt": "2026-12-25T00:00:00.000Z",
+     "updatedAt": "2026-12-25T00:00:00.000Z"
+    }
+   }
+  },
+  {
+   "name": "logistic",
+   "moduleId": "glm-regression",
+   "state": {
+    "_schema": {
+     "version": "1.0"
+    },
+    "colRefs": [
+     {
+      "instanceId": "ws-1",
+      "sheetId": "sheet-1",
+      "columnId": "z"
+     }
+    ],
+    "yRef": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "ok"
+    },
+    "trialsRef": null,
+    "successClass": null,
+    "method": "auto",
+    "confLevel": 0.95,
+    "alpha": 0.05,
+    "cutoff": 0.5,
+    "savedModelId": null,
+    "savedModelName": null,
+    "modelRecord": null,
+    "residualsEdits": {},
+    "qqEdits": {},
+    "cooksEdits": {},
+    "rocEdits": {},
+    "probabilityEdits": {},
+    "activeTab": "model",
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "result": {
+     "family": {
+      "name": "binomial",
+      "link": "logit",
+      "theta": null
+     },
+     "quasi": false,
+     "autoReason": "autoDetectBinary",
+     "n": 12,
+     "iterations": 7,
+     "aic": 19.105349513133078,
+     "bic": 20.075162812709078,
+     "deviance": 15.105349513133081,
+     "nullDeviance": 16.300638383796613,
+     "logLikelihood": -7.552674756566539,
+     "pseudoR2": {
+      "mcfadden": 0.07332773370714696,
+      "nagelkerke": 0.12761356410939126,
+      "coxSnell": 0.09480727838148684
+     },
+     "coefficients": [
+      {
+       "term": "Intercept",
+       "estimate": -0.273371028858188,
+       "se": 1.0354846164500535,
+       "z": -0.2640029842214213,
+       "p": 0.791777740188246,
+       "ciLower": -2.302883585281776,
+       "ciUpper": 1.7561415275654002,
+       "ratio": null
+      },
+      {
+       "term": "z",
+       "estimate": 0.08455512888448968,
+       "se": 0.15070808675828973,
+       "z": 0.5610523675488085,
+       "p": 0.5747617739872461,
+       "ciLower": -0.210827293578836,
+       "ciUpper": 0.37993755134781537,
+       "ratio": {
+        "value": 1.088232835640653,
+        "lower": 0.8099139321397852,
+        "upper": 1.4621932745837785
+       }
+      }
+     ],
+     "auc": 0.6142857142857142,
+     "hosmerLemeshow": {
+      "statistic": null,
+      "pValue": null,
+      "reason": "hlTooFewObservations"
+     },
+     "overdispersionRatio": null,
+     "overdispersion": null,
+     "vif": null,
+     "vifTerms": null,
+     "warnings": [
+      "warnFewEvents {\"epv\":\"5.0\"}"
+     ],
+     "warningDetails": [
+      {
+       "code": "warnFewEvents",
+       "values": {
+        "epv": 5
+       }
+      }
+     ],
+     "equation": "logit(p) = -0.2734 + 0.0846·z"
+    },
+    "error": null,
+    "detection": {
+     "reason": "autoDetectBinary",
+     "family": "binomial",
+     "message": "autoDetectBinary"
+    },
+    "successClassInfo": {
+     "success": 1,
+     "failure": 0
+    },
+    "classification": {
+     "cutoff": 0.5,
+     "tp": 5,
+     "fn": 2,
+     "fp": 4,
+     "tn": 1,
+     "sensitivity": 0.7142857142857143,
+     "specificity": 0.2,
+     "accuracy": 0.5,
+     "precision": 0.5555555555555556
+    },
+    "predictionTerms": [
+     "z"
+    ],
+    "effectiveTab": "model",
+    "activeParams": [
+     "method",
+     "confLevel",
+     "alpha",
+     "cutoff"
+    ],
+    "canSaveModel": true,
+    "savedModel": {
+     "experimentId": null,
+     "responseSpec": {
+      "sourceColumn": "ws-1|sheet-1|ok",
+      "transform": "identity",
+      "aggregateOver": null
+     },
+     "family": {
+      "name": "binomial",
+      "link": "logit"
+     },
+     "terms": [
+      "Intercept",
+      "z"
+     ],
+     "termSet": [
+      "Intercept",
+      "z"
+     ],
+     "coef": [
+      -0.273371028858188,
+      0.08455512888448968
+     ],
+     "vcov": null,
+     "sigma2": null,
+     "df": 10,
+     "rSqAdj": 0.12761356410939126,
+     "lofPValue": null,
+     "factorSpec": [
+      {
+       "name": "z",
+       "kind": "continuous",
+       "low": 1,
+       "high": 60
+      }
+     ],
+     "spec": {
+      "predictors": [
+       {
+        "id": "z",
+        "kind": "continuous"
+       }
+      ],
+      "terms": []
+     },
+     "dataSnapshot": {
+      "X": [
+       [
+        1,
+        4
+       ],
+       [
+        1,
+        9
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        7
+       ],
+       [
+        1,
+        60
+       ],
+       [
+        1,
+        5
+       ],
+       [
+        1,
+        8
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        6
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        10
+       ],
+       [
+        1,
+        5
+       ]
+      ],
+      "y": [
+       0,
+       0,
+       1,
+       0,
+       1,
+       0,
+       1,
+       0,
+       1,
+       1,
+       1,
+       1
+      ],
+      "factorSpec": [
+       {
+        "name": "z",
+        "kind": "continuous",
+        "low": 1,
+        "high": 60
+       }
+      ],
+      "termSet": [
+       "Intercept",
+       "z"
+      ],
+      "trainedAt": "2026-12-25T00:00:00.000Z",
+      "sourceFingerprint": {
+       "experimentId": null,
+       "responseColumn": "ws-1|sheet-1|ok",
+       "workbookHash": "6d209bda"
+      }
+     },
+     "dataHash": "6d209bda",
+     "createdAt": "2026-12-25T00:00:00.000Z",
+     "updatedAt": "2026-12-25T00:00:00.000Z"
+    }
+   }
+  }
+ ]
+}

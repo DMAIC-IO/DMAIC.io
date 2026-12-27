@@ -13,7 +13,8 @@ import scatterChart from '../../../widgets/scatter-chart/schema.js';
 import { analyze, errorMessage } from './analyze.js';
 import { confFromSetting } from './confidence.js';
 import { lagResult } from './lag.js';
-import { from0 } from './migrations.js';
+import { totalRowCount } from '../../../core/include-totals.js';
+import { from0, from1_0 } from './migrations.js';
 
 /** @typedef {import('./analyze.js').PairResult} PairResult */
 /** @typedef {import('./analyze.js').MatrixResult} MatrixResult */
@@ -30,10 +31,12 @@ export const refKey = (r) => `${r.instanceId}|${r.sheetId ?? ''}|${r.columnId}`;
 
 /** Persisted state of the correlation module: the selected columns in click order, the confidence level and the matrix coefficient. */
 export class State extends defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': from1_0 },
   fields: {
     colRefs: list(columnRef({ nullable: false, types: ['numeric', 'currency', 'percent', 'date', 'time'], minCount: 5 }), { default: [] }),
+    /** Total rows of a linked table count as well; off for a new analysis, on for one stored before the field existed. */
+    includeTotals: boolean({ default: false }),
     confidenceLevel: number({ min: 0.5, max: 0.9999, default: (c) => confFromSetting(c.confidenceLevel) }),
     matrixMethod: oneOf(['pearson', 'spearman', 'kendall'], { default: 'pearson' }),
     /** calculate the time lag of two columns; the rows must be in time order */
@@ -68,6 +71,15 @@ export class State extends defineModel({
     },
   },
   derived: {
+    /**
+     * How many total rows of linked tables the chosen columns hold; the
+     * analysis leaves them out unless `includeTotals` is set.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
+     * @this {any}
+     * @returns {number}
+     */
+    totalRows(src) { return totalRowCount(src, this.colRefs); },
     /**
      * Die Parameterfelder, die im aktuellen Stand wirken: das
      * Konfidenzniveau, in der Matrix dazu der Koeffizient, bei zwei Spalten

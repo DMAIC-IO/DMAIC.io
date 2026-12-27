@@ -120,5 +120,8 @@
   "predictCi": "CI {level} %:",
   "referenceLine": "Reference",
   "swapUnavailable": "Without a binary response there is no success class to swap.",
-  "noWorksheet": "No worksheet in the project. Please create a worksheet with data first."
+  "noWorksheet": "No worksheet in the project. Please create a worksheet with data first.",
+  "includeTotals": "Include the total row",
+  "totalsIncluded": "The total row of the linked table counts here like a measured value. Without it the results change.",
+  "totalsLeftOut": "The total row of the linked table is not included."
 }

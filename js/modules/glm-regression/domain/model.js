@@ -11,13 +11,15 @@
  * aus Model und Arbeitsblatt; die Engine läuft je Änderung einmal (Merker in
  * `analyze.js`).
  */
-import { defineModel, command, text, number, oneOf, list, map, object, columnRef, hasChartSettings } from '../../../core/model.js';
+import { defineModel, command, text, number, boolean, oneOf, list, map, object, columnRef, hasChartSettings } from '../../../core/model.js';
 import { roundTo } from '../../../core/number-format.js';
 import scatterChart from '../../../widgets/scatter-chart/schema.js';
 import {
   analyze, apiResult, classificationOf, predictionTermsOf,
 } from './analyze.js';
-import { from0 } from './migrations.js';
+import { totalRowCount } from '../../../core/include-totals.js';
+import { rowRefsOf } from './columns.js';
+import { from0, from1_0 } from './migrations.js';
 
 /**
  * Ein Anteil der Kontextvorgabe, auf (0; 1) geklemmt.
@@ -222,10 +224,12 @@ const READ_LANG = 'en';
 
 /** Persisted state of the GLM regression: predictors, response, trials, success class, method, confidence and α, and the classification threshold. */
 export class State extends defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': from1_0 },
   fields: {
     colRefs: list(columnRef({ nullable: false, types: ['numeric', 'currency', 'percent', 'text'], minCount: 1 }), { default: [] }),
+    /** Total rows of a linked table count as well; off for a new analysis, on for one stored before the field existed. */
+    includeTotals: boolean({ default: false }),
     yRef: columnRef({ minCount: 1 }),
     trialsRef: columnRef({ minCount: 1 }),
     successClass: number({ nullable: true }),
@@ -269,6 +273,15 @@ export class State extends defineModel({
     }),
   },
   derived: {
+    /**
+     * How many total rows of linked tables the chosen columns hold; the
+     * analysis leaves them out unless `includeTotals` is set.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
+     * @this {any}
+     * @returns {number}
+     */
+    totalRows(src) { return totalRowCount(src, rowRefsOf(this)); },
     /**
      * Das angepasste Modell als Zahlen; `null` ohne X oder Y oder wenn die
      * Anpassung scheitert (`error` nennt den Grund).

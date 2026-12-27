@@ -195,5 +195,8 @@
   "blockReason_singular": "Keine Tests: Die Terme des Modells lassen sich nicht voneinander trennen.",
   "blockReason_hierarchy": "Keine Tests: Zu den Wechselwirkungen oder Potenzen fehlen diese Terme im Modell: {terms}. Bitte wieder aufnehmen.",
   "ssPieChart": "SS-Beiträge als Kreis",
-  "ssBarChart": "SS-Beiträge als Balken"
+  "ssBarChart": "SS-Beiträge als Balken",
+  "includeTotals": "Summenzeile mitrechnen",
+  "totalsIncluded": "Die Summenzeile der verknüpften Tabelle zählt hier wie ein Messwert mit. Ohne sie ändern sich die Ergebnisse.",
+  "totalsLeftOut": "Die Summenzeile der verknüpften Tabelle ist nicht mitgerechnet."
 }

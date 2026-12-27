@@ -8,6 +8,7 @@
  * Model die letzte Eingabe, damit alle Ableitungen und die Ansicht die Engine
  * einmal je Änderung rufen.
  */
+import { rowsReader } from '../../../core/include-totals.js';
 import {
   runCorrelationAnalysis, pearsonR, spearmanR, kendallTau,
   fisherCI, spearmanCI, kendallCI, pFromT, kendallPValue,
@@ -273,7 +274,7 @@ function matrix(cols, conf) {
  * Die Rechnung zum Stand: unter zwei Spalten nichts; ist ein Bezug nicht
  * lesbar (Spalte gelöscht), der Grund `errColumnMissing` ohne Rechnung über
  * die übrigen Spalten.
- * @param {{ colRefs: readonly object[], confidenceLevel: number }} m Stand des Models
+ * @param {{ colRefs: readonly object[], confidenceLevel: number, includeTotals: boolean }} m Stand des Models
  * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
  * @returns {Analysis}
  */
@@ -282,8 +283,9 @@ export function analyze(m, src) {
   if (!Array.isArray(refs) || refs.length < 2) return NONE;
   /** @type {import('./values.js').NumericColumn[]} */
   const cols = [];
+  const rows = rowsReader(src, refs, m.includeTotals);
   for (const ref of refs) {
-    const col = numericColumn(src, /** @type {any} */ (ref));
+    const col = numericColumn(rows, /** @type {any} */ (ref));
     if (!col) return { ...NONE, error: { reason: 'errColumnMissing' } };
     cols.push(col);
   }

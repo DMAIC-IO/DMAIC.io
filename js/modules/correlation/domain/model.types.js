@@ -4,6 +4,7 @@
 /**
  * @typedef {object} StateFields
  * @property {{ instanceId: string, sheetId?: string, columnId: string }[]} colRefs
+ * @property {boolean} includeTotals
  * @property {number} confidenceLevel
  * @property {'pearson'|'spearman'|'kendall'} matrixMethod
  * @property {boolean} lagAnalysis

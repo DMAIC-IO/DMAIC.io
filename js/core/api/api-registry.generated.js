@@ -12020,6 +12020,11 @@ export const API_REGISTRY = {
           "minCount:5"
         ]
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "confidenceLevel": {
         "type": "number",
         "help": "",
@@ -12072,6 +12077,12 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_2
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "activeParams": {
         "type": "object|null",
@@ -12500,6 +12511,7 @@ export const API_REGISTRY = {
     ],
     "settable": [
       "colRefs",
+      "includeTotals",
       "confidenceLevel",
       "matrixMethod",
       "lagAnalysis",
@@ -17016,6 +17028,11 @@ export const API_REGISTRY = {
           "minCount:1"
         ]
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "yRef": {
         "type": "{ instanceId: string, sheetId?: string, columnId: string }|null",
         "help": "",
@@ -17131,6 +17148,12 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_2
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "result": {
         "type": "object|null",
@@ -17586,6 +17609,7 @@ export const API_REGISTRY = {
     ],
     "settable": [
       "colRefs",
+      "includeTotals",
       "yRef",
       "trialsRef",
       "successClass",
@@ -29981,6 +30005,11 @@ export const API_REGISTRY = {
           "minCount:1"
         ]
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "yRef": {
         "type": "{ instanceId: string, sheetId?: string, columnId: string }|null",
         "help": "",
@@ -30194,6 +30223,12 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_2
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "result": {
         "type": "object|null",
@@ -31048,6 +31083,7 @@ export const API_REGISTRY = {
     ],
     "settable": [
       "colRefs",
+      "includeTotals",
       "yRef",
       "wholePlotRef",
       "blockRef",
