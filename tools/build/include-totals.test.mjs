@@ -26,8 +26,9 @@ const IDS = readdirSync(MODULES).filter((id) => {
 
 /** The version before the field came, for comparing an example with its older form. */
 const VERSION_BEFORE = {
-  'attribute-capability': '1.0', 'attribute-test': '1.0', 'contour-plot': '1.2', correlation: '1.0', 'distribution-fit': '1.0', 'glm-regression': '1.0', 'hypothesis-test': '1.1',
-  'multi-vari': '1.0', 'outlier-test': '1.0', 'process-capability': '1.1', regression: '1.0', resampling: '1.1',
+  'attribute-capability': '1.0', 'attribute-test': '1.0', boxplot: '1.1', 'contour-plot': '1.2', correlation: '1.0', 'distribution-fit': '1.0', 'dot-plot': '1.0',
+  'glm-regression': '1.0', histogram: '2.1', 'hypothesis-test': '1.1', 'individual-value-plot': '1.1', 'multi-vari': '1.0', 'outlier-test': '1.0',
+  'probability-plot': '1.1', 'process-capability': '1.1', regression: '1.0', resampling: '1.1',
 };
 
 test('the modules with the field are the ones compared here', () => {
@@ -61,7 +62,8 @@ async function runOf(id) {
   return (/** @type {any} */ m, /** @type {any} */ src) => analyze(readInputs(m, inputColumns(m, src)));
 }
 
-for (const id of IDS) {
+// The histogram has no example of its own, it opens those of other modules (test below).
+for (const id of IDS.filter((i) => i !== 'histogram')) {
   for (const { example, file, examples } of examplesOf(id)) {
     test(`${id}: example ${example} is a new analysis with the numbers of its older form`, async () => {
       const { State } = await import(new URL(`${id}/domain/model.js`, MODULES).href);
@@ -85,6 +87,27 @@ for (const id of IDS) {
     });
   }
 }
+
+test('histogram: the examples of other modules open as new charts with the numbers of their older form', async () => {
+  const { State } = await import(new URL('histogram/domain/model.js', MODULES).href);
+  const formOf = await exampleForm('histogram');
+  const shared = new URL('examples/', APP);
+  let checked = 0;
+  for (const e of json(new URL('index.json', shared)).examples) {
+    if (!e.modules?.includes('histogram') || !e.file?.endsWith('.json')) continue;
+    const { sourceWorksheetFile, ...data } = json(new URL(e.file, shared));
+    const src = storedSource(sourceWorksheetFile ? { ws1: json(new URL(sourceWorksheetFile, shared)) } : {});
+    const form = formOf(plain(data), e, { csvToWorksheet: () => null });
+    const load = (/** @type {any} */ state) => State.fromJSON(rewriteColumnRefs(State, plain(state), '__source__', 'ws1'));
+    const results = (/** @type {any} */ m) => plain(evaluateDerived(m, src, undefined, (/** @type {string} */ k) => k));
+    const { includeTotals, ...older } = form;
+    assert.equal(includeTotals, false, e.id);
+    assert.equal(load(form).includeTotals, false, e.id);
+    assert.deepEqual(results(load(form)), results(load(older)), e.id);
+    checked += form.datasets ? 1 : 0;
+  }
+  assert.ok(checked > 0, 'an example with a column');
+});
 
 test('process-capability: values of a CSV file are a new analysis', async () => {
   const { State } = await import(new URL('process-capability/domain/model.js', MODULES).href);

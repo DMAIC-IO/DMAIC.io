@@ -7,8 +7,7 @@
  */
 import { createModule } from '../../../core/template-module.js';
 import { CHART_COLORS } from '../../../core/chart/chart-colors.js';
-import { sourceColumns } from '../../../core/source-columns.js';
-import { buildGroups, drawn } from '../../../core/value-groups.js';
+import { buildGroups, drawn, rowReader } from '../../../core/value-groups.js';
 import { nameList } from '../../../core/name-list.js';
 import { storedRow } from '../../../core/chart-edits.js';
 import descriptor from '../module.js';
@@ -24,7 +23,7 @@ export default createModule({
       computed: {
         /** Groups in the order of the datasets, rows without values with `visible: false`. */
         groups() {
-          return buildGroups(this.model.datasets, sourceColumns(ctx.source)).groups;
+          return buildGroups(this.model.datasets, rowReader(this.model, ctx.source)).groups;
         },
       },
       get hasSeries() { return Array.isArray(this.groups) && drawn(this.groups).length > 0; },

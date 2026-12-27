@@ -211,7 +211,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'boxplot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/boxplot/domain/model.types.js').StateFields, 'datasets'|'chart'>>> }} ModuleSet_boxplot
+ * @typedef {{ op: 'instance.set', id?: string, module: 'boxplot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/boxplot/domain/model.types.js').StateFields, 'datasets'|'includeTotals'|'chart'>>> }} ModuleSet_boxplot
  */
 
 /**
@@ -771,7 +771,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'dot-plot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/dot-plot/domain/model.types.js').StateFields, 'datasets'|'confLevel'|'chart'>>> }} ModuleSet_dotPlot
+ * @typedef {{ op: 'instance.set', id?: string, module: 'dot-plot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/dot-plot/domain/model.types.js').StateFields, 'datasets'|'includeTotals'|'confLevel'|'chart'>>> }} ModuleSet_dotPlot
  */
 
 /**
@@ -923,7 +923,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'histogram', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/histogram/domain/model.types.js').StateFields, 'datasets'|'binMode'|'binWidth'|'confLevel'|'histogramChart'>>> }} ModuleSet_histogram
+ * @typedef {{ op: 'instance.set', id?: string, module: 'histogram', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/histogram/domain/model.types.js').StateFields, 'datasets'|'includeTotals'|'binMode'|'binWidth'|'confLevel'|'histogramChart'>>> }} ModuleSet_histogram
  */
 
 /**
@@ -955,7 +955,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'individual-value-plot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/individual-value-plot/domain/model.types.js').StateFields, 'datasets'|'confLevel'|'chart'>>> }} ModuleSet_individualValuePlot
+ * @typedef {{ op: 'instance.set', id?: string, module: 'individual-value-plot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/individual-value-plot/domain/model.types.js').StateFields, 'datasets'|'includeTotals'|'confLevel'|'chart'>>> }} ModuleSet_individualValuePlot
  */
 
 /**
@@ -1527,7 +1527,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'probability-plot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/probability-plot/domain/model.types.js').StateFields, 'datasets'|'chart'>>> }} ModuleSet_probabilityPlot
+ * @typedef {{ op: 'instance.set', id?: string, module: 'probability-plot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/probability-plot/domain/model.types.js').StateFields, 'datasets'|'includeTotals'|'chart'>>> }} ModuleSet_probabilityPlot
  */
 
 /**

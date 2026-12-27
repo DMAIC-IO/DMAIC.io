@@ -22,5 +22,8 @@
   "yLabel": "Frequency",
   "invariants": {
     "binWidthOnlyManual": "The bin width only applies to manual binning."
-  }
+  },
+  "includeTotals": "Include the total row",
+  "totalsIncluded": "The total row of the linked table counts here like a measured value. Without it the chart and its figures change.",
+  "totalsLeftOut": "The total row of the linked table is not included."
 }

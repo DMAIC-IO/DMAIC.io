@@ -4,6 +4,8 @@
  * Das Histogramm lädt auch Beispiele anderer Module: ein einzelner
  * Spaltenbezug (`columnRef`, `colRef`, `seriesRefs`, `colRefsK`) oder ein
  * CSV-Datensatz wird zu einer Zeile `datasets`.
+ * An example is a new chart: without the field it would count as a stored one
+ * and include the total rows of a linked table.
  */
 
 /**
@@ -24,7 +26,7 @@ export function fromExample(data, meta, { csvToWorksheet }) {
     if (source) ref = { instanceId: '__source__', sheetId: source.activeSheetId, columnId: 'c-0' };
   }
   /** @type {Record<string, any>} */
-  const out = {};
+  const out = { includeTotals: false };
   if (source) out.sourceWorksheetData = source;
   if (ref) out.datasets = [{ valueRef: ref, groupRef: null }];
   return out;

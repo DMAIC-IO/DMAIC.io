@@ -71,6 +71,7 @@ suite('boxplot: Migration', () => {
     const seriesRefs = [ref('a'), ref('b')];
     const m = State.fromJSON({ seriesRefs, groupRefs: [ref('g'), ref('g')] });
     assertDeepEqual(plain(m.datasets), [row(ref('a'), ref('g')), row(ref('b'), ref('g'))]);
+    assertEqual(m.includeTotals, true, 'counts as existing');
     assertEqual(m.confLevel, 95);
     assertDeepEqual(plain(m.chart), {});
     assertDeepEqual(plain(State.fromJSON({ seriesRefs, groupRefs: [null, null] }).datasets), [row(ref('a')), row(ref('b'))]);

@@ -180,7 +180,7 @@ function withIncludedTotals(moduleId) {
     ...saved,
     includeTotals: [...Object.values(saved.colRefs ?? {}), ...(saved.colRefsK ?? []), saved.colRef, saved.colRef1, saved.colRef2,
       saved.columnRef, saved.subgroupColumnRef, saved.countRef, saved.sizeRef, saved.measurement, ...(saved.factors ?? []).map((/** @type {any} */ f) => f.ref),
-      ...(saved.datasets ?? []).flatMap((/** @type {any} */ d) => [d.x, d.y, d.z]), saved.yRef, saved.wholePlotRef, saved.blockRef, saved.trialsRef].some(Boolean),
+      ...(saved.datasets ?? []).flatMap((/** @type {any} */ d) => [d.x, d.y, d.z, d.value, d.valueRef, d.group, d.groupRef, d.group2, d.group3]), saved.yRef, saved.wholePlotRef, saved.blockRef, saved.trialsRef].some(Boolean),
   });
 }
 
@@ -209,6 +209,12 @@ const CONTENT_BUMPS = {
   // The steps to 1.1 and 1.2 change nothing in the states of the goldens; `goal` came without a bump.
   'contour-plot': { from: ['1.0', '1.1', '1.2'], expected: (/** @type {any} */ saved) => withIncludedTotals('contour-plot')({ goal: 'max', ...saved }) },
   'distribution-fit': { from: ['1.0'], expected: withIncludedTotals('distribution-fit') },
+  // The step before, for the row ids, changes nothing in the states of the goldens.
+  boxplot: { from: ['1.0', '1.1'], expected: withIncludedTotals('boxplot') },
+  histogram: { from: ['2.0', '2.1'], expected: withIncludedTotals('histogram') },
+  'dot-plot': { from: ['1.0'], expected: withIncludedTotals('dot-plot') },
+  'individual-value-plot': { from: ['1.0', '1.1'], expected: withIncludedTotals('individual-value-plot') },
+  'probability-plot': { from: ['1.0', '1.1'], expected: withIncludedTotals('probability-plot') },
   'project-charter': {
     from: ['1.0'],
     expected: (/** @type {any} */ saved) => ({

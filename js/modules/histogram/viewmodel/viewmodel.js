@@ -11,7 +11,7 @@ import histogramChart from '../../../widgets/histogram-chart/schema.js';
 import descriptor from '../module.js';
 import { State, BIN_MODES } from '../domain/model.js';
 import { buildSeries } from '../domain/analyze.js';
-import { sourceColumns } from '../../../core/source-columns.js';
+import { rowReader } from '../../../core/value-groups.js';
 import { nameList } from '../../../core/name-list.js';
 import { fromExample } from '../io/example.js';
 
@@ -47,7 +47,7 @@ export default createModule({
       computed: {
         /** Reihen mit Darstellung, dazu die Namen der nicht gezeichneten. */
         series() {
-          return buildSeries(this.model, sourceColumns(ctx.source));
+          return buildSeries(this.model, rowReader(this.model, ctx.source));
         },
         /** Reihen nach den Editor-Einstellungen; leer, solange es keine gibt. */
         shown() {

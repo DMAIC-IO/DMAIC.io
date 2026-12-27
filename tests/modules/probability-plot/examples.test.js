@@ -58,8 +58,9 @@ suite('probability-plot: Beispiele', () => {
       const { sourceWorksheetFile, ...data } = await fetchJson(`${BASE}projects/${id}.json`);
       assertEqual(sourceWorksheetFile, WORKSHEET[id]);
       const ws = await fetchJson(`${sourceWorksheetFile.startsWith('shared/') ? SHARED : BASE}${sourceWorksheetFile}`);
-      assertEqual(data._schema?.version, '1.0');
-      assertDeepEqual(Object.keys(data).sort(), ['_schema', 'datasets']);
+      assertEqual(data._schema?.version, State.schema.version);
+      assertEqual(data.includeTotals, false);
+      assertDeepEqual(Object.keys(data).sort(), ['_schema', 'datasets', 'includeTotals']);
       const model = State.fromJSON(rewriteColumnRefs(State, data, '__source__', 'ws1'));
       assertEqual(model.datasets.length, 1);
       assertEqual(model.datasets[0].valueRef.instanceId, 'ws1');

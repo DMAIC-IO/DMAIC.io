@@ -2,6 +2,7 @@
  * D.Mike — Einzelwertdiagramm: Migrationen. Rein.
  */
 import { checkValue } from '../../../core/model.js';
+import { keepIncludedTotals } from '../../../core/include-totals.js';
 import individualValuePlotChart from '../../../widgets/individual-value-plot-chart/schema.js';
 
 /** Form der Diagrammfelder. */
@@ -84,6 +85,7 @@ function chartFrom(json) {
 export function from0(json) {
   /** @type {Record<string, any>} */
   const out = {};
+  if (typeof json.includeTotals === 'boolean') out.includeTotals = json.includeTotals;
   if (Array.isArray(json.seriesRefs)) {
     // Wie das alte Laden: nur Objekte zählen als Reihe, Reihe i nimmt groupRefs[i].
     const series = json.seriesRefs.filter((r) => r && typeof r === 'object');
@@ -112,3 +114,11 @@ export function from0(json) {
 export function rowIdsOptional(json) {
   return json;
 }
+
+/**
+ * '1.1→1.2': `includeTotals` is new; a chart with a chosen column goes on
+ * counting the total rows of linked tables, so nothing in it changes.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export const from1_1 = (json) => keepIncludedTotals(json, (json.datasets ?? []).flatMap((/** @type {any} */ d) => [d?.value, d?.group, d?.group2, d?.group3]));

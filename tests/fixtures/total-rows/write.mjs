@@ -1,9 +1,10 @@
 /**
  * Writes `v2.15.0-c1.json` (correlation, regression, glm-regression),
  * `v2.15.0-c2.json` (hypothesis-test, outlier-test, attribute-test,
- * resampling) and `v2.15.0-c3.json` (process-capability, attribute-capability,
- * multi-vari, contour-plot, distribution-fit): states and results on a linked table with a total row, by the
- * code of 2.15.0.
+ * resampling), `v2.15.0-c3.json` (process-capability, attribute-capability,
+ * multi-vari, contour-plot, distribution-fit) and `v2.15.0-b.json` (boxplot,
+ * histogram, dot-plot, individual-value-plot, probability-plot): states and
+ * results on a linked table with a total row, by the code of 2.15.0.
  * Not part of the app or of a test run.
  *
  *   mkdir /tmp/v215 && git archive v2.15.0 js package.json | tar -x -C /tmp/v215
@@ -32,6 +33,12 @@ const { columnValues } = await load('core/source-columns.js');
 const capability = await load('modules/process-capability/domain/analyze.js');
 const multiVari = { ...await load('modules/multi-vari/domain/analysis.js'), ...await load('modules/multi-vari/domain/inputs.js') };
 const { sourceColumns } = await load('core/source-columns.js');
+const charts = {
+  ...await load('core/chart/histogram-series.js'), ...await load('core/chart/histogram-series-draw.js'), ...await load('core/chart/dot-stacks.js'),
+  ...await load('core/chart/types/probability-plot.js'),
+  boxplot: await load('modules/boxplot/domain/groups.js'), values: await load('core/value-groups.js'),
+  histogram: await load('modules/histogram/domain/analyze.js'), probability: await load('modules/probability-plot/domain/series.js'),
+};
 const { runJobSync } = await load('engines/resampling-engine.js');
 const MODELS = {
   correlation: (await load('modules/correlation/domain/model.js')).State,
@@ -46,6 +53,11 @@ const MODELS = {
   'multi-vari': (await load('modules/multi-vari/domain/model.js')).State,
   'contour-plot': (await load('modules/contour-plot/domain/model.js')).State,
   'distribution-fit': (await load('modules/distribution-fit/domain/model.js')).State,
+  boxplot: (await load('modules/boxplot/domain/model.js')).State,
+  histogram: (await load('modules/histogram/domain/model.js')).State,
+  'dot-plot': (await load('modules/dot-plot/domain/model.js')).State,
+  'individual-value-plot': (await load('modules/individual-value-plot/domain/model.js')).State,
+  'probability-plot': (await load('modules/probability-plot/domain/model.js')).State,
 };
 
 /** Row 4 is the total of the linked table; it stands between the items on purpose. */
@@ -140,6 +152,36 @@ const C3 = [
   ['discrete', 'distribution-fit', { columnRef: ref('defects'), dataType: 'discrete' }],
 ];
 
+const pick = (/** @type {string|undefined} */ id) => (id ? ref(id) : null);
+/** Rows of `datasets`: a value column and an optional group column; the second row carries an id, as after a chart edit. */
+const rows = (/** @type {string[][]} */ ...list) => ({ datasets: list.map(([value, group], i) => ({ value: ref(value), group: pick(group), ...(i === 1 && { id: 'row-2' }) })) });
+const rows3 = (/** @type {string[][]} */ ...list) => ({ datasets: list.map(([value, ...g], i) => ({ value: ref(value), group: pick(g[0]), group2: pick(g[1]), group3: pick(g[2]), ...(i === 1 && { id: 'row-2' }) })) });
+const refs = (/** @type {string[][]} */ ...list) => ({ datasets: list.map(([value, group], i) => ({ valueRef: ref(value), groupRef: pick(group), ...(i === 1 && { id: 'row-2' }) })) });
+/** @type {typeof C1} */
+const B = [
+  ['one column', 'boxplot', rows(['y'])],
+  ['two columns', 'boxplot', rows(['y'], ['z'])],
+  ['group column with a level only the total has', 'boxplot', rows(['y', 'line'])],
+  ['group column', 'boxplot', { ...rows(['y', 'shift'], ['x']), confLevel: 90 }],
+  ['one column', 'histogram', refs(['y'])],
+  ['two columns, own class width', 'histogram', { ...refs(['y'], ['z']), binMode: 'manual', binWidth: 8 }],
+  ['two columns, log axis', 'histogram', { ...refs(['y'], ['z']), histogramChart: { axisFormat: { xScale: 'log10' } } }],
+  ['group column with a level only the total has', 'histogram', refs(['y', 'line'])],
+  ['group column', 'histogram', refs(['y', 'shift'], ['x'])],
+  ['one column', 'dot-plot', rows3(['y'])],
+  ['two columns, own class width', 'dot-plot', { ...rows3(['y'], ['z']), chart: { binWidth: 5 } }],
+  ['group column', 'dot-plot', rows3(['y', 'line'])],
+  ['two group columns', 'dot-plot', rows3(['y', 'shift', 'ok'], ['x'])],
+  ['one column', 'individual-value-plot', rows3(['y'])],
+  ['two columns', 'individual-value-plot', rows3(['y'], ['z'])],
+  ['group column', 'individual-value-plot', rows3(['y', 'line'])],
+  ['three group columns', 'individual-value-plot', rows3(['y', 'shift', 'ok', 'after'], ['x'])],
+  ['one column', 'probability-plot', refs(['y'])],
+  ['two columns', 'probability-plot', refs(['y'], ['z'])],
+  ['group column with a level only the total has', 'probability-plot', refs(['y', 'line'])],
+  ['group column', 'probability-plot', refs(['y', 'shift'], ['x'])],
+];
+
 /** The run a user starts: its result is stored and must stay valid. @param {any} model @param {any} src @param {string} moduleId */
 function run(model, src, moduleId) {
   const state = model.toJSON();
@@ -159,9 +201,10 @@ function run(model, src, moduleId) {
 
 for (const [part, CASES, columns] of /** @type {[string, typeof C1, any[]][]} */ ([
   ['c1', C1, columnsOf(VALUES)], ['c2', C2, columnsOf({ ...VALUES, ...MORE_VALUES })], ['c3', C3, columnsOf({ ...VALUES, ...MORE_VALUES })],
+  ['b', B, columnsOf({ ...VALUES, ...MORE_VALUES })],
 ])) {
   const src = sourceOf(columns);
-  const code = { evaluateDerived, regression, glm, resampling, columnValues, capability, multiVari, sourceColumns };
+  const code = { evaluateDerived, regression, glm, resampling, columnValues, capability, multiVari, sourceColumns, charts };
   const cases = CASES.map(([name, moduleId, fields]) => {
     const Model = /** @type {any} */ (MODELS)[moduleId];
     const base = new Model().toJSON();

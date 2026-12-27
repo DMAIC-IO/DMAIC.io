@@ -10,5 +10,8 @@
   "placeholderText": "Wählen Sie Datenquellen, um das Punktdiagramm zu erstellen.",
   "chartTitle": "Punktdiagramm",
   "xLabel": "Messwert",
-  "errTooFew": "Nicht gezeichnet, weil keine gültigen Werte vorhanden sind: {names}"
+  "errTooFew": "Nicht gezeichnet, weil keine gültigen Werte vorhanden sind: {names}",
+  "includeTotals": "Summenzeile mitrechnen",
+  "totalsIncluded": "Die Summenzeile der verknüpften Tabelle zählt hier wie ein Messwert mit. Ohne sie ändern sich Diagramm und Kennzahlen.",
+  "totalsLeftOut": "Die Summenzeile der verknüpften Tabelle ist nicht mitgerechnet."
 }

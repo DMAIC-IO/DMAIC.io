@@ -19,6 +19,16 @@
   </div>
 
   <div class="probplot__output dmike-split__output">
+    <template x-if="totalRows">
+      <div class="totals-switch" data-ref="totals">
+        <label class="field-check" data-help-anchor="box" data-help-key="modules.probability-plot.fields.includeTotals.help">
+          <input type="checkbox" data-action="include-totals" x-model="model.includeTotals">
+          <span x-text="t('includeTotals')"></span>
+        </label>
+        <span class="field-hint" data-ref="totals-hint" x-text="t(model.includeTotals ? 'totalsIncluded' : 'totalsLeftOut')"></span>
+      </div>
+    </template>
+
     <div class="probplot__placeholder" data-ref="placeholder" x-show="!hasSeries">
       <p x-text="t('placeholderText')"></p>
     </div>

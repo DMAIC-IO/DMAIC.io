@@ -23,6 +23,11 @@ import * as multiVariAnalysis from '../../js/modules/multi-vari/domain/analysis.
 import * as multiVariInputs from '../../js/modules/multi-vari/domain/inputs.js';
 import { State as Contour } from '../../js/modules/contour-plot/domain/model.js';
 import { State as DistributionFit } from '../../js/modules/distribution-fit/domain/model.js';
+import { State as Boxplot } from '../../js/modules/boxplot/domain/model.js';
+import { State as Histogram } from '../../js/modules/histogram/domain/model.js';
+import { State as DotPlot } from '../../js/modules/dot-plot/domain/model.js';
+import { State as IndividualValues } from '../../js/modules/individual-value-plot/domain/model.js';
+import { State as ProbabilityPlot } from '../../js/modules/probability-plot/domain/model.js';
 import * as regressionAnalyze from '../../js/modules/regression/domain/analyze.js';
 import * as regressionRecord from '../../js/modules/regression/domain/record.js';
 import * as regressionPreset from '../../js/modules/regression/domain/design-preset.js';
@@ -40,23 +45,38 @@ import attributeCapabilityModule from '../../js/modules/attribute-capability/vie
 import multiVariModule from '../../js/modules/multi-vari/viewmodel/viewmodel.js';
 import contourModule from '../../js/modules/contour-plot/viewmodel/viewmodel.js';
 import distributionFitModule from '../../js/modules/distribution-fit/viewmodel/viewmodel.js';
+import boxplotModule from '../../js/modules/boxplot/viewmodel/viewmodel.js';
+import histogramModule from '../../js/modules/histogram/viewmodel/viewmodel.js';
+import dotPlotModule from '../../js/modules/dot-plot/viewmodel/viewmodel.js';
+import individualValuesModule from '../../js/modules/individual-value-plot/viewmodel/viewmodel.js';
+import probabilityPlotModule from '../../js/modules/probability-plot/viewmodel/viewmodel.js';
+import * as boxplotGroups from '../../js/modules/boxplot/domain/groups.js';
+import * as valueGroups from '../../js/core/value-groups.js';
+import * as histogramSeries from '../../js/modules/histogram/domain/analyze.js';
+import * as probabilitySeries from '../../js/modules/probability-plot/domain/series.js';
+import * as histogramMath from '../../js/core/chart/histogram-series.js';
+import * as histogramDraw from '../../js/core/chart/histogram-series-draw.js';
+import * as dotStacks from '../../js/core/chart/dot-stacks.js';
+import { referenceLineOf } from '../../js/core/chart/types/probability-plot.js';
 import { resultsOf } from '../fixtures/total-rows/results-of.js';
 import { setup } from '../helpers/instances-setup.js';
+import { buildPrefill } from '../../js/modules/chart-suggestion/domain/prefill.js';
 
 /** Written by the code of 2.15.0, see write.mjs. The columns of the first part are also in the others. */
-const PARTS = await Promise.all(['c1', 'c2', 'c3'].map(async (part) => (
+const PARTS = await Promise.all(['c1', 'c2', 'c3', 'b'].map(async (part) => (
   await fetch(new URL(`../fixtures/total-rows/v2.15.0-${part}.json`, import.meta.url))).json()));
 const OLD = { totalRow: PARTS[0].totalRow, columns: PARTS[1].columns, cases: PARTS.flatMap((p) => p.cases) };
-const MODELS = { correlation: Correlation, regression: Regression, 'glm-regression': Glm, 'hypothesis-test': Hypothesis, 'outlier-test': Outlier, 'attribute-test': Attribute, resampling: Resampling, 'process-capability': Capability, 'attribute-capability': AttributeCapability, 'multi-vari': MultiVari, 'contour-plot': Contour, 'distribution-fit': DistributionFit };
-const MODULES = { correlation: correlationModule, regression: regressionModule, 'glm-regression': glmModule, 'hypothesis-test': hypothesisModule, 'outlier-test': outlierModule, 'attribute-test': attributeModule, resampling: resamplingModule, 'process-capability': capabilityModule, 'attribute-capability': attributeCapabilityModule, 'multi-vari': multiVariModule, 'contour-plot': contourModule, 'distribution-fit': distributionFitModule };
+const MODELS = { correlation: Correlation, regression: Regression, 'glm-regression': Glm, 'hypothesis-test': Hypothesis, 'outlier-test': Outlier, 'attribute-test': Attribute, resampling: Resampling, 'process-capability': Capability, 'attribute-capability': AttributeCapability, 'multi-vari': MultiVari, 'contour-plot': Contour, 'distribution-fit': DistributionFit, boxplot: Boxplot, histogram: Histogram, 'dot-plot': DotPlot, 'individual-value-plot': IndividualValues, 'probability-plot': ProbabilityPlot };
+const MODULES = { correlation: correlationModule, regression: regressionModule, 'glm-regression': glmModule, 'hypothesis-test': hypothesisModule, 'outlier-test': outlierModule, 'attribute-test': attributeModule, resampling: resamplingModule, 'process-capability': capabilityModule, 'attribute-capability': attributeCapabilityModule, 'multi-vari': multiVariModule, 'contour-plot': contourModule, 'distribution-fit': distributionFitModule, boxplot: boxplotModule, histogram: histogramModule, 'dot-plot': dotPlotModule, 'individual-value-plot': individualValuesModule, 'probability-plot': probabilityPlotModule };
 /** The version that brought `includeTotals`. */
-const VERSIONS = { correlation: '1.1', regression: '1.1', 'glm-regression': '1.1', 'hypothesis-test': '1.2', 'outlier-test': '1.1', 'attribute-test': '1.1', resampling: '1.2', 'process-capability': '1.2', 'attribute-capability': '1.1', 'multi-vari': '1.1', 'contour-plot': '1.3', 'distribution-fit': '1.1' };
+const VERSIONS = { correlation: '1.1', regression: '1.1', 'glm-regression': '1.1', 'hypothesis-test': '1.2', 'outlier-test': '1.1', 'attribute-test': '1.1', resampling: '1.2', 'process-capability': '1.2', 'attribute-capability': '1.1', 'multi-vari': '1.1', 'contour-plot': '1.3', 'distribution-fit': '1.1', boxplot: '1.2', histogram: '2.2', 'dot-plot': '1.1', 'individual-value-plot': '1.2', 'probability-plot': '1.2' };
 /** A setting a user can change and take back, with another value. */
 const SETTING = {
   correlation: ['confidenceLevel', 0.9], regression: ['confLevel', 0.9], 'glm-regression': ['confLevel', 0.9],
   'hypothesis-test': ['alpha', 0.1], 'outlier-test': ['alpha', 0.1], 'attribute-test': ['alpha', 0.1], resampling: ['confidence', 0.9],
   'process-capability': ['embeddedLabel', 'other'], 'attribute-capability': ['confidence', 90], 'multi-vari': ['logY', true],
   'contour-plot': ['goal', 'min'], 'distribution-fit': ['dataType', 'auto'],
+  boxplot: ['datasets', [{ value: null, group: null }]], histogram: ['confLevel', 80], 'dot-plot': ['confLevel', 80], 'individual-value-plot': ['confLevel', 80], 'probability-plot': ['datasets', [{ valueRef: null, groupRef: null }]],
 };
 /** The fields with column references. */
 const REF_FIELDS = ['colRefs', 'yRef', 'colRef', 'colRef1', 'colRef2', 'colRefsK', 'columnRef', 'subgroupColumnRef', 'countRef', 'sizeRef', 'measurement', 'factors', 'datasets'];
@@ -68,6 +88,10 @@ const CODE = {
   resampling,
   capability,
   multiVari: { ...multiVariAnalysis, ...multiVariInputs },
+  charts: {
+    ...histogramMath, ...histogramDraw, ...dotStacks, referenceLineOf,
+    boxplot: boxplotGroups, values: valueGroups, histogram: histogramSeries, probability: probabilitySeries,
+  },
 };
 const copy = (v) => JSON.parse(JSON.stringify(v));
 
@@ -104,13 +128,19 @@ const WRITING_ENGINE = globalThis.process?.versions?.node?.startsWith('22.') ===
  * by up to 7e-13 (relative), on Node 24 by 1.2e-16. So there fractions may
  * differ by 1e-12, everything else stays exact. On the same engine 2.15.0 and
  * today's code agree bit by bit (measured 2026-12-27 on Node 22 and 24 and in
- * Chromium 149, 151 and 160, all cases of the three files).
+ * Chromium 151 and 160, all cases of the four files; the first three files
+ * also in Chromium 149).
+ * The normal curve on a log axis is compared on the writing engine only: at the
+ * mean the argument of the error function is 0 but for rounding, and its
+ * approximation jumps by 1e-9 there. Which side another engine lands on is no
+ * property of the module.
  */
-const assertAsWritten = (actual, expected) => {
+const assertAsWritten = (nowAll, writtenAll) => {
   if (WRITING_ENGINE) {
-    assertDeepEqual(actual, expected);
+    assertDeepEqual(nowAll, writtenAll);
     return;
   }
+  const [actual, expected] = [nowAll, writtenAll].map((r) => (r.drawn?.logCurves ? { ...r, drawn: { ...r.drawn, logCurves: null } } : r));
   assertDeepEqual(withoutFractions(actual, expected), withoutFractions(expected, expected));
   assertDeepClose(actual, expected, { rel: 1e-12, abs: 0 });
 };
@@ -130,7 +160,10 @@ for (const { name, moduleId, state, results: expected } of OLD.cases) {
       const before = m[field];
       setFields(m, { [field]: other });
       setFields(m, { [field]: before });
-      const again = Model.fromJSON(copy(m.toJSON()));
+      const stored = copy(m.toJSON());
+      // Every write of the data sources gives their rows an id, a random one: here only those stored with the state stay.
+      for (const [i, row] of (stored.datasets ?? []).entries()) if (!state.datasets[i].id) delete row.id;
+      const again = Model.fromJSON(stored);
       assertDeepEqual(results(moduleId, again), opened);
     });
 
@@ -168,6 +201,7 @@ suite('total rows: new or existing', () => {
       // The oldest form goes through '0→1.0' first; it must not lose the choice there.
       const { _schema, ...oldest } = copy(state);
       if (moduleId === 'contour-plot') [oldest.colRefX, oldest.colRefY, oldest.colRefZ] = [state.datasets[0].x, state.datasets[0].y, state.datasets[0].z];
+      if (['boxplot', 'individual-value-plot'].includes(moduleId)) oldest.seriesRefs = state.datasets.map((d) => d.value);
       assertEqual(Model.fromJSON({ ...oldest, includeTotals: false }).includeTotals, false);
       assertEqual(Model.fromJSON(oldest).includeTotals, true);
     });
@@ -203,6 +237,28 @@ suite('total rows: stored projects', () => {
   }
 });
 
+suite('total rows: charts opened from the chart suggestion', () => {
+  const i18n = { t: (k) => k, tf: (k) => k, getLanguage: () => 'de' };
+  for (const moduleId of ['boxplot', 'histogram', 'dot-plot', 'individual-value-plot', 'probability-plot']) {
+    test(`${moduleId}: the new chart leaves the total out, stored and loaded again too`, async () => {
+      const { target, values } = buildPrefill(moduleId, [{ id: 'x', role: 'continuous' }], 'ws-1', 'sheet-1');
+      assertEqual(target, moduleId);
+      // What the stack of `fillInstance` does: `module.add` leaves an instance without a state, `instance.set` writes the values.
+      const open = (states) => setup({ states, modules: { sipoc: MODULES[moduleId] }, i18n });
+      const { svc, sm } = open({});
+      await svc.write('d1', (m) => setFields(m, values));
+      const stored = copy(sm.getModuleState('d1'));
+      assertEqual(stored.includeTotals, false);
+      assertDeepEqual(stored.datasets, copy(values.datasets));
+
+      const again = open({ d1: stored });
+      assertEqual((await again.svc.read('d1')).includeTotals, false);
+      assertDeepEqual(copy(again.sm.getModuleState('d1')), stored);
+      assertEqual(evaluateDerived(MODELS[moduleId].fromJSON(stored), src, ['totalRows']).totalRows, 1, 'there is a total to leave out');
+    });
+  }
+});
+
 suite('total rows: reader', () => {
   const ref = (columnId, sheetId = 'sheet-1') => ({ instanceId: 'ws-1', sheetId, columnId });
   // A second sheet with the same columns, read by its id.
@@ -228,7 +284,9 @@ suite('total rows: which rows a test leaves out', () => {
     meta: linked ? withTotal(OLD.columns[0].meta, 3) : null,
   });
   const SHEETS = {
-    A: [column('own', [1, 2, 4, 7, 5, 9, 3], true), column('typed', [2, 4, 3, 6, 9, 8, 5], false), column('third', [5, 3, 4, 8, 6, 2, 7], true)],
+    A: [column('own', [1, 2, 4, 7, 5, 9, 3], true), column('typed', [2, 4, 3, 6, 9, 8, 5], false), column('third', [5, 3, 4, 8, 6, 2, 7], true),
+      column('level', ['a', 'b', 'a', 'a', 'b', 'b', 'a'], true), column('level2', ['u', 'u', 'v', 'u', 'v', 'v', 'u'], false),
+      column('short', [4, null, null, 9, null, null, null], true), column('only', [null, null, null, 9, null, null, null], true)],
     B: [column('other', [3, 1, 5, 9, 4, 6, 8], false)],
   };
   const read = (_id, { sheetId = 'A', columns } = {}) => ({
@@ -345,4 +403,65 @@ suite('total rows: which rows a test leaves out', () => {
     setFields(m, { includeTotals: true });
     assertEqual(points(), 7);
   });
+
+  const [level, level2] = [at('A', 'level'), at('A', 'level2')];
+  /** Slots of a row of `datasets`, and the groups the chart draws. */
+  const CHARTS = {
+    boxplot: ['value', 'group', boxplotGroups],
+    histogram: ['valueRef', 'groupRef', histogramSeries],
+    'dot-plot': ['value', 'group', valueGroups],
+    'individual-value-plot': ['value', 'group', valueGroups],
+    'probability-plot': ['valueRef', 'groupRef', probabilitySeries],
+  };
+  for (const [moduleId, [value, group, code]] of Object.entries(CHARTS)) {
+    const chart = (...list) => {
+      const m = new MODELS[moduleId]();
+      setFields(m, { datasets: list.map(([v, g = null, g2 = null]) => ({ [value]: v, [group]: g, ...(value === 'value' && moduleId !== 'boxplot' && { group2: g2, group3: null }) })) });
+      return m;
+    };
+    const counts = (m) => {
+      const drawn = code.buildGroups(m.datasets, valueGroups.rowReader(m, twoSheets)).groups.map((g) => g.values.length);
+      assertDeepEqual(evaluateDerived(m, twoSheets, ['stats'], (k) => k).stats.map((s) => s.stats.n), drawn, 'the figures count what is drawn');
+      return drawn;
+    };
+    /** Sizes without the totals and with them. */
+    const both = (m) => { const out = [counts(m)]; setFields(m, { includeTotals: true }); return [...out, counts(m)]; };
+
+    test(`${moduleId}: a total in the group column only or in the value column only takes the row out of both`, () => {
+      assertDeepEqual(both(chart([typed, level])), [[3, 3], [4, 3]]);
+      assertDeepEqual(both(chart([own, level2])), [[3, 3], [4, 3]]);
+    });
+
+    test(`${moduleId}: each row of the data sources leaves out its own totals only`, () => {
+      assertDeepEqual(both(chart([own], [typed], [other])), [[6, 7, 7], [7, 7, 7]]);
+      assertDeepEqual(both(chart([typed], [typed, level])), [[7, 3, 3], [7, 4, 3]]);
+    });
+
+    test(`${moduleId}: a series with too few values without its total is named, one with gaps is not`, () => {
+      const column = value === 'value' && moduleId !== 'boxplot' ? 'only' : 'short';
+      const m = chart([at('A', column)], [own]);
+      const omitted = () => evaluateDerived(m, twoSheets, ['omitted']).omitted;
+      assertDeepEqual(omitted(), [column]);
+      setFields(m, { includeTotals: true });
+      assertDeepEqual(omitted(), []);
+    });
+
+    test(`${moduleId}: the total rows of all data sources are counted, each once`, () => {
+      const total = (m) => evaluateDerived(m, twoSheets, ['totalRows']).totalRows;
+      assertEqual(total(chart([own, level], [at('A', 'third')], [other])), 1);
+      assertEqual(total(chart([typed, level2], [other])), 0);
+      assertEqual(total(new MODELS[moduleId]()), 0);
+    });
+  }
+
+  for (const moduleId of ['dot-plot', 'individual-value-plot']) {
+    test(`${moduleId}: a total in the second group column counts too`, () => {
+      const m = new MODELS[moduleId]();
+      setFields(m, { datasets: [{ value: typed, group: level2, group2: level, group3: null }] });
+      const n = () => valueGroups.buildGroups(m.datasets, valueGroups.rowReader(m, twoSheets)).groups.reduce((sum, g) => sum + g.values.length, 0);
+      assertEqual(n(), 6);
+      setFields(m, { includeTotals: true });
+      assertEqual(n(), 7);
+    });
+  }
 });

@@ -10,5 +10,8 @@
   "showStats": "Statistiktabelle",
   "chartTitle": "Boxplot",
   "xLabel": "Messwert",
-  "errTooFew": "Nicht gezeichnet, weil weniger als 2 Werte: {names}"
+  "errTooFew": "Nicht gezeichnet, weil weniger als 2 Werte: {names}",
+  "includeTotals": "Summenzeile mitrechnen",
+  "totalsIncluded": "Die Summenzeile der verknüpften Tabelle zählt hier wie ein Messwert mit. Ohne sie ändern sich Diagramm und Kennzahlen.",
+  "totalsLeftOut": "Die Summenzeile der verknüpften Tabelle ist nicht mitgerechnet."
 }

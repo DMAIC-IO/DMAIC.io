@@ -10,5 +10,8 @@
   "showStats": "Statistics table",
   "chartTitle": "Boxplot",
   "xLabel": "Value",
-  "errTooFew": "Not plotted, fewer than 2 values: {names}"
+  "errTooFew": "Not plotted, fewer than 2 values: {names}",
+  "includeTotals": "Include the total row",
+  "totalsIncluded": "The total row of the linked table counts here like a measured value. Without it the chart and its figures change.",
+  "totalsLeftOut": "The total row of the linked table is not included."
 }

@@ -5,6 +5,8 @@
  * columns) into named groups of numbers for charts that draw one item per
  * group. Pure.
  */
+import { rowsReader } from './include-totals.js';
+import { sourceColumns } from './source-columns.js';
 
 /** Group slots of a row in nesting order. */
 const GROUP_SLOTS = /** @type {const} */ (['group', 'group2', 'group3']);
@@ -15,8 +17,19 @@ const isNum = (v) => typeof v === 'number' && !Number.isNaN(v);
 /**
  * @typedef {{ id?: string, value: object|null, group: object|null, group2: object|null, group3: object|null }} DatasetRow
  * @typedef {{ values: (ref: object) => any[]|null, name: (ref: object) => string|null }} ColumnReader
+ * @typedef {(refs: (object|null)[]) => ColumnReader} RowReader  the reader for the columns of one row
  * @typedef {{ key?: string, name: string, values: number[], visible?: boolean }} Group
  */
+
+/**
+ * The reader for the rows of a `datasets` field. Every row is a sample of its
+ * own: a total row of a linked table in one of its columns is empty in all of
+ * them, unless `includeTotals`; the other rows of the field are not affected.
+ * @param {{ includeTotals: boolean }} model
+ * @param {import('./source-reader.js').Source} src
+ * @returns {RowReader}
+ */
+export const rowReader = (model, src) => (refs) => sourceColumns(rowsReader(src, refs, model.includeTotals));
 
 /**
  * The groups of all rows. Without a group column a row is one group; with group
@@ -32,16 +45,17 @@ const isNum = (v) => typeof v === 'number' && !Number.isNaN(v);
  * of a split `<row id>|<level>[|<level>…]`. Rows without an id give no key.
  *
  * @param {readonly DatasetRow[]} datasets
- * @param {ColumnReader} read
+ * @param {RowReader} readRow
  * @returns {{ groups: Group[], omitted: string[] }}
  */
-export function buildGroups(datasets, read) {
+export function buildGroups(datasets, readRow) {
   const rows = datasets.filter((ds) => ds.value);
   /** @type {Group[]} */
   const groups = [];
   /** @type {string[]} */
   const omitted = [];
   for (const ds of rows) {
+    const read = readRow([ds.value, ...GROUP_SLOTS.map((k) => ds[k])]);
     const raw = read.values(/** @type {object} */ (ds.value)) ?? [];
     const col = read.name(/** @type {object} */ (ds.value)) ?? '?';
     const groupRefs = GROUP_SLOTS.map((k) => ds[k]).filter(Boolean);

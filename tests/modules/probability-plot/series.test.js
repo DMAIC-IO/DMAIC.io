@@ -27,7 +27,7 @@ const R = reader(COLS);
 
 suite('probability-plot: Reihenbau', () => {
   test('ohne Gruppe: Zahlen außer NaN zählen, Text „2,5“ nicht', () => {
-    const out = buildGroups([row(ref('a')), row(ref('b'))], R);
+    const out = buildGroups([row(ref('a')), row(ref('b'))], () => R);
     assertDeepEqual(out, { groups: [
       { col: 'A', level: null, values: [1, 2, 3, 4, 5, 6] },
       { col: 'B', level: null, values: [7, 8, 9, Infinity] },
@@ -35,21 +35,21 @@ suite('probability-plot: Reihenbau', () => {
   });
 
   test('a series with fewer than two values is left out by name and keeps its place', () => {
-    const out = buildGroups([row(ref('one')), row(ref('a'))], R);
+    const out = buildGroups([row(ref('one')), row(ref('a'))], () => R);
     assertDeepEqual(out.groups.map((g) => [g.col, g.values.length]), [['Eins', 0], ['A', 6]]);
     assertDeepEqual(out.omitted, ['Eins']);
-    assertDeepEqual(buildGroups([row(ref('text'))], R).omitted, ['Text']);
-    assertDeepEqual(buildGroups([row(ref('gone'))], R).omitted, ['?']);
+    assertDeepEqual(buildGroups([row(ref('text'))], () => R).omitted, ['Text']);
+    assertDeepEqual(buildGroups([row(ref('gone'))], () => R).omitted, ['?']);
   });
 
   test('Zeile ohne valueRef wird übersprungen, keine Zeile ergibt keine Gruppe', () => {
-    assertDeepEqual(buildGroups([row(null, ref('g')), row(ref('a'))], R).groups.map((g) => g.col), ['A']);
-    assertDeepEqual(buildGroups([row(null)], R), { groups: [], omitted: [], noLevels: [] });
-    assertDeepEqual(buildGroups([], R), { groups: [], omitted: [], noLevels: [] });
+    assertDeepEqual(buildGroups([row(null, ref('g')), row(ref('a'))], () => R).groups.map((g) => g.col), ['A']);
+    assertDeepEqual(buildGroups([row(null)], () => R), { groups: [], omitted: [], noLevels: [] });
+    assertDeepEqual(buildGroups([], () => R), { groups: [], omitted: [], noLevels: [] });
   });
 
   test('mit Gruppe: Reihenfolge des ersten Auftretens, Stufe mit < 2 Werten fällt mit Namen weg', () => {
-    const out = buildGroups([row(ref('a'), ref('g'))], R);
+    const out = buildGroups([row(ref('a'), ref('g'))], () => R);
     assertDeepEqual(out, { groups: [
       { col: 'A', level: 'x', values: [1, 3, 6] },
       { col: 'A', level: 'y', values: [2, 4] },
@@ -57,15 +57,15 @@ suite('probability-plot: Reihenbau', () => {
   });
 
   test('mit Gruppe: die kürzere Spalte bestimmt die Länge, null und leerer Text fallen heraus', () => {
-    assertDeepEqual(buildGroups([row(ref('a'), ref('gs'))], R).groups, [{ col: 'A', level: 'x', values: [1, 3] }]);
-    assertDeepEqual(buildGroups([row(ref('a'), ref('gn'))], R).groups, [{ col: 'A', level: 'p', values: [3, 4] }]);
+    assertDeepEqual(buildGroups([row(ref('a'), ref('gs'))], () => R).groups, [{ col: 'A', level: 'x', values: [1, 3] }]);
+    assertDeepEqual(buildGroups([row(ref('a'), ref('gn'))], () => R).groups, [{ col: 'A', level: 'p', values: [3, 4] }]);
   });
 
   test('a group column without values leaves out only its series', () => {
-    const out = buildGroups([row(ref('a')), row(ref('a'), ref('ge')), row(ref('b'), ref('gone'))], R);
+    const out = buildGroups([row(ref('a')), row(ref('a'), ref('ge')), row(ref('b'), ref('gone'))], () => R);
     assertDeepEqual(out.groups.map((g) => g.col), ['A']);
     assertDeepEqual(out.noLevels, ['A', 'B']);
-    assertDeepEqual(buildGroups([row(ref('one'), ref('g'))], R), { groups: [], omitted: ['Eins — x'], noLevels: [] });
+    assertDeepEqual(buildGroups([row(ref('one'), ref('g'))], () => R), { groups: [], omitted: ['Eins — x'], noLevels: [] });
   });
 
   test('Name: Spalte, mit Gruppe „Spalte — Stufe“', () => {
@@ -75,10 +75,10 @@ suite('probability-plot: Reihenbau', () => {
 
   test('buildSeries: Name, Werte, sichtbar, ohne Farbe; legacySeries je Index samt name', () => {
     const datasets = [row(ref('a'), ref('g')), row(ref('b'))];
-    const plainOut = buildSeries({ datasets, legacySeries: [] }, R);
+    const plainOut = buildSeries({ datasets, legacySeries: [] }, () => R);
     assertDeepEqual(plainOut.series.map((s) => Object.keys(s).sort()), [['name', 'values', 'visible'], ['name', 'values', 'visible'], ['name', 'values', 'visible']]);
     assertDeepEqual(plainOut.series.map((s) => s.name), ['A — x', 'A — y', 'B']);
-    const out = buildSeries({ datasets, legacySeries: [{ name: 'Linie Eins', color: '#aa3355' }, {}, { visible: false, lineColor: '#336699' }, { name: 'zu viel' }] }, R);
+    const out = buildSeries({ datasets, legacySeries: [{ name: 'Linie Eins', color: '#aa3355' }, {}, { visible: false, lineColor: '#336699' }, { name: 'zu viel' }] }, () => R);
     assertDeepEqual(out.series.map(({ values: _values, ...s }) => s), [
       { name: 'Linie Eins', visible: true, color: '#aa3355' },
       { name: 'A — y', visible: true },
@@ -87,7 +87,7 @@ suite('probability-plot: Reihenbau', () => {
   });
 
   test('buildSeries: a short series is missing, the saved settings stay with their series', () => {
-    const out = buildSeries({ datasets: [row(ref('one')), row(ref('a'))], legacySeries: [{ name: 'Erste' }, { name: 'Zweite', color: '#aa3355' }] }, R);
+    const out = buildSeries({ datasets: [row(ref('one')), row(ref('a'))], legacySeries: [{ name: 'Erste' }, { name: 'Zweite', color: '#aa3355' }] }, () => R);
     assertDeepEqual(out.series.map((s) => [s.name, s.color]), [['Zweite', '#aa3355']]);
     assertDeepEqual(out.omitted, ['Eins']);
   });
@@ -97,20 +97,20 @@ suite('probability-plot: series keys from row ids', () => {
   const keys = (out) => out.series.map((s) => s.key);
   const idRow = (id, valueRef, groupRef = null) => ({ id, valueRef, groupRef });
   test('a row with an id keys its series with the id', () => {
-    assertDeepEqual(keys(buildSeries({ datasets: [idRow('r1', ref('a'))], legacySeries: [] }, R)), ['r1']);
+    assertDeepEqual(keys(buildSeries({ datasets: [idRow('r1', ref('a'))], legacySeries: [] }, () => R)), ['r1']);
   });
   test('a group split keys each level series with id|level', () => {
-    assertDeepEqual(keys(buildSeries({ datasets: [idRow('r1', ref('a'), ref('g'))], legacySeries: [] }, R)), ['r1|x', 'r1|y']);
+    assertDeepEqual(keys(buildSeries({ datasets: [idRow('r1', ref('a'), ref('g'))], legacySeries: [] }, () => R)), ['r1|x', 'r1|y']);
   });
   test('the same column in two rows gives two keys', () => {
-    assertDeepEqual(keys(buildSeries({ datasets: [idRow('r1', ref('a')), idRow('r2', ref('a'))], legacySeries: [] }, R)), ['r1', 'r2']);
+    assertDeepEqual(keys(buildSeries({ datasets: [idRow('r1', ref('a')), idRow('r2', ref('a'))], legacySeries: [] }, () => R)), ['r1', 'r2']);
   });
   test('a renamed level gets a new key, the other levels keep theirs', () => {
     const renamed = reader({ ...COLS, g: { name: 'G', values: ['x', 'q', 'x', 'q', 'z', 'x'] } });
-    assertDeepEqual(keys(buildSeries({ datasets: [idRow('r1', ref('a'), ref('g'))], legacySeries: [] }, renamed)), ['r1|x', 'r1|q']);
+    assertDeepEqual(keys(buildSeries({ datasets: [idRow('r1', ref('a'), ref('g'))], legacySeries: [] }, () => renamed)), ['r1|x', 'r1|q']);
   });
   test('a row without an id gives no key', () => {
-    const out = buildSeries({ datasets: [row(ref('a')), row(ref('a'), ref('g'))], legacySeries: [] }, R);
+    const out = buildSeries({ datasets: [row(ref('a')), row(ref('a'), ref('g'))], legacySeries: [] }, () => R);
     assertDeepEqual(out.series.map((s) => 'key' in s), [false, false, false]);
   });
 });

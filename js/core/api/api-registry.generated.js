@@ -9428,6 +9428,11 @@ export const API_REGISTRY = {
           ]
         }
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "chart": {
         "type": SETTINGS_TYPE_5,
         "help": "",
@@ -9437,6 +9442,12 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_5
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "stats": {
         "type": "object|null",
@@ -9553,6 +9564,7 @@ export const API_REGISTRY = {
     ],
     "settable": [
       "datasets",
+      "includeTotals",
       "chart"
     ],
     "invariants": []
@@ -15683,6 +15695,11 @@ export const API_REGISTRY = {
           ]
         }
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "confLevel": {
         "type": "number",
         "help": "",
@@ -15697,6 +15714,12 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_9
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "stats": {
         "type": "object|null",
@@ -15818,6 +15841,7 @@ export const API_REGISTRY = {
     ],
     "settable": [
       "datasets",
+      "includeTotals",
       "confLevel",
       "chart"
     ],
@@ -17886,6 +17910,11 @@ export const API_REGISTRY = {
           ]
         }
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "binMode": {
         "type": "'auto'|'manual'",
         "help": "",
@@ -17911,6 +17940,12 @@ export const API_REGISTRY = {
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_3
       },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
       "stats": {
         "type": "object|null",
         "help": "",
@@ -17932,6 +17967,7 @@ export const API_REGISTRY = {
     ],
     "settable": [
       "datasets",
+      "includeTotals",
       "binMode",
       "binWidth",
       "confLevel",
@@ -18854,6 +18890,11 @@ export const API_REGISTRY = {
           ]
         }
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "confLevel": {
         "type": "number",
         "help": "",
@@ -18868,6 +18909,12 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_13
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "stats": {
         "type": "object|null",
@@ -18989,6 +19036,7 @@ export const API_REGISTRY = {
     ],
     "settable": [
       "datasets",
+      "includeTotals",
       "confLevel",
       "chart"
     ],
@@ -27029,6 +27077,11 @@ export const API_REGISTRY = {
           ]
         }
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "chart": {
         "type": SETTINGS_TYPE_10,
         "help": "",
@@ -27038,6 +27091,12 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_8
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "stats": {
         "type": "object|null",
@@ -27176,6 +27235,7 @@ export const API_REGISTRY = {
     ],
     "settable": [
       "datasets",
+      "includeTotals",
       "chart"
     ],
     "invariants": []

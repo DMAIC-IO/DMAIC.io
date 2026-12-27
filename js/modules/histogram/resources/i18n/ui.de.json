@@ -22,5 +22,8 @@
   "yLabel": "Häufigkeit",
   "invariants": {
     "binWidthOnlyManual": "Die Klassenbreite gilt nur bei manueller Einteilung."
-  }
+  },
+  "includeTotals": "Summenzeile mitrechnen",
+  "totalsIncluded": "Die Summenzeile der verknüpften Tabelle zählt hier wie ein Messwert mit. Ohne sie ändern sich Diagramm und Kennzahlen.",
+  "totalsLeftOut": "Die Summenzeile der verknüpften Tabelle ist nicht mitgerechnet."
 }

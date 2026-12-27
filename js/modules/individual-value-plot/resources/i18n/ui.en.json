@@ -10,5 +10,8 @@
   "placeholderText": "Select data sources to create the individual value plot.",
   "chartTitle": "Individual Value Plot",
   "yLabel": "Value",
-  "errTooFew": "Not plotted, no valid values: {names}"
+  "errTooFew": "Not plotted, no valid values: {names}",
+  "includeTotals": "Include the total row",
+  "totalsIncluded": "The total row of the linked table counts here like a measured value. Without it the chart and its figures change.",
+  "totalsLeftOut": "The total row of the linked table is not included."
 }

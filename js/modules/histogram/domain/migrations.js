@@ -2,6 +2,7 @@
  * D.Mike — Histogramm: Migrationen. Rein.
  */
 import { checkValue } from '../../../core/model.js';
+import { keepIncludedTotals } from '../../../core/include-totals.js';
 import histogramChart from '../../../widgets/histogram-chart/schema.js';
 
 const BIN_MODES_0 = ['auto', 'manual'];
@@ -69,6 +70,7 @@ const idOf = (d) => (typeof d?.id === 'string' && d.id !== '' ? { id: d.id } : {
  */
 export function from0(json) {
   const out = {};
+  if (typeof json.includeTotals === 'boolean') out.includeTotals = json.includeTotals;
   const rows = Array.isArray(json.datasets)
     ? json.datasets.map((d) => ({ valueRef: refOrNull(d?.valueRef), groupRef: refOrNull(d?.groupRef), ...idOf(d) }))
     : (Array.isArray(json.seriesRefs) ? json.seriesRefs.map(refOrNull).filter(Boolean).map((valueRef) => ({ valueRef, groupRef: null })) : null);
@@ -112,3 +114,11 @@ export function from0(json) {
 export function rowIdsOptional(json) {
   return json;
 }
+
+/**
+ * '2.1→2.2': `includeTotals` is new; a chart with a chosen column goes on
+ * counting the total rows of linked tables, so nothing in it changes.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export const from2_1 = (json) => keepIncludedTotals(json, (json.datasets ?? []).flatMap((/** @type {any} */ d) => [d?.valueRef, d?.groupRef]));

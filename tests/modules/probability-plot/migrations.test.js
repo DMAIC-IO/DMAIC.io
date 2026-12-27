@@ -80,6 +80,7 @@ suite('probability-plot: Migration', () => {
     // What the chart suggestion stored in a new instance up to 2.15.0; projects may hold it unopened.
     const m = State.fromJSON({ columnRef: ref('a') });
     assertDeepEqual(plain(m.datasets), [row(ref('a'))]);
+    assertEqual(m.includeTotals, true, 'counts as existing');
     assertEqual(m.confLevel, 95);
     assertEqual(m.showStats, true);
     assertDeepEqual(plain(m.chart), {});

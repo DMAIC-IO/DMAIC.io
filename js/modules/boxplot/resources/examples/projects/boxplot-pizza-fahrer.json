@@ -1,5 +1,6 @@
 {
-  "_schema": { "version": "1.0" },
+  "_schema": { "version": "1.2" },
+  "includeTotals": false,
   "datasets": [
     { "value": { "instanceId": "__source__", "sheetId": "sheet-pizza-fahrer", "columnId": "c-fahrer-a" }, "group": null },
     { "value": { "instanceId": "__source__", "sheetId": "sheet-pizza-fahrer", "columnId": "c-fahrer-b" }, "group": null },

@@ -13,5 +13,8 @@
   "xLabel": "Value",
   "yLabel": "Probability",
   "errNoGroupLevels": "Not plotted, the grouping column has no valid values: {names}",
-  "errTooFew": "Not plotted, fewer than 2 values: {names}"
+  "errTooFew": "Not plotted, fewer than 2 values: {names}",
+  "includeTotals": "Include the total row",
+  "totalsIncluded": "The total row of the linked table counts here like a measured value. Without it the chart and its figures change.",
+  "totalsLeftOut": "The total row of the linked table is not included."
 }

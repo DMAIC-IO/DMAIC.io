@@ -7,7 +7,7 @@
  */
 import { createModule } from '../../../core/template-module.js';
 import { CHART_COLORS } from '../../../core/chart/chart-colors.js';
-import { sourceColumns } from '../../../core/source-columns.js';
+import { rowReader } from '../../../core/value-groups.js';
 import { nameList } from '../../../core/name-list.js';
 import { applyEdits } from '../../../widgets/chart-edits.js';
 import probabilityPlotChart from '../../../widgets/probability-plot-chart/schema.js';
@@ -49,7 +49,7 @@ export default createModule({
       computed: {
         /** Reihen mit den Einstellungen alter Stände, dazu die Namen der nicht gezeichneten. */
         series() {
-          return buildSeries(this.model, sourceColumns(ctx.source));
+          return buildSeries(this.model, rowReader(this.model, ctx.source));
         },
         /** Reihen nach den Editor-Einstellungen; leer, solange es keine gibt. */
         shown() {
