@@ -1,10 +1,10 @@
 /**
- * Test-Helfer: der Arbeitsblatt-Leser der Fassade (`registerWorksheetReader`)
+ * Test-Helfer: der Arbeitsblatt-Leser (`registerReader`)
  * für Unit-Tests, die nur einen `stateManager` mit gespeichertem Stand haben.
  * Liest wie `readSync` auf ein geladenes Arbeitsblatt: reine Projektion des
  * gespeicherten Stands (`readWorksheetState`). Nur für Tests.
  */
-import { registerWorksheetReader } from '../../js/core/worksheet-columns.js';
+import { registerReader } from '../../js/core/source-reader.js';
 import { readWorksheetState } from './legacy-worksheet-read.js';
 
 /**
@@ -28,7 +28,7 @@ function inProject(sm, id) {
  * @returns {void}
  */
 export function useStoredWorksheetReader(sm) {
-  registerWorksheetReader(sm, (id, options) => {
+  registerReader(sm, (id, options) => {
     if (!inProject(sm, id)) {
       const err = new Error(`unknown_instance: ${id}`);
       err.code = 'unknown_instance';

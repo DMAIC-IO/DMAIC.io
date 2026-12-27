@@ -165,11 +165,11 @@ export async function startApp({ createExtensions, registerOfflineWorker = true 
     stateManager, moduleRegistry, workspace, eventBus,
     createSource: () => createSource(stateManager), i18n,
   });
-  // Der Leser `Source` (derived, ctx.source, Kacheln, Altleser über worksheet-columns) liest über readSync;
+  // Der Leser `Source` (derived, ctx.source, Kacheln, Spaltenwähler) liest über readSync;
   // `ensureLoaded` lädt über `load` das Modul einer Instanz nach (Kacheln, Dashboard).
   registerReader(stateManager, instances.readSync, instances.load);
   // So früh wie möglich, noch vor dem ersten Mount: bis der Arbeitsblatt-Code
-  // geladen ist, liefert die Fassade `null` (`not_loaded`). Nicht abwarten —
+  // geladen ist, liefert das Lesen `null` (`not_loaded`). Nicht abwarten —
   // der Start (und der E2E-Griff) darf nicht auf diesen Chunk warten.
   void worksheetPreload.init({ moduleRegistry, eventBus, stateManager });
   workspace.setInstances(instances);

@@ -5,7 +5,7 @@
  * `phaseAchievementHistory`. The history stays the source of truth; the
  * sheet is found by its column metas (`managedBy: 'zeg'`), never by name.
  *
- * Reads go through the worksheet facade (`readWorksheet`). Writes go only
+ * Reads go through `readWorksheet`. Writes go only
  * through the api surface as a kernel service
  * (`workspace.interactAsKernel`, stack from `planZegStack`): the worksheet's
  * model commands run without mounting it, so a pencil edit never switches
@@ -13,7 +13,7 @@
  */
 
 import { getPhaseIds } from '../cycles/cycles.js';
-import { readWorksheet } from '../worksheet-columns.js';
+import { readWorksheet } from '../source-reader.js';
 import { worksheetWrite, completeStack, loadUnreadableWorksheets } from '../worksheet-write.js';
 import {
   isZegColumn, rowsToHistory, readRows, historyToRows, buildSheetState, planZegStack,
@@ -74,8 +74,8 @@ function serial(stateManager, fn) {
 
 /**
  * Locate the ZEG sheet: first worksheet sheet holding a ZEG column. Reads
- * the column heads through the worksheet facade (`readWorksheet`); a
- * worksheet the facade cannot read yet (module not loaded) is skipped —
+ * the column heads through `readWorksheet`; a
+ * worksheet that cannot be read yet (module not loaded) is skipped —
  * writers use `locateZegSheet`, which loads the code first.
  * @param {object} stateManager
  * @returns {{instanceId: string, sheetId: string}|null}
@@ -94,7 +94,7 @@ export function findZegSheet(stateManager) {
 /**
  * `findZegSheet` after loading the worksheet code, so an existing ZEG sheet
  * is never missed (and never created a second time) just because the
- * facade answered `not_loaded`.
+ * read answered `not_loaded`.
  * @param {ZegCtx} ctx
  * @returns {Promise<{instanceId: string, sheetId: string}|null>}
  */
@@ -227,7 +227,7 @@ export function ensureZegSheet(ctx) {
 /**
  * Write the ZEG sheet of `instanceId` back into the history. Idempotent: a
  * sheet built from the history reads back to the same history. Reads through
- * the worksheet facade.
+ * `readWorksheet`.
  * @param {{stateManager: object, eventBus: object}} ctx
  * @param {string} instanceId
  * @returns {string[]} phases whose history changed

@@ -6,7 +6,7 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, afterEach } from '../test-utils.js';
 import { ColumnPicker } from '../../js/ui/column-picker.js';
-import { registerWorksheetReader } from '../../js/core/worksheet-columns.js';
+import { registerReader } from '../../js/core/source-reader.js';
 import { readWorksheetState } from '../helpers/legacy-worksheet-read.js';
 
 const REF_A = { instanceId: 'ws-1', sheetId: 's1', columnId: 'a' };
@@ -30,7 +30,7 @@ function makeContext() {
     },
     getModuleState: (id) => (id === 'ws-1' ? ws : null),
   };
-  registerWorksheetReader(stateManager, (id, options) => {
+  registerReader(stateManager, (id, options) => {
     if (!state.loaded) throw Object.assign(new Error('not_loaded'), { code: 'not_loaded' });
     return readWorksheetState(stateManager.getModuleState(id), options);
   });

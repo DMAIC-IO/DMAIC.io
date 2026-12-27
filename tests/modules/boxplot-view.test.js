@@ -9,7 +9,7 @@ import { suite, test, assertEqual, assertTrue, assertDeepEqual, settle } from '.
 import Alpine from '../../vendor/alpinejs/csp.js';
 import mod from '../../js/modules/boxplot/viewmodel/viewmodel.js';
 import { State } from '../../js/modules/boxplot/domain/model.js';
-import { installWorksheetRevisions } from '../../js/core/worksheet-data.js';
+import { installWorksheetRevisions } from '../../js/core/source.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
 import { registerWidgetDirective } from '../../js/core/widget-directive.js';
 import { WIDGETS } from '../../js/widgets/registry.js';

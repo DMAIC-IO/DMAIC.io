@@ -11,7 +11,7 @@ import shortRun from '../../js/modules/short-run-chart/viewmodel/viewmodel.js';
 import timeWeighted from '../../js/modules/time-weighted-chart/viewmodel/viewmodel.js';
 import multivariate from '../../js/modules/multivariate-control-chart/viewmodel/viewmodel.js';
 import transformed from '../../js/modules/transformed-imr-chart/viewmodel/viewmodel.js';
-import { installWorksheetRevisions } from '../../js/core/worksheet-data.js';
+import { installWorksheetRevisions } from '../../js/core/source.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
 import { registerWidgetDirective } from '../../js/core/widget-directive.js';
 import { registerCommandDirectives } from '../../js/core/command-directives.js';

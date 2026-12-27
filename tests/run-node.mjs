@@ -201,7 +201,7 @@ const SKIP = new Set([
   'core/template-module.test.js',
   'core/value-channel.test.js',
   'core/widget-directive.test.js',
-  'core/worksheet-data.test.js',
+  'core/source-reactivity.test.js',
   'core/source.test.js',
   'core/workspace-detached.test.js',
   'modules/attribute-control-chart-view.test.js',

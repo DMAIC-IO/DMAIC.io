@@ -3,7 +3,7 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, afterEach } from '../test-utils.js';
 import { DatasetPicker } from '../../js/ui/dataset-picker.js';
-import { registerWorksheetReader } from '../../js/core/worksheet-columns.js';
+import { registerReader } from '../../js/core/source-reader.js';
 import { readWorksheetState } from '../helpers/legacy-worksheet-read.js';
 
 function makeContext() {
@@ -19,7 +19,7 @@ function makeContext() {
     },
     getModuleState: (id) => (id === 'ws-1' ? ws : null),
   };
-  registerWorksheetReader(stateManager, (id, options) => readWorksheetState(stateManager.getModuleState(id), options));
+  registerReader(stateManager, (id, options) => readWorksheetState(stateManager.getModuleState(id), options));
   return {
     stateManager,
     eventBus: { on() {}, off() {} },

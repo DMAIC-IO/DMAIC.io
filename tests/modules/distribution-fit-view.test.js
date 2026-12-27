@@ -13,7 +13,7 @@ import mod from '../../js/modules/distribution-fit/viewmodel/viewmodel.js';
 import { State } from '../../js/modules/distribution-fit/domain/model.js';
 import { engineRuns } from '../../js/modules/distribution-fit/domain/analyze.js';
 import { setFields } from '../../js/core/model.js';
-import { installWorksheetRevisions } from '../../js/core/worksheet-data.js';
+import { installWorksheetRevisions } from '../../js/core/source.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
 import { registerWidgetDirective } from '../../js/core/widget-directive.js';
 import { WIDGETS } from '../../js/widgets/registry.js';

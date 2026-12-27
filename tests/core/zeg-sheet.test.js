@@ -12,7 +12,7 @@ import {
   findZegSheet, ensureZegSheet, syncSheetToHistory, writeHistoryToSheet, installZegSheetSync,
 } from '../../js/core/zeg-sheet/zeg-sheet.js';
 import { DATE_REF, buildSheetState } from '../../js/core/zeg-sheet/zeg-sheet-model.js';
-import { registerWorksheetReader } from '../../js/core/worksheet-columns.js';
+import { registerReader } from '../../js/core/source-reader.js';
 import { WorksheetModel } from '../../js/modules/worksheet/domain/model.js';
 import { readWorksheetState } from '../helpers/legacy-worksheet-read.js';
 import { fakeKernelSurface } from '../helpers/kernel-surface.js';
@@ -50,8 +50,8 @@ function makeCtx({ cycle = 'dmaic', history = {}, completed = false } = {}) {
   };
   const i18n = { t: (k) => ({ 'dashboard.zegSheet.name': 'Zielerreichungsgrad', 'dashboard.zegSheet.date': 'Datum', 'worksheet.defaultSheetName': 'Tabelle' }[k] ?? k.split('.').pop()) };
 
-  // Fassade: wie `readSync`; solange `fx.loaded` falsch ist, wie ein noch nicht geladener Code.
-  registerWorksheetReader(stateManager, (id, options) => {
+  // Leser: wie `readSync`; solange `fx.loaded` falsch ist, wie ein noch nicht geladener Code.
+  registerReader(stateManager, (id, options) => {
     if (!fx.loaded) throw Object.assign(new Error('not_loaded'), { code: 'not_loaded' });
     if (!stateManager.listInstances('worksheet').some(i => i.instanceId === id)) {
       throw Object.assign(new Error('unknown_instance'), { code: 'unknown_instance' });

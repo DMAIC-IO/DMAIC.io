@@ -19,7 +19,7 @@ import { registerWidgetDirective } from '../../js/core/widget-directive.js';
 import { registerAsyncTaskDirectives } from '../../js/core/async-task-directives.js';
 import { WIDGETS } from '../../js/widgets/registry.js';
 import { WIDGET_I18N } from '../widget-i18n.js';
-import { installWorksheetRevisions } from '../../js/core/worksheet-data.js';
+import { installWorksheetRevisions } from '../../js/core/source.js';
 import { setFields } from '../../js/core/model.js';
 import { adoptProjectModels } from '../../js/core/project-models.js';
 import { withStoredWorksheetReader } from '../helpers/worksheet-reader.js';

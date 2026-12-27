@@ -15,7 +15,7 @@ import { snapshotOf } from '../../../js/modules/doe-planner/domain/experiment.js
 import { registerFieldDirective } from '../../../js/core/field-directive.js';
 import { registerCommandDirectives } from '../../../js/core/command-directives.js';
 import { registerWidgetDirective } from '../../../js/core/widget-directive.js';
-import { installWorksheetRevisions } from '../../../js/core/worksheet-data.js';
+import { installWorksheetRevisions } from '../../../js/core/source.js';
 import { buildInitialWorksheetState } from '../../../js/core/worksheet-sheets.js';
 import { WIDGETS } from '../../../js/widgets/registry.js';
 import { WIDGET_I18N } from '../../widget-i18n.js';

@@ -7,7 +7,7 @@
  * summary. No DOM, no i18n lookups — testable in node.
  */
 
-import { coerceNumeric } from '../../../core/worksheet-columns.js';
+import { coerceNumeric } from '../../../core/coerce-numeric.js';
 import { summarizeBins } from '../../../engines/resampling-engine.js';
 import { STATS_BY_MODE, SEED_MAX } from './constants.js';
 import { parseDecimalInput } from '../../../core/parse-decimal.js';

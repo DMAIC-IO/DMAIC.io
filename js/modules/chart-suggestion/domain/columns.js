@@ -5,8 +5,7 @@
  * Spaltenliste samt Bezugsprüfung und gezeigter Wahl.
  */
 import { CHART_COLORS } from '../../../core/chart/chart-colors.js';
-import { refToKey } from '../../../core/worksheet-columns.js';
-import { readColumn, columnLabel } from '../../../core/source-columns.js';
+import { readColumn, columnLabel, refToKey } from '../../../core/source-columns.js';
 import { parseNumber } from '../../../core/number-format.js';
 import { requireKnownId } from '../../../core/api/api-argcheck.js';
 

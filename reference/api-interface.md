@@ -772,16 +772,16 @@ Fehlercodes (`err.code`):
 | `not_loaded` | der Code des Moduls ist (noch) nicht geladen — „weiß ich nicht", nicht „gibt es nicht" |
 | `async_read` | das eingehängte Viewmodel liest nur asynchron |
 
-Die Arbeitsblatt-Fassade (`ctx.data`, `resolveColumnRef`, `discoverColumns`,
-`readWorksheet` in `core/worksheet-columns.js`) liest über `readSync` und
-macht aus **jedem** Fehler `null` bzw. `[]`. Das Vorladen
+Die Leser außerhalb der Module (`readWorksheet` in `core/source-reader.js`,
+`discoverColumns` in `ui/column-picker.js`) lesen über `readSync` und
+machen aus **jedem** Fehler `null` bzw. `[]`. Das Vorladen
 (`js/startup/worksheet-preload.js`, gestartet in `app.js` vor dem ersten
 Mount) lädt den Arbeitsblatt-Code und meldet danach je Instanz
 `worksheet:dataChanged` mit `reason: 'preload'` (Daten unverändert, nur jetzt
 lesbar). **Bereitschaft:** `worksheetReadable(stateManager, instanceId)` ist
 `false` genau dann, wenn `readSync` `not_loaded` meldet;
 `worksheetsReadable(stateManager)` prüft alle Arbeitsblätter des Projekts
-(ohne Arbeitsblatt `true`). Wer aus einem leeren Ergebnis der Fassade
+(ohne Arbeitsblatt `true`). Wer aus einem leeren Leseergebnis
 **schreibt** — eine gespeicherte Spaltenauswahl verwerfen, ein Datenblatt neu
 anlegen statt ersetzen —, fragt vorher dort: `ColumnPicker.refresh` zeichnet
 im Vorladefenster nur und verwirft nichts; `commitWorksheetWrite` lädt vor dem

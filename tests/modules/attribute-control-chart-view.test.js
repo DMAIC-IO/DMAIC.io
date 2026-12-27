@@ -8,7 +8,7 @@ import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../test-u
 import Alpine from '../../vendor/alpinejs/csp.js';
 import { ATTRIBUTE_CHART_TYPES } from '../../js/engines/attribute-control-chart-engine.js';
 import mod from '../../js/modules/attribute-control-chart/viewmodel/viewmodel.js';
-import { installWorksheetRevisions } from '../../js/core/worksheet-data.js';
+import { installWorksheetRevisions } from '../../js/core/source.js';
 import { registerWidgetDirective } from '../../js/core/widget-directive.js';
 import { WIDGETS } from '../../js/widgets/registry.js';
 import { checkValue } from '../../js/core/model.js';

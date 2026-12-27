@@ -3,11 +3,12 @@
  *
  * Alpine-freier Teil des Lesers `Source` (`core/source.js`): die Registrierung
  * des Lesers je `stateManager`, der Abhängigkeits-Haken und `createSource`.
- * Er ist von `source.js` getrennt, damit die DOM-freien Unit-Tests der Fassade
- * (`worksheet-columns.js`) in Node laufen, ohne Alpine zu laden. Die reaktiven
+ * Er ist von `source.js` getrennt, damit der Kern (`worksheet-write.js`,
+ * `table-link/`, …) und seine DOM-freien Unit-Tests in Node laufen, ohne Alpine zu laden. Die reaktiven
  * Zähler und den Haken setzt `source.js` beim Import; ohne diesen Import
  * (etwa in Node-Tests) bleibt der Haken `null`, und der Leser ist nicht reaktiv.
- * Produktivcode importiert `registerReader`/`createSource` aus `core/source.js`.
+ * Produktivcode importiert `registerReader`/`createSource` aus `core/source.js`;
+ * `readWorksheet`, `worksheetReadable` und `worksheetsReadable` kommen von hier.
  */
 
 /**
@@ -160,4 +161,66 @@ export function deferredSource(stateManager) {
     list: (opts) => get().list(opts),
     ensureLoaded: async (instanceId) => get().ensureLoaded(instanceId),
   });
+}
+
+/**
+ * Ein Arbeitsblatt über den registrierten Leser lesen (Form von `read`, P3).
+ * Jeder Fehler des Lesers (`not_loaded`, unbekannte Instanz, Blatt oder
+ * Spalte) ergibt `null`.
+ * @param {object} stateManager
+ * @param {string} instanceId
+ * @param {object} [options]  Leseoptionen (`sheetId`, `columns`, `fields`, …)
+ * @returns {object|null}
+ * @throws {Error} `worksheet reader not registered` — Programmierfehler, soll laut sein
+ */
+export function readWorksheet(stateManager, instanceId, options) {
+  const src = createSource(stateManager);
+  try {
+    return src.read(instanceId, options) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Der billigste Lesevorgang: keine Spalten, keine Zeilen, nur Blattliste und `rowCount`. */
+const PROBE = Object.freeze({ columns: Object.freeze([]) });
+
+/**
+ * Ist ein leeres Leseergebnis für diese Instanz verlässlich? `false` genau
+ * dann, wenn der Leser `not_loaded` meldet: der Code des Arbeitsblatts ist
+ * (noch) nicht geladen, etwa im Vorladefenster nach dem Neuladen oder nach
+ * einem gescheiterten Laden. Dann heißt `null`/`[]` „weiß ich
+ * nicht", nicht „gibt es nicht". Wer aus einem leeren Ergebnis etwas
+ * schreibt (eine Auswahl verwerfen, ein neues Blatt anlegen), fragt vorher
+ * hier. Eine unbekannte Instanz ist lesbar: ihr `null` ist verlässlich.
+ * @param {object} stateManager
+ * @param {string} instanceId
+ * @returns {boolean}
+ * @throws {Error} `worksheet reader not registered`
+ */
+export function worksheetReadable(stateManager, instanceId) {
+  const src = createSource(stateManager);
+  try {
+    src.read(instanceId, PROBE);
+    return true;
+  } catch (err) {
+    return err?.code !== 'not_loaded';
+  }
+}
+
+/**
+ * Sind alle Arbeitsblätter des Projekts lesbar (`worksheetReadable`)? Ohne
+ * Arbeitsblatt `true`. Für Leser über alle Blätter (`discoverColumns`,
+ * `ColumnPicker`). Reaktiv wie `discoverColumns` (`'#list'`): nach dem
+ * Vorladen rechnet ein `computed` neu.
+ * @param {{ get: (path: string) => any }} stateManager
+ * @returns {boolean}
+ * @throws {Error} `worksheet reader not registered`
+ */
+export function worksheetsReadable(stateManager) {
+  const src = createSource(stateManager);
+  for (const inst of src.list()) {
+    if (inst.moduleId === 'worksheet' && !worksheetReadable(stateManager, inst.instanceId)) return false;
+  }
+  return true;
 }

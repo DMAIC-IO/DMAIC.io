@@ -4,7 +4,7 @@
  * DOM-free helpers for creating worksheets from outside the worksheet module:
  * a collision-free sheet name and the initial worksheet state.
  */
-import { readWorksheet } from './worksheet-columns.js';
+import { readWorksheet } from './source-reader.js';
 
 /**
  * Generate a unique sheet name by appending a number if necessary.

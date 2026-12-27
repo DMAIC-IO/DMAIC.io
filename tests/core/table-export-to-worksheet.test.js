@@ -8,7 +8,7 @@ import { createCoreTasks } from '../../js/core/core-tasks.js';
 import { createTableToWorksheetTask } from '../../js/core/table-export/to-worksheet.js';
 import { createReactivity } from './fake-reactivity.js';
 import { useStoredWorksheetReader } from '../helpers/worksheet-reader.js';
-import { registerWorksheetReader } from '../../js/core/worksheet-columns.js';
+import { registerReader } from '../../js/core/source-reader.js';
 
 const DESCRIPTOR = {
   title: 'Statistik',
@@ -131,7 +131,7 @@ suite('table-export-to-worksheet', () => {
     const reads = [];
     let loaded = false;
     const stateManager = fakeStore();
-    registerWorksheetReader(stateManager, () => {
+    registerReader(stateManager, () => {
       if (!loaded) throw Object.assign(new Error('not_loaded'), { code: 'not_loaded' });
       return { sheets: [] };
     });

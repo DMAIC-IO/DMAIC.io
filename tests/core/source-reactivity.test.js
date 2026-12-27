@@ -1,12 +1,11 @@
 /**
- * Reaktiver Lesezugriff auf Arbeitsblätter (Zähler in core/source.js, re-exportiert von core/worksheet-data.js) — im Browser (Alpine).
+ * Reaktiver Lesezugriff auf Arbeitsblätter (Zähler in core/source.js) — im Browser (Alpine).
  */
 import Alpine from '../../vendor/alpinejs/csp.js';
 import { suite, test, assertEqual, assertDeepEqual } from '../test-utils.js';
-import { installWorksheetRevisions, bumpWorksheetRevisions } from '../../js/core/worksheet-data.js';
-import { deferredSource } from '../../js/core/source-reader.js';
+import { installWorksheetRevisions, bumpWorksheetRevisions } from '../../js/core/source.js';
+import { deferredSource, registerReader } from '../../js/core/source-reader.js';
 import { readColumn, columnValues, numericValues, readSheet, readSheets, columnOptions } from '../../js/core/source-columns.js';
-import { registerWorksheetReader } from '../../js/core/worksheet-columns.js';
 import { readWorksheetState } from '../helpers/legacy-worksheet-read.js';
 import { useStoredWorksheetReader } from '../helpers/worksheet-reader.js';
 
@@ -201,7 +200,7 @@ suite('Leser Source über den Leser (readSync)', () => {
       getModuleState: () => { throw new Error('getModuleState must not be called'); },
       get: (p) => (p === 'phases' ? { data: [{ instanceId: 'wsL', moduleId: 'worksheet' }] } : p === 'phases.data' ? [{ instanceId: 'wsL', moduleId: 'worksheet' }] : undefined),
     };
-    registerWorksheetReader(sm, (id, o) => readWorksheetState(stored[id], o));
+    registerReader(sm, (id, o) => readWorksheetState(stored[id], o));
     const src = deferredSource(sm);
     const ref = { instanceId: 'wsL', sheetId: 's1', columnId: 'c1' };
     assertDeepEqual(numericValues(columnValues(src, ref)), [1, 2.5]);
@@ -222,7 +221,7 @@ suite('Leser Source über den Leser (readSync)', () => {
       { id: 'c1', name: 'A', type: 'numeric', values: [4, 5] }] } }] } };
     let ready = false;
     const sm = { getModuleState: () => { throw new Error('getModuleState must not be called'); }, get: () => undefined };
-    registerWorksheetReader(sm, (id, o) => {
+    registerReader(sm, (id, o) => {
       if (!ready) { const e = new Error('not_loaded'); e.code = 'not_loaded'; throw e; }
       return readWorksheetState(stored[id], o);
     });
@@ -248,7 +247,7 @@ suite('Leser Source: Leser', () => {
     const src = deferredSource(sm);
     const ref = { instanceId: 'ws1', sheetId: 's1', columnId: 'c1' };
     assertDeepEqual(columnValues(src, ref), [1, 2]);
-    registerWorksheetReader(sm, (id, o) => readWorksheetState(sheet([7]), o));
+    registerReader(sm, (id, o) => readWorksheetState(sheet([7]), o));
     assertDeepEqual(columnValues(src, ref), [7]);
   });
 });

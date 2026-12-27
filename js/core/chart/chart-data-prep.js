@@ -12,7 +12,7 @@
  *                      by the scatter-style plot models (Probability-Plot, XY-Plot)
  */
 
-import { coerceNumeric } from '../worksheet-columns.js';
+import { coerceNumeric } from '../coerce-numeric.js';
 
 /** Colours of bars, stacks and slices; the values per theme are in css/variables.css. */
 export const PALETTE = [

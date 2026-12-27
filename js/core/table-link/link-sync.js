@@ -11,7 +11,7 @@
  * the start tells which they are; that is kept in memory (`learnTotals`), also
  * in a completed project, where nothing is written.
  */
-import { readWorksheet, worksheetReadable } from '../worksheet-columns.js';
+import { readWorksheet, worksheetReadable } from '../source-reader.js';
 import { evaluateTable } from './evaluate.js';
 import { forgetTotals, learnTotals, readLink } from './link-meta.js';
 import { planLinkUpdate } from './link-plan.js';

@@ -3,7 +3,7 @@
  */
 import { suite, test, assertEqual, assertDeepEqual } from '../test-utils.js';
 import { uniqueSheetName, buildInitialWorksheetState } from '../../js/core/worksheet-sheets.js';
-import { registerWorksheetReader } from '../../js/core/worksheet-columns.js';
+import { registerReader } from '../../js/core/source-reader.js';
 import { readWorksheetState } from '../helpers/legacy-worksheet-read.js';
 
 function fakeStateManager(sheetNames) {
@@ -14,7 +14,7 @@ function fakeStateManager(sheetNames) {
     get: (p) => (p === 'phases' ? phases : phases[p.split('.')[1]]),
     getModuleState: () => { throw new Error('getModuleState must not be called'); },
   };
-  registerWorksheetReader(sm, (id, o) => {
+  registerReader(sm, (id, o) => {
     if (!modules[id]) { const e = new Error('unknown_instance'); e.code = 'unknown_instance'; throw e; }
     return readWorksheetState(modules[id], o);
   });

@@ -18,7 +18,7 @@ import mod from '../../js/modules/control-chart/viewmodel/viewmodel.js';
 import { State } from '../../js/modules/control-chart/domain/model.js';
 import { engineRuns } from '../../js/modules/control-chart/domain/analyze.js';
 import { setFields } from '../../js/core/model.js';
-import { installWorksheetRevisions } from '../../js/core/worksheet-data.js';
+import { installWorksheetRevisions } from '../../js/core/source.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
 import { registerWidgetDirective } from '../../js/core/widget-directive.js';
 import { registerCommandDirectives } from '../../js/core/command-directives.js';

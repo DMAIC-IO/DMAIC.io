@@ -32,7 +32,7 @@ import { inferRole, isRoleValidForType } from './datagrid/datagrid-roles.js';
 import { COLUMN_TYPES, DEFAULT_DECIMALS, START_ROW_COUNT } from './datagrid/datagrid-utils.js';
 import { findOwnPhase } from './instance-handoff.js';
 import { uniqueSheetName } from './worksheet-sheets.js';
-import { worksheetReadable } from './worksheet-columns.js';
+import { worksheetReadable } from './source-reader.js';
 
 /** Blatt eines neu angelegten Worksheets. */
 const NEW_SHEET_ID = 'sheet_1';

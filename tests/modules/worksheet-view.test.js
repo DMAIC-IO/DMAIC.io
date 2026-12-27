@@ -17,11 +17,10 @@ import { registerFieldDirective } from '../../js/core/field-directive.js';
 import { registerCommandDirectives } from '../../js/core/command-directives.js';
 import { registerWidgetDirective } from '../../js/core/widget-directive.js';
 import { registerFileDropDirective } from '../../js/core/file-drop-directive.js';
-import { installWorksheetRevisions } from '../../js/core/worksheet-data.js';
-import { registerWorksheetReader, resolveColumnRef } from '../../js/core/worksheet-columns.js';
+import { installWorksheetRevisions } from '../../js/core/source.js';
 import { WIDGETS } from '../../js/widgets/registry.js';
 import { WIDGET_I18N } from '../widget-i18n.js';
-import { NO_SOURCE, deferredSource } from '../../js/core/source-reader.js';
+import { NO_SOURCE, deferredSource, registerReader } from '../../js/core/source-reader.js';
 import { readColumn } from '../../js/core/source-columns.js';
 import { createApiRuntime } from '../../js/core/api/api-runtime.js';
 import { API_REGISTRY } from '../../js/core/api/api-registry.generated.js';
@@ -224,16 +223,14 @@ suite('worksheet: Viewmodel der Zielform im Browser', () => {
   test('Spalte gelöscht: columnRef eines anderen Moduls liefert über den Leser null', async () => {
     const h = await mount(twoSheets());
     // Wie readSync an einer eingehängten Instanz: der echte Lese-Haken `vm.read`.
-    registerWorksheetReader(h.stateManager, (id, options) => h.vm().read(options));
+    registerReader(h.stateManager, (id, options) => h.vm().read(options));
     const sheet = h.vm().model.sheets[0];
     const ref = { instanceId: WS, sheetId: sheet.id, columnId: sheet.columns[0].id };
     const src = deferredSource(h.stateManager);
-    assertEqual(resolveColumnRef(h.stateManager, ref)?.values.slice(0, 3).join(), '1,2,3');
     assertEqual(readColumn(src, ref).values.slice(0, 3).join(), '1,2,3');
     h.vm().model.removeColumn({ sheetId: sheet.id, columnId: ref.columnId });
     await frame();
     await flush();
-    assertEqual(resolveColumnRef(h.stateManager, ref), null);
     assertEqual(readColumn(src, ref), null);
   });
 
@@ -920,7 +917,7 @@ suite('worksheet: Viewmodel der Zielform im Browser', () => {
   // Instanz durch wie api-host.
   test('worksheet-write newSheet: neues Blatt mit genau den Spalten, ein Undo nimmt alles zurück', async () => {
     const h = await mount(twoSheets());
-    registerWorksheetReader(h.stateManager, (id, options) => h.vm().read(options));
+    registerReader(h.stateManager, (id, options) => h.vm().read(options));
     Object.assign(h.stateManager, {
       removeModuleState() {}, getModuleRevision: () => 1, getStructureRevision: () => 1, saveNow() {}, flushNow: async () => {},
     });

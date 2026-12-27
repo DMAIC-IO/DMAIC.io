@@ -7,7 +7,7 @@
 import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../test-utils.js';
 import Alpine from '../../vendor/alpinejs/csp.js';
 import mod from '../../js/modules/hypothesis-test/viewmodel/viewmodel.js';
-import { installWorksheetRevisions } from '../../js/core/worksheet-data.js';
+import { installWorksheetRevisions } from '../../js/core/source.js';
 import { registerWidgetDirective } from '../../js/core/widget-directive.js';
 import { WIDGETS } from '../../js/widgets/registry.js';
 import { checkValue } from '../../js/core/model.js';
@@ -16,22 +16,22 @@ import probabilityPlotChart from '../../js/widgets/probability-plot-chart/schema
 import histogramChart from '../../js/widgets/histogram-chart/schema.js';
 import { residualCharts } from '../../js/modules/hypothesis-test/viewmodel/present.js';
 import { WIDGET_I18N } from '../widget-i18n.js';
-import { registerWorksheetReader } from '../../js/core/worksheet-columns.js';
+import { registerReader } from '../../js/core/source-reader.js';
 import { readWorksheetState } from '../helpers/legacy-worksheet-read.js';
 
 /**
  * Leser wie `useStoredWorksheetReader`, aber `wsBad` liefert ein Lesen, das
- * beim Zugriff wirft: Leserfehler fängt die Fassade ab (`null`), so wirft
+ * beim Zugriff wirft: Leserfehler fängt `core/source-columns.js` ab (`null`), so wirft
  * die Ableitung trotzdem.
  * Kopplung: der Getter wirft nur deshalb bis zur Ableitung durch, weil
- * `resolveColumnRef` das Ergebnis (`out?.columns?.[0]`) außerhalb des
- * `try` in `readWorksheet` liest. Zieht die Projektion in das `try`, fängt
- * die Fassade auch diesen Fehler ab, und der Test braucht einen neuen Weg.
+ * `readColumn` das Ergebnis (`out?.columns?.[0]`) außerhalb des
+ * `try` in `tryRead` liest. Zieht die Projektion in das `try`, fängt
+ * `tryRead` auch diesen Fehler ab, und der Test braucht einen neuen Weg.
  * @param {object} sm
  * @returns {object}
  */
 function withBrokenSheetReader(sm) {
-  registerWorksheetReader(sm, (id, o) => {
+  registerReader(sm, (id, o) => {
     if (id === 'wsBad') return { get columns() { throw new Error('Blatt kaputt'); } };
     const saved = sm.getModuleState(id);
     if (saved == null) throw Object.assign(new Error('unknown_instance'), { code: 'unknown_instance' });
