@@ -95,7 +95,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'attribute-capability', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/attribute-capability/domain/model.types.js').StateFields, 'kind'|'source'|'name'|'unitName'|'countRef'|'sizeMode'|'sizeRef'|'constantSize'|'totals'|'target'|'confidence'|'controlChart'|'cumulativeChart'|'sizeChart'|'histogramChart'|'bayesView'|'bayesPrior'|'bayesChart'>>> }} ModuleSet_attributeCapability
+ * @typedef {{ op: 'instance.set', id?: string, module: 'attribute-capability', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/attribute-capability/domain/model.types.js').StateFields, 'kind'|'source'|'name'|'unitName'|'countRef'|'sizeMode'|'sizeRef'|'includeTotals'|'constantSize'|'totals'|'target'|'confidence'|'controlChart'|'cumulativeChart'|'sizeChart'|'histogramChart'|'bayesView'|'bayesPrior'|'bayesChart'>>> }} ModuleSet_attributeCapability
  */
 
 /**
@@ -395,7 +395,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'contour-plot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/contour-plot/domain/model.types.js').StateFields, 'modelType'|'b'|'customFormula'|'xLabel'|'yLabel'|'zLabel'|'xMin'|'xMax'|'yMin'|'yMax'|'goal'|'datasets'|'chartEdits'>>> }} ModuleSet_contourPlot
+ * @typedef {{ op: 'instance.set', id?: string, module: 'contour-plot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/contour-plot/domain/model.types.js').StateFields, 'modelType'|'b'|'customFormula'|'xLabel'|'yLabel'|'zLabel'|'xMin'|'xMax'|'yMin'|'yMax'|'goal'|'datasets'|'includeTotals'|'chartEdits'>>> }} ModuleSet_contourPlot
  */
 
 /**
@@ -611,7 +611,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'distribution-fit', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/distribution-fit/domain/model.types.js').StateFields, 'columnRef'|'dataType'|'trials'|'chart'>>> }} ModuleSet_distributionFit
+ * @typedef {{ op: 'instance.set', id?: string, module: 'distribution-fit', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/distribution-fit/domain/model.types.js').StateFields, 'columnRef'|'includeTotals'|'dataType'|'trials'|'chart'>>> }} ModuleSet_distributionFit
  */
 
 /**
@@ -1391,7 +1391,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'multi-vari', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/multi-vari/domain/model.types.js').StateFields, 'measurement'|'factors'|'modelForm'|'estimator'|'showPoints'|'connectMeans'|'showGroupMean'|'showRefLine'|'logY'|'exampleWorksheetId'|'stripEdits'>>> }} ModuleSet_multiVari
+ * @typedef {{ op: 'instance.set', id?: string, module: 'multi-vari', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/multi-vari/domain/model.types.js').StateFields, 'measurement'|'factors'|'includeTotals'|'modelForm'|'estimator'|'showPoints'|'connectMeans'|'showGroupMean'|'showRefLine'|'logY'|'exampleWorksheetId'|'stripEdits'>>> }} ModuleSet_multiVari
  */
 
 /**
@@ -1539,7 +1539,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'process-capability', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/process-capability/domain/model.types.js').StateFields, 'params'|'columnRef'|'subgroupColumnRef'|'embeddedValues'|'embeddedLabel'|'histogramChart'|'probabilityPlot'|'locationChart'|'dispersionChart'>>> }} ModuleSet_processCapability
+ * @typedef {{ op: 'instance.set', id?: string, module: 'process-capability', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/process-capability/domain/model.types.js').StateFields, 'params'|'columnRef'|'subgroupColumnRef'|'includeTotals'|'embeddedValues'|'embeddedLabel'|'histogramChart'|'probabilityPlot'|'locationChart'|'dispersionChart'>>> }} ModuleSet_processCapability
  */
 
 /**

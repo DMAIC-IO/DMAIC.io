@@ -1,7 +1,8 @@
 /**
- * Writes `v2.15.0-c1.json` (correlation, regression, glm-regression) and
+ * Writes `v2.15.0-c1.json` (correlation, regression, glm-regression),
  * `v2.15.0-c2.json` (hypothesis-test, outlier-test, attribute-test,
- * resampling): states and results on a linked table with a total row, by the
+ * resampling) and `v2.15.0-c3.json` (process-capability, attribute-capability,
+ * multi-vari, contour-plot, distribution-fit): states and results on a linked table with a total row, by the
  * code of 2.15.0.
  * Not part of the app or of a test run.
  *
@@ -28,6 +29,9 @@ const permutation = {
 };
 const resampling = await load('modules/resampling/domain/analyze.js');
 const { columnValues } = await load('core/source-columns.js');
+const capability = await load('modules/process-capability/domain/analyze.js');
+const multiVari = { ...await load('modules/multi-vari/domain/analysis.js'), ...await load('modules/multi-vari/domain/inputs.js') };
+const { sourceColumns } = await load('core/source-columns.js');
 const { runJobSync } = await load('engines/resampling-engine.js');
 const MODELS = {
   correlation: (await load('modules/correlation/domain/model.js')).State,
@@ -37,6 +41,11 @@ const MODELS = {
   'outlier-test': (await load('modules/outlier-test/domain/model.js')).State,
   'attribute-test': (await load('modules/attribute-test/domain/model.js')).State,
   resampling: (await load('modules/resampling/domain/model.js')).State,
+  'process-capability': (await load('modules/process-capability/domain/model.js')).State,
+  'attribute-capability': (await load('modules/attribute-capability/domain/model.js')).State,
+  'multi-vari': (await load('modules/multi-vari/domain/model.js')).State,
+  'contour-plot': (await load('modules/contour-plot/domain/model.js')).State,
+  'distribution-fit': (await load('modules/distribution-fit/domain/model.js')).State,
 };
 
 /** Row 4 is the total of the linked table; it stands between the items on purpose. */
@@ -111,6 +120,26 @@ const C2 = [
   ['three samples', 'resampling', { ...boot, mode: 'k', colRefsK: [ref('x'), ref('y'), ref('z')] }],
 ];
 
+const factors = (/** @type {string[]} */ ...ids) => ids.map((id, i) => ({ id: `f${i + 1}`, ref: ref(id) }));
+const limits = { lsl: 0, usl: 150, target: 60 };
+/** @type {typeof C1} */
+const C3 = [
+  ['individual values', 'process-capability', { columnRef: ref('y'), params: limits }],
+  ['subgroups of three', 'process-capability', { columnRef: ref('y'), params: { ...limits, subgroupSize: 3 } }],
+  ['subgroups by column', 'process-capability', { columnRef: ref('y'), subgroupColumnRef: ref('shift'), params: { ...limits, subgroupMode: 'column' } }],
+  ['Weibull distribution', 'process-capability', { columnRef: ref('y'), params: { ...limits, target: null, evaluation: 'weibull' } }],
+  ['Box-Cox', 'process-capability', { columnRef: ref('y'), params: { ...limits, lsl: 1, evaluation: 'boxcox', boxcoxLambda: 0.5 } }],
+  ['defects, size by column', 'attribute-capability', { kind: 'defects', countRef: ref('defects'), sizeRef: ref('x'), target: { defectives: null, defects: 1 } }],
+  ['defects, constant size', 'attribute-capability', { kind: 'defects', countRef: ref('defects'), sizeMode: 'constant', constantSize: { defectives: null, defects: 2.5 } }],
+  ['defectives, constant size, Bayes view', 'attribute-capability', { countRef: ref('defects'), sizeMode: 'constant', constantSize: { defectives: 100, defects: null }, bayesView: true }],
+  ['nested', 'multi-vari', { measurement: ref('y'), factors: factors('line', 'shift') }],
+  ['crossed', 'multi-vari', { measurement: ref('y'), factors: factors('shift', 'ok'), modelForm: 'crossed' }],
+  ['nested, REML', 'multi-vari', { measurement: ref('y'), factors: factors('shift', 'line'), estimator: 'reml' }],
+  ['measured points', 'contour-plot', { datasets: [{ x: ref('x'), y: ref('z'), z: ref('y') }] }],
+  ['continuous', 'distribution-fit', { columnRef: ref('y'), dataType: 'continuous' }],
+  ['discrete', 'distribution-fit', { columnRef: ref('defects'), dataType: 'discrete' }],
+];
+
 /** The run a user starts: its result is stored and must stay valid. @param {any} model @param {any} src @param {string} moduleId */
 function run(model, src, moduleId) {
   const state = model.toJSON();
@@ -129,15 +158,16 @@ function run(model, src, moduleId) {
 }
 
 for (const [part, CASES, columns] of /** @type {[string, typeof C1, any[]][]} */ ([
-  ['c1', C1, columnsOf(VALUES)], ['c2', C2, columnsOf({ ...VALUES, ...MORE_VALUES })],
+  ['c1', C1, columnsOf(VALUES)], ['c2', C2, columnsOf({ ...VALUES, ...MORE_VALUES })], ['c3', C3, columnsOf({ ...VALUES, ...MORE_VALUES })],
 ])) {
   const src = sourceOf(columns);
-  const code = { evaluateDerived, regression, glm, resampling, columnValues };
+  const code = { evaluateDerived, regression, glm, resampling, columnValues, capability, multiVari, sourceColumns };
   const cases = CASES.map(([name, moduleId, fields]) => {
     const Model = /** @type {any} */ (MODELS)[moduleId];
     const base = new Model().toJSON();
     const colRefs = moduleId === 'attribute-test' ? { colRefs: { ...base.colRefs, ...fields.colRefs } } : {};
     const { rate, ...rest } = fields;
+    if (rest.params) rest.params = { ...base.params, ...rest.params };
     const summary = rate ? { summary: { ...base.summary, lambda0: rate } } : {};
     const model = Model.fromJSON(run(Model.fromJSON({ ...base, ...rest, ...colRefs, ...summary }), src, moduleId));
     return { name, moduleId, state: model.toJSON(), results: resultsOf(moduleId, code, model, src) };

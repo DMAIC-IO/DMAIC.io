@@ -1,7 +1,7 @@
 /**
  * D.Mike — Process Capability: Rechnung. Rein.
  *
- * Aus dem Model und einem Spaltenleser (`sourceColumns(src)`) das Ergebnis
+ * Aus dem Model und einem Spaltenleser (`readerOf(model, src)`) das Ergebnis
  * der Engine, die Wahl des Schätzers und ein optionaler Hinweis (i18n-Schlüssel
  * mit Parametern, nie Text). Kein DOM, kein i18n.
  */
@@ -17,6 +17,8 @@ import { applicability, checkFit, fitOf, isDistribution, lambdaOf, suggest } fro
 import { chartGroups, controlCharts, stabilityOf } from './stability.js';
 import { subgroupAllowed } from './columns.js';
 import { parseNumeric } from '../../../core/datagrid/datagrid-utils.js';
+import { rowsReader } from '../../../core/include-totals.js';
+import { sourceColumns } from '../../../core/source-columns.js';
 
 /** @typedef {{ values: (ref: object) => any[]|null, name: (ref: object) => string|null }} Read */
 /** @typedef {{ key: string, params: Record<string, any> }} Hint */
@@ -116,6 +118,25 @@ function mrSpanValue(model) {
 }
 
 /**
+ * The chosen columns the analysis reads: the subgroup IDs only in column mode.
+ * @param {any} model
+ * @returns {any[]} column references, `null` for an open choice
+ */
+export function columnsOf(model) {
+  if (model.embeddedValues) return [];
+  return effectiveMode(model) === 'column' ? [model.columnRef, model.subgroupColumnRef] : [model.columnRef];
+}
+
+/**
+ * The column reader of the analysis. A value and its subgroup ID share the
+ * row; total rows of linked tables are empty in both unless `includeTotals`.
+ * @param {any} model
+ * @param {import('../../../core/source-reader.js').Source} src
+ * @returns {ReturnType<typeof sourceColumns>}
+ */
+export const readerOf = (model, src) => sourceColumns(rowsReader(src, columnsOf(model), model.includeTotals));
+
+/**
  * Werte und, im Modus Spalte, die dazu ausgerichteten Untergruppen-IDs.
  * Beispieldaten haben Vorrang.
  * @param {any} model
@@ -212,7 +233,7 @@ function analyzeDistribution(model, read) {
 /**
  * Die Fähigkeitsanalyse für ein Model.
  * @param {any} model
- * @param {Read} read - `sourceColumns(src)`
+ * @param {Read} read - `readerOf(model, src)`
  * @returns {{ result: object|null, methods: string[], method: string, hint: Hint|null, empty: boolean,
  *   check: import('./evaluate.js').Check|null, stability: import('./stability.js').Stability|null, suggestion: import('./evaluate.js').Suggestion|null, lambda: number|null }}
  */

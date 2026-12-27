@@ -2,7 +2,7 @@
  * Analyses on a linked table with a total row: new ones leave it out, stored
  * ones keep every number of 2.15.0.
  */
-import { suite, test, assert, assertEqual, assertDeepEqual, assertThrows } from '../test-utils.js';
+import { suite, test, assert, assertEqual, assertDeepEqual, assertDeepClose, assertThrows } from '../test-utils.js';
 import { evaluateDerived } from '../../js/core/derived.js';
 import { rowsReader, totalRowCount } from '../../js/core/include-totals.js';
 import { setFields } from '../../js/core/model.js';
@@ -15,6 +15,14 @@ import { State as Attribute } from '../../js/modules/attribute-test/domain/model
 import { analyze as attributeAnalyze } from '../../js/modules/attribute-test/domain/analyze.js';
 import { State as Resampling } from '../../js/modules/resampling/domain/model.js';
 import * as resampling from '../../js/modules/resampling/domain/analyze.js';
+import { State as Capability } from '../../js/modules/process-capability/domain/model.js';
+import * as capability from '../../js/modules/process-capability/domain/analyze.js';
+import { State as AttributeCapability } from '../../js/modules/attribute-capability/domain/model.js';
+import { State as MultiVari } from '../../js/modules/multi-vari/domain/model.js';
+import * as multiVariAnalysis from '../../js/modules/multi-vari/domain/analysis.js';
+import * as multiVariInputs from '../../js/modules/multi-vari/domain/inputs.js';
+import { State as Contour } from '../../js/modules/contour-plot/domain/model.js';
+import { State as DistributionFit } from '../../js/modules/distribution-fit/domain/model.js';
 import * as regressionAnalyze from '../../js/modules/regression/domain/analyze.js';
 import * as regressionRecord from '../../js/modules/regression/domain/record.js';
 import * as regressionPreset from '../../js/modules/regression/domain/design-preset.js';
@@ -27,27 +35,39 @@ import hypothesisModule from '../../js/modules/hypothesis-test/viewmodel/viewmod
 import outlierModule from '../../js/modules/outlier-test/viewmodel/viewmodel.js';
 import attributeModule from '../../js/modules/attribute-test/viewmodel/viewmodel.js';
 import resamplingModule from '../../js/modules/resampling/viewmodel/viewmodel.js';
+import capabilityModule from '../../js/modules/process-capability/viewmodel/viewmodel.js';
+import attributeCapabilityModule from '../../js/modules/attribute-capability/viewmodel/viewmodel.js';
+import multiVariModule from '../../js/modules/multi-vari/viewmodel/viewmodel.js';
+import contourModule from '../../js/modules/contour-plot/viewmodel/viewmodel.js';
+import distributionFitModule from '../../js/modules/distribution-fit/viewmodel/viewmodel.js';
 import { resultsOf } from '../fixtures/total-rows/results-of.js';
 import { setup } from '../helpers/instances-setup.js';
 
-/** Written by the code of 2.15.0, see write.mjs. The columns of the first part are also in the second. */
-const PARTS = await Promise.all(['c1', 'c2'].map(async (part) => (
+/** Written by the code of 2.15.0, see write.mjs. The columns of the first part are also in the others. */
+const PARTS = await Promise.all(['c1', 'c2', 'c3'].map(async (part) => (
   await fetch(new URL(`../fixtures/total-rows/v2.15.0-${part}.json`, import.meta.url))).json()));
 const OLD = { totalRow: PARTS[0].totalRow, columns: PARTS[1].columns, cases: PARTS.flatMap((p) => p.cases) };
-const MODELS = { correlation: Correlation, regression: Regression, 'glm-regression': Glm, 'hypothesis-test': Hypothesis, 'outlier-test': Outlier, 'attribute-test': Attribute, resampling: Resampling };
-const MODULES = { correlation: correlationModule, regression: regressionModule, 'glm-regression': glmModule, 'hypothesis-test': hypothesisModule, 'outlier-test': outlierModule, 'attribute-test': attributeModule, resampling: resamplingModule };
+const MODELS = { correlation: Correlation, regression: Regression, 'glm-regression': Glm, 'hypothesis-test': Hypothesis, 'outlier-test': Outlier, 'attribute-test': Attribute, resampling: Resampling, 'process-capability': Capability, 'attribute-capability': AttributeCapability, 'multi-vari': MultiVari, 'contour-plot': Contour, 'distribution-fit': DistributionFit };
+const MODULES = { correlation: correlationModule, regression: regressionModule, 'glm-regression': glmModule, 'hypothesis-test': hypothesisModule, 'outlier-test': outlierModule, 'attribute-test': attributeModule, resampling: resamplingModule, 'process-capability': capabilityModule, 'attribute-capability': attributeCapabilityModule, 'multi-vari': multiVariModule, 'contour-plot': contourModule, 'distribution-fit': distributionFitModule };
 /** The version that brought `includeTotals`. */
-const VERSIONS = { correlation: '1.1', regression: '1.1', 'glm-regression': '1.1', 'hypothesis-test': '1.2', 'outlier-test': '1.1', 'attribute-test': '1.1', resampling: '1.2' };
-/** A setting a user can change and take back. */
-const LEVEL = { correlation: 'confidenceLevel', regression: 'confLevel', 'glm-regression': 'confLevel', 'hypothesis-test': 'alpha', 'outlier-test': 'alpha', 'attribute-test': 'alpha', resampling: 'confidence' };
+const VERSIONS = { correlation: '1.1', regression: '1.1', 'glm-regression': '1.1', 'hypothesis-test': '1.2', 'outlier-test': '1.1', 'attribute-test': '1.1', resampling: '1.2', 'process-capability': '1.2', 'attribute-capability': '1.1', 'multi-vari': '1.1', 'contour-plot': '1.3', 'distribution-fit': '1.1' };
+/** A setting a user can change and take back, with another value. */
+const SETTING = {
+  correlation: ['confidenceLevel', 0.9], regression: ['confLevel', 0.9], 'glm-regression': ['confLevel', 0.9],
+  'hypothesis-test': ['alpha', 0.1], 'outlier-test': ['alpha', 0.1], 'attribute-test': ['alpha', 0.1], resampling: ['confidence', 0.9],
+  'process-capability': ['embeddedLabel', 'other'], 'attribute-capability': ['confidence', 90], 'multi-vari': ['logY', true],
+  'contour-plot': ['goal', 'min'], 'distribution-fit': ['dataType', 'auto'],
+};
 /** The fields with column references. */
-const REF_FIELDS = ['colRefs', 'yRef', 'colRef', 'colRef1', 'colRef2', 'colRefsK'];
+const REF_FIELDS = ['colRefs', 'yRef', 'colRef', 'colRef1', 'colRef2', 'colRefsK', 'columnRef', 'subgroupColumnRef', 'countRef', 'sizeRef', 'measurement', 'factors', 'datasets'];
 const MODULE_IDS = Object.keys(MODELS);
 const CODE = {
   evaluateDerived,
   regression: { ...regressionAnalyze, ...regressionRecord, ...regressionPreset },
   glm: { ...glmAnalyze, ...glmRecord },
   resampling,
+  capability,
+  multiVari: { ...multiVariAnalysis, ...multiVariInputs },
 };
 const copy = (v) => JSON.parse(JSON.stringify(v));
 
@@ -68,6 +88,31 @@ const emptied = sourceOf(marked.map((c) => ({ ...c, values: c.values.map((v, i) 
 const removed = sourceOf(marked.map((c) => ({ ...c, meta: null, values: c.values.filter((_, i) => i !== OLD.totalRow) })));
 const results = (id, m, from = src) => resultsOf(id, CODE, m, from);
 
+const isFraction = (v) => typeof v === 'number' && Number.isFinite(v) && !Number.isInteger(v);
+/** `v` with a marker for every number that is a fraction in both `v` and `expected`. */
+const withoutFractions = (v, expected) => {
+  if (isFraction(v) && isFraction(expected)) return 'fraction';
+  if (Array.isArray(v)) return v.map((item, i) => withoutFractions(item, expected?.[i]));
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, item]) => [k, withoutFractions(item, expected?.[k])]));
+  return v;
+};
+/**
+ * Compares with the results 2.15.0 wrote in Node: there bit by bit. Browsers
+ * round the last bits of Math.exp and Math.log differently, the code of 2.15.0
+ * itself misses its own file there by up to 7e-13 (relative). So in a browser
+ * fractions may differ by 1e-12, everything else stays exact. In the same
+ * browser 2.15.0 and today's code agree bit by bit (measured 2026-12-27 in
+ * Chromium 149, 151 and 160, all cases of the three files).
+ */
+const assertAsWritten = (actual, expected) => {
+  if (globalThis.process?.versions?.node) {
+    assertDeepEqual(actual, expected);
+    return;
+  }
+  assertDeepEqual(withoutFractions(actual, expected), withoutFractions(expected, expected));
+  assertDeepClose(actual, expected, { rel: 1e-12, abs: 0 });
+};
+
 for (const { name, moduleId, state, results: expected } of OLD.cases) {
   const Model = MODELS[moduleId];
   const old = () => Model.fromJSON(copy(state));
@@ -75,21 +120,22 @@ for (const { name, moduleId, state, results: expected } of OLD.cases) {
   suite(`total rows: ${moduleId}, ${name}`, () => {
     test('a state of 2.15.0 keeps every result; edited, stored and copied too', () => {
       const m = old();
-      assertDeepEqual(results(moduleId, m), expected);
+      const opened = results(moduleId, m);
+      assertAsWritten(opened, expected);
       assertEqual(m.includeTotals, true);
       assertEqual(evaluateDerived(m, src, ['totalRows']).totalRows, 1);
-      const conf = LEVEL[moduleId];
-      const before = m[conf];
-      setFields(m, { [conf]: conf === 'alpha' ? 0.1 : 0.9 });
-      setFields(m, { [conf]: before });
+      const [field, other] = SETTING[moduleId];
+      const before = m[field];
+      setFields(m, { [field]: other });
+      setFields(m, { [field]: before });
       const again = Model.fromJSON(copy(m.toJSON()));
-      assertDeepEqual(results(moduleId, again), expected);
+      assertDeepEqual(results(moduleId, again), opened);
     });
 
-    test('without the total: as if the row were empty (attribute test: not there, an empty row counts as missing)', () => {
+    test('without the total: as if the row were empty, or not there where empty rows are reported', () => {
       const m = old();
       setFields(m, { includeTotals: false });
-      assertDeepEqual(results(moduleId, m), results(moduleId, m, moduleId === 'attribute-test' ? removed : emptied));
+      assertDeepEqual(results(moduleId, m), results(moduleId, m, ['attribute-test', 'multi-vari'].includes(moduleId) ? removed : emptied));
       assert(JSON.stringify(results(moduleId, m)) !== JSON.stringify(expected), 'the total made a difference');
       assertEqual(Model.fromJSON(copy(m.toJSON())).includeTotals, false, 'the choice is stored');
     });
@@ -115,10 +161,11 @@ suite('total rows: new or existing', () => {
       delete empty.includeTotals;
       const m = Model.fromJSON(empty);
       assertEqual(m.includeTotals, false);
-      assertEqual(m.hasContent(), false);
+      assertEqual(m.hasContent(), moduleId === 'contour-plot', 'a contour plot always has its surface');
       assertEqual(Model.fromJSON({ ...copy(state), includeTotals: false }).includeTotals, false);
       // The oldest form goes through '0→1.0' first; it must not lose the choice there.
       const { _schema, ...oldest } = copy(state);
+      if (moduleId === 'contour-plot') [oldest.colRefX, oldest.colRefY, oldest.colRefZ] = [state.datasets[0].x, state.datasets[0].y, state.datasets[0].z];
       assertEqual(Model.fromJSON({ ...oldest, includeTotals: false }).includeTotals, false);
       assertEqual(Model.fromJSON(oldest).includeTotals, true);
     });
@@ -245,5 +292,55 @@ suite('total rows: which rows a test leaves out', () => {
     assertEqual(evaluateDerived(m, twoSheets, ['totalRows']).totalRows, 1);
     setFields(m, { inputMode: 'summary' });
     assertEqual(evaluateDerived(m, twoSheets, ['totalRows']).totalRows, 0);
+  });
+
+  test('process-capability: the subgroup column counts in column mode only', () => {
+    const m = new Capability();
+    setFields(m, { columnRef: typed, subgroupColumnRef: own });
+    const count = () => [capability.inputValues(m, capability.readerOf(m, twoSheets)).length, evaluateDerived(m, twoSheets, ['totalRows']).totalRows];
+    assertDeepEqual(count(), [7, 0]);
+    setFields(m, { params: { ...copy(m.params), subgroupMode: 'column' } });
+    assertDeepEqual(count(), [6, 1]);
+    setFields(m, { includeTotals: true });
+    assertDeepEqual(count(), [7, 1]);
+  });
+
+  test('attribute-capability: the total row is neither a sample nor a skipped row, the others keep their worksheet rows', () => {
+    const m = new AttributeCapability();
+    setFields(m, { kind: 'defects', countRef: own, sizeRef: other });
+    const read = () => { const d = evaluateDerived(m, twoSheets, ['analysis', 'points', 'totalRows']); return [d.points.map((p) => p.row), d.analysis.skipped, d.totalRows]; };
+    assertDeepEqual(read(), [[1, 2, 3, 5, 6, 7], 0, 1]);
+    setFields(m, { sizeMode: 'constant', constantSize: { defectives: null, defects: 2 } });
+    assertDeepEqual(read(), [[1, 2, 3, 5, 6, 7], 0, 1]);
+    setFields(m, { includeTotals: true });
+    assertDeepEqual(read(), [[1, 2, 3, 4, 5, 6, 7], 0, 1]);
+    setFields(m, { source: 'totals' });
+    assertEqual(evaluateDerived(m, twoSheets, ['totalRows']).totalRows, 0);
+  });
+
+  test('attribute-capability: empty rows above a total at the end stay uncounted', () => {
+    const from = { ...twoSheets, read: () => ({ sheetId: 'A', sheets: [{ id: 'A' }], rowCount: 4, columns: [column('own', [2, 3, null, 5], true)] }) };
+    const m = new AttributeCapability();
+    setFields(m, { kind: 'defects', countRef: own, sizeMode: 'constant', constantSize: { defectives: null, defects: 2 } });
+    const { analysis } = evaluateDerived(m, from, ['analysis']);
+    assertDeepEqual([analysis.result.samples, analysis.skipped], [2, 0]);
+  });
+
+  test('multi-vari: the total row is missing in all columns and not reported as dropped', () => {
+    const m = new MultiVari();
+    setFields(m, { measurement: other, factors: [{ id: 'f1', ref: own }, { id: 'f2', ref: typed }] });
+    const run = () => { const { result } = multiVariAnalysis.analyze(multiVariInputs.readInputs(m, multiVariInputs.inputColumns(m, twoSheets))); return [result.n, result.droppedRows]; };
+    assertDeepEqual(run(), [6, 0]);
+    setFields(m, { includeTotals: true });
+    assertDeepEqual(run(), [7, 0]);
+  });
+
+  test('contour-plot: a total in one column takes the point out', () => {
+    const m = new Contour();
+    setFields(m, { datasets: [{ x: typed, y: other, z: own }] });
+    const points = () => evaluateDerived(m, twoSheets, ['dataPoints']).dataPoints.length;
+    assertEqual(points(), 6);
+    setFields(m, { includeTotals: true });
+    assertEqual(points(), 7);
   });
 });

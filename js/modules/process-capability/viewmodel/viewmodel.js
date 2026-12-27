@@ -8,14 +8,14 @@
  */
 import { createModule } from '../../../core/template-module.js';
 import { setFields } from '../../../core/model.js';
-import { columnOptions, sourceColumns } from '../../../core/source-columns.js';
+import { columnOptions } from '../../../core/source-columns.js';
 import { formatNumber, roundTo } from '../../../core/number-format.js';
 import { linkable } from '../../../core/table-link/linkable.js';
 import { SUBGROUP_METHODS } from '../../../engines/sigma-within-engine.js';
 import { capabilityVerdict } from '../../../engines/process-capability-engine.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { chartsOf, inputValues, specRefLines } from '../domain/analyze.js';
+import { chartsOf, inputValues, readerOf, specRefLines } from '../domain/analyze.js';
 import { DISTRIBUTIONS, MIN_CHECK, isDistribution } from '../domain/evaluate.js';
 import { densityCurve, probabilityValues } from '../domain/charts.js';
 import { subgroupAllowed } from '../domain/columns.js';
@@ -118,7 +118,7 @@ export default createModule({
       computed: {
         /** Die Werte, mit denen die Analyse rechnet: Beispieldaten, sonst die Messspalte. */
         values() {
-          return inputValues(this.model, sourceColumns(ctx.source));
+          return inputValues(this.model, readerOf(this.model, ctx.source));
         },
       },
 
@@ -538,7 +538,7 @@ export default createModule({
       /** Die Regelkarten zum aktuellen Ergebnis auf der Skala des Wahrscheinlichkeitsnetzes; `null` ohne. Eingefroren wie das Netz. */
       controlChartsConfig() {
         const r = this.result;
-        const charts = chartsOf(this.model, sourceColumns(ctx.source), r);
+        const charts = chartsOf(this.model, readerOf(this.model, ctx.source), r);
         if (!r || !charts) return null;
         const subcharts = /** @type {any} */ (getChartType(charts.chartType)).subcharts;
         const { signals = [], signalsDispersion = [] } = this.analysis?.stability ?? {};

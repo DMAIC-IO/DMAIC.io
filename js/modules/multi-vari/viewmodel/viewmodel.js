@@ -11,7 +11,7 @@ import { asyncTask } from '../../../core/async-task.js';
 import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State, MIN_ROWS, MAX_ROWS } from '../domain/model.js';
-import { readSourceColumn } from '../domain/inputs.js';
+import { inputColumns, readSourceColumn } from '../domain/inputs.js';
 import { termLabel, varianceTable } from '../domain/tables.js';
 import { reorder } from '../interaction/reorder.js';
 import { vcTable } from '../io/export.js';
@@ -47,7 +47,7 @@ export default createModule({
        * @param {object} ref Spaltenbezug
        * @returns {{ values: any[]|null, name: string|null }}
        */
-      column(ref) { return readSourceColumn(ctx.source, ref); },
+      column(ref) { return inputColumns(this.model, ctx.source)(ref); },
 
       /** Das Ergebnis des letzten Laufs, oder null. */
       get result() { return this.analysis?.result ?? null; },

@@ -7161,6 +7161,11 @@ export const API_REGISTRY = {
           "types:numeric"
         ]
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "constantSize": {
         "type": "{ defectives: number|null, defects: number|null }",
         "help": "",
@@ -7245,6 +7250,12 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_2
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "analysis": {
         "type": "object|null",
@@ -7574,6 +7585,7 @@ export const API_REGISTRY = {
       "countRef",
       "sizeMode",
       "sizeRef",
+      "includeTotals",
       "constantSize",
       "totals",
       "target",
@@ -10992,6 +11004,11 @@ export const API_REGISTRY = {
           ]
         }
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "chartEdits": {
         "type": SETTINGS_TYPE_7,
         "help": "",
@@ -11001,6 +11018,12 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_7
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "formulaError": {
         "type": "object|null",
@@ -11106,6 +11129,7 @@ export const API_REGISTRY = {
       "yMax",
       "goal",
       "datasets",
+      "includeTotals",
       "chartEdits"
     ],
     "invariants": [
@@ -13822,6 +13846,11 @@ export const API_REGISTRY = {
           "minCount:1"
         ]
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "dataType": {
         "type": "'auto'|'continuous'|'discrete'",
         "help": "",
@@ -13841,6 +13870,12 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_3
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "result": {
         "type": "object|null",
@@ -14032,6 +14067,7 @@ export const API_REGISTRY = {
     ],
     "settable": [
       "columnRef",
+      "includeTotals",
       "dataType",
       "trials",
       "chart"
@@ -25248,6 +25284,11 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "modelForm": {
         "type": "'nested'|'crossed'",
         "help": "",
@@ -25297,6 +25338,12 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_10
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "asyncTasks": {
         "type": "object",
@@ -25543,6 +25590,7 @@ export const API_REGISTRY = {
     "settable": [
       "measurement",
       "factors",
+      "includeTotals",
       "modelForm",
       "estimator",
       "showPoints",
@@ -27245,6 +27293,11 @@ export const API_REGISTRY = {
           "columnRef"
         ]
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "embeddedValues": {
         "type": "number[]|null",
         "help": "",
@@ -27298,6 +27351,12 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_1
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "analysis": {
         "type": "object|null",
@@ -27707,6 +27766,7 @@ export const API_REGISTRY = {
       "params",
       "columnRef",
       "subgroupColumnRef",
+      "includeTotals",
       "embeddedValues",
       "embeddedLabel",
       "histogramChart",

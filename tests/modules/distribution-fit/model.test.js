@@ -42,7 +42,7 @@ suite('distribution-fit: Model — Schema und Vorgaben', () => {
   test('Editor-Einstellungen des Histogramms sind Inhalt, das Beispielblatt Ansicht', () => {
     assertDeepEqual(Object.keys(State.schema.view), ['exampleWorksheetId']);
     assertEqual(State.schema.fields.chart.kind, histogramChart.edits().kind);
-    assertDeepEqual(Object.keys(State.schema.fields).sort(), ['chart', 'columnRef', 'dataType', 'trials']);
+    assertDeepEqual(Object.keys(State.schema.fields).sort(), ['chart', 'columnRef', 'dataType', 'includeTotals', 'trials']);
   });
 
   test('Vorgaben und kein Inhalt', () => {
@@ -138,7 +138,7 @@ suite('distribution-fit: Model — Ableitungen', () => {
 
   test('alle Ableitungen ohne Wurf, auch ohne Übersetzer', () => {
     const d = evaluateDerived(legacy(), SRC);
-    assertDeepEqual(Object.keys(d).sort(), ['activeColumnSlots', 'activeParams', 'result']);
+    assertDeepEqual(Object.keys(d).sort(), ['activeColumnSlots', 'activeParams', 'result', 'totalRows']);
     assert(d.result && !('error' in d.result), 'result ohne Fehler');
   });
 });

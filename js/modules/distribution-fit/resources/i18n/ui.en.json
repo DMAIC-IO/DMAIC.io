@@ -70,5 +70,8 @@
   "symKsD": "D",
   "nddVerdictPass": "Passed",
   "nddVerdictWarn": "Borderline",
-  "nddVerdictFail": "Rejected"
+  "nddVerdictFail": "Rejected",
+  "includeTotals": "Include the total row",
+  "totalsIncluded": "The total row of the linked table counts here like a measured value. Without it the results change.",
+  "totalsLeftOut": "The total row of the linked table is not included."
 }

@@ -67,6 +67,9 @@
   "errNeedFactors": "Select at least two factors.",
   "errNoData": "No usable measurements in the selected columns.",
   "errCompute": "Variance components could not be computed.",
+  "includeTotals": "Include the total row",
+  "totalsIncluded": "The total row of the linked table counts here like a measured value. Without it the results change.",
+  "totalsLeftOut": "The total row of the linked table is not included.",
   "invariants": {
     "factorIds": "Every factor row needs its own, non-empty id.",
     "factorCount": "There must be at least two and at most four factor rows."

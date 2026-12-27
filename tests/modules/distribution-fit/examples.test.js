@@ -36,8 +36,9 @@ suite('distribution-fit: geteilte Beispiele in der neuen Form', () => {
     test(`${id}: lädt ohne Reparatur, Ergebnis wie in der Altform`, async () => {
       const { sourceWorksheetFile, ...data } = await fetchJson(`${PROJECTS}${id}.json`);
       assertEqual(sourceWorksheetFile, file, 'Arbeitsblatt unverändert');
-      assertEqual(data._schema?.version, '1.0');
-      assertDeepEqual(Object.keys(data).sort(), ['_schema', 'columnRef', 'dataType']);
+      assertEqual(data._schema?.version, '1.1');
+      assertEqual(data.includeTotals, false);
+      assertDeepEqual(Object.keys(data).sort(), ['_schema', 'columnRef', 'dataType', 'includeTotals']);
       const model = State.fromJSON(rewriteColumnRefs(State, data, '__source__', 'ws1'));
       assertEqual(model.columnRef.instanceId, 'ws1');
       assertEqual(model.columnRef.sheetId, sheetId);

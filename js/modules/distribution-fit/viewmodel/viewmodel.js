@@ -10,7 +10,6 @@
  * dieselben Zahlen.
  */
 import { createModule } from '../../../core/template-module.js';
-import { sourceColumns } from '../../../core/source-columns.js';
 import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
@@ -58,7 +57,7 @@ export default createModule({
       computed: {
         /** Die Zahlen der gewählten Spalte. */
         values() {
-          return inputValues(this.model, sourceColumns(ctx.source));
+          return inputValues(this.model, ctx.source);
         },
         /** Rohergebnis samt Grund; `null` ohne Spalte oder ohne Zahlen. */
         analysis() {

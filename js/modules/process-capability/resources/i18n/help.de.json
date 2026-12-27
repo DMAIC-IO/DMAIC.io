@@ -59,6 +59,11 @@
           "content": "Die anderen Verteilungen und Box-Cox kennen nur Werte über 0. Eine USG von 0, etwa bei Rauheit oder Wartezeit, kann dann nicht verletzt werden und wird nicht bewertet: Ppk bzw. Cpk kommt allein von der OSG. Werte ≤ 0 in den Daten schließen diese Auswertungen aus."
         },
         {
+          "type": "definition",
+          "term": "Summenzeile einer verknüpften Tabelle",
+          "content": "Stammen die Spalten aus einer verknüpften Tabelle mit Summenzeile, rechnet eine neue Auswertung ohne die Summe: Sie ist kein Messwert. Auswertungen, die es vor dieser Einstellung schon gab, rechnen weiter mit ihr, damit ihre Ergebnisse gleich bleiben. Über dem Ergebnis steht ein Hinweis, und „Summenzeile mitrechnen“ schaltet um. Bei älteren Verknüpfungen erkennt die App die Summenzeile erst, wenn sie die Quelle gelesen hat; gibt es die Quelle nicht mehr, zählt die Summe ohne Hinweis mit."
+        },
+        {
           "type": "paragraph",
           "content": "Orientierungswerte: Cpk < 1,00 = nicht fähig, 1,00–1,33 = knapp, 1,33–1,67 = gut, > 1,67 = sehr gut. In der Automotive-Welt ist 1,33 das Minimum, 1,67 das Ziel."
         }

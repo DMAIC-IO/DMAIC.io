@@ -179,7 +179,8 @@ function withIncludedTotals(moduleId) {
     ...Object.assign({}, ...(ADDED_WITHOUT_BUMP[moduleId] ?? []).map((a) => a.fields)),
     ...saved,
     includeTotals: [...Object.values(saved.colRefs ?? {}), ...(saved.colRefsK ?? []), saved.colRef, saved.colRef1, saved.colRef2,
-      saved.yRef, saved.wholePlotRef, saved.blockRef, saved.trialsRef].some(Boolean),
+      saved.columnRef, saved.subgroupColumnRef, saved.countRef, saved.sizeRef, saved.measurement, ...(saved.factors ?? []).map((/** @type {any} */ f) => f.ref),
+      ...(saved.datasets ?? []).flatMap((/** @type {any} */ d) => [d.x, d.y, d.z]), saved.yRef, saved.wholePlotRef, saved.blockRef, saved.trialsRef].some(Boolean),
   });
 }
 
@@ -203,6 +204,11 @@ const CONTENT_BUMPS = {
   'outlier-test': { from: ['1.0'], expected: withIncludedTotals('outlier-test') },
   'attribute-test': { from: ['1.0'], expected: withIncludedTotals('attribute-test') },
   resampling: { from: ['1.0', '1.1'], expected: withIncludedTotals('resampling') },
+  'attribute-capability': { from: ['1.0'], expected: withIncludedTotals('attribute-capability') },
+  'multi-vari': { from: ['1.0'], expected: withIncludedTotals('multi-vari') },
+  // The steps to 1.1 and 1.2 change nothing in the states of the goldens; `goal` came without a bump.
+  'contour-plot': { from: ['1.0', '1.1', '1.2'], expected: (/** @type {any} */ saved) => withIncludedTotals('contour-plot')({ goal: 'max', ...saved }) },
+  'distribution-fit': { from: ['1.0'], expected: withIncludedTotals('distribution-fit') },
   'project-charter': {
     from: ['1.0'],
     expected: (/** @type {any} */ saved) => ({
@@ -289,11 +295,10 @@ const CONTENT_BUMPS = {
     expected: (/** @type {any} */ saved) => ({ annotations: {}, annotationPair: null, pairAnnotations: [], stagesText: '', historicalP: null, historicalC: null, historicalU: null, ...saved, stageRef: null, labelRef: null }),
   },
   'process-capability': {
-    from: ['1.0'],
-    expected: (/** @type {any} */ saved) => ({
-      ...saved,
-      params: { ...saved.params, evaluation: 'normal', boxcoxLambda: null },
-      probabilityPlot: {}, locationChart: {}, dispersionChart: {},
+    from: ['1.0', '1.1'],
+    // 1.1 brought the evaluation and the probability plot.
+    expected: (/** @type {any} */ saved) => withIncludedTotals('process-capability')({
+      probabilityPlot: {}, ...saved, params: { evaluation: 'normal', boxcoxLambda: null, ...saved.params },
     }),
   },
 };

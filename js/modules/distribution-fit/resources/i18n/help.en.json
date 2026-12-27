@@ -147,6 +147,11 @@
         {
           "type": "paragraph",
           "content": "The module runs four specialized normality tests and forms a consensus verdict. Shapiro-Wilk is the gold standard for small samples, Anderson-Darling is especially sensitive in the distribution tails, Jarque-Bera is an asymptotic test based on skewness and {{term:kurtosis|kurtosis}} (ideal for n > 30), and D'Agostino-Pearson reveals why normality fails (skewness vs. kurtosis)."
+        },
+        {
+          "type": "definition",
+          "term": "Total row of a linked table",
+          "content": "If the columns come from a linked table with a total row, a new analysis calculates without the total: it is no measured value. Analyses made before this setting existed go on including it, so that their results stay the same. A hint above the result says so, and “Include the total row” switches it. With older links the app recognises the total row only after it has read the source; if the source is gone, the total counts without a hint."
         }
       ]
     },

@@ -7,11 +7,13 @@
  * and the worksheet.
  */
 import { defineModel, object, text, number, boolean, oneOf, columnRef } from '../../../core/model.js';
-import { listColumns, columnOption, sourceColumns } from '../../../core/source-columns.js';
+import { listColumns, columnOption } from '../../../core/source-columns.js';
+import { totalRowCount } from '../../../core/include-totals.js';
+import { from0, from1_0 } from './migrations.js';
 import controlChart from '../../../widgets/control-chart/schema.js';
 import scatterChart from '../../../widgets/scatter-chart/schema.js';
 import histogramChart from '../../../widgets/histogram-chart/schema.js';
-import { analyze } from './analyze.js';
+import { analyze, columnsOf } from './analyze.js';
 import { analyzeBayes } from './bayes.js';
 
 /**
@@ -67,7 +69,8 @@ import { analyzeBayes } from './bayes.js';
 
 /** The settings of the chart editor are content, one field per chart. */
 export const State = defineModel({
-  version: '1.0',
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': from1_0 },
   fields: {
     kind: oneOf(['defectives', 'defects']),
     source: oneOf(['columns', 'totals']),
@@ -76,6 +79,8 @@ export const State = defineModel({
     countRef: columnRef({ types: ['numeric'] }),
     sizeMode: oneOf(['column', 'constant']),
     sizeRef: columnRef({ types: ['numeric'] }),
+    /** Total rows of a linked table count as well; off for a new analysis, on for one stored before the field existed. */
+    includeTotals: boolean({ default: false }),
     constantSize: object({
       defectives: number({ integer: true, min: 1, nullable: true }),
       defects: number({ exclusiveMin: 0, nullable: true }),
@@ -118,6 +123,15 @@ export const State = defineModel({
   },
   derived: {
     /**
+     * How many total rows of linked tables the chosen columns hold; the
+     * analysis leaves them out unless `includeTotals` is set.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src
+     * @this {import('./model.types.js').StateModel}
+     * @returns {number}
+     */
+    totalRows(src) { return totalRowCount(src, columnsOf(this)); },
+    /**
      * Figures, stability, judgement and the reason for a missing result.
      *
      * @param {import('../../../core/source-reader.js').Source} src
@@ -127,7 +141,7 @@ export const State = defineModel({
      * @returns {Analysis}
      */
     analysis(src, _d, t) {
-      const { points: _points, hint, ...rest } = analyze(this, sourceColumns(src));
+      const { points: _points, hint, ...rest } = analyze(this, src);
       return { ...rest, hint: hint ? t(hint.key, hint.params) : null };
     },
     /**
@@ -137,7 +151,7 @@ export const State = defineModel({
      * @this {import('./model.types.js').StateModel}
      * @returns {Point[]}
      */
-    points(src) { return analyze(this, sourceColumns(src)).points; },
+    points(src) { return analyze(this, src).points; },
     /**
      * The Bayes view: posterior of the rate, the limit it does not exceed with
      * the chosen probability, and the probability that the target is met.

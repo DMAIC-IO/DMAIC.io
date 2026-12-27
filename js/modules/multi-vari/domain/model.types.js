@@ -5,6 +5,7 @@
  * @typedef {object} StateFields
  * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} measurement
  * @property {Array<{ id: string, ref: { instanceId: string, sheetId?: string, columnId: string }|null }>} factors
+ * @property {boolean} includeTotals
  * @property {'nested'|'crossed'} modelForm
  * @property {'anova'|'reml'} estimator
  * @property {boolean} showPoints

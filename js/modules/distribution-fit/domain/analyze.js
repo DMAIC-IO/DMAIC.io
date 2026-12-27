@@ -5,6 +5,8 @@
  * Altmodul sie aufrief. Rein: keine Übersetzung, keine Formatierung; wo die
  * Rechnung nicht möglich ist, steht ein Grund. Den Text baut der Presenter.
  */
+import { samplesReader } from '../../../core/include-totals.js';
+import { columnValues } from '../../../core/source-columns.js';
 import { runDistributionFit } from '../../../engines/distribution-fit-engine.js';
 
 /** Die Datentypen, in fester Reihenfolge der Knopfgruppe. */
@@ -94,14 +96,14 @@ export const MIN_VALUES = 5;
 /**
  * Die Zahlen der gewählten Spalte: nur echte Zahlen (kein `NaN`, kein Text
  * wie „2,5“), wie das Altmodul. Ohne Bezug oder bei unlesbarer Spalte eine
- * leere Liste.
- * @param {{ columnRef: object|null }} model
- * @param {{ values: (ref: object) => any[]|null }} read Spaltenleser (`sourceColumns`)
+ * leere Liste. Summenzeilen verknüpfter Tabellen zählen nur mit `includeTotals`.
+ * @param {{ columnRef: any, includeTotals: boolean }} model
+ * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
  * @returns {number[]}
  */
-export function inputValues(model, read) {
+export function inputValues(model, src) {
   if (!model.columnRef) return [];
-  const raw = read.values(model.columnRef) ?? [];
+  const raw = columnValues(samplesReader(src, model.includeTotals), model.columnRef) ?? [];
   return raw.filter((v) => typeof v === 'number' && !Number.isNaN(v));
 }
 

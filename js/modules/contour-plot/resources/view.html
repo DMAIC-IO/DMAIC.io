@@ -73,6 +73,16 @@
   </aside>
 
   <main class="contour__output dmike-split__output">
+    <template x-if="totalRows">
+      <div class="totals-switch" data-ref="totals">
+        <label class="field-check" data-help-anchor="box" data-help-key="modules.contour-plot.fields.includeTotals.help">
+          <input type="checkbox" data-action="include-totals" x-model="model.includeTotals">
+          <span x-text="t('includeTotals')"></span>
+        </label>
+        <span class="field-hint" data-ref="totals-hint" x-text="t(model.includeTotals ? 'totalsIncluded' : 'totalsLeftOut')"></span>
+      </div>
+    </template>
+
     <div class="field-error" data-ref="surface-message" role="status" x-text="surfaceMessage"></div>
     <template x-if="hasSurface">
       <div class="contour__info-row" data-ref="infoRow">

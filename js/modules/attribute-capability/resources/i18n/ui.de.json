@@ -113,6 +113,9 @@
   "bayesDensity": "Dichte",
   "bayesPriorCurve": "Vorannahme",
   "bayesPosteriorCurve": "Posterior",
+  "includeTotals": "Summenzeile mitrechnen",
+  "totalsIncluded": "Die Summenzeile der verknüpften Tabelle zählt hier wie ein Messwert mit. Ohne sie ändern sich die Ergebnisse.",
+  "totalsLeftOut": "Die Summenzeile der verknüpften Tabelle ist nicht mitgerechnet.",
   "invariants": {
     "defectivesWithinUnits": "Es kann nicht mehr fehlerhafte als geprüfte Einheiten geben."
   }

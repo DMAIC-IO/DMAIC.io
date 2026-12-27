@@ -67,6 +67,9 @@
   "errNeedFactors": "Mindestens zwei Einflussgrößen wählen.",
   "errNoData": "Keine verwertbaren Messwerte in den gewählten Spalten.",
   "errCompute": "Varianzkomponenten konnten nicht berechnet werden.",
+  "includeTotals": "Summenzeile mitrechnen",
+  "totalsIncluded": "Die Summenzeile der verknüpften Tabelle zählt hier wie ein Messwert mit. Ohne sie ändern sich die Ergebnisse.",
+  "totalsLeftOut": "Die Summenzeile der verknüpften Tabelle ist nicht mitgerechnet.",
   "invariants": {
     "factorIds": "Jede Faktorzeile braucht eine eigene, nicht leere id.",
     "factorCount": "Es braucht mindestens zwei und höchstens vier Faktorzeilen."

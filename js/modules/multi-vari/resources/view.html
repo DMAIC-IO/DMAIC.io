@@ -91,6 +91,16 @@
   </div>
 
   <div class="multi-vari__output dmike-split__output" x-async-task="analysis">
+    <template x-if="totalRows">
+      <div class="totals-switch" data-ref="totals">
+        <label class="field-check" data-help-anchor="box" data-help-key="modules.multi-vari.fields.includeTotals.help">
+          <input type="checkbox" data-action="include-totals" x-model="model.includeTotals">
+          <span x-text="t('includeTotals')"></span>
+        </label>
+        <span class="field-hint" data-ref="totals-hint" x-text="t(model.includeTotals ? 'totalsIncluded' : 'totalsLeftOut')"></span>
+      </div>
+    </template>
+
     <template x-if="result">
       <div class="multi-vari__result" data-ref="result">
 

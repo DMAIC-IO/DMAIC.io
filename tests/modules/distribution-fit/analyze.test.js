@@ -57,7 +57,7 @@ const SMALL_NORMALITY = [
 
 const ref = (c) => ({ instanceId: 'ws1', sheetId: 's1', columnId: c });
 /** Spaltenleser wie `sourceColumns` über ein Wörterbuch Spalten-Id → Werte. */
-const reader = (cols) => ({ values: (r) => cols[r.columnId] ?? null });
+const reader = (cols) => ({ read: () => ({ sheetId: 's1', sheets: [{ id: 's1', name: 'S' }], columns: Object.entries(cols).map(([id, values]) => ({ id, name: id, type: 'numeric', values })) }) });
 
 suite('distribution-fit: Konstanten', () => {
   test('Datentypen und Lab-Ids wie im Altmodul', () => {
@@ -74,12 +74,12 @@ suite('distribution-fit: inputValues', () => {
   const read = reader({ a: [1, '2,5', null, NaN, 3, '4', undefined, 5.5] });
 
   test('nur echte Zahlen zählen (Text „2,5“, null, NaN nicht)', () => {
-    assertDeepEqual(inputValues({ columnRef: ref('a') }, read), [1, 3, 5.5]);
+    assertDeepEqual(inputValues({ columnRef: ref('a'), includeTotals: false }, read), [1, 3, 5.5]);
   });
 
   test('ohne Bezug oder bei fehlender Spalte leer', () => {
-    assertDeepEqual(inputValues({ columnRef: null }, read), []);
-    assertDeepEqual(inputValues({ columnRef: ref('gone') }, read), []);
+    assertDeepEqual(inputValues({ columnRef: null, includeTotals: false }, read), []);
+    assertDeepEqual(inputValues({ columnRef: ref('gone'), includeTotals: false }, read), []);
   });
 });
 
@@ -197,7 +197,7 @@ suite('distribution-fit: Beispiele gegen die Altrechnung', () => {
   for (const [file, n, mean, names, best, normP] of EXAMPLE_LITERALS) {
     test(file, async () => {
       const values = await sheetValues(file);
-      const r = buildResult(analyze(inputValues({ columnRef: ref('x') }, reader({ x: values })), 'continuous'), 'continuous');
+      const r = buildResult(analyze(inputValues({ columnRef: ref('x'), includeTotals: false }, reader({ x: values })), 'continuous'), 'continuous');
       assertEqual(r.stats.n, n);
       assertEqual(r.stats.mean.toFixed(4), mean);
       assertDeepEqual(r.results.map((f) => f.name), names);

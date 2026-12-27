@@ -10,10 +10,9 @@
  * die Werte fürs Histogramm kommen über `ctx.source`.
  */
 import { createTile } from '../../../core/template-tile.js';
-import { sourceColumns } from '../../../core/source-columns.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { inputValues, specRefLines } from '../domain/analyze.js';
+import { inputValues, readerOf, specRefLines } from '../domain/analyze.js';
 import { isDistribution } from '../domain/evaluate.js';
 import { densityCurve } from '../domain/charts.js';
 import { fmt as fixed } from '../domain/format.js';
@@ -99,7 +98,7 @@ export default createTile({
         if (!r || !this.settings.showChart) return null;
         const density = densityCurve(r, '');
         return {
-          data: inputValues(this.model, sourceColumns(ctx.source)),
+          data: inputValues(this.model, readerOf(this.model, ctx.source)),
           allowLogX: true,
           showNormalCurve: r.evaluation === 'normal',
           densityCurves: density ? [density] : [], // always set: chart updates merge, a missing key would keep the last curve

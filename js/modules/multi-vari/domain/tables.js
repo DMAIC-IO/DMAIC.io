@@ -7,7 +7,7 @@
 import { finiteOrNull } from '../../../core/api/api-results.js';
 import { withTotals } from '../../../core/table-export/descriptor.js';
 import { analyze, vcTermRows, totalSdValue, totalPercentValue } from './analysis.js';
-import { readInputs, readSourceColumn } from './inputs.js';
+import { readInputs, inputColumns } from './inputs.js';
 
 /**
  * @typedef {import('../../../core/table-export/descriptor.js').TableDescriptor} TableDescriptor
@@ -51,5 +51,5 @@ export function varianceTable(result, t) {
 export default {
   /** @param {TableContext} c */
   varianceComponents: ({ model, src, t }) => (
-    varianceTable(analyze(readInputs(model, (ref) => readSourceColumn(src, ref))).result, t)),
+    varianceTable(analyze(readInputs(model, inputColumns(model, src))).result, t)),
 };

@@ -10,6 +10,7 @@
  * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} countRef
  * @property {'column'|'constant'} sizeMode
  * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} sizeRef
+ * @property {boolean} includeTotals
  * @property {{ defectives: number|null, defects: number|null }} constantSize
  * @property {{ defectives: { count: number|null, units: number|null }, defects: { count: number|null, units: number|null } }} totals
  * @property {{ defectives: number|null, defects: number|null }} target

@@ -8,14 +8,15 @@
  * Arbeitsblatt.
  */
 import { defineModel, command, object, text, number, boolean, oneOf, list, columnRef } from '../../../core/model.js';
-import { listColumns, columnOption, sourceColumns } from '../../../core/source-columns.js';
+import { listColumns, columnOption } from '../../../core/source-columns.js';
+import { totalRowCount } from '../../../core/include-totals.js';
 import histogramChart from '../../../widgets/histogram-chart/schema.js';
 import probabilityPlotChart from '../../../widgets/probability-plot-chart/schema.js';
 import controlChart from '../../../widgets/control-chart/schema.js';
-import { analyze, formatHint, formatWarning } from './analyze.js';
+import { analyze, columnsOf, readerOf, formatHint, formatWarning } from './analyze.js';
 import { isDistribution } from './evaluate.js';
 import { subgroupAllowed } from './columns.js';
-import { from0, from10 } from './migrations.js';
+import { from0, from10, from11 } from './migrations.js';
 
 /**
  * Die Schlüsselfläche von `instance.set` auf `params`, zugleich die Form von `read().params`
@@ -181,8 +182,8 @@ const SUBGROUP_MODES = ['size', 'column'];
 const UNBIASED_METHODS = ['pooled', 'sbar', 'sqrtMSSD'];
 
 export const State = defineModel({
-  version: '1.1',
-  migrations: { '0→1.0': from0, '1.0→1.1': from10 },
+  version: '1.2',
+  migrations: { '0→1.0': from0, '1.0→1.1': from10, '1.1→1.2': from11 },
   fields: {
     params: object({
       name: text(),
@@ -202,6 +203,8 @@ export const State = defineModel({
     }, { keysOf: 'Params' }),
     columnRef: columnRef({ types: ['numeric'] }),
     subgroupColumnRef: columnRef(),
+    /** Total rows of a linked table count as well; off for a new analysis, on for one stored before the field existed. */
+    includeTotals: boolean({ default: false }),
     embeddedValues: list(number(), { nullable: true }),
     embeddedLabel: text(),
     histogramChart: histogramChart.edits({ label: 'histogramName' }),
@@ -217,6 +220,15 @@ export const State = defineModel({
   },
   derived: {
     /**
+     * How many total rows of linked tables the chosen columns hold; the
+     * analysis leaves them out unless `includeTotals` is set.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src
+     * @this {import('./model.types.js').StateModel}
+     * @returns {number}
+     */
+    totalRows(src) { return totalRowCount(src, columnsOf(this)); },
+    /**
      * Die Fähigkeitsanalyse: Ergebnis, wählbare Schätzer, Hinweis.
      *
      * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
@@ -226,7 +238,7 @@ export const State = defineModel({
      * @returns {Analysis}
      */
     analysis(src, _d, t) {
-      const a = analyze(this, sourceColumns(src));
+      const a = analyze(this, readerOf(this, src));
       return { ...a, hint: formatHint(a.hint, t) || null, warning: formatWarning(a, this.params.evaluation, t) };
     },
     /**

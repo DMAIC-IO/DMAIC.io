@@ -118,6 +118,11 @@
               "Für Schwarz-Weiß-Druck"
             ]
           ]
+        },
+        {
+          "type": "definition",
+          "term": "Summenzeile einer verknüpften Tabelle",
+          "content": "Stammen die Spalten der Messpunkte aus einer verknüpften Tabelle mit Summenzeile, ist die Summe in einem neuen Diagramm kein Messpunkt. Diagramme, die es vor dieser Einstellung schon gab, behalten sie, damit sie gleich bleiben. Die Fläche ändert sich in beiden Fällen nicht. Über dem Diagramm steht ein Hinweis, und „Summenzeile mitrechnen“ schaltet um. Bei älteren Verknüpfungen erkennt die App die Summenzeile erst, wenn sie die Quelle gelesen hat; gibt es die Quelle nicht mehr, zählt die Summe ohne Hinweis mit."
         }
       ]
     },

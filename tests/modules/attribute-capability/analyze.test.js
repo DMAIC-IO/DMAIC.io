@@ -1,9 +1,8 @@
 import { suite, test, assertEqual, assertDeepEqual, assertClose, assertTrue } from '../../test-utils.js';
 import { analyze } from '../../../js/modules/attribute-capability/domain/analyze.js';
-import { sourceColumns } from '../../../js/core/source-columns.js';
 import { model, sheet, ref } from './fixture.js';
 
-const run = (count, size, over) => analyze(model(over), sourceColumns(sheet(count, size)));
+const run = (count, size, over) => analyze(model(over), sheet(count, size));
 
 suite('attribute-capability: rows to totals', () => {
   test('pools all rows and accumulates the rate in row order', () => {

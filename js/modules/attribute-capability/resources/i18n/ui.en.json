@@ -113,6 +113,9 @@
   "bayesDensity": "Density",
   "bayesPriorCurve": "Prior",
   "bayesPosteriorCurve": "Posterior",
+  "includeTotals": "Include the total row",
+  "totalsIncluded": "The total row of the linked table counts here like a measured value. Without it the results change.",
+  "totalsLeftOut": "The total row of the linked table is not included.",
   "invariants": {
     "defectivesWithinUnits": "There cannot be more defective than inspected units."
   }
