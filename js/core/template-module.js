@@ -1212,6 +1212,35 @@ export function createModule(base) {
       return () => alpine().release(handle);
     },
 
+    /**
+     * Must the view stay in the DOM although the user has left it? Yes while a
+     * manual run is going on, or while the view asks for it (`keepMounted()`).
+     * Reactive.
+     * @returns {boolean}
+     */
+    isBusy() {
+      const vm = this.getActionData();
+      return vm?._asyncTaskHost?.hasManualRun() === true || vm?.keepMounted?.() === true;
+    },
+
+    /**
+     * Call `fn` once, as soon as the view is no longer busy. That is a task
+     * later than the end of the run, so whoever waited for the run can still
+     * use the view or start the next one.
+     * @param {() => void} fn
+     * @returns {() => void} stops waiting
+     */
+    onIdle(fn) {
+      let timer = 0;
+      let release = () => {};
+      const stop = () => { clearTimeout(timer); release(); };
+      release = this.bindEffect(() => {
+        clearTimeout(timer);
+        if (!this.isBusy()) timer = window.setTimeout(() => { stop(); fn(); }, 0);
+      });
+      return stop;
+    },
+
     setState(state) {
       if (this._isReadOnly()) return;
       const opened = this._openedWith;

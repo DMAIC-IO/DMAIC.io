@@ -229,7 +229,7 @@ suite('api-directed exact workspace activation', () => {
     ws._stateManager.saveNow = () => {};
     ws._stateManager.flushNow = async () => {};
     ws._tabsEl = { replaceChildren() {} };
-    ws._moduleArea = { replaceChildren() {} };
+    ws._moduleArea = { replaceChildren() {}, querySelectorAll: () => [] };
     ws._actionsEl = { replaceChildren() {} };
     ws._actionEffectDisposers = [];
     ws._lastActiveByPhase = new Map();

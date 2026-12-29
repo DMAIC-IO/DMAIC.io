@@ -352,6 +352,20 @@ suite('rest-api: Viewmodel im Browser', () => {
     assertEqual(intervals.size, 0, 'Abbau löscht Zeitgeber und Uhr');
   });
 
+  test('keepMounted: the view stays in the DOM only while a schedule is on', async () => {
+    const h = await mount({ ...V, endpoints: [endpoint('e1', { url: 'stub/a' })], activeId: 'e1' });
+    assertEqual(h.instance.isBusy(), false);
+    let idle = 0;
+    h.vm().model.endpoints[0].schedule.enabled = true;
+    assertEqual(h.instance.isBusy(), true);
+    h.instance.onIdle(() => { idle += 1; });
+    await until(() => timersOf(300_000).length === 1);
+    assertEqual(idle, 0);
+    h.vm().model.endpoints[0].schedule.enabled = false;
+    await until(() => idle > 0);
+    assertEqual(idle, 1);
+  });
+
   test('gespeicherter Zeitplan startet beim Einhängen ohne Hinweis', async () => {
     const h = await mount({ ...V, endpoints: [endpoint('e1', { url: 'stub/a', schedule: sched({ enabled: true, intervalValue: 2, intervalUnit: 'hours' }) })], activeId: 'e1' });
     assertEqual(timersOf(7_200_000).length, 1);

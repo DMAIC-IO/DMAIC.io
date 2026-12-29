@@ -357,6 +357,7 @@ const SKIP = new Set([
   'ui/workspace-phase-memory.test.js',
   'ui/workspace-reset.test.js',
   'ui/workspace-session.test.js',
+  'ui/workspace-busy.test.js',
   'widgets/algo-lab-link.test.js',
   'widgets/chart-mount.test.js',
   'widgets/column-picker-mount.test.js',

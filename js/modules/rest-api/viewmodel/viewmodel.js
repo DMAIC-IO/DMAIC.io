@@ -92,6 +92,9 @@ export default createModule({
         onCommand = null;
       },
 
+      /** The timers live in this view: it stays in the DOM while a schedule is on. */
+      keepMounted() { return scheduleEntries(this.model.endpoints).length > 0; },
+
       // ─── Zeitgeber ─────────────────────────────────────────
       /** Zeitgeber mit den eingeschalteten Zeitplänen abgleichen; `runs` folgt. */
       syncTimers() {

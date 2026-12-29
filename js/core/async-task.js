@@ -10,8 +10,9 @@
  * `await` reaktiv gelesen hat; ein Neustart bricht den laufenden Lauf ab.
  * Ergebnisse abgelöster Läufe (Neustart, Abbruch, Abbau) werden verworfen.
  * One exception: a manual run that has sent a stack (`noteWrite`) is not
- * reported as cancelled when its component goes away — the stack itself may
- * cause that by opening another phase. Its caller gets the real end.
+ * reported as cancelled when its component goes away (removal, project switch,
+ * language change). Its caller gets the real end. A phase switch does not end a
+ * manual run: the workspace keeps its view until `hasManualRun()` is false.
  * Rein: die Reaktivität (`effect`, `release`) kommt von außen.
  */
 
@@ -299,6 +300,8 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
       if (defOf(name).auto) throw new Error(`asyncTask ${name} is an auto task; it cannot be cancelled`);
       return stop(name);
     },
+    /** Is a manual run under way? Reactive; `auto` runs do not count, they start again on their own. */
+    hasManualRun: () => Object.keys(defs).some((name) => !defs[name].auto && statuses[name].running),
     /**
      * The component is sending a stack. Which run sends it is not known here,
      * so every live manual run is marked; one that only computes still ends
@@ -355,7 +358,7 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
 /**
  * @typedef {{ names: string[], isAuto: (name: string) => boolean, params: (name: string) => Record<string, object>,
  *   start: (name: string, args?: any, ownerSignal?: AbortSignal) => Promise<TaskOutcome>, cancel: (name: string) => boolean,
- *   noteWrite: () => void, blockedReason: (name: string) => string|null,
+ *   hasManualRun: () => boolean, noteWrite: () => void, blockedReason: (name: string) => string|null,
  *   readStatus: () => Record<string, { running: boolean, progress: number|null, error: string|null, value?: any }>,
  *   settle: (timeoutMs: number) => Promise<boolean>, release: () => void }} AsyncTaskHost
  */
