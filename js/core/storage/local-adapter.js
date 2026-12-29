@@ -5,7 +5,7 @@ import { stripPatch } from '../version-utils.js';
 import { DEFAULT_CYCLE, getCycle } from '../cycles/cycles.js';
 import { cloneState, sameState } from '../plain-state.js';
 import { ANSWER_LIMIT, openDB, idbGet, idbGetAllForProject, idbBatch, idbBatchSync, idbDeleteAllForProject, idbReplaceProjects } from '../idb-store.js';
-import { readItem, writeItem, writeAll, storageKeys } from './local-store.js';
+import { projectMetadataKey, readItem, readProjectRoute, storageKeys, writeAll, writeItem, writeProjectRoute } from './local-store.js';
 import { createRevisionedStore } from './revisioned-idb.js';
 
 const genId = () => uid();
@@ -204,6 +204,7 @@ export class LocalAdapter extends StorageAdapter {
 
   /** @override */
   getStatus(id) {
+    /** @type {null|'changed'|'deleted'} */
     let conflict = null;
     if (this._isOutdated(id)) conflict = this._registry().some((p) => p.id === id) ? 'changed' : 'deleted';
     return { failing: this._failures.size > 0, conflict, restorable: this._unreadable.get(id) === true };
@@ -277,11 +278,7 @@ export class LocalAdapter extends StorageAdapter {
   _localBindingKey(id) { return `${this._pp(id)}localBinding`; }
 
   /** @override */
-  localProjectMetadataKey(id, name) {
-    if (typeof name !== 'string' || name.trim().length === 0) return null;
-    try { return `${this._pp(id)}localMeta:${encodeURIComponent(name)}`; }
-    catch { return null; }
-  }
+  localProjectMetadataKey(id, name) { return projectMetadataKey(this._pp(id), name); }
 
   /** @private */
   _bindingForRevision(id, revision) {
@@ -339,27 +336,11 @@ export class LocalAdapter extends StorageAdapter {
     } catch { return 'unavailable'; }
   }
 
-  /** Under the project's prefix, so deleteProject() removes it too. @private */
-  _lastRouteKey(id) { return `${this._pp(id)}lastRoute`; }
+  /** @override */
+  readLastRoute(id) { return readProjectRoute(this._pp(id)); }
 
   /** @override */
-  readLastRoute(id) {
-    let route;
-    try { route = JSON.parse(readItem(this._lastRouteKey(id)) ?? 'null'); } catch { return null; }
-    if (typeof route?.phaseId !== 'string') return null;
-    if (route.kind === 'phase') return { kind: 'phase', phaseId: route.phaseId };
-    if (route.kind === 'module' && typeof route.instanceId === 'string') {
-      return { kind: 'module', instanceId: route.instanceId, phaseId: route.phaseId };
-    }
-    return null;
-  }
-
-  /** @override */
-  writeLastRoute(id, route) {
-    const { kind, phaseId, instanceId } = route;
-    const value = kind === 'module' ? { kind, instanceId, phaseId } : { kind, phaseId };
-    writeItem(this._lastRouteKey(id), JSON.stringify(value)); // not stored: today's behaviour
-  }
+  writeLastRoute(id, route) { writeProjectRoute(this._pp(id), route); }
 
   /** Tell other tabs that the project changed. @private */
   _bumpRevision(id) {
@@ -434,7 +415,7 @@ export class LocalAdapter extends StorageAdapter {
 
   // ─── Projects ───────────────────────────────────────────────
 
-  /** @override */
+  /** @override @param {string} id @param {{ instanceIds?: string[] }} [options] */
   async readRevisionedProject(id, { instanceIds } = {}) {
     const snapshot = await this._revisioned.read(id, instanceIds);
     if (snapshot.status === 'current') return snapshot;
@@ -673,7 +654,7 @@ export class LocalAdapter extends StorageAdapter {
    * Append a raw project-registry entry as-is (used by multi-project import).
    * Does NOT activate the project or stamp its own timestamps/status — the
    * caller supplies the full entry.
-   * @param {ProjectEntry} entry
+   * @param {import('./storage-adapter.js').ProjectEntry} entry
    */
   addProjectEntry(entry) {
     this._changeRegistry(`add:${entry.id}`, (list) => [...list.filter((p) => p.id !== entry.id), { ...entry }]);
@@ -787,7 +768,7 @@ export class LocalAdapter extends StorageAdapter {
     if (this._requeue(id, batch)) this._setFailure(`modules:${id}`, true);
   }
 
-  /** @private */
+  /** @private @param {string} id @param {{puts: Map<string, object>, deletes: Set<string>, copies?: Map<string, any>}} batch */
   _markStored(id, { puts, deletes, copies }) {
     const base = this._base.get(id);
     for (const [k, state] of puts) {
@@ -884,8 +865,12 @@ export class LocalAdapter extends StorageAdapter {
    * transaction, once that has accepted every module state, and put back if
    * the commit fails.
    * @override
+   * @param {import('./storage-adapter.js').ProjectReplacement[]} items
+   * @param {Array<[string, string]>} [extra]
+   * @param {{ expectedProjects?: import('./storage-adapter.js').ExpectedProjects }} [options]
    */
-  async replaceProjects(items, extra = []) {
+  async replaceProjects(items, extra = [], { expectedProjects } = {}) {
+    if (expectedProjects) throw new Error('Conditional replacement requires the revisioned namespace');
     const ids = items.map((i) => i.id);
     const queues = new Map(ids.map((id) => [id, this._takeQueue(id)]));
     for (const id of ids) this._replacing.add(id);
@@ -913,7 +898,7 @@ export class LocalAdapter extends StorageAdapter {
         undo = writeAll(entries);
       });
     } catch (err) {
-      undo?.();
+      /** @type {(() => void)|null} */ (undo)?.();
       // Another tab may have changed the registry since: take out only the new entries.
       if (undo && added.length) {
         this._changeRegistry(`undo:${uid()}`, (list) => list.filter((p) => !added.some((entry) => entry.id === p.id)));
@@ -965,3 +950,5 @@ export class LocalAdapter extends StorageAdapter {
     }
   }
 }
+
+export { RevisionedLocalAdapter } from './revisioned-local-adapter.js';

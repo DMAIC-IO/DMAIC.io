@@ -58,3 +58,41 @@ export function writeAll(entries) {
   }
   return undo;
 }
+
+/**
+ * Construct the browser slot for project-scoped, non-exported metadata.
+ * @param {string} prefix project storage prefix
+ * @param {string} name
+ * @returns {string|null}
+ */
+export function projectMetadataKey(prefix, name) {
+  if (typeof name !== 'string' || name.trim().length === 0) return null;
+  try { return `${prefix}localMeta:${encodeURIComponent(name)}`; } catch { return null; }
+}
+
+/**
+ * Parse the saved route for a project, including routes from older builds.
+ * @param {string} prefix project storage prefix
+ * @returns {import('./storage-adapter.js').LastRoute|null}
+ */
+export function readProjectRoute(prefix) {
+  let value;
+  try { value = JSON.parse(readItem(`${prefix}lastRoute`) ?? 'null'); } catch { return null; }
+  if (typeof value?.phaseId !== 'string') return null;
+  if (value.kind === 'phase') return { kind: 'phase', phaseId: value.phaseId };
+  if (value.kind === 'module' && typeof value.instanceId === 'string') {
+    return { kind: 'module', instanceId: value.instanceId, phaseId: value.phaseId };
+  }
+  return null;
+}
+
+/**
+ * Save the project's browser-local route.
+ * @param {string} prefix project storage prefix
+ * @param {import('./storage-adapter.js').LastRoute} route
+ */
+export function writeProjectRoute(prefix, route) {
+  const { kind, phaseId } = route;
+  const value = kind === 'module' ? { kind, phaseId, instanceId: route.instanceId } : { kind, phaseId };
+  writeItem(`${prefix}lastRoute`, JSON.stringify(value));
+}

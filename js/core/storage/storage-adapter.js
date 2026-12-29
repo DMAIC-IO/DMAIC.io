@@ -1,3 +1,4 @@
+import { VERSION } from '../version.js';
 import { writeAll } from './local-store.js';
 
 /**
@@ -15,12 +16,33 @@ import { writeAll } from './local-store.js';
 /**
  * @typedef {Omit<ProjectDoc, 'moduleStates'>} ProjectStructure
  * @typedef {{ revision: string, value: object|null }} RevisionedInstance
- * @typedef {{ status: 'missing' } | { status: 'current', projectId: string, incarnation: string, writable: boolean, structure: { revision: string, value: ProjectStructure }, instances: Map<string, RevisionedInstance> }} RevisionedProject
+ * @typedef {{ status: 'missing' } | { status: 'current', projectId: string, incarnation: string, writable: boolean, structure: { revision: string, value: ProjectStructure }, instances: Map<string, RevisionedInstance>, unassignedStates?: Record<string, object> }} RevisionedProject
  * @typedef {{ instanceId: string, expectedRevision: string|null, value: object|null, view?: { keys: string[], changed: Record<string, unknown>, removed: string[] } }} InstanceChange
  * @typedef {{ projectId: string, incarnation: string, operationId: string, structure?: { expectedRevision: string, value: ProjectStructure }, instances: InstanceChange[] }} CommitRequest
  * @typedef {{ status: 'committed', operationId: string, structureRevision: string, instanceRevisions: Map<string, string>, instanceViews: Map<string, Record<string, unknown>> }} CommittedProject
+ * @typedef {{ incarnation: string, structureRevision: string, instanceRevisions: Map<string, string> }} ExpectedProject
+ * @typedef {Map<string, ExpectedProject>} ExpectedProjects
+ * @typedef {{ id: string, doc: Partial<ProjectDoc>, entry?: ProjectEntry, renewLocalBinding?: boolean }} ProjectReplacement
+ * @typedef {{ projectId: string, instanceIds?: string[], structureChanged: boolean }} StoreNotice
  * @typedef {CommittedProject | { status: 'conflict'|'missing'|'read_only'|'unconfirmed' }} CommitOutcome
  */
+
+/**
+ * Project structure as persisted and exported, with defaults for early files.
+ * @param {Partial<ProjectStructure>} doc
+ * @returns {ProjectStructure}
+ */
+export function projectStructure(doc) {
+  return {
+    projectMeta: doc.projectMeta ?? {},
+    phases: doc.phases ?? {},
+    phaseAchievement: doc.phaseAchievement ?? {},
+    phaseAchievementHistory: doc.phaseAchievementHistory ?? {},
+    chartEdits: doc.chartEdits ?? {},
+    dashboard: doc.dashboard ?? null,
+    version: doc.version || VERSION,
+  };
+}
 
 /**
  * Reconstruct the stored model after a commit. Its confirmed view can differ
@@ -76,23 +98,35 @@ export class StorageAdapter {
    */
   async readCommitOutcome(_projectId, _incarnation, _operationId) { return NI('readCommitOutcome'); }
 
+  /** @returns {ProjectEntry[]} */
   listProjects() { return NI('listProjects'); }
+  /** @returns {string|null} */
   getActiveProjectId() { return NI('getActiveProjectId'); }
+  /** @param {string} _id @returns {void} */
   setActiveProjectId(_id) { return NI('setActiveProjectId'); }
+  /** @param {string} _name @param {string} [_cycle] @returns {string} */
   createProject(_name, _cycle) { return NI('createProject'); }
+  /** @param {string} _id @param {string} _status @returns {void|Promise<void>} */
   setProjectStatus(_id, _status) { return NI('setProjectStatus'); }
+  /** @param {number} _from @param {number} _to @returns {void} */
   reorderProjects(_from, _to) { return NI('reorderProjects'); }
+  /** @param {string} _id @returns {Promise<void>} */
   async deleteProject(_id) { return NI('deleteProject'); }
+  /** @param {string} _id @returns {Promise<LoadedProjectDoc|null>} */
   async loadProjectDoc(_id) { return NI('loadProjectDoc'); }
+  /** @param {string} _id @param {ProjectStructure} _doc @returns {void} */
   saveProjectMeta(_id, _doc) { return NI('saveProjectMeta'); }
+  /** @param {string} _id @param {string} _instanceId @param {object} _state @returns {void} */
   putModule(_id, _instanceId, _state) { return NI('putModule'); }
+  /** @param {string} _id @param {string} _instanceId @returns {void} */
   removeModule(_id, _instanceId) { return NI('removeModule'); }
-  /** Drop any queued (unflushed) module writes/deletes for a project. */
+  /** Drop any queued (unflushed) module writes/deletes for a project. @param {string} _id @returns {void} */
   dropPending(_id) { return NI('dropPending'); }
-  /** Append a raw project-registry entry without activating it or stamping timestamps. */
+  /** Append a raw project-registry entry without activating it or stamping timestamps. @param {ProjectEntry} _entry @returns {void} */
   addProjectEntry(_entry) { return NI('addProjectEntry'); }
-  /** Merge a partial update into a project's registry entry and persist. */
+  /** Merge a partial update into a project's entry. @param {string} _id @param {Partial<ProjectEntry>} _patch @returns {void} */
   updateProjectEntry(_id, _patch) { return NI('updateProjectEntry'); }
+  /** @returns {Promise<void>} */
   async flush() { return NI('flush'); }
   /**
    * Optional synchronous best-effort flush for page-unload handlers. Adapters
@@ -102,6 +136,14 @@ export class StorageAdapter {
    * @returns {void}
    */
   flushSync() {}
+
+  /**
+   * Start a prepared revision-checked write synchronously in an unload handler.
+   * @param {CommitRequest} _request
+   * @param {(outcome: CommitOutcome) => void} _settled
+   * @returns {boolean} whether a transaction began
+   */
+  commitProjectSync(_request, _settled) { return false; }
 
   /**
    * Non-portable browser identity of the loaded project. Local adapters
@@ -161,7 +203,7 @@ export class StorageAdapter {
   /**
    * Register a callback fired when the backing store changes remotely
    * (another client/co-author wrote). Returns an unsubscribe function.
-   * @param {() => void} _onRemoteChange
+   * @param {(notice?: StoreNotice) => void} _onRemoteChange
    * @returns {() => void}
    */
   subscribe(_onRemoteChange) { return NI('subscribe'); }
@@ -200,15 +242,17 @@ export class StorageAdapter {
 
   /**
    * Replace projects completely. LocalAdapter changes all or nothing.
-   * @param {Array<{ id: string, doc: ProjectDoc, entry?: ProjectEntry, renewLocalBinding?: boolean }>} items
+   * @param {ProjectReplacement[]} items
    *   entry: added to the registry or merged into the existing entry.
    *   renewLocalBinding: replace the browser identity together with the project.
    * @param {Array<[string, string]>} [extra] localStorage keys written along
+   * @param {{ expectedProjects?: ExpectedProjects }} [options] compare every expected revision atomically
    * @returns {Promise<void>} rejects when nothing was changed
    */
-  async replaceProjects(items, extra = []) {
+  async replaceProjects(items, extra = [], { expectedProjects } = {}) {
+    if (expectedProjects) return NI('conditional replaceProjects');
     for (const { id, doc, entry } of items) {
-      await this.importProjectDoc(id, doc);
+      await this.importProjectDoc(id, { ...projectStructure(doc), moduleStates: doc.moduleStates ?? {} });
       if (!entry) continue;
       if (this.listProjects().some((p) => p.id === id)) this.updateProjectEntry(id, entry);
       else this.addProjectEntry(entry);
@@ -225,5 +269,6 @@ export class StorageAdapter {
    *   the other; `incomplete`: module states could not be read.
    */
   async exportProjectDocs(_ids, _open) { return NI('exportProjectDocs'); }
+  /** @param {string} _id @param {ProjectDoc} _doc @returns {Promise<void>} */
   async importProjectDoc(_id, _doc) { return NI('importProjectDoc'); }
 }

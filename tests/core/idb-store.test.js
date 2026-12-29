@@ -2,9 +2,25 @@
  * Tests for js/core/idb-store.js on real IndexedDB. Browser runner only.
  */
 import { suite, test, assertEqual, assertTrue } from '../test-utils.js';
-import { openDB, idbPut, idbGet, idbGetAllForProject, idbDeleteAllForProject, idbReplaceProjects, idbBatch, idbBatchSync } from '../../js/core/idb-store.js';
+import { uid } from '../../js/core/uid.js';
+import { currentRevisionedDB, openLegacyDB, openRevisionedDB, REVISIONED_DB_NAME, openDB, idbPut, idbGet, idbGetAllForProject, idbDeleteAllForProject, idbReplaceProjects, idbBatch, idbBatchSync } from '../../js/core/idb-store.js';
 
 suite('idb-store', () => {
+  test('the revisioned connector is isolated from the legacy reader', async () => {
+    const revisioned = await openRevisionedDB();
+    const legacy = await openDB();
+    assertEqual(revisioned.name, REVISIONED_DB_NAME);
+    assertEqual(currentRevisionedDB(), revisioned);
+    assertTrue(revisioned.name !== legacy.name);
+    assertTrue(!revisioned.objectStoreNames.contains('moduleStates'));
+    const reader = await openLegacyDB(legacy.name);
+    try { assertTrue(reader.objectStoreNames.contains('moduleStates')); }
+    finally { reader?.close(); }
+    const missing = `dmike_missing_${uid()}`;
+    assertEqual(await openLegacyDB(missing), null);
+    assertTrue(!(await indexedDB.databases()).some(db => db.name === missing));
+  });
+
   test('a read without an answer fails instead of waiting forever', async () => {
     const real = IDBObjectStore.prototype.openCursor;
     IDBObjectStore.prototype.openCursor = () => /** @type {any} */ ({});

@@ -19,6 +19,12 @@ import { VERSION } from './version.js';
 import { stripPatch } from './version-utils.js';
 
 const DB_NAME = `dmike_v${stripPatch(VERSION)}`;
+
+/** Database for revisions and the authoritative project registry. */
+export const REVISIONED_DB_NAME = `dmike_revisioned_v${stripPatch(VERSION)}`;
+
+/** Browser metadata belonging to the revisioned store. */
+export const REVISIONED_PREFIX = `${REVISIONED_DB_NAME}_`;
 const DB_VERSION = 2;
 const STORE = 'moduleStates';
 /** Stores sharing one transaction for revisioned project writes. */
@@ -68,6 +74,74 @@ export function openDB() {
   // A failed open is not final: the next access tries again.
   _dbPromise.catch(() => { _dbPromise = null; });
   return _dbPromise;
+}
+
+/** @type {IDBDatabase|null} */
+let revisionedDB = null;
+/** @type {Promise<IDBDatabase>|null} */
+let revisionedOpen = null;
+
+/**
+ * Open only the revisioned namespace. Old tabs address the legacy connector.
+ * @returns {Promise<IDBDatabase>}
+ */
+export function openRevisionedDB() {
+  if (revisionedOpen) return revisionedOpen;
+  const connection = new Promise((resolve, reject) => {
+    const request = indexedDB.open(REVISIONED_DB_NAME, 1);
+    request.onupgradeneeded = () => {
+      for (const name of REVISIONED_STORES) request.result.createObjectStore(name);
+    };
+    request.onblocked = () => reject(new Error('Revisioned IndexedDB open blocked'));
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      if (revisionedOpen !== connection) { db.close(); return; }
+      revisionedDB = db;
+      const forget = () => {
+        if (revisionedDB !== db) return;
+        revisionedDB = null;
+        revisionedOpen = null;
+      };
+      db.onclose = forget;
+      db.onversionchange = () => { db.close(); forget(); };
+      resolve(db);
+    };
+  });
+  revisionedOpen = connection;
+  connection.catch(() => { if (revisionedOpen === connection) revisionedOpen = null; });
+  return connection;
+}
+
+/**
+ * Return the connection already available to an unload handler.
+ * @returns {IDBDatabase|null}
+ */
+export function currentRevisionedDB() { return revisionedDB; }
+
+/**
+ * Open an existing legacy database for a readonly transaction. Callers close
+ * the connection after reading. Aborting an upgrade avoids creating a source.
+ * @param {string} dbName legacy storage namespace without the trailing underscore
+ * @returns {Promise<IDBDatabase|null>}
+ */
+export function openLegacyDB(dbName) {
+  return new Promise((resolve, reject) => {
+    let missing = false;
+    const request = indexedDB.open(dbName);
+    request.onupgradeneeded = () => {
+      missing = true;
+      request.transaction.abort();
+    };
+    request.onerror = () => { if (missing) resolve(null); else reject(request.error); };
+    request.onblocked = () => reject(new Error('Legacy IndexedDB open blocked'));
+    request.onsuccess = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(STORE)) { db.close(); resolve(null); return; }
+      db.onversionchange = () => db.close();
+      resolve(db);
+    };
+  });
 }
 
 /**
@@ -370,6 +444,7 @@ async function _replaceAll(projects, beforeCommit, begin, answered) {
     tx.oncomplete = () => resolve();
     tx.onabort = () => reject(failure ?? tx.error ?? new Error('IndexedDB transaction aborted'));
     try {
+      /** @type {IDBRequest} */
       let last = store.count();
       for (const [projectId, states] of projects) {
         const prefix = `${projectId}${KEY_SEP}`;

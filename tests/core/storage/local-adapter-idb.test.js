@@ -5,7 +5,8 @@
  * below pass for the wrong reason.
  */
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
-import { LocalAdapter } from '../../../js/core/storage/local-adapter.js';
+import { LocalAdapter, RevisionedLocalAdapter } from '../../../js/core/storage/local-adapter.js';
+import { uid } from '../../../js/core/uid.js';
 import { VERSION } from '../../../js/core/version.js';
 import { stripPatch } from '../../../js/core/version-utils.js';
 
@@ -123,5 +124,115 @@ suite('LocalAdapter — IndexedDB', () => {
     assertDeepEqual(doc.moduleStates, { new: { v: 2 } });
     assertEqual(doc.projectMeta.name, 'X');
     assertDeepEqual((await a.loadProjectDoc(other)).moduleStates, { x: { v: 3 } });
+  });
+});
+
+async function revisionedProject() {
+  const prefix = `dmike_revisioned_v${stripPatch(VERSION)}_test_${uid()}_`;
+  const first = new RevisionedLocalAdapter(prefix);
+  const second = new RevisionedLocalAdapter(prefix);
+  const id = first.createProject('Two tabs');
+  const target = uid();
+  const neighbor = uid();
+  const phases = { define: [target, neighbor].map(instanceId => ({ instanceId, moduleId: 'sipoc' })) };
+  const doc = {
+    projectMeta: { name: 'Two tabs', cycle: 'dmaic' }, phases,
+    phaseAchievement: {}, phaseAchievementHistory: {}, chartEdits: {}, dashboard: null, version: VERSION,
+    moduleStates: { [target]: { n: 1 } },
+  };
+  first.saveProjectMeta(id, doc);
+  first.putModule(id, target, doc.moduleStates[target]);
+  await first.flush();
+  await second.loadProjectDoc(id);
+  return { first, second, id, target, neighbor, doc };
+}
+
+/** @param {RevisionedLocalAdapter} adapter @param {string} id */
+async function readCurrent(adapter, id) {
+  const project = await adapter.readRevisionedProject(id);
+  if (project.status !== 'current') throw new Error('Expected the project to exist');
+  return project;
+}
+
+function change(project, instanceId, n) {
+  return { projectId: project.projectId, incarnation: project.incarnation, operationId: uid(),
+    instances: [{ instanceId, expectedRevision: project.instances.get(instanceId).revision, value: { n } }] };
+}
+
+suite('LocalAdapter — revisioned lifecycle', () => {
+  test('ordinary structure saves may race with an independent instance edit', async () => {
+    const { first, second, id, target, neighbor, doc } = await revisionedProject();
+    const before = await readCurrent(first, id);
+    second.saveProjectMeta(id, { ...doc, phases: { define: [doc.phases.define[0]] } });
+    second.removeModule(id, neighbor);
+    const [, edit] = await Promise.all([second.flush(), first.commitProject(change(before, target, 2))]);
+    assertEqual(edit.status, 'committed');
+    const after = await readCurrent(first, id);
+    assertEqual(after.instances.has(neighbor), false);
+    assertDeepEqual(after.instances.get(target).value, { n: 2 });
+
+    second.saveProjectMeta(id, { ...doc, phases: {} });
+    second.removeModule(id, target);
+    await second.flush();
+    assertEqual((await first.commitProject(change(after, target, 3))).status, 'conflict');
+    assertEqual((await readCurrent(first, id)).instances.has(target), false);
+  });
+
+  test('replacement rotates incarnation and deletion prevents resurrection', async () => {
+    const { first, second, id, target, doc } = await revisionedProject();
+    const before = await readCurrent(first, id);
+    const stale = change(before, target, 9);
+    await second.replaceProjects([{ id, doc: { ...doc, moduleStates: { [target]: { n: 2 } } } }]);
+    assertEqual((await first.commitProject(stale)).status, 'conflict');
+    const after = await readCurrent(first, id);
+    assertEqual(after.incarnation === before.incarnation, false);
+    assertDeepEqual(after.instances.get(target).value, { n: 2 });
+    const late = change(after, target, 3);
+    await second.deleteProject(id);
+    assertEqual((await first.commitProject(late)).status, 'missing');
+    assertEqual((await second.readRevisionedProject(id)).status, 'missing');
+  });
+
+  test('flushSync checks the earlier revision even after another tab writes', async () => {
+    const { first, second, id, target } = await revisionedProject();
+    const base = await readCurrent(first, id);
+    first.putModule(id, target, { n: 2 });
+    assertEqual((await second.commitProject(change(base, target, 4))).status, 'committed');
+    first.flushSync();
+    const latest = await readCurrent(second, id);
+    assertDeepEqual(latest.instances.get(target).value, { n: 4 });
+    assertEqual(first.getStatus(id).conflict, 'changed');
+  });
+
+  test('confirmation and registry status change together at project completion', async () => {
+    const { first, second, id, target } = await revisionedProject();
+    const active = await readCurrent(first, id);
+    await second.setProjectStatus(id, 'completed');
+    assertEqual(second.listProjects().find(project => project.id === id).status, 'completed');
+    assertEqual((await readCurrent(first, id)).writable, false);
+    assertEqual((await first.commitProject(change(active, target, 8))).status, 'read_only');
+    assertDeepEqual((await readCurrent(second, id)).instances.get(target).value, { n: 1 });
+  });
+
+  test('flushSync starts and confirms a write from the loaded revision', async () => {
+    const { first, second, id, target } = await revisionedProject();
+    first.putModule(id, target, { n: 8 });
+    first.flushSync();
+    assertDeepEqual((await readCurrent(second, id)).instances.get(target).value, { n: 8 });
+  });
+
+  test('conditional replacement keeps all projects when an expected instance changes', async () => {
+    const { first, second, id, target, doc } = await revisionedProject();
+    const base = await readCurrent(first, id);
+    const expectedProjects = new Map([[id, { incarnation: base.incarnation,
+      structureRevision: base.structure.revision,
+      instanceRevisions: new Map([...base.instances].map(([instanceId, state]) => [instanceId, state.revision])),
+    }]]);
+    await second.commitProject(change(base, target, 2));
+    let rejected = false;
+    try { await first.replaceProjects([{ id, doc }], [], { expectedProjects }); }
+    catch { rejected = true; }
+    assertEqual(rejected, true);
+    assertDeepEqual((await readCurrent(second, id)).instances.get(target).value, { n: 2 });
   });
 });
