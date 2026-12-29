@@ -15,11 +15,12 @@ function setup({ fail = false, sizes = { '2.8': 1536, '2.7': 2 * 1024 * 1024 } }
   const notes = [];
   const data = storageSettingsData({
     i18n: { t: (key, p) => (p ? `${key}:${JSON.stringify(p)}` : key), getLanguage: () => 'de' },
-    measure: async (mm) => sizes[mm],
+    measure: async (source) => sizes[source.versionMM],
     notify: (msg, kind) => notes.push([msg, kind]),
-    find: () => stored,
-    remove: async (mm) => {
+    find: async () => stored,
+    remove: async (source) => {
       if (fail) throw new Error('blocked');
+      const mm = source.versionMM;
       removed.push(mm);
       stored = stored.filter((v) => v.versionMM !== mm);
     },
@@ -28,14 +29,16 @@ function setup({ fail = false, sizes = { '2.8': 1536, '2.7': 2 * 1024 * 1024 } }
 }
 
 suite('pages/settings-storage', () => {
-  test('lists what find returns', () => {
+  test('lists what find returns', async () => {
     const { data } = setup();
+    await data.storageRefresh();
     assertDeepEqual(data.oldVersions.map((v) => v.versionMM), ['2.8', '2.7']);
   });
 
   test('deleteOldVersion removes, refreshes and notifies success', async () => {
     const { data, removed, notes } = setup();
-    await data.deleteOldVersion('2.8');
+    await data.storageRefresh();
+    await data.deleteOldVersion(data.oldVersions[0]);
     assertDeepEqual(removed, ['2.8']);
     assertDeepEqual(data.oldVersions.map((v) => v.versionMM), ['2.7']);
     assertDeepEqual(notes, [['settings.storageDeleted', 'success']]);
@@ -43,6 +46,7 @@ suite('pages/settings-storage', () => {
 
   test('deleteAllOldVersions removes every listed version', async () => {
     const { data, removed } = setup();
+    await data.storageRefresh();
     await data.deleteAllOldVersions();
     assertDeepEqual(removed, ['2.8', '2.7']);
     assertEqual(data.oldVersions.length, 0);
@@ -50,7 +54,8 @@ suite('pages/settings-storage', () => {
 
   test('a failing remove notifies an error and keeps the entry', async () => {
     const { data, notes } = setup({ fail: true });
-    await data.deleteOldVersion('2.8');
+    await data.storageRefresh();
+    await data.deleteOldVersion(data.oldVersions[0]);
     assertDeepEqual(notes, [['settings.storageDeleteFailed', 'error']]);
     assertEqual(data.oldVersions.length, 2);
   });

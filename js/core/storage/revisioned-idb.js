@@ -16,6 +16,18 @@ const [projects, instances, receipts] = REVISIONED_STORES;
 /** @typedef {{ order?: string[], migration?: Array<[string, string]> }} NamespaceRecord */
 
 /**
+ * Rebuild the export-shaped project from one confirmed store snapshot.
+ * @param {Extract<import('./storage-adapter.js').RevisionedProject, {status: 'current'}>} snapshot
+ * @returns {import('./storage-adapter.js').ProjectDoc}
+ */
+export function revisionedProjectDoc(snapshot) {
+  const states = [...snapshot.instances].filter(([, state]) => state.value !== null);
+  return { ...snapshot.structure.value, moduleStates: {
+    ...snapshot.unassignedStates, ...Object.fromEntries(states.map(([id, state]) => [id, state.value])),
+  } };
+}
+
+/**
  * Wait for the transaction's terminal event. Request success alone does not
  * establish that all writes landed. A timed-out transaction can still finish
  * and make its receipt available later.
@@ -227,7 +239,8 @@ export function createRevisionedStore(open, namespace, limit = () => ANSWER_LIMI
      * The opening snapshot and marker are installed together. Existing
      * projects and tombstones win over snapshots of a legacy namespace.
      * @param {ProjectReplacement[]} items
-     * @param {Array<[string, string]>} browserMetadata
+     * @param {Array<[string, string, string?]>} browserMetadata metadata pairs
+     * optionally scoped to a project installed by this migration
      * @returns {Promise<Array<[string, string]>>} metadata from the winning migration
      */
     migrate(items, browserMetadata) {
@@ -236,8 +249,11 @@ export function createRevisionedStore(open, namespace, limit = () => ANSWER_LIMI
         const meta = await read(store.get(namespaceKey));
         if (meta?.migration) return meta.migration;
         const installed = await install(tx, namespace, items, undefined, true);
-        store.put({ ...meta, order: [...meta?.order ?? [], ...installed], migration: browserMetadata }, namespaceKey);
-        return browserMetadata;
+        const installedIds = new Set(installed);
+        const migration = browserMetadata.filter(([, , id]) => id === undefined || installedIds.has(id))
+          .map(([key, value]) => /** @type {[string, string]} */ ([key, value]));
+        store.put({ ...meta, order: [...meta?.order ?? [], ...installed], migration }, namespaceKey);
+        return migration;
       }, true);
     },
 

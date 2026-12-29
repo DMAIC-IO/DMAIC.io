@@ -249,7 +249,7 @@
             <span class="settings-storage__count" x-text="oldVersionCountText(v)"></span>
             <button type="button" class="btn btn--sm btn--ghost settings-storage__delete"
                     data-confirm-delete :data-confirm-message="t('storageConfirmOne', { version: v.versionMM })"
-                    @click="deleteOldVersion(v.versionMM)" x-text="t('storageDelete')"></button>
+                    @click="deleteOldVersion(v)" x-text="t('storageDelete')"></button>
           </div>
         </template>
         <p class="settings-hint settings-storage__total" x-show="oldVersions.length > 1" x-text="oldVersionsTotalText()"></p>

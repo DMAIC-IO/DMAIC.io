@@ -125,19 +125,34 @@ export function currentRevisionedDB() { return revisionedDB; }
  * @param {string} dbName legacy storage namespace without the trailing underscore
  * @returns {Promise<IDBDatabase|null>}
  */
-export function openLegacyDB(dbName) {
+export function openLegacyDB(dbName) { return _openExistingDB(dbName, [STORE]); }
+
+/**
+ * Open the database of an earlier revisioned app for a readonly transaction.
+ * The caller closes the connection.
+ * @param {string} dbName
+ * @returns {Promise<IDBDatabase|null>}
+ */
+export function openRevisionedSourceDB(dbName) { return _openExistingDB(dbName, REVISIONED_STORES); }
+
+/** @param {string} dbName @param {string[]} stores @returns {Promise<IDBDatabase|null>} */
+function _openExistingDB(dbName, stores) {
   return new Promise((resolve, reject) => {
     let missing = false;
+    let blocked = false;
     const request = indexedDB.open(dbName);
     request.onupgradeneeded = () => {
       missing = true;
       request.transaction.abort();
     };
     request.onerror = () => { if (missing) resolve(null); else reject(request.error); };
-    request.onblocked = () => reject(new Error('Legacy IndexedDB open blocked'));
+    request.onblocked = () => {
+      blocked = true;
+      reject(new Error(`IndexedDB source open blocked: ${dbName}`));
+    };
     request.onsuccess = () => {
       const db = request.result;
-      if (!db.objectStoreNames.contains(STORE)) { db.close(); resolve(null); return; }
+      if (blocked || !stores.every(name => db.objectStoreNames.contains(name))) { db.close(); resolve(null); return; }
       db.onversionchange = () => db.close();
       resolve(db);
     };

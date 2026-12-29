@@ -4,7 +4,7 @@ import { cloneState, sameState } from '../plain-state.js';
 import { instanceModuleIds } from '../redact.js';
 import { uid } from '../uid.js';
 import { projectMetadataKey, readItem, readProjectRoute, storageKeys, writeAll, writeItem, writeProjectRoute } from './local-store.js';
-import { createRevisionedStore } from './revisioned-idb.js';
+import { createRevisionedStore, revisionedProjectDoc } from './revisioned-idb.js';
 import { StorageAdapter, committedInstanceValue, projectStructure } from './storage-adapter.js';
 
 /** @typedef {import('./storage-adapter.js').ProjectEntry} ProjectEntry */
@@ -18,14 +18,6 @@ import { StorageAdapter, committedInstanceValue, projectStructure } from './stor
 /** @typedef {import('./storage-adapter.js').StoreNotice} StoreNotice */
 /** @typedef {Extract<import('./storage-adapter.js').RevisionedProject, {status: 'current'}>} CurrentProject */
 /** @typedef {{ structure?: ProjectStructure, values: Map<string, object|null>, base?: CurrentProject, projection?: ProjectStructure, request?: CommitRequest, next?: Pending }} Pending */
-
-/** @param {CurrentProject} snapshot @returns {ProjectDoc} */
-function projectDoc(snapshot) {
-  const states = [...snapshot.instances].filter(([, state]) => state.value !== null);
-  return { ...snapshot.structure.value, moduleStates: {
-    ...snapshot.unassignedStates, ...Object.fromEntries(states.map(([id, state]) => [id, state.value])),
-  } };
-}
 
 /** @param {CurrentProject} snapshot @returns {ExpectedProjects} */
 function expectation(snapshot) {
@@ -316,7 +308,7 @@ export class RevisionedLocalAdapter extends StorageAdapter {
       this._loaded.delete(id);
       this._conflicts.delete(id);
       this._notifyStatus();
-      return projectDoc(snapshot);
+      return revisionedProjectDoc(snapshot);
     } catch (error) {
       this._unreadable.add(id);
       this._fail(`read:${id}`, true);
@@ -581,7 +573,7 @@ export class RevisionedLocalAdapter extends StorageAdapter {
       const local = this._held.get(id) ?? (open?.id === id && this.hasEdits(id, open.doc) ? open.doc : null);
       try {
         const snapshot = await this.readRevisionedProject(id);
-        if (snapshot.status === 'current') docs.push({ id, ...projectDoc(snapshot) });
+        if (snapshot.status === 'current') docs.push({ id, ...revisionedProjectDoc(snapshot) });
         if (local) docs.push({ id, ...local });
       } catch {
         const entry = this.listProjects().find(project => project.id === id);

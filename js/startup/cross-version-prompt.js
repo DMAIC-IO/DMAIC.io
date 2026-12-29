@@ -4,45 +4,38 @@
  * but only on a fresh install and only if the prompt was not already dismissed.
  */
 import { createStartup } from '../core/create-startup.js';
-import { pickTakeoverSource, importFromVersion } from '../core/cross-version-import.js';
+import { importFromVersion } from '../core/cross-version-import.js';
 import { buildCrossVersionImportDialog } from '../dialogs/cross-version-import/cross-version-import.js';
 import { importErrorText } from '../core/import-file.js';
 import { writeItem } from '../core/storage/local-store.js';
-import { CROSS_VERSION_DISMISSED_KEY, shouldOfferCrossVersionImport } from './cross-version-guard.js';
-import { VERSION } from '../core/version.js';
+import { CROSS_VERSION_DISMISSED_KEY, findCrossVersionSource } from './cross-version-guard.js';
 
 export { CROSS_VERSION_DISMISSED_KEY };
 
 export default createStartup({
   id: 'cross-version-prompt',
 
-  shouldRun: shouldOfferCrossVersionImport,
-
-  run({ stateManager, dialog, notify, i18n, eventBus }) {
+  async run({ stateManager, dialog, notify, i18n, eventBus }) {
+    const source = await findCrossVersionSource({ stateManager });
+    if (!source) return;
     const importDialog = buildCrossVersionImportDialog({ i18n, eventBus });
 
-    importDialog.open(dialog, { source: pickTakeoverSource() }, {
+    importDialog.open(dialog, { source }, {
       confirmLabel: i18n.t('crossVersion.takeover'),
       cancelLabel: i18n.t('crossVersion.dismiss'),
-      onConfirm: async (body, model) => {
-        const picked = model.result();
-        if (!picked) return false;
+      onConfirm: async () => {
         try {
           // _isFreshInstall guard above guarantees this is the auto-created
           // empty placeholder project. Capture its id so we can replace it
           // with the migrated projects instead of leaving both behind.
           const placeholderId = stateManager.getActiveProjectId();
 
-          const skipped = await importFromVersion(picked, stateManager);
+          const skipped = await importFromVersion(source, stateManager);
 
           const imported = stateManager.getProjects().filter(p => p.id !== placeholderId);
           if (imported.length > 0) {
+            await stateManager.switchProject(imported[0].id);
             await stateManager.deleteProject(placeholderId);
-            // Re-read prefix because GLOBAL_PREFIX is private; on reload
-            // _ensureActiveProject picks the first project when activeId
-            // is invalid, but we set it explicitly for clarity.
-            const mm = VERSION.split('.').slice(0, 2).join('.');
-            writeItem(`dmike_v${mm}_activeProject`, imported[0].id);
           }
 
           writeItem(CROSS_VERSION_DISMISSED_KEY, '1');

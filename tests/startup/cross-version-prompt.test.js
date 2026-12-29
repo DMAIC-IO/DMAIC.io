@@ -1,5 +1,5 @@
 /**
- * Tests for js/startup/cross-version-guard.js — the shouldRun guard of
+ * Tests for js/startup/cross-version-guard.js — the source selection guard of
  * js/startup/cross-version-prompt.js.
  *
  * findOtherVersions() reads sibling-version localStorage keys; in the test
@@ -13,7 +13,7 @@
  * Full run() flow is covered by the cross-version E2E spec.
  */
 import { suite, test, assertEqual, assertTrue, afterEach } from '../test-utils.js';
-import { CROSS_VERSION_DISMISSED_KEY, shouldOfferCrossVersionImport } from '../../js/startup/cross-version-guard.js';
+import { CROSS_VERSION_DISMISSED_KEY, findCrossVersionSource } from '../../js/startup/cross-version-guard.js';
 
 // A sibling-version key that makes findOtherVersions() return a non-empty list.
 const SIBLING_PROJECTS_KEY = 'dmike_v0.8_projects';
@@ -46,51 +46,51 @@ suite('startup/cross-version-prompt', () => {
   });
 
   test('exported dismissed key is version-scoped', () => {
-    assertTrue(/^dmike_v\d+\.\d+_crossVersionPromptDismissed$/.test(CROSS_VERSION_DISMISSED_KEY));
+    assertTrue(/^dmike_revisioned_v\d+\.\d+_crossVersionPromptDismissed$/.test(CROSS_VERSION_DISMISSED_KEY));
   });
 
   // ── no sibling data ──────────────────────────────────────────────────────────
 
-  test('shouldRun is false when no other versions exist', () => {
+  test('source selection is false when no other versions exist', async () => {
     // Clean test env: findOtherVersions() finds no sibling-version storage.
-    assertEqual(shouldOfferCrossVersionImport(makeCtx()), false);
+    assertEqual(await findCrossVersionSource(makeCtx()), null);
   });
 
-  test('shouldRun is false when the only older version is a placeholder', () => {
+  test('source selection is false when the only older version is a placeholder', async () => {
     seedSibling(false);
-    assertEqual(shouldOfferCrossVersionImport(makeCtx([{ id: 'p1' }], { define: [] })), false);
+    assertEqual(await findCrossVersionSource(makeCtx([{ id: 'p1' }], { define: [] })), null);
   });
 
   // ── sibling present → dismissed flag branch ──────────────────────────────────
 
-  test('shouldRun is false when dismissed flag set (others present, short-circuits before fresh-install check)', () => {
+  test('source selection is false when dismissed flag set (others present, short-circuits before fresh-install check)', async () => {
     // Seed a sibling version so the first guard passes.
     seedSibling();
-    // Now set the dismissed flag — shouldRun must return false at the second guard.
+    // Now set the dismissed flag — source selection must return false at the second guard.
     localStorage.setItem(CROSS_VERSION_DISMISSED_KEY, '1');
-    assertEqual(shouldOfferCrossVersionImport(makeCtx()), false);
+    assertEqual(await findCrossVersionSource(makeCtx()), null);
   });
 
-  test('shouldRun is true when others present, not dismissed, and fresh install (1 project, all phases empty)', () => {
+  test('source selection is true when others present, not dismissed, and fresh install (1 project, all phases empty)', async () => {
     seedSibling();
     // No dismissed flag, 1 project, phases all empty → fresh install.
     const ctx = makeCtx([{ id: 'p1' }], { define: [], measure: [] });
-    assertEqual(shouldOfferCrossVersionImport(ctx), true);
+    assertEqual((await findCrossVersionSource(ctx))?.versionMM, '0.8');
   });
 
   // ── sibling present → fresh-install branch ───────────────────────────────────
 
-  test('shouldRun is false when others present, not dismissed, but non-fresh (more than 1 project)', () => {
+  test('source selection is false when others present, not dismissed, but non-fresh (more than 1 project)', async () => {
     seedSibling();
     // Two projects → _isFreshInstall returns false.
     const ctx = makeCtx([{ id: 'p1' }, { id: 'p2' }], {});
-    assertEqual(shouldOfferCrossVersionImport(ctx), false);
+    assertEqual(await findCrossVersionSource(ctx), null);
   });
 
-  test('shouldRun is false when others present, not dismissed, but non-fresh (phase has instances)', () => {
+  test('source selection is false when others present, not dismissed, but non-fresh (phase has instances)', async () => {
     seedSibling();
     // 1 project but define phase has a module instance → not fresh.
     const ctx = makeCtx([{ id: 'p1' }], { define: [{ id: 'inst-1', moduleId: 'sipoc' }] });
-    assertEqual(shouldOfferCrossVersionImport(ctx), false);
+    assertEqual(await findCrossVersionSource(ctx), null);
   });
 });

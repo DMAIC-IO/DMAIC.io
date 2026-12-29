@@ -10,14 +10,16 @@
  */
 import { findOtherVersions, deleteVersionData, measureVersionBytes } from '../../core/cross-version-import.js';
 
+/** @typedef {import('../../core/cross-version-import.js').OtherVersion} OtherVersion */
+
 /**
  * Build the Alpine data of the section; spread into the settings page's data().
  * @param {object} deps
  * @param {{ t: (key: string, params?: object) => string, getLanguage?: () => string }} deps.i18n
  * @param {(message: string, kind?: string) => void} [deps.notify]
- * @param {() => {versionMM:string,label:string,projectCount:number}[]} [deps.find]
- * @param {(versionMM: string) => Promise<void>} [deps.remove]
- * @param {(versionMM: string) => Promise<number>} [deps.measure] bytes a version occupies
+ * @param {() => Promise<OtherVersion[]>} [deps.find]
+ * @param {(source: OtherVersion) => Promise<void>} [deps.remove]
+ * @param {(source: OtherVersion) => Promise<number>} [deps.measure] bytes a version occupies
  * @returns {object} Alpine data members of the section
  */
 export function storageSettingsData({
@@ -26,7 +28,7 @@ export function storageSettingsData({
   let refreshRun = 0;
   return {
     /** Older versions with data, newest first; `bytes` arrives after measuring. */
-    oldVersions: find(),
+    oldVersions: /** @type {Array<OtherVersion & {bytes?: number|null}>} */ ([]),
 
     /**
      * Re-read the list, e.g. when the tab is opened, then measure each
@@ -35,9 +37,10 @@ export function storageSettingsData({
      */
     async storageRefresh() {
       const run = ++refreshRun;
-      const list = find();
+      const list = await find();
+      if (run !== refreshRun) return;
       this.oldVersions = list;
-      const sizes = await Promise.all(list.map((v) => measure(v.versionMM).catch(() => null)));
+      const sizes = await Promise.all(list.map((v) => measure(v).catch(() => null)));
       if (run !== refreshRun) return;
       this.oldVersions = list.map((v, i) => ({ ...v, bytes: sizes[i] }));
     },
@@ -79,25 +82,25 @@ export function storageSettingsData({
     },
 
     /**
-     * @param {string} versionMM
+     * @param {OtherVersion} source
      * @returns {Promise<void>}
      */
-    async deleteOldVersion(versionMM) {
-      await this._deleteVersions([versionMM]);
+    async deleteOldVersion(source) {
+      await this._deleteVersions([source]);
     },
 
     /** @returns {Promise<void>} */
     async deleteAllOldVersions() {
-      await this._deleteVersions(this.oldVersions.map((v) => v.versionMM));
+      await this._deleteVersions(this.oldVersions);
     },
 
     /**
-     * @param {string[]} list
+     * @param {OtherVersion[]} list
      * @returns {Promise<void>}
      */
     async _deleteVersions(list) {
       try {
-        for (const mm of list) await remove(mm);
+        for (const source of list) await remove(source);
         notify?.(i18n.t('settings.storageDeleted'), 'success');
       } catch (err) {
         console.error('[settings-storage]', err);
