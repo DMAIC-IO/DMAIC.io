@@ -7,6 +7,7 @@ import { bootKernel }     from './core/kernel.js';
 import { DmaicTiles }     from './ui/dmaic-tiles.js';
 import { Workspace }      from './ui/workspace.js';
 import { createDialogService } from './ui/dialog/dialog.js';
+import { connectProjectMergeDialog } from './ui/project-merge-dialog.js';
 import { HelpPanel }      from './ui/help-panel.js';
 import { VERSION }        from './core/version.js';
 import { initNightlyMode }   from './core/nightly-mode.js';
@@ -205,6 +206,7 @@ export async function startApp({ createExtensions, registerOfflineWorker = true 
   const actionVerbs = createAppActionVerbs(kernel, { dmaicTiles, workspace, instances, notify }, routerBox);
 
   buildFrame(kernel, { dialog, dmaicTiles, helpPanel, workspace, notify, progress }, extensions);
+  connectProjectMergeDialog({ merge: projectMerge, stateManager, eventBus, dialog, i18n, notify });
   const pages = await initPages(kernel, { dialog, actionVerbs, notify, instances });
 
   const router = initRouter(

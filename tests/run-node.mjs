@@ -349,6 +349,7 @@ const SKIP = new Set([
   'ui/help-panel-extensions.test.js',
   'ui/layout-primitives.test.js',
   'ui/split-layout.test.js',
+  'ui/project-merge-dialog.test.js',
   'ui/workspace-action-help.test.js',
   'ui/workspace-history.test.js',
   'ui/workspace-action-command.test.js',

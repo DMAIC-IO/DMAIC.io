@@ -990,6 +990,27 @@ suite('StateManager — project merge coordination', () => {
     assertEqual(sm.hasUnsavedEdits(), false);
   });
 
+  test('exports an importable redacted draft after the entire project disappears', async () => {
+    const fx = await historyFixture();
+    const merge = installMerge(fx);
+    const { sm, second, projectId, instanceId } = fx;
+    fx.moduleRegistry.redactorOf = id => id === 'fixture' ? value => ({ ...value, note: '' }) : null;
+    sm.captureAgentDraft(() => sm.setModuleState(instanceId, { ...sm.getModuleState(instanceId), n: 9, note: 'private' }));
+    await second.deleteProject(projectId);
+    await fx.adapter.readyRevisionedRegistry();
+    await merge.onStoreChange({ projectId, structureChanged: true });
+    assertEqual(merge.getConflict(projectId).deleted, true);
+    assertEqual(sm.getProjects().some(project => project.id === projectId), false, 'saved project is absent from the registry');
+    assertEqual(sm.hasUnsavedEdits(), true);
+    const json = await sm.exportAllJSON();
+    sm.checkAllJSON(json);
+    const draft = JSON.parse(json).projects.find(project => project.moduleStates[instanceId]?.n === 9);
+    assertEqual(draft.id === projectId, false, 'draft has a fresh project identity');
+    assertEqual(draft.phases.define.some(item => item.instanceId === instanceId), true);
+    assertEqual(draft.moduleStates[instanceId].note, '');
+    assertEqual(merge.getConflict(projectId).deleted, true);
+  });
+
   test('exports a locally edited member deleted in another tab until explicit discard', async () => {
     const fx = await historyFixture();
     const merge = installMerge(fx);

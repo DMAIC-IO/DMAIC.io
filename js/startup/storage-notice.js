@@ -28,13 +28,14 @@ export default createStartup({
       for (const toast of shown) toast.remove();
       shown = [];
       const { unsaved, conflict, restorable } = stateManager.getStorageStatus();
-      if (unsaved) {
+      const resolving = stateManager.hasProjectConflict?.();
+      if (unsaved && !resolving) {
         shown.push(notify(t(restorable ? 'restorable' : 'notSaved'), 'error', 'status.warning', {
           persistent: true,
           actions: [...(restorable ? [{ label: t('reload'), onClick: reload }] : []), { label: i18n.t('app.export'), onClick: exportAll }],
         }));
       }
-      if (conflict) {
+      if (conflict && !resolving) {
         const message = conflict === 'changed' && stateManager.supportsRevisionedWrites ? 'draftConflict' : conflict;
         shown.push(notify(t(message), 'warning', 'status.warning', {
           persistent: true,
@@ -49,6 +50,7 @@ export default createStartup({
     };
 
     eventBus.on('storage:status', render);
+    eventBus.on('project:conflict', render);
     eventBus.on('language:changed', render);
     render();
 

@@ -40,7 +40,9 @@ import {
 } from './cycles/cycles.js';
 
 /** @typedef {import('./storage/revisioned-session.js').CurrentProject} CurrentProject */
-/** @typedef {import('./storage/revisioned-session.js').ProjectMerge} ProjectMerge */
+/** @typedef {import('./storage/revisioned-session.js').ProjectMerge & {
+ *   getConflict?: ReturnType<typeof import('./project-merge/coordinator.js').createProjectMerge>['getConflict']
+ * }} ProjectMerge */
 /** @typedef {import('./storage/storage-adapter.js').ProjectStructure} ProjectStructure */
 /** @typedef {import('./storage/storage-adapter.js').StoreNotice} StoreNotice */
 
@@ -366,6 +368,11 @@ export class StateManager {
   /** @param {string} projectId */
   getProjectMergeBase(projectId) {
     return this._revisioned?.projectId === projectId ? this._revisioned.confirmed : null;
+  }
+
+  /** Original project membership for labels of removed local instances. */
+  getMergeExportStructure() {
+    return this._revisioned?.mergeExportStructure ?? this._revisioned?.projection ?? null;
   }
 
   /** @param {string} projectId */
@@ -981,7 +988,7 @@ export class StateManager {
     const { unsaved, conflict } = this.getStorageStatus();
     const reloading = this._reloading;
     this._reloading = false; // the user may cancel the reload
-    if (this._adapter.hasHeldEdits?.() || this._heldSessions.size) return true;
+    if (this._adapter.hasHeldEdits?.() || this._heldSessions.size || this.hasProjectConflict()) return true;
     if (this._revisioned && !reloading
         && (this._revisioned.hasUnsubmittedEdits || this._revisioned.hasDrafts && (unsaved || conflict))) return true;
     if (reloading || !(unsaved || conflict)) return false;
@@ -1224,7 +1231,10 @@ export class StateManager {
     this._reportStorageStatus();
     this._unsub?.();
     this._unsub = this._adapter.subscribe(notice => this._onRemoteChange(notice));
-    if (this._projectMerge) await this._invalidateRevisioned();
+    if (this._projectMerge) {
+      this._eventBus.emit('project:active-changed', { projectId });
+      await this._invalidateRevisioned();
+    }
   }
 
   /** @private @param {StoreNotice} [notice] */
@@ -1665,23 +1675,50 @@ export class StateManager {
     };
 
     const drafts = new Map(this._heldSessions);
-    if (this._revisioned?.hasDrafts) drafts.set(this._projectId, this._revisioned);
+    const draftDocs = new Set();
+    if (this._revisioned && (this._revisioned.hasDrafts || this.hasProjectConflict())) {
+      drafts.set(this._projectId, this._revisioned);
+    }
     for (const [id, session] of drafts) if (!projects.some(project => project.id === id)) {
       projects.push({ id, ...session.projection.projectMeta, status: session.confirmed.writable ? 'active' : 'completed' });
     }
     const docs = await this._adapter.exportProjectDocs(projects.map(p => p.id),
       this.supportsRevisionedWrites ? undefined : { id: this._projectId, doc: this._fullProjectDoc() });
     for (const [id, session] of drafts) {
-      const local = session.structureDraft?.local ?? session.mergeExportStructure ?? session.projection;
+      const conflict = this._projectMerge?.getConflict?.(id);
+      const structureConflict = conflict?.entries.get('structure')?.intent;
+      const structure = structureConflict && !('instanceId' in structureConflict) ? structureConflict : null;
+      const original = session.mergeExportStructure ?? structure?.base.value;
+      const local = session.structureDraft?.local ?? structure?.local ?? original ?? session.projection;
+      const phases = { ...local.phases };
+      const members = instanceModuleIds(phases);
       const moduleStates = new Map(session.cache);
-      for (const [instanceId, pending] of session.drafts) {
-        const value = pending.resolution?.local ?? pending.local;
-        if (value !== null) moduleStates.set(instanceId, value);
+      const edits = new Map();
+      for (const entry of conflict?.entries.values() ?? []) {
+        const { intent } = entry;
+        if ('instanceId' in intent) edits.set(intent.instanceId, intent.local);
       }
-      const draft = { id, ...local, moduleStates: Object.fromEntries(moduleStates) };
+      // A newer draft may have arrived after the visible comparison.
+      for (const [instanceId, pending] of session.drafts) {
+        edits.set(instanceId, pending.resolution ? pending.resolution.local : pending.local);
+      }
+      for (const [instanceId, value] of edits) {
+        if (value === null) moduleStates.delete(instanceId);
+        else moduleStates.set(instanceId, value);
+      }
+      // A newer local structure draft can coexist with an earlier removal
+      // conflict. Keep the removed edited member importable in that version.
+      for (const [phase, items] of Object.entries(original?.phases ?? {})) {
+        const removedEdits = items.filter(item => edits.has(item.instanceId)
+          && moduleStates.has(item.instanceId) && !members.has(item.instanceId));
+        if (removedEdits.length) phases[phase] = [...phases[phase] ?? [], ...removedEdits];
+      }
+      const draft = { id, ...local, phases, moduleStates: Object.fromEntries(moduleStates) };
       const unavailable = docs.findIndex(doc => doc.id === id && doc.incomplete);
-      if (unavailable >= 0) docs.splice(unavailable, 1, { ...draft, incomplete: true });
-      else docs.push(draft);
+      const version = unavailable >= 0 ? { ...draft, incomplete: true } : draft;
+      if (unavailable >= 0) docs.splice(unavailable, 1, version);
+      else docs.push(version);
+      if (this.hasProjectConflict(id)) draftDocs.add(version);
     }
     this._exportIncomplete = docs.some((d) => d.incomplete);
 
@@ -1699,10 +1736,13 @@ export class StateManager {
         ? doc.projectMeta
         : { name: proj.name };
 
+      // A detached draft is an independent import even when the saved project
+      // has disappeared or been replaced under the same ID.
+      const copyDraft = draftDocs.has(stored);
       allData.projects.push({
-        id: i ? genId() : proj.id,
+        id: i || copyDraft ? genId() : proj.id,
         status: proj.status || 'active',
-        projectMeta: i ? { ...meta, name: `${meta.name} (${i + 1})` } : meta,
+        projectMeta: i || copyDraft ? { ...meta, name: `${meta.name} (${Math.max(2, i + 1)})` } : meta,
         phases: doc.phases || {},
         phaseAchievement: doc.phaseAchievement || {},
         phaseAchievementHistory: doc.phaseAchievementHistory || {},
