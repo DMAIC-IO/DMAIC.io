@@ -725,7 +725,7 @@ suite('StateManager — conditional History', () => {
     const base = await fx.stored();
     await commitRemote(fx.second, fx.projectId, fx.instanceId, { ...base.value, n: 9 });
     const originalRead = fx.adapter.readRevisionedProject.bind(fx.adapter);
-    fx.adapter.readRevisionedProject = async (...args) => {
+    fx.adapter.readRevisionedProject = async () => {
       fx.adapter.readRevisionedProject = originalRead;
       throw new Error('conflict refresh unavailable');
     };
