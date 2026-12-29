@@ -60,6 +60,7 @@ const SETTLE_TASKS_TIMEOUT_MS = 20000;
  *   flushAgentInput: (instanceId: string, persist?: boolean) => void,
  *   getAgentTaskStatus: (instanceId: string) => object|undefined,
  *   settleAgentModel: (scope: any) => Promise<void>,
+ *   projectAgentTasks: (scope: any) => Promise<void>,
  *   withAgentViewmodel: (viewmodel: any, scope: any, invoke: (viewmodel: any) => Promise<any>) => Promise<any>,
  *   withPreparedAgentViewmodel: (scope: any, invoke: (viewmodel: any) => Promise<any>) => Promise<any>,
  *   publishAgentStructure: (events: {name: string, payload: any}[], isCurrent: () => boolean) => void,
@@ -81,6 +82,12 @@ export function createApiHost({ stateManager, moduleRegistry, eventBus, router, 
   function locatePublic(instanceId) {
     const found = locate(instanceId);
     return found ? { instanceId: found.instanceId, module: found.module, phase: found.phase } : null;
+  }
+
+  async function settlePreparedTasks(invocation) {
+    if (invocation && !(await invocation._asyncTaskHost.settle(SETTLE_TASKS_TIMEOUT_MS))) {
+      throw new Error('Automatic task did not settle');
+    }
   }
 
   /**
@@ -271,26 +278,22 @@ export function createApiHost({ stateManager, moduleRegistry, eventBus, router, 
     },
 
     async settleAgentModel(scope) {
+      const viewmodel = workspace.getLiveViewmodel(scope.instanceId);
+      if (viewmodel?._asyncTaskHost?.hasPersistentAuto) {
+        await this.withAgentViewmodel(viewmodel, { ...scope, autoMode: 'persistent' }, settlePreparedTasks);
+      }
+    },
+
+    async projectAgentTasks(scope) {
       const { instanceId, instanceRun } = scope;
       const viewmodel = workspace.getLiveViewmodel(instanceId);
-      const taskHost = viewmodel?._asyncTaskHost;
-      const settle = async invocation => {
-        if (!(await invocation._asyncTaskHost.settle(SETTLE_TASKS_TIMEOUT_MS))) {
-          throw new Error('Automatic task did not settle');
-        }
-      };
-      if (taskHost?.hasReadAuto) {
-        // Pure results are needed only by a read in this stack. The mounted
-        // task still updates the UI in response to the confirmed Model.
-        instanceRun.viewState(instanceId).projectAuto = async () => {
-          const current = workspace.getLiveViewmodel(instanceId);
-          if (current?._asyncTaskHost?.hasReadAuto) {
-            await this.withAgentViewmodel(current, { ...scope, autoMode: 'read' }, settle);
-          }
-        };
-      }
-      if (taskHost?.hasPersistentAuto) {
-        await this.withAgentViewmodel(viewmodel, { ...scope, autoMode: 'persistent' }, settle);
+      const projection = { ...scope, autoMode: 'read' };
+      if (viewmodel?._asyncTaskHost?.hasReadAuto) {
+        await this.withAgentViewmodel(viewmodel, projection, settlePreparedTasks);
+      } else if (instanceRun.isNew(instanceId) && instanceRun.viewState(instanceId).hasReadAuto) {
+        // This instance already ran a view action using transient data in
+        // this stack. Its temporary view can project from the same data.
+        await this.withPreparedAgentViewmodel(projection, settlePreparedTasks);
       }
     },
 
@@ -303,6 +306,8 @@ export function createApiHost({ stateManager, moduleRegistry, eventBus, router, 
       };
       const pending = [];
       const prepared = instanceRun.viewState?.(instanceId) ?? { transient: new Map(), afterCommit: new Map() };
+      const taskHost = viewmodel._asyncTaskHost;
+      if (taskHost?.hasReadAuto) prepared.hasReadAuto = true;
       let auto;
       const waitForWork = (promise) => {
         check();
@@ -366,21 +371,24 @@ export function createApiHost({ stateManager, moduleRegistry, eventBus, router, 
           }
           if (prop === '_asyncTasks' && auto) {
             check();
-            return { ...Reflect.get(target, prop, receiver), ...auto.slots };
+            return { ...Reflect.get(target, prop, receiver), ...prepared.auto?.slots, ...auto.slots };
           }
           if (prop === '_asyncTaskHost') {
             check();
-            const taskHost = Reflect.get(target, prop, receiver);
             return taskHost && { ...taskHost,
               start: (name, args, signal) => taskHost.start(name, args, signal, invocation),
               settle: async (timeout) => {
                 if (!auto) return taskHost.settle(timeout);
+                const version = auto.readNames.size ? instanceRun.preparedDataVersion?.() : undefined;
                 const settled = await auto.settle(timeout);
                 check();
                 if (settled) {
                   prepared.auto = { slots: { ...prepared.auto?.slots, ...auto.slots }, errors: auto.errors };
-                  prepared.autoStatus = { ...prepared.autoStatus, ...auto.readStatus() };
-                  if (autoMode !== 'persistent') prepared.projectAuto = undefined;
+                  prepared.autoStatus ??= new Map();
+                  for (const [name, status] of Object.entries(auto.readStatus())) {
+                    prepared.autoStatus.set(name, { status, version: auto.readNames.has(name) ? version : undefined });
+                  }
+                  if (auto.readNames.size) prepared.readVersion = version;
                 }
                 return settled;
               },
@@ -399,7 +407,7 @@ export function createApiHost({ stateManager, moduleRegistry, eventBus, router, 
         },
       });
       try {
-        auto = viewmodel._asyncTaskHost?.forkAuto?.(invocation, prepared.auto, autoMode);
+        auto = taskHost?.forkAuto?.(invocation, prepared.auto, autoMode);
         const result = await invoke(invocation);
         check();
         for (const work of pending) {

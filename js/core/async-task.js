@@ -295,6 +295,7 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
       const tasks = createAsyncTasks({ defs: auto, vm: receiver, checkArgs, errorText, statuses: slots, messages: errors });
       return {
         slots, errors, readStatus: tasks.readStatus,
+        readNames: new Set(Object.keys(auto).filter(name => !auto[name].persists)),
         async settle(timeoutMs) {
           tasks.refreshAuto();
           return tasks.settle(timeoutMs);
@@ -385,7 +386,7 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
  *   start: (name: string, args?: any, ownerSignal?: AbortSignal) => Promise<TaskOutcome>, cancel: (name: string) => boolean,
  *   hasPersistentAuto: boolean, hasReadAuto: boolean,
  *   forkAuto: (receiver: any, previous?: { slots: Record<string, TaskStatus>, errors: Record<string, string> }, mode?: 'all'|'persistent'|'read') =>
- *     { slots: Record<string, TaskStatus>, errors: Record<string, string>, readStatus: AsyncTaskHost['readStatus'],
+ *     { slots: Record<string, TaskStatus>, errors: Record<string, string>, readStatus: AsyncTaskHost['readStatus'], readNames: Set<string>,
  *       settle: (timeoutMs: number) => Promise<boolean>, release: () => void }|null,
  *   refreshAuto: () => void, noteWrite: () => void, blockedReason: (name: string) => string|null,
  *   readStatus: () => Record<string, { running: boolean, progress: number|null, error: string|null, value?: any }>,

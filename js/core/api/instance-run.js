@@ -40,6 +40,7 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
   const dependencies = new Map();
   const additions = new Map();
   const views = new Map();
+  const pendingModelChanges = new Set();
   const structuralEvents = [];
   const events = [];
   const afterPublication = new Map();
@@ -48,6 +49,7 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
   let originalStructure;
   let structureDraft;
   let structureTouched = false;
+  let dataVersion = 0;
   let discarded = false;
   /** @type {Promise<CommitOutcome>|undefined} */
   let committing;
@@ -128,6 +130,7 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
     assertCurrent();
     const result = await fn(structure.value);
     assertCurrent();
+    ++dataVersion;
     return result;
   }
 
@@ -171,9 +174,10 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
     const finish = (loaded) => {
       const model = loaded?.model;
       const startWrites = model?.$contentWrites;
+      const before = model?.toJSON() ?? base.value;
       const target = { ...loaded, model, base, record, moduleId,
         liveWrites: record?.model.$contentWrites,
-        before: model?.toJSON() ?? base.value,
+        before, activeWrites: 0, projectedInput: loaded?.mode === 'inverse' ? startWrites : before,
         history: () => loaded?.mode === 'snapshot' ? { kind: 'snapshot' }
           : loaded?.mode === 'inverse' && model.$contentWrites - startWrites === covered
             ? { kind: 'inverse', commands } : { kind: 'remote' },
@@ -273,21 +277,37 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
       && (!target.record || instances.hasRunModel(id, target.record) && target.liveWrites === target.record.model.$contentWrites);
   }
 
+  function preparedDataVersion() {
+    for (const target of pendingModelChanges) {
+      // Inverse Models count their content writes. Snapshot Models can also
+      // edit nested data in place, so compare those against the last input.
+      const input = target.mode === 'inverse' ? target.model.$contentWrites : target.model.toJSON();
+      if (!sameState(input, target.projectedInput)) {
+        target.projectedInput = input;
+        ++dataVersion;
+      }
+      if (!target.activeWrites) pendingModelChanges.delete(target);
+    }
+    return dataVersion;
+  }
+
   async function read(id, options) {
     const target = await prepare(id);
     assertCurrent();
     if (!target.read) throw failure('unknown_instance', id);
-    const view = views.get(id);
-    if (view?.projectAuto) {
-      const projectAuto = view.projectAuto;
-      view.projectAuto = undefined;
-      await projectAuto();
+    let version = preparedDataVersion();
+    while (version && views.get(id)?.readVersion !== version && host?.projectAgentTasks) {
+      await host.projectAgentTasks({ instanceId: id, moduleId: target.moduleId, model: target.model, source, instanceRun: run });
       assertCurrent();
+      const currentVersion = preparedDataVersion();
+      if (currentVersion === version) break;
+      version = currentVersion;
     }
-    const mountedStatus = host?.getAgentTaskStatus?.(id);
-    const preparedStatus = view?.autoStatus;
-    const taskStatus = mountedStatus || preparedStatus ? { ...mountedStatus, ...preparedStatus } : undefined;
-    return target.read(source, options, taskStatus);
+    const taskStatus = { ...host?.getAgentTaskStatus?.(id) };
+    for (const [name, entry] of views.get(id)?.autoStatus ?? []) {
+      if (entry.version === undefined || entry.version === version) taskStatus[name] = entry.status;
+    }
+    return target.read(source, options, Object.keys(taskStatus).length ? taskStatus : undefined);
   }
 
   function viewState(id) {
@@ -316,9 +336,15 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
     if (stateManager.isCompleted()) throw failure('project_completed');
     if (!targetCurrent(id, target)) throw failure('stale_revision', id);
     if (!target.model) throw failure('unknown_instance', id);
-    const result = await fn(target.model, source);
-    assertCurrent();
-    return result;
+    pendingModelChanges.add(target);
+    ++target.activeWrites;
+    try {
+      const result = await fn(target.model, source);
+      assertCurrent();
+      return result;
+    } finally {
+      --target.activeWrites;
+    }
   }
 
   function discard() {
@@ -327,6 +353,7 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
     targets.clear();
     dependencies.clear();
     views.clear();
+    pendingModelChanges.clear();
     afterPublication.clear();
     events.length = 0;
     structuralEvents.length = 0;
@@ -497,8 +524,9 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
     return outcome;
   }
 
-  return {
+  const run = {
     state, source, read, write, readStructure, changeStructure, prepareStructure, prepare, viewState,
+    preparedDataVersion,
     isCurrent: sameScope, isNew: isAdded, assertScope: assertCurrent,
     noteStructureEvent: (name, payload) => structuralEvents.push({ name, payload }),
     readBase(id, receipt) {
@@ -518,4 +546,5 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
       || [...targets.values()].some(target => target.model && !sameState(target.before, target.model.toJSON())),
     commit: () => (committing ??= submit()), discard,
   };
+  return run;
 }
