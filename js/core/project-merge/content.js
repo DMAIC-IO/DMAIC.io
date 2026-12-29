@@ -1,9 +1,11 @@
+import { isPositionKey } from '../point-annotations.js';
 import { sameContentValue, validateCandidate } from './validate.js';
 
 const ABSENT = Symbol('absent');
 const POSITIONAL_MAPS = new Map([
   ['model-data-generator', new Set([JSON.stringify(['betas'])])],
 ]);
+const MIXED_ANNOTATION_MODULES = new Set(['control-chart', 'attribute-control-chart']);
 
 /** @typedef {'local'|'remote'} Choice */
 /** @typedef {{base:any, local:any, remote:any}} Sides */
@@ -86,6 +88,9 @@ function childSpecs(spec, { base, local, remote }, path, moduleId) {
     case 'map': {
       if (spec.key.kind === 'number' || POSITIONAL_MAPS.get(moduleId)?.has(JSON.stringify(path))) return null;
       const keys = new Set([...Object.keys(remote), ...Object.keys(local), ...Object.keys(base)]);
+      // A point can be stored under either its position or its worksheet row ID.
+      if (path.length === 1 && path[0] === 'annotations' && MIXED_ANNOTATION_MODULES.has(moduleId)
+        && Array.from(keys).some(isPositionKey)) return null;
       return Array.from(keys).sort().map(key => [key, spec.value]);
     }
     default:

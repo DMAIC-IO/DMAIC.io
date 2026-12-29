@@ -92,6 +92,36 @@ suite('project content merge', () => {
     assertDeepEqual(result.conflicts[0].paths, [['betas']]);
   });
 
+  for (const moduleId of ['control-chart', 'attribute-control-chart']) {
+    test(`${moduleId}: keeps annotations atomic when any snapshot has positional keys`, () => {
+      const Model = defineModel({ fields: { annotations: map(text(), text()) } });
+      const snapshot = annotations => ({ ...new Model().toJSON(), annotations });
+      const position = snapshot({ '0': 'position' });
+      const rowA = snapshot({ 'row-a': 'row A' });
+      const rowB = snapshot({ 'row-b': 'row B' });
+      const empty = snapshot({});
+      for (const [base, local, remote] of [[empty, position, rowA], [empty, rowA, position], [position, rowA, rowB]]) {
+        const input = { moduleId, Model, base, local, remote };
+        const merged = mergeContent(input);
+        assertEqual(merged.valid, false);
+        assertDeepEqual(merged.conflicts.map(c => c.paths), [[['annotations']]]);
+        assertDeepEqual(merged.value, remote);
+        const choices = new Map([[merged.conflicts[0].id, 'local']]);
+        assertDeepEqual(mergeContent({ ...input, choices }).value, local);
+      }
+    });
+
+    test(`${moduleId}: merges independent stable row annotations`, () => {
+      const Model = defineModel({ fields: { annotations: map(text(), text()) } });
+      const base = new Model().toJSON();
+      const local = { ...base, annotations: { 'row-a': 'row A' } };
+      const remote = { ...base, annotations: { 'row-b': 'row B' } };
+      const result = mergeContent({ moduleId, Model, base, local, remote });
+      assertEqual(result.valid, true);
+      assertDeepEqual(Object.entries(result.value.annotations).sort(), [['row-a', 'row A'], ['row-b', 'row B']]);
+    });
+  }
+
   test('keeps an object together when its variant changes', () => {
     const result = merge(
       { config: { kind: 'automatic', name: '', automatic: 'A' } },
@@ -116,7 +146,7 @@ suite('project content merge', () => {
     assertEqual(Object.hasOwn(result.value.labels, '__proto__'), true);
     assertEqual(result.value.labels.__proto__, 'own');
     assertEqual(Object.getPrototypeOf(result.value.labels), Object.prototype);
-    assertEqual(result.valid, false); // Model currently drops __proto__ during decoding.
+    assertEqual(result.valid, false); // Model rejects __proto__ during decoding.
   });
 });
 
