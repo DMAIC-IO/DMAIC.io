@@ -20,7 +20,7 @@ import { writeAll } from './local-store.js';
  * @typedef {{ instanceId: string, expectedRevision: string|null, value: object|null, view?: { keys: string[], changed: Record<string, unknown>, removed: string[] } }} InstanceChange
  * @typedef {{ projectId: string, incarnation: string, operationId: string, structure?: { expectedRevision: string, value: ProjectStructure }, instances: InstanceChange[] }} CommitRequest
  * @typedef {{ status: 'committed', operationId: string, structureRevision: string, instanceRevisions: Map<string, string>, instanceViews: Map<string, Record<string, unknown>> }} CommittedProject
- * @typedef {{ incarnation: string, structureRevision: string, instanceRevisions: Map<string, string> }} ExpectedProject
+ * @typedef {{ incarnation: string, structureRevision: string, instanceRevisions: Map<string, string>, requireWritable?: boolean }} ExpectedProject
  * @typedef {Map<string, ExpectedProject>} ExpectedProjects
  * @typedef {{ id: string, doc: Partial<ProjectDoc>, entry?: ProjectEntry, renewLocalBinding?: boolean }} ProjectReplacement
  * @typedef {{ projectId: string, instanceIds?: string[], structureChanged: boolean }} StoreNotice
@@ -261,7 +261,7 @@ export class StorageAdapter {
    *   entry: added to the registry or merged into the existing entry.
    *   renewLocalBinding: replace the browser identity together with the project.
    * @param {Array<[string, string]>} [extra] localStorage keys written along
-   * @param {{ expectedProjects?: ExpectedProjects }} [options] compare every expected revision atomically
+   * @param {{ expectedProjects?: ExpectedProjects }} [options] compare every expected revision and required writability atomically
    * @returns {Promise<void>} rejects when nothing was changed
    */
   async replaceProjects(items, extra = [], { expectedProjects } = {}) {

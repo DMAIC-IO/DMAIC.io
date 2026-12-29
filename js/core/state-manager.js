@@ -727,7 +727,8 @@ export class StateManager {
     const reloading = this._reloading;
     this._reloading = false; // the user may cancel the reload
     if (this._adapter.hasHeldEdits?.() || this._heldSessions.size) return true;
-    if (this._revisioned?.hasDrafts && !reloading && (unsaved || conflict)) return true;
+    if (this._revisioned && !reloading
+        && (this._revisioned.hasUnsubmittedEdits || this._revisioned.hasDrafts && (unsaved || conflict))) return true;
     if (reloading || !(unsaved || conflict)) return false;
     this.flushPendingWork();
     return this._adapter.hasEdits?.(this._projectId, this._projectDoc()) ?? false;
@@ -1544,6 +1545,7 @@ export class StateManager {
       await this._adapter.replaceProjects(items.map((item) => ({ ...item, renewLocalBinding: true })),
         settings ? [[`${this._browserPrefix}settings`, JSON.stringify(settings)]] : [], { expectedProjects });
     } catch (cause) {
+      if (cause?.code === 'projectCompleted') throw new ImportError('projectCompleted', { cause });
       console.error('[StateManager] Import not stored:', cause);
       throw new ImportError('notStored', { cause });
     }
@@ -1697,7 +1699,7 @@ export class StateManager {
       version: VERSION,
     };
     const moduleStates = data.moduleStates ?? {};
-    const expected = this._revisioned ? this._replacementExpectation(this._revisioned) : undefined;
+    const expected = this._revisioned ? this._replacementExpectation(this._revisioned, { requireWritable: true }) : undefined;
     try {
       await this._storeImport([{ id: this._projectId, doc: { ...this._projectDoc(next), moduleStates } }], next.settings, expected);
     } catch (err) {
@@ -1730,10 +1732,10 @@ export class StateManager {
     this._eventBus.emit('project:imported', { data });
   }
 
-  /** @private @param {RevisionedSession} session */
-  _replacementExpectation(session) {
+  /** @private @param {RevisionedSession} session @param {{ requireWritable?: boolean }} [options] */
+  _replacementExpectation(session, { requireWritable } = {}) {
     const { projectId, incarnation, structure, instances } = session.confirmed;
-    return new Map([[projectId, { incarnation, structureRevision: structure.revision,
+    return new Map([[projectId, { incarnation, structureRevision: structure.revision, requireWritable,
       instanceRevisions: new Map([...instances].map(([id, state]) => [id, state.revision])) }]]);
   }
 

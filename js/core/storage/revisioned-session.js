@@ -92,6 +92,13 @@ export class RevisionedSession {
   get projectId() { return this.confirmed.projectId; }
   get incarnation() { return this.confirmed.incarnation; }
   get hasDrafts() { return this.drafts.size > 0 || this.structureDraft !== null; }
+  /** Whether a current draft generation has no transaction started on unload. */
+  get hasUnsubmittedEdits() {
+    if (this.structureDraft && this.structureDraft !== this.unloading?.structure) return true;
+    for (const [id, draft] of this.drafts) if (draft !== this.unloading?.instances.get(id)) return true;
+    return false;
+  }
+
   get conflict() {
     if (this.lifecycleConflict) return this.lifecycleConflict;
     return this.structureDraft?.contested || [...this.drafts.values()].some(d => d.contested) ? 'changed' : null;
@@ -231,30 +238,23 @@ export class RevisionedSession {
   }
 
   flush() {
-    if (this.writing) return this.writing;
-    return this._run(async () => {
-      /** @type {Set<InstanceDraft>} */
-      const retriedView = new Set();
-      for (;;) {
-        if (!this.pending) await this._loadSchemas();
-        const recovering = this.pending !== null;
-        const batch = this.pending ?? this._nextBatch();
-        if (!batch) return;
-        this.pending = batch;
-        const { request } = batch;
-        const receipt = recovering
-          ? await this.adapter.readCommitOutcome(request.projectId, request.incarnation, request.operationId) : null;
-        const outcome = receipt ?? await this.adapter.commitProject(request);
-        if (outcome.status === 'unconfirmed' || outcome.status === 'conflict' && outcome.aborted) { this.failing = true; return; }
-        // An older receipt or a store change observed during the write can
-        // change which value is now visible. A fresh read orders the two.
-        const latest = recovering || outcome.status !== 'committed' || this.confirmed !== batch.confirmed
-          ? await this.adapter.readRevisionedProject(this.projectId) : null;
-        this._finish(batch, outcome, latest);
-        if (outcome.status === 'committed') continue;
-        await this._contest(batch, latest, retriedView);
-      }
-    });
+    return this.writing ?? this._run(() => this._drain(new Set()));
+  }
+
+  /** @param {Set<InstanceDraft>} retriedView */
+  async _drain(retriedView) {
+    for (;;) {
+      if (!this.pending) await this._loadSchemas();
+      const recovering = this.pending !== null;
+      const batch = this.pending ?? this._nextBatch();
+      if (!batch) return;
+      this.pending = batch;
+      const { request } = batch;
+      const receipt = recovering
+        ? await this.adapter.readCommitOutcome(request.projectId, request.incarnation, request.operationId) : null;
+      const outcome = receipt ?? await this.adapter.commitProject(request);
+      if (!await this._settle(batch, outcome, recovering, retriedView)) return;
+    }
   }
 
   flushSync() {
@@ -279,15 +279,42 @@ export class RevisionedSession {
     const recovering = this.pending !== null;
     this.pending = batch;
     this.unloading = batch;
-    void this._run(() => new Promise(resolve => {
-      const started = this.adapter.commitProjectSync(batch.request, outcome => {
-        this.unloading = null;
-        if (outcome.status === 'committed' && !recovering) this._finish(batch, outcome, null);
-        else this.failing = true; // async recovery must read the latest state before publishing
-        resolve();
+    void this._run(async () => {
+      /** @type {CommitOutcome} */
+      const outcome = await new Promise(resolve => {
+        if (!this.adapter.commitProjectSync(batch.request, resolve)) {
+          this.unloading = null;
+          this.failing = true;
+          this.ports.status();
+          resolve({ status: 'unconfirmed' });
+        }
       });
-      if (!started) { this.unloading = null; this.failing = true; resolve(); }
-    }));
+      const retriedView = new Set();
+      let settled;
+      try {
+        settled = await this._settle(batch, outcome, recovering, retriedView);
+      } finally {
+        this.unloading = null;
+      }
+      // If the user stayed, the regular drain handles the other drafts even
+      // when the save timer fired while this transaction was still running.
+      if (settled) await this._drain(retriedView);
+    });
+  }
+
+  /** @param {Batch} batch @param {CommitOutcome} outcome @param {boolean} recovering @param {Set<InstanceDraft>} retriedView */
+  async _settle(batch, outcome, recovering, retriedView) {
+    if (outcome.status === 'unconfirmed' || outcome.status === 'conflict' && outcome.aborted) {
+      this.failing = true;
+      return false;
+    }
+    // A receipt can acknowledge an older write. A store update observed
+    // during the write can also be older than or newer than this commit.
+    const latest = recovering || outcome.status !== 'committed' || this.confirmed !== batch.confirmed
+      ? await this.adapter.readRevisionedProject(this.projectId) : null;
+    this._finish(batch, outcome, latest);
+    if (outcome.status !== 'committed') await this._contest(batch, latest, retriedView);
+    return true;
   }
 
   /** @param {() => Promise<void>} action */

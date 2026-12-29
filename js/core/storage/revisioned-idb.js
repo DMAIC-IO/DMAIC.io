@@ -344,6 +344,9 @@ function staleProject() { return Object.assign(new Error('Project revisions chan
 async function verifyExpected(tx, namespace, id, record, expected) {
   if (!expected || !record || record.deleted || record.incarnation !== expected.incarnation
       || record.structure.revision !== expected.structureRevision) throw staleProject();
+  if (expected.requireWritable && !record.writable) {
+    throw Object.assign(new Error('Project is completed'), { code: 'projectCompleted' });
+  }
   const ids = [...members(record.structure.value).keys()];
   if (ids.length !== expected.instanceRevisions.size) throw staleProject();
   const stateStore = tx.objectStore(instances);
