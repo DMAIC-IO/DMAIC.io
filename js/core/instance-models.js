@@ -3,6 +3,7 @@ import { ModuleHistory } from './module-history.js';
 import { activeContext, replaceFields, schemaOf, setModelContext } from './model.js';
 import { loadModel } from './initial-model.js';
 import { sameState } from './plain-state.js';
+import { stripPaths } from './view-fields.js';
 
 /**
  * @typedef {{ kind: 'remote' } | { kind: 'snapshot' } | { kind: 'inverse', commands: object[] }} PublishedHistory
@@ -190,43 +191,55 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
     const record = get(id);
     if (!record || record !== change.record || publishing.has(id) || record.projectId !== change.projectId
         || record.incarnation !== change.incarnation || record.epoch !== change.epoch || record.revision === revision) return false;
-    if (typeof stateManager.getConfirmedInstance !== 'function') return false;
+    if (typeof revision !== 'string' || (beforeRevision !== null && typeof beforeRevision !== 'string')
+        || typeof stateManager.getConfirmedInstance !== 'function') return false;
     const confirmed = stateManager.getConfirmedInstance(id);
-    if ((confirmed?.revision ?? null) !== beforeRevision) return false;
+    const alreadyObserved = confirmed?.revision === revision;
+    const viewKeys = alreadyObserved ? Object.keys(schemaOf(record.model)?.view ?? {}) : [];
+    const sameResult = (left, right) => sameState(stripPaths(left, viewKeys), stripPaths(right, viewKeys));
+    // Storage invalidation can deliver the committed revision before its receipt.
+    // View-only saves share that revision; keep the latest confirmed view.
+    if (alreadyObserved ? !sameResult(confirmed.value, after) : (confirmed?.revision ?? null) !== beforeRevision) return false;
 
     const previouslyVisible = stateManager.getModuleState(id);
-    publishing.add(id);
-    try {
-      if (!stateManager.publishRevisionedInstance({ ...change, value: after })) return false;
-    } finally {
-      publishing.delete(id);
+    if (!alreadyObserved) {
+      publishing.add(id);
+      try {
+        if (!stateManager.publishRevisionedInstance({ ...change, value: after })) return false;
+      } finally {
+        publishing.delete(id);
+      }
+      if (get(id) !== record) return false;
     }
-    if (get(id) !== record) return false;
     record.revision = revision;
+    const result = alreadyObserved ? confirmed.value : after;
     const visible = stateManager.getModuleState(id);
-    const keepsDraft = !sameState(visible, after);
-    if (!keepsDraft && visible !== record.saved) restore(record, visible);
+    const keepsDraft = !sameResult(visible, result);
+    if (!alreadyObserved && !keepsDraft && visible !== record.saved) restore(record, visible);
 
     const { history, mode } = record;
-    if (mode === 'inverse' && contribution.kind === 'inverse' && keepsDraft) {
-      // The confirmed operation's row positions belong to a different branch
-      // from the visible draft. Retain the steps that still describe that draft.
-      if (!sameState(record.saved, visible)) resetInstanceHistory(record);
+    const newerInverseHistory = alreadyObserved && (history?.canUndo || history?.canRedo || history?.isOpen);
+    if (mode === 'inverse' && contribution.kind === 'inverse' && (keepsDraft || newerInverseHistory)) {
+      // An older inverse must not run ahead of local row operations, including
+      // operations whose view has not flushed its pending draft yet.
+      if (!sameResult(record.saved, visible)) resetInstanceHistory(record);
       return true;
     }
     if (history && contribution.kind === 'remote') {
-      if (!keepsDraft) resetInstanceHistory(record);
-    } else if (history && !sameState(before, after)) {
+      if (!alreadyObserved && !keepsDraft) resetInstanceHistory(record);
+    } else if (history && !sameResult(before, result)) {
       history.end();
       if (mode === 'snapshot' && contribution.kind === 'snapshot') {
         if (before !== null) {
           const base = JSON.stringify(before);
           if (!history.isCurrent(base)) history.reset(base);
         }
-        history.record(JSON.stringify(keepsDraft ? after : record.model.toJSON()));
-        if (keepsDraft) history.record(JSON.stringify(visible));
+        const local = alreadyObserved || !keepsDraft ? record.model.toJSON() : visible;
+        const hasLocalChange = alreadyObserved ? !sameResult(local, result) : keepsDraft;
+        history.record(JSON.stringify(hasLocalChange ? result : local));
+        if (hasLocalChange) history.record(JSON.stringify(local));
       } else if (mode === 'inverse' && contribution.kind === 'inverse' && contribution.commands.length) {
-        if (!sameState(previouslyVisible, before) && !sameState(previouslyVisible, after)) {
+        if (!sameResult(previouslyVisible, before) && !sameResult(previouslyVisible, result)) {
           history.reset(null);
         }
         history.recordInverse([...contribution.commands].reverse(), []);

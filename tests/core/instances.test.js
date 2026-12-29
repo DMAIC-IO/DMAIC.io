@@ -8,6 +8,7 @@ import { createInstances } from '../../js/core/instances.js';
 import { initialModel, loadModel } from '../../js/core/initial-model.js';
 import { defineModel, command, number, table, markTableChanged } from '../../js/core/model.js';
 import { Workspace } from '../../js/ui/workspace.js';
+import { StateManager } from '../../js/core/state-manager.js';
 import { Doc, makeBus, makeState, targetModule, makeWorkspace, PHASES, setup } from '../helpers/instances-setup.js';
 
 const noRemote = (bus) => assertEqual(bus.emitted.filter(([n]) => n === 'state:remote-changed').length, 0,
@@ -80,6 +81,45 @@ suite('instances.ensureModel', () => {
     assertEqual(sm.writes.length, 0);
   });
 
+  test('verspätete Bestätigung erfasst den beobachteten Commit ohne sein altes Ansichtsdelta', async () => {
+    const before = Doc.fromJSON({ _schema: { version: '1.0' }, n: 1, zoom: 1 }).toJSON();
+    const after = { ...before, n: 8, zoom: 2 };
+    const latestView = { ...after, zoom: 3 };
+    const { svc, sm, bus } = setup({ states: { d1: before } });
+    const record = await svc.ensureModel('d1');
+    sm.publishRevisionedInstance({ ...record, revision: 'r2', value: after });
+    sm.publishRevisionedInstance({ ...record, revision: 'r2', value: latestView });
+    assertEqual(record.model.zoom, 3);
+    assertEqual(record.history.canUndo, false);
+    const events = bus.emitted.length;
+    const publish = sm.publishRevisionedInstance;
+    let republications = 0;
+    sm.publishRevisionedInstance = (result) => { republications++; return publish(result); };
+    const change = { ...record, record, before, after, beforeRevision: 'r1', revision: 'r2',
+      history: { kind: 'snapshot' } };
+    assertEqual(svc.publishCommitted({ ...change, after: { ...after, n: 9 } }), false);
+    assertEqual(svc.publishCommitted({ ...change, beforeRevision: undefined }), false);
+    assertTrue(svc.publishCommitted(change));
+    assertEqual(svc.publishCommitted(change), false);
+    assertEqual(republications, 0);
+    assertEqual(bus.emitted.length, events);
+    assertEqual(record.model.zoom, 3);
+    assertEqual(sm.getModuleState('d1').zoom, 3);
+    assertEqual(JSON.parse(record.history.undo()).n, 1);
+    assertEqual(record.history.canUndo, false);
+    assertEqual(JSON.parse(record.history.redo()).zoom, 3);
+  });
+
+  test('eine alte Projektinkarnation liefert bei Lebenszykluskonflikt keine Receipt-Basis', () => {
+    const stateManager = Object.create(StateManager.prototype);
+    const confirmed = { structure: { value: { phases: PHASES() } },
+      instances: new Map([['d1', { revision: 'r2', value: { n: 8 } }]]) };
+    stateManager._revisioned = { confirmed, lifecycleConflict: null };
+    assertEqual(stateManager.getConfirmedInstance('d1').revision, 'r2');
+    stateManager._revisioned.lifecycleConflict = 'changed';
+    assertEqual(stateManager.getConfirmedInstance('d1'), null);
+  });
+
   test('fremde bestätigte Fassung setzt einen unpassenden Verlauf zurück', async () => {
     const before = Doc.fromJSON({ _schema: { version: '1.0' }, n: 1 }).toJSON();
     const own = Doc.fromJSON({ _schema: { version: '1.0' }, n: 5 }).toJSON();
@@ -108,19 +148,23 @@ suite('instances.ensureModel', () => {
     assertEqual(JSON.parse(record.history.undo()).n, 5);
   });
 
-  test('eine bestätigte inverse Änderung nimmt die Kommandos rückwärts zurück', async () => {
-    const before = Doc.fromJSON({ _schema: { version: '1.0' }, n: 1 }).toJSON();
-    const after = Doc.fromJSON({ _schema: { version: '1.0' }, n: 8 }).toJSON();
-    const inverses = [{ type: 'setN', n: 1 }, { type: 'setN', n: 3 }];
-    const { svc } = setup({
-      states: { d1: before }, modules: { sipoc: { ...targetModule(), historyOptions: { mode: 'inverse' } } },
+  for (const alreadyObserved of [false, true]) {
+    const delivery = alreadyObserved ? 'nach Store-Abgleich' : 'mit direkter Publikation';
+    test(`eine inverse Änderung nimmt die Kommandos rückwärts zurück (${delivery})`, async () => {
+      const before = Doc.fromJSON({ _schema: { version: '1.0' }, n: 1 }).toJSON();
+      const after = Doc.fromJSON({ _schema: { version: '1.0' }, n: 8 }).toJSON();
+      const inverses = [{ type: 'setN', n: 1 }, { type: 'setN', n: 3 }];
+      const { svc, sm } = setup({
+        states: { d1: before }, modules: { sipoc: { ...targetModule(), historyOptions: { mode: 'inverse' } } },
+      });
+      const record = await svc.ensureModel('d1');
+      if (alreadyObserved) sm.publishRevisionedInstance({ ...record, revision: 'r2', value: after });
+      assertTrue(svc.publishCommitted({ ...record, record, before, after, beforeRevision: 'r1', revision: 'r2',
+        history: { kind: 'inverse', commands: inverses } }));
+      assertDeepEqual(record.history.undo(), { kind: 'inverse', cmds: [inverses[1], inverses[0]] });
+      assertEqual(record.history.canUndo, false);
     });
-    const record = await svc.ensureModel('d1');
-    assertTrue(svc.publishCommitted({ ...record, record, before, after, beforeRevision: 'r1', revision: 'r2',
-      history: { kind: 'inverse', commands: inverses } }));
-    assertDeepEqual(record.history.undo(), { kind: 'inverse', cmds: [inverses[1], inverses[0]] });
-    assertEqual(record.history.canUndo, false);
-  });
+  }
 
   test('eine ältere Worksheet-Bestätigung landet nicht über lokalen Zeilenschritten', async () => {
     const before = { rows: ['A', 'B'] };

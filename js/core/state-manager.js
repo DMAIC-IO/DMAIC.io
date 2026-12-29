@@ -220,7 +220,12 @@ export class StateManager {
   getProjectIncarnation() { return this._revisioned?.incarnation ?? this.getLocalProjectBinding(); }
 
   /** @param {string} instanceId @returns {import('./storage/storage-adapter.js').RevisionedInstance|null} */
-  getConfirmedInstance(instanceId) { return this._revisioned?.confirmed.instances.get(instanceId) ?? null; }
+  getConfirmedInstance(instanceId) {
+    const session = this._revisioned;
+    if (!session || session.lifecycleConflict
+        || !instanceModuleIds(session.confirmed.structure.value.phases).has(instanceId)) return null;
+    return session.confirmed.instances.get(instanceId) ?? null;
+  }
 
   /** @param {string} projectId @param {string} instanceId */
   getInteractiveIntent(projectId, instanceId) {
