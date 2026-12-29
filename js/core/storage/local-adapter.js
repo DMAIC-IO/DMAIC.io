@@ -6,6 +6,7 @@ import { DEFAULT_CYCLE, getCycle } from '../cycles/cycles.js';
 import { cloneState, sameState } from '../plain-state.js';
 import { ANSWER_LIMIT, openDB, idbGet, idbGetAllForProject, idbBatch, idbBatchSync, idbDeleteAllForProject, idbReplaceProjects } from '../idb-store.js';
 import { readItem, writeItem, writeAll, storageKeys } from './local-store.js';
+import { createRevisionedStore } from './revisioned-idb.js';
 
 const genId = () => uid();
 
@@ -60,6 +61,7 @@ const LEGACY_MODEL_KEYS = /** @type {const} */ (['models', 'optimizations']);
  */
 export class LocalAdapter extends StorageAdapter {
   supportsMultiProject = true;
+  supportsRevisionedWrites = true;
 
   /**
    * @param {string} [prefix] localStorage version namespace
@@ -80,6 +82,7 @@ export class LocalAdapter extends StorageAdapter {
     /** @type {Map<string, boolean>} projects whose module states could not be read → whether they can be by now */
     this._unreadable = new Map();
     this._limit = ANSWER_LIMIT;
+    this._revisioned = createRevisionedStore(this._idb.openDB, prefix, () => this._limit);
     this._stalled = false; // the last read failed
     /** @type {Set<string>} projects being replaced right now */
     this._replacing = new Set();
@@ -430,6 +433,30 @@ export class LocalAdapter extends StorageAdapter {
   }
 
   // ─── Projects ───────────────────────────────────────────────
+
+  /** @override */
+  async readRevisionedProject(id, { instanceIds } = {}) {
+    const snapshot = await this._revisioned.read(id, instanceIds);
+    if (snapshot.status === 'current') return snapshot;
+
+    // The existing write-behind callers still use the legacy storage path.
+    // Seed their durable snapshot only when entering the revisioned path.
+    const entry = this._registry().find(project => project.id === id);
+    if (!entry) return snapshot;
+    const legacy = await this._readDoc(id, () => { throw new Error('Cannot seed an incomplete project'); });
+    if (!legacy) return snapshot;
+    const { moduleStates, ...structure } = legacy;
+    await this._revisioned.seed(id, structure, moduleStates, entry.status !== 'completed');
+    return this._revisioned.read(id, instanceIds);
+  }
+
+  /** @override */
+  commitProject(request) { return this._revisioned.commit(request); }
+
+  /** @override */
+  readCommitOutcome(id, incarnation, operationId) {
+    return this._revisioned.receipt(id, incarnation, operationId);
+  }
 
   createProject(name, cycleId = DEFAULT_CYCLE) {
     const id = genId();

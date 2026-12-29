@@ -19,8 +19,10 @@ import { VERSION } from './version.js';
 import { stripPatch } from './version-utils.js';
 
 const DB_NAME = `dmike_v${stripPatch(VERSION)}`;
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE = 'moduleStates';
+/** Stores sharing one transaction for revisioned project writes. */
+export const REVISIONED_STORES = ['revisionedProjects', 'revisionedInstances', 'revisionedReceipts'];
 const KEY_SEP = '::';
 /** An operation that gets no answer for this long has failed. */
 export const ANSWER_LIMIT = 15000;
@@ -46,8 +48,8 @@ export function openDB() {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
-      if (!db.objectStoreNames.contains(STORE)) {
-        db.createObjectStore(STORE);
+      for (const store of [STORE, ...REVISIONED_STORES]) {
+        if (!db.objectStoreNames.contains(store)) db.createObjectStore(store);
       }
     };
     req.onsuccess = () => {

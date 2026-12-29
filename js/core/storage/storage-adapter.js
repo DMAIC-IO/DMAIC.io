@@ -12,6 +12,32 @@ import { writeAll } from './local-store.js';
 
 /** @typedef {'current'|'stale'|'pending'|'unavailable'} StoredModuleStatus */
 
+/**
+ * @typedef {Omit<ProjectDoc, 'moduleStates'>} ProjectStructure
+ * @typedef {{ revision: string, value: object|null }} RevisionedInstance
+ * @typedef {{ status: 'missing' } | { status: 'current', projectId: string, incarnation: string, writable: boolean, structure: { revision: string, value: ProjectStructure }, instances: Map<string, RevisionedInstance> }} RevisionedProject
+ * @typedef {{ instanceId: string, expectedRevision: string|null, value: object|null, view?: { keys: string[], changed: Record<string, unknown>, removed: string[] } }} InstanceChange
+ * @typedef {{ projectId: string, incarnation: string, operationId: string, structure?: { expectedRevision: string, value: ProjectStructure }, instances: InstanceChange[] }} CommitRequest
+ * @typedef {{ status: 'committed', operationId: string, structureRevision: string, instanceRevisions: Map<string, string>, instanceViews: Map<string, Record<string, unknown>> }} CommittedProject
+ * @typedef {CommittedProject | { status: 'conflict'|'missing'|'read_only'|'unconfirmed' }} CommitOutcome
+ */
+
+/**
+ * Reconstruct the stored model after a commit. Its confirmed view can differ
+ * from the candidate's, because another writer may have moved the view.
+ * @param {object|null} value
+ * @param {string[]} viewKeys
+ * @param {CommittedProject} outcome
+ * @param {string} instanceId
+ * @returns {object|null}
+ */
+export function committedInstanceValue(value, viewKeys, outcome, instanceId) {
+  if (value === null) return null;
+  const content = { ...value };
+  for (const key of viewKeys) delete content[key];
+  return { ...content, ...outcome.instanceViews.get(instanceId) };
+}
+
 const NI = (name) => { throw new Error(`StorageAdapter.${name}() not implemented`); };
 
 /**
@@ -21,6 +47,34 @@ const NI = (name) => { throw new Error(`StorageAdapter.${name}() not implemented
 export class StorageAdapter {
   /** @type {boolean} True only for adapters that manage a project registry. */
   supportsMultiProject = false;
+
+  /** @type {boolean} Whether the adapter can confirm atomic revision-checked writes. */
+  supportsRevisionedWrites = false;
+
+  /**
+   * Retrieve the project structure and revisioned states in one snapshot.
+   * @param {string} _projectId
+   * @param {{ instanceIds?: string[] }} [_options]
+   * @returns {Promise<RevisionedProject>}
+   */
+  async readRevisionedProject(_projectId, _options) { return NI('readRevisionedProject'); }
+
+  /**
+   * Apply changes under the expected revisions and lifecycle of the project.
+   * Retrying a confirmed operation ID returns its original receipt.
+   * @param {CommitRequest} _request
+   * @returns {Promise<CommitOutcome>}
+   */
+  async commitProject(_request) { return NI('commitProject'); }
+
+  /**
+   * Retrieve a persisted receipt by the original project and operation IDs.
+   * @param {string} _projectId
+   * @param {string} _incarnation
+   * @param {string} _operationId
+   * @returns {Promise<CommittedProject|null>}
+   */
+  async readCommitOutcome(_projectId, _incarnation, _operationId) { return NI('readCommitOutcome'); }
 
   listProjects() { return NI('listProjects'); }
   getActiveProjectId() { return NI('getActiveProjectId'); }
