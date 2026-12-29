@@ -1700,9 +1700,11 @@ test('Widget-Vorlage prüft eigene Props und Outlets, die Kachel behält ihren V
     { path: 'resources/widget.panel.html', text },
   ], { widgets, schema: { fields: {}, view: {} }, stateSchema: null, viewNames: new Set(), tileText, moduleId: 'testing' });
   assert.deepEqual(run(`
-    <template x-for="(row, index, rows) in props.summary.rows"><div>
+    <template x-for="(row, index, rows) in props.summary.rows" x-bind:key="row.label"><div>
       <span x-text="row.label + rows[index].label"></span>
-      <template x-for="row in row?.children"><span x-text="row.name"></span></template>
+      <template x-for="row in row?.children" :key="row.name" :data-label="row.label">
+        <span x-text="row.name"></span>
+      </template>
       <template x-for="row in localRows"><span x-text="row.localLabel"></span></template>
       <span x-text="row.label"></span>
     </div></template>
@@ -1711,16 +1713,20 @@ test('Widget-Vorlage prüft eigene Props und Outlets, die Kachel behält ihren V
     <div x-outlet="content" x-outlet-label="label"></div>`), []);
   const findings = run(`
     <span x-text="props.summary.rows[0].missing + 'props.ignored'"></span>
-    <template x-for="row in props.summary.rows"><div>
+    <template x-for="row in props.summary.rows" :key="row.badKey"><div>
       <span x-text="row.labbbel"></span>
-      <template x-for="child in row?.children"><span x-text="child.namme"></span></template>
+      <template x-for="child in row?.children" x-bind:key="child.badKey">
+        <span x-text="child.namme"></span>
+      </template>
     </div></template>
     <div x-outlet="missing"></div>`);
-  assert.equal(findings.length, 4);
+  assert.equal(findings.length, 6);
   assert.match(findings[0], /unbekannter Prop-Pfad props.summary.rows\[0\].missing/);
-  assert.match(findings[1], /unbekannter Prop-Pfad row.labbbel/);
-  assert.match(findings[2], /unbekannter Prop-Pfad child.namme/);
-  assert.match(findings[3], /hat kein Slot missing/);
+  assert.match(findings[1], /:key="row.badKey": unbekannter Prop-Pfad row.badKey/);
+  assert.match(findings[2], /unbekannter Prop-Pfad row.labbbel/);
+  assert.match(findings[3], /x-bind:key="child.badKey": unbekannter Prop-Pfad child.badKey/);
+  assert.match(findings[4], /unbekannter Prop-Pfad child.namme/);
+  assert.match(findings[5], /hat kein Slot missing/);
 });
 
 test('checkWidgetTemplates: on*-Literal gegen die Kommandos des Moduls, in Kacheln nie', () => {

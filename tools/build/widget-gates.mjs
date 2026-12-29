@@ -88,17 +88,18 @@ function* scopedTags(text, widgets, prefix = '', findings = [], resolveLoop) {
         locals = new Map([...(locals ?? []), ...Object.entries(slots[slot]?.values ?? {})]);
       }
     }
-    yield { name: widget, attributes, source: tag[0], index: tag.index, locals };
     const loop = attributes.find(({ name }) => name === 'x-for');
     const aliases = tagName === 'template' && loop ? loopAliases(loop.value) : [];
+    let iterationLocals = locals;
     if (aliases.length) {
-      // A cloned loop child has the nearest scope. Null marks an untyped alias.
+      // The loop key and its cloned children see the new bindings. Null marks an untyped alias.
       const fields = resolveLoop?.(loop.value, locals);
-      locals = new Map(locals);
-      for (const alias of aliases) locals.set(alias, fields?.get(alias) ?? null);
+      iterationLocals = new Map(locals);
+      for (const alias of aliases) iterationLocals.set(alias, fields?.get(alias) ?? null);
     }
+    yield { name: widget, attributes, source: tag[0], index: tag.index, locals, iterationLocals };
     const start = tag.index + tag[0].length;
-    ancestors.push({ widget, end: bodyEnd(structure, start, tagName), slots: new Set(), locals });
+    ancestors.push({ widget, end: bodyEnd(structure, start, tagName), slots: new Set(), locals: iterationLocals });
   }
 }
 
@@ -186,14 +187,15 @@ export function checkWidgetPropPaths({ path, text }, widget, widgets) {
     if (collection) fields.set(collection, spec);
     return fields;
   };
-  for (const { attributes, locals } of scopedTags(text, widgets, '', [], resolveLoop)) {
+  for (const { attributes, locals, iterationLocals } of scopedTags(text, widgets, '', [], resolveLoop)) {
     for (const { name, value } of attributes) {
       if (!/^(?:x-|:|@)/.test(name) || !value) continue;
       const expression = name === 'x-for' ? value.replace(FOR_HEAD, '') : value;
       const source = expressionFile(expression);
+      const scope = name === ':key' || name === 'x-bind:key' ? iterationLocals : locals;
       const visit = (node) => {
         if (isAccess(node) && !(isAccess(node.parent) && node.parent.expression === node)
-            && propPathSpec(node, props, locals) === null) {
+            && propPathSpec(node, props, scope) === null) {
           findings.push(`template: ${path}: ${name}="${value}": unbekannter Prop-Pfad ${node.getText(source)}`);
         }
         ts.forEachChild(node, visit);
