@@ -110,8 +110,8 @@ test('loadWidgetSchemas: ohne Ordner js/widgets leer', async () => {
 });
 
 test('collectBindings: nur Getter/computed der obersten Ebene, Zeile des Attributs', () => {
-  const text = '<div>\n<div x-widget="w" x-widget-rows="stats" x-widget-config="model.cfg" x-widget-other="row.x"></div>\n</div>\n';
-  const out = collectBindings([{ path: 'resources/view.html', text: text.replace('<div>\n', '<div x-for="row in rows">\n') }],
+  const text = '<template x-for="row in rows">\n<div x-widget="w" x-widget-rows="stats" x-widget-config="model.cfg" x-widget-other="row.x"></div>\n</template>\n';
+  const out = collectBindings([{ path: 'resources/view.html', text }],
     { getters: ['rows'], computed: ['stats'], data: [] });
   assert.deepEqual(out, [{ widget: 'w', prop: 'rows', path: 'stats', computed: true, where: 'resources/view.html:2 x-widget-rows' }]);
 });
@@ -273,4 +273,60 @@ test('Generierte Host-Typprüfungen berücksichtigen im Slot überschriebene Nam
   <div x-widget="child" x-widget-title="row.title"></div>`;
   const bindings = collectBindings(tpl(html), { getters: ['row', 'helper'], computed: [], data: [] }, new Map([['parent', parent]]));
   assert.deepEqual(bindings.map(({ path }) => path), ['helper', 'row.title']);
+});
+
+test('Innere Schleifen und Slot-Werte gelten nur in ihrem jeweiligen Teilbaum', () => {
+  const parent = defineWidget({ name: 'parent', slots: { content: { values: { row: object({ title: text() }) } } } });
+  const child = defineWidget({ name: 'child', props: { title: text() } });
+  const html = `<template x-for="row in hostRows"><div x-widget="parent">
+    <template x-slot="content">
+      <div x-widget="child" x-widget-title="row.label"></div>
+      <template x-for='(row, i) of innerRows'>
+        <div x-widget="child" x-widget-title="row.label"></div>
+      </template>
+      <div x-widget="child" x-widget-title="i"></div>
+      <div x-widget="child" x-widget-title="row.title"></div>
+    </template>
+  </div></template>
+  <div x-widget="child" x-widget-title="row.label"></div>`;
+  const widgets = new Map([['parent', parent], ['child', child]]);
+  const findings = checkWidgetBindings(tpl(html), { ...ctx, widgets });
+  assert.equal(findings.length, 3);
+  assert.match(findings[0], /label ist kein Feld von row/);
+  assert.match(findings[1], /i ist weder Getter noch computed/);
+  assert.match(findings[2], /row ist weder Getter noch computed/);
+
+  const bindings = collectBindings(tpl(html), { getters: ['row', 'i'], computed: [], data: [] }, widgets);
+  assert.deepEqual(bindings.map(({ path }) => path), ['i', 'row.label']);
+});
+
+test('Slot-Werte können Eingaben liefern, aber keinen Widget-Wertkanal öffnen', () => {
+  const shadow = object({ flag: boolean() });
+  const parent = defineWidget({ name: 'parent', slots: {
+    content: { values: { row: shadow } },
+    shadow: { values: { model: shadow, state: shadow } },
+  } });
+  const child = defineWidget({ name: 'child', props: { flag: boolean({ optional: true }) }, value: boolean() });
+  const check = (html) => checkWidgetBindings(tpl(html), {
+    ...ctx, stateSchema: { fields: { flag: boolean() } }, widgets: new Map([['parent', parent], ['child', child]]),
+  });
+  assert.deepEqual(check(`<div x-widget="parent"><template x-slot="content">
+    <div x-widget="child" x-widget-flag="row.flag" x-widget-value="model.flag"></div>
+    <div x-widget="child" x-widget-value="state.flag"></div>
+    <template x-for="row in model.items"><div x-widget="child" x-widget-value="row.flag"></div></template>
+  </template><template x-slot="shadow">
+    <div x-widget="child" x-widget-flag="model.flag"></div>
+    <div x-widget="child" x-widget-flag="state.flag"></div>
+  </template></div>
+  <div x-widget="child" x-widget-value="model.flag"></div>`), []);
+  const findings = check(`<div x-widget="parent"><template x-slot="content">
+    <div x-widget="child" x-widget-value="row.flag"></div>
+  </template><template x-slot="shadow">
+    <div x-widget="child" x-widget-value="model.flag"></div>
+    <div x-widget="child" x-widget-value="state.flag"></div>
+  </template></div>`);
+  assert.equal(findings.length, 3);
+  for (const [index, root] of ['row', 'model', 'state'].entries()) {
+    assert.ok(findings[index].endsWith(`Slot-Wert ${root} ist nur lesbar`));
+  }
 });

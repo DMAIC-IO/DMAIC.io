@@ -13,7 +13,7 @@ import { readdirSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { viewNamesDetailOf } from './view-names.mjs';
-import { TAG, X_FOR, bodyEnd, xForAliases } from './template-scan.mjs';
+import { TAG, bodyEnd, xForAliases } from './template-scan.mjs';
 import { parseFieldPath } from '../../js/core/field-path.js';
 import { WIDGET_LITERAL } from '../../js/core/widget-directive.js';
 import { renderBindingCheck } from './model-types.mjs';
@@ -22,6 +22,7 @@ import { asyncTaskContainers } from './async-task-gates.mjs';
 const ATTR = /\bx-widget-([a-z][a-z0-9-]*)\s*=\s*"([^"]*)"/g;
 const TAG_ATTR = /\s([^\s=<>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
 const EVENT_ATTR = /^(?:@|x-on:)widget-([^.]+)(.*)$/;
+const FOR_HEAD = /^\s*(\([^)]+\)|[A-Za-z_$][\w$]*)\s+(?:in|of)\s+/;
 const NONLOCAL_EVENT_MODIFIER = new Set(['capture', 'window', 'document', 'away', 'outside']);
 
 const tagAttributes = (source) => [...source.matchAll(TAG_ATTR)].map(([, name, dq, sq, unquoted]) => ({
@@ -54,7 +55,7 @@ function* slotAwareTags(text, widgets, prefix = '', findings = []) {
     const widget = attributes.find(({ name }) => name === 'x-widget')?.value.trim();
     const slot = attributes.find(({ name }) => name === 'x-slot')?.value.trim();
     const parent = ancestors.at(-1);
-    let slotValues = parent?.slotValues;
+    let locals = parent?.locals;
     if (slot !== undefined) {
       const shown = `${prefix} x-slot="${slot}":`;
       const owner = widgets.get(parent?.widget);
@@ -67,12 +68,19 @@ function* slotAwareTags(text, widgets, prefix = '', findings = []) {
         findings.push(`${shown} Slot ${slot} ist doppelt`);
       } else {
         parent.slots.add(slot);
-        slotValues = { ...slotValues, ...slots[slot]?.values };
+        locals = new Map([...(locals ?? []), ...Object.entries(slots[slot]?.values ?? {})]);
       }
     }
+    if (widget !== undefined) yield { name: widget, attributes, source: tag[0], index: tag.index, locals };
+    const loop = attributes.find(({ name }) => name === 'x-for');
+    const head = tagName === 'template' ? FOR_HEAD.exec(loop?.value ?? '') : null;
+    if (head) {
+      // A cloned loop child has the nearest scope. Null marks an untyped alias.
+      locals = new Map(locals);
+      for (const alias of xForAliases(head[1])) locals.set(alias, null);
+    }
     const start = tag.index + tag[0].length;
-    ancestors.push({ widget, end: bodyEnd(structure, start, tagName), slots: new Set(), slotValues });
-    if (widget !== undefined) yield { name: widget, attributes, source: tag[0], index: tag.index, slotValues };
+    ancestors.push({ widget, end: bodyEnd(structure, start, tagName), slots: new Set(), locals });
   }
 }
 
@@ -114,8 +122,7 @@ export function checkWidgetOutlets(templates, widget) {
   return findings;
 }
 
-/** Alle Schleifenvariablen eines Templates, auch `i` aus `(row, i) in rows`. @param {string} text @returns {Set<string>} */
-const loopAliases = (text) => new Set([...text.matchAll(X_FOR)].flatMap((m) => xForAliases(m[1])));
+const rootName = (path) => /^[A-Za-z_$][\w$]*(?=\.|\[|$)/.exec(path)?.[0];
 const camel = (k) => k.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
 const kebab = (c) => c.replace(/[A-Z]/g, (x) => `-${x.toLowerCase()}`);
 
@@ -191,9 +198,8 @@ const isCommandProp = (prop, spec) => /^on[A-Z]/.test(prop) && spec.kind === 'te
 export function checkWidgetBindings(templates, { widgets, schema, stateSchema, viewNames, commands }) {
   const out = [];
   for (const { path, text } of templates) {
-    const aliases = loopAliases(text);
     const P = `template: ${path}:`;
-    for (const { name, attributes, slotValues } of slotAwareTags(text, widgets, P, out)) {
+    for (const { name, attributes, locals } of slotAwareTags(text, widgets, P, out)) {
       const w = widgets.get(name);
       if (!w) { out.push(`${P} x-widget="${name}": unbekanntes Widget`); continue; }
       for (const { name: attr, value } of attributes) {
@@ -213,12 +219,17 @@ export function checkWidgetBindings(templates, { widgets, schema, stateSchema, v
         if (attr === 'value') {
           if (!w.value) { out.push(`${P} ${shown}: ${name} hat keinen Wert`); continue; }
           spec = w.value;
+          const root = rootName(p);
+          if (locals?.get(root)) {
+            out.push(`${P} ${shown}: Slot-Wert ${root} ist nur lesbar`);
+            continue;
+          }
         } else {
           spec = w.props[camel(attr)];
           if (!spec) { out.push(`${P} ${shown}: ${name} hat keine Eingabe ${camel(attr)}`); continue; }
           if (isCommandProp(camel(attr), spec)) { out.push(...checkCommandLiteral(P, shown, p, commands)); continue; }
         }
-        out.push(...checkPath(P, shown, p, spec, { schema, stateSchema, viewNames, aliases, slotValues }));
+        out.push(...checkPath(P, shown, p, spec, { schema, stateSchema, viewNames, locals }));
       }
       for (const [prop, s] of Object.entries(w.props)) {
         if (s.optional !== true && !bound.has(kebab(prop))) out.push(`${P} x-widget="${name}": Pflicht-Eingabe x-widget-${kebab(prop)} fehlt`);
@@ -252,7 +263,7 @@ function schemaHasTableField(schema) {
 }
 
 /** @returns {string[]} */
-function checkPath(P, shown, path, spec, { schema, stateSchema, viewNames, aliases, slotValues }) {
+function checkPath(P, shown, path, spec, { schema, stateSchema, viewNames, locals }) {
   const lit = WIDGET_LITERAL.exec(path);
   if (lit) {
     if (spec.kind === 'text') return [];
@@ -260,23 +271,24 @@ function checkPath(P, shown, path, spec, { schema, stateSchema, viewNames, alias
     return [`${P} ${shown}: Literal nur für text/oneOf`];
   }
   const parts = path.split('.');
-  const [head, field] = parts;
-  const fromSlot = Object.hasOwn(slotValues ?? {}, head);
+  const [, field] = parts;
+  const head = rootName(path) ?? parts[0];
+  const localSpec = locals?.get(head);
+  if (localSpec === null) return [];
   // `model.$tableRev`: Zähler des Model-Speichers (P2, markTableChanged), kein Schemafeld; nur als Zahl lesbar.
-  if (!fromSlot && path === 'model.$tableRev' && schemaHasTableField(schema)) {
+  if (!localSpec && path === 'model.$tableRev' && schemaHasTableField(schema)) {
     return spec.kind === 'number' ? [] : [`${P} ${shown}: model.$tableRev ist eine Zahl`];
   }
-  if (fromSlot || head === 'model' || head === 'state') {
-    const all = fromSlot ? slotValues
-      : head === 'model' ? { ...(schema?.fields ?? {}), ...(schema?.view ?? {}) } : (stateSchema?.fields ?? {});
+  if (localSpec || head === 'model' || head === 'state') {
+    const all = head === 'model' ? { ...(schema?.fields ?? {}), ...(schema?.view ?? {}) } : (stateSchema?.fields ?? {});
     /** Schritte nach der Wurzel; Klammern (`[i]`, `[0]`) nur über den Pfad-Parser. */
     let steps;
     try {
-      const p = parseFieldPath(fromSlot ? `model.${path}` : path);
+      const p = parseFieldPath(localSpec ? `model.${path}` : path);
       steps = [...p.steps, typeof p.field === 'string' ? { kind: 'name', name: p.field } : p.field];
-    } catch { steps = parts.slice(fromSlot ? 0 : 1).map((name) => ({ kind: 'name', name })); }
-    const first = steps[0]?.kind === 'name' ? steps[0].name : field;
-    let s = all[first];
+    } catch { steps = parts.slice(localSpec ? 0 : 1).map((name) => ({ kind: 'name', name })); }
+    const first = localSpec ? head : steps[0]?.kind === 'name' ? steps[0].name : field;
+    let s = localSpec ?? all[first];
     if (!s) return [`${P} ${shown}: ${first} ist weder Feld noch Ansichtsfeld`];
     for (const seg of steps.slice(1)) {
       if (seg.kind === 'index') {
@@ -293,7 +305,7 @@ function checkPath(P, shown, path, spec, { schema, stateSchema, viewNames, alias
     if (!sameKind(s, spec)) return [`${P} ${shown}: Feldart ${kindName(s)} passt nicht zu ${kindName(spec)}`];
     return [];
   }
-  if (head === 'props' || aliases.has(head) || viewNames.has(head)) return [];
+  if (head === 'props' || viewNames.has(head)) return [];
   return [`${P} ${shown}: ${head} ist weder Getter noch computed des view-Blocks`];
 }
 
@@ -310,12 +322,11 @@ export function collectBindings(templates, names, widgets = new Map()) {
   const computed = new Set(names.computed);
   const out = [];
   for (const { path, text } of templates) {
-    const aliases = loopAliases(text);
-    for (const { name: widget, source, index, slotValues } of slotAwareTags(text, widgets)) {
+    for (const { name: widget, source, index, locals } of slotAwareTags(text, widgets)) {
       for (const m of source.matchAll(ATTR)) {
         const p = m[2].trim();
-        const head = p.split('.')[0];
-        if (m[1] === 'value' || !known.has(head) || aliases.has(head) || Object.hasOwn(slotValues ?? {}, head)) continue;
+        const head = rootName(p);
+        if (m[1] === 'value' || !known.has(head) || locals?.has(head)) continue;
         const line = text.slice(0, index + m.index).split('\n').length;
         out.push({ widget, prop: camel(m[1]), path: p, computed: computed.has(head) && !names.getters.includes(head), where: `${path}:${line} x-widget-${m[1]}` });
       }
