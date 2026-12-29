@@ -2158,7 +2158,7 @@ export function checkWidgetTemplates(templates, { widgets, schema, stateSchema, 
         out.push(`template: ${f.path}: kein Schema für ${name}`);
         continue;
       }
-      out.push(...checkWidgetPropPaths(f, widget), ...checkWidgetOutlets([f], widget));
+      out.push(...checkWidgetPropPaths(f, widget, widgets), ...checkWidgetOutlets([f], widget));
       const widgetJs = `tile/${own[1]}-widget.js`;
       const source = parseJs(widgetJs, tileText(widgetJs));
       const definition = source.statements.find(ts.isExportAssignment)?.expression;

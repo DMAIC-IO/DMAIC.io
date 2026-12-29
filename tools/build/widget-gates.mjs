@@ -41,10 +41,14 @@ function* widgetTags(text) {
   }
 }
 
+function loopNames(expression) {
+  const head = FOR_HEAD.exec(expression)?.[1].trim().replace(/^\(|\)$/g, '').trim();
+  return head && FOR_NAMES.exec(head);
+}
+
 /** Alpine binds the destructured names first, followed by index and collection. */
 function loopAliases(expression) {
-  const head = FOR_HEAD.exec(expression)?.[1].trim().replace(/^\(|\)$/g, '').trim();
-  const names = head && FOR_NAMES.exec(head);
+  const names = loopNames(expression);
   if (!names) return [];
   const [, item, index = '', collection = ''] = names;
   const bindings = item.trim().replace(/^[{\[]|[}\]]$/g, '').split(',');
@@ -52,7 +56,7 @@ function loopAliases(expression) {
 }
 
 /** Vorlagen bleiben Teil des Host-Templates, auch wenn sie in einem Widget gerendert werden. */
-function* slotAwareTags(text, widgets, prefix = '', findings = []) {
+function* scopedTags(text, widgets, prefix = '', findings = [], resolveLoop) {
   const html = text.replace(/<!--[\s\S]*?-->/g, (comment) => ' '.repeat(comment.length));
   // bodyEnd counts same-name tags. Mask attributes so tag-like strings
   // inside quoted values cannot affect the nesting.
@@ -84,13 +88,14 @@ function* slotAwareTags(text, widgets, prefix = '', findings = []) {
         locals = new Map([...(locals ?? []), ...Object.entries(slots[slot]?.values ?? {})]);
       }
     }
-    if (widget !== undefined) yield { name: widget, attributes, source: tag[0], index: tag.index, locals };
+    yield { name: widget, attributes, source: tag[0], index: tag.index, locals };
     const loop = attributes.find(({ name }) => name === 'x-for');
     const aliases = tagName === 'template' && loop ? loopAliases(loop.value) : [];
     if (aliases.length) {
       // A cloned loop child has the nearest scope. Null marks an untyped alias.
+      const fields = resolveLoop?.(loop.value, locals);
       locals = new Map(locals);
-      for (const alias of aliases) locals.set(alias, null);
+      for (const alias of aliases) locals.set(alias, fields?.get(alias) ?? null);
     }
     const start = tag.index + tag[0].length;
     ancestors.push({ widget, end: bodyEnd(structure, start, tagName), slots: new Set(), locals });
@@ -135,42 +140,61 @@ export function checkWidgetOutlets(templates, widget) {
   return findings;
 }
 
+const isAccess = (node) => ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node);
+
+/** Ein deklarierter Pfad liefert ein Feld, null markiert einen Fehler und undefined einen unbekannten Scope. */
+function propPathSpec(node, props, locals) {
+  if (ts.isIdentifier(node)) {
+    if (locals?.has(node.text)) return locals.get(node.text) ?? undefined;
+    return node.text === 'props' ? props : undefined;
+  }
+  if (ts.isParenthesizedExpression(node)) return propPathSpec(node.expression, props, locals);
+  if (!isAccess(node)) return undefined;
+  const owner = propPathSpec(node.expression, props, locals);
+  if (!owner) return owner;
+  const index = ts.isElementAccessExpression(node);
+  const key = index
+    ? (ts.isStringLiteral(node.argumentExpression) ? node.argumentExpression.text : null)
+    : node.name.text;
+  if (owner.kind === 'list' && index && key !== 'length') return owner.item;
+  if (owner.kind === 'map' && index) return owner.value;
+  if (owner.kind === 'list' && key === 'length') return { kind: 'number' };
+  return owner.kind === 'object' && key !== null && Object.hasOwn(owner.shape, key) ? owner.shape[key] : null;
+}
+
 /**
- * Prüft Schreibfehler in Prop-Pfaden der eigenen Widget-Vorlage.
+ * Prüft Prop-Pfade und einfache Listen-Aliase der eigenen Widget-Vorlage.
  * @param {{path: string, text: string}} template
  * @param {{props: Record<string, any>}} widget
+ * @param {Map<string, any>} widgets
  * @returns {string[]}
  */
-export function checkWidgetPropPaths({ path, text }, widget) {
+export function checkWidgetPropPaths({ path, text }, widget, widgets) {
   const findings = [];
-  for (const tag of text.replace(/<!--[^]*?-->/g, '').matchAll(TAG)) {
-    for (const { name, value } of tagAttributes(tag[2])) {
-      if (!/^(?:x-|:|@)/.test(name) || !/\bprops\b/.test(value)) continue;
+  const props = { kind: 'object', shape: widget.props };
+  const expressionFile = (expression) => parseJs(path, `(${expression})`);
+  const resolveLoop = (value, locals) => {
+    const names = loopNames(value);
+    if (!names) return;
+    const source = expressionFile(value.replace(FOR_HEAD, '')).statements[0];
+    const spec = ts.isExpressionStatement(source) ? propPathSpec(source.expression, props, locals) : undefined;
+    if (spec?.kind !== 'list') return;
+    const [, item, index, collection] = names.map((name) => name?.trim());
+    const fields = new Map();
+    if (IDENTIFIER.test(item)) fields.set(item, spec.item);
+    if (index) fields.set(index, { kind: 'number' });
+    if (collection) fields.set(collection, spec);
+    return fields;
+  };
+  for (const { attributes, locals } of scopedTags(text, widgets, '', [], resolveLoop)) {
+    for (const { name, value } of attributes) {
+      if (!/^(?:x-|:|@)/.test(name) || !value) continue;
       const expression = name === 'x-for' ? value.replace(FOR_HEAD, '') : value;
-      const source = parseJs(path, `(${expression})`);
+      const source = expressionFile(expression);
       const visit = (node) => {
-        if (isAccess(node) && !(isAccess(node.parent) && node.parent.expression === node)) {
-          const steps = [];
-          let root = node;
-          while (isAccess(root)) {
-            const index = ts.isElementAccessExpression(root);
-            const key = index ? root.argumentExpression : root.name;
-            steps.unshift({ index, key: ts.isIdentifier(key) && index ? null : key.text ?? null });
-            root = root.expression;
-          }
-          if (ts.isIdentifier(root) && root.text === 'props') {
-            let spec = { kind: 'object', shape: widget.props };
-            for (const { key, index } of steps) {
-              if (spec.kind === 'list' && index) spec = spec.item;
-              else if (spec.kind === 'map' && index) spec = spec.value;
-              else if (spec.kind === 'list' && key === 'length') spec = { kind: 'number' };
-              else spec = spec.kind === 'object' && Object.hasOwn(spec.shape, key) ? spec.shape[key] : null;
-              if (!spec) {
-                findings.push(`template: ${path}: ${name}="${value}": unbekannter Prop-Pfad ${node.getText(source)}`);
-                break;
-              }
-            }
-          }
+        if (isAccess(node) && !(isAccess(node.parent) && node.parent.expression === node)
+            && propPathSpec(node, props, locals) === null) {
+          findings.push(`template: ${path}: ${name}="${value}": unbekannter Prop-Pfad ${node.getText(source)}`);
         }
         ts.forEachChild(node, visit);
       };
@@ -179,8 +203,6 @@ export function checkWidgetPropPaths({ path, text }, widget) {
   }
   return findings;
 }
-
-const isAccess = (node) => ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node);
 
 const rootName = (path) => /^[A-Za-z_$][\w$]*(?=\.|\[|$)/.exec(path)?.[0];
 const camel = (k) => k.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
@@ -259,7 +281,8 @@ export function checkWidgetBindings(templates, { widgets, schema, stateSchema, v
   const out = [];
   for (const { path, text } of templates) {
     const P = `template: ${path}:`;
-    for (const { name, attributes, locals } of slotAwareTags(text, widgets, P, out)) {
+    for (const { name, attributes, locals } of scopedTags(text, widgets, P, out)) {
+      if (name === undefined) continue;
       const w = widgets.get(name);
       if (!w) { out.push(`${P} x-widget="${name}": unbekanntes Widget`); continue; }
       for (const { name: attr, value } of attributes) {
@@ -387,7 +410,8 @@ export function collectBindings(templates, names, widgets = new Map()) {
   const computed = new Set(names.computed);
   const out = [];
   for (const { path, text } of templates) {
-    for (const { name: widget, source, index, locals } of slotAwareTags(text, widgets)) {
+    for (const { name: widget, source, index, locals } of scopedTags(text, widgets)) {
+      if (widget === undefined) continue;
       for (const m of source.matchAll(ATTR)) {
         const p = m[2].trim();
         const head = rootName(p);

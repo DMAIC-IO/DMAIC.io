@@ -1687,28 +1687,40 @@ test('Kachel-Vorlage: state.<pfad> ist ein Befund, auch wenn das Modul das UI-Fe
 test('Widget-Vorlage prüft eigene Props und Outlets, die Kachel behält ihren View-Scope', () => {
   const panel = defineWidget({
     name: 'testing.panel',
-    props: { summary: object({ rows: list(object({ label: text() })) }) },
+    props: { summary: object({ rows: list(object({ label: text(), children: list(object({ name: text() }), { optional: true }) })) }) },
     slots: { content: { values: { label: text() } } },
   });
   const button = defineWidget({ name: 'button', props: { label: text() } });
   const widgets = new Map([[panel.name, panel], [button.name, button]]);
   const tileText = (path) => path === 'tile/tile.js'
     ? 'const tile = createTile({ view: () => ({ get summary() { return {}; } }) });'
-    : "export default { view: () => ({ label: 'widget' }) };";
+    : "export default { view: () => ({ label: 'widget', get row() { return { letter: 'c' }; } }) };";
   const run = (text) => checkWidgetTemplates([
     { path: 'resources/tile.html', text: '<div x-widget="testing.panel" x-widget-summary="summary"></div>' },
     { path: 'resources/widget.panel.html', text },
   ], { widgets, schema: { fields: {}, view: {} }, stateSchema: null, viewNames: new Set(), tileText, moduleId: 'testing' });
   assert.deepEqual(run(`
-    <template x-for="row in props.summary.rows"><span x-text="row.label"></span></template>
+    <template x-for="(row, index, rows) in props.summary.rows"><div>
+      <span x-text="row.label + rows[index].label"></span>
+      <template x-for="row in row?.children"><span x-text="row.name"></span></template>
+      <template x-for="row in localRows"><span x-text="row.localLabel"></span></template>
+      <span x-text="row.label"></span>
+    </div></template>
+    <span x-text="row.letter"></span>
     <div x-widget="button" x-widget-label="label"></div>
     <div x-outlet="content" x-outlet-label="label"></div>`), []);
   const findings = run(`
     <span x-text="props.summary.rows[0].missing + 'props.ignored'"></span>
+    <template x-for="row in props.summary.rows"><div>
+      <span x-text="row.labbbel"></span>
+      <template x-for="child in row?.children"><span x-text="child.namme"></span></template>
+    </div></template>
     <div x-outlet="missing"></div>`);
-  assert.equal(findings.length, 2);
+  assert.equal(findings.length, 4);
   assert.match(findings[0], /unbekannter Prop-Pfad props.summary.rows\[0\].missing/);
-  assert.match(findings[1], /hat kein Slot missing/);
+  assert.match(findings[1], /unbekannter Prop-Pfad row.labbbel/);
+  assert.match(findings[2], /unbekannter Prop-Pfad child.namme/);
+  assert.match(findings[3], /hat kein Slot missing/);
 });
 
 test('checkWidgetTemplates: on*-Literal gegen die Kommandos des Moduls, in Kacheln nie', () => {
