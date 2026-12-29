@@ -99,13 +99,15 @@ export function createApiHost({ stateManager, moduleRegistry, eventBus, router, 
   const historyGroups = new Map();
 
   /**
-   * Ruft einen Verlaufshaken der eingehängten Instanz auf, falls sie einen hat.
+   * Ruft einen Verlaufshaken der Instanz auf, falls sie einen hat; `historyBegin` nur eingehängt.
    * @param {string} instanceId
    * @param {'historyBegin'|'historyEnd'} hook
    * @returns {boolean} ob die Instanz eingehängt war
    */
   function callHistoryHook(instanceId, hook) {
-    if (workspace.getLiveViewmodel(instanceId) === null) return false;
+    // The view may have left the DOM since `historyBegin`: without its end every
+    // later step would join the open group.
+    if (hook === 'historyBegin' && workspace.getLiveViewmodel(instanceId) === null) return false;
     try {
       const instance = workspace.getInstance(instanceId);
       if (typeof instance?.[hook] === 'function') instance[hook]();
@@ -164,7 +166,7 @@ export function createApiHost({ stateManager, moduleRegistry, eventBus, router, 
 
     /**
      * Ob die Instanz ein lebendes Viewmodel hat oder gerade eingehängt wird.
-     * Eine Instanz einer anderen Phase ist es nicht (workspace.getLiveViewmodel).
+     * Eine Instanz eines anderen Reiters ist es nur, solange sie beschäftigt ist (workspace.getLiveViewmodel).
      * @param {string} instanceId
      * @returns {boolean}
      */

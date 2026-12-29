@@ -241,7 +241,7 @@ function notifyLeftover(channel, ids) {
  * Wird die Hülle nach einem Neuaufbau wieder belebt? Ja, wenn sie im Dokument
  * hängt oder ihre Komponente noch lebt — eine Einhängung ohne Dokument (etwa
  * beim Laden von Beispielen im Hintergrund) war nie eingehängt und behält ihr
- * Model. Nein für eine gelöste Hülle (Instanz einer anderen Phase): Alpine hat
+ * Model. Nein für eine gelöste Hülle (Instanz eines anderen Reiters): Alpine hat
  * ihre Komponente beim Lösen abgeräumt.
  * @param {HTMLElement} container
  * @returns {boolean}
@@ -1170,7 +1170,7 @@ export function createModule(base) {
       const tasks = this._session.get('$tasks');
       if (tasks) this._session.set('$tasks', { ...tasks, manual: {} });
       this._container.replaceChildren(...cloneForInstance(this._alpineName));
-      // Eine gelöste Hülle (Instanz einer anderen Phase) bleibt unbelebt:
+      // Eine gelöste Hülle (Instanz eines anderen Reiters) bleibt unbelebt:
       // beim Wiedereinhängen baut Alpine sie aus dem gespeicherten Stand neu
       // auf. Belebt hielte sie ein altes Model, das beim nächsten Speichern
       // aller Instanzen einen inzwischen gespeicherten Stand überschriebe.

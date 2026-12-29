@@ -572,6 +572,17 @@ suite('api host — Verlaufsgruppe einer erst eingehängten Instanz', () => {
     assertDeepEqual(got, ['begin', 'end']);
   });
 
+  test('a view released between begin and end still gets its end', () => {
+    const got = [];
+    const { host, mounted } = makeHost();
+    let vm = { model: {} };
+    mounted.set('fw-1', { ...hookedLive(got), getActionData: () => vm });
+    host.historyBegin('fw-1');
+    vm = null;
+    host.historyEnd('fw-1');
+    assertDeepEqual(got, ['begin', 'end'], 'else every later step would join the open group');
+  });
+
   test('never mounted: end calls nothing', async () => {
     const got = [];
     const { host, mounted } = makeHost();

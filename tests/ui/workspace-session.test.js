@@ -93,8 +93,8 @@ suite('workspace — session state', () => {
 
   test('two instances of one module keep their own', async () => {
     const w = await open();
-    await w.tab('b');
     w.vm('a').state.filter = 'A';
+    await w.tab('b');
     w.vm('b').state.filter = 'B';
     await w.phase('measure');
     await w.phase('define');

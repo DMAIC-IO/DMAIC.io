@@ -30,6 +30,7 @@ function makeWorkspace({ reject = false } = {}) {
     getModuleState: () => null,
   };
   ws._activePhase = 'define';
+  ws._activeInstanceId = 'i1';
   ws._buildContext = () => ({});
   ws._moduleRegistry = {
     instantiate: (moduleId) => {
