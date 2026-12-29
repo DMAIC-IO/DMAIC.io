@@ -23,6 +23,22 @@ function fakeCaches(contents) {
 const request = { url: 'https://x/app/examples/index.json' };
 const cached = (tag) => ({ ok: true, status: 200, tag });
 
+suite('sw handlers — complete offline cache', () => {
+  test('serves the installed shell and data while a deployment is changing', async () => {
+    const handlers = createHandlers({
+      caches: fakeCaches({ [OWN]: {
+        '.offline-ready': cached('marker'), 'index.html': cached('installed'), [request.url]: cached('data'),
+      } }),
+      cacheName: OWN,
+      offlineReady: '.offline-ready',
+      fetch: async () => ({ ok: true, status: 200, tag: 'net' }),
+      timeoutMs: 10,
+    });
+    assertEqual((await handlers.page(request)).tag, 'installed');
+    assertEqual((await handlers['network-first'](request)).tag, 'data');
+  });
+});
+
 suite('sw handlers — network-first', () => {
   test('a hanging network falls back to the cache after the timeout', async () => {
     const handlers = createHandlers({

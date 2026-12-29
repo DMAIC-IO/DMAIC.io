@@ -8,6 +8,16 @@
  */
 
 const CACHE_FIRST = /^(js\/chunks\/|js\/app\.min\.js\?|css\/app\.min\.css\?|css\/fonts\/|assets\/fonts\/)/;
+const VERSIONED_JSON = /^(?:i18n\/|js\/modules\/)[^?]+\.json\?v=[0-9a-f]{8}$/;
+
+/**
+ * Whether the build embeds a content hash in this asset's URL.
+ * @param {string} url scope-relative resource URL
+ * @returns {boolean}
+ */
+export function isVersionedAsset(url) {
+  return url.startsWith('js/chunks/') || /\?v=[0-9a-f]{8}$/.test(url);
+}
 
 /**
  * @param {{ url: string, method: string, mode: string }} request
@@ -26,6 +36,6 @@ export function strategyFor(request, { scope, precache }) {
     return path === '' || path === 'index.html' ? 'page' : 'passthrough';
   }
   const key = path + url.search;
-  if (CACHE_FIRST.test(key)) return 'cache-first';
+  if (CACHE_FIRST.test(key) || VERSIONED_JSON.test(key)) return 'cache-first';
   return precache.has(key) ? 'network-first' : 'passthrough';
 }

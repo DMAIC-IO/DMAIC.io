@@ -1,10 +1,10 @@
 /**
- * D.Mike service worker — caches the shell at install and the remaining
- * files on request. The build supplies the version and URL lists.
+ * D.Mike service worker — installs a full cache for every update after
+ * the first successful offline download.
  */
 /* global VERSION, SHELL, OFFLINE_FILES, DATA_PACK */
-import { strategyFor } from './strategy.js';
-import { cacheName, cachesToDelete } from './caches.js';
+import { isVersionedAsset, strategyFor } from './strategy.js';
+import { cacheName, cachesToDelete, previousCaches } from './caches.js';
 import { fetchWithRetry, runLimited } from './retry.js';
 import { createHandlers } from './handlers.js';
 import { offlineJsonUrls } from './offline-data.js';
@@ -48,11 +48,30 @@ async function downloadOfflineFiles(cache) {
   await cache.put(OFFLINE_READY, new Response(null));
 }
 
+async function findPreviousOfflineCache() {
+  const names = previousCaches(await caches.keys(), SCOPE, VERSION);
+  for (const name of names.reverse()) {
+    const cache = await caches.open(name);
+    if (await cache.match(OFFLINE_READY)) return cache;
+  }
+  return null;
+}
+
+async function copyVersionedAssets(source, target) {
+  await runLimited(OFFLINE_FILES.filter(isVersionedAsset), DOWNLOAD_CONCURRENCY, async (url) => {
+    const response = await source.match(url, { ignoreVary: true });
+    if (response) await target.put(url, response);
+  });
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     try {
+      const previous = await findPreviousOfflineCache();
+      if (previous) await copyVersionedAssets(previous, cache);
       await cacheFiles(cache, SHELL);
+      if (previous) await downloadOfflineFiles(cache);
     } catch (err) {
       // An incomplete cache must never serve: the previous worker stays.
       await caches.delete(CACHE);
@@ -98,4 +117,5 @@ const HANDLERS = createHandlers({
   cacheName: CACHE,
   fetch: (request) => fetch(request),
   timeoutMs: NETWORK_TIMEOUT_MS,
+  offlineReady: OFFLINE_READY,
 });

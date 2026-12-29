@@ -110,6 +110,10 @@ test('precacheVersion follows the content of listed files and the shell', () => 
     assert.notEqual(v2, v1, 'listed file changes the version');
 
     assert.notEqual(precacheVersion(dir, urls, { html: '<html>2</html>' }), v2, 'shell changes the version');
+
+    mkdirSync(join(dir, 'js/sw'));
+    writeFileSync(join(dir, 'js/sw/sw.js'), 'const worker = 1;');
+    assert.notEqual(precacheVersion(dir, urls, { html: '<html>1</html>' }), v2, 'worker changes the cache version');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

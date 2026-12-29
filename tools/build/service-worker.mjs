@@ -108,7 +108,7 @@ export function bundleOfflineData(appDir, urls, shell) {
 }
 
 /**
- * Version of a precache list: changes when a URL or a listed file changes.
+ * Cache version: changes with the worker, the URL list or its files.
  * Hashed URLs are not read — their name changes with their content, and in
  * check mode they are not on disk.
  * @param {string} appDir
@@ -119,6 +119,10 @@ export function bundleOfflineData(appDir, urls, shell) {
 export function precacheVersion(appDir, urls, { html, shell = [] }) {
   const hash = createHash('sha256');
   hash.update(JSON.stringify(shell));
+  for (const path of filesIn(appDir, 'js/sw', { deep: true, match: /\.js$/ }).sort()) {
+    hash.update(`${path}\n`);
+    hash.update(readFileSync(abs(appDir, path)));
+  }
   for (const url of urls) {
     hash.update(`${url}\n`);
     if (url === './' || url === 'index.html') hash.update(html);

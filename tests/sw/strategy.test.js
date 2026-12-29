@@ -56,10 +56,14 @@ suite('sw strategy — subresources', () => {
     assertEqual(strategyFor(req('/app/v1.2.0/assets/fonts/dmsans-latin.ttf'), opts), 'cache-first');
   });
 
-  test('listed data is network-first, the ?v= query is part of the key', () => {
-    assertEqual(strategyFor(req('/app/v1.2.0/i18n/de.json?v=9c0d1e2f'), opts), 'network-first');
+  test('unversioned data is network-first when listed', () => {
     assertEqual(strategyFor(req('/app/v1.2.0/examples/index.json'), opts), 'network-first');
-    assertEqual(strategyFor(req('/app/v1.2.0/i18n/de.json?v=00000000'), opts), 'passthrough');
+  });
+
+  test('versioned JSON is cache-first for current and previous tabs', () => {
+    assertEqual(strategyFor(req('/app/v1.2.0/i18n/de.json?v=9c0d1e2f'), opts), 'cache-first');
+    assertEqual(strategyFor(req('/app/v1.2.0/i18n/de.json?v=00000000'), opts), 'cache-first');
+    assertEqual(strategyFor(req('/app/v1.2.0/js/modules/sipoc/resources/i18n/ui.de.json?v=12345678'), opts), 'cache-first');
   });
 
   test('an unlisted URL passes through', () => {

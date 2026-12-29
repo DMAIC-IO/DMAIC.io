@@ -8,14 +8,16 @@ import { fetchWithRetry, withTimeout } from './retry.js';
 const MATCH = { ignoreVary: true };
 
 /**
- * @param {{ caches: CacheStorage, cacheName: string, fetch: (r: Request) => Promise<Response>, timeoutMs: number }} deps
+ * @param {{ caches: CacheStorage, cacheName: string, fetch: (r: Request) => Promise<Response>, timeoutMs: number, offlineReady?: string }} deps
  *   cacheName is this worker's own cache; timeoutMs bounds every network-first attempt
  * @returns {{ page: Function, 'cache-first': Function, 'network-first': Function }}
  */
-export function createHandlers({ caches, cacheName, fetch, timeoutMs }) {
+export function createHandlers({ caches, cacheName, fetch, timeoutMs, offlineReady }) {
   return {
-    /** Network first with a timeout; offline the cached shell. */
+    /** Serve the installed version once the complete offline cache is ready. */
     async page(request) {
+      const saved = await fromFullCache('index.html');
+      if (saved) return saved;
       try {
         return await withTimeout(fetch(request), timeoutMs);
       } catch (err) {
@@ -38,6 +40,8 @@ export function createHandlers({ caches, cacheName, fetch, timeoutMs }) {
      * offline; without a cached copy an error status is passed through.
      */
     async 'network-first'(request, waitUntil) {
+      const saved = await fromFullCache(request);
+      if (saved) return saved;
       let response;
       try {
         response = await withTimeout(fetch(request), timeoutMs);
@@ -50,6 +54,12 @@ export function createHandlers({ caches, cacheName, fetch, timeoutMs }) {
       return (await fromCache(request)) ?? response;
     },
   };
+
+  async function fromFullCache(request) {
+    if (!offlineReady) return undefined;
+    const cache = await caches.open(cacheName).catch(() => null);
+    if (await cache?.match(offlineReady)) return cache.match(request, MATCH);
+  }
 
   /** The own cache first: older version caches hold stale unhashed files. */
   async function fromCache(request) {

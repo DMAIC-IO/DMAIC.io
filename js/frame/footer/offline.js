@@ -66,6 +66,9 @@ export async function initOfflineFooter({ i18n, eventBus, registration, prepareT
     render();
   });
   eventBus.on('language:changed', render);
-  if (workerRegistration) navigator.serviceWorker.addEventListener('controllerchange', checkWorker);
+  if (workerRegistration) {
+    navigator.serviceWorker.addEventListener('controllerchange', checkWorker);
+    window.addEventListener('online', () => { void workerRegistration.update().catch(() => {}); });
+  }
   await checkWorker();
 }

@@ -19,6 +19,19 @@ export function cacheName(scope, version) {
 }
 
 /**
+ * Previous build caches of this scope, oldest first.
+ * @param {string[]} names
+ * @param {string} scope
+ * @param {string} version
+ * @returns {string[]}
+ */
+export function previousCaches(names, scope, version) {
+  const prefix = cacheName(scope, '');
+  const current = cacheName(scope, version);
+  return names.filter((name) => name.startsWith(prefix) && name !== current);
+}
+
+/**
  * Caches of this scope to delete on activate: all but the current version
  * and the newest previous one. Other scopes and foreign caches are never
  * listed.
@@ -28,8 +41,5 @@ export function cacheName(scope, version) {
  * @returns {string[]}
  */
 export function cachesToDelete(names, scope, version) {
-  const current = cacheName(scope, version);
-  const own = current.slice(0, current.length - version.length);
-  const older = names.filter((n) => n.startsWith(own) && n !== current);
-  return older.slice(0, -1);
+  return previousCaches(names, scope, version).slice(0, -1);
 }
