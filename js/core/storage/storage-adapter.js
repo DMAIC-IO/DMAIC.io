@@ -24,7 +24,7 @@ import { writeAll } from './local-store.js';
  * @typedef {Map<string, ExpectedProject>} ExpectedProjects
  * @typedef {{ id: string, doc: Partial<ProjectDoc>, entry?: ProjectEntry, renewLocalBinding?: boolean }} ProjectReplacement
  * @typedef {{ projectId: string, instanceIds?: string[], structureChanged: boolean }} StoreNotice
- * @typedef {CommittedProject | { status: 'conflict'|'missing'|'read_only'|'unconfirmed' }} CommitOutcome
+ * @typedef {CommittedProject | { status: 'conflict', aborted?: true } | { status: 'missing'|'read_only'|'unconfirmed' }} CommitOutcome
  */
 
 /**
@@ -72,6 +72,21 @@ export class StorageAdapter {
 
   /** @type {boolean} Whether the adapter can confirm atomic revision-checked writes. */
   supportsRevisionedWrites = false;
+
+  /** @type {boolean} Whether project lifecycle and normal writes share the revisioned store. */
+  get usesRevisionedProjectStore() { return this.supportsRevisionedWrites; }
+
+  /** @returns {string|undefined} namespace for global browser metadata */
+  getBrowserPrefix() { return undefined; }
+
+  /** Await the authoritative registry before deciding whether to create a project. */
+  async readyRevisionedRegistry() { await this.ready(); }
+
+  /**
+   * Record the snapshot adopted by the current session for lifecycle operations.
+   * @param {Extract<RevisionedProject, {status: 'current'}>} _snapshot
+   */
+  bindRevisionedProject(_snapshot) {}
 
   /**
    * Retrieve the project structure and revisioned states in one snapshot.

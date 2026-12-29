@@ -74,6 +74,8 @@ export function initProjectSwitcher({ stateManager, eventBus, i18n }) {
     // routine gets consistent chrome — not just this module's own callers.
   };
 
+  eventBus.on('project:reopened', () => { void rehydrate(); });
+
   // Open another project where the user last was in it: the router switches,
   // rebuilds the UI and shows the remembered module (same path as a click on
   // the project's row).
@@ -158,6 +160,13 @@ export function initProjectSwitcher({ stateManager, eventBus, i18n }) {
   refresh();
 
   // ── Dropdown rendering ──
+  eventBus.on('state:remote-changed', ({ metaChanged }) => {
+    if (!metaChanged) return;
+    refresh();
+    updateReadOnlyMode(stateManager, i18n);
+    if (dropdownOpen) renderDropdown();
+  });
+
   const renderDropdown = () => {
     const projects = stateManager.getProjects();
     const activeId = stateManager.getActiveProjectId();
@@ -286,10 +295,10 @@ export function initProjectSwitcher({ stateManager, eventBus, i18n }) {
       statusBtn.replaceChildren(
         icon(isCompleted ? 'action.activate' : 'action.confirm', { size: 'sm' }),
       );
-      statusBtn.addEventListener('click', (e) => {
+      statusBtn.addEventListener('click', async (e) => {
         e.stopPropagation();
         const newStatus = p.status === 'completed' ? 'active' : 'completed';
-        stateManager.setProjectStatus(p.id, newStatus);
+        await stateManager.setProjectStatus(p.id, newStatus);
         renderDropdown();
         if (p.id === activeId) {
           updateReadOnlyMode(stateManager, i18n);

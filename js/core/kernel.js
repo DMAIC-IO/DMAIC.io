@@ -7,7 +7,9 @@
 
 import { EventBus }       from './event-bus.js';
 import { StateManager }   from './state-manager.js';
-import { LocalAdapter }   from './storage/local-adapter.js';
+import { RevisionedLocalAdapter } from './storage/local-adapter.js';
+import { createRevisionedMigration } from './cross-version-import.js';
+import { REVISIONED_PREFIX } from './idb-store.js';
 import { I18n }           from './i18n.js';
 import { ThemeManager }   from './theme-manager.js';
 import { ModuleRegistry } from './module-registry.js';
@@ -27,26 +29,23 @@ import { installErrorLog } from './error-log.js';
 
 /**
  * Boot the UI-independent core services.
- * @param {import('./storage/local-adapter.js').LocalAdapter} [adapter] - Storage adapter to use.
- *   Defaults to LocalAdapter (localStorage). Inject an alternative (e.g. ExcelAdapter,
+ * @param {import('./storage/storage-adapter.js').StorageAdapter} [adapter] - Storage adapter to use.
+ *   Defaults to RevisionedLocalAdapter. Inject an alternative (e.g. ExcelAdapter,
  *   GraphAdapter) for non-web builds.
  * @returns {Promise<object>} services container
  */
-export async function bootKernel(adapter = new LocalAdapter()) {
+export async function bootKernel(adapter) {
   // First, so errors thrown while booting reach the bug reporter.
   installErrorLog();
-  const eventBus     = new EventBus();
-  const stateManager = new StateManager(eventBus, adapter);
-  // Before anything can be edited: wait until the adapter can write
-  // synchronously. Otherwise an item entered into a fresh project and
-  // reloaded at once races the still-opening store, and the unload flush
-  // falls back to the async path the browser may drop (Bug 012).
-  await adapter.ready?.();
-  // Vor dem Laden: die Übernahme alter Projektmodelle (Regel D5) legt Waisen
-  // in der Vorgabephase ihres Moduls an und liest sie aus dem Register.
+  const eventBus = new EventBus();
+  // Die Übernahme alter Projektmodelle (Regel D5) legt Waisen in der
+  // Vorgabephase ihres Moduls an und liest diese aus dem Register.
   const moduleRegistry = new ModuleRegistry();
   MODULES.forEach(def => moduleRegistry.register(def));
+  adapter ??= new RevisionedLocalAdapter(REVISIONED_PREFIX, { initialize: createRevisionedMigration({ moduleRegistry }) });
+  const stateManager = new StateManager(eventBus, adapter);
   stateManager.setModuleRegistry(moduleRegistry);
+  await adapter.ready?.();
   await stateManager.load();
 
   const i18n = new I18n('de');

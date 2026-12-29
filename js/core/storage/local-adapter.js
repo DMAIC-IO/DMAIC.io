@@ -63,6 +63,9 @@ export class LocalAdapter extends StorageAdapter {
   supportsMultiProject = true;
   supportsRevisionedWrites = true;
 
+  /** @override The legacy write-behind queue has its own persistent store. */
+  get usesRevisionedProjectStore() { return false; }
+
   /**
    * @param {string} [prefix] localStorage version namespace
    * @param {Partial<typeof IDB>} [idb] replaces IndexedDB functions in tests

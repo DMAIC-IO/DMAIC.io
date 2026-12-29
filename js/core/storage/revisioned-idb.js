@@ -177,7 +177,7 @@ export function createRevisionedStore(open, namespace, limit = () => ANSWER_LIMI
         return await run('readwrite', tx => /** @type {Promise<CommitOutcome>} */ (
           new Promise(resolve => commitInTransaction(tx, namespace, request, resolve))));
       } catch (error) {
-        return { status: error?.name === 'AbortError' ? 'conflict' : 'unconfirmed' };
+        return error?.name === 'AbortError' ? { status: 'conflict', aborted: true } : { status: 'unconfirmed' };
       }
     },
 

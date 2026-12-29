@@ -2,16 +2,9 @@
  * D.Mike — State Manager (state-manager.js)
  * Centralized state management and persistence.
  *
- * Small top-level state (settings, phases, project metadata, dashboard layout)
- * lives in localStorage for synchronous access. Larger module states
- * (worksheet data, analysis results, …) live in IndexedDB and are
- * fronted by an in-memory write-behind cache so the public API stays
- * synchronous for every module caller.
- *
- * Supports multiple projects. Each project gets its own localStorage
- * namespace (dmike_v{MAJOR.MINOR}_p_{id}_) and shares a single IndexedDB
- * store keyed by (projectId, instanceId). Settings are shared across
- * projects within the same version. Different versions are fully isolated.
+ * The browser keeps revisioned project structure and module states in IndexedDB.
+ * Settings and browser-local metadata are stored per app minor version.
+ * The synchronous application API projects the confirmed store and local drafts.
  *
  * State structure (cycle-scoped — keys depend on the project's cycle):
  * {
@@ -25,16 +18,17 @@
  */
 
 import { uid } from './uid.js';
-import { cloneState } from './plain-state.js';
+import { cloneState, sameState } from './plain-state.js';
 import { cyrb53 } from './hash.js';
 import { stripPaths } from './view-fields.js';
 import { VERSION } from './version.js';
 import { stripPatch } from './version-utils.js';
 import { ImportError, readImportFile } from './import-file.js';
-import { redactImportedModuleStates, redactModuleStates } from './redact.js';
+import { instanceModuleIds, redactImportedModuleStates, redactModuleStates } from './redact.js';
 import { adoptProjectModels, hasLegacyProjectModels } from './project-models.js';
 import { idbDeleteAllForProject } from './idb-store.js';
 import { LocalAdapter } from './storage/local-adapter.js';
+import { RevisionedSession } from './storage/revisioned-session.js';
 import { readItem, writeItem, storageKeys } from './storage/local-store.js';
 import { mergeSettings } from './storage/merge-settings.js';
 import { deepFreeze } from './deep-freeze.js';
@@ -44,6 +38,11 @@ import {
   getPhaseIds,
   getAllPhaseIds,
 } from './cycles/cycles.js';
+
+/** @typedef {import('./storage/revisioned-session.js').CurrentProject} CurrentProject */
+/** @typedef {import('./storage/revisioned-session.js').ProjectMerge} ProjectMerge */
+/** @typedef {import('./storage/storage-adapter.js').ProjectStructure} ProjectStructure */
+/** @typedef {import('./storage/storage-adapter.js').StoreNotice} StoreNotice */
 
 // Storage prefix is namespaced per MAJOR.MINOR so that multiple D.Mike
 // versions deployed under the same domain (e.g. /v0.2/, /v0.3/) keep their
@@ -111,16 +110,24 @@ function unwrapProxies(value, seen = new WeakMap()) {
   return out;
 }
 
-/** Central state and persistence: small top-level state in localStorage, module states in IndexedDB behind a synchronous write-behind cache. */
+/** Synchronous project state and settings over the selected persistence adapter. */
 export class StateManager {
   /**
    * @param {EventBus} eventBus
    * @param {import('./storage/storage-adapter.js').StorageAdapter} [adapter]
-   *   Persistence + project-registry seam. Defaults to LocalAdapter (web build).
+   *   Persistence + project-registry seam. Kernel supplies the browser configuration.
    */
   constructor(eventBus, adapter = new LocalAdapter()) {
     this._eventBus = eventBus;
     this._adapter = adapter;
+    this._browserPrefix = adapter.getBrowserPrefix?.() ?? GLOBAL_PREFIX;
+    /** @type {RevisionedSession|null} */
+    this._revisioned = null;
+    /** @type {Map<string, RevisionedSession>} */
+    this._heldSessions = new Map();
+    /** @type {ProjectMerge|null} */
+    this._projectMerge = null;
+    this._revisionedReadFailed = false;
     this._state = this._defaultState();
     this._saveTimer = null;
     this._projectId = null;
@@ -188,6 +195,52 @@ export class StateManager {
     let timer;
     const limit = new Promise((resolve) => { timer = setTimeout(resolve, this._writeLimit); });
     try { await Promise.race([writing, limit]); } finally { clearTimeout(timer); }
+  }
+
+  /** @returns {boolean} whether the adapter supports revision-checked commits */
+  get supportsRevisionedWrites() {
+    return this._adapter.supportsRevisionedWrites === true && this._adapter.usesRevisionedProjectStore !== false;
+  }
+
+  /** @param {string} projectId @param {{ instanceIds?: string[] }} [options] */
+  readRevisionedProject(projectId, options) { return this._adapter.readRevisionedProject(projectId, options); }
+
+  /** @param {import('./storage/storage-adapter.js').CommitRequest} request */
+  commitProject(request) { return this._adapter.commitProject(request); }
+
+  /** @param {string} projectId @param {string} incarnation @param {string} operationId */
+  readCommitOutcome(projectId, incarnation, operationId) {
+    return this._adapter.readCommitOutcome(projectId, incarnation, operationId);
+  }
+
+  /** @param {ProjectMerge|null} merge */
+  setProjectMerge(merge) { this._projectMerge = merge; }
+
+  /** @param {string} projectId @param {string} instanceId */
+  getInteractiveIntent(projectId, instanceId) {
+    return this._revisioned?.projectId === projectId ? this._revisioned.interactiveIntent(instanceId) : null;
+  }
+
+  /** @param {string} projectId */
+  getStructureIntent(projectId) {
+    return this._revisioned?.projectId === projectId ? this._revisioned.structureIntent() : null;
+  }
+
+  /** @param {{ projectId: string, incarnation: string, structure: CurrentProject['structure'], writable: boolean }} result */
+  publishRevisionedStructure({ projectId, incarnation, structure, writable }) {
+    const session = this._revisioned;
+    if (session?.projectId !== projectId || session.incarnation !== incarnation || session.lifecycleConflict) return false;
+    session.publishStructure(cloneState(structure), writable);
+    return true;
+  }
+
+  /** @param {{ projectId: string, incarnation: string, instanceId: string, revision: string, value: object|null }} result */
+  publishRevisionedInstance({ projectId, incarnation, instanceId, revision, value }) {
+    const session = this._revisioned;
+    if (session?.projectId !== projectId || session.incarnation !== incarnation || session.lifecycleConflict
+        || !instanceModuleIds(session.confirmed.structure.value.phases).has(instanceId)) return false;
+    session.publishInstance(instanceId, { revision, value: cloneState(value) });
+    return true;
   }
 
   // ─── Default State ──────────────────────────────────────────
@@ -270,7 +323,10 @@ export class StateManager {
     const isSetting = path.startsWith('settings.');
     // Settings belong to no project: changing one must not look like an edit
     // of the project to other tabs.
-    if (!isSetting) this._state.projectMeta.modified = new Date().toISOString();
+    if (!isSetting) {
+      this._state.projectMeta.modified = new Date().toISOString();
+      this._revisioned?.stageStructure(this._projectDoc());
+    }
     this._scheduleSave();
     if (!isSetting) this._eventBus.emit('data:changed', path);
   }
@@ -301,6 +357,7 @@ export class StateManager {
     if (this.isCompleted()) return;
     this._state.chartEdits = withChartEdit(this._state.chartEdits, instanceId, chartKey, key, value);
     this._state.projectMeta.modified = new Date().toISOString();
+    this._revisioned?.stageStructure(this._projectDoc());
     // Quiet save: 'state:saved' makes analysis modules re-plot, which would
     // close the chart editor the user is typing in.
     this._scheduleSave({ quiet: true });
@@ -378,6 +435,20 @@ export class StateManager {
     const stillCurrent = () => Boolean(id && binding && authorized() && id === this._projectId
       && epoch === this._projectEpoch && this.getModuleState(instanceId) === cached && this.getLocalProjectBinding() === binding);
     if (!stillCurrent()) return 'unavailable';
+    if (this._revisioned) {
+      const session = this._revisioned;
+      try {
+        const snapshot = await this.readRevisionedProject(id, { instanceIds: [instanceId] });
+        if (!stillCurrent()) return 'unavailable';
+        if (snapshot.status === 'missing' || snapshot.incarnation !== binding) return 'stale';
+        const stored = snapshot.instances.get(instanceId);
+        if (!stored) return 'stale';
+        if (sameState(stored.value, cached)) return 'current';
+        return session.drafts.get(instanceId)?.base.revision === stored.revision ? 'pending' : 'stale';
+      } catch {
+        return 'unavailable';
+      }
+    }
     const status = await this._adapter.checkStoredModuleState?.(id, instanceId, cached, stillCurrent) ?? 'unavailable';
     return status === 'current' && !stillCurrent() ? 'unavailable' : status;
   }
@@ -471,8 +542,11 @@ export class StateManager {
         return;
       }
     }
-    this._moduleCache.set(instanceId, snapshot);
-    this._adapter.putModule(this._projectId, instanceId, snapshot);
+    if (this._revisioned) this._revisioned.stageInstance(instanceId, snapshot);
+    else {
+      this._moduleCache.set(instanceId, snapshot);
+      this._adapter.putModule(this._projectId, instanceId, snapshot);
+    }
     this._scheduleFlush();
     this._eventBus.emit('data:changed', `module:${instanceId}`);
   }
@@ -501,8 +575,11 @@ export class StateManager {
       delete all[instanceId];
       this.set('chartEdits', all);
     }
-    this._moduleCache.delete(instanceId);
-    this._adapter.removeModule(this._projectId, instanceId);
+    if (this._revisioned) this._revisioned.stageInstance(instanceId, null);
+    else {
+      this._moduleCache.delete(instanceId);
+      this._adapter.removeModule(this._projectId, instanceId);
+    }
     this._scheduleFlush();
     this._eventBus.emit('data:changed', `module:${instanceId}:removed`);
   }
@@ -515,8 +592,16 @@ export class StateManager {
    */
   save({ quiet = false } = {}) {
     if (this._applyingRemote) return;   // do not echo a remote apply back to the adapter
-    if (this._starting) { this._scheduleSave({ quiet }); return; }
+    if (this._starting && !this.supportsRevisionedWrites) { this._scheduleSave({ quiet }); return; }
     this._saveSettings(); // global, shared across projects
+    if (this.supportsRevisionedWrites) {
+      if (this._revisioned && !this.isCompleted()) {
+        this._revisioned.stageStructure(this._projectDoc());
+        this._scheduleFlush();
+      }
+      if (!quiet) this._eventBus.emit('state:saved');
+      return;
+    }
     try {
       // Skip per-project save if the active project no longer exists
       // (e.g. right after deleting it and before switching away).
@@ -559,8 +644,18 @@ export class StateManager {
   }
 
   /** @private */
+  _loadBrowserSettings() {
+    if (this._settingsFailed) return;
+    try {
+      const settings = readItem(`${this._browserPrefix}settings`);
+      if (settings) this._state.settings = JSON.parse(settings);
+    } catch { /* unreadable metadata; keep the settings already in memory */ }
+    this._settingsBase = copy(this._state.settings);
+  }
+
+  /** @private */
   _saveSettings() {
-    const key = `${GLOBAL_PREFIX}settings`;
+    const key = `${this._browserPrefix}settings`;
     let stored = null;
     try { stored = JSON.parse(readItem(key)); } catch { /* unreadable: replaced */ }
     const { settings } = this._state;
@@ -581,7 +676,13 @@ export class StateManager {
    */
   getStorageStatus() {
     const { failing, conflict, restorable = false } = this._adapter.getStatus?.(this._projectId) ?? { failing: false, conflict: null };
-    return { unsaved: failing || this._settingsFailed, conflict, restorable };
+    const revisionedConflict = this._revisioned?.conflict
+      ?? (this._projectMerge?.hasConflict?.(this._projectId) ? 'changed' : null);
+    return {
+      unsaved: failing || this._settingsFailed || this._revisionedReadFailed || this._revisioned?.failing === true
+        || [...this._heldSessions.values()].some(session => session.failing),
+      conflict: revisionedConflict ?? conflict, restorable,
+    };
   }
 
   /** Emit `storage:status` on a change and keep retrying while saving fails. @private */
@@ -607,6 +708,16 @@ export class StateManager {
   async retrySaving() {
     this.save({ quiet: true });
     await this._adapter.retry?.();
+    if (this.supportsRevisionedWrites) {
+      if (this._revisionedReadFailed) {
+        if (this._revisioned) await this._onRemoteChange();
+        else {
+          await this.load();
+          if (this._revisioned) this._eventBus.emit('project:reopened', { projectId: this._projectId });
+        }
+      }
+      await this.flushNow();
+    }
     this._reportStorageStatus(); // still failing: arm the next attempt
   }
 
@@ -615,7 +726,8 @@ export class StateManager {
     const { unsaved, conflict } = this.getStorageStatus();
     const reloading = this._reloading;
     this._reloading = false; // the user may cancel the reload
-    if (this._adapter.hasHeldEdits?.()) return true;
+    if (this._adapter.hasHeldEdits?.() || this._heldSessions.size) return true;
+    if (this._revisioned?.hasDrafts && !reloading && (unsaved || conflict)) return true;
     if (reloading || !(unsaved || conflict)) return false;
     this.flushPendingWork();
     return this._adapter.hasEdits?.(this._projectId, this._projectDoc()) ?? false;
@@ -628,6 +740,7 @@ export class StateManager {
    *   stored, so its version must not replace them
    */
   keepThisVersion() {
+    if (this.supportsRevisionedWrites) return Promise.resolve();
     const id = this._projectId;
     return this._enqueue(async () => {
       // Left in the meantime: its edits are held, and opening it asks again.
@@ -672,7 +785,21 @@ export class StateManager {
    */
   load() {
     this._starting = !this._projectId;
-    return this._enqueue(() => this._open(this._findActiveProject(), () => {}));
+    return this._enqueue(async () => {
+      if (this.supportsRevisionedWrites) {
+        this._loadBrowserSettings();
+        try {
+          await this._adapter.readyRevisionedRegistry();
+        } catch {
+          this._revisionedReadFailed = true;
+          this._reportStorageStatus();
+          return;
+        }
+      }
+      const id = this._findActiveProject();
+      if (this._revisioned && this._revisioned.projectId === id) { await this._invalidateRevisioned(); return; }
+      await this._open(id, () => { if (this._revisioned) this._leaveFor(id); });
+    });
   }
 
   /**
@@ -684,6 +811,7 @@ export class StateManager {
    * @private
    */
   async _open(projectId, leave) {
+    if (this.supportsRevisionedWrites) return this._openRevisioned(projectId, leave);
     let loaded = null;
     let adopted = null;
     try {
@@ -705,7 +833,7 @@ export class StateManager {
     try {
       // Global settings — stay inline in localStorage (not via the adapter).
       // Those that could not be stored exist only here.
-      const settings = this._settingsFailed ? null : readItem(`${GLOBAL_PREFIX}settings`);
+      const settings = this._settingsFailed ? null : readItem(`${this._browserPrefix}settings`);
       if (settings) this._state.settings = JSON.parse(settings);
       if (!this._settingsFailed) this._settingsBase = copy(this._state.settings);
 
@@ -744,6 +872,131 @@ export class StateManager {
     this._unsub = this._adapter.subscribe(() => this._onRemoteChange());
   }
 
+  /** @private @param {ProjectStructure} structure @returns {ProjectStructure} */
+  _normalizeStructure(structure) {
+    const meta = /** @type {{cycle?: string}} */ (structure.projectMeta);
+    const defaults = this._defaultState(meta?.cycle ?? DEFAULT_CYCLE);
+    return this._projectDoc({
+      ...defaults, ...cloneState(structure),
+      projectMeta: { ...defaults.projectMeta, ...meta },
+      phases: { ...defaults.phases, ...structure.phases },
+      phaseAchievement: { ...defaults.phaseAchievement, ...structure.phaseAchievement },
+      dashboard: structure.dashboard ?? defaults.dashboard,
+    });
+  }
+
+  /** @private @param {CurrentProject} snapshot */
+  _newSession(snapshot) {
+    return new RevisionedSession(snapshot, this._adapter, {
+      viewKeys: moduleId => {
+        if (!this._moduleRegistry?.get(moduleId)) return [];
+        const loaded = this._moduleRegistry.getLoaded(moduleId);
+        return loaded ? Object.keys(loaded.Model?.schema?.view ?? {}) : undefined;
+      },
+      loadViewKeys: async moduleId => { await this._moduleRegistry.loadModule(moduleId); },
+      normalize: structure => this._normalizeStructure(structure),
+      publish: (session, metaChanged, instanceIds) => this._projectPublication(session, metaChanged, instanceIds),
+      status: () => this._reportStorageStatus(),
+      merge: () => this._projectId === snapshot.projectId ? this._projectMerge : null,
+    });
+  }
+
+  /** @private @param {RevisionedSession} session @param {boolean} metaChanged @param {string[]} instanceIds */
+  _projectPublication(session, metaChanged, instanceIds) {
+    this._adapter.bindRevisionedProject(session.confirmed);
+    if (session !== this._revisioned) return;
+    if (metaChanged) Object.assign(this._state, cloneState(session.structureDraft?.local ?? session.projection));
+    const status = session.confirmed.writable ? 'active' : 'completed';
+    if (this._knownStatus !== status) {
+      this._knownStatus = status;
+      this._eventBus.emit('project:status-changed', { projectId: session.projectId, status });
+    }
+    if (!instanceIds.length && !metaChanged) return;
+    this._applyingRemote = true;
+    try {
+      this._eventBus.emit('state:remote-changed', { instanceIds, metaChanged });
+    } finally {
+      this._applyingRemote = false;
+    }
+  }
+
+  /** @private @param {RevisionedSession} session */
+  _bindSession(session) {
+    this._projectId = session.projectId;
+    this._projectEpoch++;
+    this._revisioned = session;
+    this._adapter.bindRevisionedProject(session.confirmed);
+    Object.assign(this._state, cloneState(session.structureDraft?.local ?? session.projection));
+    this._moduleCache = session.cache;
+    this._knownStatus = session.confirmed.writable ? 'active' : 'completed';
+    this._starting = false;
+  }
+
+  /** @private @param {string} projectId @param {() => void} leave */
+  async _openRevisioned(projectId, leave) {
+    let snapshot;
+    try {
+      snapshot = await this.readRevisionedProject(projectId);
+    } catch {
+      this._revisionedReadFailed = true;
+      this._reportStorageStatus();
+      return;
+    }
+    const held = this._heldSessions.get(projectId);
+    if (!held && snapshot.status === 'missing') {
+      this._revisionedReadFailed = true;
+      this._reportStorageStatus();
+      return;
+    }
+    const session = held ?? (snapshot.status === 'current' ? this._newSession(snapshot) : null);
+    this._revisionedReadFailed = false;
+    leave();
+    this._heldSessions.delete(projectId);
+    this._bindSession(session);
+    if (held) held.accept(snapshot);
+    this._loadBrowserSettings();
+    this._reportStorageStatus();
+    this._unsub?.();
+    this._unsub = this._adapter.subscribe(notice => this._onRemoteChange(notice));
+  }
+
+  /** @private @param {StoreNotice} [notice] */
+  async _invalidateRevisioned(notice) {
+    const session = this._revisioned;
+    if (!session) return;
+    const projectId = session.projectId;
+    if (notice && notice.projectId !== projectId) return;
+    this.flushPendingWork();
+    const change = notice ?? { projectId, structureChanged: true };
+    try {
+      if (this._projectMerge && !this._revisionedReadFailed) {
+        await this._projectMerge.onStoreChange(change);
+        return;
+      }
+      const before = session.confirmed;
+      const snapshot = await this.readRevisionedProject(projectId);
+      this._revisionedReadFailed = false;
+      if (this._revisioned !== session) return;
+      if (session.confirmed !== before) {
+        // A local publication may have completed while the read was pending.
+        // Confirm again on the current incarnation before publishing.
+        queueMicrotask(() => this._onRemoteChange(change));
+        return;
+      }
+      if (snapshot.status === 'current' && snapshot.incarnation !== session.incarnation && !session.hasDrafts) {
+        this._eventBus.emit('project:before-import');
+        this._bindSession(this._newSession(snapshot));
+        this._eventBus.emit('project:reopened', { projectId });
+      } else {
+        session.accept(snapshot);
+      }
+    } catch {
+      this._revisionedReadFailed = true;
+    } finally {
+      this._reportStorageStatus();
+    }
+  }
+
   // ─── Remote Sync ────────────────────────────────────────────
 
   /**
@@ -753,7 +1006,9 @@ export class StateManager {
    * and emits `state:remote-changed`.
    * @private
    */
-  _onRemoteChange() { return this._enqueue(() => this._applyRemoteChange()); }
+  _onRemoteChange(notice = undefined) {
+    return this._enqueue(() => this.supportsRevisionedWrites ? this._invalidateRevisioned(notice) : this._applyRemoteChange());
+  }
 
   /** @private */
   async _applyRemoteChange() {
@@ -1030,6 +1285,18 @@ export class StateManager {
     // If deleting the active project, drop any cached state and cancel the
     // pending flush so a follow-up save/flush cannot resurrect zombie
     // entries. The adapter drains its own pending queue in deleteProject().
+    if (this.supportsRevisionedWrites) {
+      const session = this._revisioned?.projectId === projectId ? this._revisioned : this._heldSessions.get(projectId);
+      await this._withinLimit(session?.writing ?? Promise.resolve());
+      await this._adapter.deleteProject(projectId);
+      this._heldSessions.delete(projectId);
+      if (session && this._revisioned === session) {
+        this._revisioned = null;
+        this._moduleCache = new Map();
+        this._projectEpoch++;
+      }
+      return true;
+    }
     if (projectId === this._projectId) {
       this._moduleCache.clear();
       if (this._flushTimer) { clearTimeout(this._flushTimer); this._flushTimer = null; }
@@ -1056,6 +1323,7 @@ export class StateManager {
    * @returns {boolean}
    */
   isCompleted() {
+    if (this.supportsRevisionedWrites) return this._revisioned?.confirmed.writable !== true;
     // Otherwise completing the project in another tab would swallow edits here.
     if (this._storageStatus.conflict) return this._knownStatus === 'completed';
     const projects = this.getProjects();
@@ -1069,6 +1337,21 @@ export class StateManager {
    * @param {string} status - 'active' | 'completed'
    */
   setProjectStatus(projectId, status) {
+    if (this.supportsRevisionedWrites) {
+      return this._enqueue(async () => {
+        if (projectId === this._projectId) this.flushPendingWork();
+        await this._withinLimit(this.flushNow());
+        const session = this._revisioned?.projectId === projectId ? this._revisioned : this._heldSessions.get(projectId);
+        if (session?.hasDrafts) return;
+        try {
+          await this._adapter.setProjectStatus(projectId, status);
+          if (session && this._revisioned === session) await this._invalidateRevisioned({ projectId, structureChanged: true });
+          else this._eventBus.emit('project:status-changed', { projectId, status });
+        } catch {
+          this._reportStorageStatus();
+        }
+      });
+    }
     // Edits still waiting in a module's debounce would be dropped once the project is closed.
     if (projectId === this._projectId && status === 'completed') this.flushPendingWork();
     const out = this._adapter.setProjectStatus(projectId, status);
@@ -1101,7 +1384,7 @@ export class StateManager {
     // memory — a change still waiting in the save debounce would be missing.
     this.saveNow();
 
-    const projects = this.getProjects();
+    const projects = [...this.getProjects()];
     const allData = {
       appVersion: VERSION,
       exportedAt: new Date().toISOString(),
@@ -1109,8 +1392,20 @@ export class StateManager {
       projects: [],
     };
 
+    const drafts = new Map(this._heldSessions);
+    if (this._revisioned?.hasDrafts) drafts.set(this._projectId, this._revisioned);
+    for (const [id, session] of drafts) if (!projects.some(project => project.id === id)) {
+      projects.push({ id, ...session.projection.projectMeta, status: session.confirmed.writable ? 'active' : 'completed' });
+    }
     const docs = await this._adapter.exportProjectDocs(projects.map(p => p.id),
-      { id: this._projectId, doc: this._fullProjectDoc() });
+      this.supportsRevisionedWrites ? undefined : { id: this._projectId, doc: this._fullProjectDoc() });
+    for (const [id, session] of drafts) {
+      const local = session.structureDraft?.local ?? session.projection;
+      const draft = { id, ...local, moduleStates: Object.fromEntries(session.cache) };
+      const unavailable = docs.findIndex(doc => doc.id === id && doc.incomplete);
+      if (unavailable >= 0) docs.splice(unavailable, 1, { ...draft, incomplete: true });
+      else docs.push(draft);
+    }
     this._exportIncomplete = docs.some((d) => d.incomplete);
 
     // Usually one document per project; two when this tab's version and the
@@ -1244,10 +1539,10 @@ export class StateManager {
   }
 
   /** @private */
-  async _storeImport(items, settings) {
+  async _storeImport(items, settings, expectedProjects = undefined) {
     try {
       await this._adapter.replaceProjects(items.map((item) => ({ ...item, renewLocalBinding: true })),
-        settings ? [[`${GLOBAL_PREFIX}settings`, JSON.stringify(settings)]] : []);
+        settings ? [[`${this._browserPrefix}settings`, JSON.stringify(settings)]] : [], { expectedProjects });
     } catch (cause) {
       console.error('[StateManager] Import not stored:', cause);
       throw new ImportError('notStored', { cause });
@@ -1294,6 +1589,13 @@ export class StateManager {
    * @private
    */
   _leaveFor(projectId) {
+    if (this._revisioned) {
+      this.flushPendingWork();
+      this._revisioned.stageStructure(this._projectDoc());
+      if (this._revisioned.hasDrafts) this._heldSessions.set(this._projectId, this._revisioned);
+      this._adapter.setActiveProjectId(projectId);
+      return;
+    }
     // Ausstehende, entprellte Modulspeicherungen gehören noch zum alten Projekt:
     // jetzt schreiben, solange `_projectId` das alte ist.
     this.flushPendingWork();
@@ -1380,7 +1682,7 @@ export class StateManager {
     // Deleted by this tab, the next project is not open yet.
     if (!this.getProjects().some((p) => p.id === this._projectId)) throw new ImportError('projectDeleted');
     if (this.isCompleted()) throw new ImportError('projectCompleted');
-    if (this._adapter.getStatus?.(this._projectId).conflict) throw new ImportError('otherTab');
+    if (this.getStorageStatus().conflict) throw new ImportError('otherTab');
 
     const defaults = this._defaultState();
     const next = {
@@ -1395,8 +1697,9 @@ export class StateManager {
       version: VERSION,
     };
     const moduleStates = data.moduleStates ?? {};
+    const expected = this._revisioned ? this._replacementExpectation(this._revisioned) : undefined;
     try {
-      await this._storeImport([{ id: this._projectId, doc: { ...this._projectDoc(next), moduleStates } }], next.settings);
+      await this._storeImport([{ id: this._projectId, doc: { ...this._projectDoc(next), moduleStates } }], next.settings, expected);
     } catch (err) {
       // What was edited while writing.
       this._scheduleSave({ quiet: true });
@@ -1408,6 +1711,13 @@ export class StateManager {
     // verwerfen ihre ausstehende Speicherung und werden nicht mehr
     // zurückgeschrieben (Unload, Projektwechsel) — sonst überdeckte ihr alter
     // Stand den Import derselben Instanz-ids.
+    if (this._revisioned) {
+      const id = this._projectId;
+      await this._openRevisioned(id, () => this._eventBus.emit('project:before-import'));
+      if (this._revisionedReadFailed) throw new ImportError('notStored');
+      this._eventBus.emit('project:imported', { data });
+      return;
+    }
     this._eventBus.emit('project:before-import');
     this._adapter.dropPending(this._projectId);
     this._projectEpoch++;
@@ -1420,6 +1730,13 @@ export class StateManager {
     this._eventBus.emit('project:imported', { data });
   }
 
+  /** @private @param {RevisionedSession} session */
+  _replacementExpectation(session) {
+    const { projectId, incarnation, structure, instances } = session.confirmed;
+    return new Map([[projectId, { incarnation, structureRevision: structure.revision,
+      instanceRevisions: new Map([...instances].map(([id, state]) => [id, state.revision])) }]]);
+  }
+
   /**
    * Clear all state for the active project (localStorage + IDB).
    * @returns {Promise<void>}
@@ -1428,11 +1745,22 @@ export class StateManager {
 
   /** @private */
   async _reset() {
+    if (this.supportsRevisionedWrites) {
+      const session = this._revisioned;
+      if (!session) return;
+      await this._adapter.replaceProjects([{ id: session.projectId, doc: this._projectDoc(this._defaultState()) }],
+        [], { expectedProjects: this._replacementExpectation(session) });
+      const prefix = `${this._browserPrefix}p_${session.projectId}_`;
+      for (const key of storageKeys()) if (key.startsWith(prefix)) localStorage.removeItem(key);
+      await this._openRevisioned(session.projectId, () => this._eventBus.emit('project:before-import'));
+      this._eventBus.emit('project:imported', { data: this._fullProjectDoc() });
+      return;
+    }
     this._projectId ??= this._findActiveProject();
 
     // Wipe this project's per-project localStorage keys but keep it
     // registered (the adapter has no "reset one project" primitive).
-    const prefix = `${GLOBAL_PREFIX}p_${this._projectId}_`;
+    const prefix = `${this._browserPrefix}p_${this._projectId}_`;
     Object.keys(localStorage)
       .filter(k => k.startsWith(prefix))
       .forEach(k => localStorage.removeItem(k));
@@ -1459,7 +1787,7 @@ export class StateManager {
   getStorageUsage() {
     let used = 0;
     for (const key of storageKeys()) {
-      if (key.startsWith(GLOBAL_PREFIX)) {
+      if (key.startsWith(this._browserPrefix)) {
         used += (readItem(key) || '').length * 2; // UTF-16
       }
     }
@@ -1486,7 +1814,8 @@ export class StateManager {
     this._flushTimer = setTimeout(() => this._flush(), IDB_FLUSH_DELAY);
     // Straight to the adapter, not via _flush(): that one clears the timer we
     // just armed for whatever else arrives inside the window.
-    this._adapter.flush();
+    if (this._revisioned) void this._revisioned.flush();
+    else this._adapter.flush();
   }
 
   /**
@@ -1499,6 +1828,10 @@ export class StateManager {
     if (this._flushTimer) {
       clearTimeout(this._flushTimer);
       this._flushTimer = null;
+    }
+    if (this.supportsRevisionedWrites) {
+      await this._revisioned?.flush();
+      return;
     }
     return this._adapter.flush();
   }
@@ -1523,6 +1856,14 @@ export class StateManager {
     if (this._flushTimer) {
       clearTimeout(this._flushTimer);
       this._flushTimer = null;
+    }
+    if (this.supportsRevisionedWrites) {
+      this._revisioned?.stageStructure(this._projectDoc());
+      const sessions = [...this._heldSessions.values()];
+      if (this._revisioned) sessions.push(this._revisioned);
+      await Promise.all(sessions.map(session => session.flush()));
+      for (const [id, session] of this._heldSessions) if (!session.hasDrafts) this._heldSessions.delete(id);
+      return;
     }
     return this._adapter.flush();
   }
@@ -1565,11 +1906,17 @@ export class StateManager {
     // abwartet), dann die Transaktion absetzen.
     const flush = () => {
       this.flushPendingWork();
+      if (this.supportsRevisionedWrites) {
+        this._revisioned?.flushSync();
+        for (const session of this._heldSessions.values()) session.flushSync();
+        return;
+      }
       if (typeof this._adapter.flushSync === 'function') this._adapter.flushSync();
       else this._adapter.flush();
     };
-    window.addEventListener('visibilitychange', () => {
+    document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') flush();
+      else if (this._revisioned) void this._onRemoteChange();
     });
     window.addEventListener('pagehide', flush);
     window.addEventListener('beforeunload', flush);

@@ -1,0 +1,397 @@
+import { cloneState, sameState } from '../plain-state.js';
+import { instanceModuleIds } from '../redact.js';
+import { uid } from '../uid.js';
+import { committedInstanceValue } from './storage-adapter.js';
+
+/** @typedef {import('./storage-adapter.js').StorageAdapter} StorageAdapter */
+/** @typedef {import('./storage-adapter.js').ProjectStructure} ProjectStructure */
+/** @typedef {import('./storage-adapter.js').CommitRequest} CommitRequest */
+/** @typedef {import('./storage-adapter.js').CommitOutcome} CommitOutcome */
+/** @typedef {import('./storage-adapter.js').RevisionedProject} RevisionedProject */
+/** @typedef {Extract<RevisionedProject, {status: 'current'}>} CurrentProject */
+/** @typedef {{ revision: string|null, value: object|null }} InstanceBase */
+/** @typedef {{ revision: string, value: ProjectStructure }} StructureBase */
+/** @typedef {{ projectId: string, incarnation: string, instanceId: string, base: InstanceBase, local: object|null, kind: 'edit'|'undo'|'redo' }} InteractiveIntent */
+/** @typedef {{ projectId: string, incarnation: string, base: StructureBase, local: ProjectStructure }} StructureIntent */
+/** @typedef {{ onStoreChange: (notice: import('./storage-adapter.js').StoreNotice) => Promise<void>, resolveInteractive: (intent: InteractiveIntent) => Promise<void>, resolveStructure?: (intent: StructureIntent) => Promise<void>, hasConflict?: (projectId: string) => boolean }} ProjectMerge */
+/** @template T,B @typedef {{ local: T, base: B, contested?: boolean, viewed?: boolean }} Draft */
+/** @typedef {Draft<object|null, InstanceBase>} InstanceDraft */
+/** @typedef {Draft<ProjectStructure, StructureBase>} StructureDraft */
+/** @typedef {{ request: CommitRequest, structure: StructureDraft|null, instances: Map<string, InstanceDraft>, confirmed: CurrentProject }} Batch */
+/** @typedef {'changed'|'deleted'} StorageConflict */
+
+const NO_INSTANCE = { revision: null, value: null };
+
+/** @param {object|null} value @param {string[]} keys */
+function withoutView(value, keys) {
+  if (value === null) return null;
+  const content = { ...value };
+  for (const key of keys) delete content[key];
+  return content;
+}
+
+/** @param {string[]} keys @param {object|null} base @param {object|null} local */
+function changedView(keys, base, local) {
+  const has = (value, key) => Object.hasOwn(value ?? {}, key);
+  return {
+    keys,
+    changed: Object.fromEntries(keys.filter(key => has(local, key)
+      && (!has(base, key) || !sameState(base[key], local[key]))).map(key => [key, local[key]])),
+    removed: keys.filter(key => has(base, key) && !has(local, key)),
+  };
+}
+
+/** @param {object} target @param {ReturnType<typeof changedView>} view */
+function applyView(target, { changed, removed }) {
+  const value = { ...target, ...changed };
+  for (const key of removed) delete value[key];
+  return value;
+}
+
+/**
+ * Confirmed store snapshot and independently visible edits of one project
+ * incarnation. Each draft object identifies one generation.
+ */
+export class RevisionedSession {
+  /**
+   * @param {CurrentProject} snapshot
+   * @param {StorageAdapter} adapter
+   * @param {{
+   *   viewKeys: (moduleId: string) => string[] | undefined,
+   *   loadViewKeys: (moduleId: string) => Promise<void>,
+   *   normalize: (value: ProjectStructure) => ProjectStructure,
+   *   publish: (session: RevisionedSession, structureChanged: boolean, instanceIds: string[]) => void,
+   *   status: () => void,
+   *   merge: () => ProjectMerge|null,
+   * }} ports
+   */
+  constructor(snapshot, adapter, ports) {
+    this.adapter = adapter;
+    this.ports = ports;
+    this.confirmed = snapshot;
+    /** @type {Map<string, InstanceDraft>} */
+    this.drafts = new Map();
+    /** @type {Map<string, { generation: InstanceDraft, rebased: InstanceDraft }>} */
+    this.viewRetries = new Map();
+    /** @type {StructureDraft|null} */
+    this.structureDraft = null;
+    this.projection = ports.normalize(snapshot.structure.value);
+    this.cache = new Map(Object.entries(snapshot.unassignedStates ?? {}));
+    for (const [id, state] of snapshot.instances) if (state.value !== null) this.cache.set(id, state.value);
+    /** @type {Batch|null} */
+    this.pending = null;
+    /** @type {Promise<void>|null} */
+    this.writing = null;
+    /** @type {Batch|null} */
+    this.unloading = null;
+    /** @type {StorageConflict|null} */
+    this.lifecycleConflict = null;
+    this.failing = false;
+  }
+
+  get projectId() { return this.confirmed.projectId; }
+  get incarnation() { return this.confirmed.incarnation; }
+  get hasDrafts() { return this.drafts.size > 0 || this.structureDraft !== null; }
+  get conflict() {
+    if (this.lifecycleConflict) return this.lifecycleConflict;
+    return this.structureDraft?.contested || [...this.drafts.values()].some(d => d.contested) ? 'changed' : null;
+  }
+
+  /** @param {ProjectStructure} value */
+  stageStructure(value) {
+    if (sameState(this.structureDraft?.local ?? this.projection, value)) return;
+    this.structureDraft = { base: this.structureDraft?.base ?? this.confirmed.structure,
+      local: cloneState(value), contested: this.structureDraft?.contested };
+  }
+
+  /** @param {string} id @param {object|null} value */
+  stageInstance(id, value) {
+    if (sameState(this.cache.get(id) ?? null, value)) return;
+    const draft = this.drafts.get(id);
+    this.drafts.set(id, { base: draft?.base ?? this.confirmed.instances.get(id) ?? NO_INSTANCE,
+      local: value, contested: draft?.contested });
+    this._cache(id, value);
+  }
+
+  /** @param {string} id @param {object|null} value */
+  _cache(id, value) {
+    if (value === null) this.cache.delete(id);
+    else this.cache.set(id, value);
+  }
+
+  /** @param {string} instanceId @returns {InteractiveIntent|null} */
+  interactiveIntent(instanceId) {
+    const draft = this.drafts.get(instanceId);
+    if (!draft) return null;
+    draft.viewed = true;
+    const { projectId, incarnation } = this;
+    return { projectId, incarnation, instanceId, base: cloneState(draft.base), local: cloneState(draft.local), kind: 'edit' };
+  }
+
+  /** @returns {StructureIntent|null} */
+  structureIntent() {
+    const draft = this.structureDraft;
+    if (!draft) return null;
+    draft.viewed = true;
+    const { projectId, incarnation } = this;
+    return { projectId, incarnation, base: cloneState(draft.base), local: cloneState(draft.local) };
+  }
+
+  /** @param {StructureBase} structure @param {boolean} writable */
+  publishStructure(structure, writable) {
+    if (this.structureDraft?.viewed || sameState(this.structureDraft?.local, structure.value)) this.structureDraft = null;
+    const members = instanceModuleIds(structure.value.phases);
+    const instances = new Map([...this.confirmed.instances].filter(([id]) => members.has(id)));
+    this.accept({ ...this.confirmed, structure, writable, instances });
+  }
+
+  /** @param {string} id @param {import('./storage-adapter.js').RevisionedInstance} state */
+  publishInstance(id, state) {
+    const draft = this.drafts.get(id);
+    if (draft && (draft.viewed || sameState(draft.local, state.value))) this.drafts.delete(id);
+    this.accept({ ...this.confirmed, instances: new Map(this.confirmed.instances).set(id, state) });
+  }
+
+  /** @param {RevisionedProject} snapshot @param {ProjectStructure} [alreadyVisible] */
+  accept(snapshot, alreadyVisible) {
+    if (snapshot.status === 'missing' || snapshot.incarnation !== this.incarnation) {
+      this.lifecycleConflict = snapshot.status === 'missing' ? 'deleted' : 'changed';
+      this.ports.status();
+      return;
+    }
+    const before = this.confirmed;
+    const metaChanged = before.structure.revision !== snapshot.structure.revision || before.writable !== snapshot.writable;
+    this.confirmed = snapshot;
+    this.lifecycleConflict = null;
+    if (metaChanged) this.projection = this.ports.normalize(snapshot.structure.value);
+    const changed = [];
+    for (const id of new Set([...this.cache.keys(), ...snapshot.instances.keys(), ...Object.keys(snapshot.unassignedStates ?? {})])) {
+      if (this.drafts.has(id)) continue;
+      const value = snapshot.instances.get(id)?.value ?? snapshot.unassignedStates?.[id] ?? null;
+      if (this.cache.get(id) === value || sameState(this.cache.get(id) ?? null, value)) continue;
+      this._cache(id, value);
+      changed.push(id);
+    }
+    this.ports.publish(this, metaChanged && !this.structureDraft && !sameState(this.projection, alreadyVisible), changed);
+    this.ports.status();
+  }
+
+  /** Resolve the Model schema before committing a dormant module. */
+  async _loadSchemas() {
+    const members = instanceModuleIds((this.structureDraft?.local ?? this.confirmed.structure.value).phases);
+    const modules = new Set([...this.drafts.keys()].map(id => members.get(id)).filter(Boolean));
+    await Promise.all([...modules].filter(id => this.ports.viewKeys(id) === undefined)
+      .map(id => this.ports.loadViewKeys(id)));
+  }
+
+  /** @param {string} id @param {InstanceDraft} draft @param {string} moduleId */
+  _change(id, draft, moduleId) {
+    const keys = this.ports.viewKeys(moduleId);
+    if (keys === undefined) return null; // synchronous unload before a dormant schema loaded
+    return { instanceId: id, expectedRevision: draft.base.revision, value: draft.local,
+      view: keys.length ? changedView(keys, draft.base.value, draft.local) : undefined };
+  }
+
+  /** @returns {Batch|null} */
+  _nextBatch() {
+    if (this.lifecycleConflict) return null;
+    const confirmed = this.confirmed;
+    const membership = instanceModuleIds(confirmed.structure.value.phases);
+    const structure = this.structureDraft?.contested ? null : this.structureDraft;
+    const instances = new Map();
+    const scope = { projectId: this.projectId, incarnation: this.incarnation };
+    if (structure) {
+      const proposed = instanceModuleIds(structure.local.phases);
+      const changes = [];
+      for (const [id, draft] of this.drafts) {
+        const moduleId = proposed.get(id);
+        if (!moduleId && membership.has(id) && draft.local === null) instances.set(id, draft);
+        if (!moduleId || membership.has(id) || draft.contested || draft.base.revision !== null) continue;
+        const change = this._change(id, draft, moduleId);
+        if (!change) return null;
+        instances.set(id, draft);
+        changes.push(change);
+      }
+      return { confirmed, structure, instances, request: { ...scope, operationId: uid(),
+        structure: { expectedRevision: structure.base.revision, value: structure.local }, instances: changes } };
+    }
+    for (const [id, draft] of this.drafts) {
+      if (draft.contested || draft.base.revision === null && !membership.has(id)) continue;
+      const moduleId = membership.get(id);
+      // A stale member still makes a guarded request so removal is a conflict.
+      const retry = this.viewRetries.get(id);
+      const sending = retry?.generation === draft ? retry.rebased : draft;
+      const change = moduleId ? this._change(id, sending, moduleId)
+        : { instanceId: id, expectedRevision: draft.base.revision, value: draft.local };
+      if (!change) continue;
+      return { confirmed, structure: null, instances: new Map([[id, draft]]),
+        request: { ...scope, operationId: uid(), instances: [change] } };
+    }
+    return null;
+  }
+
+  flush() {
+    if (this.writing) return this.writing;
+    return this._run(async () => {
+      /** @type {Set<InstanceDraft>} */
+      const retriedView = new Set();
+      for (;;) {
+        if (!this.pending) await this._loadSchemas();
+        const recovering = this.pending !== null;
+        const batch = this.pending ?? this._nextBatch();
+        if (!batch) return;
+        this.pending = batch;
+        const { request } = batch;
+        const receipt = recovering
+          ? await this.adapter.readCommitOutcome(request.projectId, request.incarnation, request.operationId) : null;
+        const outcome = receipt ?? await this.adapter.commitProject(request);
+        if (outcome.status === 'unconfirmed' || outcome.status === 'conflict' && outcome.aborted) { this.failing = true; return; }
+        // An older receipt or a store change observed during the write can
+        // change which value is now visible. A fresh read orders the two.
+        const latest = recovering || outcome.status !== 'committed' || this.confirmed !== batch.confirmed
+          ? await this.adapter.readRevisionedProject(this.projectId) : null;
+        this._finish(batch, outcome, latest);
+        if (outcome.status === 'committed') continue;
+        await this._contest(batch, latest, retriedView);
+      }
+    });
+  }
+
+  flushSync() {
+    if (this.unloading) return;
+    if (this.writing) {
+      // The async path may still be awaiting the DB handle or a prior
+      // transaction. Submit the same operation on this stack; its receipt
+      // makes the two paths idempotent.
+      const batch = this.pending ?? this._nextBatch();
+      if (!batch) return;
+      this.pending = batch;
+      this.unloading = batch;
+      if (!this.adapter.commitProjectSync(batch.request, () => { this.unloading = null; })) {
+        this.unloading = null;
+        this.failing = true;
+        this.ports.status();
+      }
+      return;
+    }
+    const batch = this.pending ?? this._nextBatch();
+    if (!batch) return;
+    const recovering = this.pending !== null;
+    this.pending = batch;
+    this.unloading = batch;
+    void this._run(() => new Promise(resolve => {
+      const started = this.adapter.commitProjectSync(batch.request, outcome => {
+        this.unloading = null;
+        if (outcome.status === 'committed' && !recovering) this._finish(batch, outcome, null);
+        else this.failing = true; // async recovery must read the latest state before publishing
+        resolve();
+      });
+      if (!started) { this.unloading = null; this.failing = true; resolve(); }
+    }));
+  }
+
+  /** @param {() => Promise<void>} action */
+  _run(action) {
+    const job = action().catch(() => { this.failing = true; });
+    this.writing = job.finally(() => {
+      this.writing = null;
+      this.ports.status();
+    });
+    return this.writing;
+  }
+
+  /** @param {Batch} batch @param {CommitOutcome} outcome @param {RevisionedProject|null} latest */
+  _finish(batch, outcome, latest) {
+    this.pending = null;
+    this.failing = false;
+    if (outcome.status !== 'committed') {
+      if (latest) this.accept(latest);
+      return;
+    }
+    const { request, confirmed } = batch;
+    const prior = this.confirmed;
+    const committed = new Map();
+    const instances = new Map(prior.instances);
+    const structure = request.structure && prior.structure.revision === confirmed.structure.revision
+      ? { revision: outcome.structureRevision, value: request.structure.value } : prior.structure;
+    if (structure !== prior.structure) {
+      const members = instanceModuleIds(structure.value.phases);
+      for (const id of instances.keys()) if (!members.has(id)) instances.delete(id);
+    }
+    const changes = new Map(request.instances.map(change => [change.instanceId, change]));
+    for (const [id, revision] of outcome.instanceRevisions) {
+      const change = changes.get(id);
+      const value = change ? committedInstanceValue(change.value, change.view?.keys ?? [], outcome, id) : null;
+      const state = { revision, value };
+      committed.set(id, state);
+      // Preserve a value observed while the commit was in flight.
+      if (prior.instances.get(id) === confirmed.instances.get(id)) instances.set(id, state);
+    }
+
+    if (batch.structure && this.structureDraft === batch.structure) this.structureDraft = null;
+    else if (batch.structure && this.structureDraft?.base === batch.structure.base) {
+      this.structureDraft.base = { revision: outcome.structureRevision, value: batch.structure.local };
+    }
+    for (const [id, state] of committed) {
+      const current = this.drafts.get(id);
+      // A new instance can get its first model JSON while the structure
+      // transaction is allocating its initially empty state.
+      if (current?.base.revision === null && !batch.instances.has(id) && !confirmed.instances.has(id)) {
+        current.base = state;
+      }
+    }
+    for (const [id, saved] of batch.instances) {
+      const current = this.drafts.get(id);
+      if (current === saved) this.drafts.delete(id);
+      else if (current?.base === saved.base && committed.has(id)) {
+        const base = committed.get(id);
+        const keys = changes.get(id)?.view?.keys ?? [];
+        // An additional content edit after a view-only rebase still needs
+        // to be compared with its original content revision.
+        const combined = sameState(withoutView(base.value, keys), withoutView(saved.local, keys));
+        const viewOnly = sameState(withoutView(current.local, keys), withoutView(saved.local, keys));
+        if (combined || viewOnly) {
+          current.base = base;
+          if (keys.length && base.value && current.local) {
+            const content = combined ? withoutView(current.local, keys) : withoutView(base.value, keys);
+            const view = outcome.instanceViews.get(id);
+            current.local = applyView({ ...content, ...view }, changedView(keys, saved.local, current.local));
+            this._cache(id, current.local);
+          }
+        }
+      }
+    }
+    const accepted = latest?.status === 'current' && latest.incarnation === this.incarnation ? latest
+      : { ...prior, structure, instances };
+    for (const id of batch.instances.keys()) this.viewRetries.delete(id);
+    this.accept(accepted, batch.structure?.local);
+    if (latest && latest !== accepted) this.accept(latest);
+  }
+
+  /** @param {Batch} batch @param {RevisionedProject|null} latest @param {Set<InstanceDraft>} retriedView */
+  async _contest(batch, latest, retriedView) {
+    const merge = this.ports.merge();
+    if (batch.structure && this.structureDraft) {
+      this.structureDraft.contested = true;
+      if (merge?.resolveStructure) await merge.resolveStructure(this.structureIntent());
+    }
+    for (const [id, sent] of batch.instances) {
+      const draft = this.drafts.get(id);
+      if (!draft) continue;
+      const stored = latest?.status === 'current' && latest.incarnation === this.incarnation && latest.writable
+        ? latest.instances.get(id) : null;
+      const view = batch.request.instances.find(change => change.instanceId === id)?.view;
+      if (!batch.structure && view && stored?.value && draft.local && draft.base.value
+          && !retriedView.has(draft) && sameState(withoutView(draft.base.value, view.keys), withoutView(draft.local, view.keys))) {
+        retriedView.add(draft);
+        const local = applyView(stored.value, changedView(view.keys, draft.base.value, draft.local));
+        this.viewRetries.set(id, { generation: draft, rebased: { base: stored, local } });
+        continue;
+      }
+      if (draft !== sent && draft.base !== sent.base) continue;
+      this.viewRetries.delete(id);
+      draft.contested = true;
+      if (merge) await merge.resolveInteractive(this.interactiveIntent(id));
+    }
+  }
+}

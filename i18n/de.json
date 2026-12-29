@@ -62,6 +62,7 @@
     },
     "storage": {
       "notSaved": "Änderungen werden nicht gespeichert: Der Browserspeicher ist voll oder nicht verfügbar. Bitte exportieren Sie das Projekt, bevor Sie diese Seite schließen.",
+      "draftConflict": "Dieses Projekt wurde in einem anderen Tab gespeichert. Sie können Ihren Entwurf exportieren oder den gespeicherten Stand laden.",
       "restorable": "Beim Öffnen des Projekts hat der Browserspeicher nicht geantwortet, deshalb fehlen gespeicherte Inhalte. Sie sind jetzt wieder lesbar. Beim Laden gehen die Änderungen verloren, die Sie seit dem Öffnen gemacht haben; bitte exportieren Sie sie bei Bedarf vorher.",
       "changed": "Dieses Projekt wurde in einem anderen Tab gespeichert. Änderungen in diesem Tab werden nicht mehr gespeichert.",
       "deleted": "Dieses Projekt wurde in einem anderen Tab gelöscht. Änderungen in diesem Tab werden nicht mehr gespeichert.",

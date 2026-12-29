@@ -21,6 +21,7 @@ export default createStartup({
         notify(t(/** @type {any} */ (err).code === 'partlyLoaded' ? 'keepPartlyLoaded' : 'keepFailed'), 'error', null, { duration: 10000 });
       }
     };
+    const exportAll = () => exportAllProjects({ stateManager, eventBus, i18n, notify });
     const reload = () => { stateManager.prepareReload(); location.reload(); };
 
     const render = () => {
@@ -30,15 +31,18 @@ export default createStartup({
       if (unsaved) {
         shown.push(notify(t(restorable ? 'restorable' : 'notSaved'), 'error', 'status.warning', {
           persistent: true,
-          actions: [...(restorable ? [{ label: t('reload'), onClick: reload }] : []), { label: i18n.t('app.export'), onClick: () => exportAllProjects({ stateManager, eventBus, i18n, notify }) }],
+          actions: [...(restorable ? [{ label: t('reload'), onClick: reload }] : []), { label: i18n.t('app.export'), onClick: exportAll }],
         }));
       }
       if (conflict) {
-        shown.push(notify(t(conflict), 'warning', 'status.warning', {
+        const message = conflict === 'changed' && stateManager.supportsRevisionedWrites ? 'draftConflict' : conflict;
+        shown.push(notify(t(message), 'warning', 'status.warning', {
           persistent: true,
           actions: [
             { label: t(conflict === 'deleted' ? 'discard' : 'reload'), onClick: reload },
-            { label: t('keep'), onClick: keep },
+            stateManager.supportsRevisionedWrites
+              ? { label: i18n.t('app.export'), onClick: exportAll }
+              : { label: t('keep'), onClick: keep },
           ],
         }));
       }

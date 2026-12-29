@@ -105,6 +105,16 @@ export class RevisionedLocalAdapter extends StorageAdapter {
   /** @override */
   async ready() { await this._ensureReady().catch(() => {}); }
 
+  /** @override */
+  getBrowserPrefix() { return this._P; }
+
+  /** @override */
+  async readyRevisionedRegistry() {
+    await this._ensureReady();
+    await this._lifecycle;
+    await this._refreshEntries();
+  }
+
   /** @private */
   async _refreshEntries() {
     this._entries = await this._store.list();
@@ -322,6 +332,7 @@ export class RevisionedLocalAdapter extends StorageAdapter {
   /**
    * Bind an authoritative snapshot the revisioned facade has adopted. A
    * compatibility draft keeps the snapshot it already captured.
+   * @override
    * @param {CurrentProject} snapshot
    */
   bindRevisionedProject(snapshot) { this._base.set(snapshot.projectId, snapshot); }
@@ -380,8 +391,9 @@ export class RevisionedLocalAdapter extends StorageAdapter {
     this._writing.delete(id);
     if (this._pending.get(id) !== pending) return;
     if (result.status !== 'committed') {
-      this._fail(`write:${id}`, result.status === 'unconfirmed');
-      if (result.status !== 'unconfirmed') this._conflicts.set(id, result.status === 'missing' ? 'deleted' : 'changed');
+      const failed = result.status === 'unconfirmed' || result.status === 'conflict' && result.aborted;
+      this._fail(`write:${id}`, Boolean(failed));
+      if (!failed) this._conflicts.set(id, result.status === 'missing' ? 'deleted' : 'changed');
       this._notifyStatus();
       return;
     }

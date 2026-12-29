@@ -14,11 +14,12 @@ export const CROSS_VERSION_DISMISSED_KEY = `${REVISIONED_PREFIX}crossVersionProm
 /**
  * Offer the import when an older version left data with content behind, the prompt was not
  * dismissed, and this version holds nothing but the fresh-install project.
- * @param {{ stateManager: { getProjects: () => object[], get: (path: string) => unknown } }} ctx
+ * @param {{ stateManager: { getProjects: () => object[], get: (path: string) => unknown, getActiveProjectId?: () => string|null } }} ctx
  * @returns {ReturnType<typeof pickTakeoverSource>}
  */
 export async function findCrossVersionSource({ stateManager }) {
   if (readItem(CROSS_VERSION_DISMISSED_KEY) === '1' || !isFreshInstall(stateManager)) return null;
+  if (stateManager.getActiveProjectId && !stateManager.getActiveProjectId()) return null;
   return pickTakeoverSource();
 }
 
