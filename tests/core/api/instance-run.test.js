@@ -3,12 +3,14 @@ import Alpine from '../../../vendor/alpinejs/csp.js';
 import { createModule } from '../../../js/core/template-module.js';
 import { registerReader } from '../../../js/core/source-reader.js';
 import { createApiHost } from '../../../js/ui/api-host.js';
+import worksheet from '../../../js/modules/worksheet/viewmodel/viewmodel.js';
+import { buildInitialWorksheetState } from '../../../js/core/worksheet-sheets.js';
 import { Doc, makeRevisionedInstances } from '../../helpers/instances-setup.js';
 
-async function setup() {
-  const fixture = await makeRevisionedInstances();
+async function setup(options = {}) {
+  const fixture = await makeRevisionedInstances(options);
   const { createInstanceRun } = await import('../../../js/core/api/instance-run.js');
-  const run = createInstanceRun({ ...fixture, assertScope() {} });
+  const run = createInstanceRun({ ...fixture, assertScope() {}, ...options });
   return { ...fixture, run };
 }
 
@@ -154,6 +156,101 @@ suite('Agent instance run', () => {
     assertEqual(submitted, false);
     assertEqual(record.model.n, 6);
     assertEqual(stateManager.getModuleState('d1').n, 1);
+  });
+
+  test('a draft buffered during a Store read survives session synchronization', async () => {
+    const { run, stateManager, commitInOtherTab, makeValue } = await setup();
+    await commitInOtherTab('d1', 5);
+    const read = stateManager.readRevisionedProject.bind(stateManager);
+    let releaseRead;
+    let readReady;
+    const waiting = new Promise(resolve => { releaseRead = resolve; });
+    const ready = new Promise(resolve => { readReady = resolve; });
+    stateManager.readRevisionedProject = async (...args) => {
+      const snapshot = await read(...args);
+      readReady();
+      await waiting;
+      return snapshot;
+    };
+    let buffered = false;
+    stateManager.registerPendingWork(() => {
+      if (buffered) stateManager.setModuleState('d1', makeValue(6));
+      buffered = false;
+    });
+    const pending = run.read('d1');
+    await ready;
+    buffered = true;
+    releaseRead();
+    assertEqual((await pending).n, 5);
+    assertEqual(stateManager.getModuleState('d1').n, 6);
+  });
+
+  test('the run checks buffered input even for a target it intends to remove', async () => {
+    let buffered = false;
+    let model;
+    const workspace = {
+      getLiveViewmodel: () => null, isPending: () => false,
+      getInstance(id) {
+        return id !== 'd1' ? null : { getActionData: () => ({ flushPendingWork() {
+          if (!buffered) return;
+          buffered = false;
+          model.addRows({ sheetId: model.sheets[0].id, count: 1 });
+        } }) };
+      },
+    };
+    const host = createApiHost({ workspace });
+    const { run, instances, stateManager, projectId } = await setup({
+      module: worksheet, moduleId: 'worksheet', workspace, host,
+      states: { d1: buildInitialWorksheetState('Worksheet') },
+    });
+    model = (await instances.ensureModel('d1')).model;
+    const writes = model.$contentWrites;
+    await run.prepare('d1');
+    await run.changeStructure(({ phases }) => { phases.define = phases.define.filter(item => item.instanceId !== 'd1'); });
+    buffered = true;
+    assertEqual((await run.commit()).status, 'conflict');
+    assertEqual(model.$contentWrites, writes + 1);
+    assertEqual(buffered, false);
+    assertEqual((await stateManager.readRevisionedProject(projectId)).instances.has('d1'), true);
+  });
+
+  test('a revoked run waiting at the Store entry cannot submit a transaction', async () => {
+    let authorized = true;
+    const { run, stateManager, projectId } = await setup({ assertScope() {
+      if (!authorized) throw Object.assign(new Error('consent_denied'), { code: 'consent_denied' });
+    } });
+    await run.write('d1', model => model.setN({ n: 9 }));
+    const commit = stateManager.commitProject.bind(stateManager);
+    let release;
+    const waiting = new Promise(resolve => { release = resolve; });
+    stateManager.commitProject = async (...args) => {
+      await waiting;
+      return commit(...args);
+    };
+    const pending = run.commit();
+    authorized = false;
+    release();
+    assertEqual((await pending).status, 'cancelled');
+    assertEqual((await stateManager.readRevisionedProject(projectId)).instances.get('d1').value.n, 1);
+  });
+
+  test('authoritative receipt absence retires a run whose scope was revoked', async () => {
+    let authorized = true;
+    const { run, stateManager } = await setup({ assertScope() {
+      if (!authorized) throw Object.assign(new Error('consent_denied'), { code: 'consent_denied' });
+    } });
+    await run.write('d1', model => model.setN({ n: 9 }));
+    let submissions = 0;
+    stateManager.commitProject = async () => { submissions++; return { status: 'unconfirmed' }; };
+    stateManager.readCommitOutcome = async () => undefined;
+    assertEqual((await run.commit()).status, 'unconfirmed');
+    authorized = false;
+    await stateManager.retrySaving();
+    assertEqual(stateManager.getStorageStatus().unsaved, true);
+    stateManager.readCommitOutcome = async () => null;
+    await stateManager.retrySaving();
+    assertEqual(stateManager.getStorageStatus().unsaved, false);
+    assertEqual(submissions, 1);
   });
 
   test('a newer local draft blocks CAS before the Store sees the run', async () => {

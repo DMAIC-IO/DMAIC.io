@@ -435,7 +435,7 @@ export class LocalAdapter extends StorageAdapter {
   }
 
   /** @override */
-  commitProject(request) { return this._revisioned.commit(request); }
+  commitProject(request, beforeCommit) { return this._revisioned.commit(request, beforeCommit); }
 
   /** @override */
   readCommitOutcome(id, incarnation, operationId) {

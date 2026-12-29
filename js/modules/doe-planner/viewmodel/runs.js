@@ -215,7 +215,7 @@ export const runsView = (ctx) => {
      */
     applyGenerated(source) {
       const run = () => { this.model.regenerate({ source }); };
-      if (ctx.history) ctx.history.amend(run);
+      if (ctx.history && !this._ui?.agentTransient) ctx.history.amend(run);
       else run();
     },
 

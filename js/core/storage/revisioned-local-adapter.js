@@ -244,12 +244,14 @@ export class RevisionedLocalAdapter extends StorageAdapter {
     return this._store.read(id, instanceIds);
   }
 
-  /** @override @param {CommitRequest} request @returns {Promise<CommitOutcome>} */
-  async commitProject(request) {
+  /** @override @param {CommitRequest} request
+   * @param {import('./storage-adapter.js').BeforeCommit} [beforeCommit] @returns {Promise<CommitOutcome>}
+   */
+  async commitProject(request, beforeCommit) {
     try {
       await this._lifecycle;
       await this._ensureReady();
-      const outcome = await this._store.commit(request);
+      const outcome = await this._store.commit(request, beforeCommit);
       this._afterCommit(request, outcome);
       return outcome;
     } catch { return { status: 'unconfirmed' }; }

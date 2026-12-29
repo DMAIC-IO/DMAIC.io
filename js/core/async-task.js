@@ -18,7 +18,7 @@
 const ASYNC_TASK = Symbol('asyncTask');
 
 /**
- * @typedef {Readonly<{ params: Record<string, object>, auto: boolean, readOnly: boolean,
+ * @typedef {Readonly<{ params: Record<string, object>, auto: boolean, readOnly: boolean, persists: 'instance'|'project'|null,
  *   blocked: ((this: any) => string|null)|null,
  *   run: (this: any, args: any, ctl: { signal: AbortSignal, progress: (p: number) => void }) => any }>} AsyncTaskDef
  * @typedef {{ status: 'done', value: any } | { status: 'cancelled' } | { status: 'failed', error: Error } | { status: 'rejected', reason: string, textKey?: string }} TaskOutcome
@@ -32,7 +32,9 @@ const ASYNC_TASK = Symbol('asyncTask');
  * werden kann, sonst `null`.
  * `readOnly: true` (manual only) declares that the run writes nothing, neither
  * to the project nor through a stack: API clients may start it in a completed project.
- * @param {{ params?: Record<string, object>, auto?: boolean, readOnly?: boolean, blocked?: (this: any) => string|null,
+ * A persistent auto task follows a Model change into its agent batch.
+ * Instance follow-ups never send a separate project stack.
+ * @param {{ params?: Record<string, object>, auto?: boolean, readOnly?: boolean, persists?: 'instance'|'project', blocked?: (this: any) => string|null,
  *   run: (this: any, args: any, ctl: { signal: AbortSignal, progress: (p: number) => void }) => any }} def
  * @returns {AsyncTaskDef}
  */
@@ -45,11 +47,15 @@ export function asyncTask(def) {
   if (auto && def.params && Object.keys(def.params).length > 0) throw new Error('asyncTask: auto takes no params');
   if (auto && def.blocked) throw new Error('asyncTask: auto takes no blocked');
   if (auto && def.readOnly) throw new Error('asyncTask: auto takes no readOnly');
+  if (def.persists !== undefined && (!auto || !['instance', 'project'].includes(def.persists))) {
+    throw new Error('asyncTask: persists is instance or project for auto tasks');
+  }
   return Object.freeze({
     [ASYNC_TASK]: true,
     params: Object.freeze({ ...(def.params ?? {}) }),
     auto,
     readOnly: def.readOnly === true,
+    persists: def.persists ?? null,
     blocked: def.blocked ?? null,
     run: def.run,
   });
@@ -130,19 +136,17 @@ function readableValue(v) {
 /**
  * Den Laufzustand der Tasks einer Instanz führen.
  * @param {{ defs: Record<string, AsyncTaskDef>, vm: any,
- *   reactivity: { effect: (fn: () => void) => any, release: (handle: any) => void },
- *   checkArgs: (name: string, params: Record<string, object>, args: any) => object,
- *   errorText: (error: unknown) => string, notify?: (message: string) => void }} opts
+ *   reactivity?: { effect: (fn: () => void) => any, release: (handle: any) => void },
+ *   checkArgs: (name: string, params: Record<string, object>, args: any, receiver?: any) => object,
+ *   errorText: (error: unknown) => string, notify?: (message: string) => void,
+ *   statuses?: Record<string, TaskStatus>, messages?: Record<string, string> }} opts
  *   `errorText`: the text of an error for the user; API clients read its message
  * @returns {AsyncTaskHost}
  */
-export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, notify = () => {} }) {
-  /** @type {Record<string, TaskStatus>} */
-  const statuses = vm._asyncTasks;
+export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, notify = () => {},
+  statuses = vm._asyncTasks, messages = {} }) {
   /** @type {Record<string, { token: number, controller: AbortController, outcome: Promise<TaskOutcome>, resolve: (o: TaskOutcome) => void, unlinkAbort?: () => void, wrote?: boolean }>} */
   const live = {};
-  /** @type {Record<string, string>} message of the last error, for API clients */
-  const messages = {};
   const handles = [];
   let gen = 0;
   let released = false;
@@ -267,7 +271,7 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
   const rejected = (reason, textKey) => Promise.resolve({ status: 'rejected', reason, ...(textKey ? { textKey } : {}) });
 
   for (const [name, def] of Object.entries(defs)) {
-    if (!def.auto) continue;
+    if (!def.auto || !reactivity) continue;
     // Jeder Wurf wird gefangen: ein werfender Effect hielte Alpines Flush an.
     handles.push(reactivity.effect(() => {
       if (released) return;
@@ -279,6 +283,27 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
     names: Object.keys(defs),
     isAuto: (name) => defOf(name).auto,
     params: (name) => defOf(name).params,
+    hasPersistentAuto: Object.values(defs).some(def => Boolean(def.persists)),
+    forkAuto(receiver, previous, persistentOnly = false) {
+      const auto = Object.fromEntries(Object.entries(defs).filter(([, def]) => def.auto && (!persistentOnly || def.persists)));
+      if (!Object.keys(auto).length) return null;
+      const slots = Object.fromEntries(Object.keys(auto).map(name => [name,
+        { ...statuses[name], ...previous?.slots[name], running: false, progress: null }]));
+      const errors = { ...messages, ...previous?.errors };
+      const tasks = createAsyncTasks({ defs: auto, vm: receiver, checkArgs, errorText, statuses: slots, messages: errors });
+      return {
+        slots, errors, readStatus: tasks.readStatus,
+        async settle(timeoutMs) {
+          tasks.refreshAuto();
+          return tasks.settle(timeoutMs);
+        },
+        release: tasks.release,
+      };
+    },
+    refreshAuto() {
+      if (released || reactivity) return;
+      for (const [name, def] of Object.entries(defs)) if (def.auto) launch(name, {});
+    },
     start(name, args, ownerSignal, receiver = vm) {
       const def = defOf(name);
       if (def.auto) throw new Error(`asyncTask ${name} is an auto task; it starts on its own`);
@@ -286,7 +311,7 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
       if (live[name]) return rejected(`asyncTask ${name} is already running`, 'common.asyncTask.running');
       let checked;
       try {
-        checked = checkArgs(name, def.params, args);
+        checked = checkArgs(name, def.params, args, receiver);
       } catch (err) {
         return rejected(asError(err).message, 'common.asyncTask.notStarted');
       }
@@ -321,14 +346,15 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
         return [name, { ...base, error: base.error ?? problem, value }];
       }));
     },
-    async settle(timeoutMs) {
+    async settle(timeoutMs, instanceOnly = false) {
       let timer;
       const deadline = new Promise((r) => { timer = setTimeout(() => r(false), timeoutMs); });
       const drain = async () => {
         for (;;) {
           // Erst abgeben: ein anstehender Neustart (Microtask-Flush der Reaktivität) läuft vorher.
           await Promise.resolve();
-          const pending = Object.keys(live).filter((n) => defs[n].auto).map((n) => live[n].outcome);
+          const pending = Object.keys(live).filter(n => defs[n].auto && (!instanceOnly || defs[n].persists === 'instance'))
+            .map(n => live[n].outcome);
           if (pending.length === 0) return true;
           await Promise.all(pending);
         }
@@ -341,7 +367,7 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
     },
     release() {
       released = true;
-      for (const h of handles) reactivity.release(h);
+      for (const h of handles) reactivity?.release(h);
       handles.length = 0;
       for (const name of Object.keys(live)) {
         if (!live[name].wrote) { stop(name); continue; }
@@ -355,7 +381,11 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
 /**
  * @typedef {{ names: string[], isAuto: (name: string) => boolean, params: (name: string) => Record<string, object>,
  *   start: (name: string, args?: any, ownerSignal?: AbortSignal) => Promise<TaskOutcome>, cancel: (name: string) => boolean,
- *   noteWrite: () => void, blockedReason: (name: string) => string|null,
+ *   hasPersistentAuto: boolean,
+ *   forkAuto: (receiver: any, previous?: { slots: Record<string, TaskStatus>, errors: Record<string, string> }, persistentOnly?: boolean) =>
+ *     { slots: Record<string, TaskStatus>, errors: Record<string, string>, readStatus: AsyncTaskHost['readStatus'],
+ *       settle: (timeoutMs: number) => Promise<boolean>, release: () => void }|null,
+ *   refreshAuto: () => void, noteWrite: () => void, blockedReason: (name: string) => string|null,
  *   readStatus: () => Record<string, { running: boolean, progress: number|null, error: string|null, value?: any }>,
- *   settle: (timeoutMs: number) => Promise<boolean>, release: () => void }} AsyncTaskHost
+ *   settle: (timeoutMs: number, instanceOnly?: boolean) => Promise<boolean>, release: () => void }} AsyncTaskHost
  */

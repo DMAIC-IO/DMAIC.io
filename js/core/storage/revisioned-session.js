@@ -144,11 +144,16 @@ export class RevisionedSession {
     return { projectId, incarnation, base: cloneState(draft.base), local: cloneState(draft.local) };
   }
 
-  /** @param {StructureBase} structure @param {boolean} writable @param {boolean} [preserveDraft] */
-  publishStructure(structure, writable, preserveDraft = false) {
+  /** @param {StructureBase} structure @param {boolean} writable @param {boolean} [preserveDraft]
+   * @param {CurrentProject['instances']} [added]
+   */
+  publishStructure(structure, writable, preserveDraft = false, added) {
     if ((!preserveDraft && this.structureDraft?.viewed) || sameState(this.structureDraft?.local, structure.value)) this.structureDraft = null;
     const members = instanceModuleIds(structure.value.phases);
     const instances = new Map([...this.confirmed.instances].filter(([id]) => members.has(id)));
+    for (const [id, state] of added ?? []) {
+      if (members.has(id) && !instances.has(id)) instances.set(id, cloneState(state));
+    }
     this.accept({ ...this.confirmed, structure, writable, instances });
   }
 
@@ -252,6 +257,10 @@ export class RevisionedSession {
       const { request } = batch;
       const receipt = recovering
         ? await this.adapter.readCommitOutcome(request.projectId, request.incarnation, request.operationId) : null;
+      if (receipt === undefined) {
+        this.failing = true;
+        return;
+      }
       const outcome = receipt ?? await this.adapter.commitProject(request);
       if (!await this._settle(batch, outcome, recovering, retriedView, interactive)) return;
     }

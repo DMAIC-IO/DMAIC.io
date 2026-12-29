@@ -20,8 +20,15 @@ async function localFixture(writable = true) {
   const prefix = 'revisioned-test_' + uid() + '_';
   let abort = false;
   let held;
+  let openHeld;
   const a = new LocalAdapter(prefix, {
     async openDB() {
+      if (openHeld) {
+        const { opened, reply } = openHeld;
+        openHeld = undefined;
+        opened.release();
+        await reply.waiting;
+      }
       const db = await openDB();
       if (!abort && !held) return db;
       return {
@@ -69,6 +76,12 @@ async function localFixture(writable = true) {
   if (!writable) a.setProjectStatus(projectId, 'completed');
   return {
     a, b, projectId, instanceIds, abortNext: () => { abort = true; },
+    holdNextDatabaseOpen() {
+      const opened = barrier();
+      const reply = barrier();
+      openHeld = { opened, reply };
+      return { opened: opened.waiting, release: reply.release };
+    },
     holdNextReply() {
       const persisted = barrier();
       const reply = barrier();
@@ -398,6 +411,21 @@ for (const [name, fixture] of [['local IDB', localFixture], ['simulated external
 }
 
 suite('Revisioned adapter timeout — local IDB', () => {
+  test('revocation while IndexedDB opens prevents transaction submission', async () => {
+    const { a, b, projectId, instanceIds: [id], holdNextDatabaseOpen } = await localFixture();
+    const base = await a.readRevisionedProject(projectId);
+    const edit = request(base, [change(base, id, { n: 1 })]);
+    const gate = holdNextDatabaseOpen();
+    let allowed = true;
+    const pending = a.commitProject(edit, () => allowed ? null : 'cancelled');
+    await gate.opened;
+    allowed = false;
+    gate.release();
+    assertEqual((await pending).status, 'cancelled');
+    assertEqual(await b.readCommitOutcome(projectId, base.incarnation, edit.operationId), null);
+    assertEqual((await b.readRevisionedProject(projectId)).instances.get(id).value.n, 0);
+  });
+
   test('returns unconfirmed when the IDB terminal event is withheld and reads the durable receipt', async () => {
     const { a, b, projectId, instanceIds: [id], holdNextReply } = await localFixture();
     const base = await a.readRevisionedProject(projectId);

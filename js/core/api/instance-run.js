@@ -39,6 +39,7 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
   const loading = new Map();
   const dependencies = new Map();
   const additions = new Map();
+  const views = new Map();
   const structuralEvents = [];
   const events = [];
   const afterPublication = new Map();
@@ -79,9 +80,12 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
     return instanceModuleIds(state.get('phases') ?? {}).get(id);
   }
 
+  const captureInputs = host?.flushAgentInput
+    ? ids => { for (const id of ids) host.flushAgentInput(id, true); } : undefined;
+
   async function synchronize(instanceIds) {
     assertCurrent();
-    const snapshot = await stateManager.synchronizeAgentProject(projectId, instanceIds, assertCurrent);
+    const snapshot = await stateManager.synchronizeAgentProject(projectId, instanceIds, assertCurrent, captureInputs);
     assertCurrent();
     if (snapshot.status === 'missing') throw failure('scope_changed');
     return snapshot;
@@ -145,7 +149,7 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
       const parent = parts.slice(0, -1).reduce((item, part) => item[part], parts.length ? structure.value[key] : structure.value);
       parent[parts.at(-1) ?? key] = value;
     },
-    getProjectCycle: () => stateManager.getProjectCycle(),
+    getProjectCycle: () => state.get('projectMeta.cycle') ?? stateManager.getProjectCycle(),
     getActiveProjectId: () => projectId,
     isCompleted: () => stateManager.isCompleted(),
     getModuleState: (id) => targets.get(id)?.model?.toJSON() ?? additions.get(id) ?? null,
@@ -197,7 +201,8 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
     // write still prepares the dependency as an explicit target.
     const value = created ? additions.get(id) ?? null : base.value;
     const loaded = instances.loadRunModelSync(id, moduleId, value, bus);
-    const dependency = { ...loaded, base };
+    const record = instances.getRunModelRecord(id);
+    const dependency = { ...loaded, base, record, liveWrites: record?.model.$contentWrites };
     dependencies.set(id, dependency);
     return dependency;
   }
@@ -272,7 +277,27 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
     const target = await prepare(id);
     assertCurrent();
     if (!target.read) throw failure('unknown_instance', id);
-    return target.read(source, options);
+    const mountedStatus = host?.getAgentTaskStatus?.(id);
+    const preparedStatus = views.get(id)?.autoStatus;
+    const taskStatus = mountedStatus || preparedStatus ? { ...mountedStatus, ...preparedStatus } : undefined;
+    return target.read(source, options, taskStatus);
+  }
+
+  function viewState(id) {
+    if (!views.has(id)) views.set(id, { transient: new Map(), afterCommit: new Map() });
+    return views.get(id);
+  }
+
+  async function publishViews(accept) {
+    for (const [id, view] of views) {
+      if (!sameScope() || !moduleOf(id) || !accept(id)) continue;
+      for (const apply of view.afterCommit.values()) {
+        if (!sameScope() || !accept(id)) break;
+        try { await apply(); }
+        catch (error) { console.warn('[api] publish confirmed view failed', error); }
+      }
+      view.afterCommit.clear();
+    }
   }
 
   async function write(id, fn) {
@@ -293,6 +318,7 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
     localBus = null;
     targets.clear();
     dependencies.clear();
+    views.clear();
     afterPublication.clear();
     events.length = 0;
     structuralEvents.length = 0;
@@ -305,17 +331,38 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
     const changes = [];
     for (const [id, target] of targets) {
       if (!moduleOf(id)) continue;
-      host?.flushAgentInput?.(id);
       const after = target.model?.toJSON() ?? target.base.value;
       if (isAdded(id) || !sameState(target.before, after)) changes.push({ id, target, after });
     }
-    if (!structureChanged && !changes.length) {
+    const empty = !structureChanged && !changes.length;
+    /** @returns {CommitOutcome} */
+    const emptyReceipt = () => {
       return { status: 'committed', operationId, structureRevision: stateManager.getAgentStructure()?.revision,
         instanceRevisions: new Map(), instanceViews: new Map() };
-    }
+    };
+    if (empty && ![...views.values()].some(view => view.afterCommit.size)) return emptyReceipt();
     const bases = new Map([...dependencies, ...targets]);
-    if ([...bases].some(([id, target]) => !targetCurrent(id, target)) || !structureCurrent()) return { status: 'conflict' };
+    let guardError;
+    /** @type {import('../storage/storage-adapter.js').BeforeCommit} */
+    const beforeCommit = () => {
+      try {
+        assertCurrent();
+        for (const id of bases.keys()) host?.flushAgentInput?.(id);
+        assertCurrent();
+      } catch (err) {
+        if (err?.code !== 'scope_changed' && err?.code !== 'consent_denied') guardError = err;
+        return 'cancelled';
+      }
+      return structureCurrent() && [...bases].every(([id, target]) => targetCurrent(id, target)) ? null : 'conflict';
+    };
+    const refused = beforeCommit();
+    if (guardError) throw guardError;
+    if (refused) return { status: refused };
     if (stateManager.isCompleted()) return { status: 'read_only' };
+    if (empty) {
+      await publishViews(id => targetCurrent(id, bases.get(id)));
+      return emptyReceipt();
+    }
     if (structureChanged) structure.value.projectMeta.modified = new Date().toISOString();
     /** @type {CommitRequest} */
     const request = {
@@ -328,28 +375,29 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
         view: target.viewKeys?.length && after ? viewChanges(target.viewKeys, target.base.value, after) : undefined,
       })),
     };
-    const current = () => {
-      try {
-        assertCurrent();
-        for (const id of bases.keys()) host?.flushAgentInput?.(id);
-        return structureCurrent() && [...bases].every(([id, target]) => targetCurrent(id, target));
-      } catch {
-        return false;
-      }
-    };
     /** @param {CommitOutcome} outcome */
     const publish = async (outcome) => {
       if (!sameScope()) return;
       if (outcome.status !== 'committed') {
-        if (outcome.status !== 'unconfirmed') {
+        if (outcome.status !== 'unconfirmed' && outcome.status !== 'cancelled') {
           try { await synchronize(undefined); } catch { /* The outcome already explains the failure. */ }
         }
         return;
       }
+      const affected = [...bases.keys()].filter(id => stateManager.getConfirmedInstance(id));
+      if (captureInputs && affected.length) stateManager.captureAgentDraft(() => captureInputs(affected));
+      if (!sameScope()) return;
       const confirmedStructure = stateManager.getAgentStructure()?.revision;
       if (request.structure && confirmedStructure === request.structure.expectedRevision) {
+        // A Workspace that mounts the new member on the structure event must
+        // already see its confirmed state and revision.
+        const added = new Map([...outcome.instanceRevisions].filter(([id]) => isAdded(id))
+          .map(([id, revision]) => {
+            const change = request.instances.find(candidate => candidate.instanceId === id);
+            return [id, { revision, value: committedInstanceValue(change?.value ?? null, change?.view?.keys ?? [], outcome, id) }];
+          }));
         stateManager.publishRevisionedStructure({ projectId, incarnation, writable: !stateManager.isCompleted(),
-          preserveDraft: true, structure: { revision: outcome.structureRevision, value: request.structure.value } });
+          preserveDraft: true, added, structure: { revision: outcome.structureRevision, value: request.structure.value } });
       }
       const published = [];
       for (const { id, target, after } of changes) {
@@ -358,7 +406,6 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
         // receipt installs its membership in the session.
         const record = target.record ?? await instances.ensureModel(id).catch(() => null);
         if (!sameScope()) break;
-        if (record && target.record && record.model.$contentWrites !== target.liveWrites) host?.flushAgentInput?.(id, true);
         if (!target.record) target.record = record;
         const revision = outcome.instanceRevisions.get(id);
         const value = committedInstanceValue(after, target.viewKeys ?? [], outcome, id);
@@ -388,6 +435,13 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
           ? before.has(payload.instanceId) && !after.has(payload.instanceId) : after.has(payload.instanceId));
         host?.publishAgentStructure?.(effectiveEvents, sameScope);
       }
+      await publishViews(id => {
+        const change = changes.find(candidate => candidate.id === id);
+        if (!change) return targetCurrent(id, bases.get(id));
+        return published.includes(id) && !stateManager.getAgentDraft(id)
+          && stateManager.getConfirmedInstance(id)?.revision === outcome.instanceRevisions.get(id);
+      });
+      if (sameScope()) for (const id of affected) void stateManager.flushAgentDraft(id);
     };
 
     /** @param {CommitOutcome} receipt @param {boolean} [recovering] */
@@ -407,7 +461,7 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
             });
           if (moved) {
             await stateManager.synchronizeAgentProject(projectId, request.structure ? undefined : ids,
-              () => { if (!sameScope()) throw failure('scope_changed'); });
+              () => { if (!sameScope()) throw failure('scope_changed'); }, captureInputs);
           }
         }
         await publish(receipt);
@@ -419,21 +473,22 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
     /** @type {CommitOutcome} */
     let outcome;
     assertCurrent();
-    try { outcome = await stateManager.commitProject(request); }
+    try { outcome = await stateManager.commitProject(request, beforeCommit); }
     catch { outcome = { status: 'unconfirmed' }; }
+    if (outcome.status === 'cancelled' && guardError) throw guardError;
     const recovering = outcome.status === 'unconfirmed';
     if (recovering) {
       try {
         outcome = await stateManager.readCommitOutcome(projectId, incarnation, operationId) ?? outcome;
       } catch { /* The storage recovery path will check again. */ }
     }
-    if (outcome.status === 'unconfirmed') stateManager.recoverAgentCommit(request, receipt => confirm(receipt, true), current);
+    if (outcome.status === 'unconfirmed') stateManager.recoverAgentCommit(request, receipt => confirm(receipt, true), beforeCommit);
     else await confirm(outcome, recovering);
     return outcome;
   }
 
   return {
-    state, source, read, write, readStructure, changeStructure, prepareStructure, prepare,
+    state, source, read, write, readStructure, changeStructure, prepareStructure, prepare, viewState,
     isCurrent: sameScope, isNew: isAdded, assertScope: assertCurrent,
     noteStructureEvent: (name, payload) => structuralEvents.push({ name, payload }),
     readBase(id, receipt) {

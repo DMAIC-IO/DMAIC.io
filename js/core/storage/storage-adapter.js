@@ -24,7 +24,8 @@ import { writeAll } from './local-store.js';
  * @typedef {Map<string, ExpectedProject>} ExpectedProjects
  * @typedef {{ id: string, doc: Partial<ProjectDoc>, entry?: ProjectEntry, renewLocalBinding?: boolean }} ProjectReplacement
  * @typedef {{ projectId: string, instanceIds?: string[], structureChanged: boolean }} StoreNotice
- * @typedef {CommittedProject | { status: 'conflict', aborted?: true } | { status: 'missing'|'read_only'|'unconfirmed' }} CommitOutcome
+ * @typedef {() => 'cancelled'|'conflict'|null} BeforeCommit
+ * @typedef {CommittedProject | { status: 'conflict', aborted?: true } | { status: 'missing'|'read_only'|'unconfirmed'|'cancelled' }} CommitOutcome
  */
 
 /**
@@ -100,16 +101,18 @@ export class StorageAdapter {
    * Apply changes under the expected revisions and lifecycle of the project.
    * Retrying a confirmed operation ID returns its original receipt.
    * @param {CommitRequest} _request
+   * @param {BeforeCommit} [_beforeCommit] Recheck the caller and its local base after waiting for the Store.
    * @returns {Promise<CommitOutcome>}
    */
-  async commitProject(_request) { return NI('commitProject'); }
+  async commitProject(_request, _beforeCommit) { return NI('commitProject'); }
 
   /**
    * Retrieve a persisted receipt by the original project and operation IDs.
    * @param {string} _projectId
    * @param {string} _incarnation
    * @param {string} _operationId
-   * @returns {Promise<CommittedProject|null>}
+   * @returns {Promise<CommittedProject|null|undefined>} Null means an authoritative absence.
+   * Undefined means a submission is still in flight and absence is inconclusive.
    */
   async readCommitOutcome(_projectId, _incarnation, _operationId) { return NI('readCommitOutcome'); }
 

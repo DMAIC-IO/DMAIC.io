@@ -155,7 +155,7 @@ export class StateManager {
     this._knownStatus = 'active';
     /** @type {Map<string, { request: import('./storage/storage-adapter.js').CommitRequest,
      *   settled: (receipt: import('./storage/storage-adapter.js').CommitOutcome) => Promise<void>,
-     *   canResubmit: () => boolean, recovering?: boolean }>} */
+     *   beforeCommit: import('./storage/storage-adapter.js').BeforeCommit, recovering?: boolean }>} */
     this._agentReceipts = new Map();
     /** @type {{ unsaved: boolean, conflict: null|'changed'|'deleted', restorable: boolean }} last reported */
     this._storageStatus = { unsaved: false, conflict: null, restorable: false };
@@ -209,8 +209,10 @@ export class StateManager {
   /** @param {string} projectId @param {{ instanceIds?: string[] }} [options] */
   readRevisionedProject(projectId, options) { return this._adapter.readRevisionedProject(projectId, options); }
 
-  /** @param {import('./storage/storage-adapter.js').CommitRequest} request */
-  commitProject(request) { return this._adapter.commitProject(request); }
+  /** @param {import('./storage/storage-adapter.js').CommitRequest} request
+   * @param {import('./storage/storage-adapter.js').BeforeCommit} [beforeCommit]
+   */
+  commitProject(request, beforeCommit) { return this._adapter.commitProject(request, beforeCommit); }
 
   /** @param {string} projectId @param {string} incarnation @param {string} operationId */
   readCommitOutcome(projectId, incarnation, operationId) {
@@ -221,8 +223,9 @@ export class StateManager {
    * @param {string} projectId
    * @param {string[]|undefined} instanceIds
    * @param {() => void} assertScope
+   * @param {(instanceIds: string[]) => void} [captureInputs]
    */
-  async synchronizeAgentProject(projectId, instanceIds, assertScope) {
+  async synchronizeAgentProject(projectId, instanceIds, assertScope, captureInputs) {
     const session = this._revisioned;
     if (!session || session.projectId !== projectId) return { status: /** @type {const} */ ('missing') };
     let selection = instanceIds;
@@ -236,21 +239,35 @@ export class StateManager {
       if (snapshot.status === 'missing' || snapshot.incarnation !== session.incarnation) {
         return { status: /** @type {const} */ ('missing') };
       }
-      if (!selection) {
-        session.accept(snapshot);
-        return snapshot;
-      }
-      if (snapshot.structure.revision !== before.structure.revision) {
+      const structureChanged = snapshot.structure.revision !== before.structure.revision;
+      if (selection && structureChanged) {
         selection = undefined;
         continue;
       }
-      const instances = new Map(before.instances);
-      for (const id of selection) {
+      const instances = selection ? new Map(before.instances) : snapshot.instances;
+      if (selection) for (const id of selection) {
         if (snapshot.instances.has(id)) instances.set(id, snapshot.instances.get(id));
         else instances.delete(id);
       }
-      const current = { ...before, ...snapshot, instances };
+      const current = selection ? { ...before, ...snapshot, instances } : snapshot;
+      const affected = structureChanged || before.writable !== snapshot.writable ? [...before.instances.keys()]
+        : selection ?? [...before.instances.keys()].filter(id => {
+          const prior = before.instances.get(id);
+          const fresh = current.instances.get(id);
+          return prior?.revision !== fresh?.revision || !sameState(prior?.value ?? null, fresh?.value ?? null);
+        });
+      if (affected.length) {
+        // An input may have arrived after the read started. Give it its own
+        // draft generation before accepting anything that could refresh its view.
+        this.captureAgentDraft(() => {
+          if (captureInputs) captureInputs(affected);
+          else this.flushPendingWork();
+        });
+        assertScope();
+        if (session.confirmed !== before) continue;
+      }
       session.accept(current);
+      if (affected.length && session.hasDrafts) void session.flush(false);
       return current;
     }
   }
@@ -291,10 +308,10 @@ export class StateManager {
    * Retry the receipt of a submitted run through the existing storage notice.
    * @param {import('./storage/storage-adapter.js').CommitRequest} request
    * @param {(receipt: import('./storage/storage-adapter.js').CommitOutcome) => Promise<void>} settled
-   * @param {() => boolean} canResubmit
+   * @param {import('./storage/storage-adapter.js').BeforeCommit} beforeCommit
    */
-  recoverAgentCommit(request, settled, canResubmit) {
-    this._agentReceipts.set(request.operationId, { request, settled, canResubmit });
+  recoverAgentCommit(request, settled, beforeCommit) {
+    this._agentReceipts.set(request.operationId, { request, settled, beforeCommit });
     this._reportStorageStatus();
   }
 
@@ -303,11 +320,13 @@ export class StateManager {
     for (const [id, pending] of this._agentReceipts) {
       if (pending.recovering) continue;
       pending.recovering = true;
-      const { request, settled, canResubmit } = pending;
+      const { request, settled, beforeCommit } = pending;
       try {
-        const receipt = await this.readCommitOutcome(request.projectId, request.incarnation, id)
-          ?? (canResubmit() ? await this.commitProject(request) : null);
-        if (!receipt || receipt.status === 'unconfirmed') continue;
+        const known = await this.readCommitOutcome(request.projectId, request.incarnation, id);
+        if (known === undefined) continue;
+        const refused = known === null ? beforeCommit() : null;
+        const receipt = known ?? (refused ? { status: refused } : await this.commitProject(request, beforeCommit));
+        if (receipt.status === 'unconfirmed') continue;
         this._agentReceipts.delete(id);
         await settled(receipt);
       } catch {
@@ -342,11 +361,13 @@ export class StateManager {
     return this._revisioned?.projectId === projectId ? this._revisioned.structureIntent() : null;
   }
 
-  /** @param {{ projectId: string, incarnation: string, structure: CurrentProject['structure'], writable: boolean, preserveDraft?: boolean }} result */
-  publishRevisionedStructure({ projectId, incarnation, structure, writable, preserveDraft }) {
+  /** @param {{ projectId: string, incarnation: string, structure: CurrentProject['structure'], writable: boolean,
+   *   preserveDraft?: boolean, added?: CurrentProject['instances'] }} result
+   */
+  publishRevisionedStructure({ projectId, incarnation, structure, writable, preserveDraft, added }) {
     const session = this._revisioned;
     if (session?.projectId !== projectId || session.incarnation !== incarnation || session.lifecycleConflict) return false;
-    session.publishStructure(cloneState(structure), writable, preserveDraft);
+    session.publishStructure(cloneState(structure), writable, preserveDraft, added);
     return true;
   }
 

@@ -37,9 +37,10 @@ export function revisionedProjectDoc(snapshot) {
  * @param {(tx: IDBTransaction) => Promise<T>} work
  * @param {number} limit
  * @param {boolean} abortOnTimeout roll back an unanswered lifecycle transaction
+ * @param {() => void} [beforeTransaction]
  * @returns {Promise<T>}
  */
-async function transact(open, mode, work, limit, abortOnTimeout) {
+async function transact(open, mode, work, limit, abortOnTimeout, beforeTransaction) {
   let timer;
   /** @type {IDBTransaction|undefined} */
   let tx;
@@ -55,6 +56,7 @@ async function transact(open, mode, work, limit, abortOnTimeout) {
   });
   const result = open().then(db => {
     if (expired) throw new DOMException('IndexedDB opened too late', 'TimeoutError');
+    beforeTransaction?.();
     tx = db.transaction(REVISIONED_STORES, mode);
     return new Promise((resolve, reject) => {
       let value;
@@ -170,13 +172,19 @@ export function createRevisionedStore(open, namespace, limit = () => ANSWER_LIMI
      * Check preconditions, write all requested changes, and store the receipt
      * in one transaction covering the same stores as the read.
      * @param {CommitRequest} request
+     * @param {import('./storage-adapter.js').BeforeCommit} [beforeCommit]
      * @returns {Promise<CommitOutcome>}
      */
-    async commit(request) {
+    async commit(request, beforeCommit) {
+      let refused;
       try {
-        return await run('readwrite', tx => /** @type {Promise<CommitOutcome>} */ (
-          new Promise(resolve => commitInTransaction(tx, namespace, request, resolve))));
+        return await transact(open, 'readwrite', tx => /** @type {Promise<CommitOutcome>} */ (
+          new Promise(resolve => commitInTransaction(tx, namespace, request, resolve, beforeCommit))), limit(), false, () => {
+          refused = beforeCommit?.();
+          if (refused) throw new DOMException('Submission no longer authorized', 'AbortError');
+        });
       } catch (error) {
+        if (refused) return { status: refused };
         return error?.name === 'AbortError' ? { status: 'conflict', aborted: true } : { status: 'unconfirmed' };
       }
     },
@@ -425,8 +433,9 @@ function onRead(request, callback) { request.onsuccess = () => callback(request.
  * @param {string} namespace
  * @param {CommitRequest} request
  * @param {(result: CommitOutcome) => void} settled
+ * @param {import('./storage-adapter.js').BeforeCommit} [beforeCommit]
  */
-function commitInTransaction(tx, namespace, request, settled) {
+function commitInTransaction(tx, namespace, request, settled, beforeCommit) {
   const key = [namespace, request.projectId];
   const receiptKey = [...key, request.incarnation, request.operationId];
   const receiptStore = tx.objectStore(receipts);
@@ -443,7 +452,10 @@ function commitInTransaction(tx, namespace, request, settled) {
       const previous = new Map();
       const ids = new Set([...(request.expectedInstances?.keys() ?? []), ...request.instances.map(change => change.instanceId)]);
       let remaining = ids.size;
-      const write = () => settled(writeCommit(tx, receiptStore, key, receiptKey, project, request, previous));
+      const write = () => {
+        const refused = beforeCommit?.();
+        settled(refused ? { status: refused } : writeCommit(tx, receiptStore, key, receiptKey, project, request, previous));
+      };
       for (const instanceId of ids) {
         onRead(store.get([...key, instanceId]), record => {
           previous.set(instanceId, record);

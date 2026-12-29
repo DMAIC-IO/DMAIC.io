@@ -145,7 +145,7 @@ export function setup({ states = {}, completed = false, modules = {}, live, work
 }
 
 /** Shared Store fixture with explicit ordering of reads and commits. */
-export async function makeRevisionedInstances({ module = targetModule(), workspace = makeWorkspace() } = {}) {
+export async function makeRevisionedInstances({ module = targetModule(), moduleId = 'sipoc', workspace = makeWorkspace(), states } = {}) {
   const prefix = `test-instance-run-${uid()}_`;
   const projectId = uid();
   const adapter = new RevisionedLocalAdapter(prefix);
@@ -155,13 +155,13 @@ export async function makeRevisionedInstances({ module = targetModule(), workspa
     id: projectId, name: 'Run fixture', status: 'active', created: '', modified: '',
   }, doc: {
     projectMeta: { name: 'Run fixture', cycle: 'dmaic' },
-    phases: { define: PHASES().define },
-    moduleStates: { d1: makeValue(1), d2: makeValue(2) },
+    phases: { define: PHASES().define.map(record => ({ ...record, moduleId })) },
+    moduleStates: states ?? { d1: makeValue(1), d2: makeValue(2) },
   } }]);
   const moduleRegistry = new ModuleRegistry();
-  moduleRegistry.register({ id: 'sipoc', phase: 'define', cycles: { dmaic: { phase: 'define' } },
+  moduleRegistry.register({ id: moduleId, phase: 'define', cycles: { dmaic: { phase: 'define' } },
     load: async () => ({ default: module }) });
-  await moduleRegistry.loadModule('sipoc');
+  await moduleRegistry.loadModule(moduleId);
   const bus = makeBus();
   // Delay invalidation so the test controls the interleaving with the Store.
   adapter.subscribe = () => () => {};

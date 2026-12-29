@@ -48,6 +48,14 @@ export function createOps(deps) {
     withModel: async (id, fn) => fn((await instanceRun.prepare(id)).model),
   } : instancesService;
 
+  function writeModel(instanceId, moduleId, reenter, invoke) {
+    return instanceRun.write(instanceId, async (model, source) => {
+      const result = invoke(model, source);
+      await host.settleAgentModel?.({ instanceId, moduleId, model, source, instanceRun, reenter });
+      return result;
+    });
+  }
+
   return {
     ...createTableStateOps({ stateManager, moduleRegistry, moduleResources: deps.moduleResources, instances: tableInstances, i18n, host }),
 
@@ -198,7 +206,8 @@ export function createOps(deps) {
       const instances = buildInstanceList({ stateManager, i18n });
       if (instanceRun) {
         const phase = findInstancePhase(stateManager, action.instance);
-        if (phase && instanceRun.isNew(action.instance)) {
+        if (!phase) return unknownInstanceError(t, instances, action.instance);
+        if (instanceRun.isNew(action.instance)) {
           const { module } = instances.find(item => item.id === action.instance);
           instanceRun.noteStructureEvent('module:activated', { instanceId: action.instance });
           return { instanceId: action.instance, module, phase };
@@ -266,7 +275,7 @@ export function createOps(deps) {
           } else {
             requireForm('args', args, args.length <= 1, `one command object for ${action.method}`);
             const invoke = (model, source) => invokeValidatedCommand(model, action, source, assertDispatch);
-            if (instanceRun) value = await instanceRun.write(action.instance, invoke);
+            if (instanceRun) value = await writeModel(action.instance, found.module, reenter, invoke);
             else ({ result: value } = await instancesService.write(action.instance, invoke, assertDispatch));
           }
           return callResult(action, value);
@@ -310,7 +319,7 @@ export function createOps(deps) {
       }
     },
 
-    'instance.set': async (action, { assertDispatch } = {}) => {
+    'instance.set': async (action, { assertDispatch, reenter } = {}) => {
       const instances = buildInstanceList({ stateManager, i18n });
       const found = instances.find(i => i.id === action.instance);
       if (!found) return unknownInstanceError(t, instances, action.instance);
@@ -336,7 +345,7 @@ export function createOps(deps) {
           assertDispatch?.();
           return setFields(model, action.values);
         };
-        const values = instanceRun ? await instanceRun.write(action.instance, set)
+        const values = instanceRun ? await writeModel(action.instance, found.module, reenter, set)
           : (await instancesService.write(action.instance, set, assertDispatch)).result;
         return { instanceId: action.instance, values };
       } catch (err) {

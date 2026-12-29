@@ -26,7 +26,7 @@ import { stripPaths } from './view-fields.js';
 
 /**
  * @typedef {{ model: any, viewKeys: string[], mode: 'snapshot'|'inverse'|null,
- *   read: (source: import('./source-reader.js').Source, options?: object) => object }} RunModel
+ *   read: (source: import('./source-reader.js').Source, options?: object, taskStatus?: object) => object }} RunModel
  * @typedef {{ instanceId: string, moduleId: string, phase: string, title: string }} InstanceInfo
  */
 /**
@@ -49,6 +49,7 @@ import { stripPaths } from './view-fields.js';
  *   runPublished: (callback?: (bus: any) => void) => void,
  *   isRunModuleLoaded: (moduleId: string) => boolean,
  *   emitRunEvent: (name: string, payload: any) => void,
+ *   getRunModelRecord: (id: string) => import('./instance-models.js').InstanceModel|null,
  *   hasRunModel: (instanceId: string, record: object) => boolean,
  *   withModel: (instanceId: string, fn: (model: any) => any) => Promise<any>,
  * }} InstancesService
@@ -377,7 +378,7 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
     const viewKeys = viewFieldsOf(mod);
     return {
       model, viewKeys, mode: mod.historyOptions?.mode ?? null,
-      read: (source, options) => redacted(redact, stripPaths(mod.readDetached(model, source, options, i18n), viewKeys)),
+      read: (source, options, taskStatus) => redacted(redact, stripPaths(mod.readDetached(model, source, options, i18n, taskStatus), viewKeys)),
     };
   }
 
@@ -401,6 +402,7 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
     runPublished: (callback) => callback?.(eventBus),
     isRunModuleLoaded: (id) => Boolean(moduleRegistry.getLoaded(id)),
     emitRunEvent: (name, payload) => eventBus?.emit?.(name, payload),
+    getRunModelRecord: models.get,
     hasRunModel: (id, record) => models.get(id) === record,
     ensureModel, releaseModel: models.release, publishCommitted: models.publishCommitted,
     hasModel: (id) => Boolean(models.get(id)), pruneModels: models.prune,

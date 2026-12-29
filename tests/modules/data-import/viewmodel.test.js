@@ -8,6 +8,9 @@
 import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../../test-utils.js';
 import Alpine from '../../../vendor/alpinejs/csp.js';
 import mod from '../../../js/modules/data-import/viewmodel/viewmodel.js';
+import { createApiHost } from '../../../js/ui/api-host.js';
+import { createApiRuntime } from '../../../js/core/api/api-runtime.js';
+import { makeRevisionedInstances } from '../../helpers/instances-setup.js';
 import { setFields } from '../../../js/core/model.js';
 import { uid } from '../../../js/core/uid.js';
 import { buildInitialWorksheetState } from '../../../js/core/worksheet-sheets.js';
@@ -140,6 +143,47 @@ suite('data-import: Viewmodel im Browser', () => {
     assertEqual(read.file.source, 'text');
     assertEqual(read.file.formatId, 'csv');
     assertDeepEqual(read.activeParams, ['options.csv.preset', 'options.csv.delimiter', 'options.csv.hasHeader', 'options.csv.skipRows']);
+  });
+
+  test('a prepared import runs its parser without replacing the mounted preview', async () => {
+    const h = await mount();
+    const vm = h.vm();
+    await h.run('importText', { text: CSV, format: 'csv' });
+    const model = mod.loadDetached(vm.model.toJSON(), { instanceId: 'di-1' });
+    const host = createApiHost({});
+    const instanceRun = { assertScope() {}, isNew: () => false };
+    const out = await host.withAgentViewmodel(vm, { model, instanceRun, instanceId: 'di-1', moduleId: ID },
+      async prepared => {
+        const task = await prepared._asyncTaskHost.start('importText', { text: 'X\n9\n', format: 'csv' });
+        return { task, columns: prepared.parse?.sheets[0]?.columns };
+      });
+    assertDeepEqual(out.task.value, { sheets: 1 });
+    assertDeepEqual(out.columns, [{ name: 'X', type: 'numeric' }]);
+    assertDeepEqual(vm.parse.sheets[0].columns, [{ name: 'A', type: 'numeric' }, { name: 'B', type: 'numeric' }]);
+  });
+
+  test('public revisioned read uses the mounted parser status and the prepared model projection', async () => {
+    const h = await mount();
+    await h.run('importText', { text: CSV, format: 'csv' });
+    const vm = h.vm();
+    const workspace = { getLiveViewmodel: () => vm, isPending: () => false };
+    const model = vm.model.toJSON();
+    const made = await makeRevisionedInstances({ module: mod, moduleId: ID, workspace,
+      states: { d1: { ...model, activeSheet: 9 } } });
+    const apiHost = createApiHost({ workspace });
+    const runtime = createApiRuntime({
+      ...made, i18n: { t: key => key, getLanguage: () => 'de', tf: () => tf },
+      getHelp: async () => null, appVersion: '1.2.3',
+      registry: { [ID]: { available: true, schema: true, actions: {}, fields: {} } },
+      consent: { ensure: async () => ({ ok: true }) },
+      host: { isCompleted: () => false, isMounted: () => false, getAgentTaskStatus: apiHost.getAgentTaskStatus },
+    });
+    const out = await runtime.interact([{ op: 'instance.call', instance: 'd1', method: 'read' }]);
+    assertEqual(out.ok, true, JSON.stringify(out));
+    const projection = out.results[0].result.value;
+    assertEqual(projection.activeSheet, 9);
+    assertDeepEqual(projection.asyncTasks.parse.value, vm.read().asyncTasks.parse.value);
+    assertEqual(vm.model.activeSheet, 0);
   });
 
   test('ein leerer Text ergibt null und einen Fehler unter asyncTasks.parse.error', async () => {

@@ -140,8 +140,9 @@ const tasksView = (ctx) => {
     sourceInput() {
       const m = this.model;
       const ref = m.sourceWorksheet;
-      const sd = sourceData(ctx.source, ref, m.factors, m.responses);
-      const sheetRowCount = readSheet(ctx.source, ref)?.rowCount ?? 0;
+      const src = this._ui?.source ?? ctx.source;
+      const sd = sourceData(src, ref, m.factors, m.responses);
+      const sheetRowCount = readSheet(src, ref)?.rowCount ?? 0;
       if (!sd.ok) {
         return { codedMatrix: [], actualRows: [], responseValues: m.responses.map(() => []), rowCount: 0, sheetRowCount };
       }
@@ -158,7 +159,7 @@ const tasksView = (ctx) => {
      * @param {{ instanceId: string, sheetId: string }|null} ref
      * @returns {any}
      */
-    sheetOf(ref) { return ref ? readSheet(ctx.source, { instanceId: ref.instanceId, sheetId: ref.sheetId }) : null; },
+    sheetOf(ref) { return ref ? readSheet(this._ui?.source ?? ctx.source, { instanceId: ref.instanceId, sheetId: ref.sheetId }) : null; },
     /**
      * The worksheet instance still exists. Asks the project, not the
      * worksheet reader: before the worksheet code is loaded every read is
@@ -167,7 +168,7 @@ const tasksView = (ctx) => {
      * @param {string} instanceId @returns {boolean}
      */
     hasWorksheet(instanceId) {
-      return (ctx.instances?.list({ modules: ['worksheet'] }) ?? []).some((i) => i.instanceId === instanceId);
+      return ((this._ui?.services.instances ?? ctx.instances)?.list({ modules: ['worksheet'] }) ?? []).some((i) => i.instanceId === instanceId);
     },
     /** Column names of a new datasheet, in the app language. */
     get columnNames() {
@@ -205,7 +206,7 @@ const tasksView = (ctx) => {
      */
     amendBinding(values) {
       const run = () => { this.writeBinding(values); };
-      if (ctx.history) ctx.history.amend(run);
+      if (ctx.history && !this._ui?.agentTransient) ctx.history.amend(run);
       else run();
     },
   };
@@ -220,6 +221,7 @@ export default createModule({
   asyncTasks: {
     generate: asyncTask({
       auto: true,
+      persists: 'instance',
       async run(_args, { signal }) {
         // State before the first await: the configuration (through pending) and the source rows.
         const pending = this.pending;
@@ -383,6 +385,7 @@ export default createModule({
     }),
     syncResponses: asyncTask({
       auto: true,
+      persists: 'project',
       async run(_args, { signal }) {
         // State before the first await: the binding, its state and the responses.
         const staleness = this.staleness;

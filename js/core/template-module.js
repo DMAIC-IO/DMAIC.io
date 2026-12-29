@@ -706,14 +706,15 @@ export function createModule(base) {
      * @param {import('./source-reader.js').Source} src Leser fremder Instanzen (wie eingehängt)
      * @param {object} [options] `{ fields?, rows? }`
      * @param {{ tf: (prefix: string) => Function }} [i18n] Übersetzer; ohne ihn bekommen Ableitungen kein `t`
+     * @param {object} [taskStatus] current public task status of an existing host
      * @returns {object}
      * @throws {Error} ohne Schema-Model oder wenn `options.rows` kaputt ist
      */
-    readDetached(model, src, options, i18n) {
+    readDetached(model, src, options, i18n, taskStatus) {
       if (!apiEntry) throw new Error(`createModule(${id}): readDetached needs a defineModel Model`);
       if (ownRead) return ownRead(model, options);
       return assembleRead(apiEntry, model, options, evaluateDerived(model, src, undefined, i18n ? i18n.tf(i18nKey) : undefined), derivedBulk,
-        taskNames.length > 0 ? idleTaskStatus(taskDefs) : undefined);
+        taskNames.length > 0 ? taskStatus ?? idleTaskStatus(taskDefs) : undefined);
     },
     // Methode, nicht Pfeil: die neue Form braucht die aktive Sprache der Instanz.
     // hasModuleHelp/hasModuleReferences: einmal beim Erzeugen ausgewertet. Das
@@ -1029,7 +1030,7 @@ export function createModule(base) {
                 defs: taskDefs,
                 vm,
                 reactivity: { effect: (fn) => alpine().effect(fn), release: (h) => alpine().release(h) },
-                checkArgs: (name, params, args) => checkParams(name, params, args, vm.model),
+                checkArgs: (name, params, args, receiver = vm) => checkParams(name, params, args, receiver.model),
                 notify: (message) => context.notify?.(message, 'error'),
                 errorText,
               });

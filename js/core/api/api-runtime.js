@@ -179,7 +179,7 @@ export function createApiRuntime(deps) {
     if (outcome.status === 'read_only') {
       return { ...base, error: ERRORS.PROJECT_COMPLETED, message: i18n.t('app.projectReadOnly'), rolledBack: true };
     }
-    if (outcome.status === 'missing') return { ...localDenied(), results, rolledBack: true };
+    if (outcome.status === 'missing' || outcome.status === 'cancelled') return { ...localDenied(), results, rolledBack: true };
     const detail = outcome.error?.message ?? i18n.t('app.storage.notSaved');
     return { ...base, error: ERRORS.FLUSH_FAILED, message: i18n.t('api.errors.flushFailed', { detail }),
       ...(outcome.status === 'unconfirmed' ? {} : { rolledBack: true }) };
@@ -265,20 +265,20 @@ export function createApiRuntime(deps) {
   }
 
   /** Die Antwort auf `interact()` ohne Parameter. */
-  async function describeSurface() {
+  async function describeSurface(state = stateManager) {
     return {
       ok: true,
       contract: CONTRACT_VERSION,
       appVersion,
       language: i18n.getLanguage(),
-      cycle: stateManager.getProjectCycle(),
+      cycle: state.getProjectCycle(),
       // Der eine API-Briefing (api-briefing-text.js), nur hier ausgeliefert.
       briefing: await briefingText(),
       // Die Daten des früheren `usage`; die Prosa dazu steht nur im Briefing.
       ops: opShapes(),
       errors: Object.values(ERRORS),
       catalog: buildCatalog({ moduleRegistry, i18n, registry: entries.view() }),
-      instances: buildInstanceList({ stateManager, i18n }),
+      instances: buildInstanceList({ stateManager: state, i18n }),
       view: host.getCurrentView(),
     };
   }
@@ -593,14 +593,14 @@ export function createApiRuntime(deps) {
     }
 
     if (input === undefined || input === null) {
-      const surface = await describeSurface();
-      // Die Beschreibung zeigt die Instanzliste — ein Lesen der Struktur.
-      if (!authorized()) return localDenied();
       if (instanceRun) {
         await instanceRun.readStructure();
         assertDispatch();
-        revisions?.markConfirmedStructure(instanceRun.structureBase());
-      } else revisions?.markStructure();
+      }
+      const surface = await describeSurface(state);
+      if (!authorized()) return localDenied();
+      if (instanceRun) revisions?.markConfirmedStructure(instanceRun.structureBase());
+      else revisions?.markStructure();
       return surface;
     }
 
@@ -786,7 +786,9 @@ export function createApiRuntime(deps) {
       results.push({ ok: true, id: action.id ?? null, result: outcome });
       if (action.id !== undefined) byId.set(action.id, outcome);
       if (taskCancelled) {
-        if (instanceRun.hasPreparedDelta()) return { ok: false, contract: CONTRACT_VERSION, results, rolledBack: true };
+        if (results.length < checked.actions.length || instanceRun.hasPreparedDelta()) {
+          return { ok: false, contract: CONTRACT_VERSION, results, rolledBack: true };
+        }
         return { ok: true, contract: CONTRACT_VERSION, results };
       }
       if (instanceRun) recordRunRead(run, action.op, resolved.value, outcome, revisions);
@@ -798,7 +800,7 @@ export function createApiRuntime(deps) {
     // Lauf, einmal. Ein gescheiterter innerer Stapel lässt die äußere Aktion
     // scheitern (`interactAsModule`), zurückgenommen wird er also sicher.
     if (inline) {
-      if (!authorized()) return localDenied();
+      if (!authorized()) return instanceRun ? { ...localDenied(), results, rolledBack: true } : localDenied();
       return allOk
         ? { ok: true, contract: CONTRACT_VERSION, results }
         : { ok: false, contract: CONTRACT_VERSION, results, rolledBack: true };
@@ -814,18 +816,19 @@ export function createApiRuntime(deps) {
     const toast = (ids) => { if (!(caller && (caller.instanceId === null || caller.quiet))) notifyBackground(ids, report); };
 
     if (instanceRun) {
-      if (!authorized()) return localDenied();
+      if (!authorized()) return { ...localDenied(), results, rolledBack: true };
       if (!allOk) return { ok: false, contract: CONTRACT_VERSION, results, rolledBack: true };
       let receipt;
       try {
         receipt = await instanceRun.commit();
         run.submitted = receipt.status === 'unconfirmed';
       } catch (error) {
-        if (!authorized()) return localDenied();
+        if (!authorized()) return { ...localDenied(), results, rolledBack: true };
         return finishUnsuccessfulRun({ status: 'failed', error }, results);
       }
       if (!authorized()) {
-        return receipt.status === 'unconfirmed' ? finishUnsuccessfulRun(receipt, results) : localDenied();
+        return receipt.status === 'unconfirmed' ? finishUnsuccessfulRun(receipt, results)
+          : { ...localDenied(), results, ...(receipt.status === 'committed' ? {} : { rolledBack: true }) };
       }
       if (receipt.status !== 'committed') return finishUnsuccessfulRun(receipt, results);
       publishRunReads(run, revisions, receipt);

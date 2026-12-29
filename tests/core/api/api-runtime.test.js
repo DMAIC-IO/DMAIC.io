@@ -818,7 +818,13 @@ suite('api runtime — Lesen vor Schreiben (stale_revision)', () => {
   });
 
   test('a provisional add supplies a later target and is visible in project.read inside the batch', async () => {
-    const { runtime, stateManager, projectId } = await revisionedRuntime();
+    const { runtime, stateManager, projectId, bus } = await revisionedRuntime();
+    let firstPublishedValue;
+    bus.on('state:remote-changed', ({ metaChanged }) => {
+      if (!metaChanged) return;
+      const added = stateManager.get('phases.define').find(item => !['d1', 'd2'].includes(item.instanceId));
+      if (added && firstPublishedValue === undefined) firstPublishedValue = stateManager.getModuleState(added.instanceId);
+    });
     const out = await runtime.interact([
       { op: 'project.read' },
       { id: 'added', op: 'module.add', module: 'sipoc', phase: 'define' },
@@ -827,6 +833,7 @@ suite('api runtime — Lesen vor Schreiben (stale_revision)', () => {
     ]);
     assertEqual(out.ok, true, JSON.stringify(out));
     const { instanceId } = out.results[1].result;
+    assertEqual(firstPublishedValue?.n, 15, 'a structural notification already exposes the confirmed instance contents');
     assertTrue(out.results[3].result.instances.some(item => item.id === instanceId));
     assertEqual((await stateManager.readRevisionedProject(projectId)).instances.get(instanceId).value.n, 15);
     assertEqual((await runtime.interact(setDoc(instanceId, 20))).ok, true);
@@ -847,6 +854,51 @@ suite('api runtime — Lesen vor Schreiben (stale_revision)', () => {
       assertEqual(stored.instances.size, 2);
     });
   }
+
+  test('parameterless discovery reads the structure that authorizes later actions', async () => {
+    const { runtime, stateManager, projectId, incarnation } = await revisionedRuntime();
+    const before = await stateManager.readRevisionedProject(projectId);
+    const value = structuredClone(before.structure.value);
+    value.phases.define = value.phases.define.filter(item => item.instanceId !== 'd2');
+    assertEqual((await stateManager.commitProject({ projectId, incarnation, operationId: 'discovery',
+      structure: { expectedRevision: before.structure.revision, value }, instances: [] })).status, 'committed');
+    const out = await runtime.interact();
+    assertEqual(out.instances.some(item => item.id === 'd2'), false);
+  });
+
+  test('opening a target removed earlier in the batch fails without navigating to it', async () => {
+    let opened = false;
+    const { runtime, stateManager, projectId } = await revisionedRuntime({ extraHost: {
+      openInstance: async (id) => { opened = true; return { instanceId: id }; },
+    } });
+    const out = await runtime.interact([
+      { op: 'project.read' }, { op: 'module.remove', instance: 'd1' }, { op: 'instance.open', instance: 'd1' },
+    ]);
+    assertEqual(out.results[2].error, 'unknown_instance');
+    assertEqual(out.rolledBack, true);
+    assertEqual(opened, false);
+    assertEqual((await stateManager.readRevisionedProject(projectId)).instances.has('d1'), true);
+  });
+
+  test('a cancelled task with an unapplied tail does not make the batch successful', async () => {
+    const module = targetModule();
+    module.apiEntry = schemaApiEntry(Doc, {}, { asyncTasks: { stop: { params: {} } } });
+    const made = await makeRevisionedInstances({ module });
+    const vm = { _asyncTaskHost: { start: async () => ({ status: 'cancelled' }) } };
+    const runtime = createApiRuntime({
+      ...made, i18n: I18N, getHelp: async () => null, appVersion: '1.2.3',
+      registry: { sipoc: { available: true, schema: true, actions: {}, fields: {} } },
+      consent: { ensure: async () => ({ ok: true }) },
+      host: { isCompleted: () => false, isMounted: () => false, getViewmodel: async () => vm,
+        withAgentViewmodel: async (_vm, _scope, invoke) => invoke(vm) },
+    });
+    const out = await runtime.interact([
+      read('d1'), { op: 'instance.call', instance: 'd1', method: 'stop', args: [{}] }, read('d2'),
+    ]);
+    assertEqual(out.ok, false, JSON.stringify(out));
+    assertEqual(out.results.length, 2);
+    assertDeepEqual(out.results[1].result.value, { cancelled: true });
+  });
 
   test('an unresolved receipt retains results and publishes once when storage confirms the same operation', async () => {
     const { runtime, instances, stateManager } = await revisionedRuntime();
@@ -876,6 +928,29 @@ suite('api runtime — Lesen vor Schreiben (stale_revision)', () => {
     await stateManager.retrySaving();
     assertEqual(record.model.n, 9);
     assertEqual(record.history.canUndo, true);
+    assertEqual(stateManager.getStorageStatus().unsaved, false);
+  });
+
+  test('late revocation does not claim rollback when the submitted outcome is ambiguous', async () => {
+    const { runtime, stateManager, projectId } = await revisionedRuntime();
+    let authorized = true;
+    const client = runtime.createLocalApiClient({ projectId, authorized: () => authorized });
+    await client.interact([read('d1')]);
+    const commit = stateManager.commitProject.bind(stateManager);
+    stateManager.commitProject = async (...args) => {
+      assertEqual((await commit(...args)).status, 'committed');
+      authorized = false;
+      return { status: 'unconfirmed' };
+    };
+    const receipt = stateManager.readCommitOutcome.bind(stateManager);
+    stateManager.readCommitOutcome = async () => undefined;
+    const out = await client.interact(setDoc('d1', 9));
+    assertEqual(out.error, 'flush_failed', JSON.stringify(out));
+    assertEqual(out.results[0].ok, true);
+    assertEqual(out.rolledBack, undefined);
+    stateManager.readCommitOutcome = receipt;
+    await stateManager.retrySaving();
+    assertEqual(stateManager.getModuleState('d1').n, 9);
     assertEqual(stateManager.getStorageStatus().unsaved, false);
   });
 

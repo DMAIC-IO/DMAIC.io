@@ -146,15 +146,15 @@ export default createModule({
   },
   /** @type {import('./state.types.js').DataImportViewFn} */
   view() {
-    /** @type {{ buffer: ArrayBuffer|null, error?: unknown }|null} Bytes der gewählten Quelle oder der Lesefehler */
-    let source = null;
-    /** @type {import('../../../core/parser/index.js').ParseResult|null} volles Ergebnis des letzten Laufs */
-    let parsed = null;
+    /** @type {{ source: { buffer: ArrayBuffer|null, error?: unknown }|null,
+     *   parsed: import('../../../core/parser/index.js').ParseResult|null }} */
+    const live = { source: null, parsed: null };
+    const stateOf = vm => vm._ui.agentTransient?.('data-import', () => ({ ...live })) ?? live;
     return {
       /** Die Quelle des Laufs `parse`. @returns {{ buffer: ArrayBuffer|null, error?: unknown }|null} */
-      sourceOf() { return source; },
+      sourceOf() { return stateOf(this).source; },
       /** Das volle Ergebnis des Laufs `parse` behalten. @param {any} next @returns {void} */
-      keepParsed(next) { parsed = next; },
+      keepParsed(next) { stateOf(this).parsed = next; },
       /**
        * Eine neue Quelle übernehmen: Beschreibung ins Model, erstes Blatt, keine Spalte als Text, Lauf neu.
        * @param {{ buffer: ArrayBuffer|null, error?: unknown }} next
@@ -162,10 +162,22 @@ export default createModule({
        * @returns {void}
        */
       loadSource(next, file) {
-        source = next;
-        parsed = null;
+        const state = stateOf(this);
+        state.source = next;
+        state.parsed = null;
         setFields(this.model, { file, activeSheet: 0, textColumns: [] });
-        this.state.sourceRev = this.state.sourceRev + 1;
+        if (state === live) {
+          this.state.sourceRev = this.state.sourceRev + 1;
+          return;
+        }
+        const original = live.source;
+        this._ui.afterAgentCommit('data-import', vm => {
+          if (live.source !== original) return;
+          live.source = state.source;
+          live.parsed = state.parsed;
+          vm.state.sourceRev = vm.state.sourceRev + 1;
+          return vm._asyncTaskHost.settle(SETTLE_MS);
+        });
       },
       /**
        * Eine gewählte oder abgelegte Datei einlesen.
@@ -213,7 +225,7 @@ export default createModule({
       get fileSizeText() { return this.model.file ? fmtBytes(this.model.file.size) : ''; },
 
       /** Die Blätter des letzten Laufs mit Werten; leer ohne Ergebnis. */
-      get sheets() { return this.parse && parsed ? parsed.sheets : []; },
+      get sheets() { return this.parse ? stateOf(this).parsed?.sheets ?? [] : []; },
       /** Nummer des gezeigten Blatts, -1 ohne Blätter. */
       get shownIndex() { return clampSheet(this.model.activeSheet, this.sheets.length); },
       /** Das gezeigte Blatt mit Werten, oder null. */
