@@ -15,6 +15,7 @@ import { describeElement } from '../core/context-help.js';
 import { findInstancePhase, duplicateInstance } from '../core/router/instance-ops.js';
 import { shortcutRegistry } from '../core/shortcut-registry.js';
 import { EXAMPLE_CHANNEL } from '../core/example-channel.js';
+import { createSessionEntry, createSessionStore } from '../core/session-state.js';
 
 /**
  * Obergrenze für `whenInstanceReady`. Großzügig: ein Einhängen lädt einen
@@ -127,6 +128,8 @@ export class Workspace {
     this._pending = new Map();
     /** @type {Set<string>} Instanzen, deren Stand ein Import im Speicher ersetzte (`_discardLiveStates`) */
     this._storeNewer = new Set();
+    /** What the views leave behind for their return; outlives `reset()`, not the page. */
+    this._sessions = createSessionStore();
     /** @type {object|null} router instance (set via setRouter) */
     this._router = null;
     /** @type {import('../core/instances.js').InstancesService|null} (set via setInstances) */
@@ -263,8 +266,13 @@ export class Workspace {
     this._mountGeneration = (this._mountGeneration ?? 0) + 1;
     this._resetting = true;
     for (const [, instance] of this._instances) {
-      try { await instance?.destroy?.(); } catch { /* ignore module destroy errors */ }
+      try {
+        instance?.captureScroll?.();
+        await instance?.destroy?.();
+      } catch { /* ignore module destroy errors */ }
     }
+    // An import replaced their states: what the views left belongs to the old ones.
+    for (const id of this._storeNewer ?? []) this._dropSession(id);
     this._instances.clear();
     this._containers.clear();
     this._pending.clear();
@@ -302,6 +310,9 @@ export class Workspace {
     const instances = this._stateManager.get(`phases.${phase}`) ?? [];
 
     this._tabsEl.replaceChildren();
+
+    // Once detached the elements have no scroll position any more.
+    this._instances.forEach((instance) => instance.captureScroll?.());
 
     // Detach ALL children from moduleArea (module containers + empty-state div)
     // without destroying them. replaceChildren() severs the parent-child link
@@ -1069,6 +1080,8 @@ export class Workspace {
 
     this._stateManager.set(`phases.${phase}`, items.filter(i => i.instanceId !== instanceId));
     this._stateManager.removeModuleState(instanceId);
+    // A later destroy() writes into an entry nobody finds any more.
+    this._dropSession(instanceId);
     onCommit?.();
 
     // At this point no cleanup may write as the owner of the old record.
@@ -1129,6 +1142,14 @@ export class Workspace {
     return true;
   }
 
+  /**
+   * Forget what the views of an instance of the shown project left behind.
+   * @param {string} instanceId
+   */
+  _dropSession(instanceId) {
+    this._sessions?.drop(this._builtFor, instanceId);
+  }
+
   _buildContext(instanceId, container, moduleId) {
     const i18n = this._i18n;
     const svc = this._instanceService;
@@ -1146,6 +1167,7 @@ export class Workspace {
     return {
       [EXAMPLE_CHANNEL]: exampleChannel,
       instanceId,
+      session: this._sessions?.of(this._builtFor, instanceId),
       instances: svc ? Object.freeze({ list: svc.list, read: svc.read, readSync: svc.readSync, interact }) : undefined,
       eventBus: this._eventBus,
       stateManager: this._stateManager,
@@ -1189,11 +1211,14 @@ export class Workspace {
     //    Map offers its SIPOC import to a fresh instance) is not covered by the
     //    two hooks above: its modal would survive the seed and block the page.
     //    Such modules check this flag and stay silent.
+    // It is about to get another state: what a view of the instance left is void.
+    this._dropSession(instanceId);
     const context = {
       ...this._buildContext(instanceId, container, moduleId),
       notify: () => {},
       dialog: { ...this._dialog, confirm: async () => true },
       detached: true,
+      session: createSessionEntry(),
       ...extraContext,
     };
     try {
@@ -1469,6 +1494,7 @@ export class Workspace {
       this._persistAllModuleStates();
     });
     this._eventBus.on('project:before-import', () => this._discardLiveStates());
+    this._eventBus.on('project:deleted', ({ projectId }) => this._sessions.dropProject(projectId));
     this._eventBus.on('state:remote-changed', ({ instanceIds, metaChanged }) => {
       for (const instanceId of instanceIds) {
         const inst = this._instances.get(instanceId);
