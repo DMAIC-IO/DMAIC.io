@@ -9,7 +9,7 @@ import { join } from 'node:path';
 
 const widgets = new Map([
   ['stats-table', defineWidget({ name: 'stats-table', props: { rows: list(object({ name: text() })), confLevel: number() } })],
-  ['pick', defineWidget({ name: 'pick', value: oneOf(['a', 'b']) })],
+  ['pick', defineWidget({ name: 'pick', value: oneOf(['a', 'b']), events: { 'row-selected': object({ id: text() }) } })],
   ['col', defineWidget({ name: 'col', value: columnRef(), forKind: 'columnRef' })],
 ]);
 const schema = { fields: { confLevel: number(), mode: oneOf(['a', 'b']), flag: boolean(), ref: columnRef() }, view: { showStats: boolean() } };
@@ -30,6 +30,32 @@ test('unbekanntes Widget, unbekannte und fehlende Eingabe, Wert ohne value', () 
     ['template: resources/view.html: x-widget="stats-table": Pflicht-Eingabe x-widget-conf-level fehlt']);
   assert.deepEqual(checkWidgetBindings(tpl('<div x-widget="stats-table" x-widget-rows="stats" x-widget-conf-level="model.confLevel" x-widget-value="model.mode"></div>'), ctx),
     ['template: resources/view.html: x-widget-value="model.mode": stats-table hat keinen Wert']);
+});
+
+test('Widget-Schema prüft Namen und Feldarten der lokalen Schnittstellen', () => {
+  assert.throws(() => defineWidget({ name: 'sipoc.summary.extra' }), /name must be kebab-case/);
+  assert.throws(() => defineWidget({ name: 'sipoc.summary', events: { rowSelected: text() } }), /events.rowSelected must be kebab-case/);
+  assert.throws(() => defineWidget({ name: 'sipoc.summary', events: { selected: list({ kind: 'bad' }) } }), /events.selected is not a field kind/);
+  assert.throws(() => defineWidget({ name: 'sipoc.summary', slots: { rowDetails: {} } }), /slots.rowDetails must be kebab-case/);
+  assert.throws(() => defineWidget({ name: 'sipoc.summary', slots: { details: { values: { row: false } } } }), /slots.details.values.row is not a field kind/);
+  for (const key of ['events', 'slots']) {
+    assert.throws(() => defineWidget({ name: 'sipoc.summary', api: { [key]: null } }), /is reserved/);
+  }
+  const widget = defineWidget({
+    name: 'sipoc.summary',
+    events: { 'row-selected': object({ id: text() }) },
+    slots: { details: { values: { id: text() } } },
+  });
+  assert.ok([widget.events, widget.events['row-selected'], widget.slots, widget.slots.details,
+    widget.slots.details.values].every(Object.isFrozen));
+});
+
+test('prüft deklarative Widget-Events auf dem Wirt, unabhängig von DOM-Events', () => {
+  const valid = '<div x-widget="pick" @widget-row-selected="select" x-on:widget-row-selected="select" @click="toggle"></div>';
+  assert.deepEqual(checkWidgetBindings(tpl(valid), ctx), []);
+  const invalid = '<div x-widget="pick" x-on:widget-unknown.once="select"></div>';
+  assert.deepEqual(checkWidgetBindings(tpl(invalid), ctx),
+    ['template: resources/view.html: x-on:widget-unknown.once="select": pick hat kein Event unknown']);
 });
 
 test('Feldart gegen Feldart', () => {

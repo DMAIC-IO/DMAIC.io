@@ -16,7 +16,7 @@
  * werfen nicht (Alpine initialisierte sonst die Geschwister nicht), sie
  * zeigen das Widget im Fehlerzustand und gehen per console.warn hinaus.
  */
-import { checkValue } from './model.js';
+import { checkValue, TILE_WIDGET_NAME } from './model.js';
 import { TableData } from './table-data.js';
 import { openChannel } from './value-channel.js';
 import { cloneTemplate } from './dom.js';
@@ -69,12 +69,9 @@ function cloneInput(Alpine, value, field) {
     try {
       if (Array.isArray(v)) return Array.from({ length: v.length }, (_, i) => bare(v[i], `${at}[${i}]`));
       if (Object.getPrototypeOf(v) === Object.prototype) {
-        const out = {};
-        for (const k of Object.keys(v)) {
-          const x = v[k];
-          if (x !== undefined) out[k] = bare(x, `${at}.${k}`);
-        }
-        return out;
+        return Object.fromEntries(Object.entries(v)
+          .filter(([, value]) => value !== undefined)
+          .map(([key, value]) => [key, bare(value, `${at}.${key}`)]));
       }
       return Alpine.raw(v);
     } finally { seen.delete(v); }
@@ -83,16 +80,33 @@ function cloneInput(Alpine, value, field) {
   try { return structuredClone(copy); } catch (err) { throw bad(field, Object.prototype.toString.call(copy), `plain data (${err.message})`); }
 }
 
+/** Nur Datenobjekte und Tabellen haben ausschließlich durch Einfrieren geschützte Eingabewerte. */
+function freezeProp(value, field) {
+  if (value === null || typeof value !== 'object') return value;
+  if (!Array.isArray(value) && Object.getPrototypeOf(value) !== Object.prototype && !(value instanceof TableData)) {
+    throw new Error(`invalid ${field}; allowed: plain data`);
+  }
+  for (const [key, child] of Object.entries(value)) freezeProp(child, `${field}.${key}`);
+  return Object.freeze(value);
+}
+
+/** Lesefassade mit Gettern, damit Alpine Änderungen im internen Objekt weiterhin verfolgt. */
+function readableProps(props, schema) {
+  return Object.freeze(Object.defineProperties({}, Object.fromEntries(
+    Object.keys(schema).map((name) => [name, { enumerable: true, get: () => props[name] }]),
+  )));
+}
+
 /**
  * Ein Widget an `el` einhängen. Auch von `x-field` für Widget-Feldarten benutzt.
  * @param {any} Alpine
  * @param {HTMLElement} el Wirtselement
  * @param {string} name
  * @param {{ schema: any, mount: Function, view?: Function, template?: string }|undefined} entry
- * @param {{ valuePath: string|null, channel?: import('./value-channel.js').ValueChannel, i18n: any, effect: Function, cleanup: Function }} opts `channel`: der schon geöffnete Wertkanal (von `x-field`)
+ * @param {{ valuePath: string|null, channel?: import('./value-channel.js').ValueChannel, i18n: any, effect: Function, cleanup: Function, host?: object, loadError?: string }} opts `channel`: der schon geöffnete Wertkanal (von `x-field`)
  * @returns {void}
  */
-export function mountWidget(Alpine, el, name, entry, { valuePath, channel, i18n, effect, cleanup }) {
+export function mountWidget(Alpine, el, name, entry, { valuePath, channel, i18n, effect, cleanup, host = Alpine.$data(el), loadError }) {
   const where = `x-widget="${name}"`;
   const root = document.createElement('div');
   root.className = 'widget-root';
@@ -102,12 +116,14 @@ export function mountWidget(Alpine, el, name, entry, { valuePath, channel, i18n,
     root.textContent = i18n.t('common.widget.bindError', { message });
     console.warn(`${where}: ${message}`);
   };
-  if (!entry) { fail(`unknown widget ${name}`); return; }
+  if (!entry) { fail(loadError ?? `unknown widget ${name}`); return; }
   if (!entry.schema) { fail(`widget ${name} has no schema`); return; }
   if (typeof entry.mount !== 'function') { fail(`widget ${name} has no mount function`); return; }
   const { schema } = entry;
-  const host = Alpine.$data(el);
-  const services = Alpine.raw(host._ui?.services ?? null);
+  const moduleWidget = TILE_WIDGET_NAME.test(name);
+  const services = moduleWidget
+    ? Object.freeze({ i18n: Object.freeze({ t: i18n.t.bind(i18n), getLanguage: i18n.getLanguage.bind(i18n) }) })
+    : Alpine.raw(host._ui?.services ?? null);
   if (!services) { fail('no services in scope (module or tile of the new form)'); return; }
 
   const bound = new Map();
@@ -135,12 +151,34 @@ export function mountWidget(Alpine, el, name, entry, { valuePath, channel, i18n,
   });
 
   const props = Alpine.reactive({});
+  const publicProps = moduleWidget ? readableProps(props, schema.props) : props;
   // Bewusst nicht reaktiv: sonst läse jeder Effekt über `showError` die Fehler der anderen Eingaben mit.
   const errors = {};
   const crashed = new Set();
   let mounted = false;
   let released = false;
-  const showError = () => root.classList.toggle('widget-root--error', Object.keys(errors).length > 0 || crashed.size > 0);
+  let eventError = false;
+  const showError = () => root.classList.toggle('widget-root--error', eventError || Object.keys(errors).length > 0 || crashed.size > 0);
+  const warnEvent = (message) => {
+    eventError = true;
+    showError();
+    console.warn(`${where}: ${message}`);
+    return false;
+  };
+  const emit = (event, detail) => {
+    if (!alive || released) return false;
+    const events = schema.events ?? {};
+    if (!Object.hasOwn(events, event)) return warnEvent(`unknown event ${event}`);
+    let payload;
+    try {
+      payload = checkValue(events[event], event, cloneInput(Alpine, detail, event));
+    } catch (err) {
+      return warnEvent(err.message);
+    }
+    if (eventError) { eventError = false; showError(); }
+    el.dispatchEvent(new CustomEvent(`widget-${event}`, { detail: payload, bubbles: false, composed: false }));
+    return true;
+  };
   /**
    * Alle Effekte des Widgets (Eingaben und Mount) laufen hier durch: ein werfender Lauf bliebe sonst in Alpines Flush stecken
    * und hielte die ganze Reaktivität an. Nach Abbau oder Mount-Fehler tut ein Effekt nichts mehr und liest nichts mehr.
@@ -182,15 +220,18 @@ export function mountWidget(Alpine, el, name, entry, { valuePath, channel, i18n,
     guarded(`prop:${p}`, () => {
       try {
         const raw = readPath(host, path);
-        if (spec.kind === 'table') {
+        if (spec.kind === 'table' && !moduleWidget) {
           // Nur Art und Identität (P7): kein checkValue, kein Kopieren — sonst O(n) je Effekt.
           const t = Alpine.raw(raw);
           if (t === undefined && spec.optional === true) props[p] = undefined;
           else if (t instanceof TableData) props[p] = t;
           else throw new Error(`${name}.${p}: expected a TableData`);
-        } else props[p] = raw === undefined && spec.optional === true
-          ? undefined
-          : checkValue(spec, `${name}.${p}`, cloneInput(Alpine, raw ?? null, `${name}.${p}`));
+        } else {
+          const field = `${name}.${p}`;
+          const checked = raw === undefined && spec.optional === true ? undefined
+            : checkValue(spec, field, cloneInput(Alpine, raw ?? null, field));
+          props[p] = moduleWidget ? freezeProp(checked, field) : checked;
+        }
         delete errors[p];
       } catch (err) {
         errors[p] = String(err.message);
@@ -214,7 +255,8 @@ export function mountWidget(Alpine, el, name, entry, { valuePath, channel, i18n,
       };
       value = { spec: ch.spec, name: ch.name, get: ch.get, set, asAuto: ch.asAuto, get rejected() { return ch.rejected; } };
     }
-    const data = Alpine.reactive({ ...(entry.view ? entry.view({ props, value, services }) : {}), props });
+    const bindings = { props: publicProps, value, services, emit };
+    const data = Alpine.reactive({ ...entry.view?.(bindings), props: publicProps });
     Object.defineProperty(Alpine.raw(data), '_ui', { value: { services }, enumerable: false, configurable: true });
     root._x_dataStack = [data];
     if (entry.template) root.append(...cloneTemplate(entry.template));
@@ -230,7 +272,8 @@ export function mountWidget(Alpine, el, name, entry, { valuePath, channel, i18n,
       }
       return runUiCommand(ui, cmd, args);
     };
-    handle = entry.mount(root, { props, value, services, effect: guardedEffect, command });
+    const mountOptions = { ...bindings, effect: guardedEffect };
+    handle = entry.mount(root, moduleWidget ? mountOptions : { ...mountOptions, command });
     if (!alive) { handle?.destroy?.(); handle = null; return; }
     mounted = true;
     showError();
@@ -245,19 +288,35 @@ export function mountWidget(Alpine, el, name, entry, { valuePath, channel, i18n,
 /**
  * `x-widget` registrieren; je Alpine-Instanz einmal wirksam, weitere Aufrufe ergänzen die Widgets.
  * @param {any} Alpine
- * @param {{ i18n: any, widgets: Record<string, any> }} deps
+ * @param {{ i18n: any, widgets: Record<string, any>, loadWidget?: import('./module-registry.js').ModuleRegistry['loadTileWidget'] }} deps
  * @returns {void}
  */
-export function registerWidgetDirective(Alpine, { i18n, widgets }) {
+export function registerWidgetDirective(Alpine, { i18n, widgets, loadWidget }) {
   let reg = registered.get(Alpine);
-  if (reg) { reg.i18n = i18n; Object.assign(reg.widgets, widgets); return; }
-  reg = { i18n, widgets: { ...widgets } };
+  if (reg) {
+    reg.i18n = i18n;
+    reg.loadWidget = loadWidget;
+    Object.assign(reg.widgets, widgets);
+    return;
+  }
+  reg = { i18n, widgets: { ...widgets }, loadWidget };
   registered.set(Alpine, reg);
   Alpine.directive('widget', (el, { expression }, { effect, cleanup }) => {
     const name = String(expression).trim();
-    mountWidget(Alpine, el, name, reg.widgets[name], {
+    const opts = {
       valuePath: el.hasAttribute('x-widget-value') ? el.getAttribute('x-widget-value').trim() : null,
-      i18n: reg.i18n, effect, cleanup,
-    });
+      i18n: reg.i18n, effect, cleanup, host: Alpine.$data(el),
+    };
+    const entry = Object.hasOwn(reg.widgets, name) ? reg.widgets[name] : undefined;
+    if (entry || !reg.loadWidget || !TILE_WIDGET_NAME.test(name)) {
+      mountWidget(Alpine, el, name, entry, opts);
+      return;
+    }
+    let alive = true;
+    cleanup(() => { alive = false; });
+    reg.loadWidget(name).then(
+      (loaded) => { if (alive) mountWidget(Alpine, el, name, loaded, opts); },
+      (err) => { if (alive) mountWidget(Alpine, el, name, undefined, { ...opts, loadError: String(err?.message ?? err) }); },
+    );
   });
 }

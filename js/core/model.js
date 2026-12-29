@@ -1786,26 +1786,60 @@ export function readSettings(Settings, stored) {
 // ─── Widgets ────────────────────────────────────────────────
 
 const WIDGET_NAME = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
+/** Qualifizierte öffentliche ID eines Widgets aus einem Kachelpaket. */
+export const TILE_WIDGET_NAME = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const WIDGET = Symbol('widget');
 
 /**
  * Ein Widget beschreiben: Eingaben (`props`, je eine Feldart; Pflicht außer
  * `optional: true`), optionale Wertbindung (`value`, eine Feldart — bei
  * Feldarten mit Parametern gilt die Art als Familie) und `forKind` (das
- * Widget ist das Bedienelement dieser Feldart für `x-field`).
- * @param {{ name: string, props?: Record<string, object>, value?: object|null, forKind?: string|null, api?: Record<string, any> }} def
- * @returns {Readonly<{ name: string, props: Readonly<Record<string, object>>, value: object|null, forKind: string|null, slots: Readonly<object> } & Record<string, any>>}
+ * Widget ist das Bedienelement dieser Feldart für `x-field`). `events`
+ * beschreiben lokale Nutzdaten, `slots` die im Host verfügbaren Werte.
+ * @param {{ name: string, props?: Record<string, object>, value?: object|null, forKind?: string|null, events?: Record<string, object>, slots?: Record<string, {values?: Record<string, object>}>, api?: Record<string, any> }} def
+ * @returns {Readonly<{ name: string, props: Readonly<Record<string, object>>, value: object|null, forKind: string|null, events: Readonly<Record<string, object>>, slots: Readonly<Record<string, Readonly<{values: Readonly<Record<string, object>>}>>> } & Record<string, any>>}
  */
-export function defineWidget({ name, props = {}, value = null, forKind = null, api = {} }) {
-  if (typeof name !== 'string' || !WIDGET_NAME.test(name)) throw new Error('defineWidget: name must be kebab-case');
+export function defineWidget({ name, props = {}, value = null, forKind = null, events = {}, slots = {}, api = {} }) {
+  if (typeof name !== 'string' || !(WIDGET_NAME.test(name) || TILE_WIDGET_NAME.test(name))) {
+    throw new Error('defineWidget: name must be kebab-case or a qualified tile widget name');
+  }
   for (const [p, s] of Object.entries(props)) {
     if (!s || typeof s !== 'object' || typeof s.kind !== 'string') throw new Error(`defineWidget(${name}): props.${p} is not a field kind`);
   }
   if (forKind !== null && value?.kind !== forKind) throw new Error(`defineWidget(${name}): forKind needs value of that kind`);
   for (const k of Object.keys(api)) {
-    if (['name', 'props', 'value', 'forKind', 'slots'].includes(k)) throw new Error(`defineWidget(${name}): api.${k} is reserved`);
+    if (['name', 'props', 'value', 'forKind', 'events', 'slots'].includes(k)) throw new Error(`defineWidget(${name}): api.${k} is reserved`);
   }
-  const w = { ...api, name, props: Object.freeze({ ...props }), value, forKind, slots: Object.freeze({}) };
+  const localName = (path, key) => {
+    if (!WIDGET_NAME.test(key)) throw new Error(`defineWidget(${name}): ${path}.${key} must be kebab-case`);
+  };
+  const field = (path, s) => {
+    try {
+      describeType(s);
+    } catch (error) {
+      throw new Error(`defineWidget(${name}): ${path} is not a field kind`, { cause: error });
+    }
+    return Object.freeze({ ...s });
+  };
+  if (!isPlainObject(events)) throw new Error(`defineWidget(${name}): events must be an object`);
+  if (!isPlainObject(slots)) throw new Error(`defineWidget(${name}): slots must be an object`);
+  const declaredEvents = Object.fromEntries(Object.entries(events).map(([key, s]) => {
+    localName('events', key);
+    return [key, field(`events.${key}`, s)];
+  }));
+  const declaredSlots = Object.fromEntries(Object.entries(slots).map(([key, slot]) => {
+    localName('slots', key);
+    if (!isPlainObject(slot) || (slot.values !== undefined && !isPlainObject(slot.values))) {
+      throw new Error(`defineWidget(${name}): slots.${key} must describe slot values`);
+    }
+    const values = Object.fromEntries(Object.entries(slot.values ?? {}).map(([prop, s]) =>
+      [prop, field(`slots.${key}.values.${prop}`, s)]));
+    return [key, Object.freeze({ values: Object.freeze(values) })];
+  }));
+  const w = {
+    ...api, name, props: Object.freeze({ ...props }), value, forKind,
+    events: Object.freeze(declaredEvents), slots: Object.freeze(declaredSlots),
+  };
   Object.defineProperty(w, WIDGET, { value: true });
   return Object.freeze(w);
 }

@@ -87,7 +87,7 @@ export async function startApp({ createExtensions, registerOfflineWorker = true 
   registerRichTextDirective(Alpine);
   registerFitDirective(Alpine);
   registerFieldDirective(Alpine, { i18n, widgets: WIDGETS });
-  registerWidgetDirective(Alpine, { i18n, widgets: WIDGETS });
+  registerWidgetDirective(Alpine, { i18n, widgets: WIDGETS, loadWidget: (name) => moduleRegistry.loadTileWidget(name) });
   registerCommandDirectives(Alpine);
   registerAsyncTaskDirectives(Alpine, { i18n });
   registerTableExportDirective(Alpine);

@@ -22,6 +22,8 @@ import { asyncTaskContainers } from './async-task-gates.mjs';
 /** Ein Treffer = ein Wirts-Tag mit `x-widget`; das Tag trägt die Eingaben. */
 export const WIDGET_TAG = /<[^>]*\bx-widget\s*=\s*"([^"]*)"[^>]*>/g;
 const ATTR = /\bx-widget-([a-z][a-z0-9-]*)\s*=\s*"([^"]*)"/g;
+const TAG_ATTR = /\s([^\s=<>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+const EVENT_ATTR = /^(?:@|x-on:)widget-([^.]+)(?:\..+)?$/;
 /** Alle Schleifenvariablen eines Templates, auch `i` aus `(row, i) in rows`. @param {string} text @returns {Set<string>} */
 const loopAliases = (text) => new Set([...text.matchAll(X_FOR)].flatMap((m) => xForAliases(m[1])));
 const camel = (k) => k.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
@@ -105,6 +107,12 @@ export function checkWidgetBindings(templates, { widgets, schema, stateSchema, v
       const P = `template: ${path}:`;
       const w = widgets.get(name);
       if (!w) { out.push(`${P} x-widget="${name}": unbekanntes Widget`); continue; }
+      for (const [, attr, doubleQuoted, singleQuoted, unquoted] of tag[0].matchAll(TAG_ATTR)) {
+        const listener = EVENT_ATTR.exec(attr.toLowerCase());
+        if (listener && !Object.hasOwn(w.events ?? {}, listener[1])) {
+          out.push(`${P} ${attr}="${doubleQuoted ?? singleQuoted ?? unquoted ?? ''}": ${name} hat kein Event ${listener[1]}`);
+        }
+      }
       const bound = new Map([...tag[0].matchAll(ATTR)].map((m) => [m[1], m[2].trim()]));
       for (const [attr, p] of bound) {
         const shown = `x-widget-${attr}="${p}"`;

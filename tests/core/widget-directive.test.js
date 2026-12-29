@@ -81,9 +81,9 @@ function templates() {
 const SERVICES = { eventBus: null, stateManager: null, i18n, chartManager: null, instanceId: 'i1', moduleId: 'demo' };
 
 /** Host wie createModule: `_ui` als nicht aufzählbarer Getter mit Diensten. `extra` nur einfache Werte. */
-async function host(inner, extra = {}) {
+async function host(inner, extra = {}, loadWidget) {
   if (!Alpine.version) Alpine.start();
-  registerWidgetDirective(Alpine, { i18n, widgets: WIDGETS });
+  registerWidgetDirective(Alpine, { i18n, widgets: WIDGETS, loadWidget });
   templates();
   const name = `wd${Math.random().toString(36).slice(2)}`;
   Alpine.data(name, () => {
@@ -146,6 +146,120 @@ async function withWidgets(extra, fn) {
 const ROWS = '<div x-widget="stat-list" x-widget-rows="rows"></div>';
 
 suite('x-widget', () => {
+  test('typisierte Events erreichen nur den zugehörigen Wirt', async () => {
+    const schema = defineWidget({ name: 'event-test', events: { 'row-selected': object({ id: text({ trim: true }) }) } });
+    const mounted = new Map();
+    await withWidgets({
+      'event-test': {
+        schema,
+        view({ emit }) { return { publish: emit }; },
+        mount(root, { emit }) {
+          const button = document.createElement('button');
+          button.addEventListener('click', () => emit('row-selected', { id: ' r1 ' }));
+          root.append(button);
+          mounted.set(root.parentElement.id, { root, emit });
+          return { destroy() {} };
+        },
+      },
+    }, async () => {
+      const ctx = await host(
+        '<div id="outer" x-widget="event-test" @widget-row-selected="onOuter">'
+        + '<div id="one" x-widget="event-test" @widget-row-selected="onOne"></div></div>'
+        + '<div id="two" x-widget="event-test" x-on:widget-row-selected="onTwo"></div>',
+        {
+          received: [],
+          onOne(event) { this.received.push(['one', event.detail.id]); },
+          onTwo(event) { this.received.push(['two', event.detail.id]); },
+          onOuter(event) { this.received.push(['outer', event.detail.id]); },
+        },
+      );
+      try {
+        const { root, emit } = mounted.get('one');
+        assertEqual(typeof emit, 'function');
+        assertEqual(Alpine.$data(root).publish, emit);
+        root.querySelector('button').click();
+        assertEqual(JSON.stringify(ctx.data.received), '[["one","r1"]]');
+        const warnings = await withWarnings(async () => {
+          assertEqual(emit('row-selected', { id: 2 }), false);
+          assertEqual(emit('unknown', { id: 'r2' }), false);
+        });
+        assertEqual(ctx.data.received.length, 1);
+        assertEqual(warnings.length, 2);
+        assertTrue(warnings.every((warning) => warning.includes('x-widget="event-test"')));
+        assertTrue(root.classList.contains('widget-root--error'));
+        assertEqual(mounted.get('two').emit('row-selected', { id: 'r3' }), true);
+        assertEqual(JSON.stringify(ctx.data.received), '[["one","r1"],["two","r3"]]');
+        Alpine.destroyTree(root.parentElement);
+        assertEqual(emit('row-selected', { id: 'late' }), false);
+      } finally { ctx.root.remove(); }
+    });
+  });
+
+  test('Lazy-Widget nutzt den Host-Scope und prüft lesbare reaktive Props', async () => {
+    const { promise: loaded, resolve: load } = Promise.withResolvers();
+    const { promise: mounted, resolve: signalMount } = Promise.withResolvers();
+    const { promise: destroyed, resolve: signalDestroy } = Promise.withResolvers();
+    let loadCalls = 0;
+    const ctx = await host(
+      '<template x-for="item in items" :key="item.id"><div x-widget="testing.readable" x-widget-rows="item.rows"></div></template>'
+      + '<div x-widget="stat-list" x-widget-rows="rows"></div>',
+      { items: [{ id: 'row', rows: [{ name: 'a', mean: 1 }] }] },
+      (name) => {
+        assertEqual(name, 'testing.readable');
+        loadCalls++;
+        return loaded;
+      },
+    );
+    try {
+      assertEqual(loadCalls, 1);
+      const schema = defineWidget({ name: 'testing.readable', props: { rows: list(object({ name: text(), mean: number() })) } });
+      load({
+        schema,
+        mount(root, options) {
+          options.effect(() => { root.textContent = String(options.props.rows[0].mean); });
+          signalMount(options);
+          return { destroy: signalDestroy };
+        },
+      });
+      const options = await Promise.race([mounted, flush()]);
+      assertTrue(options !== undefined, 'Widget hat eingehängt');
+      const { props, services, command: hostCommand } = options;
+      assertEqual(hostCommand, undefined);
+      assertEqual(services.stateManager, undefined);
+      assertEqual(services.i18n.t('display'), 'display');
+      assertEqual(Reflect.set(props, 'rows', []), false);
+      assertEqual(Reflect.set(props.rows[0], 'mean', 2), false);
+      assertEqual(ctx.root.querySelector('.widget-root').textContent, '1');
+      ctx.data.items[0].rows[0].mean = 3;
+      await flush();
+      assertEqual(ctx.root.querySelector('.widget-root').textContent, '3');
+      Alpine.destroyTree(ctx.root);
+      const signaled = await Promise.race([destroyed.then(() => true), flush()]);
+      assertEqual(signaled, true);
+    } finally { ctx.root.remove(); }
+  });
+
+  test('Lazy-Widget wird nach Abbau nicht erneut eingehängt', async () => {
+    const { promise: loaded, resolve: load } = Promise.withResolvers();
+    let loadCalls = 0;
+    let mounts = 0;
+    const { root } = await host('<div x-widget="testing.removed"></div>', {}, () => {
+      loadCalls++;
+      return loaded;
+    });
+    try {
+      assertEqual(loadCalls, 1);
+      const element = root.firstElementChild;
+      Alpine.destroyTree(element);
+      element.remove();
+      load({ schema: defineWidget({ name: 'testing.removed' }), mount() { mounts++; } });
+      await loaded;
+      await flush();
+      assertEqual(mounts, 0);
+      assertEqual(element.querySelector('.widget-root'), null);
+    } finally { root.remove(); }
+  });
+
   test('Einhängen und reaktive Eingabe (Getter)', async () => {
     const { root, data } = await host(ROWS);
     const w = root.querySelector('.widget-root');

@@ -87,6 +87,17 @@ suite('Widget column-picker — exclude und sameSheetAs', () => {
     host.remove();
   });
 
+  test('Spaltenauswahl schreibt über den Wertkanal ins Model', async () => {
+    const { host, m } = await mountPicker({}, { value: null });
+    try {
+      const picker = host.querySelector('select');
+      picker.value = 'ws-1|sB|B2';
+      picker.dispatchEvent(new Event('change'));
+      await flush();
+      assertDeepEqual(m().value, ref('B2'));
+    } finally { host.remove(); }
+  });
+
   test('Wechsel von sameSheetAs: Liste folgt, der Wert bleibt', async () => {
     const { host, m: model, keys } = await mountPicker({ 'x-widget-same-sheet-as': 'model.same' }, { value: ref('A2'), same: ref('A1') });
     assertDeepEqual(keys(), ['A1', 'A2']);
