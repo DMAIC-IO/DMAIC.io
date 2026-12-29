@@ -16,7 +16,7 @@ import { committedInstanceValue } from './storage-adapter.js';
 /** @typedef {{ onStoreChange: (notice: import('./storage-adapter.js').StoreNotice) => Promise<void>, resolveInteractive: (intent: InteractiveIntent) => Promise<void>, resolveStructure?: (intent: StructureIntent) => Promise<void>, hasConflict?: (projectId: string) => boolean }} ProjectMerge */
 /** @template T,B @typedef {{ local: T, base: B, contested?: boolean, viewed?: boolean }} Draft */
 /** @typedef {{
- *   kind: 'undo'|'redo', current: () => boolean, capture: () => void,
+ *   kind: 'undo'|'redo', inScope: () => boolean, current: () => boolean, capture: () => void,
  *   unavailable: (expose: () => void) => boolean,
  *   confirm: (outcome: Extract<CommitOutcome, {status: 'committed'}>, publish: () => void) => void,
  * }} HistoryWrite */
@@ -168,6 +168,13 @@ export class RevisionedSession {
   interactiveIntent(instanceId) {
     const draft = this.drafts.get(instanceId);
     if (!draft || draft.hidden && !draft.contested) return null;
+    // Taking over the foreign state may retire the cursor. A hidden intent
+    // belongs to the initiating record and view even after that takeover.
+    if (draft.hidden && !draft.history?.inScope()) {
+      this.drafts.delete(instanceId);
+      this.ports.status();
+      return null;
+    }
     draft.viewed = true;
     const { projectId, incarnation } = this;
     const { local, kind = 'edit' } = draft.resolution ?? draft;
@@ -368,10 +375,11 @@ export class RevisionedSession {
     for (const [id, draft] of this.drafts) {
       if (!draft.hidden || !draft.contested) continue;
       const intent = this.interactiveIntent(id);
+      if (!intent) continue;
       this.drafts.delete(id);
       try { await merge.resolveInteractive(intent); }
       catch (error) {
-        if (!this.drafts.has(id)) this.drafts.set(id, draft);
+        if (!this.drafts.has(id) && draft.history?.inScope()) this.drafts.set(id, draft);
         throw error;
       }
       return true;
@@ -472,7 +480,7 @@ export class RevisionedSession {
       this.ports.confirmed(this, outcome.instanceRevisions);
     } else {
       publish();
-      if (handoff && interactive) {
+      if (handoff && interactive && history.draft.history.inScope()) {
         await this.ports.merge()?.resolveInteractive({ projectId: this.projectId, incarnation: this.incarnation,
           instanceId: history.id, base: cloneState(history.draft.base), local: cloneState(history.draft.local), kind: history.draft.history.kind });
       }

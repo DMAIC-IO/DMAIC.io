@@ -252,7 +252,7 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
       }
       if (draft) return false; // another local generation was staged while saving
       await stateManager.stageHistoryStep(intent, {
-        kind: direction, current, capture, unavailable: expose,
+        kind: direction, inScope, current, capture, unavailable: expose,
         confirm: (outcome, publish) => {
           capture();
           const revision = outcome.instanceRevisions.get(instanceId);

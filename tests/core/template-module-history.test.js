@@ -106,6 +106,62 @@ async function mount(history, { Model = Doc, html = '<input class="f" x-model="m
 }
 
 suite('workspace model ownership', () => {
+  test('a deferred History conflict stays with the mounted view that initiated it', async () => {
+    let fixture;
+    const { mod, container, context, data } = await mount(true, { beforeOpen: async ({ mod, context }) => {
+      fixture = await makeRevisionedInstances({ module: mod, moduleId: mod.Model.moduleName,
+        states: { d1: new mod.Model().toJSON() } });
+      context.instanceId = 'd1';
+      context.stateManager = fixture.stateManager;
+      context.eventBus = fixture.bus;
+      context.modelRecord = await fixture.instances.ensureModel('d1');
+    } });
+    const { adapter, stateManager, projectId, incarnation, instances } = fixture;
+    const record = context.modelRecord;
+    data().model.n = 1;
+    await flush();
+    await stateManager.flushNow();
+    const base = stateManager.getConfirmedInstance('d1');
+    const remote = { ...base.value, n: 9 };
+    const receipt = await adapter.commitProject({ projectId, incarnation, operationId: uid(),
+      instances: [{ instanceId: 'd1', expectedRevision: base.revision, value: remote }] });
+    assertEqual(receipt.status, 'committed');
+    const handoffs = [];
+    stateManager.setProjectMerge({ onStoreChange: async () => {}, resolveInteractive: async intent => { handoffs.push(intent); } });
+    const stage = stateManager.stageHistoryStep.bind(stateManager);
+    stateManager.stageHistoryStep = (...args) => {
+      void stateManager._revisioned.flush(false);
+      return stage(...args);
+    };
+    assertEqual(await mod.historyStep('undo'), false);
+    assertEqual(handoffs.length, 0);
+    assertEqual(data().model.n, 9);
+    assertEqual(mod.historyCan('undo'), false, 'the remote base retired the old cursor');
+    const deferred = stateManager.getInteractiveIntent(projectId, 'd1');
+    assertEqual(deferred.kind, 'undo', 'the original view still owns the deferred intent');
+    assertEqual(deferred.local.n, 0);
+
+    const originalView = record.captureHistoryInput;
+    await mod.destroy();
+    await mod.init(container, context);
+    await flush();
+    assertEqual(await instances.ensureModel('d1'), record);
+    assertTrue(record.captureHistoryInput !== originalView);
+    await stateManager.flushNow();
+    assertEqual(handoffs.length, 0, 'the replacement view does not hand off the previous view’s Undo');
+    assertEqual(stateManager.getInteractiveIntent(projectId, 'd1'), null);
+    assertEqual(stateManager.getAgentDraft('d1'), undefined);
+    assertEqual(data().model.n, 9);
+    assertEqual(stateManager.getConfirmedInstance('d1').value.n, 9);
+    assertEqual(mod.historyCan('redo'), false);
+
+    data().model.n = 10;
+    await flush();
+    await stateManager.flushNow();
+    assertEqual(stateManager.getConfirmedInstance('d1').value.n, 10);
+    assertEqual(mod.historyCan('undo'), true);
+  });
+
   test('a Merge receipt keeps a mounted input that its persist watch has yet to flush', async () => {
     let fixture;
     const { data, context } = await mount(true, { beforeOpen: async ({ mod, context }) => {
