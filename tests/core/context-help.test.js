@@ -249,6 +249,21 @@ suite('context help', () => {
     assertEqual(label.querySelectorAll('.context-help__btn').length, 1);
   });
 
+  test('a text that becomes empty keeps the button', async () => {
+    startContextHelp();
+    const label = document.createElement('p');
+    label.setAttribute('data-help-key', 'modules.five-why.fields.problem.help');
+    label.textContent = 'Too few values';
+    host.appendChild(label);
+    await new Promise((r) => setTimeout(r, 0));
+    assertEqual(label.querySelectorAll('.context-help__btn').length, 1);
+
+    // x-text with an empty result removes every child and inserts no text node.
+    label.textContent = '';
+    await new Promise((r) => setTimeout(r, 0));
+    assertEqual(label.querySelectorAll('.context-help__btn').length, 1);
+  });
+
   test('the aria-label follows a label text that only arrives after the first sweep', () => {
     const label = document.createElement('label');
     label.setAttribute('data-help-key', 'modules.five-why.fields.problem.help');
