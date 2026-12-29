@@ -104,6 +104,49 @@ async function mount(history, { Model = Doc, html = '<input class="f" x-model="m
 }
 
 suite('workspace model ownership', () => {
+  test('Phasenwechsel speichert offene Tabellenänderung und erhält Historie beim verknüpften Lesen', async () => {
+    const Grid = defineModel({
+      fields: { cells: table() },
+      commands: {
+        put: command({ params: { n: number() }, run({ n }) {
+          recordInverse(this, { type: 'put', n: this.cells.columns[0][0] });
+          this.cells.columns[0][0] = n;
+          markTableChanged(this, this.cells);
+        } }),
+      },
+    });
+    let instances;
+    const { context, mod, container, data } = await mount({ mode: 'inverse' }, {
+      Model: Grid, html: '<span></span>',
+      beforeOpen: async ({ mod, context }) => {
+        const { stateManager, instanceId, eventBus } = context;
+        stored[instanceId] = Grid.fromJSON({ cells: { rowCount: 1, columns: [[0]] } }).toJSON();
+        stateManager.get = () => ({ define: [{ instanceId, moduleId: mod.id }] });
+        instances = createInstances({
+          stateManager, eventBus, i18n: context.i18n, moduleRegistry: { loadModule: async () => mod, getLoaded: () => mod },
+          workspace: { getLiveViewmodel: () => null, isPending: () => false, whenInstanceReady: async () => null },
+          createSource: () => ({ list: () => [], read: () => ({}) }),
+        });
+        context.modelRecord = await instances.ensureModel(instanceId);
+      },
+    });
+    data().model.put({ n: 4 });
+    await flush();
+    data().model.put({ n: 6 });
+    await flush();
+    assertEqual(context.stateManager.getModuleState(context.instanceId).cells.columns[0][0], 4);
+    assertTrue(mod.historyCan('undo'));
+    const workspace = Object.create(Workspace.prototype);
+    workspace._stateManager = context.stateManager;
+    workspace._instances = new Map([[context.instanceId, mod]]);
+    workspace._instanceService = instances;
+    workspace._persistAllModuleStates();
+    container.remove();
+    await flush();
+    assertEqual(await instances.withModel(context.instanceId, model => model.cells.columns[0][0]), 6);
+    assertTrue(context.modelRecord.history.canUndo);
+  });
+
   test('erneuter Mount bindet denselben Model-Record und behält seinen Verlauf', async () => {
     let instances;
     const { context, mod, container, data } = await mount(true, {

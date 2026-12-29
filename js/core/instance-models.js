@@ -180,23 +180,19 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
   }
 
   /**
-   * Publish an adapter-confirmed value. The optional prepared record and epoch
-   * guard callers across async commit preparation, even if an ID gets reused.
-   * @param {{projectId: string, incarnation: string, instanceId: string, before: object|null, after: object|null,
-   *   revision: string, history: PublishedHistory, record?: InstanceModel, epoch?: number, beforeRevision?: string}} change
+   * Publish an adapter-confirmed value for the exact prepared record and CAS base.
+   * `beforeRevision` is null only when no confirmed instance state exists.
+   * @param {{projectId: string, incarnation: string, epoch: number, instanceId: string, before: object|null,
+   *   after: object|null, revision: string, history: PublishedHistory, record: InstanceModel, beforeRevision: string|null}} change
    */
   function publishCommitted(change) {
-    const { instanceId: id, revision, before, after, history: contribution } = change;
+    const { instanceId: id, beforeRevision, revision, before, after, history: contribution } = change;
     const record = get(id);
-    if (!record || publishing.has(id) || record.projectId !== change.projectId || record.incarnation !== change.incarnation
-        || (change.record && record !== change.record) || (change.epoch !== undefined && record.epoch !== change.epoch)
-        || record.revision === revision) return false;
-    const confirmed = stateManager.getConfirmedInstance?.(id);
-    if (confirmed && confirmed.revision !== revision) {
-      if (change.beforeRevision !== undefined ? confirmed.revision !== change.beforeRevision : !sameState(confirmed.value, before)) {
-        return false;
-      }
-    }
+    if (!record || record !== change.record || publishing.has(id) || record.projectId !== change.projectId
+        || record.incarnation !== change.incarnation || record.epoch !== change.epoch || record.revision === revision) return false;
+    if (typeof stateManager.getConfirmedInstance !== 'function') return false;
+    const confirmed = stateManager.getConfirmedInstance(id);
+    if ((confirmed?.revision ?? null) !== beforeRevision) return false;
 
     const previouslyVisible = stateManager.getModuleState(id);
     publishing.add(id);
@@ -212,6 +208,12 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
     if (!keepsDraft && visible !== record.saved) restore(record, visible);
 
     const { history, mode } = record;
+    if (mode === 'inverse' && contribution.kind === 'inverse' && keepsDraft) {
+      // The confirmed operation's row positions belong to a different branch
+      // from the visible draft. Retain the steps that still describe that draft.
+      if (!sameState(record.saved, visible)) resetInstanceHistory(record);
+      return true;
+    }
     if (history && contribution.kind === 'remote') {
       if (!keepsDraft) resetInstanceHistory(record);
     } else if (history && !sameState(before, after)) {
@@ -224,7 +226,7 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
         history.record(JSON.stringify(keepsDraft ? after : record.model.toJSON()));
         if (keepsDraft) history.record(JSON.stringify(visible));
       } else if (mode === 'inverse' && contribution.kind === 'inverse' && contribution.commands.length) {
-        if (!keepsDraft && !sameState(previouslyVisible, before) && !sameState(previouslyVisible, after)) {
+        if (!sameState(previouslyVisible, before) && !sameState(previouslyVisible, after)) {
           history.reset(null);
         }
         history.recordInverse([...contribution.commands].reverse(), []);

@@ -1509,6 +1509,17 @@ export function createModule(base) {
       });
     },
 
+    /** Flush widgets and save through the shared record before the workspace detaches this view. */
+    flushWorkspaceState() {
+      if (!this.getActionData()?.model) return;
+      this.flushViews();
+      this.cancelPersist();
+      const model = this.getActionData()?.model;
+      if (!model) return;
+      this._recordHistory(model);
+      this._persist(model);
+    },
+
     _persist(model) {
       if (this._persistenceDisarmed || this._applyingRemote || this._modelRecord?.released) return;
       const stateManager = this._context.stateManager;

@@ -751,6 +751,10 @@ export class Workspace {
       if (!live.has(id)) return;
       if (this._storeNewer?.has(id)) return; // ein Import ersetzte ihren Stand im Speicher
       try {
+        if (instance.flushWorkspaceState) {
+          instance.flushWorkspaceState();
+          return;
+        }
         // Entprellte Ansichten der Widgets (Raster) erst ins Model, solange das Projekt noch aktiv ist.
         instance.flushViews?.();
         instance.cancelPersist?.(); // der Schreibvorgang unten ersetzt die entprellte Speicherung

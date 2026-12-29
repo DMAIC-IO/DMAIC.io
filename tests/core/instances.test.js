@@ -36,15 +36,34 @@ suite('instances.ensureModel', () => {
     assertEqual(current.history.canUndo, false);
   });
 
-  test('tatsächliches Entfernen verwirft den Record und späte Publikationen', async () => {
-    const { svc } = setup();
+  test('gleichwertige Wiederanlage verwirft Publikationen ohne passende Record-Identität', async () => {
+    const before = Doc.fromJSON({ _schema: { version: '1.0' }, n: 1 }).toJSON();
+    const after = { ...before, n: 9 };
+    const { svc, sm } = setup({ states: { d1: before } });
     const first = await svc.ensureModel('d1');
+    const change = { projectId: first.projectId, epoch: first.epoch, incarnation: first.incarnation,
+      instanceId: first.instanceId, before, after, beforeRevision: 'r1', revision: 'r2', history: { kind: 'snapshot' } };
     svc.releaseModel(first.projectId, first.instanceId);
     const second = await svc.ensureModel('d1');
     assertTrue(second.model !== first.model);
     assertTrue(second.history !== first.history);
-    assertEqual(svc.publishCommitted({ ...first, before: null, after: { n: 9 }, revision: 'r2',
-      history: { kind: 'snapshot' }, record: first }), false);
+    assertEqual(svc.publishCommitted({ ...change, record: first }), false);
+    assertEqual(svc.publishCommitted(change), false);
+    assertEqual(sm.getConfirmedInstance('d1').revision, 'r1');
+  });
+
+  test('eine jüngere bestätigte Revision schützt auch einen wieder gleichen Inhalt', async () => {
+    const before = Doc.fromJSON({ _schema: { version: '1.0' }, n: 1 }).toJSON();
+    const { svc, sm } = setup({ states: { d1: before } });
+    const record = await svc.ensureModel('d1');
+    sm.publishRevisionedInstance({ ...record, revision: 'r3', value: { ...before, n: 7 } });
+    sm.publishRevisionedInstance({ ...record, revision: 'r4', value: before });
+    const change = { ...record, record, before, after: { ...before, n: 5 }, revision: 'r2',
+      history: { kind: 'snapshot' } };
+    assertEqual(svc.publishCommitted({ ...change, beforeRevision: 'r1' }), false);
+    assertEqual(svc.publishCommitted(change), false);
+    assertEqual(sm.getConfirmedInstance('d1').revision, 'r4');
+    assertEqual(record.model.n, 1);
   });
 
   test('bestätigter Snapshot erhält genau einen Schritt trotz synchroner Remote-Meldung', async () => {
@@ -52,7 +71,7 @@ suite('instances.ensureModel', () => {
     const after = Doc.fromJSON({ _schema: { version: '1.0' }, n: 8 }).toJSON();
     const { svc, sm } = setup({ states: { d1: before } });
     const record = await svc.ensureModel('d1');
-    const change = { ...record, record, before, after, revision: 'r2', history: { kind: 'snapshot' } };
+    const change = { ...record, record, before, after, beforeRevision: 'r1', revision: 'r2', history: { kind: 'snapshot' } };
     assertEqual(svc.publishCommitted(change), true);
     assertEqual(record.model.n, 8);
     assertEqual(svc.publishCommitted(change), false);
@@ -67,11 +86,11 @@ suite('instances.ensureModel', () => {
     const foreign = Doc.fromJSON({ _schema: { version: '1.0' }, n: 8 }).toJSON();
     const { svc, sm } = setup({ states: { d1: before } });
     const record = await svc.ensureModel('d1');
-    svc.publishCommitted({ ...record, before, after: own, revision: 'r2', history: { kind: 'snapshot' } });
+    svc.publishCommitted({ ...record, record, before, beforeRevision: 'r1', after: own, revision: 'r2', history: { kind: 'snapshot' } });
     sm.publishRevisionedInstance({ ...record, revision: 'r3', value: foreign });
     assertEqual(record.model.n, 8);
     assertEqual(record.history.canUndo, false);
-    assertEqual(svc.publishCommitted({ ...record, before, after: own, revision: 'r2',
+    assertEqual(svc.publishCommitted({ ...record, record, before, beforeRevision: 'r1', after: own, revision: 'r2',
       history: { kind: 'snapshot' } }), false);
   });
 
@@ -83,7 +102,7 @@ suite('instances.ensureModel', () => {
     const record = await svc.ensureModel('d1');
     record.model.setN({ n: 8 });
     sm.setModuleState('d1', local);
-    assertEqual(svc.publishCommitted({ ...record, before, after, revision: 'r2', history: { kind: 'snapshot' } }), true);
+    assertEqual(svc.publishCommitted({ ...record, record, before, after, beforeRevision: 'r1', revision: 'r2', history: { kind: 'snapshot' } }), true);
     assertEqual(record.model.n, 8);
     assertEqual(sm.getModuleState('d1').n, 8);
     assertEqual(JSON.parse(record.history.undo()).n, 5);
@@ -97,9 +116,31 @@ suite('instances.ensureModel', () => {
       states: { d1: before }, modules: { sipoc: { ...targetModule(), historyOptions: { mode: 'inverse' } } },
     });
     const record = await svc.ensureModel('d1');
-    assertTrue(svc.publishCommitted({ ...record, before, after, revision: 'r2',
+    assertTrue(svc.publishCommitted({ ...record, record, before, after, beforeRevision: 'r1', revision: 'r2',
       history: { kind: 'inverse', commands: inverses } }));
     assertDeepEqual(record.history.undo(), { kind: 'inverse', cmds: [inverses[1], inverses[0]] });
+    assertEqual(record.history.canUndo, false);
+  });
+
+  test('eine ältere Worksheet-Bestätigung landet nicht über lokalen Zeilenschritten', async () => {
+    const before = { rows: ['A', 'B'] };
+    const after = { rows: ['A', 'von Agent geändert'] };
+    const local = { rows: ['neu', 'A', 'B'] };
+    const { svc, sm } = setup({ states: { d1: before }, modules: { sipoc: {
+      historyOptions: { mode: 'inverse' },
+      loadDetached(saved) { return { rows: [...saved.rows] }; },
+    } } });
+    const record = await svc.ensureModel('d1');
+    record.model.rows.splice(0, 0, 'neu');
+    const undoInsert = { type: 'removeRow', row: 0 };
+    record.history.recordInverse([undoInsert], []);
+    sm.setModuleState('d1', local);
+    record.saved = sm.getModuleState('d1');
+    const undoAgent = { type: 'writeCell', row: 1, value: 'B' };
+    assertTrue(svc.publishCommitted({ ...record, record, before, after, beforeRevision: 'r1',
+      revision: 'r2', history: { kind: 'inverse', commands: [undoAgent] } }));
+    assertDeepEqual(record.model.rows, local.rows);
+    assertDeepEqual(record.history.undo(), { kind: 'inverse', cmds: [undoInsert] });
     assertEqual(record.history.canUndo, false);
   });
 
