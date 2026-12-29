@@ -16,7 +16,7 @@ import { join } from 'node:path';
 import ts from 'typescript';
 import { TAG, camel, keyOf, parseJs, bodyEnd, X_FOR, xForAliases } from './template-scan.mjs';
 import { parsePath, VERSION, MIGRATION_KEY, reservedCommandParams, reservedParamText } from '../../js/core/model.js';
-import { parseFieldPath, keyFieldsOf } from '../../js/core/field-path.js';
+import { isConcretePathSegment, parseFieldPath, keyFieldsOf } from '../../js/core/field-path.js';
 import { loadModelSchema, loadSettingsSchema, loadFormSchemas, loadStateSchema } from './model-types.mjs';
 import { checkWidgetBindings, checkAlgoLinkLiterals, loadAlgoIds, loadWidgetSchemas } from './widget-gates.mjs';
 import { factoryArgument, findViewBlock, viewPartNodes, unresolvedViewParts, viewNamesDetailOf, viewNamesOf, viewMemberNamesOf, computedNamesOf, resolvePart } from './view-names.mjs';
@@ -728,13 +728,35 @@ export const RULE_KINDS = Object.freeze(['number', 'index', 'idOf', 'oneOf', 'da
 const BINDING = /\b(x-model(?:\.[\w.]+)?|x-text)\s*=\s*["']\s*model\.([A-Za-z_$][\w$]*)/g;
 const TAG_ATTR = /(?:^|\s)([^\s=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
 
+const BASIC_HTML_REFERENCES = new Map([
+  ['amp', '&'], ['apos', "'"], ['gt', '>'], ['lt', '<'], ['quot', '"'],
+  ['AMP', '&'], ['GT', '>'], ['LT', '<'], ['QUOT', '"'],
+]);
+
+/** Read normalized directive attributes with numeric references and the basic named HTML escapes. */
+function* tagAttributes(source) {
+  for (const { 1: name, 2: dq, 3: sq, 4: unquoted, index } of source.matchAll(TAG_ATTR)) {
+    const raw = dq ?? sq ?? unquoted;
+    const value = raw?.replace(/&(?:#(x[\da-f]+|\d+);?|([a-z]+);)/gi, (match, numeric, named) => {
+      if (named) return BASIC_HTML_REFERENCES.get(named) ?? match;
+      const codePoint = numeric[0].toLowerCase() === 'x'
+        ? Number.parseInt(numeric.slice(1), 16)
+        : Number(numeric);
+      return codePoint === 0 || codePoint > 0x10ffff || (codePoint >= 0xd800 && codePoint <= 0xdfff)
+        ? '\uFFFD'
+        : String.fromCodePoint(codePoint);
+    });
+    yield { name: name.toLowerCase(), value, index };
+  }
+}
+
 /** Read the complete directive value and keep its host element for the native-input gate. */
 function* fieldBindings(text) {
   for (const { 1: tag, 2: attrs, index: hostAt } of text.matchAll(TAG)) {
-    const attributes = [...attrs.matchAll(TAG_ATTR)];
-    for (const { 1: attr, 2: dq, 3: sq, 4: unquoted, index: attrAt } of attributes) {
+    const attributes = [...tagAttributes(attrs)];
+    for (const { name: attr, value, index: attrAt } of attributes) {
       if (attr !== 'x-field' && attr !== 'x-set') continue;
-      const expr = (dq ?? sq ?? unquoted ?? '').trim();
+      const expr = (value ?? '').trim();
       const entry = { index: hostAt + 1 + tag.length + attrAt, tag: tag.toLowerCase(), attributes, attr, expr };
       let parsed;
       try {
@@ -749,10 +771,10 @@ function* fieldBindings(text) {
 }
 
 function isNativeNumericInput(tag, attributes) {
-  const type = attributes.find(([, name]) => name.toLowerCase() === 'type');
-  const inputType = (type?.[2] ?? type?.[3] ?? type?.[4] ?? 'text').toLowerCase();
+  const type = attributes.find(({ name }) => name === 'type');
+  const inputType = (type?.value ?? 'text').toLowerCase();
   return tag === 'input' && ['text', 'number', 'range'].includes(inputType)
-    && !attributes.some(([, name]) => /^(?::type|x-bind(?::type)?)(?:\.|$)/i.test(name));
+    && !attributes.some(({ name }) => /^(?::type|x-bind(?::type)?)(?:\.|$)/.test(name));
 }
 
 /**
@@ -1315,8 +1337,8 @@ function isSimpleScopePath(node, source) {
 }
 
 /**
- * A fieldError call refers to an x-field in the same template. Its optional
- * concrete path is a simple scope path and only applies to object selectors.
+ * A fieldError call refers to an x-field in the same template. Object selector
+ * bindings require a concrete path supplied as a simple scope path.
  * @param {{ path: string, text: string }[]} templates
  * @param {{ fields: object, view: object, commands: object } | null} [schema]
  * @returns {string[]}
@@ -1327,8 +1349,7 @@ export function checkFieldErrorPaths(templates, schema = null) {
     const bound = new Map([...fieldBindings(text)].filter(({ attr }) => attr === 'x-field')
       .map(({ expr, parsed }) => [expr, parsed]));
     for (const [, , attrs] of text.matchAll(TAG)) {
-      for (const [, , dq, sq] of attrs.matchAll(TAG_ATTR)) {
-        const value = dq ?? sq;
+      for (const { value } of tagAttributes(attrs)) {
         if (!value?.includes('fieldError')) continue;
         const source = parseJs(path, value);
         const visit = (node) => {
@@ -1341,9 +1362,11 @@ export function checkFieldErrorPaths(templates, schema = null) {
               const parsed = bound.get(expr);
               if (!bound.has(expr)) {
                 out.add(`template: ${path}: fieldError('${expr}'): kein x-field mit diesem Ausdruck`);
-              } else if (node.arguments.length > 1) {
+              } else {
                 const dynamic = parsed && (schema ? dynamicFieldTargets(schema, parsed) : hasSelectorSyntax(parsed));
-                if (node.arguments.length !== 2 || !dynamic || !isSimpleScopePath(scopePath, source)) {
+                if (!scopePath && schema && dynamic) {
+                  out.add(`template: ${path}: ${node.getText(source)}: zweiter Parameter erforderlich für den konkreten Pfad einer dynamischen Objektbindung`);
+                } else if (scopePath && (node.arguments.length !== 2 || !dynamic || !isSimpleScopePath(scopePath, source))) {
                   out.add(`template: ${path}: ${node.getText(source)}: zweiter Parameter nur als einfacher Scope-Pfad einer dynamischen Objektbindung`);
                 }
               }
@@ -1622,7 +1645,13 @@ export function dynamicFieldTargets(schema, parsed) {
       }
     };
     if (objectSelector(spec, step)) {
-      for (const [key, child] of Object.entries(spec.shape)) descend(child, key, `${schemaPath}.${key}`, concrete);
+      for (const [key, child] of Object.entries(spec.shape)) {
+        if (!isConcretePathSegment(key)) {
+          findings.add(`${schemaPath}: Schlüssel ${JSON.stringify(key)} ist kein eindeutiges Pfadsegment`);
+          continue;
+        }
+        descend(child, key, `${schemaPath}.${key}`, concrete);
+      }
       return;
     }
     const child = nextFieldSpec(spec, step);

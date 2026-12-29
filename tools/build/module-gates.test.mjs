@@ -2095,6 +2095,9 @@ test('fieldError concrete scope argument requires a dynamic object binding and s
   }], schema);
   const dynamic = 'model.params[p]';
   assert.deepEqual(check(dynamic, `fieldError('${dynamic}', p.path)`), []);
+  assert.match(check(dynamic, `fieldError('${dynamic}')`)[0], /zweiter Parameter erforderlich/);
+  assert.deepEqual(check('model.params.p', "fieldError('model.params.p')"), []);
+  assert.deepEqual(check('model.scores[p]', "fieldError('model.scores[p]')"), []);
   for (const expr of ['model.params.p', 'model.scores[p]', 'model.absent[p]']) {
     assert.equal(check(expr, `fieldError('${expr}', p.path)`).length, 1, expr);
   }
@@ -2104,4 +2107,30 @@ test('fieldError concrete scope argument requires a dynamic object binding and s
   }
   assert.equal(check(dynamic, "fieldError('model.params[q]', q.path)").length, 1);
   assert.equal(check(dynamic, 'fieldError(p.binding, p.path)').length, 1);
+});
+
+test('dynamic x-field rejects keys that collide in concrete paths', () => {
+  const schema = defineModel({ fields: {
+    params: object({
+      'a.b': object({ c: number() }),
+      a: object({ 'b.c': number(), '': number(), valid: number() }),
+    }),
+  } }).schema;
+  const view = { path: 'resources/view.html', text: '<input x-field="model.params[group][key]">' };
+  const { findings, helpKeys } = checkListBindings([view], schema);
+  assert.equal(findings.length, 3);
+  assert.deepEqual(helpKeys, ['fields.params.a.valid.help']);
+});
+
+test('field gates normalize quoted and unquoted HTML attribute values', () => {
+  const schema = defineModel({ fields: { params: object({ p: number() }) } }).schema;
+  const view = { path: 'resources/view.html', text:
+    '<input X-FIELD=model.params&#91;p&#93; TYPE=n&#117;mber>' +
+    '<span X-TEXT=field&#69;rror(&#39;model.params[p]&#39;,p.path())></span>' };
+  assert.deepEqual(checkListBindings([view], schema), { findings: [], helpKeys: ['fields.params.p.help'] });
+  assert.deepEqual(checkTemplateBindings([view], schema), []);
+  assert.match(checkFieldErrorPaths([view], schema)[0], /einfacher Scope-Pfad/);
+  assert.deepEqual(checkFieldErrorPaths([{
+    ...view, text: view.text.replaceAll('&#39;', '&quot;').replace('p.path()', 'p.path'),
+  }], schema), []);
 });

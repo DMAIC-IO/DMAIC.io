@@ -130,6 +130,11 @@ function hasObjectSelector(spec, steps) {
   return false;
 }
 
+/** Concrete error and help paths use nonempty, dot-separated segments. @param {string} key */
+export function isConcretePathSegment(key) {
+  return key.length > 0 && !key.includes('.');
+}
+
 /** Bind an object-selector path to the model, selected keys and exact numeric leaf at mount time. */
 function dynamicTarget(scope, model, rootField, rootSpec, steps, schema, where) {
   const data = scope();
@@ -168,6 +173,9 @@ function dynamicTarget(scope, model, rootField, rootSpec, steps, schema, where) 
       key = step.name;
       spec = stepSpec(spec, step, where);
       schemaPath += `.${key}`;
+    }
+    if (!isConcretePathSegment(String(key))) {
+      throw new Error(`${where}: selected key ${JSON.stringify(key)} is not a concrete path segment`);
     }
     parts.push(key);
   }

@@ -275,6 +275,23 @@ suite('resolveTarget: dynamic object keys', () => {
     assertThrows(() => target(el, 'model.params[p][label]'), /needs a number field/);
   });
 
+  test('keys that collide in concrete paths fail closed', () => {
+    const M = defineModel({ fields: {
+      params: object({
+        'a.b': object({ c: number() }),
+        a: object({ 'b.c': number(), '': number(), valid: number() }),
+      }),
+    } });
+    const data = { model: new M(), group: '', key: '' };
+    const expression = 'model.params[group][key]';
+    for (const [group, key] of [['a.b', 'c'], ['a', 'b.c'], ['a', '']]) {
+      Object.assign(data, { group, key });
+      assertThrows(() => target({ data }, expression), /concrete path segment/);
+    }
+    Object.assign(data, { group: 'a', key: 'valid' });
+    assertEqual(target({ data }, expression).errorPath, 'model.params.a.valid');
+  });
+
   test('dotted selectors stay exclusive to object keys', () => {
     const { el } = mk({ p: { id: 'a', index: 0 } });
     assertThrows(() => target(el, 'model.flat[p.id]'), /does not match the schema/);
