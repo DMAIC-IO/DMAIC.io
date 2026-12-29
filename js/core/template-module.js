@@ -24,18 +24,24 @@ import { createFieldErrors } from './field-errors.js';
 import { formatNumber } from './number-format.js';
 import { setWriteGuard } from './write-guard.js';
 import { closeColorPickersIn } from './color-picker.js';
+import { createSessionEntry } from './session-state.js';
+import { captureScroll, restoreScroll } from './scroll-memory.js';
 
 /**
  * Was `view(ctx)` bekommt: die Kontextdienste und die Kennungen der Instanz.
  * `cssVars(map)` liest CSS-Variablen am Wurzelelement der Instanz.
  * `source` ist der Leser fremder Instanzen (`core/source.js`), derselbe, den
  * die `derived` des Models bekommen.
+ * `session` outlives the view within the session (tab, phase and project
+ * switch): for runtime objects that are neither model nor UI state. Keys with
+ * `$` belong to the core.
  * @typedef {{ context: object,
  *   notify: (message: string, type?: string, titleKey?: string) => void,
  *   dialog: any, i18n: any, eventBus: any, instanceId: string, moduleId: string,
  *   cssVars: (map: Record<string, string>) => Record<string, string>,
  *   source: import('./source-reader.js').Source,
  *   instances?: import('./instances.js').ModuleInstances,
+ *   session: import('./session-state.js').SessionEntry,
  *   openDialog: (ref: string, opts?: import('./command-directives.js').DialogOptions) => Promise<void>,
  *   history: { step: (dir: 'undo'|'redo') => boolean, can: (dir: 'undo'|'redo') => boolean,
  *     amend: (fn: () => void) => void }|null }} ViewContext
@@ -255,6 +261,20 @@ function autoTaskValues(vm, defs) {
   const names = vm?._asyncTasks ? Object.keys(defs).filter((name) => defs[name].auto) : [];
   return Object.fromEntries(names.map((name) => [name, alpine().raw(vm._asyncTasks[name].value)]));
 }
+
+/**
+ * The results of the finished manual tasks of a component.
+ * @param {any} vm
+ * @param {Record<string, { auto?: boolean }>} defs
+ * @returns {Record<string, any>}
+ */
+function manualTaskValues(vm, defs) {
+  const names = Object.keys(defs).filter((name) => !defs[name].auto && vm._asyncTasks[name].value !== null);
+  return Object.fromEntries(names.map((name) => [name, alpine().raw(vm._asyncTasks[name].value)]));
+}
+
+/** @param {any} a @param {any} b @returns {boolean} the same saved state */
+const sameState = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
 
 /**
  * Die Zellfunktionen der `derived`-Einträge eines Viewmodels. Jeder Eintrag
@@ -706,8 +726,10 @@ export function createModule(base) {
     _amendingHistory: false,
     /** @type {{ state: object|null }|null} The saved state when the component was torn down. */
     _leftAt: null,
-    /** @type {Record<string, any>|null} Results of the `auto` tasks while a language change rebuilds the component. */
-    _keptTaskValues: null,
+    /** @type {import('./session-state.js').SessionEntry} What the view leaves behind for its return. */
+    _session: createSessionEntry(),
+    /** @type {{ pending: () => boolean, cancel: () => void }|null} Scroll positions being set again. */
+    _scrollRestore: null,
     /** A remote state arrived while the component was torn down. */
     _remoteMissed: false,
     /** @type {ModuleHistory|null} */
@@ -731,6 +753,7 @@ export function createModule(base) {
       this._container = container;
       this._context = context;
       this._persistenceDisarmed = false;
+      this._session = context?.session ?? createSessionEntry();
       // Das Projekt, dem die Instanz gehört: nach einem Wechsel schreibt ihr Abbau nicht ins neue.
       this._ownProject = context?.stateManager?.getActiveProjectId?.();
       this._ownProjectEpoch = context?.stateManager?.getProjectEpoch?.();
@@ -777,6 +800,7 @@ export function createModule(base) {
           moduleId: id,
           source,
           instances: context.instances,
+          session: module._session,
           cssVars: (map) => readCssVars(container.querySelector('[x-data]'), map),
           openDialog: (ref, opts) => openDialogSafely(alpine(), container.querySelector('[x-data]'), ref, opts),
           history: history ? {
@@ -874,6 +898,7 @@ export function createModule(base) {
         const fieldErrors = view ? createFieldErrors(alpine()) : null;
         if (view) {
           Object.assign(comp, { state: UiState ? UiState.create() : {}, moduleId: id });
+          Object.assign(comp.state, module._session.get('$state'));
           comp.cssVars = function cssVars(map) { return readCssVars(this.$root, map); };
           comp.chartSVG = (type, config) => context.chartManager.renderSVG(type, config);
           Object.defineProperty(comp, 'fieldError', {
@@ -933,7 +958,9 @@ export function createModule(base) {
         copyMembers(comp, dataResult);
         if (cellNames.length > 0) defineComputedSlots(comp, cellNames);
         if (taskNames.length > 0) defineAsyncTaskSlots(comp, taskNames);
-        for (const [name, value] of Object.entries(module._keptTaskValues ?? {})) comp._asyncTasks[name].value = value;
+        const stale = module._leftOtherState(savedState);
+        const kept = module._session.get('$tasks');
+        for (const [name, value] of Object.entries({ ...(stale ? {} : kept?.manual), ...kept?.auto })) comp._asyncTasks[name].value = value;
         // Der Griff gehört zur Komponente, nicht zum Alpine-Proxy: im Getter lesen, nicht nachträglich setzen.
         if (taskNames.length > 0) Object.defineProperty(comp, '_asyncTaskHost', { get: () => taskHost, enumerable: false, configurable: true });
         return copyMembers(comp, {
@@ -977,6 +1004,8 @@ export function createModule(base) {
               });
             }
             dataInit?.call(this);
+            // The items that kept UI state points at may be gone.
+            if (stale) this.dropStaleState?.();
             module._resumeHistory(this.model);
             // Effects of bindEffect still watch the component before this one.
             module._mountCount = (module._mountCount ?? 0) + 1;
@@ -1025,6 +1054,9 @@ export function createModule(base) {
               this.$watch(() => this.$store.route?.instanceId, applyRoute);
               applyRoute();
             }
+            // After the first render: before it there is nothing to scroll.
+            const marks = module._session.get('$scroll');
+            if (marks?.length > 0) this.$nextTick(() => { if (!gone) module._scrollRestore = restoreScroll(container, marks); });
           },
           destroy() {
             // Every way out passes here: phase change, project switch, removal, language change, setState.
@@ -1034,6 +1066,7 @@ export function createModule(base) {
             if (inputDropped || colorDropped) context.notify?.(context.i18n.t('common.dialogInputNotSaved'), 'info');
             gone = true;
             module._leftAt = { state: context.stateManager.getModuleState(context.instanceId) };
+            module._keepSession(this);
             taskHost?.release(); taskHost = null;
             releaseComputed?.(); releaseComputed = null;
             offCycle?.(); offCycle = null;
@@ -1085,19 +1118,56 @@ export function createModule(base) {
       this._container.replaceChildren();
     },
 
+    /**
+     * Read the scroll positions for the return. The workspace calls this while
+     * the view is still attached and visible; positions that a return has not
+     * set yet stay as they are.
+     */
+    captureScroll() {
+      if (!this._container?.isConnected || this._container.getClientRects().length === 0) return;
+      if (!this._scrollRestore?.pending()) this._session.set('$scroll', captureScroll(this._container));
+      this._scrollRestore?.cancel();
+    },
+
+    /**
+     * What the component leaves behind for the next one: kept UI state, task
+     * results and the saved state they belong to.
+     * @param {any} vm the component being torn down
+     */
+    _keepSession(vm) {
+      if (UiState) {
+        this._session.set('$state', Object.fromEntries(UiState.keep.map((key) => [key, cloneJSON(alpine().raw(vm.state[key]))])));
+      }
+      const manual = taskNames.length > 0 ? manualTaskValues(vm, taskDefs) : {};
+      if (taskNames.length > 0) this._session.set('$tasks', { auto: autoTaskValues(vm, taskDefs), manual });
+      // On a project switch the state manager already serves the next project.
+      const own = this._ownProject === this._context.stateManager.getActiveProjectId?.();
+      const needed = Object.keys(manual).length > 0 || typeof vm.dropStaleState === 'function';
+      this._session.set('$leftAt', needed ? { state: own ? this._leftAt.state : cloneJSON(vm.model.toJSON()) } : null);
+    },
+
+    /** @param {object|null} saved @returns {boolean} the view was left with another saved state */
+    _leftOtherState(saved) {
+      const left = this._session.get('$leftAt');
+      return Boolean(left) && !sameState(saved, left.state);
+    },
+
     onLanguageChange() {
       // Eine laufende Geste verlöre mit dem DOM ihren Griff und hielte die Sperre.
       this._gestureDetach.forEach((detach) => detach.cancel());
       const revive = keepsAlive(this._container);
-      // The new component shows the results until its own runs are done.
-      this._keptTaskValues = revive ? autoTaskValues(this.getActionData(), taskDefs) : null;
+      this.captureScroll();
       alpine().destroyTree(this._container);
+      // The new component shows the results of the `auto` tasks until its own
+      // runs are done. Those of manual tasks may hold texts of the old language.
+      const tasks = this._session.get('$tasks');
+      if (tasks) this._session.set('$tasks', { ...tasks, manual: {} });
       this._container.replaceChildren(...cloneForInstance(this._alpineName));
       // Eine gelöste Hülle (Instanz einer anderen Phase) bleibt unbelebt:
       // beim Wiedereinhängen baut Alpine sie aus dem gespeicherten Stand neu
       // auf. Belebt hielte sie ein altes Model, das beim nächsten Speichern
       // aller Instanzen einen inzwischen gespeicherten Stand überschriebe.
-      try { if (revive) alpine().initTree(this._container); } finally { this._keptTaskValues = null; }
+      if (revive) alpine().initTree(this._container);
     },
 
     onThemeChange() {},
@@ -1139,6 +1209,8 @@ export function createModule(base) {
       if (this._isReadOnly()) return;
       const opened = this._openedWith;
       this._openedWith = null;
+      // The workspace sets the saved state once more after a mount; only another state ends the session state.
+      const replaced = state !== this._context?.stateManager?.getModuleState?.(this._context.instanceId);
       const model = loadModel(Model, state, schema ? activeContext(this._context?.stateManager) : undefined);
       this._persist(model);
       this._resetHistory(model);
@@ -1148,6 +1220,7 @@ export function createModule(base) {
       // it will be read fresh the next time the instance is mounted —
       // but skip the DOM remount, there is nothing to remount into.
       if (!this._container) {
+        if (replaced) this._session.clear();
         if (this._tmpl) {
           this._tmpl._state = model;
         } else {
@@ -1158,6 +1231,7 @@ export function createModule(base) {
       this._gestureDetach.forEach((detach) => detach.cancel());
       const revive = keepsAlive(this._container);
       alpine().destroyTree(this._container);
+      if (replaced) this._session.clear();
       this._container.replaceChildren(...cloneForInstance(this._alpineName));
       // Gelöste Hülle: gespeichert ist schon, das Wiedereinhängen lädt neu (wie onLanguageChange).
       if (!revive) {
