@@ -344,7 +344,8 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
     if (beforeRevision === revision) {
       if (change.intent) {
         if (confirmed?.revision !== revision || !sameContent(record, confirmed.value, after) || !publish(confirmed.value)) return false;
-        if (get(id) !== record || stateManager.getAgentDraft(id)) return false;
+        const pending = stateManager.getAgentDraft(id);
+        if (get(id) !== record || pending && !pending.mergeView) return false;
         restore(record, stateManager.getModuleState(id));
         resetInstanceHistory(record);
         return true;
@@ -377,7 +378,9 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
       if (get(id) !== record) return false;
     }
     const visible = stateManager.getModuleState(id);
-    const keepsDraft = !sameResult(visible, result) || Boolean(change.intent && stateManager.getAgentDraft(id));
+    const pending = change.intent && stateManager.getAgentDraft(id);
+    const keepsDraft = pending?.mergeView ? !sameContent(record, visible, result)
+      : !sameResult(visible, result) || Boolean(pending);
     if ((!alreadyObserved || change.intent) && !keepsDraft && visible !== record.saved) restore(record, visible);
     record.revision = revision;
     record.observedRevision = revision;

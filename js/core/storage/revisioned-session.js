@@ -21,7 +21,7 @@ import { committedInstanceValue } from './storage-adapter.js';
  *   confirm: (outcome: Extract<CommitOutcome, {status: 'committed'}>, publish: () => void) => void,
  * }} HistoryWrite */
 /** @typedef {Draft<object|null, InstanceBase> & {kind?: InteractiveIntent['kind'], history?: HistoryWrite,
- *   hidden?: boolean, resolution?: Pick<InteractiveIntent, 'local'|'kind'>}} InstanceDraft */
+ *   hidden?: boolean, mergeView?: boolean, offered?: boolean, resolution?: Pick<InteractiveIntent, 'local'|'kind'>}} InstanceDraft */
 /** @typedef {Draft<ProjectStructure, StructureBase>} StructureDraft */
 /** @typedef {{ request: CommitRequest, structure: StructureDraft|null, instances: Map<string, InstanceDraft>, confirmed: CurrentProject }} Batch */
 /** @typedef {'changed'|'deleted'} StorageConflict */
@@ -70,6 +70,8 @@ export class RevisionedSession {
    *   status: () => void,
    *   confirmed: (session: RevisionedSession, revisions: Map<string, string>) => void,
    *   merge: () => ProjectMerge|null,
+   *   blocked?: () => boolean,
+   *   captureInputs?: () => void,
    * }} ports
    */
   constructor(snapshot, adapter, ports) {
@@ -80,6 +82,10 @@ export class RevisionedSession {
     this.drafts = new Map();
     /** @type {WeakMap<InteractiveIntent, InstanceDraft>} */
     this.intentDrafts = new WeakMap();
+    /** @type {WeakMap<StructureIntent, {draft: StructureDraft, attached: Map<string, InstanceDraft>}>} */
+    this.structureIntents = new WeakMap();
+    /** @type {ProjectStructure|null} */
+    this.mergeExportStructure = null;
     /** @type {Map<string, { generation: InstanceDraft, rebased: InstanceDraft }>} */
     this.viewRetries = new Map();
     /** @type {StructureDraft|null} */
@@ -189,20 +195,36 @@ export class RevisionedSession {
     if (!draft) return null;
     draft.viewed = true;
     const { projectId, incarnation } = this;
-    return { projectId, incarnation, base: cloneState(draft.base), local: cloneState(draft.local) };
+    const intent = { projectId, incarnation, base: cloneState(draft.base), local: cloneState(draft.local) };
+    const before = instanceModuleIds(draft.base.value.phases);
+    const after = instanceModuleIds(draft.local.phases);
+    const attached = new Map([...this.drafts].filter(([id, pending]) =>
+      (!before.has(id) && after.has(id) && pending.base.revision === null)
+      || (before.has(id) && !after.has(id) && pending.local === null)));
+    this.structureIntents.set(intent, { draft, attached });
+    return intent;
   }
 
   /** @param {StructureBase} structure @param {boolean} writable @param {boolean} [preserveDraft]
-   * @param {CurrentProject['instances']} [added]
+   * @param {CurrentProject['instances']} [added] @param {StructureIntent} [intent]
    */
-  publishStructure(structure, writable, preserveDraft = false, added) {
-    if ((!preserveDraft && this.structureDraft?.viewed) || sameState(this.structureDraft?.local, structure.value)) this.structureDraft = null;
+  publishStructure(structure, writable, preserveDraft = false, added, intent) {
+    const draft = this.structureDraft;
+    const generation = intent && this.structureIntents.get(intent);
     const members = instanceModuleIds(structure.value.phases);
+    if (intent ? generation?.draft === draft
+      : (!preserveDraft && draft?.viewed) || sameState(draft?.local, structure.value)) this.structureDraft = null;
+    if (generation && !this.structureDraft) this._discardAttachedDrafts(generation, members);
+
     const instances = new Map([...this.confirmed.instances].filter(([id]) => members.has(id)));
     for (const [id, state] of added ?? []) {
-      if (members.has(id) && !instances.has(id)) instances.set(id, cloneState(state));
+      if (!members.has(id) || instances.has(id)) continue;
+      const confirmed = cloneState(state);
+      instances.set(id, confirmed);
+      const pending = this.drafts.get(id);
+      if (pending?.base.revision === null && pending.local !== null) pending.base = confirmed;
     }
-    this.accept({ ...this.confirmed, structure, writable, instances });
+    this.accept({ ...this.confirmed, structure, writable, instances }, undefined, Boolean(draft && !this.structureDraft));
   }
 
   /** @param {string} id @param {import('./storage-adapter.js').RevisionedInstance} state
@@ -211,12 +233,68 @@ export class RevisionedSession {
   publishInstance(id, state, preserveDraft = false, intent) {
     const draft = this.drafts.get(id);
     if (draft && (intent ? this.intentDrafts.get(intent) === draft && intent.base.revision === draft.base.revision
-      : !preserveDraft && draft.viewed || sameState(draft.local, state.value))) this.drafts.delete(id);
+      : !preserveDraft && draft.viewed || sameState(draft.local, state.value))) {
+      this.drafts.delete(id);
+      if (intent?.kind === 'edit' && state.value && draft.local) {
+        const moduleId = instanceModuleIds(this.confirmed.structure.value.phases).get(id);
+        const view = changedView(this.ports.viewKeys(moduleId) ?? [], draft.base.value, draft.local);
+        const local = applyView(state.value, view);
+        if (!sameState(local, state.value)) {
+          this.drafts.set(id, { base: state, local, mergeView: true });
+          this._cache(id, local);
+        }
+      }
+    }
     this.accept({ ...this.confirmed, instances: new Map(this.confirmed.instances).set(id, state) });
   }
 
-  /** @param {RevisionedProject} snapshot @param {ProjectStructure} [alreadyVisible] */
-  accept(snapshot, alreadyVisible) {
+  /** Remove only the local generations compared by the user.
+   * @param {Array<InteractiveIntent|StructureIntent>} intents
+   */
+  discardMergeIntents(intents) {
+    const priorStructure = this.structureDraft;
+    for (const intent of intents) {
+      if ('instanceId' in intent) {
+        const id = intent.instanceId;
+        if (this.intentDrafts.get(intent) !== this.drafts.get(id)) continue;
+        this.drafts.delete(id);
+        this.viewRetries.delete(id);
+      } else {
+        const generation = this.structureIntents.get(intent);
+        if (!generation || generation.draft !== this.structureDraft) continue;
+        this._discardAttachedDrafts(generation, new Map());
+        this.structureDraft = null;
+      }
+    }
+    return Boolean(priorStructure && !this.structureDraft);
+  }
+
+  /** @param {{draft: StructureDraft, attached: Map<string, InstanceDraft>}} generation @param {Map<string,string>} members */
+  _discardAttachedDrafts({ draft, attached }, members) {
+    for (const [id, compared] of attached) {
+      const current = this.drafts.get(id);
+      if (current === compared && (compared.local === null || !members.has(id))) {
+        this.drafts.delete(id);
+      } else if (current && !members.has(id) && current.local !== null) {
+        this.mergeExportStructure ??= draft.local;
+      }
+    }
+  }
+
+  /** Preserve the module membership needed to import an exported removed edit.
+   * @param {CurrentProject} snapshot
+   */
+  _rememberRemovedDrafts(snapshot) {
+    const members = instanceModuleIds(snapshot.structure.value.phases);
+    if (!this.mergeExportStructure && [...this.drafts].some(([id, draft]) =>
+      draft.local !== null && this.confirmed.instances.has(id) && !members.has(id))) {
+      this.mergeExportStructure = this.projection;
+    }
+    if (!this.hasDrafts) this.mergeExportStructure = null;
+  }
+
+  /** @param {RevisionedProject} snapshot @param {ProjectStructure} [alreadyVisible] @param {boolean} [forceStructure] */
+  accept(snapshot, alreadyVisible, forceStructure = false) {
     if (snapshot.status === 'missing' || snapshot.incarnation !== this.incarnation) {
       this.lifecycleConflict = snapshot.status === 'missing' ? 'deleted' : 'changed';
       this.ports.status();
@@ -224,6 +302,7 @@ export class RevisionedSession {
     }
     const before = this.confirmed;
     const metaChanged = before.structure.revision !== snapshot.structure.revision || before.writable !== snapshot.writable;
+    this._rememberRemovedDrafts(snapshot);
     this.confirmed = snapshot;
     this.lifecycleConflict = null;
     if (metaChanged) this.projection = this.ports.normalize(snapshot.structure.value);
@@ -236,7 +315,7 @@ export class RevisionedSession {
       this._cache(id, value);
       changed.push(id);
     }
-    this.ports.publish(this, metaChanged && !this.structureDraft && !sameState(this.projection, alreadyVisible), changed);
+    this.ports.publish(this, (metaChanged || forceStructure) && !this.structureDraft && !sameState(this.projection, alreadyVisible), changed);
     this.ports.status();
   }
 
@@ -258,7 +337,7 @@ export class RevisionedSession {
 
   /** @returns {Batch|null} */
   _nextBatch() {
-    if (this.lifecycleConflict) return null;
+    if (this.lifecycleConflict || this.ports.blocked?.()) return null;
     const confirmed = this.confirmed;
     const membership = instanceModuleIds(confirmed.structure.value.phases);
     const structure = this.structureDraft?.contested ? null : this.structureDraft;
@@ -323,6 +402,7 @@ export class RevisionedSession {
         this._storageUnavailable(history);
         return;
       }
+      if (!receipt && this.ports.blocked?.()) return;
       // On recovery, look up the exact operation first. If it never reached
       // the Store, only the currently visible generation should be submitted.
       if (!receipt && history && this.drafts.get(history.id) !== history.draft) {
@@ -368,21 +448,29 @@ export class RevisionedSession {
     return false;
   }
 
+  /** @param {string} id @param {InstanceDraft} draft @param {ProjectMerge} merge */
+  async _offerHistoryIntent(id, draft, merge) {
+    const intent = this.interactiveIntent(id);
+    if (!intent) return false;
+    // The conflict coordinator acknowledges this exact generation on its
+    // receipt. A simple handoff port owns the candidate as soon as it receives it.
+    if (merge.hasConflict) draft.offered = true;
+    else this.drafts.delete(id);
+    try { await merge.resolveInteractive(intent); }
+    catch (error) {
+      draft.offered = false;
+      if (!this.drafts.has(id) && draft.history?.inScope()) this.drafts.set(id, draft);
+      throw error;
+    }
+    return true;
+  }
+
   /** Hand off one History conflict that a noninteractive drain could not offer. */
   async _handoffDeferredHistory() {
     const merge = this.ports.merge();
     if (!merge) return false;
     for (const [id, draft] of this.drafts) {
-      if (!draft.hidden || !draft.contested) continue;
-      const intent = this.interactiveIntent(id);
-      if (!intent) continue;
-      this.drafts.delete(id);
-      try { await merge.resolveInteractive(intent); }
-      catch (error) {
-        if (!this.drafts.has(id) && draft.history?.inScope()) this.drafts.set(id, draft);
-        throw error;
-      }
-      return true;
+      if (draft.hidden && draft.contested && !draft.offered && await this._offerHistoryIntent(id, draft, merge)) return true;
     }
     return false;
   }
@@ -394,6 +482,7 @@ export class RevisionedSession {
   }
 
   flushSync() {
+    if (this.ports.blocked?.()) return;
     if (this.unloading) return;
     if (this.writing) {
       // The async path may still be awaiting the DB handle or a prior
@@ -466,11 +555,21 @@ export class RevisionedSession {
         return this._storageUnavailable(history);
       }
     }
-    if (latest) history?.draft.history.capture();
+    if (latest) {
+      this.ports.captureInputs?.();
+      history?.draft.history.capture();
+    }
     const rejected = history?.draft.hidden && outcome.status !== 'committed' && this.drafts.get(history.id) === history.draft;
-    const handoff = rejected && outcome.status === 'conflict' && history.draft.history.current();
+    const handoff = rejected && (outcome.status === 'conflict' || outcome.status === 'missing') && history.draft.history.current();
+    const removed = handoff && latest && (latest.status === 'missing' || latest.incarnation !== this.incarnation
+      || !latest.instances.has(history.id));
+    if (removed && this.ports.merge() && history.draft.history.inScope()) {
+      // The Store removed the view itself. Keep the candidate now so the
+      // resulting unmount cannot drop the only exportable local value.
+      history.draft.hidden = false;
+    }
     if (rejected) {
-      if (handoff && !interactive) history.draft.contested = true;
+      if (handoff && (!interactive || this.ports.merge())) history.draft.contested = true;
       else this.drafts.delete(history.id);
     }
     const publish = () => this._finish(batch, outcome, latest);
@@ -480,11 +579,11 @@ export class RevisionedSession {
       this.ports.confirmed(this, outcome.instanceRevisions);
     } else {
       publish();
-      if (handoff && interactive && history.draft.history.inScope()) {
-        await this.ports.merge()?.resolveInteractive({ projectId: this.projectId, incarnation: this.incarnation,
-          instanceId: history.id, base: cloneState(history.draft.base), local: cloneState(history.draft.local), kind: history.draft.history.kind });
+      const merge = interactive && this.ports.merge();
+      if (handoff && merge && (removed || history.draft.history.inScope())) {
+        await this._offerHistoryIntent(history.id, history.draft, merge);
       }
-      if (!history?.draft.hidden) await this._contest(batch, latest, retriedView, interactive);
+      if (!rejected && !history?.draft.hidden) await this._contest(batch, latest, retriedView, interactive);
     }
     return true;
   }
@@ -590,7 +689,8 @@ export class RevisionedSession {
       if (draft !== sent && draft.base !== sent.base) continue;
       this.viewRetries.delete(id);
       draft.contested = true;
-      if (merge) await merge.resolveInteractive(this.interactiveIntent(id));
+      const intent = merge && this.interactiveIntent(id);
+      if (intent) await merge.resolveInteractive(intent);
     }
   }
 }

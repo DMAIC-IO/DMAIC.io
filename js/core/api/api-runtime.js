@@ -712,6 +712,8 @@ export function createApiRuntime(deps) {
         assertDispatch?.();
         if (stale) {
           outcome = stale;
+        } else if (isWritingAction(action) && stateManager.hasProjectConflict?.()) {
+          outcome = axiError(ERRORS.OP_FAILED, i18n.t('app.storage.draftConflict'));
         } else {
           if (isWritingAction(action)) {
             if (!local || !isRemove) run.wrote = true;
@@ -760,6 +762,8 @@ export function createApiRuntime(deps) {
         if (err?.code === 'stale_revision') {
           outcome = axiError(ERRORS.STALE_REVISION, err.instanceId
             ? i18n.t('api.errors.staleRevision', { instance: err.instanceId }) : i18n.t('api.errors.staleStructure'));
+        } else if (err?.code === 'project_conflict') {
+          outcome = axiError(ERRORS.OP_FAILED, i18n.t('app.storage.draftConflict'));
         } else if (err?.code === 'project_completed') {
           outcome = axiError(ERRORS.PROJECT_COMPLETED, i18n.t('app.projectReadOnly'));
         } else if (err?.code === 'unknown_instance') {

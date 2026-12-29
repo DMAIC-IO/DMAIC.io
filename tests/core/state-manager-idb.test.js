@@ -14,6 +14,7 @@ import { ModuleRegistry } from '../../js/core/module-registry.js';
 import { uid } from '../../js/core/uid.js';
 import storageNotice from '../../js/startup/storage-notice.js';
 import { createInstances } from '../../js/core/instances.js';
+import { createProjectMerge } from '../../js/core/project-merge/coordinator.js';
 import { createModule } from '../../js/core/template-module.js';
 import { collectInverses, defineModel, number, text } from '../../js/core/model.js';
 import { WorksheetModel } from '../../js/modules/worksheet/domain/model.js';
@@ -882,5 +883,82 @@ suite('StateManager — conditional History', () => {
     assertDeepEqual(observed, [pending]);
     await fx.sm.flushNow();
     assertEqual(observed.length, 1, 'the deferred intent is handed off once');
+  });
+});
+
+suite('StateManager — project merge coordination', () => {
+  function installMerge(fx) {
+    const merge = createProjectMerge({ stateManager: fx.sm, instances: fx.svc,
+      moduleRegistry: fx.moduleRegistry, eventBus: fx.eventBus });
+    fx.sm.setProjectMerge(merge);
+    return merge;
+  }
+
+  test('publishes the accepted local contribution once, then undoes it against the remote base', async () => {
+    const fx = await historyFixture();
+    const merge = installMerge(fx);
+    const { sm, record, second, projectId, instanceId } = fx;
+    const remote = { ...sm.getModuleState(instanceId), n: 3, note: 'saved independently' };
+    const local = { ...sm.getModuleState(instanceId), n: 2, tab: 'local-view' };
+    sm.captureAgentDraft(() => sm.setModuleState(instanceId, local));
+    assertEqual((await commitRemote(second, projectId, instanceId, remote)).status, 'committed');
+    await merge.onStoreChange({ projectId, instanceIds: [instanceId], structureChanged: false });
+    const conflict = merge.getConflict(projectId).entries.get(instanceId).result.conflicts[0];
+    assertEqual(conflict.paths[0][0], 'n');
+    merge.choose(projectId, instanceId, conflict.id, 'local');
+    let commands = 0;
+    fx.eventBus.on('command:executed', () => { commands++; });
+    await merge.confirm(projectId);
+    await sm.flushNow();
+    assertEqual(merge.hasConflict(projectId), false);
+    assertEqual(commands, 0);
+    assertEqual(record.model.n, 2);
+    assertEqual(record.model.note, 'saved independently');
+    assertEqual((await fx.stored()).value.tab, 'local-view');
+    assertEqual(await fx.step('undo'), true);
+    assertEqual((await fx.stored()).value.n, 3);
+    assertEqual((await fx.stored()).value.note, 'saved independently');
+  });
+
+  test('choosing the stored structure retires drafts attached to the rejected local addition', async () => {
+    const fx = await historyFixture();
+    const merge = installMerge(fx);
+    const { sm, second, projectId, instanceId } = fx;
+    const base = await readCurrent(second, projectId);
+    const added = uid();
+    sm.set('phases.define', [...sm.get('phases.define'), { instanceId: added, moduleId: 'fixture' }]);
+    sm.captureAgentDraft(() => sm.setModuleState(added, { ...sm.getModuleState(instanceId), n: 9 }));
+    const value = { ...base.structure.value, projectMeta: { ...base.structure.value.projectMeta, name: 'Fremd' } };
+    assertEqual((await second.commitProject({ projectId, incarnation: base.incarnation, operationId: uid(),
+      structure: { expectedRevision: base.structure.revision, value }, instances: [] })).status, 'committed');
+    await merge.onStoreChange({ projectId, structureChanged: true });
+    const conflict = merge.getConflict(projectId).entries.get('structure').result.conflicts[0];
+    merge.choose(projectId, 'structure', conflict.id, 'remote');
+    await merge.confirm(projectId);
+    assertEqual(merge.hasConflict(projectId), false);
+    assertEqual(sm.getModuleState(added), null);
+    assertEqual(sm.hasUnsavedEdits(), false);
+  });
+
+  test('exports a locally edited member deleted in another tab until explicit discard', async () => {
+    const fx = await historyFixture();
+    const merge = installMerge(fx);
+    const { sm, second, projectId, instanceId } = fx;
+    const current = await readCurrent(second, projectId);
+    sm.captureAgentDraft(() => sm.setModuleState(instanceId, { ...sm.getModuleState(instanceId), n: 9 }));
+    const value = { ...current.structure.value,
+      phases: { define: current.structure.value.phases.define.filter(item => item.instanceId !== instanceId) } };
+    const receipt = await second.commitProject({ projectId, incarnation: current.incarnation, operationId: uid(),
+      structure: { expectedRevision: current.structure.revision, value }, instances: [] });
+    assertEqual(receipt.status, 'committed');
+    await merge.onStoreChange({ projectId, structureChanged: true });
+    assertEqual(merge.getConflict(projectId).entries.get(instanceId).deleted, true);
+    assertEqual(sm.hasUnsavedEdits(), true);
+    const exported = JSON.parse(await sm.exportAllJSON());
+    const local = exported.projects.find(project => project.moduleStates[instanceId]?.n === 9);
+    assertEqual(local.phases.define.some(item => item.instanceId === instanceId), true);
+    await merge.discard(projectId);
+    assertEqual(merge.hasConflict(projectId), false);
+    assertEqual(sm.getModuleState(instanceId), null);
   });
 });

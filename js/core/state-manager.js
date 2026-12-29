@@ -168,6 +168,9 @@ export class StateManager {
     this._exportIncomplete = false;
     this._writeLimit = WRITE_LIMIT;
     this._adapter.onStatusChange?.(() => this._reportStorageStatus());
+    this._eventBus?.on?.('project:conflict', ({ projectId }) => {
+      if (this._projectId === projectId) this._reportStorageStatus();
+    });
 
     this._installUnloadFlush();
   }
@@ -344,6 +347,69 @@ export class StateManager {
   /** @param {ProjectMerge|null} merge */
   setProjectMerge(merge) { this._projectMerge = merge; }
 
+  /** @param {string} [projectId] */
+  hasProjectConflict(projectId = this._projectId) {
+    return this._projectMerge?.hasConflict?.(projectId) === true;
+  }
+
+  /** @param {string} projectId */
+  resumeMergeWrites(projectId) {
+    const session = this._revisioned;
+    if (session?.projectId !== projectId) return;
+    if (session.hasDrafts) this._scheduleFlush();
+    else if (!session.pending && session.failing) {
+      session.failing = false;
+      this._reportStorageStatus();
+    }
+  }
+
+  /** @param {string} projectId */
+  getProjectMergeBase(projectId) {
+    return this._revisioned?.projectId === projectId ? this._revisioned.confirmed : null;
+  }
+
+  /** @param {string} projectId */
+  getMergeDraftInstanceIds(projectId) {
+    return this._revisioned?.projectId === projectId ? this._revisioned.drafts.keys() : [];
+  }
+
+  /** Publish one Store read if the active session has not advanced meanwhile.
+   * @param {CurrentProject|null} base
+   * @param {import('./storage/storage-adapter.js').RevisionedProject} snapshot
+   * @param {string[]} [selection]
+   */
+  publishMergeSnapshot(base, snapshot, selection) {
+    const session = this._revisioned;
+    if (!session || session.confirmed !== base) return false;
+    if (snapshot.status === 'current' && snapshot.incarnation !== session.incarnation && !session.hasDrafts) {
+      this._eventBus.emit('project:before-import');
+      this._bindSession(this._newSession(snapshot));
+      this._eventBus.emit('project:reopened', { projectId: snapshot.projectId });
+    } else if (snapshot.status === 'current' && snapshot.incarnation === session.incarnation && selection) {
+      const instances = new Map(base.instances);
+      for (const id of selection) {
+        if (snapshot.instances.has(id)) instances.set(id, snapshot.instances.get(id));
+        else instances.delete(id);
+      }
+      session.accept({ ...base, ...snapshot, instances });
+    } else session.accept(snapshot);
+    return true;
+  }
+
+  /** @param {import('./storage/storage-adapter.js').RevisionedProject} snapshot
+   * @param {Array<import('./storage/revisioned-session.js').InteractiveIntent|import('./storage/revisioned-session.js').StructureIntent>} intents
+   */
+  discardMergeIntents(snapshot, intents) {
+    const session = this._revisioned;
+    if (!session || intents.some(intent => intent.projectId !== session.projectId || intent.incarnation !== session.incarnation)) return false;
+    const structureDiscarded = session.discardMergeIntents(intents);
+    if (snapshot.status === 'current' && snapshot.incarnation === session.incarnation) {
+      session.accept(snapshot, undefined, structureDiscarded);
+    }
+    else this.publishMergeSnapshot(session.confirmed, snapshot);
+    return true;
+  }
+
   /** @returns {string|null} identity of the current revisioned project activation */
   getProjectIncarnation() { return this._revisioned?.incarnation ?? this.getLocalProjectBinding(); }
 
@@ -373,13 +439,14 @@ export class StateManager {
    */
   stageHistoryStep(intent, history) {
     if (!this.getConfirmedInstance(intent.instanceId)) return;
+    if (this.hasProjectConflict(intent.projectId)) return;
     return this._historySession(intent)?.stageHistoryStep(intent.instanceId, intent.base, cloneState(intent.local), history);
   }
 
   /** @param {import('./storage/revisioned-session.js').InteractiveIntent} intent */
   stageLocalHistory(intent) {
     const session = this._historySession(intent);
-    if (!session || intent.kind === 'edit') return false;
+    if (!session || intent.kind === 'edit' || this.hasProjectConflict(intent.projectId)) return false;
     session.stageLocalHistory(intent.instanceId, intent.base, cloneState(intent.local), intent.kind);
     this._scheduleFlush();
     return true;
@@ -406,12 +473,12 @@ export class StateManager {
   }
 
   /** @param {{ projectId: string, incarnation: string, structure: CurrentProject['structure'], writable: boolean,
-   *   preserveDraft?: boolean, added?: CurrentProject['instances'] }} result
+   *   preserveDraft?: boolean, added?: CurrentProject['instances'], intent?: import('./storage/revisioned-session.js').StructureIntent }} result
    */
-  publishRevisionedStructure({ projectId, incarnation, structure, writable, preserveDraft, added }) {
+  publishRevisionedStructure({ projectId, incarnation, structure, writable, preserveDraft, added, intent }) {
     const session = this._revisioned;
     if (session?.projectId !== projectId || session.incarnation !== incarnation || session.lifecycleConflict) return false;
-    session.publishStructure(cloneState(structure), writable, preserveDraft, added);
+    session.publishStructure(cloneState(structure), writable, preserveDraft, added, intent);
     return true;
   }
 
@@ -495,7 +562,7 @@ export class StateManager {
    */
   set(path, value) {
     // Settings are global — always writable. Project data is blocked if completed.
-    if (!path.startsWith('settings.') && this.isCompleted()) return;
+    if (!path.startsWith('settings.') && (this.isCompleted() || this.hasProjectConflict())) return;
     const keys = path.split('.');
     let obj = this._state;
     for (let i = 0; i < keys.length - 1; i++) {
@@ -711,6 +778,7 @@ export class StateManager {
   setModuleState(instanceId, state) {
     if (this._applyingRemote) return;   // do not echo a remote apply back to the adapter
     if (this.isCompleted()) return;
+    if (this.hasProjectConflict() && !this._capturingAgentDraft) return;
     let snapshot;
     try {
       snapshot = cloneState(state);
@@ -753,7 +821,7 @@ export class StateManager {
    */
   removeModuleState(instanceId) {
     if (this._applyingRemote) return;   // do not echo a remote apply back to the adapter
-    if (this.isCompleted()) return;
+    if (this.isCompleted() || this.hasProjectConflict()) return;
     if (this._state.chartEdits?.[instanceId]) {
       const all = { ...this._state.chartEdits };
       delete all[instanceId];
@@ -779,7 +847,7 @@ export class StateManager {
     if (this._starting && !this.supportsRevisionedWrites) { this._scheduleSave({ quiet }); return; }
     this._saveSettings(); // global, shared across projects
     if (this.supportsRevisionedWrites) {
-      if (this._revisioned && !this.isCompleted()) {
+      if (this._revisioned && !this.isCompleted() && !this.hasProjectConflict()) {
         this._revisioned.stageStructure(this._projectDoc());
         this._scheduleFlush();
       }
@@ -861,7 +929,7 @@ export class StateManager {
   getStorageStatus() {
     const { failing, conflict, restorable = false } = this._adapter.getStatus?.(this._projectId) ?? { failing: false, conflict: null };
     const revisionedConflict = this._revisioned?.conflict
-      ?? (this._projectMerge?.hasConflict?.(this._projectId) ? 'changed' : null);
+      ?? (this.hasProjectConflict() ? 'changed' : null);
     return {
       unsaved: failing || this._agentReceipts.size > 0 || this._settingsFailed || this._revisionedReadFailed || this._revisioned?.failing === true
         || [...this._heldSessions.values()].some(session => session.failing),
@@ -893,7 +961,7 @@ export class StateManager {
     this.save({ quiet: true });
     await this._adapter.retry?.();
     if (this.supportsRevisionedWrites) {
-      if (this._revisionedReadFailed) {
+      if (this._revisionedReadFailed || this._projectMerge && this._revisioned?.failing) {
         if (this._revisioned) await this._onRemoteChange();
         else {
           await this.load();
@@ -1087,6 +1155,12 @@ export class StateManager {
       },
       status: () => this._reportStorageStatus(),
       merge: () => this._revisioned === active ? this._projectMerge : null,
+      blocked: () => this.hasProjectConflict(active.projectId),
+      captureInputs: () => {
+        if (this._revisioned === active && this._projectMerge) {
+          this.captureAgentDraft(() => this.flushPendingWork());
+        }
+      },
     });
     return active;
   }
@@ -1143,11 +1217,12 @@ export class StateManager {
     leave();
     this._heldSessions.delete(projectId);
     this._bindSession(session);
-    if (held) held.accept(snapshot);
+    if (held && !this._projectMerge) held.accept(snapshot);
     this._loadBrowserSettings();
     this._reportStorageStatus();
     this._unsub?.();
     this._unsub = this._adapter.subscribe(notice => this._onRemoteChange(notice));
+    if (this._projectMerge) await this._invalidateRevisioned();
   }
 
   /** @private @param {StoreNotice} [notice] */
@@ -1156,13 +1231,14 @@ export class StateManager {
     if (!session) return;
     const projectId = session.projectId;
     if (notice && notice.projectId !== projectId) return;
-    this.flushPendingWork();
     const change = notice ?? { projectId, structureChanged: true };
     try {
-      if (this._projectMerge && !this._revisionedReadFailed) {
+      if (this._projectMerge) {
         await this._projectMerge.onStoreChange(change);
+        this._revisionedReadFailed = false;
         return;
       }
+      this.flushPendingWork();
       const before = session.confirmed;
       const snapshot = await this.readRevisionedProject(projectId);
       this._revisionedReadFailed = false;
@@ -1393,7 +1469,7 @@ export class StateManager {
    * @returns {boolean} true if a switch happened
    */
   switchCycle(cycleId) {
-    if (this.isCompleted()) return false;
+    if (this.isCompleted() || this.hasProjectConflict()) return false;
     const newCycleId = getCycle(cycleId).id;
     const oldCycleId = this._state.projectMeta?.cycle || DEFAULT_CYCLE;
     if (newCycleId === oldCycleId) return false;
@@ -1466,6 +1542,7 @@ export class StateManager {
 
   /** @private */
   async _deleteProject(projectId) {
+    if (this.hasProjectConflict(projectId)) return false;
     const projects = this.getProjects();
     if (!projects.some(p => p.id === projectId)) return false;
     // One stored project must remain. Those another tab deleted are only listed.
@@ -1529,6 +1606,7 @@ export class StateManager {
    * @param {string} status - 'active' | 'completed'
    */
   setProjectStatus(projectId, status) {
+    if (this.hasProjectConflict(projectId)) return Promise.resolve();
     if (this.supportsRevisionedWrites) {
       return this._enqueue(async () => {
         if (projectId === this._projectId) this.flushPendingWork();
@@ -1592,8 +1670,13 @@ export class StateManager {
     const docs = await this._adapter.exportProjectDocs(projects.map(p => p.id),
       this.supportsRevisionedWrites ? undefined : { id: this._projectId, doc: this._fullProjectDoc() });
     for (const [id, session] of drafts) {
-      const local = session.structureDraft?.local ?? session.projection;
-      const draft = { id, ...local, moduleStates: Object.fromEntries(session.cache) };
+      const local = session.structureDraft?.local ?? session.mergeExportStructure ?? session.projection;
+      const moduleStates = new Map(session.cache);
+      for (const [instanceId, pending] of session.drafts) {
+        const value = pending.resolution?.local ?? pending.local;
+        if (value !== null) moduleStates.set(instanceId, value);
+      }
+      const draft = { id, ...local, moduleStates: Object.fromEntries(moduleStates) };
       const unavailable = docs.findIndex(doc => doc.id === id && doc.incomplete);
       if (unavailable >= 0) docs.splice(unavailable, 1, { ...draft, incomplete: true });
       else docs.push(draft);
@@ -1783,8 +1866,9 @@ export class StateManager {
    */
   _leaveFor(projectId) {
     if (this._revisioned) {
-      this.flushPendingWork();
-      this._revisioned.stageStructure(this._projectDoc());
+      if (this.hasProjectConflict()) this.captureAgentDraft(() => this.flushPendingWork());
+      else this.flushPendingWork();
+      if (!this.hasProjectConflict()) this._revisioned.stageStructure(this._projectDoc());
       if (this._revisioned.hasDrafts) this._heldSessions.set(this._projectId, this._revisioned);
       this._adapter.setActiveProjectId(projectId);
       return;
@@ -1938,6 +2022,7 @@ export class StateManager {
 
   /** @private */
   async _reset() {
+    if (this.hasProjectConflict()) return;
     if (this.supportsRevisionedWrites) {
       const session = this._revisioned;
       if (!session) return;
@@ -2051,7 +2136,7 @@ export class StateManager {
       this._flushTimer = null;
     }
     if (this.supportsRevisionedWrites) {
-      this._revisioned?.stageStructure(this._projectDoc());
+      if (!this.hasProjectConflict()) this._revisioned?.stageStructure(this._projectDoc());
       const sessions = [...this._heldSessions.values()];
       if (this._revisioned) sessions.push(this._revisioned);
       await Promise.all(sessions.map(session => session.flush()));

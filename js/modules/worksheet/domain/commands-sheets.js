@@ -19,17 +19,17 @@
  * Beide Blatt-Umkehrungen tragen `activeSheetId` des Stands davor. Entfernen
  * nimmt auch `gridView[id]` mit.
  *
- * `sheetCounter` steigt nur, kein Kommando und keine Umkehrung senkt ihn
- * (Ruling R12): eine Blatt-id wird nie zweimal vergeben, alte Bezüge
- * (`{ instanceId, sheetId }`, ids eines API-Clients, `gridView`) treffen nie ein
- * neues Blatt.
+ * Reguläre Blattkommandos und ihre Umkehrungen halten `sheetCounter`
+ * monoton (Ruling R12). Neue IDs bleiben für alte Bezüge eindeutig.
+ * Die Umkehrung eines Struktur-Merges stellt den bestätigten Stand der
+ * gesamten Blattsammlung samt Zähler wieder her.
  *
  * Die Vorgabenamen („Sheet 3“, „<Name> (Copy)“) sind unübersetzt; das
  * Viewmodel übergibt den übersetzten Namen über `name`.
  *
  * Rein: kein DOM, kein i18n.
  */
-import { command, text, number, object, recordInverse, markTableChanged } from '../../../core/model.js';
+import { command, text, number, list, object, recordInverse, markTableChanged } from '../../../core/model.js';
 import { requireIndex, requireForm } from '../../../core/validate.js';
 import { TableData } from '../../../core/table-data.js';
 import { metaWithoutLink } from '../../../core/table-link/link-meta.js';
@@ -245,6 +245,36 @@ export const sheetCommands = {
       insertSheet(this, index, sheet, this.sheetCounter);
       if (view !== undefined) this.gridView = { ...this.gridView, [sheet.id]: view };
       this.activeSheetId = activeSheetId;
+    },
+  }),
+
+  /** Undo or redo a merged contribution to one existing sheet. */
+  restoreMergedSheet: command({
+    params: { id: text(hidden), sheet: object(SHEET_SHAPE, hidden) },
+    run({ id, sheet }) {
+      const current = sheetOf(this, id);
+      requireForm('sheet.id', sheet.id, sheet.id === id, id);
+      recordInverse(this, { type: 'restoreMergedSheet', id, sheet: sheetJSON(current) });
+      this.sheets.splice(this.sheets.indexOf(current), 1, sheet);
+      markTableChanged(this, sheet.data);
+    },
+  }),
+
+  /** Undo or redo a merged change to sheet membership or order. */
+  restoreMergedSheetCollection: command({
+    params: {
+      sheets: list(object(SHEET_SHAPE), hidden),
+      activeSheetId: text(hidden),
+      sheetCounter: number({ integer: true, min: 0, apiWrite: false }),
+    },
+    run({ sheets, activeSheetId, sheetCounter }) {
+      requireActive(activeSheetId, sheets.map(sheet => sheet.id));
+      recordInverse(this, { type: 'restoreMergedSheetCollection',
+        sheets: this.sheets.map(sheetJSON), activeSheetId: this.activeSheetId, sheetCounter: this.sheetCounter });
+      this.sheets = sheets;
+      this.activeSheetId = activeSheetId;
+      this.sheetCounter = sheetCounter;
+      markTableChanged(this, sheets.find(sheet => sheet.id === activeSheetId).data);
     },
   }),
 

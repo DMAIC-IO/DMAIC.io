@@ -40,6 +40,7 @@ import { registerWidgetDirective } from './core/widget-directive.js';
 import { WIDGETS } from './widgets/registry.js';
 import { installWorksheetRevisions, registerReader, createSource } from './core/source.js';
 import { createInstances } from './core/instances.js';
+import { createProjectMerge } from './core/project-merge/coordinator.js';
 import { createTableToWorksheetTask } from './core/table-export/to-worksheet.js';
 import { createLinkTableTask } from './core/table-link/link-table-task.js';
 import { createPinTableTask } from './core/table-pin/pin-table-task.js';
@@ -166,6 +167,9 @@ export async function startApp({ createExtensions, registerOfflineWorker = true 
     stateManager, moduleRegistry, workspace, eventBus,
     createSource: () => createSource(stateManager), i18n,
   });
+  const projectMerge = stateManager.supportsRevisionedWrites
+    ? createProjectMerge({ stateManager, instances, moduleRegistry, eventBus }) : null;
+  stateManager.setProjectMerge(projectMerge);
   // Der Leser `Source` (derived, ctx.source, Kacheln, Spaltenwähler) liest über readSync;
   // `ensureLoaded` lädt über `load` das Modul einer Instanz nach (Kacheln, Dashboard).
   registerReader(stateManager, instances.readSync, instances.load);
@@ -217,7 +221,7 @@ export async function startApp({ createExtensions, registerOfflineWorker = true 
 
   // ─── Startup concerns (deeplink, prompts, viewport, auto-save, e2e, api) ───
   const startupCtx = {
-    ...kernel, dialog, notify, workspace, exportReminder, router, instances,
+    ...kernel, dialog, notify, workspace, exportReminder, router, instances, projectMerge,
     bindLocalApiClient: (factory) => { localApiFactory = factory; },
   };
   for (const task of startupTasks) await task.init(startupCtx);

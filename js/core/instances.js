@@ -177,7 +177,7 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
 
   /** @param {string} instanceId @param {'undo'|'redo'} direction */
   async function applyHistoryStep(instanceId, direction) {
-    if (!stateManager.supportsRevisionedWrites || stateManager.isCompleted()) return false;
+    if (!stateManager.supportsRevisionedWrites || stateManager.isCompleted() || stateManager.hasProjectConflict?.()) return false;
     const record = models.get(instanceId) ?? await ensureModel(instanceId).catch(error => {
       if (error.code === 'unknown_instance') return null;
       throw error;
@@ -201,7 +201,7 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
       const visibleBefore = stateManager.getModuleState(instanceId);
       const offline = Boolean(record.draftHistory) || await stateManager.flushHistoryInputs();
       capture();
-      if (!current() || stateManager.isCompleted()) return false;
+      if (!current() || stateManager.isCompleted() || stateManager.hasProjectConflict?.()) return false;
       const visible = stateManager.getModuleState(instanceId);
       if (!sameState(stripPaths(visibleBefore, viewKeys), stripPaths(visible, viewKeys))) return false;
       const draft = stateManager.getAgentDraft(instanceId);
@@ -428,13 +428,24 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
    * @throws {Error} `project_completed`; `unknown_instance`
    */
   async function write(instanceId, fn, assertScope) {
-    if (stateManager.isCompleted()) throw codeError('project_completed');
+    const assertWritable = () => {
+      if (stateManager.isCompleted()) throw codeError('project_completed');
+      if (stateManager.hasProjectConflict?.()) throw codeError('project_conflict');
+    };
+    assertWritable();
+    const projectId = stateManager.getActiveProjectId?.();
+    const epoch = stateManager.getProjectEpoch?.();
+    const incarnation = stateManager.getProjectIncarnation?.();
     const { record } = locate(instanceId);
     const m = await moduleRegistry.loadModule(record.moduleId);
     assertScope?.();
     await settle(instanceId);
     assertScope?.();
-    if (assertScope && stateManager.isCompleted()) throw codeError('project_completed');
+    if (stateManager.getActiveProjectId?.() !== projectId || stateManager.getProjectEpoch?.() !== epoch
+        || stateManager.getProjectIncarnation?.() !== incarnation || locate(instanceId).record.moduleId !== record.moduleId) {
+      throw codeError('unknown_instance');
+    }
+    assertWritable();
     const vm = workspace.getLiveViewmodel(instanceId);
     // The reader of foreign instances, for model commands declared `reads: true`.
     const run = (model) => fn(model, createSource());

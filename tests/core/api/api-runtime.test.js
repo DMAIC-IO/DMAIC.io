@@ -10,6 +10,8 @@ import { createRevisionTracker } from '../../../js/core/api/api-revisions.js';
 import { buildInstanceList } from '../../../js/core/api/api-catalog.js';
 import { schemaApiEntry } from '../../../js/core/api/api-schema.js';
 import { createInstances } from '../../../js/core/instances.js';
+import { createProjectMerge } from '../../../js/core/project-merge/coordinator.js';
+import { uid } from '../../../js/core/uid.js';
 import { liveInstances } from '../../helpers/live-instances.js';
 import { command, defineModel, text, number } from '../../../js/core/model.js';
 import { initialModel } from '../../../js/core/initial-model.js';
@@ -804,6 +806,32 @@ suite('api runtime — Lesen vor Schreiben (stale_revision)', () => {
     const out = await runtime.interact([{ op: 'instance.call', instance: 'd1', method: 'setN', args: [{ n: 9 }] }]);
     assertEqual(out.results[0].error, 'stale_revision');
     assertEqual(bus.emitted.filter(([name]) => name === 'command:executed').length, 0);
+  });
+
+  test('project merge blocks current writes but preserves stale_revision and other projects', async () => {
+    const { stateManager, commitInOtherTab, runtime, instances, moduleRegistry, adapter, makeValue, projectId, bus } =
+      await revisionedRuntime();
+    const merge = createProjectMerge({ stateManager, instances, moduleRegistry, eventBus: bus });
+    stateManager.setProjectMerge(merge);
+    assertEqual((await runtime.interact([read('d1'), read('d2')])).ok, true);
+    stateManager.captureAgentDraft(() => stateManager.setModuleState('d1', makeValue(9)));
+    assertEqual((await commitInOtherTab('d1', 4)).status, 'committed');
+    await merge.onStoreChange({ projectId, instanceIds: ['d1'], structureChanged: false });
+    assertEqual(merge.hasConflict(projectId), true);
+    assertEqual((await runtime.interact(setDoc('d1', 10))).results[0].error, 'stale_revision');
+    assertEqual((await runtime.interact(setDoc('d2', 10))).results[0].error, 'op_failed');
+    assertEqual((await runtime.interact([read('d2')])).ok, true);
+
+    const other = uid();
+    await adapter.replaceProjects([{ id: other, entry: { id: other, name: 'Other project', status: 'active' },
+      doc: { phases: { define: [{ instanceId: 'other-doc', moduleId: 'sipoc' }] },
+        moduleStates: { 'other-doc': makeValue(2) } } }]);
+    await stateManager.switchProject(other);
+    assertEqual(stateManager.getActiveProjectId(), other);
+    assertEqual(merge.getConflict(other), null);
+    assertEqual((await runtime.interact([read('other-doc')])).ok, true);
+    assertEqual((await runtime.interact(setDoc('other-doc', 10))).ok, true);
+    assertEqual(merge.hasConflict(projectId), true);
   });
 
   test('an unchanged public phase list remains current after table snapshot metadata saves', async () => {

@@ -880,7 +880,10 @@ export function createModule(base) {
         let gone = false;
         if (schema) {
           setModelContext(freshState, activeContext(context.stateManager));
-          setWriteGuard(freshState, () => (module._isReadOnly() && !module._followUp ? context.i18n.t('app.projectReadOnly') : null));
+          setWriteGuard(freshState, () => {
+            if (context.stateManager.hasProjectConflict?.()) return context.i18n.t('app.storage.draftConflict');
+            return module._isReadOnly() && !module._followUp ? context.i18n.t('app.projectReadOnly') : null;
+          });
         }
 
         if (schema) {

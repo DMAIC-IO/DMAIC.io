@@ -361,3 +361,39 @@ suite('worksheet: restoreSheet (nur Umkehrung)', () => {
     assertEqual(actions.restoreSheetName, undefined);
   });
 });
+
+suite('worksheet: undo and redo a project merge', () => {
+  test('restores a single sheet by stable ID and preserves the other sheet', () => {
+    const w = setup();
+    const original = w.m.toJSON();
+    w.m.renameSheet({ id: 's1', name: 'Selected local name' });
+    w.m.renameSheet({ id: 's2', name: 'Independent saved name' });
+    const merged = w.m.toJSON();
+    const inverse = collectInverses(w.m, () => w.m.restoreMergedSheet({ id: 's1', sheet: original.sheets[0] }));
+    assertEqual(w.m.sheets[0].name, original.sheets[0].name);
+    assertEqual(w.m.sheets[1].name, merged.sheets[1].name);
+    w.m.execute(inverse[0]);
+    assertDeepEqual(w.m.toJSON(), merged);
+  });
+
+  test('restores collection order, active sheet and counter in both directions', () => {
+    const w = setup();
+    const original = w.m.toJSON();
+    w.m.duplicateSheet({ id: 's1', name: 'Local copy' });
+    const merged = w.m.toJSON();
+    const { sheets, activeSheetId, sheetCounter } = original;
+    const inverse = collectInverses(w.m, () => w.m.restoreMergedSheetCollection({ sheets, activeSheetId, sheetCounter }));
+    assertDeepEqual(w.m.toJSON(), original);
+    w.m.execute(inverse[0]);
+    assertDeepEqual(w.m.toJSON(), merged);
+  });
+
+  test('keeps both merge history commands internal to Model execution', () => {
+    const { actions } = schemaApiEntry(WorksheetModel);
+    assertEqual(actions.restoreMergedSheet, undefined);
+    assertEqual(actions.restoreMergedSheetCollection, undefined);
+    for (const command of ['restoreMergedSheet', 'restoreMergedSheetCollection']) {
+      assertTrue(Object.values(WorksheetModel.schema.commands[command].params).every(param => param.apiWrite === false));
+    }
+  });
+});

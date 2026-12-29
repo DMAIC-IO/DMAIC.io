@@ -321,6 +321,21 @@
         "command": "Das Kommando als ein Objekt mit index, sheet, activeSheetId und view."
       }
     },
+    "restoreMergedSheet": {
+      "help": "Stellt beim Rückgängigmachen oder Wiederholen eines Projekt-Merges ein vorhandenes Blatt anhand seiner ID wieder her.",
+      "params": {
+        "id": "Stabile ID des Blatts, dessen Inhalt wiederhergestellt wird.",
+        "sheet": "Gesicherter Blattstand mit Spalten, Zellen und Formeln."
+      }
+    },
+    "restoreMergedSheetCollection": {
+      "help": "Stellt beim Rückgängigmachen oder Wiederholen eines Struktur-Merges die gesamte geordnete Blattsammlung wieder her.",
+      "params": {
+        "sheets": "Geordnete Liste der gesicherten Blattstände.",
+        "activeSheetId": "ID des aktiven Blatts in der wiederhergestellten Sammlung.",
+        "sheetCounter": "Gesicherter Wert des laufenden Zählers für Blatt-IDs."
+      }
+    },
     "dropSheet": {
       "help": "Nur für Rückgängig: nimmt ein angelegtes Blatt wieder heraus.",
       "params": {

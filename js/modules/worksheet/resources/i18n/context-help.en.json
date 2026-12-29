@@ -321,6 +321,21 @@
         "command": "The command as one object with index, sheet, activeSheetId and view."
       }
     },
+    "restoreMergedSheet": {
+      "help": "Restores an existing sheet by ID when undoing or redoing a project merge.",
+      "params": {
+        "id": "Stable ID of the sheet whose contents are restored.",
+        "sheet": "Saved sheet state with columns, cells and formulas."
+      }
+    },
+    "restoreMergedSheetCollection": {
+      "help": "Restores the entire ordered sheet collection when undoing or redoing a structural merge.",
+      "params": {
+        "sheets": "Ordered list of the saved sheet states.",
+        "activeSheetId": "ID of the active sheet in the restored collection.",
+        "sheetCounter": "Saved value of the counter used for sheet IDs."
+      }
+    },
     "dropSheet": {
       "help": "Undo only: takes a created sheet out again.",
       "params": {
