@@ -13,6 +13,107 @@ import { Doc, makeBus, makeState, targetModule, makeWorkspace, PHASES, setup } f
 const noRemote = (bus) => assertEqual(bus.emitted.filter(([n]) => n === 'state:remote-changed').length, 0,
   'state:remote-changed darf instances nie senden');
 
+suite('instances.ensureModel', () => {
+  test('initialisiert je Instanz genau ein Model ohne Workspace-Mount', async () => {
+    let loads = 0;
+    const { svc } = setup({ modules: { sipoc: targetModule({ onLoad: () => { loads++; } }) } });
+    const [first, second] = await Promise.all([svc.ensureModel('d1'), svc.ensureModel('d1')]);
+    assertEqual(loads, 1);
+    assertEqual(first.model, second.model);
+    assertEqual(first.history, second.history);
+    assertEqual(first.history.canUndo, false);
+  });
+
+  test('Projektwechsel während des Ladens verwirft die Initialisierung', async () => {
+    const { svc, sm } = setup();
+    let epoch = 1;
+    sm.getProjectEpoch = () => epoch;
+    const pending = svc.ensureModel('d1');
+    epoch++;
+    await assertRejects(() => pending, /unknown_instance/);
+    const current = await svc.ensureModel('d1');
+    assertEqual(current.epoch, 2);
+    assertEqual(current.history.canUndo, false);
+  });
+
+  test('tatsächliches Entfernen verwirft den Record und späte Publikationen', async () => {
+    const { svc } = setup();
+    const first = await svc.ensureModel('d1');
+    svc.releaseModel(first.projectId, first.instanceId);
+    const second = await svc.ensureModel('d1');
+    assertTrue(second.model !== first.model);
+    assertTrue(second.history !== first.history);
+    assertEqual(svc.publishCommitted({ ...first, before: null, after: { n: 9 }, revision: 'r2',
+      history: { kind: 'snapshot' }, record: first }), false);
+  });
+
+  test('bestätigter Snapshot erhält genau einen Schritt trotz synchroner Remote-Meldung', async () => {
+    const before = Doc.fromJSON({ _schema: { version: '1.0' }, n: 1 }).toJSON();
+    const after = Doc.fromJSON({ _schema: { version: '1.0' }, n: 8 }).toJSON();
+    const { svc, sm } = setup({ states: { d1: before } });
+    const record = await svc.ensureModel('d1');
+    const change = { ...record, record, before, after, revision: 'r2', history: { kind: 'snapshot' } };
+    assertEqual(svc.publishCommitted(change), true);
+    assertEqual(record.model.n, 8);
+    assertEqual(svc.publishCommitted(change), false);
+    assertEqual(JSON.parse(record.history.undo()).n, 1);
+    assertEqual(record.history.canUndo, false);
+    assertEqual(sm.writes.length, 0);
+  });
+
+  test('fremde bestätigte Fassung setzt einen unpassenden Verlauf zurück', async () => {
+    const before = Doc.fromJSON({ _schema: { version: '1.0' }, n: 1 }).toJSON();
+    const own = Doc.fromJSON({ _schema: { version: '1.0' }, n: 5 }).toJSON();
+    const foreign = Doc.fromJSON({ _schema: { version: '1.0' }, n: 8 }).toJSON();
+    const { svc, sm } = setup({ states: { d1: before } });
+    const record = await svc.ensureModel('d1');
+    svc.publishCommitted({ ...record, before, after: own, revision: 'r2', history: { kind: 'snapshot' } });
+    sm.publishRevisionedInstance({ ...record, revision: 'r3', value: foreign });
+    assertEqual(record.model.n, 8);
+    assertEqual(record.history.canUndo, false);
+    assertEqual(svc.publishCommitted({ ...record, before, after: own, revision: 'r2',
+      history: { kind: 'snapshot' } }), false);
+  });
+
+  test('Bestätigung lässt einen neueren lokalen Entwurf im sichtbaren Cache', async () => {
+    const before = Doc.fromJSON({ _schema: { version: '1.0' }, n: 1 }).toJSON();
+    const after = Doc.fromJSON({ _schema: { version: '1.0' }, n: 5 }).toJSON();
+    const local = Doc.fromJSON({ _schema: { version: '1.0' }, n: 8 }).toJSON();
+    const { svc, sm } = setup({ states: { d1: before } });
+    const record = await svc.ensureModel('d1');
+    record.model.setN({ n: 8 });
+    sm.setModuleState('d1', local);
+    assertEqual(svc.publishCommitted({ ...record, before, after, revision: 'r2', history: { kind: 'snapshot' } }), true);
+    assertEqual(record.model.n, 8);
+    assertEqual(sm.getModuleState('d1').n, 8);
+    assertEqual(JSON.parse(record.history.undo()).n, 5);
+  });
+
+  test('eine bestätigte inverse Änderung nimmt die Kommandos rückwärts zurück', async () => {
+    const before = Doc.fromJSON({ _schema: { version: '1.0' }, n: 1 }).toJSON();
+    const after = Doc.fromJSON({ _schema: { version: '1.0' }, n: 8 }).toJSON();
+    const inverses = [{ type: 'setN', n: 1 }, { type: 'setN', n: 3 }];
+    const { svc } = setup({
+      states: { d1: before }, modules: { sipoc: { ...targetModule(), historyOptions: { mode: 'inverse' } } },
+    });
+    const record = await svc.ensureModel('d1');
+    assertTrue(svc.publishCommitted({ ...record, before, after, revision: 'r2',
+      history: { kind: 'inverse', commands: inverses } }));
+    assertDeepEqual(record.history.undo(), { kind: 'inverse', cmds: [inverses[1], inverses[0]] });
+    assertEqual(record.history.canUndo, false);
+  });
+
+  test('inverse Historie initialisiert ohne Tabellenzustand zu serialisieren', async () => {
+    const model = { toJSON() { throw new Error('serialisiert'); } };
+    const { svc } = setup({ modules: { sipoc: {
+      historyOptions: { mode: 'inverse' }, loadDetached: () => model,
+    } } });
+    const record = await svc.ensureModel('d1');
+    assertEqual(record.model, model);
+    assertEqual(record.history.canUndo, false);
+  });
+});
+
 suite('instances.list', () => {
   test('Phasenreihenfolge, darin order; title ist customName oder leer', () => {
     const { svc } = setup();

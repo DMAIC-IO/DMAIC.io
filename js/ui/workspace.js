@@ -260,6 +260,7 @@ export class Workspace {
    */
   async reset() {
     // Invalidate pending mounts before waiting for anything to tear down.
+    this._instanceService?.pruneModels();
     this._mountGeneration = (this._mountGeneration ?? 0) + 1;
     this._resetting = true;
     for (const [, instance] of this._instances) {
@@ -883,6 +884,15 @@ export class Workspace {
     const isCurrentMount = () => sameView() && this._containers.get(instanceId) === moduleContainer;
 
     try {
+      if (this._instanceService?.ensureModel) {
+        try {
+          context.modelRecord = await this._instanceService.ensureModel(instanceId);
+        } catch {
+          if (isCurrentMount()) this._moduleRegistry._renderErrorCard(moduleContainer, record.moduleId, context.i18n);
+          return;
+        }
+        if (!isCurrentMount()) return;
+      }
       const instance = await this._moduleRegistry.instantiate(record.moduleId, moduleContainer, context, isCurrentMount);
       if (!isCurrentMount()) {
         await instance?.destroy?.();
@@ -893,7 +903,7 @@ export class Workspace {
 
       // Restore saved state
       const saved = this._stateManager.getModuleState(instanceId);
-      if (saved) {
+      if (saved && !context.modelRecord) {
         try { instance.setState?.(saved); } catch { /* ignore restore errors */ }
       }
 
@@ -1010,7 +1020,8 @@ export class Workspace {
    * @returns {void}
    */
   restartHistory(instanceId) {
-    this._instances.get(instanceId)?.restartHistory?.();
+    if (this._instanceService?.hasModel(instanceId)) this._instanceService.restartModelHistory(instanceId);
+    else this._instances.get(instanceId)?.restartHistory?.();
     takeDetachedSteps(this._stateManager.getModuleState(instanceId));
   }
 
@@ -1068,6 +1079,7 @@ export class Workspace {
     this._containers.delete(instanceId);
 
     this._stateManager.set(`phases.${phase}`, items.filter(i => i.instanceId !== instanceId));
+    this._instanceService?.releaseModel(this._stateManager.getActiveProjectId?.(), instanceId);
     this._stateManager.removeModuleState(instanceId);
     onCommit?.();
 
@@ -1471,6 +1483,7 @@ export class Workspace {
     this._eventBus.on('project:before-import', () => this._discardLiveStates());
     this._eventBus.on('state:remote-changed', ({ instanceIds, metaChanged }) => {
       for (const instanceId of instanceIds) {
+        if (this._instanceService?.hasModel(instanceId)) continue;
         const inst = this._instances.get(instanceId);
         if (inst) {
           try {
@@ -1486,6 +1499,19 @@ export class Workspace {
    * Re-renders the active phase after remote metadata changes (e.g. added/removed/renamed instance).
    */
   _onRemoteMetaChanged() {
+    const phases = this._stateManager.get('phases') ?? {};
+    const members = new Map(Object.values(phases).flatMap(items => (items ?? []).map(
+      ({ instanceId, moduleId }) => [instanceId, moduleId])));
+    for (const [id, container] of this._containers) {
+      if (members.get(id) === container.dataset.moduleId) continue;
+      const instance = this._instances.get(id);
+      instance?.disarmPersistence?.();
+      this._instances.delete(id);
+      this._pending.delete(id);
+      this._containers.delete(id);
+      if (instance) void instance.destroy?.().catch(() => {});
+      container.remove();
+    }
     this._showPhase(this._activePhase);
   }
 }

@@ -216,6 +216,12 @@ export class StateManager {
   /** @param {ProjectMerge|null} merge */
   setProjectMerge(merge) { this._projectMerge = merge; }
 
+  /** @returns {string|null} identity of the current revisioned project activation */
+  getProjectIncarnation() { return this._revisioned?.incarnation ?? this.getLocalProjectBinding(); }
+
+  /** @param {string} instanceId @returns {import('./storage/storage-adapter.js').RevisionedInstance|null} */
+  getConfirmedInstance(instanceId) { return this._revisioned?.confirmed.instances.get(instanceId) ?? null; }
+
   /** @param {string} projectId @param {string} instanceId */
   getInteractiveIntent(projectId, instanceId) {
     return this._revisioned?.projectId === projectId ? this._revisioned.interactiveIntent(instanceId) : null;

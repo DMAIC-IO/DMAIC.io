@@ -146,18 +146,23 @@ export function mountWidget(Alpine, el, name, entry, { valuePath, channel, i18n,
    * und hielte die ganze Reaktivität an. Nach Abbau oder Mount-Fehler tut ein Effekt nichts mehr und liest nichts mehr.
    * `key` benennt den Effekt stabil (`prop:<Eingabe>` beziehungsweise `<widget>#<laufende Nummer>` je Mount-Effekt).
    */
-  const guarded = (key, fn, ...rest) => effect(() => {
-    if (!alive || released) return;
-    try {
-      fn();
-      if (crashed.delete(key) && mounted) showError();
-    } catch (err) {
-      crashed.add(key);
-      console.warn(`${where}: ${err?.message ?? err}`);
-      if (mounted) showError();
-      else root.classList.add('widget-root--error');
-    }
-  }, ...rest);
+  const guarded = (key, fn, ...rest) => {
+    const runner = effect(() => {
+      if (!alive || released) return;
+      try {
+        fn();
+        if (crashed.delete(key) && mounted) showError();
+      } catch (err) {
+        crashed.add(key);
+        console.warn(`${where}: ${err?.message ?? err}`);
+        if (mounted) showError();
+        else root.classList.add('widget-root--error');
+      }
+    }, ...rest);
+    // The directive utility releases its last effect. Dispose earlier effects too.
+    cleanup(() => Alpine.release(runner));
+    return runner;
+  };
   /** Mount fehlgeschlagen: Effekte stilllegen, Fehlerzustand zeigen. */
   const abort = (message) => {
     released = true;

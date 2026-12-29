@@ -21,7 +21,7 @@
  * bleibt dem Kern vorbehalten. `interact` schickt einen Stapel der
  * API an andere Instanzen; die Workspace bindet den Aufrufer.
  */
-import { rememberDetachedWrite } from './detached-history.js';
+import { createInstanceModels, resetInstanceHistory } from './instance-models.js';
 import { stripPaths } from './view-fields.js';
 
 /**
@@ -29,6 +29,12 @@ import { stripPaths } from './view-fields.js';
  */
 /**
  * @typedef {{
+ *   ensureModel: (instanceId: string) => Promise<import('./instance-models.js').InstanceModel|null>,
+ *   releaseModel: (projectId: string, instanceId: string) => void,
+ *   publishCommitted: ReturnType<typeof createInstanceModels>['publishCommitted'],
+ *   hasModel: (instanceId: string) => boolean,
+ *   pruneModels: () => void,
+ *   restartModelHistory: (instanceId: string) => void,
  *   list: (opts?: { modules?: string[] }) => InstanceInfo[],
  *   read: (instanceId: string, options?: object, assertScope?: () => void) => Promise<object>,
  *   readSync: (instanceId: string, options?: object) => object,
@@ -112,6 +118,37 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
     const found = allRecords().find(({ record }) => record?.instanceId === instanceId);
     if (!found) throw codeError('unknown_instance');
     return found;
+  }
+
+  const models = createInstanceModels({
+    stateManager, eventBus, i18n, loadModule: (id) => moduleRegistry.loadModule(id),
+    findModule: (id) => {
+      for (const items of Object.values(stateManager.get('phases') ?? {})) {
+        const match = Array.isArray(items) && items.find(record => record?.instanceId === id);
+        if (match) return match.moduleId;
+      }
+    },
+    missing: () => codeError('unknown_instance'),
+  });
+  eventBus?.on?.('state:remote-changed', ({ instanceIds, metaChanged }) => {
+    if (metaChanged) models.prune();
+    for (const id of instanceIds) models.remoteChanged(id);
+  });
+  eventBus?.on?.('project:imported', models.prune);
+  eventBus?.on?.('project:reopened', models.prune);
+  eventBus?.on?.('module:removed', () => queueMicrotask(models.prune));
+  eventBus?.on?.('cycle:changed', models.refreshContext);
+  eventBus?.on?.('settings:changed', ({ key }) => {
+    if (key === 'confidenceLevel' || key === 'power') models.refreshContext();
+  });
+
+  /** @param {string} instanceId */
+  async function ensureModel(instanceId) {
+    const record = await models.ensure(instanceId);
+    if (!record) return null;
+    if (models.get(instanceId) !== record) throw codeError('unknown_instance');
+    if (!workspace.getLiveViewmodel(instanceId)) models.remoteChanged(instanceId);
+    return record;
   }
 
   /**
@@ -235,10 +272,13 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
     // Stand der aktuellen Version: ohne Model aus dem gespeicherten Stand.
     if (typeof m.readStored === 'function' && isCurrentVersion(saved, m.Model)) return stripPaths(m.readStored(saved, options), viewFields);
     // Sonst einmal migrieren (oder die Vorgabe anlegen) und zurückschreiben.
-    const model = m.loadDetached(saved, { instanceId, eventBus, stateManager });
+    const owned = models.get(instanceId);
+    if (owned) models.remoteChanged(instanceId);
+    const model = owned?.model ?? m.loadDetached(saved, { instanceId, eventBus, stateManager });
     const json = model.toJSON();
     if (!stateManager.isCompleted() && JSON.stringify(json) !== JSON.stringify(saved)) {
       stateManager.setModuleState(instanceId, json);
+      if (owned) owned.saved = stateManager.getModuleState(instanceId);
     }
     return stripPaths(m.readDetached(model, createSource(), options, i18n), viewFields);
   }
@@ -297,7 +337,7 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
     stateManager.setModuleState(instanceId, model.toJSON());
     // For the undo history of the instance, once it is opened.
     const traced = model.$contentWrites - writes === covered;
-    rememberDetachedWrite(instanceId, saved, stateManager.getModuleState(instanceId), traced ? inverses : null);
+    models.detachedWrite(instanceId, saved, stateManager.getModuleState(instanceId), traced ? inverses : null);
     return { mounted: false, result };
   }
 
@@ -315,8 +355,19 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
     const m = await moduleRegistry.loadModule(record.moduleId);
     await settle(instanceId);
     const vm = workspace.getLiveViewmodel(instanceId);
-    return fn(vm ? vm.model : m.loadDetached(stateManager.getModuleState(instanceId), { instanceId, eventBus, stateManager }));
+    if (vm) return fn(vm.model);
+    const owned = models.get(instanceId);
+    if (owned) models.remoteChanged(instanceId);
+    return fn(owned?.model ?? m.loadDetached(stateManager.getModuleState(instanceId), { instanceId, eventBus, stateManager }));
   }
 
-  return { list, read, readSync, load, write, withModel };
+  return {
+    list, read, readSync, load, write, withModel,
+    ensureModel, releaseModel: models.release, publishCommitted: models.publishCommitted,
+    hasModel: (id) => Boolean(models.get(id)), pruneModels: models.prune,
+    restartModelHistory: (id) => {
+      const record = models.get(id);
+      if (record) resetInstanceHistory(record);
+    },
+  };
 }

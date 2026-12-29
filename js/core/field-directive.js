@@ -136,7 +136,6 @@ export function registerFieldDirective(Alpine, { i18n, widgets }) {
       if (liveRejected && el.ownerDocument?.activeElement === el) return;
       writeElement(el, spec, value, reg.i18n.getLanguage());
     };
-    effect(show);
     if (el.tagName === 'SELECT') {
       // Optionen aus x-for entstehen erst nach dieser Direktive. Der
       // aufgeschobene Abgleich darf nach dem Abbau nicht mehr laufen: dann
@@ -153,6 +152,7 @@ export function registerFieldDirective(Alpine, { i18n, widgets }) {
     // Die Markierung lebt so lange wie die Meldung: fällt sie weg, weil ein
     // Invariantenpartner den Wert gültig gemacht hat, fällt auch die Markierung.
     effect(() => {
+      show();
       const errors = fieldErrors();
       if (errors && !errors.message(expression)) clearRejection(el);
     });

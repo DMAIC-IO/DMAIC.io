@@ -20,7 +20,19 @@ export const Doc = defineModel({
 
 export function makeBus() {
   const emitted = [];
-  return { emitted, emit: (name, payload) => emitted.push([name, payload]), on: () => {}, off: () => {} };
+  const listeners = new Map();
+  return {
+    emitted,
+    emit(name, payload) {
+      emitted.push([name, payload]);
+      for (const fn of listeners.get(name) ?? []) fn(payload);
+    },
+    on(name, fn) {
+      if (!listeners.has(name)) listeners.set(name, new Set());
+      listeners.get(name).add(fn);
+    },
+    off(name, fn) { listeners.get(name)?.delete(fn); },
+  };
 }
 
 /** Ein `stateManager` über einer Map; die Revision rechnet der echte StateManager. */
@@ -59,6 +71,7 @@ export function targetModule({ createDefault, onLoad } = {}) {
   return {
     reads,
     Model: Doc,
+    historyOptions: { mode: 'snapshot' },
     loadDetached(json, { instanceId, eventBus, stateManager }) {
       const model = initialModel(Doc, json, createDefault, { instanceId, eventBus, stateManager });
       setCommandObserver(model, (cmd, args, result) => eventBus.emit('command:executed', { instanceId, command: cmd, args, result }));
@@ -98,7 +111,24 @@ export const PHASES = () => ({
 
 export function setup({ states = {}, completed = false, modules = {}, live, workspace, i18n, redactors = {} } = {}) {
   const bus = makeBus();
-  const sm = makeState({ phases: PHASES(), states, completed, bus });
+  const confirmed = new Map(Object.entries(states).map(([id, value]) => [id, { revision: 'r1', value }]));
+  const sm = Object.assign(makeState({ phases: PHASES(), states, completed, bus }), {
+    getActiveProjectId: () => 'project',
+    getProjectEpoch: () => 1,
+    getLocalProjectBinding: () => 'incarnation',
+    getConfirmedInstance: (id) => confirmed.get(id) ?? null,
+    publishRevisionedInstance({ projectId, incarnation, instanceId, revision, value }) {
+      if (projectId !== 'project' || incarnation !== 'incarnation') return false;
+      const before = confirmed.get(instanceId)?.value ?? null;
+      const visible = sm.getModuleState(instanceId);
+      confirmed.set(instanceId, { revision, value });
+      if (JSON.stringify(visible) === JSON.stringify(before) && JSON.stringify(visible) !== JSON.stringify(value)) {
+        sm._moduleCache.set(instanceId, structuredClone(value));
+        bus.emit('state:remote-changed', { instanceIds: [instanceId], metaChanged: false });
+      }
+      return true;
+    },
+  });
   const mods = { sipoc: targetModule(), kano: { id: 'kano' }, ...modules };
   const loaded = new Set(Object.keys(mods));
   const moduleRegistry = {

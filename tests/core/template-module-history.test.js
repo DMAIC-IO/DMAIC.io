@@ -97,11 +97,41 @@ async function mount(history, { Model = Doc, html = '<input class="f" x-model="m
   await beforeOpen?.({ mod, context });
   await mod.init(container, context);
   // The workspace restores the saved state once more after `init`.
-  if (beforeOpen) mod.setState(context.stateManager.getModuleState(context.instanceId));
+  if (beforeOpen && !context.modelRecord) mod.setState(context.stateManager.getModuleState(context.instanceId));
   await flush();
   const data = () => Alpine.$data(container.querySelector('[x-data]'));
   return { mod, container, context, data };
 }
+
+suite('workspace model ownership', () => {
+  test('erneuter Mount bindet denselben Model-Record und behält seinen Verlauf', async () => {
+    let instances;
+    const { context, mod, container, data } = await mount(true, {
+      beforeOpen: async ({ mod, context }) => {
+        const { stateManager, instanceId, eventBus } = context;
+        const modules = [{ instanceId, moduleId: mod.id }];
+        stateManager.get = () => ({ define: modules });
+        instances = createInstances({
+          stateManager, eventBus, i18n: context.i18n, moduleRegistry: { loadModule: async () => mod, getLoaded: () => mod },
+          workspace: { getLiveViewmodel: () => null, isPending: () => false, whenInstanceReady: async () => null },
+          createSource: () => ({ list: () => [], read: () => ({}) }),
+        });
+        context.modelRecord = await instances.ensureModel(instanceId);
+      },
+    });
+    const record = context.modelRecord;
+    data().model.inc();
+    await flush();
+    assertEqual(mod.historyCan('undo'), true);
+    await mod.destroy();
+    await mod.init(container, context);
+    assertEqual(Alpine.raw(data().model), record.model);
+    assertEqual(await instances.ensureModel(context.instanceId), record);
+    assertEqual(mod.historyCan('undo'), true);
+    mod.historyStep('undo');
+    assertEqual(data().model.n, 0);
+  });
+});
 
 let focused = null;
 const leave = (el) => { focused = null; el.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); };

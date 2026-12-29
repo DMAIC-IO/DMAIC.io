@@ -246,6 +246,18 @@ function keepsAlive(container) {
 }
 
 /**
+ * Alpine retains named factories for the session. Release the factory's view
+ * and model references when the module instance is destroyed.
+ * @param {string} name @param {() => object} factory
+ * @returns {() => void}
+ */
+function registerViewFactory(name, factory) {
+  const view = { create: factory };
+  alpine().data(name, () => view.create?.());
+  return () => { view.create = null; };
+}
+
+/**
  * The results of the `auto` tasks of a component.
  * @param {any} vm the component, null if there is none
  * @param {Record<string, { auto?: boolean }>} defs
@@ -526,6 +538,28 @@ export function createModule(base) {
   // Verlauf mit Umkehrung (P4): Schritte sind Umkehr-Kommandos statt Abzüge des Models.
   const tableModel = schemaHasTable(schema);
   const inverseHistory = Boolean(history && history !== true && history.mode === 'inverse');
+  const historyOptions = history ? Object.freeze({
+    mode: /** @type {'snapshot'|'inverse'} */ (inverseHistory ? 'inverse' : 'snapshot'),
+    depth: history === true ? undefined : history.depth,
+  }) : null;
+
+  function observeDetached(model, { instanceId, eventBus, stateManager, onInverses }) {
+    if (!schema) return;
+    setModelContext(model, activeContext(stateManager));
+    setWriteGuard(model, () => stateManager?.isCompleted?.() ? 'the project is completed and read-only' : null);
+    setCommandObserver(model, (command, args, result, inverses, writes = 0) => {
+      if (inverses) onInverses?.(inverses, writes);
+      eventBus?.emit?.('command:executed', { instanceId, command, args, result });
+      onCommand?.(command, { instanceId, eventBus });
+    });
+  }
+
+  function restoreModel(model, state, context) {
+    const fresh = initialModel(Model, state, createDefault, context);
+    if (schema) replaceFields(model, fresh);
+    else Object.assign(model, fresh);
+  }
+
   if (inverseHistory && !schemaOf(Model)) throw new Error(`createModule(${id}): history mode inverse needs a defineModel Model`);
   if (inverseHistory) {
     const [hit] = reservedCommandParams(schema);
@@ -649,6 +683,8 @@ export function createModule(base) {
     ...config,
     apiEntry,
     Model,
+    historyOptions,
+    restoreModel,
     /**
      * Ein Model ohne Mount laden: gespeicherter Zustand oder die Vorgabe
      * (`createDefault`), im Kontext des Projekts. Kommandos melden
@@ -660,14 +696,7 @@ export function createModule(base) {
      */
     loadDetached(json, { instanceId, eventBus, stateManager, onInverses } = /** @type {any} */ ({})) {
       const model = initialModel(Model, json, createDefault, { instanceId, eventBus, stateManager });
-      if (schema) {
-        setModelContext(model, activeContext(stateManager));
-        setCommandObserver(model, (command, args, result, inverses, writes = 0) => {
-          if (inverses) onInverses?.(inverses, writes);
-          eventBus?.emit?.('command:executed', { instanceId, command, args, result });
-          onCommand?.(command, { instanceId, eventBus });
-        });
-      }
+      observeDetached(model, { instanceId, eventBus, stateManager, onInverses });
       return model;
     },
     /**
@@ -712,6 +741,8 @@ export function createModule(base) {
     _remoteMissed: false,
     /** @type {ModuleHistory|null} */
     _history: null,
+    /** @type {import('./instance-models.js').InstanceModel|null} */
+    _modelRecord: null,
     /** @type {{ canUndo: boolean, canRedo: boolean }|null} */
     _historyFlags: null,
     /** @type {{ split: () => void, detach: () => void }|null} */
@@ -734,8 +765,9 @@ export function createModule(base) {
       // Das Projekt, dem die Instanz gehört: nach einem Wechsel schreibt ihr Abbau nicht ins neue.
       this._ownProject = context?.stateManager?.getActiveProjectId?.();
       this._ownProjectEpoch = context?.stateManager?.getProjectEpoch?.();
+      this._modelRecord = context.modelRecord ?? null;
       if (history) {
-        this._history = new ModuleHistory({ depth: history === true ? undefined : history.depth });
+        this._history = this._modelRecord ? this._modelRecord.history : new ModuleHistory(historyOptions);
         this._historyFlags = alpine().reactive({ canUndo: false, canRedo: false });
       }
 
@@ -747,7 +779,7 @@ export function createModule(base) {
       this._alpineName = uniqueName;
 
       const saved = context.stateManager.getModuleState(context.instanceId);
-      const state = initialModel(Model, saved, createDefault, context);
+      const state = this._modelRecord?.model ?? initialModel(Model, saved, createDefault, context);
 
       if (!container.id) container.id = `${id  }-${  context.instanceId}`;
 
@@ -823,13 +855,14 @@ export function createModule(base) {
       const dataInit = view ? function initParts() { for (const fn of partInits) fn.call(this); } : dataResult.init;
       const dataDestroy = view ? function destroyParts() { for (const fn of partDestroys) fn.call(this); } : dataResult.destroy;
 
-      alpine().data(uniqueName, () => {
+      this._releaseViewFactory = registerViewFactory(uniqueName, () => {
         // Nach `setState` steht das eben geladene Model bereit: nicht erneut laden.
         const preloaded = module._preloadedModel;
         module._preloadedModel = null;
         const savedState = context.stateManager.getModuleState(context.instanceId);
-        const freshState = preloaded ?? initialModel(Model, savedState, createDefault, context);
-        module._detachedSteps = inverseHistory && !preloaded ? takeDetachedSteps(savedState) : null;
+        const record = module._modelRecord;
+        const freshState = record?.model ?? preloaded ?? initialModel(Model, savedState, createDefault, context);
+        module._detachedSteps = inverseHistory && !record && !preloaded ? takeDetachedSteps(savedState) : null;
         if (module._detachedSteps) module._openedWith = { state: savedState, steps: module._detachedSteps };
 
         let offCycle = null;
@@ -977,7 +1010,11 @@ export function createModule(base) {
               });
             }
             dataInit?.call(this);
-            module._resumeHistory(this.model);
+            if (record) {
+              record.refresh = (state) => module.applyRemoteState(state, { resetHistory: false });
+              record.syncHistory = () => module._syncHistoryFlags();
+              module._syncHistoryFlags();
+            } else module._resumeHistory(this.model);
             // Effects of bindEffect still watch the component before this one.
             module._mountCount = (module._mountCount ?? 0) + 1;
             if (module._mounts) module._mounts.n = module._mountCount;
@@ -997,6 +1034,7 @@ export function createModule(base) {
               this.$watch(
                 () => [this.model.$tableRev, jsonWithoutTables(this.model)],
                 () => {
+                  if (gone) return;
                   module._schedulePersist(tableCellCount(this.model));
                   module._recordHistory(this.model);
                 }
@@ -1005,6 +1043,7 @@ export function createModule(base) {
               this.$watch(
                 () => this.model.toJSON(),
                 () => {
+                  if (gone) return;
                   module._persist(this.model);
                   module._recordHistory(this.model);
                 }
@@ -1040,12 +1079,26 @@ export function createModule(base) {
             fieldErrors?.dispose();
             dataDestroy?.call(this);
             freshState.destroy?.();
+            if (record) {
+              module._fieldSteps?.split();
+              module._history?.end();
+              module._historyGroup = false;
+              record.refresh = undefined;
+              record.syncHistory = undefined;
+              observeDetached(freshState, { ...context, onInverses: undefined });
+            }
           }
         });
       });
 
-      container.replaceChildren(...cloneForInstance(uniqueName));
-      alpine().initTree(container);
+      try {
+        container.replaceChildren(...cloneForInstance(uniqueName));
+        alpine().initTree(container);
+      } catch (error) {
+        this._releaseViewFactory();
+        this._releaseViewFactory = null;
+        throw error;
+      }
       // Gesten hängen am Container (Delegation) und überleben Sprachwechsel
       // und setState (die eine laufende Geste abbrechen); das Viewmodel wird
       // je Geste frisch aufgelöst.
@@ -1068,11 +1121,16 @@ export function createModule(base) {
 
     async destroy() {
       this.flushPersist();
+      const model = this.getActionData()?.model;
+      if (model) this._recordHistory(model);
       this._fieldSteps?.detach();
       this._fieldSteps = null;
+      this._history?.end();
       this._history = null;
       this._historyGroup = false;
       if (this._historyFlags) { this._historyFlags.canUndo = false; this._historyFlags.canRedo = false; }
+      this._releaseViewFactory?.();
+      this._releaseViewFactory = null;
       // Guard: a detached/aborted instance (init threw or never ran to
       // completion) can reach destroy() with no mounted container — nothing
       // to tear down.
@@ -1083,6 +1141,9 @@ export function createModule(base) {
         alpine().destroyTree(root);
       });
       this._container.replaceChildren();
+      this._modelRecord = null;
+      this._tmpl = null;
+      this._container = null;
     },
 
     onLanguageChange() {
@@ -1139,7 +1200,10 @@ export function createModule(base) {
       if (this._isReadOnly()) return;
       const opened = this._openedWith;
       this._openedWith = null;
-      const model = loadModel(Model, state, schema ? activeContext(this._context?.stateManager) : undefined);
+      const model = this._modelRecord?.model ?? loadModel(Model, state, schema ? activeContext(this._context?.stateManager) : undefined);
+      // The tree is rebuilt below. Writing through its proxy would enqueue
+      // effects from a view that is about to be destroyed.
+      if (this._modelRecord) restoreModel(model, state, this._context);
       this._persist(model);
       this._resetHistory(model);
       this._notifyLoaded();
@@ -1184,15 +1248,21 @@ export function createModule(base) {
       }
     },
 
-    applyRemoteState(state) {
+    applyRemoteState(state, { resetHistory = true } = {}) {
       const live = this._restoreState(state);
-      if (!live) { this._remoteMissed = true; return; }
+      if (!live) {
+        if (this._modelRecord) this._modelRecord.restore(this._modelRecord.model, state);
+        else this._remoteMissed = true;
+        return;
+      }
+      this.cancelPersist();
+      this._historyGroup = false;
       // The persist watch runs later and must not save this very state back.
       // A change the user makes in between is saved all the same.
       if (tableModel) this._applyingRemote = true;
       else this._remoteJson = JSON.stringify(live.toJSON());
       alpine().nextTick(() => { this._applyingRemote = false; this._remoteJson = null; });
-      this._resetHistory(live);
+      if (resetHistory) this._resetHistory(live);
       this._notifyLoaded();
     },
 
@@ -1210,11 +1280,7 @@ export function createModule(base) {
     _restoreState(state) {
       const live = this.getActionData()?.model;
       if (!live) return null;
-      const fresh = loadModel(Model, state, schema ? activeContext(this._context?.stateManager) : undefined);
-      // Accessoren am Prototyp: Object.assign träfe nur `_v` und ersetzte das
-      // reaktive Werteobjekt am Proxy vorbei.
-      if (schema) replaceFields(live, fresh);
-      else Object.assign(live, fresh);
+      restoreModel(live, state, this._context);
       return live;
     },
 
@@ -1283,8 +1349,9 @@ export function createModule(base) {
       if (live) this._recordHistory(live);
       h.end();
       h.begin();
-      if (this._joinDetached && detachedGroupStarted(this._context.instanceId)) h.joinLast();
+      if ((this._joinDetached || this._modelRecord?.joinDetached) && detachedGroupStarted(this._context.instanceId)) h.joinLast();
       this._joinDetached = false;
+      if (this._modelRecord) this._modelRecord.joinDetached = false;
       this._historyGroup = true;
     } : undefined,
 
@@ -1347,9 +1414,9 @@ export function createModule(base) {
 
     _recordHistory(model) {
       if (inverseHistory) return;
-      if (!this._history || this._amendingHistory) return;
+      if (!this._history || this._amendingHistory || this._applyingRemote || this._modelRecord?.released) return;
       const json = JSON.stringify(model.toJSON());
-      if (this._history.isCurrent(json)) return;
+      if (this._history.isCurrent(json) || json === this._remoteJson) return;
       this._fieldSteps?.split();
       this._history.record(json);
       this._syncHistoryFlags();
@@ -1427,8 +1494,10 @@ export function createModule(base) {
     _attachHistory() {
       if (!this._history) return;
       this._fieldSteps?.detach();
-      this._resetHistory(this.getActionData()?.model ?? this._tmpl?._state);
-      this._adoptDetachedSteps();
+      if (!this._modelRecord) {
+        this._resetHistory(this.getActionData()?.model ?? this._tmpl?._state);
+        this._adoptDetachedSteps();
+      } else this._syncHistoryFlags();
       this._fieldSteps = trackFieldSteps(this._container, {
         history: this._history,
         settle: () => {
@@ -1441,7 +1510,7 @@ export function createModule(base) {
     },
 
     _persist(model) {
-      if (this._persistenceDisarmed || this._applyingRemote) return;
+      if (this._persistenceDisarmed || this._applyingRemote || this._modelRecord?.released) return;
       const stateManager = this._context.stateManager;
       if (this._ownProject !== stateManager.getActiveProjectId?.()
           || this._ownProjectEpoch !== stateManager.getProjectEpoch?.()) return;
@@ -1449,6 +1518,7 @@ export function createModule(base) {
       if (this._remoteJson !== null && JSON.stringify(state) === this._remoteJson) return;
       this._remoteJson = null;
       stateManager.setModuleState(this._context.instanceId, state);
+      if (this._modelRecord) this._modelRecord.saved = stateManager.getModuleState(this._context.instanceId);
     },
 
     /**
@@ -1460,7 +1530,7 @@ export function createModule(base) {
      * @param {number} [cells] table cells of the model (default: large)
      */
     _schedulePersist(cells = Infinity) {
-      if (this._persistenceDisarmed || this._applyingRemote) return;
+      if (this._persistenceDisarmed || this._applyingRemote || this._modelRecord?.released) return;
       if (this._persistTimer) { this._persistPending = true; return; }
       this._persistProject = this._context?.stateManager?.getActiveProjectId?.();
       const atOnce = cells <= PERSIST_AT_ONCE_MAX_CELLS;
