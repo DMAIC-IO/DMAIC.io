@@ -13,7 +13,7 @@ import { readdirSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { viewNamesDetailOf } from './view-names.mjs';
-import { TAG, bodyEnd, xForAliases } from './template-scan.mjs';
+import { TAG, bodyEnd } from './template-scan.mjs';
 import { parseFieldPath } from '../../js/core/field-path.js';
 import { WIDGET_LITERAL } from '../../js/core/widget-directive.js';
 import { renderBindingCheck } from './model-types.mjs';
@@ -22,7 +22,9 @@ import { asyncTaskContainers } from './async-task-gates.mjs';
 const ATTR = /\bx-widget-([a-z][a-z0-9-]*)\s*=\s*"([^"]*)"/g;
 const TAG_ATTR = /\s([^\s=<>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
 const EVENT_ATTR = /^(?:@|x-on:)widget-([^.]+)(.*)$/;
-const FOR_HEAD = /^\s*(\([^)]+\)|[A-Za-z_$][\w$]*)\s+(?:in|of)\s+/;
+const FOR_HEAD = /^([\s\S]*?)\s+(?:in|of)\s+/;
+const FOR_NAMES = /^(\{[^}]*\}|\[[^\]]*\]|[^,]+)\s*(?:,([^,]+))?(?:,([^,]+))?$/;
+const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 const NONLOCAL_EVENT_MODIFIER = new Set(['capture', 'window', 'document', 'away', 'outside']);
 
 const tagAttributes = (source) => [...source.matchAll(TAG_ATTR)].map(([, name, dq, sq, unquoted]) => ({
@@ -36,6 +38,16 @@ function* widgetTags(text) {
     const widget = attributes.find(({ name }) => name === 'x-widget');
     if (widget) yield { source: tag[0], index: tag.index, name: widget.value.trim(), attributes };
   }
+}
+
+/** Alpine binds the destructured names first, followed by index and collection. */
+function loopAliases(expression) {
+  const head = FOR_HEAD.exec(expression)?.[1].trim().replace(/^\(|\)$/g, '').trim();
+  const names = head && FOR_NAMES.exec(head);
+  if (!names) return [];
+  const [, item, index = '', collection = ''] = names;
+  const bindings = item.trim().replace(/^[{\[]|[}\]]$/g, '').split(',');
+  return [...bindings, index, collection].map((name) => name.trim()).filter((name) => IDENTIFIER.test(name));
 }
 
 /** Vorlagen bleiben Teil des Host-Templates, auch wenn sie in einem Widget gerendert werden. */
@@ -73,11 +85,11 @@ function* slotAwareTags(text, widgets, prefix = '', findings = []) {
     }
     if (widget !== undefined) yield { name: widget, attributes, source: tag[0], index: tag.index, locals };
     const loop = attributes.find(({ name }) => name === 'x-for');
-    const head = tagName === 'template' ? FOR_HEAD.exec(loop?.value ?? '') : null;
-    if (head) {
+    const aliases = tagName === 'template' && loop ? loopAliases(loop.value) : [];
+    if (aliases.length) {
       // A cloned loop child has the nearest scope. Null marks an untyped alias.
       locals = new Map(locals);
-      for (const alias of xForAliases(head[1])) locals.set(alias, null);
+      for (const alias of aliases) locals.set(alias, null);
     }
     const start = tag.index + tag[0].length;
     ancestors.push({ widget, end: bodyEnd(structure, start, tagName), slots: new Set(), locals });
@@ -220,8 +232,13 @@ export function checkWidgetBindings(templates, { widgets, schema, stateSchema, v
           if (!w.value) { out.push(`${P} ${shown}: ${name} hat keinen Wert`); continue; }
           spec = w.value;
           const root = rootName(p);
-          if (locals?.get(root)) {
+          const local = locals?.get(root);
+          if (local) {
             out.push(`${P} ${shown}: Slot-Wert ${root} ist nur lesbar`);
+            continue;
+          }
+          if (local === null && (root === 'model' || root === 'state')) {
+            out.push(`${P} ${shown}: Schleifenalias ${root} verdeckt den beschreibbaren Host-Scope`);
             continue;
           }
         } else {

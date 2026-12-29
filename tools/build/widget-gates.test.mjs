@@ -330,3 +330,43 @@ test('Slot-Werte können Eingaben liefern, aber keinen Widget-Wertkanal öffnen'
     assert.ok(findings[index].endsWith(`Slot-Wert ${root} ist nur lesbar`));
   }
 });
+
+test('Destrukturierende Schleifen überschreiben Slot-Werte lokal wie Alpine', () => {
+  const parent = defineWidget({ name: 'parent', slots: { content: { values: { row: object({ title: text() }) } } } });
+  const child = defineWidget({ name: 'child', props: { title: text(), index: number({ optional: true }), rows: list(text(), { optional: true }) } });
+  const widgets = new Map([['parent', parent], ['child', child]]);
+  for (const [head, indexBindings] of [
+    ['{ row } in items', ''],
+    ['[ , row ] in items', ''],
+    ['({ row, other }, i, all) of items', 'x-widget-index="i" x-widget-rows="all"'],
+    ['([row, other] , i, all) in items', 'x-widget-index="i" x-widget-rows="all"'],
+  ]) {
+    const html = `<div x-widget="parent"><template x-slot="content">
+      <template x-for="${head}"><div x-widget="child" x-widget-title="row.label" ${indexBindings}></div></template>
+      <div x-widget="child" x-widget-title="row.title"></div>
+    </template></div>
+    <div x-widget="child" x-widget-title="row.label"></div>`;
+    const findings = checkWidgetBindings(tpl(html), { ...ctx, widgets });
+    assert.equal(findings.length, 1, head);
+    assert.match(findings[0], /row ist weder Getter noch computed/);
+    const bindings = collectBindings(tpl(html), { getters: ['row', 'i', 'all'], computed: [], data: [] }, widgets);
+    assert.deepEqual(bindings.map(({ path }) => path), ['row.label'], head);
+  }
+});
+
+test('Schleifenaliasen model und state fehlt der beschreibbare Host-Wertkanal', () => {
+  const child = defineWidget({ name: 'child', props: { label: text({ optional: true }) }, value: boolean() });
+  const widgets = new Map([['child', child]]);
+  const findings = checkWidgetBindings(tpl(`<template x-for="model in hostRows">
+    <div x-widget="child" x-widget-label="model.label" x-widget-value="model.flag"></div>
+  </template><template x-for="state in hostRows">
+    <div x-widget="child" x-widget-label="state.label" x-widget-value="state.absent"></div>
+  </template>
+  <div x-widget="child" x-widget-value="model.flag"></div>
+  <div x-widget="child" x-widget-value="state.flag"></div>`), {
+    ...ctx, stateSchema: { fields: { flag: boolean() } }, widgets,
+  });
+  assert.equal(findings.length, 2);
+  assert.match(findings[0], /x-widget-value="model.flag": Schleifenalias model/);
+  assert.match(findings[1], /x-widget-value="state.absent": Schleifenalias state/);
+});
