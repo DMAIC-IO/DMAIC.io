@@ -25,6 +25,7 @@ import { collectApiData, renderApiRegistryModule } from './api-data.mjs';
 import { renderApiTypes } from './api-types.mjs';
 import { collectModelFiles, loadModelSchema, renderModelTypes, collectStateFiles, loadStateSchema, renderStateTypes, collectFormFiles, loadFormSchemas, renderFormTypes, collectSettingsFiles, loadSettingsSchema, renderSettingsTypes, renderWidgetProps } from './model-types.mjs';
 import { loadWidgetSchemas, bindingChecks } from './widget-gates.mjs';
+import { parseDescriptor } from './module-gates.mjs';
 import { CONVERTED_MODULES } from './converted-modules.mjs';
 import { collectGlossaryData, renderGlossaryDataModule } from './glossary-data.mjs';
 import { collectLicenseData, renderLicenseDataModule, renderLicenseText } from '../license-report/license-report.mjs';
@@ -447,9 +448,9 @@ export async function runBuild(appDir = APP_DIR, {
     emit(join(dirname(file), 'settings.types.js'), renderSettingsTypes({ id, ...(await loadSettingsSchema(file)), modelName }), check, changed);
   }
 
-  // 1b8. Typen der Widget-Eingaben (js/widgets/*/schema.js → js/widgets/widget-props.types.js)
+  // 1b8. Typen der Widget-Eingaben (generische und deklarierte Modul-Widgets)
   // Absichtlich ohne Fang: ein kaputtes Widget-Schema bricht den Build hart ab; das Modul-Gate meldet es als Befund.
-  const widgetSchemas = await loadWidgetSchemas(appDir);
+  const widgetSchemas = await loadWidgetSchemas(appDir, { parseModuleDescriptor: parseDescriptor });
   if (widgetSchemas.size > 0) emit(join(appDir, 'js', 'widgets', 'widget-props.types.js'), renderWidgetProps(widgetSchemas), check, changed);
 
   // 1b9. Prüfdateien der Widget-Bindungen auf Getter/computed (je Template der umgestellten Module)

@@ -16,7 +16,15 @@ import { DEFAULT_CYCLE } from './cycles/cycles.js';
 import { allowedPhasesFor } from './router/instance-ops.js';
 import { h } from './dom.js';
 import { icon } from './icon.js';
-import { loadChunk } from './chunks.js';
+import { lazyChunk, loadChunk } from './chunks.js';
+
+/**
+ * @typedef {object} TileWidgetDefinition
+ * @property {ReturnType<typeof import('./model.js').defineWidget>} schema
+ * @property {(...args: any[]) => any} mount
+ * @property {(...args: any[]) => object} [view]
+ * @property {string} [template]
+ */
 
 /** Registry of all available modules: reads the module catalog at startup and loads a module's code on demand. */
 export class ModuleRegistry {
@@ -68,6 +76,15 @@ export class ModuleRegistry {
       return;
     }
     const normalized = { ...definition, _loaded: null, _tile: null, _redact: null, _tables: null };
+    if (typeof definition.loadTile === 'function') {
+      normalized._tile = lazyChunk(async () => {
+        const [, mod] = await Promise.all([
+          Promise.resolve().then(() => this._prepare(normalized)),
+          Promise.resolve().then(() => definition.loadTile()),
+        ]);
+        return mod.default;
+      });
+    }
     if (definition.phase !== 'data' && !definition.cycles) {
       normalized.cycles = {
         [DEFAULT_CYCLE]: {
@@ -107,13 +124,25 @@ export class ModuleRegistry {
    */
   async loadTile(moduleId) {
     const definition = this._registry.get(moduleId);
-    if (!definition || typeof definition.loadTile !== 'function') return undefined;
-    if (!definition._tile) {
-      await loadChunk(() => this._prepare(definition));
-      const mod = await loadChunk(definition.loadTile);
-      definition._tile = mod.default;
+    return definition?._tile?.();
+  }
+
+  /**
+   * Resolve a declared widget from its module's tile package.
+   * @param {string} name Qualified widget ID, e.g. `sipoc.summary`
+   * @returns {Promise<TileWidgetDefinition|undefined>}
+   */
+  async loadTileWidget(name) {
+    const match = /^([a-z0-9-]+)\.([a-z0-9-]+)$/.exec(name);
+    if (!match) return undefined;
+    const [, moduleId, kind] = match;
+    if (!this.get(moduleId)?.tileWidgets?.includes(kind)) return undefined;
+    const tile = await this.loadTile(moduleId);
+    const entry = Object.hasOwn(tile?.widgets ?? {}, kind) ? tile.widgets[kind] : undefined;
+    if (entry?.schema?.name !== name || typeof entry.mount !== 'function') {
+      throw new Error(`invalid tile widget ${name}`);
     }
-    return definition._tile;
+    return entry;
   }
 
   /**

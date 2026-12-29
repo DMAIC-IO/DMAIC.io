@@ -86,6 +86,19 @@ test('Beschreibung: gültige module.js ist grün', () => {
   assert.deepEqual(checkDescriptor('neu', DESCRIPTOR, CTX), []);
 });
 
+test('Beschreibung: tileWidgets verlangt lokale Kinds, eindeutige Namen, Schema und tile-Lader', () => {
+  const withWidgets = (value) => DESCRIPTOR.replace('  tile:', `  tileWidgets: ${value},\n  tile:`);
+  const valid = withWidgets("['summary']");
+  assert.deepEqual(checkDescriptor('neu', valid, { ...CTX, paths: [...GOOD_PATHS, 'tile/summary-schema.js'] }), []);
+  assert.match(checkDescriptor('neu', withWidgets("'summary'"), CTX)[0], /tileWidgets.*Array/);
+  const invalid = checkDescriptor('neu', withWidgets("['neu.summary', 42, 'summary', 'summary']"), CTX);
+  assert.match(invalid[0], /tileWidgets.*neu\.summary/);
+  assert.match(invalid[1], /tileWidgets.*42/);
+  assert.match(invalid[2], /tileWidgets.*summary-schema\.js.*fehlt/);
+  assert.match(invalid[3], /tileWidgets.*summary.*doppelt/);
+  assert.match(checkDescriptor('neu', valid.replace(/^  tile:.*\n/m, ''), CTX)[0], /tileWidgets.*tile-Lader fehlt/);
+});
+
 test('parseDescriptor: Literale und Lader', () => {
   const { fields, problems } = parseDescriptor(DESCRIPTOR);
   assert.deepEqual(problems, []);

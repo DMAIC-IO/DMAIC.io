@@ -39,21 +39,49 @@ export function sameKind(a, b) {
 /** @param {object} s @returns {string} */
 const kindName = (s) => (s.kind === 'list' ? `list(${kindName(s.item)})` : s.kind);
 
+/** Sortierte Unterordner für die Schema-Suche. @param {string} dir @returns {string[]} */
+function subdirectories(dir) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
+}
+
 /**
- * Alle Widget-Schemas unter js/widgets/<name>/schema.js; ohne den Ordner leer.
+ * Generische Widget-Schemas und deklarierte Schemas der Kachelpakete.
  * @param {string} appDir Wurzel von app/dev
+ * @param {{ parseModuleDescriptor?: (text: string) => { fields: Map<string, any> } }} [options]
  * @returns {Promise<Map<string, any>>}
  */
-export async function loadWidgetSchemas(appDir) {
+export async function loadWidgetSchemas(appDir, { parseModuleDescriptor } = {}) {
   const dir = join(appDir, 'js', 'widgets');
   const out = new Map();
-  if (!existsSync(dir)) return out;
-  for (const name of readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort()) {
+  for (const name of subdirectories(dir)) {
     const file = join(dir, name, 'schema.js');
     if (!existsSync(file)) throw new Error(`widgets/${name}: schema.js fehlt`);
     const w = (await import(pathToFileURL(file).href)).default;
     if (w?.name !== name) throw new Error(`widgets/${name}/schema.js: name ${JSON.stringify(w?.name)} ≠ Ordner`);
     out.set(name, w);
+  }
+  if (!parseModuleDescriptor) return out;
+  const modules = join(appDir, 'js', 'modules');
+  for (const id of subdirectories(modules)) {
+    const descriptor = join(modules, id, 'module.js');
+    if (!existsSync(descriptor)) continue;
+    const { fields } = parseModuleDescriptor(readFileSync(descriptor, 'utf8'));
+    const kinds = fields.get('tileWidgets');
+    if (kinds === undefined) continue;
+    if (!Array.isArray(kinds) || kinds.some((kind) => typeof kind !== 'string' || !/^[a-z0-9-]+$/.test(kind))) {
+      throw new Error(`modules/${id}/module.js: ungültige tileWidgets`);
+    }
+    for (const kind of kinds) {
+      const name = `${id}.${kind}`;
+      const path = `modules/${id}/tile/${kind}-schema.js`;
+      const file = join(appDir, 'js', path);
+      if (out.has(name)) throw new Error(`${path}: Widget ${name} ist doppelt deklariert`);
+      if (!existsSync(file)) throw new Error(`${path} fehlt`);
+      const w = (await import(pathToFileURL(file).href)).default;
+      if (w?.name !== name) throw new Error(`${path}: name ${JSON.stringify(w?.name)} ≠ ${name}`);
+      out.set(name, w);
+    }
   }
   return out;
 }

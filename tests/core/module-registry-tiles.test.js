@@ -1,5 +1,6 @@
 import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../test-utils.js';
 import { ModuleRegistry } from '../../js/core/module-registry.js';
+import { fromDescriptor } from '../../js/core/module-catalog.js';
 import { ChunkLoadError } from '../../js/core/chunks.js';
 
 const noopLoad = () => Promise.resolve({ default: {} });
@@ -43,6 +44,71 @@ suite('ModuleRegistry: tiles', () => {
     assertTrue(caught instanceof ChunkLoadError);
     fail = false;
     assertTrue(await r.loadTile('a') === tile);
+  });
+});
+
+suite('ModuleRegistry: tile widgets', () => {
+  const unexpected = () => { throw new Error('module view or unrelated tile loaded'); };
+  const widget = { schema: { name: 'sipoc.summary' }, mount() {} };
+
+  test('loads and prepares only the declared widget package once', async () => {
+    const r = new ModuleRegistry();
+    const tile = { widgets: { summary: widget } };
+    let loads = 0;
+    const prepared = [];
+    r.setResources({ prepare: async (id) => { prepared.push(id); } });
+    r.register({ id: 'other', load: unexpected, loadTile: unexpected });
+    r.register({ id: 'column-picker', load: unexpected, tileWidgets: ['summary'], loadTile: unexpected });
+    r.register(fromDescriptor({
+      id: 'sipoc', version: '1.0.0', icon: 'module.sipoc', phase: 'define',
+      load: unexpected, tileWidgets: ['summary'], tile: async () => {
+        loads++;
+        return { default: tile };
+      },
+    }));
+    for (const name of ['sipoc.unknown', 'missing.summary', 'other.summary', 'column-picker', 'sipoc', 'sipoc.summary.extra']) {
+      assertEqual(await r.loadTileWidget(name), undefined);
+    }
+    assertEqual(loads, 0);
+    assertDeepEqual(prepared, []);
+    const [first, second, legacyTile] = await Promise.all([
+      r.loadTileWidget('sipoc.summary'), r.loadTileWidget('sipoc.summary'), r.loadTile('sipoc'),
+    ]);
+    assertEqual(first, widget);
+    assertEqual(second, widget);
+    assertEqual(legacyTile, tile);
+    assertEqual(await r.loadTileWidget('sipoc.summary'), widget);
+    assertEqual(loads, 1);
+    assertDeepEqual(prepared, ['sipoc']);
+  });
+
+  test('shares an import failure and retries the tile on the next request', async () => {
+    const r = new ModuleRegistry();
+    let loads = 0;
+    r.register({
+      id: 'sipoc', load: unexpected, tileWidgets: ['summary'], loadTile: async () => {
+        if (++loads === 1) throw new Error('net');
+        return { default: { widgets: { summary: widget } } };
+      },
+    });
+    const failures = await Promise.allSettled([r.loadTileWidget('sipoc.summary'), r.loadTileWidget('sipoc.summary')]);
+    assertTrue(failures.every((f) => f.status === 'rejected' && f.reason instanceof ChunkLoadError));
+    assertEqual(loads, 1);
+    assertEqual(await r.loadTileWidget('sipoc.summary'), widget);
+    assertEqual(loads, 2);
+  });
+
+  test('rejects a declared widget with a wrong public schema name or invalid mount', async () => {
+    for (const entry of [{ ...widget, schema: { name: 'other.summary' } }, { schema: widget.schema }]) {
+      const r = new ModuleRegistry();
+      r.register({
+        id: 'sipoc', load: unexpected, tileWidgets: ['summary'],
+        loadTile: async () => ({ default: { widgets: { summary: entry } } }),
+      });
+      const [result] = await Promise.allSettled([r.loadTileWidget('sipoc.summary')]);
+      assertEqual(result.status, 'rejected');
+      assertEqual(result.reason.message, 'invalid tile widget sipoc.summary');
+    }
   });
 });
 

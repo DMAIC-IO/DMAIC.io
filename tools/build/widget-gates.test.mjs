@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkWidgetBindings, checkAlgoLinkLiterals, loadWidgetSchemas } from './widget-gates.mjs';
 import { defineWidget, list, map, number, object, text, oneOf, columnRef, boolean, table } from '../../js/core/model.js';
-import { mkdtempSync } from 'node:fs';
+import { parseDescriptor } from './module-gates.mjs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -148,4 +149,28 @@ test('x-widget-commands an einem Diagramm-Widget ist eine unbekannte Eingabe (Ro
   const chart = new Map([['chart-w', defineWidget({ name: 'chart-w', props: { config: object({ commands: map(text(), text(), { optional: true }) }, { nullable: true }) } })]]);
   assert.deepEqual(checkWidgetBindings(tpl('<div x-widget="chart-w" x-widget-config="stats" x-widget-commands="\'a\'"></div>'), { ...ctx, widgets: chart }),
     ['template: resources/view.html: x-widget-commands="\'a\'": chart-w hat keine Eingabe commands']);
+});
+
+test('loadWidgetSchemas: lädt nur das deklarierte Schema für qualifizierte Bindungen', async (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'wg-qualified-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const base = join(root, 'js', 'modules', 'sipoc');
+  mkdirSync(join(base, 'tile'), { recursive: true });
+  writeFileSync(join(root, 'package.json'), '{"type":"module"}');
+  writeFileSync(join(base, 'module.js'), "export default { tileWidgets: ['summary'], tile: () => import('./tile/tile.js') };");
+  writeFileSync(join(base, 'tile', 'tile.js'), 'throw new Error("tile loaded by build");');
+  writeFileSync(join(base, 'tile', 'undeclared-schema.js'), 'throw new Error("undeclared schema loaded");');
+
+  const loadSchemas = () => loadWidgetSchemas(root, { parseModuleDescriptor: parseDescriptor });
+  await assert.rejects(loadSchemas(), /sipoc.*summary-schema\.js/);
+
+  writeFileSync(join(base, 'tile', 'summary-schema.js'), "export default { name: 'sipoc.summary', props: { count: { kind: 'number' } } };");
+  const schemas = await loadSchemas();
+  assert.deepEqual([...schemas.keys()], ['sipoc.summary']);
+  const check = (html) => checkWidgetBindings(tpl(html), { ...ctx, widgets: schemas });
+  assert.deepEqual(check('<div x-widget="sipoc.summary" x-widget-count="model.confLevel"></div>'), []);
+  assert.deepEqual(check('<div x-widget="sipoc.summary" x-widget-count="model.flag"></div>'),
+    ['template: resources/view.html: x-widget-count="model.flag": Feldart boolean passt nicht zu number']);
+  assert.deepEqual(check('<div x-widget="sipoc.summary"></div>'),
+    ['template: resources/view.html: x-widget="sipoc.summary": Pflicht-Eingabe x-widget-count fehlt']);
 });

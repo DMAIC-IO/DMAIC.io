@@ -9,7 +9,7 @@
 
 /**
  * @param {import('./module-descriptor.js').ModuleDescriptor} descriptor
- * @returns {object} Registry-Eintrag (`tile` heißt dort `loadTile`)
+ * @returns {Omit<import('./module-descriptor.js').ModuleDescriptor, 'tile'> & { form: 'module', loadTile?: import('./module-descriptor.js').ModuleDescriptor['tile'] }}
  */
 export function fromDescriptor(descriptor) {
   const { tile, ...rest } = descriptor;
