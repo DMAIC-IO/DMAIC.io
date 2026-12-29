@@ -2,7 +2,8 @@
  * D.Mike — Pfade von x-field und x-set (field-path.js)
  *
  * Grammatik (CSP-tauglich, kein Ausdruck wird ausgewertet):
- * `<wurzel>(.<name> | [<bezeichner> | <ganzzahl>])*.<feld>`.
+ * Nach der Wurzel folgen Namens- oder Indexschritte. In Klammern stehen eine
+ * Ganzzahl oder ein Bezeichner mit optionalen Punktsegmenten.
  *
  * - `model.<feld>` — Feld oder Ansichtsfeld; geschrieben über den prüfenden
  *   Setter (Invarianten gelten).
@@ -18,7 +19,8 @@
  */
 import { checkInvariantsAfter, checkMapKey, checkValue, contextOf, fieldSpec, parsePath, schemaOf, stateSchemaOf } from './model.js';
 
-const TOKEN = /([A-Za-z_$][\w$]*)|\.([A-Za-z_$][\w$]*)|\[([A-Za-z_$][\w$]*|\d+)\]/y;
+const TOKEN = /([A-Za-z_$][\w$]*)|\.([A-Za-z_$][\w$]*)|\[([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*|\d+)\]/y;
+const forbiddenSelectorSegment = new Set(['__proto__', 'constructor', 'prototype']);
 
 /**
  * @typedef {{ kind: 'name', name: string } | { kind: 'index', ref?: string, at?: number }} PathStep
@@ -50,7 +52,14 @@ export function parseFieldPath(expr) {
     if (!m || (root === null && !m[1]) || (root !== null && m[1])) throw new Error(`invalid field path ${JSON.stringify(expr)} at ${at}`);
     if (m[1]) root = m[1];
     else if (m[2]) steps.push({ kind: 'name', name: m[2] });
-    else steps.push(/^\d+$/.test(m[3]) ? { kind: 'index', at: Number(m[3]) } : { kind: 'index', ref: m[3] });
+    else if (/^\d+$/.test(m[3])) steps.push({ kind: 'index', at: Number(m[3]) });
+    else {
+      const ref = m[3];
+      if (ref.split('.').some((segment) => forbiddenSelectorSegment.has(segment))) {
+        throw new Error(`invalid field path ${JSON.stringify(expr)} at ${at}`);
+      }
+      steps.push({ kind: 'index', ref });
+    }
   }
   const last = steps.pop();
   if (root === null || !last) throw new Error(`invalid field path ${JSON.stringify(expr)}; expected <root>.<field>`);

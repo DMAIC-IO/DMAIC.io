@@ -25,6 +25,19 @@ suite('parseFieldPath', () => {
       { root: 'model', steps: [{ kind: 'name', name: 'scores' }, { kind: 'index', ref: 'r' }], field: { kind: 'index', ref: 'c' } });
     assertDeepEqual(parseFieldPath('model.scores[3]').field, { kind: 'index', at: 3 });
   });
+  test('accepts a simple property selector in any index step', () => {
+    assertDeepEqual(parseFieldPath('model.params[model.currentDist][p.id]'), {
+      root: 'model',
+      steps: [
+        { kind: 'name', name: 'params' },
+        { kind: 'index', ref: 'model.currentDist' },
+      ],
+      field: { kind: 'index', ref: 'p.id' },
+    });
+    for (const selector of ['pick()', 'p.id+1', 'p?.id', 'p["id"]', 'p.constructor', '__proto__.id', 'p.prototype.id']) {
+      assertThrows(() => parseFieldPath(`model.params[${selector}]`), /invalid field path/);
+    }
+  });
   test('ungültige Pfade werfen', () => {
     assertThrows(() => parseFieldPath('model'), /invalid field path "model"; expected <root>\.<field>/);
     assertThrows(() => parseFieldPath('model.items[i + 1].text'), /invalid field path/);
