@@ -6,6 +6,7 @@ import { build as esbuild } from 'esbuild';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
+import { offlineJsonUrls } from '../../js/sw/offline-data.js';
 
 /** Trees precached as a whole, any depth. */
 const TREES = ['examples', 'js/algorithm-lab/algorithms'];
@@ -95,6 +96,18 @@ export function collectShellPrecache(urls, staticOutputs) {
 }
 
 /**
+ * Package the original JSON bodies under their exact runtime URLs.
+ * @param {string} appDir
+ * @param {string[]} urls all offline resource URLs
+ * @param {string[]} shell URLs cached on install
+ * @returns {string}
+ */
+export function bundleOfflineData(appDir, urls, shell) {
+  return JSON.stringify(Object.fromEntries(offlineJsonUrls(urls, shell)
+    .map((url) => [url, readFileSync(abs(appDir, url.split('?')[0]), 'utf8')])));
+}
+
+/**
  * Version of a precache list: changes when a URL or a listed file changes.
  * Hashed URLs are not read — their name changes with their content, and in
  * check mode they are not on disk.
@@ -117,10 +130,10 @@ export function precacheVersion(appDir, urls, { html, shell = [] }) {
 /**
  * Bundle js/sw/sw.js into one classic script (in memory).
  * @param {string} appDir
- * @param {{ version: string, precache: string[], shell: string[] }} defs
+ * @param {{ version: string, precache: string[], shell: string[], dataPack?: string }} defs
  * @returns {Promise<string>}
  */
-export async function bundleServiceWorker(appDir, { version, precache, shell }) {
+export async function bundleServiceWorker(appDir, { version, precache, shell, dataPack = '' }) {
   const result = await esbuild({
     absWorkingDir: appDir,
     entryPoints: [join(appDir, 'js', 'sw', 'sw.js')],
@@ -130,7 +143,10 @@ export async function bundleServiceWorker(appDir, { version, precache, shell }) 
     target: 'es2022',
     legalComments: 'none',
     write: false,
-    define: { VERSION: JSON.stringify(version), OFFLINE_FILES: JSON.stringify(precache), SHELL: JSON.stringify(shell) },
+    define: {
+      VERSION: JSON.stringify(version), OFFLINE_FILES: JSON.stringify(precache),
+      SHELL: JSON.stringify(shell), DATA_PACK: JSON.stringify(dataPack),
+    },
   });
   return result.outputFiles[0].text;
 }

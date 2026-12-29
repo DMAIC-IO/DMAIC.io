@@ -33,7 +33,8 @@ import {
   renderCatalogModule, collectExampleCatalog, collectCatalogTexts, renderCatalogTexts, catalogConflicts, moduleOrderDiff, readLegacyIds, withAdditionalModules, CATALOG_LANGS,
 } from './catalog.mjs';
 import { validateValue } from './json-schemas.mjs';
-import { collectPrecache, collectShellPrecache, precacheVersion, bundleServiceWorker } from './service-worker.mjs';
+import { collectPrecache, collectShellPrecache, precacheVersion, bundleServiceWorker, bundleOfflineData } from './service-worker.mjs';
+import { regroupStartupChunks } from './startup-chunks.mjs';
 
 export const APP_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DEFAULT_ENTRY = 'js/app.js';
@@ -192,39 +193,6 @@ export function jsBuildOptions(appDir = APP_DIR, { converted = CONVERTED_MODULES
   };
 }
 
-/** Gehashter Name des App-Einstiegs, wie esbuild ihn mit entryNames vergibt. */
-const HASHED_APP = /^app-[A-Z0-9]+\.min\.js/;
-
-/**
- * Den App-Einstieg `js/app-<HASH>.min.js` (samt .map und .LEGAL.txt) in
- * `js/app.min.js` umbenennen — index.html, Service Worker und Tests kennen
- * den festen Namen; der Inhalt-Hash steht als `?v=` in index.html.
- * @param {{ outputFiles: object[], metafile: object }} result  esbuild-Ergebnis
- * @param {string} appDir
- * @returns {{ outputFiles: object[], metafile: object }}
- */
-export function renameAppEntry({ outputFiles, metafile }, appDir) {
-  const jsDir = join(appDir, 'js');
-  const hashed = outputFiles.find((f) => dirname(f.path) === jsDir && /^app-[A-Z0-9]+\.min\.js$/.test(f.path.slice(jsDir.length + 1)));
-  if (!hashed) return { outputFiles, metafile };
-  const from = hashed.path.slice(jsDir.length + 1);
-  const rename = (name) => name.replace(HASHED_APP, 'app.min.js');
-  const files = outputFiles.map((f) => {
-    const name = f.path.slice(jsDir.length + 1);
-    if (dirname(f.path) !== jsDir || !HASHED_APP.test(name)) return f;
-    let text = f.text;
-    if (name === from) text = text.replace(`sourceMappingURL=${from}.map`, 'sourceMappingURL=app.min.js.map');
-    if (name === `${from}.map`) text = JSON.stringify({ ...JSON.parse(text), file: 'app.min.js' });
-    const contents = new TextEncoder().encode(text);
-    return { path: join(jsDir, rename(name)), contents, text };
-  });
-  const outputs = {};
-  for (const [key, value] of Object.entries(metafile.outputs)) {
-    outputs[key.startsWith(`js/${from}`) ? `js/${rename(key.slice(3))}` : key] = value;
-  }
-  return { outputFiles: files, metafile: { ...metafile, outputs } };
-}
-
 /**
  * Outputs reachable from the entry through static imports, and their inputs.
  * Dynamic imports (`import()`) end the walk — that is what splits.
@@ -259,7 +227,13 @@ export function staticClosure(metafile, entryOut = 'js/app.min.js') {
  */
 export async function bundleJs(appDir = APP_DIR, { write = true, writeOutput = writeOutputAtomic, converted = CONVERTED_MODULES, entry } = {}) {
   const outfile = join(appDir, 'js', 'app.min.js');
-  const result = renameAppEntry(await esbuild(jsBuildOptions(appDir, { converted, entry })), appDir);
+  const options = jsBuildOptions(appDir, { converted, entry });
+  const split = await esbuild(options);
+  const entryPath = Object.keys(split.metafile.outputs).find((path) => /^js\/app-[A-Z0-9]+\.min\.js$/.test(path));
+  if (!entryPath) throw new Error('Missing app entry in esbuild output');
+  const startup = staticClosure(split.metafile, entryPath).outputs;
+  startup.delete(entryPath);
+  const result = await regroupStartupChunks(appDir, split, options.entryPoints, startup);
   const chunkDir = join(appDir, 'js', 'chunks');
   const chunks = [];
   let code = '';
@@ -557,10 +531,21 @@ export async function runBuild(appDir = APP_DIR, {
     for (const dep of staticClosure(metafile, redactor[0]).outputs) shellOutputs.add(dep);
   }
   const shell = collectShellPrecache(precache, shellOutputs);
+  const data = bundleOfflineData(appDir, precache, shell);
+  const dataPack = `js/chunks/offline/data-${hash8(data)}.json`;
+  const dataDir = join(appDir, dirname(dataPack));
+  mkdirSync(dataDir, { recursive: true });
+  writeFileAtomicSync(join(appDir, dataPack), data);
+  for (const name of readdirSync(dataDir)) {
+    if (/^data-[a-f0-9]{8}\.json$/.test(name) && name !== dataPack.split('/').at(-1)) {
+      try { unlinkSync(join(dataDir, name)); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+    }
+  }
   const swCode = await bundleServiceWorker(appDir, {
-    version: precacheVersion(appDir, precache, { html, shell }),
+    version: precacheVersion(appDir, [...precache, dataPack], { html, shell }),
     precache,
     shell,
+    dataPack,
   });
   assertEvalFree(swCode);
   writeFileAtomicSync(join(appDir, 'sw.js'), swCode);

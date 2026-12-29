@@ -34,6 +34,7 @@
     "esbuild": "^0.25.0",
     "lucide-static": "^1.32.0",
     "playwright": "^1.59.1",
+    "rollup": "4.67.4",
     "typescript": "^5.9.3"
   }
 }

@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { collectPrecache, collectShellPrecache, fontUrlsFromCss, precacheVersion, bundleServiceWorker } from './service-worker.mjs';
+import { collectPrecache, collectShellPrecache, fontUrlsFromCss, precacheVersion, bundleServiceWorker, bundleOfflineData } from './service-worker.mjs';
 import { assertEvalFree } from './build.mjs';
 
 const APP_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -110,6 +110,19 @@ test('precacheVersion follows the content of listed files and the shell', () => 
     assert.notEqual(v2, v1, 'listed file changes the version');
 
     assert.notEqual(precacheVersion(dir, urls, { html: '<html>2</html>' }), v2, 'shell changes the version');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('offline data pack preserves JSON bodies and versioned URLs and excludes the shell', () => {
+  const dir = fixtureTree();
+  try {
+    const url = 'examples/projects/pareto.json?v=12345678';
+    const body = '{ "\u00f6l": "a\\nb" }\n';
+    writeFileSync(join(dir, url.split('?')[0]), body);
+    const data = bundleOfflineData(dir, ['examples/index.json', url, 'examples/data/werte.csv'], ['examples/index.json']);
+    assert.deepEqual(JSON.parse(data), { [url]: body });
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

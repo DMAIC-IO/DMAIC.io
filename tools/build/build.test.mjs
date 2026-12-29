@@ -610,7 +610,8 @@ const HEAVY_INPUTS = ['node_modules/xlsx/', 'node_modules/katex/', 'node_modules
 
 test('entry static closure: modules split off, no heavy dependency', async () => {
   const { metafile } = await bundleJs(APP_DIR, { write: false });
-  const { inputs } = staticClosure(metafile);
+  const { inputs, outputs } = staticClosure(metafile);
+  assert.ok(outputs.size <= 3, `startup references ${outputs.size} JavaScript files`);
   const has = (frag) => [...inputs].some((i) => i.includes(frag));
   assert.ok(has('js/app.js'), 'closure contains the entry source');
   assert.equal(has('js/modules/sipoc/viewmodel/viewmodel.js'), false, 'modules are split off');

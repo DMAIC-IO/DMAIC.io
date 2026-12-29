@@ -2,33 +2,49 @@
  * D.Mike service worker — caches the shell at install and the remaining
  * files on request. The build supplies the version and URL lists.
  */
-/* global VERSION, SHELL, OFFLINE_FILES */
+/* global VERSION, SHELL, OFFLINE_FILES, DATA_PACK */
 import { strategyFor } from './strategy.js';
 import { cacheName, cachesToDelete } from './caches.js';
 import { fetchWithRetry, runLimited } from './retry.js';
 import { createHandlers } from './handlers.js';
+import { offlineJsonUrls } from './offline-data.js';
 
 const SCOPE = self.registration.scope;
 const CACHE = cacheName(SCOPE, VERSION);
 const LISTED = new Set(OFFLINE_FILES);
+const PACKED_DATA = new Set(DATA_PACK ? offlineJsonUrls(OFFLINE_FILES, SHELL) : []);
 const OFFLINE_READY = new URL('.offline-ready', SCOPE).href;
 const NETWORK_TIMEOUT_MS = 3000;
 const DOWNLOAD_CONCURRENCY = 4;
 let download = null;
 
+function fetchDownload(url, timeoutMs = 15000) {
+  const request = new Request(url, { cache: 'reload', priority: 'low' });
+  return fetchWithRetry(request, {
+    fetch: (input) => fetch(input, { signal: AbortSignal.timeout(timeoutMs) }),
+  });
+}
+
 async function cacheFiles(cache, urls) {
   await runLimited(urls, DOWNLOAD_CONCURRENCY, async (url) => {
     if (await cache.match(url, { ignoreVary: true })) return;
-    const request = new Request(url, { cache: 'reload', priority: 'low' });
-    const response = await fetchWithRetry(request, {
-      fetch: (input) => fetch(input, { signal: AbortSignal.timeout(15000) }),
-    });
-    await cache.put(url, response);
+    await cache.put(url, await fetchDownload(url));
   });
 }
 
 async function downloadOfflineFiles(cache) {
-  await cacheFiles(cache, OFFLINE_FILES);
+  const cached = new Set((await cache.keys()).map((request) => request.url));
+  const missing = [...PACKED_DATA].filter((url) => !cached.has(new URL(url, SCOPE).href));
+  if (missing.length) {
+    const data = await (await fetchDownload(DATA_PACK, 120000)).json();
+    await runLimited(missing, DOWNLOAD_CONCURRENCY, (url) => {
+      if (typeof data?.[url] !== 'string') throw new Error(`Missing offline data: ${url}`);
+      return cache.put(url, new Response(data[url], {
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      }));
+    });
+  }
+  await cacheFiles(cache, OFFLINE_FILES.filter((url) => !PACKED_DATA.has(url)));
   await cache.put(OFFLINE_READY, new Response(null));
 }
 

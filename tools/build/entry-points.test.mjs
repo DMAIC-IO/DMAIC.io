@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { jsBuildOptions, moduleEntryPoints, bundleJs, APP_DIR } from './build.mjs';
 
 /** Temp-App aus `{ pfad: inhalt }`, node_modules aus dem echten Baum verlinkt. */
@@ -55,14 +56,29 @@ test('bundleJs: app.min.js bleibt, Modul-Einstieg heißt chunks/<id>-<HASH>.min.
   assert.equal(outfile, join(root, 'js', 'app.min.js'));
   assert.ok(code.length > 0, 'App-Einstieg gefunden');
   assert.match(code, /\/\/# sourceMappingURL=app\.min\.js\.map\s*$/);
-  assert.ok(chunks.some((c) => /^js\/chunks\/neu-[A-Z0-9]+\.min\.js$/.test(c)), chunks.join(','));
-  assert.ok(chunks.some((c) => /^js\/chunks\/neu-tile-[A-Z0-9]+\.min\.js$/.test(c)), chunks.join(','));
+  assert.ok(chunks.some((c) => /^js\/chunks\/neu-[0-9a-f]+\.min\.js$/.test(c)), chunks.join(','));
+  assert.ok(chunks.some((c) => /^js\/chunks\/neu-tile-[0-9a-f]+\.min\.js$/.test(c)), chunks.join(','));
   assert.ok(!outputFiles.some((f) => /app-[A-Z0-9]+\.min\.js/.test(f.path)), 'kein gehashter App-Name übrig');
   const map = outputFiles.find((f) => f.path === `${outfile}.map`);
   assert.equal(JSON.parse(map.text).file, 'app.min.js');
   assert.ok(metafile.outputs['js/app.min.js'], 'Metafile-Schlüssel umbenannt');
   // module.js steckt (statisch importiert) im App-Einstieg; sein import() zeigt auf den benannten Chunk.
-  assert.match(code, /chunks\/neu-[A-Z0-9]+\.min\.js/);
+  assert.match(code, /chunks\/neu-[0-9a-f]+\.min\.js/);
+});
+
+test('startup and lazy entries use the same instance of shared code', async () => {
+  const root = appWith({
+    'package.json': '{"type":"module"}',
+    'js/app.js': "export { state } from './shared.js'; export const load = () => import('./lazy.js');",
+    'js/lazy.js': "import { state } from './shared.js'; state.count += 1; export default state;",
+    'js/shared.js': 'export const state = { count: 0 };',
+  });
+  const { outfile } = await bundleJs(root, { converted: [] });
+  const app = await import(pathToFileURL(outfile));
+  assert.equal(app.state.count, 0);
+  const lazy = await app.load();
+  assert.equal(lazy.default, app.state);
+  assert.equal(app.state.count, 1);
 });
 
 test('bundleJs ohne umgestellte Module: Ausgabe wie bisher (nur app.min.js + chunks)', async () => {
