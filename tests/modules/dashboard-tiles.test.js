@@ -1,5 +1,5 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-utils.js';
-import { mountTile, waitFor } from './tile-test-utils.js';
+import { inlineTileTemplate, mountTile, waitFor } from './tile-test-utils.js';
 import { MODULES as manifest, CONVERTED } from '../../js/modules/catalog.generated.js';
 import fmeaTile from '../../js/modules/fmea/tile/tile.js';
 import ishikawaTile from '../../js/modules/ishikawa/tile/tile.js';
@@ -1806,6 +1806,19 @@ const SIPOC_STATE = {
 };
 
 suite('dashboard tiles: sipoc', () => {
+  async function renderSipoc(state, settings) {
+    const widget = sipocTile.widgets.summary;
+    await inlineTileTemplate(widget.template);
+    registerWidgetDirective(Alpine, { i18n, widgets: WIDGETS, loadWidget: async () => widget });
+    try {
+      const host = await render(sipocTile, state, settings);
+      await waitFor(() => host.querySelector('.dashboard-area__empty, .dashboard-sipoc__board') !== null);
+      return host;
+    } finally {
+      registerWidgetDirective(Alpine, { i18n: WIDGET_I18N, widgets: WIDGETS });
+    }
+  }
+
   test('declares the SIPOC prefix and a wide default size', async () => {
     assertEqual(sipocTile.titlePrefix, 'SIPOC');
     assertDeepEqual(sipocTile.size, { defaultW: 6, defaultH: 10, minW: 4, minH: 6 });
@@ -1813,23 +1826,23 @@ suite('dashboard tiles: sipoc', () => {
 
   test('empty state for an empty or undefined state', async () => {
     for (const state of [{}, undefined, { columns: { inputs: [] } }]) {
-      const host = (await render(sipocTile, state));
+      const host = (await renderSipoc(state));
       assertEqual(host.querySelector('.dashboard-area__empty').textContent, 'modules.sipoc.tileEmpty');
     }
   });
 
   test('a stored state from a newer version shows the empty state instead of throwing', async () => {
-    const host = (await render(sipocTile, { _schema: { version: '9.0' }, columns: { inputs: ['Flour'] } }));
+    const host = (await renderSipoc({ _schema: { version: '9.0' }, columns: { inputs: ['Flour'] } }));
     assertEqual(host.querySelector('.dashboard-area__empty').textContent, 'modules.sipoc.tileEmpty');
   });
 
   test('a current-version state with a bad entry renders (repaired) instead of throwing', async () => {
-    const host = (await render(sipocTile, { _schema: { version: '1.0' }, columns: { inputs: [42], outputs: ['Bread'] } }));
+    const host = (await renderSipoc({ _schema: { version: '1.0' }, columns: { inputs: [42], outputs: ['Bread'] } }));
     assertEqual(host.querySelector('.dashboard-area__empty').textContent, 'modules.sipoc.tileEmpty');
   });
 
   test('five columns in order with letter, name and count', async () => {
-    const host = (await render(sipocTile, SIPOC_STATE));
+    const host = (await renderSipoc(SIPOC_STATE));
     const cols = [...host.querySelectorAll('.dashboard-sipoc__col')];
     assertDeepEqual(cols.map(c => c.dataset.col), ['suppliers', 'inputs', 'process', 'outputs', 'customers']);
     assertDeepEqual(cols.map(c => c.querySelector('.dashboard-sipoc__letter').textContent), ['S', 'I', 'P', 'O', 'C']);
@@ -1838,7 +1851,7 @@ suite('dashboard tiles: sipoc', () => {
   });
 
   test('default topN 3: first three entries and a "more" line', async () => {
-    const host = (await render(sipocTile, SIPOC_STATE));
+    const host = (await renderSipoc(SIPOC_STATE));
     const inputs = host.querySelector('[data-col="inputs"]');
     assertDeepEqual([...inputs.querySelectorAll('.dashboard-sipoc__item')].map(e => e.textContent), ['Flour', 'Water', 'Yeast']);
     assertEqual(inputs.querySelector('.dashboard-sipoc__more').textContent, 'modules.sipoc.tileMore');
@@ -1846,20 +1859,20 @@ suite('dashboard tiles: sipoc', () => {
   });
 
   test('topN 4 shows all inputs, no "more" line', async () => {
-    const host = (await render(sipocTile, SIPOC_STATE, { topN: 4 }));
+    const host = (await renderSipoc(SIPOC_STATE, { topN: 4 }));
     const inputs = host.querySelector('[data-col="inputs"]');
     assertEqual(inputs.querySelectorAll('.dashboard-sipoc__item').length, 4);
     assertEqual(inputs.querySelector('.dashboard-sipoc__more'), null);
   });
 
   test('every entry carries its full text as title', async () => {
-    const host = (await render(sipocTile, SIPOC_STATE));
+    const host = (await renderSipoc(SIPOC_STATE));
     const item = host.querySelector('[data-col="outputs"] .dashboard-sipoc__item');
     assertEqual(item.getAttribute('title'), SIPOC_STATE.columns.outputs[0]);
   });
 
   test('an empty column is marked as gap; the filled line appears', async () => {
-    const host = (await render(sipocTile, SIPOC_STATE));
+    const host = (await renderSipoc(SIPOC_STATE));
     const gaps = [...host.querySelectorAll('.dashboard-sipoc__col--gap')].map(c => c.dataset.col);
     assertDeepEqual(gaps, ['customers']);
     assertEqual(host.querySelector('[data-col="customers"] .dashboard-sipoc__gap').textContent, '—');
@@ -1868,7 +1881,7 @@ suite('dashboard tiles: sipoc', () => {
 
   test('all five filled: no gap, no filled line', async () => {
     const full = { columns: { ...SIPOC_STATE.columns, customers: ['Shop'] } };
-    const host = (await render(sipocTile, full));
+    const host = (await renderSipoc(full));
     assertEqual(host.querySelectorAll('.dashboard-sipoc__col--gap').length, 0);
     assertEqual(host.querySelector('.dashboard-sipoc__filled'), null);
   });
@@ -1877,18 +1890,13 @@ suite('dashboard tiles: sipoc', () => {
     const vm = vmOf(sipocTile, SIPOC_STATE);
     assertEqual(vm._templateTile, true);
     assertEqual(vm.settings.topN, 3);
-    assertEqual(vm.empty, false);
-    assertEqual(vm.filledText, 'modules.sipoc.tileFilled');
-    assertDeepEqual(vm.columns[1], { key: 'inputs', letter: 'I', count: 4, top: ['Flour', 'Water', 'Yeast'], more: 1 });
-    assertEqual(vm.colClass(vm.columns[4]), 'dashboard-sipoc__col--gap');
-    assertEqual(vm.moreText(vm.columns[2]), '');
-    assertEqual(vm.moreText(vm.columns[1]), 'modules.sipoc.tileMore');
+    assertEqual(vm.summary.empty, false);
+    assertDeepEqual(vm.summary.columns[1], { key: 'inputs', letter: 'I', count: 4, top: ['Flour', 'Water', 'Yeast'], more: 1 });
   });
 
   test('viewModel: empty state', () => {
     const vm = vmOf(sipocTile, undefined);
-    assertEqual(vm.empty, true);
-    assertEqual(vm.filledText, '');
+    assertEqual(vm.summary.empty, true);
   });
 
   test('neue Form: Einstellung topN mit Beschriftungsliste und Hilfe-Schlüssel', () => {
@@ -1900,7 +1908,7 @@ suite('dashboard tiles: sipoc', () => {
   });
 
   test('Spaltenköpfe tragen den Anker des Feldes columns', async () => {
-    const host = (await render(sipocTile, SIPOC_STATE));
+    const host = (await renderSipoc(SIPOC_STATE));
     const heads = [...host.querySelectorAll('.dashboard-sipoc__head')];
     assertEqual(heads.length, 5);
     assertTrue(heads.every((h) => h.dataset.helpKey === 'modules.sipoc.fields.columns.help'));

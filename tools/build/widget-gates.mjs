@@ -13,7 +13,8 @@ import { readdirSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { viewNamesDetailOf } from './view-names.mjs';
-import { TAG, bodyEnd } from './template-scan.mjs';
+import ts from 'typescript';
+import { TAG, bodyEnd, parseJs } from './template-scan.mjs';
 import { parseFieldPath } from '../../js/core/field-path.js';
 import { WIDGET_LITERAL } from '../../js/core/widget-directive.js';
 import { renderBindingCheck } from './model-types.mjs';
@@ -133,6 +134,53 @@ export function checkWidgetOutlets(templates, widget) {
   }
   return findings;
 }
+
+/**
+ * Prüft Schreibfehler in Prop-Pfaden der eigenen Widget-Vorlage.
+ * @param {{path: string, text: string}} template
+ * @param {{props: Record<string, any>}} widget
+ * @returns {string[]}
+ */
+export function checkWidgetPropPaths({ path, text }, widget) {
+  const findings = [];
+  for (const tag of text.replace(/<!--[^]*?-->/g, '').matchAll(TAG)) {
+    for (const { name, value } of tagAttributes(tag[2])) {
+      if (!/^(?:x-|:|@)/.test(name) || !/\bprops\b/.test(value)) continue;
+      const expression = name === 'x-for' ? value.replace(FOR_HEAD, '') : value;
+      const source = parseJs(path, `(${expression})`);
+      const visit = (node) => {
+        if (isAccess(node) && !(isAccess(node.parent) && node.parent.expression === node)) {
+          const steps = [];
+          let root = node;
+          while (isAccess(root)) {
+            const index = ts.isElementAccessExpression(root);
+            const key = index ? root.argumentExpression : root.name;
+            steps.unshift({ index, key: ts.isIdentifier(key) && index ? null : key.text ?? null });
+            root = root.expression;
+          }
+          if (ts.isIdentifier(root) && root.text === 'props') {
+            let spec = { kind: 'object', shape: widget.props };
+            for (const { key, index } of steps) {
+              if (spec.kind === 'list' && index) spec = spec.item;
+              else if (spec.kind === 'map' && index) spec = spec.value;
+              else if (spec.kind === 'list' && key === 'length') spec = { kind: 'number' };
+              else spec = spec.kind === 'object' && Object.hasOwn(spec.shape, key) ? spec.shape[key] : null;
+              if (!spec) {
+                findings.push(`template: ${path}: ${name}="${value}": unbekannter Prop-Pfad ${node.getText(source)}`);
+                break;
+              }
+            }
+          }
+        }
+        ts.forEachChild(node, visit);
+      };
+      ts.forEachChild(source, visit);
+    }
+  }
+  return findings;
+}
+
+const isAccess = (node) => ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node);
 
 const rootName = (path) => /^[A-Za-z_$][\w$]*(?=\.|\[|$)/.exec(path)?.[0];
 const camel = (k) => k.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());

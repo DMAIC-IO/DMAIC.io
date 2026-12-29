@@ -85,7 +85,7 @@ function readControl(control, field) {
  * @param {object} schema  validated schema (see tile-settings.js)
  * @param {object} values  resolved current values (resolveSettings)
  * @param {{t: function, getLanguage: function}} i18n
- * @returns {{el: HTMLElement, reset: HTMLElement, read: () => object}}
+ * @returns {{el: HTMLElement, reset: HTMLElement, read: () => object, onChange: (listener: () => void) => () => void}}
  *   `reset` restores the defaults; it is not part of `el` so the caller can
  *   place it in the dialog footer.
  */
@@ -107,15 +107,24 @@ export function buildSettingsForm(schema, values, i18n) {
       control);
   });
 
+  const el = h('div', { class: 'tile-settings' }, ...rows);
   const reset = h('button', { type: 'button', class: 'btn btn--secondary tile-settings__reset' },
     i18n.t('dashboard.tileSettings.restoreDefaults'));
   reset.addEventListener('click', () => {
     for (const [key, field] of Object.entries(schema)) writeControl(controls.get(key), field, field.default, lang);
+    el.dispatchEvent(new Event('change'));
   });
 
   return {
-    el: h('div', { class: 'tile-settings' }, ...rows),
+    el,
     reset,
+    onChange(listener) {
+      const events = ['input', 'change'];
+      for (const event of events) el.addEventListener(event, listener);
+      return () => {
+        for (const event of events) el.removeEventListener(event, listener);
+      };
+    },
     read() {
       const out = {};
       for (const [key, field] of Object.entries(schema)) {

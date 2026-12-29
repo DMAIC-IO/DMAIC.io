@@ -81,6 +81,28 @@ suite('tile-settings-form', () => {
     assertEqual(form.read().topN, 5);
   });
 
+  test('onChange observes input, change and reset until unsubscribed', () => {
+    const form = buildSettingsForm(SCHEMA, VALUES, i18n);
+    const received = [];
+    const unsubscribe = form.onChange(() => received.push(form.read()));
+    const top = input(form, 'topN');
+    top.value = '4';
+    top.dispatchEvent(new Event('input', { bubbles: true }));
+    const view = input(form, 'view');
+    view.value = 'bar';
+    view.dispatchEvent(new Event('change', { bubbles: true }));
+    form.reset.click();
+    unsubscribe();
+    top.dispatchEvent(new Event('input', { bubbles: true }));
+    view.dispatchEvent(new Event('change', { bubbles: true }));
+    form.reset.click();
+    assertDeepEqual(received, [
+      { topN: 4, view: 'list', showLegend: false },
+      { topN: 4, view: 'bar', showLegend: false },
+      { topN: 5, view: 'bar', showLegend: true },
+    ]);
+  });
+
   test('restore defaults resets every control', () => {
     const form = buildSettingsForm(SCHEMA, VALUES, i18n);
     const reset = form.reset;

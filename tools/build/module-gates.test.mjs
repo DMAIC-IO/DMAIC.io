@@ -72,7 +72,7 @@ test('Struktur: Pflichtdateien, Wurzel, Ordner, Namen', () => {
     'structure: helpers/x.js: Ordner helpers/ ist nicht erlaubt (erlaubt: domain, viewmodel, interaction, io, tile, resources)',
     'structure: viewmodel/index.js: Dateiname nach Rolle, ohne Modulnamen und ohne index',
     'structure: domain/neu-analysis.js: Dateiname nach Rolle, ohne Modulnamen und ohne index',
-    'structure: resources/extra.txt: unter resources/ nur view.html, *.part.html, style.css, tile[.<name>].html',
+    'structure: resources/extra.txt: unter resources/ nur view.html, *.part.html, style.css, tile[.<name>].html, widget.<kind>.html',
     'structure: resources/i18n/de.json: unter resources/i18n/ nur ui|help|context-help.<de|en>.json und copies.json',
     'structure: resources/i18n/copies.de.json: unter resources/i18n/ nur ui|help|context-help.<de|en>.json und copies.json',
     'structure: resources/data/x.csv: unter resources/data/ nur .json',
@@ -1682,6 +1682,33 @@ test('Kachel-Vorlage: state.<pfad> ist ein Befund, auch wenn das Modul das UI-Fe
   const tileText = () => 'export default createTile({ view: () => ({}) });';
   assert.deepEqual(checkWidgetTemplates(templates, { widgets, schema: { fields: {}, view: {} }, viewNames: new Set(), tileText, stateSchema: { fields: { level: number() } } }),
     ['tile: resources/tile.html: state.level — Kacheln haben keinen state']);
+});
+
+test('Widget-Vorlage prüft eigene Props und Outlets, die Kachel behält ihren View-Scope', () => {
+  const panel = defineWidget({
+    name: 'testing.panel',
+    props: { summary: object({ rows: list(object({ label: text() })) }) },
+    slots: { content: { values: { label: text() } } },
+  });
+  const button = defineWidget({ name: 'button', props: { label: text() } });
+  const widgets = new Map([[panel.name, panel], [button.name, button]]);
+  const tileText = (path) => path === 'tile/tile.js'
+    ? 'const tile = createTile({ view: () => ({ get summary() { return {}; } }) });'
+    : "export default { view: () => ({ label: 'widget' }) };";
+  const run = (text) => checkWidgetTemplates([
+    { path: 'resources/tile.html', text: '<div x-widget="testing.panel" x-widget-summary="summary"></div>' },
+    { path: 'resources/widget.panel.html', text },
+  ], { widgets, schema: { fields: {}, view: {} }, stateSchema: null, viewNames: new Set(), tileText, moduleId: 'testing' });
+  assert.deepEqual(run(`
+    <template x-for="row in props.summary.rows"><span x-text="row.label"></span></template>
+    <div x-widget="button" x-widget-label="label"></div>
+    <div x-outlet="content" x-outlet-label="label"></div>`), []);
+  const findings = run(`
+    <span x-text="props.summary.rows[0].missing + 'props.ignored'"></span>
+    <div x-outlet="missing"></div>`);
+  assert.equal(findings.length, 2);
+  assert.match(findings[0], /unbekannter Prop-Pfad props.summary.rows\[0\].missing/);
+  assert.match(findings[1], /hat kein Slot missing/);
 });
 
 test('checkWidgetTemplates: on*-Literal gegen die Kommandos des Moduls, in Kacheln nie', () => {

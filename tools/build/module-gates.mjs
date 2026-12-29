@@ -18,8 +18,8 @@ import { TAG, camel, keyOf, parseJs, bodyEnd, X_FOR, xForAliases } from './templ
 import { parsePath, VERSION, MIGRATION_KEY, reservedCommandParams, reservedParamText } from '../../js/core/model.js';
 import { isConcretePathSegment, parseFieldPath, keyFieldsOf } from '../../js/core/field-path.js';
 import { loadModelSchema, loadSettingsSchema, loadFormSchemas, loadStateSchema } from './model-types.mjs';
-import { checkWidgetBindings, checkAlgoLinkLiterals, loadAlgoIds, loadWidgetSchemas } from './widget-gates.mjs';
-import { factoryArgument, findViewBlock, viewPartNodes, unresolvedViewParts, viewNamesDetailOf, viewNamesOf, viewMemberNamesOf, computedNamesOf, resolvePart } from './view-names.mjs';
+import { checkWidgetBindings, checkWidgetOutlets, checkWidgetPropPaths, checkAlgoLinkLiterals, loadAlgoIds, loadWidgetSchemas } from './widget-gates.mjs';
+import { factoryArgument, findViewBlock, viewPartNodes, unresolvedViewParts, viewNamesDetailOf, viewNamesOf, viewMemberNamesOf, computedNamesOf, resolvePart, viewReturnObject } from './view-names.mjs';
 export { viewNamesDetailOf, viewNamesOf, computedNamesOf };
 import { BOOKS } from '../../js/core/references-books.js';
 import { readExampleOwners } from './example-catalog.mjs';
@@ -49,7 +49,7 @@ export { parseJs };
 
 const DIRS = ['domain', 'viewmodel', 'interaction', 'io', 'tile', 'resources'];
 const REQUIRED_FILES = ['module.js', 'domain/model.js', 'viewmodel/viewmodel.js', 'resources/view.html'];
-const RESOURCE_TOP = /^(view\.html|[a-z0-9-]+\.part\.html|style\.css|tile(\.[a-z0-9-]+)?\.html)$/;
+const RESOURCE_TOP = /^(view\.html|[a-z0-9-]+\.part\.html|style\.css|tile(\.[a-z0-9-]+)?\.html|widget\.[a-z0-9-]+\.html)$/;
 const I18N_FILE = /^((ui|help|context-help)\.(de|en)|copies)\.json$/;
 
 /**
@@ -78,7 +78,7 @@ export function checkStructure(id, paths) {
     }
     if (top === 'resources') {
       if (parts.length === 2) {
-        if (!RESOURCE_TOP.test(name)) bad('unter resources/ nur view.html, *.part.html, style.css, tile[.<name>].html');
+        if (!RESOURCE_TOP.test(name)) bad('unter resources/ nur view.html, *.part.html, style.css, tile[.<name>].html, widget.<kind>.html');
       } else if (parts[1] === 'i18n') {
         if (parts.length !== 3 || !I18N_FILE.test(name)) bad('unter resources/i18n/ nur ui|help|context-help.<de|en>.json und copies.json');
       } else if (parts[1] === 'data') {
@@ -2141,15 +2141,37 @@ export function checkHelpFiles(base, refIds) {
  * view-Block ihrer Kachel. Eine Kachel hat keinen `state`; jeder Pfad `state.…`
  * in einer Kachel-Vorlage ist ein Befund.
  * @param {{ path: string, text: string }[]} templates
- * @param {{ widgets: Map<string, any>, schema: object, stateSchema: object|null, viewNames: Set<string>, tileText: (p: string) => string, tileFile?: (p: string) => string, algoIds?: Set<string>, commands?: Set<string> }} ctx
+ * @param {{ widgets: Map<string, any>, schema: object, stateSchema: object|null, viewNames: Set<string>, tileText: (p: string) => string, tileFile?: (p: string) => string, moduleId?: string, algoIds?: Set<string>, commands?: Set<string> }} ctx
  *   `tileFile`: Pfad einer Moduldatei, für view-Teile aus Importen; `commands`: Kommandos des Moduls (Model und
  *   Viewmodel) für die `on*`-Eingaben der Ansicht — Kachel-Vorlagen haben keine
  * @returns {string[]}
  */
-export function checkWidgetTemplates(templates, { widgets, schema, stateSchema, viewNames, tileText, tileFile, algoIds, commands }) {
-  const out = checkWidgetBindings(templates.filter((f) => !/^resources\/tile(\.|$)/.test(f.path)), { widgets, schema, stateSchema, viewNames, commands });
+export function checkWidgetTemplates(templates, { widgets, schema, stateSchema, viewNames, tileText, tileFile, moduleId, algoIds, commands }) {
+  const out = checkWidgetBindings(templates.filter((f) => !/^resources\/(?:tile|widget)(\.|$)/.test(f.path)), { widgets, schema, stateSchema, viewNames, commands });
   if (algoIds) out.push(...checkAlgoLinkLiterals(templates, algoIds));
   for (const f of templates) {
+    const own = /^resources\/widget\.([a-z0-9-]+)\.html$/.exec(f.path);
+    if (own) {
+      const name = `${moduleId}.${own[1]}`;
+      const widget = widgets.get(name);
+      if (!widget) {
+        out.push(`template: ${f.path}: kein Schema für ${name}`);
+        continue;
+      }
+      out.push(...checkWidgetPropPaths(f, widget), ...checkWidgetOutlets([f], widget));
+      const widgetJs = `tile/${own[1]}-widget.js`;
+      const source = parseJs(widgetJs, tileText(widgetJs));
+      const definition = source.statements.find(ts.isExportAssignment)?.expression;
+      const view = definition && ts.isObjectLiteralExpression(definition)
+        ? definition.properties.find((member) => keyOf(member) === 'view')
+        : null;
+      const members = view ? (viewReturnObject(view)?.properties ?? []) : [];
+      out.push(...checkWidgetBindings([f], {
+        widgets, schema: null, stateSchema: null,
+        viewNames: new Set(members.map(keyOf).filter(Boolean)),
+      }));
+      continue;
+    }
     const m = /^resources\/tile(?:\.([a-z0-9-]+))?\.html$/.exec(f.path);
     if (!m) continue;
     for (const s of f.text.matchAll(/=\s*"\s*(state(?:\.[\w$]+)+)/g)) out.push(`tile: ${f.path}: ${s[1]} — Kacheln haben keinen state`);
@@ -2253,7 +2275,7 @@ export async function checkConvertedModule(appDir, id, ctx = {}) {
       ]);
       const vmCommands = existsSync(vmFile) ? readViewmodelCommands(readFileSync(vmFile, 'utf8'), vmFile) : {};
       const commands = new Set([...Object.keys(schema?.commands ?? {}), ...Object.keys(vmCommands)]);
-      out.push(...checkWidgetTemplates(templates, { widgets, schema, stateSchema, viewNames: vmNames, tileText, tileFile: (p) => join(base, p), algoIds: loadAlgoIds(appDir), commands }));
+      out.push(...checkWidgetTemplates(templates, { widgets, schema, stateSchema, viewNames: vmNames, tileText, tileFile: (p) => join(base, p), moduleId: id, algoIds: loadAlgoIds(appDir), commands }));
       out.push(...checkCommandRefs(templates, schema, formSchemas, vmCommands));
       const asyncTasks = existsSync(vmFile) ? readViewmodelAsyncTasks(readFileSync(vmFile, 'utf8'), vmFile) : {};
       out.push(...checkAsyncTaskRefs(templates, asyncTasks));

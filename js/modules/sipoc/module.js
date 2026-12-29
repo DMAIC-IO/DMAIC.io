@@ -11,5 +11,6 @@ export default {
     eightd: { phase: 'problem' },
   },
   load: () => import('./viewmodel/viewmodel.js'),
+  tileWidgets: ['summary'],
   tile: () => import('./tile/tile.js'),
 };

@@ -2,7 +2,10 @@ import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-u
 import Alpine from '../../vendor/alpinejs/csp.js';
 import { renderTileSafely, disposeTile, tileSource } from '../../js/pages/dashboard/tile-render.js';
 
-const i18n = { t: (k) => k };
+import { registerWidgetDirective } from '../../js/core/widget-directive.js';
+import { defineWidget, text } from '../../js/core/model.js';
+
+const i18n = { t: (k) => k, getLanguage: () => 'en' };
 
 function silenced(fn) {
   return async () => {
@@ -241,5 +244,76 @@ suite('tileSource', () => {
     try { await src.ensureLoaded('x'); } catch (e) { err = e; }
     assertEqual(err?.code, 'unknown_instance');
     assertEqual(redraws, 0);
+  });
+});
+
+
+inline('test/widget-tile.html', '<div x-widget="testing.tile" x-widget-label="vm.label"></div>');
+inline('test/widget-view.html', '<button type="button" x-text="props.label"></button>');
+
+suite('renderTileSafely: lazy widget hosts', () => {
+  const tile = {
+    template: 'test/widget-tile.html',
+    viewModel: ({ state, settings }) => ({ label: state.items.slice(0, settings.topN).join(', ') }),
+  };
+  const state = { items: ['Flour', 'Water'] };
+  const widget = {
+    schema: defineWidget({ name: 'testing.tile', props: { label: text() } }),
+    template: 'test/widget-view.html',
+    mount() {},
+  };
+  const tick = () => new Promise(resolve => setTimeout(resolve, 0));
+
+  test('disposing a pending widget prevents late DOM and listener installation', async () => {
+    const body = document.createElement('div');
+    let release;
+    const pending = new Promise(resolve => { release = resolve; });
+    const target = new EventTarget();
+    let loadCalls = 0;
+    let mounts = 0;
+    let events = 0;
+    const listener = () => { events++; };
+    registerWidgetDirective(Alpine, { i18n, widgets: {}, loadWidget: () => { loadCalls++; return pending; } });
+    try {
+      await renderTileSafely(tile, body, { tileId: 't', i18n, state, settings: { topN: 1 } }, i18n);
+      assertEqual(loadCalls, 1);
+      disposeTile(tile, body, { tileId: 't' });
+      release({
+        ...widget,
+        mount() {
+          mounts++;
+          target.addEventListener('tick', listener);
+          return { destroy: () => target.removeEventListener('tick', listener) };
+        },
+      });
+      await tick();
+      target.dispatchEvent(new Event('tick'));
+      assertEqual(body.querySelector('.widget-root'), null);
+      assertEqual(mounts, 0);
+      assertEqual(events, 0);
+    } finally {
+      disposeTile(tile, body, { tileId: 't' });
+      registerWidgetDirective(Alpine, { i18n, widgets: {} });
+    }
+  });
+
+  test('two hosts use independent settings and dispose independently', async () => {
+    const board = document.createElement('div');
+    const preview = document.createElement('div');
+    registerWidgetDirective(Alpine, { i18n, widgets: {}, loadWidget: async () => widget });
+    try {
+      await renderTileSafely(tile, board, { tileId: 't', i18n, state, settings: { topN: 1 } }, i18n);
+      await renderTileSafely(tile, preview, { tileId: 't:preview', i18n, state, settings: { topN: 2 } }, i18n);
+      await tick();
+      assertEqual(board.querySelector('button').textContent, 'Flour');
+      assertEqual(preview.querySelector('button').textContent, 'Flour, Water');
+      disposeTile(tile, preview, { tileId: 't:preview' });
+      assertEqual(preview.querySelector('button'), null);
+      assertEqual(board.querySelector('button').textContent, 'Flour');
+    } finally {
+      disposeTile(tile, preview, { tileId: 't:preview' });
+      disposeTile(tile, board, { tileId: 't' });
+      registerWidgetDirective(Alpine, { i18n, widgets: {} });
+    }
   });
 });

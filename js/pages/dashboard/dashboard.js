@@ -83,20 +83,25 @@ const page = createPage({
     const settingsFor = (tileId, tile) =>
       resolveSettings(schemaOf(tile), (stateManager.get('dashboard.tileSettings') || {})[tileId]);
 
+    const tileArgs = ({ id, instanceId, moduleId }, settings, rerender) => ({
+      tileId: id, instanceId, settings,
+      state: instanceId ? stateManager.getModuleState(instanceId) : null,
+      i18n, theme: theme(), stateManager,
+      // Nachgeladenes Fremdmodul: dieselbe Einbettung neu zeichnen.
+      source: tileSource(source, rerender),
+      // Only a host tile may evaluate the table of a module (ADR architecture/tile-contract).
+      ...(moduleId ? {} : { tableServices }),
+    });
+
     const renderTile = async (tileId) => {
       const descriptor = descriptorFor(tileId);
       const body = handle.grid?.getTileBody(tileId);
       if (!descriptor?.tile || !body) return;
-      const state = descriptor.instanceId ? stateManager.getModuleState(descriptor.instanceId) : null;
-      await renderTileSafely(descriptor.tile, body, {
-        tileId: descriptor.id, instanceId: descriptor.instanceId, state,
-        settings: settingsFor(descriptor.id, descriptor.tile),
-        i18n, theme: theme(), chartManager: chartManager?.forTile?.(descriptor.id) ?? chartManager, stateManager,
-        // Nachgeladenes Fremdmodul: dieselbe Kachel neu zeichnen, wie bei einem refreshOn-Ereignis.
-        source: tileSource(source, () => { if (page.isOpen()) void renderTile(tileId); }),
-        // Only a host tile may evaluate the table of a module (ADR architecture/tile-contract).
-        ...(descriptor.moduleId ? {} : { tableServices }),
-      }, i18n);
+      const args = tileArgs(descriptor, settingsFor(tileId, descriptor.tile), () => {
+        if (page.isOpen()) void renderTile(tileId);
+      });
+      const tileCharts = chartManager?.forTile?.(tileId) ?? chartManager;
+      await renderTileSafely(descriptor.tile, body, { ...args, chartManager: tileCharts }, i18n);
     };
 
     // ── Tile settings dialog ─────────────────────────────────────────────
@@ -120,11 +125,33 @@ const page = createPage({
       const stored = (stateManager.get('dashboard.tileSettings') || {})[tileId];
       const form = buildSettingsForm(schema, resolveSettings(schema, stored), i18n);
       const tileTitle = (stateManager.get('dashboard.titles') || {})[tileId] || d.title;
-      const confirmed = await dialog.form({
-        title: i18n.t('dashboard.tileSettings.title', { title: tileTitle }),
-        content: form.el,
-        footerStart: form.reset,
-      });
+      const preview = d.tile.previewWidgetId ? h('div', { 'data-ref': 'tile-settings-preview' }) : null;
+      const previewId = `${tileId}:preview`;
+      const redraw = () => {
+        if (!preview?.isConnected) return;
+        const values = form.read();
+        const instanceId = capable ? coerceValue(schema[SOURCE_KEY], values[SOURCE_KEY]) : d.instanceId;
+        const args = tileArgs({ id: previewId, instanceId, moduleId: d.moduleId }, values, redraw);
+        void renderTileSafely(d.tile, preview, args, i18n);
+      };
+      let content = form.el;
+      if (preview) {
+        const label = i18n.t(`modules.${d.moduleId}.tilePreview`);
+        content = h('div', null, form.el, h('section', { 'aria-label': label }, h('h3', null, label), preview));
+      }
+      const unsubscribe = preview ? form.onChange(redraw) : null;
+      let confirmed;
+      try {
+        confirmed = await dialog.form({
+          title: i18n.t('dashboard.tileSettings.title', { title: tileTitle }),
+          content,
+          footerStart: form.reset,
+          ...(preview ? { size: 'wide', onMount: redraw } : {}),
+        });
+      } finally {
+        unsubscribe?.();
+        if (preview) disposeTile(d.tile, preview, { tileId: previewId });
+      }
       if (confirmed !== true) return;
       const values = form.read();
       const latest = stateManager.get('dashboard.tileSettings') || {};

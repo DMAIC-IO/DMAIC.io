@@ -27,6 +27,7 @@
   "processStart": "Prozessstart",
   "processEnd": "Prozessende",
   "gripLabel": "Eintrag verschieben",
+  "tilePreview": "Vorschau",
   "tileEmpty": "Das SIPOC ist noch leer.",
   "tileFilled": "{filled} von {total} Spalten gefüllt",
   "tileMore": "+ {n} weitere"
