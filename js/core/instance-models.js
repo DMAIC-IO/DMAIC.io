@@ -228,17 +228,23 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
     if (history && contribution.kind === 'remote') {
       if (!alreadyObserved && !keepsDraft) resetInstanceHistory(record);
     } else if (history && !sameResult(before, result)) {
-      history.end();
       if (mode === 'snapshot' && contribution.kind === 'snapshot') {
-        if (before !== null) {
-          const base = JSON.stringify(before);
-          if (!history.isCurrent(base)) history.reset(base);
-        }
+        const base = JSON.stringify(before);
         const local = alreadyObserved || !keepsDraft ? record.model.toJSON() : visible;
-        const hasLocalChange = alreadyObserved ? !sameResult(local, result) : keepsDraft;
-        history.record(JSON.stringify(hasLocalChange ? result : local));
-        if (hasLocalChange) history.record(JSON.stringify(local));
+        const localJson = JSON.stringify(local);
+        // Keep local steps only when the retained chain starts from this result
+        // and its cursor still describes the visible model.
+        const preserved = (alreadyObserved || keepsDraft) && history.isCurrent(localJson)
+          && history.prependSnapshot(base, json => sameResult(JSON.parse(json), result));
+        if (!preserved) {
+          history.end();
+          if (before !== null && !history.isCurrent(base)) history.reset(base);
+          const hasLocalChange = alreadyObserved ? !sameResult(local, result) : keepsDraft;
+          history.record(hasLocalChange ? JSON.stringify(result) : localJson);
+          if (hasLocalChange) history.record(localJson);
+        }
       } else if (mode === 'inverse' && contribution.kind === 'inverse' && contribution.commands.length) {
+        history.end();
         if (!sameResult(previouslyVisible, before) && !sameResult(previouslyVisible, result)) {
           history.reset(null);
         }

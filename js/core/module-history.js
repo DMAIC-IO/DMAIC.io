@@ -123,6 +123,22 @@ export class ModuleHistory {
   }
 
   /**
+   * Insert a confirmed predecessor under a snapshot chain rooted at its result.
+   * Keep the cursor and redo stack. At capacity the predecessor is the oldest
+   * step, so it falls outside the history depth.
+   * @param {string} before
+   * @param {(snapshot: string) => boolean} matchesRoot
+   * @returns {boolean} whether the retained chain has the expected root
+   */
+  prependSnapshot(before, matchesRoot) {
+    const root = this._undo.length ? this._undo[0] : this._current;
+    if (typeof root !== 'string' || !matchesRoot(root)
+        || this._undo.some(step => typeof step !== 'string') || this._redo.some(step => typeof step !== 'string')) return false;
+    if (before !== root && this._undo.length + this._redo.length < this._depth) this._undo.unshift(before);
+    return true;
+  }
+
+  /**
    * Meldet einen Stand, der zum letzten Schritt gehört (eine Folgeänderung,
    * etwa ein automatisch erzeugter Plan): kein eigener Schritt, der Stapel
    * Wiederholen bleibt. Ohne Schritt ersetzt er die Grundlage.

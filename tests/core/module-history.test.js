@@ -49,6 +49,30 @@ suite('ModuleHistory', () => {
     assertEqual(h.undo(), null);
   });
 
+  test('ein älterer Snapshot verdrängt bei voller Tiefe keinen Redo-Schritt', () => {
+    const h = fresh({ depth: 2 });
+    h.record('b');
+    h.record('c');
+    assertEqual(h.undo(), 'b');
+    assertTrue(h.prependSnapshot('vor a', root => root === 'a'));
+    assertEqual(h.redo(), 'c');
+    assertEqual(h.undo(), 'b');
+    assertEqual(h.undo(), 'a');
+    assertEqual(h.undo(), null);
+  });
+
+  test('ein bestätigter Vorgänger lässt eine offene lokale Eingabegruppe zusammen', () => {
+    const h = fresh();
+    h.begin();
+    h.record('b');
+    assertTrue(h.prependSnapshot('vor a', root => root === 'a'));
+    h.record('bc');
+    assertEqual(h.undo(), 'a');
+    assertEqual(h.undo(), 'vor a');
+    assertEqual(h.redo(), 'a');
+    assertEqual(h.redo(), 'bc');
+  });
+
   test('begin, mehrere record, end: ein Schritt', () => {
     const h = fresh();
     h.begin();

@@ -110,6 +110,35 @@ suite('instances.ensureModel', () => {
     assertEqual(JSON.parse(record.history.redo()).zoom, 3);
   });
 
+  test('verspäteter Snapshot wird unter lokale Schritte mit offenem Redo eingefügt', async () => {
+    const before = Doc.fromJSON({ _schema: { version: '1.0' }, n: 1 }).toJSON();
+    const after = { ...before, n: 2 };
+    const { svc, sm } = setup({ states: { d1: before } });
+    const record = await svc.ensureModel('d1');
+    sm.publishRevisionedInstance({ ...record, revision: 'r2', value: after });
+    for (const n of [3, 4, 5]) {
+      record.model.setN({ n });
+      record.history.record(JSON.stringify(record.model.toJSON()));
+    }
+    const local = JSON.parse(record.history.undo());
+    record.model.setN({ n: local.n });
+    sm.setModuleState('d1', local);
+    record.saved = sm.getModuleState('d1');
+    assertEqual(local.n, 4);
+    assertTrue(record.history.canRedo);
+    const change = { ...record, record, before, after, beforeRevision: 'r1', revision: 'r2',
+      history: { kind: 'snapshot' } };
+    assertTrue(svc.publishCommitted(change));
+    assertEqual(svc.publishCommitted(change), false);
+    assertEqual(record.model.n, 4);
+    assertTrue(record.history.canRedo);
+    assertDeepEqual([record.history.undo(), record.history.undo(), record.history.undo()].map(json => JSON.parse(json).n), [3, 2, 1]);
+    assertEqual(record.history.canUndo, false);
+    assertDeepEqual([record.history.redo(), record.history.redo(), record.history.redo(), record.history.redo()]
+      .map(json => JSON.parse(json).n), [2, 3, 4, 5]);
+    assertEqual(record.history.canRedo, false);
+  });
+
   test('eine alte Projektinkarnation liefert bei Lebenszykluskonflikt keine Receipt-Basis', () => {
     const stateManager = Object.create(StateManager.prototype);
     const confirmed = { structure: { value: { phases: PHASES() } },
