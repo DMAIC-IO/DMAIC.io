@@ -35,4 +35,11 @@ export const UiState = defineState({
   importExisting: oneOf(['skip', 'replace', 'add']),
   /** counts the computations of the plan; 0 without a dialog */
   importRev: number(),
+}, {
+  keep: ['unlinked'],
+  drop: [
+    'trees', 'renamingRespondentId', 'renameDraft', 'importFile', 'importSheets', 'importSheet',
+    'importColumns', 'importRespondent', 'importFeatures', 'importGuessed', 'importTexts', 'importExisting',
+    'importRev',
+  ],
 });

@@ -301,6 +301,20 @@ suite('defineState — UI-State', () => {
     assertThrows(() => defineState({ _schema: text() }), /^defineState: _schema is a reserved name$/);
   });
 
+  test('keep and drop classify the fields, unclassified names the rest', () => {
+    const def = defineState({ filter: text(), draft: text(), menu: text() }, { keep: ['filter'], drop: ['draft'] });
+    assertDeepEqual([...def.keep], ['filter']);
+    assertDeepEqual([...def.unclassified], ['menu']);
+    assertTrue(Object.isFrozen(def.keep));
+    assertDeepEqual([...Ui.keep], [], 'nothing is kept without a decision');
+  });
+
+  test('a field in both lists or an unknown field is rejected', () => {
+    assertThrows(() => defineState({ filter: text() }, { keep: ['filter'], drop: ['filter'] }), /^defineState: filter is in keep and in drop$/);
+    assertThrows(() => defineState({ filter: text() }, { keep: ['nope'] }), /^defineState: nope is not a field$/);
+    assertThrows(() => defineState({ filter: text() }, { drop: ['nope'] }), /^defineState: nope is not a field$/);
+  });
+
   test('stateSchemaOf und fieldSpec erkennen den State', () => {
     const s = Ui.create();
     assertEqual(stateSchemaOf(s), Ui.schema);

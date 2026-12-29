@@ -10,4 +10,6 @@ import { defineState, text, number, list, map } from '../../../core/model.js';
 export const UiState = defineState({
   predictInputs: map(text(), text(), { default: {} }),
   ssPieHidden: list(number({ integer: true, min: 0 }), { default: [] }),
+}, {
+  keep: ['predictInputs', 'ssPieHidden'],
 });

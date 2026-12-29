@@ -9,4 +9,6 @@ import { defineState, text } from '../../../core/model.js';
 
 export const UiState = defineState({
   target: text({ default: '' }),
+}, {
+  keep: ['target'],
 });

@@ -11,4 +11,6 @@ export const UiState = defineState({
     index: number({ integer: true, min: 0 }),
     id: text(),
   }, { nullable: true }),
+}, {
+  drop: ['dropPreview'],
 });

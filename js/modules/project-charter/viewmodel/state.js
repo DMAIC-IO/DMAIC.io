@@ -27,4 +27,7 @@ export const UiState = defineState({
     y: number(),
   }, { nullable: true }),
   goalDragPreview: object({ id: text(), index: number({ integer: true }) }, { nullable: true }),
+}, {
+  keep: ['selectedId', 'pan', 'zoom', 'userAdjusted', 'editorOpen', 'collapsed'],
+  drop: ['heights', 'confirmGoalId', 'styleDraft', 'dragPreview', 'goalDragPreview'],
 });

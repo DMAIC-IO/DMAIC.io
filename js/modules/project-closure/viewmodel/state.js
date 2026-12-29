@@ -8,4 +8,6 @@ import { date, defineState } from '../../../core/model.js';
 
 export const UiState = defineState({
   acceptDate: date({ empty: true }),
+}, {
+  keep: ['acceptDate'],
 });

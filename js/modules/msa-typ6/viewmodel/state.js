@@ -10,4 +10,7 @@ import { defineState, list, object, text, number } from '../../../core/model.js'
 export const UiState = defineState({
   typ1Options: list(object({ instanceId: text(), name: text(), mean: number(), stdDev: number() })),
   highlightedIndex: number({ integer: true, min: 0, nullable: true }),
+}, {
+  keep: ['highlightedIndex'],
+  drop: ['typ1Options'],
 });

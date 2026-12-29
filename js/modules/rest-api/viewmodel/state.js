@@ -15,4 +15,7 @@ export const UiState = defineState({
   runningId: text({ nullable: true }),
   runs: list(object({ endpointId: text(), startedAt: number(), lastAt: number({ nullable: true }) })),
   clock: number(),
+}, {
+  keep: ['responses'],
+  drop: ['runningId', 'runs', 'clock'],
 });

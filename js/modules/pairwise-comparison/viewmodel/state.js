@@ -17,4 +17,6 @@ export const UiState = defineState({
   pickLevel: oneOf([...LEVELS]),
   /** Node ids of the checked boxes. */
   picked: list(text()),
+}, {
+  drop: ['treeKnown', 'treeId', 'vocs', 'pickOpen', 'pickLevel', 'picked'],
 });

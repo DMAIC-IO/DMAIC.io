@@ -11,4 +11,6 @@ import { defineState, list, number } from '../../../core/model.js';
 
 export const UiState = defineState({
   autoOpen: list(number({ integer: true })),
+}, {
+  keep: ['autoOpen'],
 });

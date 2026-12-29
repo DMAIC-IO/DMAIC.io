@@ -14,4 +14,7 @@ export const UiState = defineState({
   burndownOpen: boolean(),
   elementDrag: object({ id: text(), index: number(), level: number() }, { nullable: true }),
   stepSources: list(object({ instanceId: text(), moduleId: text(), title: text() })),
+}, {
+  keep: ['scaleVisible', 'structureVisible', 'riskTableVisible', 'burndownOpen'],
+  drop: ['elementDrag', 'stepSources'],
 });

@@ -9,4 +9,6 @@ import { defineState, number } from '../../../core/model.js';
 
 export const UiState = defineState({
   sourceRev: number({ integer: true, min: 0, default: 0 }),
+}, {
+  drop: ['sourceRev'],
 });

@@ -32,4 +32,6 @@ export const UiState = defineState({
       mode: text(),
     }),
   }, { nullable: true }),
+}, {
+  keep: ['display'],
 });

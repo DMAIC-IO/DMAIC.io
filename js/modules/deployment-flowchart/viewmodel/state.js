@@ -11,4 +11,6 @@ export const UiState = defineState({
   substepPreview: object({ group: text(), index: number({ integer: true, min: 0 }), id: text() }, { nullable: true }),
   importOptions: list(object({ instanceId: text(), moduleId: oneOf(['process-map', 'sipoc']), label: text() })),
   importPick: text({ nullable: true }),
+}, {
+  drop: ['chainPreview', 'substepPreview', 'importOptions', 'importPick'],
 });

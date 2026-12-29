@@ -26,4 +26,9 @@ export const UiState = defineState({
   comparisonId: text({ nullable: true }),
   /** Keys of the checked criteria of the chosen comparison. */
   pickedCriteria: list(text()),
+}, {
+  drop: [
+    'dropPreview', 'hasBox', 'hasComparison', 'openForm', 'concepts', 'pickedConcepts', 'comparisons',
+    'comparisonId', 'pickedCriteria',
+  ],
 });

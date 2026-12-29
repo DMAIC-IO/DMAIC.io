@@ -8,4 +8,6 @@ import { defineState, object, number } from '../../../core/model.js';
 
 export const UiState = defineState({
   enlarged: object({ row: number({ integer: true }), col: number({ integer: true }) }, { nullable: true }),
+}, {
+  drop: ['enlarged'],
 });

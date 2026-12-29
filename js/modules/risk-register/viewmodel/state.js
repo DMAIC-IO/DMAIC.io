@@ -7,4 +7,6 @@ import { defineState, list, object, text } from '../../../core/model.js';
 
 export const UiState = defineState({
   charterBarriers: list(object({ instanceId: text(), title: text(), text: text() })),
+}, {
+  drop: ['charterBarriers'],
 });
