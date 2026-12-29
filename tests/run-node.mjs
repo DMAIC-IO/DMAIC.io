@@ -194,6 +194,7 @@ const SKIP = new Set([
   'core/template-module-view.test.js',
   'core/template-module-history.test.js',
   'core/template-module-session.test.js',
+  'modules/brainwriting/timer-view.test.js',
   'modules/worksheet-view.test.js',
   'core/template-tile-chart.test.js',
   'core/template-module-exports.test.js',

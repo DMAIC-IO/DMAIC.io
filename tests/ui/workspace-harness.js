@@ -78,6 +78,7 @@ export async function mountWorkspace({ modules, phases, states = {} }) {
     set(path, value) { projects[sm.active].phases[path.slice(7)] = value; },
     getModuleState: (id) => projects[sm.active].states.get(id) ?? null,
     setModuleState(id, state) {
+      if (sm.completed) return;
       const json = JSON.stringify(state);
       const own = projects[sm.active].states;
       if (JSON.stringify(own.get(id)) !== json) writes.push([id, json]);

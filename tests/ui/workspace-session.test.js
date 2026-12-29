@@ -104,4 +104,25 @@ suite('workspace — session state', () => {
     assertDeepEqual([a, w.vm('b').state.filter], ['A', 'B']);
     await w.remove();
   });
+
+  test('a completed project keeps the view fields of the model, which it does not save', async () => {
+    const paged = {
+      Model: class extends defineModel({ fields: { n: number({ default: 0 }) }, view: { page: text({ default: 'one' }) } }) {},
+      view: () => ({}),
+    };
+    const w = await mountWorkspace({ modules: { doc: paged }, phases: { define: ['doc:a', 'doc:b'] }, states: { a: { n: 1, page: 'one' } } });
+    w.sm.completed = true;
+    w.vm('a').model.page = 'two';
+    await w.tab('b');
+    await w.tab('a');
+    assertEqual(w.vm('a').model.page, 'two');
+    assertEqual(w.sm.getModuleState('a').page, 'one');
+    // Reopened and changed by someone else meanwhile: the saved state wins.
+    await w.tab('b');
+    w.sm.completed = false;
+    w.sm.setModuleState('a', { n: 2, page: 'three' });
+    await w.tab('a');
+    assertDeepEqual([w.vm('a').model.n, w.vm('a').model.page], [2, 'three']);
+    await w.remove();
+  });
 });

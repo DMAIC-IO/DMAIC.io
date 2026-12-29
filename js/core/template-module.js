@@ -279,6 +279,16 @@ function manualTaskValues(vm, defs) {
 const sameState = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
 
 /**
+ * A saved state with other view fields, in the current version of the model.
+ * @param {any} Model @param {any} saved @param {object} viewFields
+ * @returns {object}
+ */
+const withViewFields = (Model, saved, viewFields) => ({
+  ...(saved?._schema?.version === Model.schema.version ? saved : loadModel(Model, saved).toJSON()),
+  ...viewFields,
+});
+
+/**
  * Die Zellfunktionen der `derived`-Einträge eines Viewmodels. Jeder Eintrag
  * rechnet auf `vm.model`; `d.<name>` liest die Zelle eines anderen. Ein Zyklus
  * und der Fehler eines gelesenen Eintrags werfen wie ohne Mount (`evaluateDerived`).
@@ -859,7 +869,10 @@ export function createModule(base) {
         const preloaded = module._preloadedModel;
         module._preloadedModel = null;
         const savedState = context.stateManager.getModuleState(context.instanceId);
-        const freshState = preloaded ?? initialModel(Model, savedState, createDefault, context);
+        const stale = module._leftOtherState(savedState);
+        const viewFields = savedState && !stale ? module._session.get('$view') : null;
+        const freshState = preloaded ?? initialModel(
+          Model, viewFields ? withViewFields(Model, savedState, viewFields) : savedState, createDefault, context);
         module._detachedSteps = inverseHistory && !preloaded ? takeDetachedSteps(savedState) : null;
         if (module._detachedSteps) module._openedWith = { state: savedState, steps: module._detachedSteps };
 
@@ -967,7 +980,6 @@ export function createModule(base) {
         copyMembers(comp, dataResult);
         if (cellNames.length > 0) defineComputedSlots(comp, cellNames);
         if (taskNames.length > 0) defineAsyncTaskSlots(comp, taskNames);
-        const stale = module._leftOtherState(savedState);
         const kept = module._session.get('$tasks');
         for (const [name, value] of Object.entries({ ...(stale ? {} : kept?.manual), ...kept?.auto })) comp._asyncTasks[name].value = value;
         // Der Griff gehört zur Komponente, nicht zum Alpine-Proxy: im Getter lesen, nicht nachträglich setzen.
@@ -1140,7 +1152,7 @@ export function createModule(base) {
 
     /**
      * What the component leaves behind for the next one: kept UI state, task
-     * results and the saved state they belong to.
+     * results, unsaved view fields and the saved state they belong to.
      * @param {any} vm the component being torn down
      */
     _keepSession(vm) {
@@ -1151,7 +1163,11 @@ export function createModule(base) {
       if (taskNames.length > 0) this._session.set('$tasks', { auto: autoTaskValues(vm, taskDefs), manual });
       // On a project switch the state manager already serves the next project.
       const own = this._ownProject === this._context.stateManager.getActiveProjectId?.();
-      const needed = Object.keys(manual).length > 0 || typeof vm.dropStaleState === 'function';
+      // A completed project does not save the view fields of the model.
+      const unsaved = own && Boolean(schema) && this._isReadOnly();
+      this._session.set('$view', unsaved
+        ? Object.fromEntries(Object.keys(Model.schema.view).map((key) => [key, cloneJSON(alpine().raw(vm.model)[key])])) : null);
+      const needed = unsaved || Object.keys(manual).length > 0 || typeof vm.dropStaleState === 'function';
       this._session.set('$leftAt', needed ? { state: own ? this._leftAt.state : cloneJSON(vm.model.toJSON()) } : null);
     },
 
