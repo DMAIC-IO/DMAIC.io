@@ -162,6 +162,54 @@ suite('project merge dialog', () => {
     } finally { fx.wiring.dispose(); }
   });
 
+  test('shows competing worksheet headers and types at the same column position', async () => {
+    const sheet = (name, type, extra = false) => ({
+      id: 'sheet_7', name: 'Measurements',
+      columns: [{ id: 'internal-id', name, type }, ...(extra ? [{ id: 'extra-id', name: 'Mass', type: 'numeric' }] : [])],
+      data: { rowCount: 1, columns: extra ? [[3], [null]] : [[3]] }, formulas: {},
+    });
+    const types = { 'modules.worksheet.typeNumeric': 'Numeric', 'modules.worksheet.typeCurrency': 'Currency' };
+    const i18n = { t: (key, params) => types[key] ?? (Object.values(params ?? {}).join(' ') || key),
+      exists: key => Object.hasOwn(types, key), getLanguage: () => 'en' };
+    for (const [local, remote, own, saved] of [
+      [sheet('<Width>', 'numeric'), sheet('Height', 'numeric'), '<Width>', 'Height'],
+      [sheet('Length', 'numeric', true), sheet('Length', 'numeric'), 'Mass', 'app.projectMerge.missing'],
+      [sheet('Length', 'currency'), sheet('Length', 'numeric'), 'Currency', 'Numeric'],
+    ]) {
+      const fx = await setupComparison('worksheet', [{
+        path: ['sheets'], base: [sheet('Length', 'numeric')], local: [local], remote: [remote],
+      }], { i18n });
+      try {
+        assertEqual(fx.find('merge-local').textContent.includes(own), true);
+        assertEqual(fx.find('merge-local').querySelector('width'), null);
+        assertEqual(fx.find('merge-remote').textContent.includes(saved), true);
+        assertEqual(fx.find('merge-result').textContent.includes(saved), true);
+        fx.find('merge-use-local').click();
+        assertEqual(fx.find('merge-result').textContent.includes(own), true);
+        assertEqual(fx.find('merge-result').textContent.includes('internal-id'), false);
+      } finally { fx.wiring.dispose(); }
+    }
+  });
+
+  test('distinguishes row reordering even when worksheet cells and dimensions are identical', async () => {
+    const sheet = (...rowIds) => ({
+      id: 'sheet_7', name: 'Measurements', columns: [{ id: 'measure', name: 'Length', type: 'numeric' }],
+      data: { rowCount: 3, columns: [[1, 1, 1]], rowIds }, formulas: {},
+    });
+    const i18n = { t: (key, params) => {
+      if (key === 'app.projectMerge.sheetRowPosition') return `row ${params.row} from row ${params.original}`;
+      return Object.values(params ?? {}).join(' ') || key;
+    }, getLanguage: () => 'en' };
+    const fx = await setupComparison('worksheet', [{ path: ['sheets'], base: [sheet('row-a', 'row-b', 'row-c')],
+      local: [sheet('row-b', 'row-a', 'row-c')], remote: [sheet('row-c', 'row-b', 'row-a')] }], { i18n });
+    try {
+      assertEqual(fx.find('merge-local').textContent.includes('row 1 from row 2'), true);
+      assertEqual(fx.find('merge-remote').textContent.includes('row 1 from row 3'), true);
+      assertEqual(fx.find('merge-result').textContent.includes('row 1 from row 3'), true);
+      assertEqual(fx.find('merge-local').textContent.includes('row-b'), false);
+    } finally { fx.wiring.dispose(); }
+  });
+
   test('shows the changed property of a same-named list entry as text', async () => {
     const list = threshold => [{ name: 'Reading', settings: { threshold, untouched: 'not part of conflict' } }];
     const fx = await setupComparison('fixture', [{

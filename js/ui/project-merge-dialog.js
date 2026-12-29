@@ -34,6 +34,13 @@ function differingPath(local, remote, path = []) {
   return null;
 }
 
+function firstDifferentIndex(local, remote, differs) {
+  for (let index = 0; index < Math.max(local.length, remote.length); index++) {
+    if (differs(local[index], remote[index])) return index;
+  }
+  return -1;
+}
+
 function sheetDifference(local, remote) {
   const localColumns = local?.data?.columns ?? [];
   const remoteColumns = remote?.data?.columns ?? [];
@@ -56,7 +63,15 @@ function sheetDifference(local, remote) {
       break;
     }
   }
-  return { cell, formula, columns: local?.columns ?? remote?.columns };
+  const ownHeaders = local?.columns ?? [];
+  const savedHeaders = remote?.columns ?? [];
+  const columnIndex = firstDifferentIndex(ownHeaders, savedHeaders, (own, saved) =>
+    Boolean(own) !== Boolean(saved) || own?.name !== saved?.name || own?.type !== saved?.type);
+  const ownType = ownHeaders[columnIndex]?.type;
+  const savedType = savedHeaders[columnIndex]?.type;
+  const rowIndex = firstDifferentIndex(local?.data?.rowIds ?? [], remote?.data?.rowIds ?? [], (own, saved) => own !== saved);
+  return { cell, formula, columnIndex, showType: ownType !== savedType, rowIndex,
+    columns: local?.columns ?? remote?.columns };
 }
 
 function comparisonEvidence(local, remote, moduleId, path) {
@@ -151,10 +166,31 @@ function createPresentation(i18n, stateManager) {
         row: number.format(row + 1), value: summarize(formulas?.[id]?.[row], undefined, null),
       }));
     }
+    if (evidence?.columnIndex >= 0) {
+      const index = evidence.columnIndex;
+      const column = columns[index];
+      const name = column?.name || t('sheetUnnamedColumn');
+      const type = column?.type;
+      const typeKey = type && `type${type.charAt(0).toUpperCase()}${type.slice(1)}`;
+      const label = typeKey && translated(`modules.worksheet.${typeKey}`, t(`sheetType.${type}`));
+      const description = evidence.showType && label ? t('sheetTypedColumn', { name, type: label }) : name;
+      changes.push(t('sheetColumnExample', { index: number.format(index + 1), value: column ? description : t('missing') }));
+    }
+    if (evidence?.rowIndex >= 0) {
+      const index = evidence.rowIndex;
+      const id = data.rowIds?.[index];
+      const from = id === undefined ? -1 : (base?.data?.rowIds ?? []).indexOf(id);
+      const row = number.format(index + 1);
+      if (from >= 0) changes.push(t('sheetRowPosition', { row, original: number.format(from + 1) }));
+      else {
+        const status = index >= data.rowCount ? 'missing' : id === undefined ? 'sheetUntrackedRow' : 'sheetNewRow';
+        changes.push(t('sheetRowExample', { row, value: t(status) }));
+      }
+    }
     if (!base || value === base) return changes.length ? `${dims} · ${changes.join(', ')}` : dims;
-    if (!sameContentValue(columns, base.columns)) changes.push(t('sheetColumnsChanged'));
+    if (!(evidence?.columnIndex >= 0) && !sameContentValue(columns, base.columns)) changes.push(t('sheetColumnsChanged'));
     if (!evidence?.formula && !sameContentValue(formulas, base.formulas)) changes.push(t('sheetFormulasChanged'));
-    if (!sameContentValue(data.rowIds, base.data?.rowIds)) changes.push(t('sheetRowsChanged'));
+    if (!(evidence?.rowIndex >= 0) && !sameContentValue(data.rowIds, base.data?.rowIds)) changes.push(t('sheetRowsChanged'));
     let count = 0;
     let example;
     const previousColumns = base.data?.columns ?? [];
