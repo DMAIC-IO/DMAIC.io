@@ -1,7 +1,8 @@
 /**
  * D.Mike — Journal eines Stapels (api-journal.js)
  *
- * Ein Stapel gilt ganz oder gar nicht. Vor dem ersten Schreiben in eine
+ * Für Adapter ohne revisionsgeprüften Agenten-Commit übernimmt das Journal
+ * die Rücknahme. Vor dem ersten Schreiben in eine
  * Instanz hält das Journal ihren gespeicherten Zustand fest, vor der ersten
  * Änderung der Projektstruktur die Phasen; angelegte und entfernte Instanzen
  * merkt es sich in ihrer Reihenfolge. Scheitert eine Aktion zur Laufzeit,

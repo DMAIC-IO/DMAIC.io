@@ -18,6 +18,7 @@
 import { beginDetachedGroup, endDetachedGroup } from '../core/detached-history.js';
 import { createInstance, findInstancePhase } from '../core/router/instance-ops.js';
 import { sameState } from '../core/plain-state.js';
+import { EventBus } from '../core/event-bus.js';
 
 // Zeitgrenze für laufende Abläufe, wie `MOUNT_TIMEOUT_MS` in `workspace.js`.
 const SETTLE_TASKS_TIMEOUT_MS = 20000;
@@ -29,6 +30,7 @@ const SETTLE_TASKS_TIMEOUT_MS = 20000;
  * @param {object} deps.eventBus
  * @param {object} deps.router
  * @param {object} deps.workspace
+ * @param {import('../core/instances.js').InstancesService} [deps.instances]
  * @param {{ confirm: (options: object) => Promise<boolean> }} [deps.dialog]  without it `confirmDelete` answers no
  * @param {(message: string, type?: string, icon?: string|null, options?: object) => void} deps.notify
  * @param {{ t: (key: string, params?: object) => string }} deps.i18n
@@ -54,10 +56,15 @@ const SETTLE_TASKS_TIMEOUT_MS = 20000;
  *   applyLiveState: (instanceId: string, state: object|null) => void,
  *   historyBegin: (instanceId: string) => void,
  *   historyEnd: (instanceId: string, isCurrentProject?: () => boolean) => void,
+ *   prepareAgentTarget: (instanceId: string, assertScope: () => void) => Promise<void>,
+ *   flushAgentInput: (instanceId: string, persist?: boolean) => void,
+ *   withAgentViewmodel: (viewmodel: any, scope: any, invoke: (viewmodel: any) => Promise<any>) => Promise<any>,
+ *   withPreparedAgentViewmodel: (scope: any, invoke: (viewmodel: any) => Promise<any>) => Promise<any>,
+ *   publishAgentStructure: (events: {name: string, payload: any}[], isCurrent: () => boolean) => void,
  *   settle: (instanceId?: string, isCurrentProject?: () => boolean) => Promise<void>,
  * }}
  */
-export function createApiHost({ stateManager, moduleRegistry, eventBus, router, workspace, nextTick, notify, i18n, dialog }) {
+export function createApiHost({ stateManager, moduleRegistry, eventBus, router, workspace, nextTick, notify, i18n, dialog, instances }) {
   /** Der Datensatz einer Instanz samt Phase, oder null. */
   function locate(instanceId) {
     const phase = findInstancePhase(stateManager, instanceId);
@@ -232,6 +239,142 @@ export function createApiHost({ stateManager, moduleRegistry, eventBus, router, 
       if (isCurrentProject?.() === false) return null;
       applyPendingBegin(instanceId);
       return instance?.getActionData?.() ?? null;
+    },
+
+    async prepareAgentTarget(instanceId, assertScope) {
+      assertScope();
+      if (!this.isMounted(instanceId)) return;
+      const instance = await workspace.whenInstanceReady(instanceId);
+      assertScope();
+      if (!instance) return;
+      stateManager.captureAgentDraft(() => this.flushAgentInput(instanceId, true));
+    },
+
+    flushAgentInput(instanceId, persist = false) {
+      const instance = workspace.getInstance(instanceId);
+      instance?.getActionData?.()?.flushPendingWork?.();
+      if (persist) instance?.flushWorkspaceState?.();
+      else instance?.flushViews?.();
+    },
+
+    async withAgentViewmodel(viewmodel, { model, source, instanceRun, reenter, instanceId, moduleId }, invoke) {
+      instanceRun.assertScope();
+      let active = true;
+      const check = () => {
+        instanceRun.assertScope();
+        if (!active) throw new Error('Viewmodel action is no longer active');
+      };
+      const pending = [];
+      const waitForWork = (promise) => {
+        check();
+        pending.push(Promise.resolve(promise).then(() => null, error => ({ error })));
+      };
+      const continueInView = instanceRun.isNew(instanceId) ? null : (action) => {
+        check();
+        return action(viewmodel);
+      };
+      const runEventBus = {
+        on: (...args) => eventBus?.on(...args),
+        off: (...args) => eventBus?.off(...args),
+        emit(name, payload) {
+          check();
+          if (name === 'module:activated' && instanceRun.isNew(payload.instanceId)) {
+            instanceRun.noteStructureEvent(name, payload);
+          } else eventBus?.emit(name, payload);
+        },
+      };
+      const runInstances = Object.freeze({
+        list: (options) => { check(); return source.list(options); },
+        read: (id, options) => { check(); return instanceRun.read(id, options); },
+        readSync: (id, options) => { check(); return source.read(id, options); },
+        interact: (stack, { quiet = false } = {}) => {
+          check();
+          return reenter(stack, { instanceId, moduleId, quiet });
+        },
+      });
+      // Only the invocation receives this receiver. Alpine and concurrent UI
+      // handlers keep the actual component and its ordinary persist watch.
+      const computed = viewmodel._computedCells;
+      const agentComputed = viewmodel._agentComputed;
+      const invocation = new Proxy(viewmodel, {
+        get(target, prop, receiver) {
+          if (prop === 'model') {
+            check();
+            return model;
+          }
+          if (prop === '_ui') {
+            check();
+            const ui = Reflect.get(target, prop, receiver);
+            return ui && { ...ui, model, source, component: invocation, waitForAgentWork: waitForWork, continueInView,
+              services: Object.freeze({ ...ui.services, instances: runInstances,
+                stateManager: instanceRun.state, eventBus: runEventBus }) };
+          }
+          if (prop === '_asyncTaskHost') {
+            check();
+            const taskHost = Reflect.get(target, prop, receiver);
+            return taskHost && { ...taskHost, start: (name, args, signal) => taskHost.start(name, args, signal, invocation) };
+          }
+          if (computed && agentComputed && Object.hasOwn(computed, prop)) {
+            check();
+            return agentComputed(prop, receiver, source);
+          }
+          return Reflect.get(target, prop, receiver);
+        },
+        set(target, prop, value) {
+          check();
+          if (prop === 'model') throw new Error('Cannot replace the prepared model');
+          return Reflect.set(target, prop, value);
+        },
+      });
+      try {
+        const result = await invoke(invocation);
+        check();
+        for (const work of pending) {
+          const failed = await work;
+          check();
+          if (failed) throw failed.error;
+        }
+        return result;
+      } finally {
+        active = false;
+      }
+    },
+
+    async withPreparedAgentViewmodel(scope, invoke) {
+      const { instanceId, moduleId, instanceRun } = scope;
+      instanceRun.assertScope();
+      // This structure is private until CAS. Use the existing detached host
+      // while keeping real user confirmation for any dialog the action opens.
+      const instance = await workspace.instantiateDetached(instanceId, moduleId, {
+        eventBus: new EventBus(), dialog: dialog?.forView?.() ?? dialog,
+        stateManager: {
+          get: instanceRun.state.get, getModuleState: () => scope.model.toJSON(),
+          getProjectCycle: instanceRun.state.getProjectCycle,
+          getActiveProjectId: instanceRun.state.getActiveProjectId,
+          isCompleted: instanceRun.state.isCompleted,
+          setModuleState() {},
+        },
+      });
+      try {
+        instanceRun.assertScope();
+        const viewmodel = instance?.getActionData?.();
+        if (!viewmodel) return invoke(null);
+        return await this.withAgentViewmodel(viewmodel, scope, invoke);
+      } finally {
+        await workspace.disposeDetached(instanceId, instance);
+      }
+    },
+
+    publishAgentStructure(events, isCurrent) {
+      for (const { name, payload } of events) {
+        if (!isCurrent()) return;
+        const found = locate(payload.instanceId);
+        if (name === 'module:removed' ? found : !found) continue;
+        if (name === 'module:removed') {
+          instances?.releaseModel(stateManager.getActiveProjectId(), payload.instanceId);
+        }
+        eventBus.emit(name, payload);
+      }
     },
 
     async addInstance(moduleId, phase, { callerPhase = null, isCurrentProject, silent = false } = {}) {

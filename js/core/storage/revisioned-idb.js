@@ -441,9 +441,10 @@ function commitInTransaction(tx, namespace, request, settled) {
       }
       const store = tx.objectStore(instances);
       const previous = new Map();
-      let remaining = request.instances.length;
+      const ids = new Set([...(request.expectedInstances?.keys() ?? []), ...request.instances.map(change => change.instanceId)]);
+      let remaining = ids.size;
       const write = () => settled(writeCommit(tx, receiptStore, key, receiptKey, project, request, previous));
-      for (const { instanceId } of request.instances) {
+      for (const instanceId of ids) {
         onRead(store.get([...key, instanceId]), record => {
           previous.set(instanceId, record);
           if (--remaining === 0) write();
@@ -472,6 +473,10 @@ function writeCommit(tx, receiptStore, key, receiptKey, project, request, previo
   if (changes.size !== request.instances.length) return { status: 'conflict' };
   for (const [id, moduleId] of before) {
     if (after.has(id) && after.get(id) !== moduleId) return { status: 'conflict' };
+  }
+
+  for (const [id, revision] of request.expectedInstances ?? []) {
+    if (!before.has(id) || previous.get(id)?.revision !== revision) return { status: 'conflict' };
   }
 
   const store = tx.objectStore(instances);

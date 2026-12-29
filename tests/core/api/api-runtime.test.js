@@ -11,9 +11,11 @@ import { buildInstanceList } from '../../../js/core/api/api-catalog.js';
 import { schemaApiEntry } from '../../../js/core/api/api-schema.js';
 import { createInstances } from '../../../js/core/instances.js';
 import { liveInstances } from '../../helpers/live-instances.js';
-import { defineModel, text, number } from '../../../js/core/model.js';
+import { command, defineModel, text, number } from '../../../js/core/model.js';
 import { initialModel } from '../../../js/core/initial-model.js';
 import { StateManager } from '../../../js/core/state-manager.js';
+import { Doc, makeRevisionedInstances, targetModule } from '../../helpers/instances-setup.js';
+import { createApiHost } from '../../../js/ui/api-host.js';
 import { NO_SOURCE } from '../../../js/core/source-reader.js';
 
 const DEFS = [
@@ -759,6 +761,162 @@ suite('api runtime — Lesen vor Schreiben (stale_revision)', () => {
     assertEqual(r.message, 'api.errors.staleRevision|ws-1');
     assertDeepEqual(Object.keys(r).sort(), ['error', 'id', 'message', 'ok']);
     assertEqual(log.some(e => e.startsWith('vm:')), false, 'die Op lief nicht');
+  });
+
+  async function revisionedRuntime({ module = targetModule(), vmCommands = {}, extraHost = {} } = {}) {
+    const made = await makeRevisionedInstances({ module: { ...module, apiEntry: schemaApiEntry(Doc, vmCommands) } });
+    const runtime = createApiRuntime({
+      ...made, i18n: I18N, getHelp: async () => null, appVersion: '1.2.3',
+      registry: { sipoc: { available: true, schema: true, actions: {}, fields: {} } },
+      consent: { ensure: async () => ({ ok: true }) },
+      host: { isCompleted: () => false, getCurrentView: () => null, isMounted: () => false, ...extraHost },
+    });
+    return { ...made, runtime };
+  }
+  const setDoc = (instance, n) => [{ op: 'instance.set', instance, values: { n } }];
+
+  test('a public Store conflict rejects the prepared write without opening Merge', async () => {
+    const { stateManager, commitInOtherTab, runtime } = await revisionedRuntime();
+    let mergeCalls = 0;
+    stateManager.setProjectMerge({
+      onStoreChange: async () => { mergeCalls++; },
+      resolveInteractive: async () => { mergeCalls++; },
+    });
+    assertEqual((await runtime.interact([read('d1')])).ok, true);
+    assertEqual((await runtime.interact(setDoc('d1', 3))).ok, true);
+    assertEqual((await runtime.interact(setDoc('d1', 4))).ok, true, 'the confirmed write advances the API reading base');
+    const commit = stateManager.commitProject.bind(stateManager);
+    stateManager.commitProject = async (request) => {
+      assertEqual((await commitInOtherTab('d1', 5)).status, 'committed');
+      return commit(request);
+    };
+    const out = await runtime.interact(setDoc('d1', 9));
+    assertEqual(out.ok, false);
+    assertEqual(out.error, 'stale_revision');
+    assertEqual(mergeCalls, 0);
+    assertEqual(stateManager.getModuleState('d1').n, 5);
+  });
+
+  test('a Store move after Read makes the write stale before its command executes', async () => {
+    const { runtime, bus, commitInOtherTab } = await revisionedRuntime();
+    await runtime.interact([read('d1')]);
+    await commitInOtherTab('d1', 5);
+    const out = await runtime.interact([{ op: 'instance.call', instance: 'd1', method: 'setN', args: [{ n: 9 }] }]);
+    assertEqual(out.results[0].error, 'stale_revision');
+    assertEqual(bus.emitted.filter(([name]) => name === 'command:executed').length, 0);
+  });
+
+  test('an unchanged public phase list remains current after table snapshot metadata saves', async () => {
+    const { runtime, stateManager } = await revisionedRuntime();
+    assertEqual((await runtime.interact([{ op: 'project.read' }])).ok, true);
+    const phases = stateManager.get('phases.define');
+    stateManager.set('phases.define', phases.map(item => item.instanceId === 'd1'
+      ? { ...item, tableSnapshots: { fixture: [] } } : item));
+    await stateManager.flushNow();
+    const out = await runtime.interact([{ op: 'module.duplicate', instance: 'd1' }]);
+    assertEqual(out.ok, true, JSON.stringify(out));
+  });
+
+  test('a provisional add supplies a later target and is visible in project.read inside the batch', async () => {
+    const { runtime, stateManager, projectId } = await revisionedRuntime();
+    const out = await runtime.interact([
+      { op: 'project.read' },
+      { id: 'added', op: 'module.add', module: 'sipoc', phase: 'define' },
+      { op: 'instance.set', instance: { $from: 'added', path: 'instanceId' }, values: { n: 15 } },
+      { op: 'project.read' },
+    ]);
+    assertEqual(out.ok, true, JSON.stringify(out));
+    const { instanceId } = out.results[1].result;
+    assertTrue(out.results[3].result.instances.some(item => item.id === instanceId));
+    assertEqual((await stateManager.readRevisionedProject(projectId)).instances.get(instanceId).value.n, 15);
+    assertEqual((await runtime.interact(setDoc(instanceId, 20))).ok, true);
+  });
+
+  for (const op of ['module.duplicate', 'module.remove']) {
+    test(`${op} protects the consumed instance revision from concurrent edits`, async () => {
+      const { runtime, stateManager, projectId, commitInOtherTab } = await revisionedRuntime();
+      const commit = stateManager.commitProject.bind(stateManager);
+      stateManager.commitProject = async request => {
+        assertEqual((await commitInOtherTab('d1', 5)).status, 'committed');
+        return commit(request);
+      };
+      const out = await runtime.interact([{ op: 'project.read' }, { op, instance: 'd1' }]);
+      assertEqual(out.error, 'stale_revision', JSON.stringify(out));
+      const stored = await stateManager.readRevisionedProject(projectId);
+      assertEqual(stored.instances.get('d1').value.n, 5);
+      assertEqual(stored.instances.size, 2);
+    });
+  }
+
+  test('an unresolved receipt retains results and publishes once when storage confirms the same operation', async () => {
+    const { runtime, instances, stateManager } = await revisionedRuntime();
+    await runtime.interact([read('d1')]);
+    const record = await instances.ensureModel('d1');
+    const readReceipt = stateManager.readCommitOutcome.bind(stateManager);
+    const commit = stateManager.commitProject.bind(stateManager);
+    let operationId;
+    stateManager.commitProject = async (request) => {
+      operationId = request.operationId;
+      assertEqual((await commit(request)).status, 'committed');
+      return { status: 'unconfirmed' };
+    };
+    stateManager.readCommitOutcome = async () => null;
+    const out = await runtime.interact(setDoc('d1', 9));
+    assertEqual(out.error, 'flush_failed', JSON.stringify(out));
+    assertEqual(out.rolledBack, undefined);
+    assertEqual(out.results[0].ok, true);
+    assertEqual(record.model.n, 1);
+    assertEqual(record.history.canUndo, false);
+    assertEqual(stateManager.getStorageStatus().unsaved, true);
+    stateManager.readCommitOutcome = (projectId, incarnation, id) => {
+      assertEqual(id, operationId);
+      return readReceipt(projectId, incarnation, id);
+    };
+    await stateManager.retrySaving();
+    await stateManager.retrySaving();
+    assertEqual(record.model.n, 9);
+    assertEqual(record.history.canUndo, true);
+    assertEqual(stateManager.getStorageStatus().unsaved, false);
+  });
+
+  test('an asynchronous Viewmodel call reenters the same run and keeps the live receiver separate', async () => {
+    let entered;
+    let resume;
+    const stage = new Promise(resolve => { entered = resolve; });
+    const pause = new Promise(resolve => { resume = resolve; });
+    let runtime;
+    let first;
+    let second;
+    const vm = {
+      get model() { return first.model; },
+      _ui: { services: {} },
+      async transfer({ n }) {
+        this.model.setN({ n });
+        entered();
+        await pause;
+        const out = await this._ui.services.instances.interact([
+          { op: 'instance.set', module: 'sipoc', instance: 'd2', values: { n: this.model.n + 1 } },
+        ]);
+        assertEqual(out.ok, true, JSON.stringify(out));
+        return this.model.n;
+      },
+    };
+    const host = createApiHost({});
+    const made = await revisionedRuntime({
+      vmCommands: { transfer: command({ params: { n: number() }, run() {} }) },
+      extraHost: { getViewmodel: async () => vm, withAgentViewmodel: host.withAgentViewmodel },
+    });
+    ({ runtime } = made);
+    first = await made.instances.ensureModel('d1');
+    second = await made.instances.ensureModel('d2');
+    await runtime.interact([read('d1')]);
+    const pending = runtime.interact([{ op: 'instance.call', instance: 'd1', method: 'transfer', args: [{ n: 11 }] }]);
+    await stage;
+    assertDeepEqual([vm.model.n, second.model.n], [1, 2]);
+    resume();
+    const out = await pending;
+    assertEqual(out.ok, true, JSON.stringify(out));
+    assertDeepEqual([vm.model.n, second.model.n], [11, 12]);
   });
 
   test('module.duplicate without a prior project.read fails with stale_revision', async () => {

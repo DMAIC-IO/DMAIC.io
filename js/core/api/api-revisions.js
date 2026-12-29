@@ -12,12 +12,19 @@
  * Revision.
  */
 
+/** @typedef {{ revision: string|null, content: number }} StructureReading */
+/** @typedef {StructureReading & { identity: symbol|null }} InstanceReading */
 /**
  * Legt den Merker an.
  * @param {{ getModuleRevision: (id: string, ignorePaths?: string[]) => (number|undefined),
- *           getStructureRevision: () => number }} stateManager
+ *           getStructureRevision: () => number, getActiveProjectId?: () => string,
+ *           getProjectEpoch?: () => number, getProjectIncarnation?: () => string|null }} stateManager
  * @param {(instanceId: string) => string[]} [ignorePathsOf] die Pfade einer Instanz, die nicht zur Revision zählen
  * @returns {{
+ *   markConfirmedInstance: (instanceId: string, reading: InstanceReading) => void,
+ *   markConfirmedStructure: (reading: StructureReading) => void,
+ *   isConfirmedInstanceCurrent: (instanceId: string, reading: InstanceReading) => boolean,
+ *   isConfirmedStructureCurrent: (reading: StructureReading) => boolean,
  *   markInstance: (instanceId: string) => void,
  *   markStructure: () => void,
  *   forgetInstance: (instanceId: string) => void,
@@ -29,13 +36,37 @@ export function createRevisionTracker(stateManager, ignorePathsOf = () => []) {
   /**
    * Instanz → zuletzt gesehene Revision. `undefined` ist ein gültiger Wert:
    * die Instanz hatte beim Lesen noch keinen gespeicherten Zustand.
-   * @type {Map<string, number|undefined>}
+   * @type {Map<string, number|string|undefined>}
    */
   const seen = new Map();
   /** @type {number|null} */
   let seenStructure = null;
 
+  const scope = () => `${stateManager.getActiveProjectId?.()}:${stateManager.getProjectEpoch?.()}:${stateManager.getProjectIncarnation?.()}`;
+  /** @type {(StructureReading & {scope: string})|null} */
+  let confirmedStructure = null;
+  /** @type {Map<string, InstanceReading & {scope: string}>} */
+  const confirmed = new Map();
+
   return {
+    markConfirmedInstance(instanceId, reading) {
+      confirmed.set(instanceId, { ...reading, scope: scope() });
+    },
+    markConfirmedStructure(reading) {
+      confirmedStructure = { ...reading, scope: scope() };
+    },
+    isConfirmedInstanceCurrent(instanceId, reading) {
+      const was = confirmed.get(instanceId);
+      // The public precondition compares what the client saw. Migration, and
+      // Undo followed by Redo, can leave the same content in the same record.
+      // The Store still checks the exact revision prepared for this write.
+      return was?.scope === scope() && (was.revision === reading.revision
+        || was.identity !== null && was.identity === reading.identity && was.content === reading.content);
+    },
+    isConfirmedStructureCurrent(reading) {
+      return confirmedStructure?.scope === scope()
+        && (confirmedStructure.revision === reading.revision || confirmedStructure.content === reading.content);
+    },
     markInstance(instanceId) {
       seen.set(instanceId, stateManager.getModuleRevision(instanceId, ignorePathsOf(instanceId)));
     },
@@ -44,6 +75,7 @@ export function createRevisionTracker(stateManager, ignorePathsOf = () => []) {
     },
     forgetInstance(instanceId) {
       seen.delete(instanceId);
+      confirmed.delete(instanceId);
     },
     isInstanceCurrent(instanceId) {
       return seen.has(instanceId)

@@ -210,7 +210,7 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
    * @param {string} name @param {object} args @param {boolean} [fromEffect]
    * @param {AbortSignal} [ownerSignal] cancels only this run
    */
-  function launch(name, args, fromEffect = false, ownerSignal) {
+  function launch(name, args, fromEffect = false, ownerSignal, receiver = vm) {
     if (ownerSignal?.aborted) return Promise.resolve(/** @type {TaskOutcome} */ ({ status: 'cancelled' }));
     const def = defs[name];
     stop(name, fromEffect);
@@ -238,7 +238,7 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
     };
     let pending;
     try {
-      pending = Promise.resolve(def.run.call(vm, args, { signal: controller.signal, progress }));
+      pending = Promise.resolve(def.run.call(receiver, args, { signal: controller.signal, progress }));
     } catch (err) {
       pending = Promise.reject(err);
     }
@@ -250,11 +250,11 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
   }
 
   /** @param {string} name @returns {{ reason: string, error?: Error }|null} `error`: `blocked()` itself failed */
-  function blockedBy(name) {
+  function blockedBy(name, receiver = vm) {
     const def = defOf(name);
     if (!def.blocked) return null;
     try {
-      const reason = def.blocked.call(vm);
+      const reason = def.blocked.call(receiver);
       return typeof reason === 'string' && reason !== '' ? { reason } : null;
     } catch (err) {
       console.error(`[asyncTask] ${name} blocked():`, err);
@@ -279,7 +279,7 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
     names: Object.keys(defs),
     isAuto: (name) => defOf(name).auto,
     params: (name) => defOf(name).params,
-    start(name, args, ownerSignal) {
+    start(name, args, ownerSignal, receiver = vm) {
       const def = defOf(name);
       if (def.auto) throw new Error(`asyncTask ${name} is an auto task; it starts on its own`);
       if (released) return rejected(`asyncTask ${name} is no longer available`, 'common.asyncTask.notStarted');
@@ -290,9 +290,9 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
       } catch (err) {
         return rejected(asError(err).message, 'common.asyncTask.notStarted');
       }
-      const blocked = blockedBy(name);
+      const blocked = blockedBy(name, receiver);
       if (blocked) return rejected(blocked.reason, blocked.error ? 'common.asyncTask.notStarted' : undefined);
-      return launch(name, checked, false, ownerSignal);
+      return launch(name, checked, false, ownerSignal, receiver);
     },
     cancel(name) {
       // Without its run an auto task would show the previous value as current.

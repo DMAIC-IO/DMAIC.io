@@ -18,7 +18,7 @@ import { writeAll } from './local-store.js';
  * @typedef {{ revision: string, value: object|null }} RevisionedInstance
  * @typedef {{ status: 'missing' } | { status: 'current', projectId: string, incarnation: string, writable: boolean, structure: { revision: string, value: ProjectStructure }, instances: Map<string, RevisionedInstance>, unassignedStates?: Record<string, object> }} RevisionedProject
  * @typedef {{ instanceId: string, expectedRevision: string|null, value: object|null, view?: { keys: string[], changed: Record<string, unknown>, removed: string[] } }} InstanceChange
- * @typedef {{ projectId: string, incarnation: string, operationId: string, structure?: { expectedRevision: string, value: ProjectStructure }, instances: InstanceChange[] }} CommitRequest
+ * @typedef {{ projectId: string, incarnation: string, operationId: string, structure?: { expectedRevision: string, value: ProjectStructure }, expectedInstances?: ReadonlyMap<string, string>, instances: InstanceChange[] }} CommitRequest
  * @typedef {{ status: 'committed', operationId: string, structureRevision: string, instanceRevisions: Map<string, string>, instanceViews: Map<string, Record<string, unknown>> }} CommittedProject
  * @typedef {{ incarnation: string, structureRevision: string, instanceRevisions: Map<string, string>, requireWritable?: boolean }} ExpectedProject
  * @typedef {Map<string, ExpectedProject>} ExpectedProjects

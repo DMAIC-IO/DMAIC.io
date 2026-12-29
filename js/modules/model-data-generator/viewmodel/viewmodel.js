@@ -81,7 +81,10 @@ export default createModule({
      * Grid only (role of the datagrid widget)
      */
     gridOpenInWorksheet: command({
-      run() { void this.sendToWorksheet(); },
+      run() {
+        const pending = this.sendToWorksheet();
+        this._ui.waitForAgentWork?.(pending);
+      },
     }),
   },
   asyncTasks: {
@@ -206,7 +209,7 @@ export default createModule({
           return;
         }
         const instanceId = out.status === 'done' ? out.value?.instanceId : null;
-        if (instanceId) ctx.eventBus.emit('module:activated', { instanceId });
+        if (instanceId) this._ui.services.eventBus.emit('module:activated', { instanceId });
       },
     };
   },

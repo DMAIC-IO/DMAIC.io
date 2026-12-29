@@ -54,7 +54,7 @@ export default createStartup({
     });
 
     const host = createApiHost({
-      stateManager, moduleRegistry, eventBus, router, workspace, notify, i18n, dialog,
+      stateManager, moduleRegistry, eventBus, router, workspace, notify, i18n, dialog, instances,
       nextTick: (cb) => Alpine.nextTick(cb),
     });
 

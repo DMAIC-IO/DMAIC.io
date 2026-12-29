@@ -123,12 +123,12 @@ export default createModule({
        * @returns {{ cols: import('../domain/columns.js').LiveColumn[], ranking: Array<{ type: string, i18nKey: string, notesKey: string|null }>, shown: string|null }}
        */
       snapshot(refs) {
-        const cols = liveColumns(refs, ctx.source);
+        const cols = liveColumns(refs, this._ui?.source ?? ctx.source);
         const ranking = getSuggestionsFor(cols);
         return { cols, ranking, shown: shownType(ranking, this.model.pick) };
       },
       /** Schlüssel der wählbaren Spalten. @returns {string[]} */
-      pickableKeys() { return columnOptions(ctx.source).map((c) => c.key); },
+      pickableKeys() { return columnOptions(this._ui?.source ?? ctx.source).map((c) => c.key); },
       /** Texte der Vorschau; `previewUnavailable` behält `{type}` (die Domäne setzt ihn ein). */
       get labels() {
         return {

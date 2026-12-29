@@ -7,10 +7,10 @@
  *   2. Prüfung des GANZEN Stapels — schlägt sie fehl, passiert
  *      kein Seiteneffekt, und die Rückgabe enthält keine Teilergebnisse.
  *   3. Ausführung, der Reihe nach, mit Referenzauflösung gegen die bereits
- *      erzielten Ergebnisse. Beim ersten Laufzeitfehler Abbruch: das Journal
- *      des Laufs (api-journal.js) nimmt alles zurück, was der Stapel bis
- *      dahin geschrieben hat; `results` zeigt, wie weit er kam
- *      (`rolledBack: true`).
+ *      erzielten Ergebnisse. Änderungen im revisionsgeprüften Lauf werden
+ *      vorbereitet und gemeinsam bestätigt. Adapter ohne diesen Schreibweg
+ *      nehmen Laufzeitfehler über das Journal zurück. `results` zeigt, wie
+ *      weit der Stapel kam.
  *
  * Aufrufe werden SERIALISIERT (eine Promise-Kette, unten): die Prüfung gilt
  * gegen den Zustand zum Beginn der Ausführung, und zwei nebenläufige
@@ -27,8 +27,8 @@
  * der Oberfläche und dem API-Client. Ruft eine laufende Aktion selbst
  * `interactAsModule` auf (die Instanz, an der sie gerade arbeitet), läuft der
  * innere Stapel im äußeren Lauf statt hinten in der Kette — dort warteten
- * beide aufeinander. Er schreibt in das Journal des äußeren; scheitert er,
- * scheitert die Aktion, die ihn angestoßen hat.
+ * beide aufeinander. Der innere Stapel verwendet dieselbe Vorbereitung
+ * oder dasselbe Journal. Sein Fehler lässt die auslösende Aktion scheitern.
  *
  * `window` kommt hier nicht vor: Stufe 1 ist ein dünner `window`-Adapter
  * (`startup/api-surface.js`), Stufe 2 bindet denselben Runtime an einen
@@ -44,6 +44,7 @@ import { createOps } from './api-ops.js';
 import { createEntryResolver, referencedModules } from './api-entries.js';
 import { createRevisionTracker } from './api-revisions.js';
 import { createJournal } from './api-journal.js';
+import { createInstanceRun } from './instance-run.js';
 
 const EXACT_ACTIVATION = Object.freeze({ activateFallback: false });
 
@@ -130,6 +131,58 @@ export function createApiRuntime(deps) {
     }
     if (revisions.isStructureCurrent()) return null;
     return axiError(ERRORS.STALE_REVISION, i18n.t('api.errors.staleStructure'));
+  }
+
+  async function checkRunRevision(instanceRun, seen, op, params, revisions) {
+    if (!isWritingAction({ op, method: params.method })) return null;
+    if (op === 'instance.call' || op === 'instance.set') {
+      const exists = buildInstanceList({ stateManager: instanceRun.state, i18n }).some(i => i.id === params.instance);
+      if (!exists) return null;
+      await instanceRun.prepare(params.instance);
+      instanceRun.assertScope();
+      const reading = instanceRun.readBase(params.instance);
+      if (!revisions || seen.instances.has(params.instance) || revisions.isConfirmedInstanceCurrent(params.instance, reading)) return null;
+      return axiError(ERRORS.STALE_REVISION, i18n.t('api.errors.staleRevision', { instance: params.instance }));
+    }
+    await instanceRun.prepareStructure();
+    instanceRun.assertScope();
+    if (!revisions || op.startsWith('tableState.') || seen.structure
+        || revisions.isConfirmedStructureCurrent(instanceRun.structureBase())) return null;
+    return axiError(ERRORS.STALE_REVISION, i18n.t('api.errors.staleStructure'));
+  }
+
+  function recordRunRead(run, op, params, outcome, revisions) {
+    if (!revisions) return;
+    if (op === 'project.read' || op === 'module.add' || op === 'module.remove' || op === 'module.duplicate') {
+      run.seen.structure = true;
+    }
+    if (op === 'module.remove') run.seen.instances.set(params.instance, false);
+    else if (op === 'instance.call' || op === 'instance.set') run.seen.instances.set(params.instance, true);
+    else if (op === 'module.add' || op === 'module.duplicate') run.seen.instances.set(outcome.instanceId, true);
+  }
+
+  function publishRunReads(run, revisions, receipt) {
+    if (!revisions) return;
+    const { instanceRun, seen } = run;
+    for (const [id, present] of seen.instances) {
+      if (present) revisions.markConfirmedInstance(id, instanceRun.readBase(id, receipt));
+      else revisions.forgetInstance(id);
+    }
+    if (seen.structure) revisions.markConfirmedStructure(instanceRun.structureBase(receipt));
+  }
+
+  function finishUnsuccessfulRun(outcome, results) {
+    const base = { ok: false, contract: CONTRACT_VERSION, results };
+    if (outcome.status === 'conflict' && !outcome.aborted) {
+      return { ...base, error: ERRORS.STALE_REVISION, message: i18n.t('api.errors.staleStructure'), rolledBack: true };
+    }
+    if (outcome.status === 'read_only') {
+      return { ...base, error: ERRORS.PROJECT_COMPLETED, message: i18n.t('app.projectReadOnly'), rolledBack: true };
+    }
+    if (outcome.status === 'missing') return { ...localDenied(), results, rolledBack: true };
+    const detail = outcome.error?.message ?? i18n.t('app.storage.notSaved');
+    return { ...base, error: ERRORS.FLUSH_FAILED, message: i18n.t('api.errors.flushFailed', { detail }),
+      ...(outcome.status === 'unconfirmed' ? {} : { rolledBack: true }) };
   }
 
   /**
@@ -344,15 +397,26 @@ export function createApiRuntime(deps) {
    *   localScope: LocalApiGuard|null }}
    */
   function newRun({ journal = true, localScope = null } = {}) {
+    const projectId = stateManager.getActiveProjectId?.();
+    const incarnation = stateManager.getProjectIncarnation?.();
+    const assertScope = () => {
+      if (localScope && !localScope.isAuthorized()) {
+        throw Object.assign(new Error(ERRORS.CONSENT_DENIED), { code: ERRORS.CONSENT_DENIED });
+      }
+    };
+    const instanceRun = stateManager.supportsRevisionedWrites && deps.instances
+      && projectId && incarnation
+      ? createInstanceRun({ projectId, incarnation, instances: deps.instances, stateManager, assertScope, host })
+      : null;
     return {
-      localScope,
+      localScope, instanceRun, seen: { structure: false, instances: new Map() },
       // Ziel der Aktion, deren Op gerade läuft; sonst null.
       // `pending`: die darin wiedereingetretenen Stapel; die Op endet erst,
       // wenn sie fertig sind — auch wenn die Op selbst sie nicht abwartet.
       // `failed`: die Antwort des ersten davon, der scheiterte.
       inOp: null,
       // Was der Lauf geschrieben hat, für die Rücknahme.
-      journal: journal ? createJournal({ stateManager, host, mountOptions: localScope ? EXACT_ACTIVATION : undefined }) : null,
+      journal: journal && !instanceRun ? createJournal({ stateManager, host, mountOptions: localScope ? EXACT_ACTIVATION : undefined }) : null,
       // Ein Stapel, der geschrieben hat, flusht EINMAL am Ende des Laufs.
       wrote: false,
       // Ids der wirksam geänderten Instanzen, in der Reihenfolge der ersten
@@ -483,8 +547,14 @@ export function createApiRuntime(deps) {
     const run = opts.run ?? newRun();
     try {
       return await runStack(input, { ...opts, run });
+    } catch (error) {
+      if (error?.code === 'scope_changed' || error?.code === ERRORS.CONSENT_DENIED) return localDenied();
+      throw error;
     } finally {
-      if (!opts.inline) closeHistory(run);
+      if (!opts.inline) {
+        closeHistory(run);
+        if (!run.submitted) run.instanceRun?.discard();
+      }
     }
   }
 
@@ -493,9 +563,9 @@ export function createApiRuntime(deps) {
    * @param {string} instanceId
    * @returns {string|null} null, wenn keine Phase sie führt
    */
-  function phaseOfInstance(instanceId) {
-    for (const p of Object.keys(stateManager.get('phases') || {})) {
-      if ((stateManager.get(`phases.${p}`) ?? []).some((i) => i?.instanceId === instanceId)) return p;
+  function phaseOfInstance(instanceId, state = stateManager) {
+    for (const p of Object.keys(state.get('phases') || {})) {
+      if ((state.get(`phases.${p}`) ?? []).some((i) => i?.instanceId === instanceId)) return p;
     }
     return null;
   }
@@ -509,19 +579,28 @@ export function createApiRuntime(deps) {
    */
   async function runStack(input, opts) {
     const { decided = null, caller = null, inline = false, revisions = null, run } = opts;
-    const local = run.localScope;
-    const { assertAuthorized: assertDispatch, isCurrentProject } = local ?? {};
-    if (local && !local.isAuthorized()) return localDenied();
+    const { localScope: local, instanceRun } = run;
+    const state = instanceRun?.state ?? stateManager;
+    const runOps = instanceRun ? createOps({ ...deps, entries, stateManager: state, instanceRun }) : ops;
+    const authorized = () => (!local || local.isAuthorized()) && (!instanceRun || instanceRun.isCurrent());
+    const assertDispatch = instanceRun?.assertScope ?? local?.assertAuthorized;
+    const isCurrentProject = instanceRun?.isCurrent ?? local?.isCurrentProject;
+    if (!authorized()) return localDenied();
     if (opts.consent) {
       const gate = decided ? decided.gate : await consent.ensure();
+      if (!authorized()) return localDenied();
       if (!gate.ok) return { ...gate, contract: CONTRACT_VERSION };
     }
 
     if (input === undefined || input === null) {
       const surface = await describeSurface();
       // Die Beschreibung zeigt die Instanzliste — ein Lesen der Struktur.
-      if (local && !local.isAuthorized()) return localDenied();
-      revisions?.markStructure();
+      if (!authorized()) return localDenied();
+      if (instanceRun) {
+        await instanceRun.readStructure();
+        assertDispatch();
+        revisions?.markConfirmedStructure(instanceRun.structureBase());
+      } else revisions?.markStructure();
       return surface;
     }
 
@@ -529,11 +608,11 @@ export function createApiRuntime(deps) {
     // gegen einen Zustand prüfen, der sich zwischen den Stufen verschiebt.
     // Schema-Module, die der Stapel nennt, vorher auflösen: der Prüfer
     // (Stufe 5) kennt ihre Aktionen sonst nicht.
-    if (!decided) await entries.preload(referencedModules(input, buildInstanceList({ stateManager, i18n })));
-    if (local && !local.isAuthorized()) return localDenied();
+    if (!decided) await entries.preload(referencedModules(input, buildInstanceList({ stateManager: state, i18n })));
+    if (!authorized()) return localDenied();
     // Ein Modul-Stapel darf ein Arbeitsblatt in der Phase des Aufrufers anlegen (`callerPhaseAllows`).
-    const callerPhase = caller ? phaseOfInstance(caller.instanceId) : null;
-    const world = { ...buildWorld({ stateManager, moduleRegistry, i18n, registry: entries.view(), completed: host.isCompleted() }), callerPhase };
+    const callerPhase = caller ? phaseOfInstance(caller.instanceId, state) : null;
+    const world = { ...buildWorld({ stateManager: state, moduleRegistry, i18n, registry: entries.view(), completed: host.isCompleted() }), callerPhase };
     const checked = validateBatch(input, world);
     if (!checked.ok) return { ...checked, contract: CONTRACT_VERSION };
     if (caller) {
@@ -549,7 +628,7 @@ export function createApiRuntime(deps) {
     const changed = run.changed;
 
     for (const action of checked.actions) {
-      if (local && !local.isAuthorized()) {
+      if (!authorized()) {
         allOk = false;
         break;
       }
@@ -588,7 +667,7 @@ export function createApiRuntime(deps) {
       // ist die Instanz bekannt. Ein Literal hat Stufe 5 schon geprüft.
       if ((action.op === 'instance.call' || action.op === 'instance.set')
           && typeof resolved.value.module === 'string' && isRef(action.instance)) {
-        const actual = buildInstanceList({ stateManager, i18n })
+        const actual = buildInstanceList({ stateManager: state, i18n })
           .find((e) => e.id === resolved.value.instance)?.module;
         if (actual !== undefined && actual !== resolved.value.module) {
           results.push({
@@ -605,7 +684,7 @@ export function createApiRuntime(deps) {
       // Regel für Module an einer aufgelösten Instanzreferenz; ein literales
       // `module` hat `moduleBatchError` schon geprüft.
       if (caller && action.op === 'instance.call') {
-        const actual = buildInstanceList({ stateManager, i18n })
+        const actual = buildInstanceList({ stateManager: state, i18n })
           .find((e) => e.id === resolved.value.instance)?.module;
         const refused = actual !== undefined ? moduleSurfaceError(actual, resolved.value.method) : null;
         if (refused) {
@@ -622,11 +701,15 @@ export function createApiRuntime(deps) {
       // Zuordnung (`op_failed` nennt die Op); der äußere Fang-Punkt in
       // `interact` ist das Netz für alles davor und danach.
       let outcome;
+      let taskCancelled = false;
       try {
         let recordRemoval;
         const isRemove = action.op === 'module.remove';
         const onRemoveCommit = isRemove ? () => { run.wrote = true; recordRemoval?.(); } : undefined;
-        const stale = revisions ? staleRevision(action.op, resolved.value, revisions) : null;
+        const stale = instanceRun
+          ? await checkRunRevision(instanceRun, run.seen, action.op, resolved.value, revisions)
+          : revisions ? staleRevision(action.op, resolved.value, revisions) : null;
+        assertDispatch?.();
         if (stale) {
           outcome = stale;
         } else {
@@ -648,13 +731,15 @@ export function createApiRuntime(deps) {
           run.inOp = inOp;
           try {
             assertDispatch?.();
-            outcome = await ops[action.op](resolved.value, {
+            outcome = await runOps[action.op](resolved.value, {
               callerPhase, assertDispatch, isCurrentProject, canDispatch: local?.isAuthorized, onRemoveCommit,
               // Re-entered from a run an API client started: the new instance
               // must not take the view. A button's stack is never inline; with
               // `quiet` its caller shows the target itself, once all is written.
               silent: inline || caller?.quiet === true,
               mountOptions: local ? EXACT_ACTIVATION : undefined, taskSignal: local?.signal,
+              reenter: instanceRun ? (stack, from) => runNested(stack, from, run, inOp) : undefined,
+              onTaskCancelled: instanceRun ? () => { taskCancelled = true; } : undefined,
             });
           } finally {
             // Schleife: ein innerer Stapel kann selbst weitere anstoßen.
@@ -672,10 +757,20 @@ export function createApiRuntime(deps) {
           }
         }
       } catch (err) {
-        outcome = axiError(ERRORS.OP_FAILED,
-          i18n.t('api.errors.opFailed', { op: action.op, detail: err?.message ?? String(err) }));
+        if (err?.code === 'stale_revision') {
+          outcome = axiError(ERRORS.STALE_REVISION, err.instanceId
+            ? i18n.t('api.errors.staleRevision', { instance: err.instanceId }) : i18n.t('api.errors.staleStructure'));
+        } else if (err?.code === 'project_completed') {
+          outcome = axiError(ERRORS.PROJECT_COMPLETED, i18n.t('app.projectReadOnly'));
+        } else if (err?.code === 'unknown_instance') {
+          outcome = axiError(ERRORS.UNKNOWN_INSTANCE, i18n.t('api.errors.unknownInstance', { instance: err.instanceId }),
+            { available: buildInstanceList({ stateManager: state, i18n }).map(item => item.id) });
+        } else {
+          outcome = axiError(ERRORS.OP_FAILED,
+            i18n.t('api.errors.opFailed', { op: action.op, detail: err?.message ?? String(err) }));
+        }
       }
-      if (local && !local.isAuthorized()) {
+      if (!authorized()) {
         allOk = false;
         break;
       }
@@ -690,15 +785,20 @@ export function createApiRuntime(deps) {
       }
       results.push({ ok: true, id: action.id ?? null, result: outcome });
       if (action.id !== undefined) byId.set(action.id, outcome);
-      await noteSeen(action.op, resolved.value, outcome, revisions, isCurrentProject);
+      if (taskCancelled) {
+        if (instanceRun.hasPreparedDelta()) return { ok: false, contract: CONTRACT_VERSION, results, rolledBack: true };
+        return { ok: true, contract: CONTRACT_VERSION, results };
+      }
+      if (instanceRun) recordRunRead(run, action.op, resolved.value, outcome, revisions);
+      else await noteSeen(action.op, resolved.value, outcome, revisions, isCurrentProject);
     }
 
-    if (local && !local.isAuthorized()) allOk = false;
+    if (!authorized()) allOk = false;
     // Wiedereingetreten: Rücknahme, Speichern und Toast macht der äußere
     // Lauf, einmal. Ein gescheiterter innerer Stapel lässt die äußere Aktion
     // scheitern (`interactAsModule`), zurückgenommen wird er also sicher.
     if (inline) {
-      if (local && !local.isAuthorized()) return localDenied();
+      if (!authorized()) return localDenied();
       return allOk
         ? { ok: true, contract: CONTRACT_VERSION, results }
         : { ok: false, contract: CONTRACT_VERSION, results, rolledBack: true };
@@ -712,6 +812,26 @@ export function createApiRuntime(deps) {
     // reports them itself (the example loader names them in its message).
     const report = typeof caller?.onBackgroundChange === 'function' ? caller.onBackgroundChange : null;
     const toast = (ids) => { if (!(caller && (caller.instanceId === null || caller.quiet))) notifyBackground(ids, report); };
+
+    if (instanceRun) {
+      if (!authorized()) return localDenied();
+      if (!allOk) return { ok: false, contract: CONTRACT_VERSION, results, rolledBack: true };
+      let receipt;
+      try {
+        receipt = await instanceRun.commit();
+        run.submitted = receipt.status === 'unconfirmed';
+      } catch (error) {
+        if (!authorized()) return localDenied();
+        return finishUnsuccessfulRun({ status: 'failed', error }, results);
+      }
+      if (!authorized()) {
+        return receipt.status === 'unconfirmed' ? finishUnsuccessfulRun(receipt, results) : localDenied();
+      }
+      if (receipt.status !== 'committed') return finishUnsuccessfulRun(receipt, results);
+      publishRunReads(run, revisions, receipt);
+      toast([...receipt.instanceRevisions.keys()]);
+      return { ok: true, contract: CONTRACT_VERSION, results };
+    }
 
     // Ganz oder gar nicht: nach einem Laufzeitfehler alles zurück, was der
     // Stapel geschrieben hat — auch das innerer Stapel. Danach gibt es keine
@@ -862,6 +982,17 @@ export function createApiRuntime(deps) {
     return run;
   }
 
+  function runNested(input, caller, run, inOp) {
+    const nested = runInteract(input, { consent: false, caller, run, inline: true })
+      .catch(surfaceFailure)
+      .then((out) => {
+        if (out?.ok !== true && !inOp.failed) inOp.failed = out;
+        return out;
+      });
+    inOp.pending.push(nested);
+    return nested;
+  }
+
   return {
     /**
      * Interner Einstieg mit einem frischen Revisionsmerker pro Client.
@@ -947,16 +1078,8 @@ export function createApiRuntime(deps) {
       // solange sie läuft, läuft jeder Aufruf aus dieser Instanz im Lauf mit.
       // Ein Kerndienst (`instanceId: null`) tritt nie wieder ein: eine Op ohne
       // Ziel-Instanz (`module.add`, …) trägt ebenfalls null.
-      if (current?.inOp && caller?.instanceId != null && current.inOp.instanceId === caller.instanceId) {
-        const inOp = current.inOp;
-        const nested = runInteract(input, { ...opts, run: current, inline: true })
-          .catch(surfaceFailure)
-          .then((out) => {
-            if (out?.ok !== true && !inOp.failed) inOp.failed = out;
-            return out;
-          });
-        inOp.pending.push(nested);
-        return nested;
+      if (current?.inOp && !current.instanceRun && caller?.instanceId != null && current.inOp.instanceId === caller.instanceId) {
+        return runNested(input, caller, current, current.inOp);
       }
       return enqueue(input, opts);
     },

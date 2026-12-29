@@ -144,18 +144,18 @@ export class RevisionedSession {
     return { projectId, incarnation, base: cloneState(draft.base), local: cloneState(draft.local) };
   }
 
-  /** @param {StructureBase} structure @param {boolean} writable */
-  publishStructure(structure, writable) {
-    if (this.structureDraft?.viewed || sameState(this.structureDraft?.local, structure.value)) this.structureDraft = null;
+  /** @param {StructureBase} structure @param {boolean} writable @param {boolean} [preserveDraft] */
+  publishStructure(structure, writable, preserveDraft = false) {
+    if ((!preserveDraft && this.structureDraft?.viewed) || sameState(this.structureDraft?.local, structure.value)) this.structureDraft = null;
     const members = instanceModuleIds(structure.value.phases);
     const instances = new Map([...this.confirmed.instances].filter(([id]) => members.has(id)));
     this.accept({ ...this.confirmed, structure, writable, instances });
   }
 
-  /** @param {string} id @param {import('./storage-adapter.js').RevisionedInstance} state */
-  publishInstance(id, state) {
+  /** @param {string} id @param {import('./storage-adapter.js').RevisionedInstance} state @param {boolean} [preserveDraft] */
+  publishInstance(id, state, preserveDraft = false) {
     const draft = this.drafts.get(id);
-    if (draft && (draft.viewed || sameState(draft.local, state.value))) this.drafts.delete(id);
+    if (draft && ((!preserveDraft && draft.viewed) || sameState(draft.local, state.value))) this.drafts.delete(id);
     this.accept({ ...this.confirmed, instances: new Map(this.confirmed.instances).set(id, state) });
   }
 
@@ -237,12 +237,12 @@ export class RevisionedSession {
     return null;
   }
 
-  flush() {
-    return this.writing ?? this._run(() => this._drain(new Set()));
+  flush(interactive = true) {
+    return this.writing ?? this._run(() => this._drain(new Set(), interactive));
   }
 
   /** @param {Set<InstanceDraft>} retriedView */
-  async _drain(retriedView) {
+  async _drain(retriedView, interactive = true) {
     for (;;) {
       if (!this.pending) await this._loadSchemas();
       const recovering = this.pending !== null;
@@ -253,7 +253,7 @@ export class RevisionedSession {
       const receipt = recovering
         ? await this.adapter.readCommitOutcome(request.projectId, request.incarnation, request.operationId) : null;
       const outcome = receipt ?? await this.adapter.commitProject(request);
-      if (!await this._settle(batch, outcome, recovering, retriedView)) return;
+      if (!await this._settle(batch, outcome, recovering, retriedView, interactive)) return;
     }
   }
 
@@ -303,7 +303,7 @@ export class RevisionedSession {
   }
 
   /** @param {Batch} batch @param {CommitOutcome} outcome @param {boolean} recovering @param {Set<InstanceDraft>} retriedView */
-  async _settle(batch, outcome, recovering, retriedView) {
+  async _settle(batch, outcome, recovering, retriedView, interactive = true) {
     if (outcome.status === 'unconfirmed' || outcome.status === 'conflict' && outcome.aborted) {
       this.failing = true;
       return false;
@@ -313,7 +313,7 @@ export class RevisionedSession {
     const latest = recovering || outcome.status !== 'committed' || this.confirmed !== batch.confirmed
       ? await this.adapter.readRevisionedProject(this.projectId) : null;
     this._finish(batch, outcome, latest);
-    if (outcome.status !== 'committed') await this._contest(batch, latest, retriedView);
+    if (outcome.status !== 'committed') await this._contest(batch, latest, retriedView, interactive);
     return true;
   }
 
@@ -396,8 +396,8 @@ export class RevisionedSession {
   }
 
   /** @param {Batch} batch @param {RevisionedProject|null} latest @param {Set<InstanceDraft>} retriedView */
-  async _contest(batch, latest, retriedView) {
-    const merge = this.ports.merge();
+  async _contest(batch, latest, retriedView, interactive) {
+    const merge = interactive ? this.ports.merge() : null;
     if (batch.structure && this.structureDraft) {
       this.structureDraft.contested = true;
       if (merge?.resolveStructure) await merge.resolveStructure(this.structureIntent());

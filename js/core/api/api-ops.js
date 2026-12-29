@@ -20,7 +20,7 @@
 import { CONTRACT_VERSION, ERRORS } from './api-contract.js';
 import { axiError } from './api-errors.js';
 import { buildCatalog, buildInstanceList, describeModule, invariantText } from './api-catalog.js';
-import { canAddInstance, defaultPhaseFor, instanceWorld } from '../router/instance-ops.js';
+import { canAddInstance, createInstance, defaultPhaseFor, duplicateInstance, findInstancePhase, instanceWorld } from '../router/instance-ops.js';
 import { getAllPhaseIds } from '../cycles/cycles.js';
 import { requireArity, requireForm } from './api-argcheck.js';
 import { createEntryResolver } from './api-entries.js';
@@ -34,25 +34,34 @@ import { createTableStateOps } from './api-table-states.js';
  *   `moduleResources` and `host.confirmDelete`
  * @returns {Record<string, (action: object, options?: { callerPhase?: string|null,
  *   assertDispatch?: () => void, canDispatch?: () => boolean, isCurrentProject?: () => boolean,
- *   taskSignal?: AbortSignal,
+ *   taskSignal?: AbortSignal, onTaskCancelled?: () => void, silent?: boolean, reenter?: (stack: object[], caller: object) => Promise<object>,
  *   onRemoveCommit?: () => void, mountOptions?: { activateFallback?: boolean } }) => Promise<any>>}
  */
 export function createOps(deps) {
-  const { stateManager, moduleRegistry, i18n, registry, getHelp, host, appVersion, instances: instancesService } = deps;
+  const { stateManager, moduleRegistry, i18n, registry, getHelp, host, appVersion, instances: instancesService, instanceRun } = deps;
   const entries = deps.entries ?? createEntryResolver(registry, deps.loadModule);
   const t = (key, params) => i18n.t(key, params);
 
-  return {
-    ...createTableStateOps({ stateManager, moduleRegistry, moduleResources: deps.moduleResources, instances: instancesService, i18n, host }),
+  const preparedEvents = instanceRun ? { emit: instanceRun.noteStructureEvent } : null;
+  const tableInstances = instanceRun ? {
+    list: instanceRun.source.list,
+    withModel: async (id, fn) => fn((await instanceRun.prepare(id)).model),
+  } : instancesService;
 
-    'project.read': async () => ({
-      contract: CONTRACT_VERSION,
-      appVersion,
-      language: i18n.getLanguage(),
-      cycle: stateManager.getProjectCycle(),
-      view: host.getCurrentView(),
-      instances: buildInstanceList({ stateManager, i18n }),
-    }),
+  return {
+    ...createTableStateOps({ stateManager, moduleRegistry, moduleResources: deps.moduleResources, instances: tableInstances, i18n, host }),
+
+    'project.read': async () => {
+      if (instanceRun) await instanceRun.readStructure();
+      return {
+        contract: CONTRACT_VERSION,
+        appVersion,
+        language: i18n.getLanguage(),
+        cycle: stateManager.getProjectCycle(),
+        view: host.getCurrentView(),
+        instances: buildInstanceList({ stateManager, i18n }),
+      };
+    },
 
     'catalog.read': async () => ({
       contract: CONTRACT_VERSION,
@@ -115,6 +124,13 @@ export function createOps(deps) {
           t('api.errors.moduleSingleton', { module: action.module, instance: existing?.id }));
       }
 
+      if (instanceRun) {
+        const phase = action.phase ?? defaultPhaseFor(def, cycle);
+        const instanceId = await instanceRun.changeStructure(() =>
+          createInstance(stateManager, moduleRegistry, preparedEvents, action.module, def, { phase, callerPhase, silent }));
+        await instanceRun.prepare(instanceId);
+        return { instanceId, module: action.module, phase };
+      }
       const added = await host.addInstance(action.module, action.phase, { callerPhase, isCurrentProject, silent });
       if (!added) {
         // Kein Rückfall auf eine erfundene Id: findet der Host die Instanz
@@ -137,6 +153,17 @@ export function createOps(deps) {
         // auseinanderzulaufen.
         return axiError(ERRORS.PROJECT_COMPLETED, t('app.projectReadOnly'));
       }
+      if (instanceRun) {
+        const found = instances.find(item => item.id === action.instance);
+        if (!found) return unknownInstanceError(t, instances, action.instance);
+        await instanceRun.prepare(action.instance);
+        await instanceRun.changeStructure(({ phases, chartEdits }) => {
+          phases[found.phase] = phases[found.phase].filter(item => item.instanceId !== action.instance);
+          delete chartEdits[action.instance];
+          instanceRun.noteStructureEvent('module:removed', { instanceId: action.instance, moduleId: found.module, phase: found.phase });
+        });
+        return { instanceId: action.instance, removed: true };
+      }
       const removed = await host.removeInstance(action.instance, isCurrentProject, canDispatch, onRemoveCommit, mountOptions);
       if (!removed) {
         if (canDispatch && host.isCompleted()) return axiError(ERRORS.PROJECT_COMPLETED, t('app.projectReadOnly'));
@@ -145,7 +172,7 @@ export function createOps(deps) {
       return { instanceId: action.instance, removed: true };
     },
 
-    'module.duplicate': async (action) => {
+    'module.duplicate': async (action, { silent = false } = {}) => {
       const instances = buildInstanceList({ stateManager, i18n });
       if (host.isCompleted()) return axiError(ERRORS.PROJECT_COMPLETED, t('app.projectReadOnly'));
       const source = instances.find(it => it.id === action.instance);
@@ -155,12 +182,28 @@ export function createOps(deps) {
         return axiError(ERRORS.MODULE_SINGLETON,
           t('api.errors.moduleSingleton', { module: source.module, instance: action.instance }));
       }
+      if (instanceRun) {
+        await instanceRun.prepare(action.instance);
+        const instanceId = await instanceRun.changeStructure(() => duplicateInstance(stateManager, moduleRegistry,
+          preparedEvents, action.instance, { silent, copyName: (custom, moduleId) =>
+            t('workspace.tabs.copyName', { name: custom ?? t(`modules.${moduleId}.name`) }) }));
+        await instanceRun.prepare(instanceId);
+        return { instanceId, module: source.module, phase: source.phase, source: action.instance };
+      }
       const copy = await host.duplicateInstance(action.instance);
       return copy ?? unknownInstanceError(t, instances, action.instance);
     },
 
     'instance.open': async (action, { mountOptions } = {}) => {
       const instances = buildInstanceList({ stateManager, i18n });
+      if (instanceRun) {
+        const phase = findInstancePhase(stateManager, action.instance);
+        if (phase && instanceRun.isNew(action.instance)) {
+          const { module } = instances.find(item => item.id === action.instance);
+          instanceRun.noteStructureEvent('module:activated', { instanceId: action.instance });
+          return { instanceId: action.instance, module, phase };
+        }
+      }
       const opened = await host.openInstance(action.instance, mountOptions);
       if (!opened) {
         return unknownInstanceError(t, instances, action.instance);
@@ -168,7 +211,7 @@ export function createOps(deps) {
       return opened;
     },
 
-    'instance.call': async (action, { assertDispatch, isCurrentProject, mountOptions, taskSignal } = {}) => {
+    'instance.call': async (action, { assertDispatch, isCurrentProject, mountOptions, taskSignal, reenter, onTaskCancelled } = {}) => {
       const instances = buildInstanceList({ stateManager, i18n });
       const found = instances.find(i => i.id === action.instance);
       if (!found) {
@@ -218,16 +261,13 @@ export function createOps(deps) {
           let value;
           if (action.method === 'read') {
             requireArity(action.method, args, spec.params ?? []);
-            value = await instancesService.read(action.instance, args[0], assertDispatch);
+            value = instanceRun ? await instanceRun.read(action.instance, args[0])
+              : await instancesService.read(action.instance, args[0], assertDispatch);
           } else {
             requireForm('args', args, args.length <= 1, `one command object for ${action.method}`);
-            ({ result: value } = await instancesService.write(action.instance, (model, src) => {
-              assertDispatch?.();
-              if (typeof model?.[action.method] !== 'function') {
-                throw Object.assign(new Error('unknown_method'), { code: 'unknown_method' });
-              }
-              return model[action.method](args[0], src);
-            }, assertDispatch));
+            const invoke = (model, source) => invokeValidatedCommand(model, action, source, assertDispatch);
+            if (instanceRun) value = await instanceRun.write(action.instance, invoke);
+            else ({ result: value } = await instancesService.write(action.instance, invoke, assertDispatch));
           }
           return callResult(action, value);
         } catch (err) {
@@ -241,34 +281,32 @@ export function createOps(deps) {
         }
       }
       assertDispatch?.();
-      const viewmodel = await host.getViewmodel(action.instance, isCurrentProject, mountOptions);
-      assertDispatch?.();
-      if (!viewmodel) {
-        // Derselbe Vertragscode wie „Instanz unbekannt" (ERRORS.UNKNOWN_INSTANCE) —
-        // die echte Ursache ist hier eine andere: die Instanz
-        // EXISTIERT, ihr Viewmodel ist nur nicht lebendig (nicht gemountet,
-        // Ansicht nicht aktiv). Ein eigener Fehlercode wäre eine
-        // Vertragsänderung (CONTRACT_VERSION-Bump) — daher bleibt der Code,
-        // aber die Meldung benennt die echte Ursache. Follow-up: eigener
-        // Code in einer späteren Vertragsstufe.
-        return axiError(ERRORS.UNKNOWN_INSTANCE,
-          t('api.errors.viewmodelNotAlive', { instance: action.instance }), { available: [] });
-      }
-      // Hier bleiben die Ziele `asyncTask` (Ablauf-Host) und `viewmodel` (api-schema.js).
-      if (spec.target === 'asyncTask') return callAsyncTask(viewmodel, spec, action, t, context, taskSignal);
-      if (typeof viewmodel[action.method] !== 'function') {
-        // Die Methodenliste der LEBENDEN Komponente, nicht die der Registry:
-        // weicht sie ab, ist die generierte Registry stale, und genau das
-        // soll der API-Client sehen.
-        return unknownMethodError(t, found.module, action.method, viewmodel);
-      }
-      try {
-        // Ein Kommando nimmt genau EIN Objekt; die Prüfung seiner Schlüssel
-        // macht das Kommando selbst (requireKeys).
+      const invoke = async (target) => {
+        if (!target) {
+          return axiError(ERRORS.UNKNOWN_INSTANCE,
+            t('api.errors.viewmodelNotAlive', { instance: action.instance }), { available: [] });
+        }
+        if (spec.target === 'asyncTask') return callAsyncTask(target, spec, action, t, context, taskSignal, onTaskCancelled);
+        if (typeof target[action.method] !== 'function') return unknownMethodError(t, found.module, action.method, target);
         requireForm('args', args, args.length <= 1, `one command object for ${action.method}`);
-        return callResult(action, await viewmodel[action.method](args[0]));
+        return callResult(action, await target[action.method](args[0]));
+      };
+      try {
+        const scope = (model, source) => ({ model, source, instanceRun, reenter,
+          instanceId: action.instance, moduleId: found.module });
+        if (instanceRun?.isNew(action.instance)) {
+          return await instanceRun.write(action.instance, (model, source) =>
+            host.withPreparedAgentViewmodel(scope(model, source), invoke));
+        }
+        const viewmodel = await host.getViewmodel(action.instance, isCurrentProject, mountOptions);
+        assertDispatch?.();
+        if (viewmodel && instanceRun && spec.op !== 'cancel' && !(spec.readOnly && stateManager.isCompleted())) {
+          return await instanceRun.write(action.instance, (model, source) =>
+            host.withAgentViewmodel(viewmodel, scope(model, source), invoke));
+        }
+        return await invoke(viewmodel);
       } catch (err) {
-        return callFailedError(t, action.method, err, context);
+        return serviceError(t, action, action.method, err, context);
       }
     },
 
@@ -294,16 +332,26 @@ export function createOps(deps) {
       // Alles prüfen, dann alles schreiben — ohne Ansichtswechsel, auf dem
       // lebenden Model oder dem gespeicherten Stand (Besitzer-Regel im Dienst).
       try {
-        const { result: values } = await instancesService.write(action.instance, (model) => {
+        const set = (model) => {
           assertDispatch?.();
           return setFields(model, action.values);
-        }, assertDispatch);
+        };
+        const values = instanceRun ? await instanceRun.write(action.instance, set)
+          : (await instancesService.write(action.instance, set, assertDispatch)).result;
         return { instanceId: action.instance, values };
       } catch (err) {
         return serviceError(t, action, 'instance.set', err, context);
       }
     },
   };
+}
+
+function invokeValidatedCommand(model, action, source, assertDispatch) {
+  assertDispatch?.();
+  if (typeof model?.[action.method] !== 'function') {
+    throw Object.assign(new Error('unknown_method'), { code: 'unknown_method' });
+  }
+  return model[action.method](action.args?.[0], source);
 }
 
 /**
@@ -385,6 +433,10 @@ function callFailedError(t, method, err, { moduleId, i18n, names = [] } = {}) {
  * @returns {object}
  */
 function serviceError(t, action, method, err, context) {
+  if (err?.code === 'stale_revision') return axiError(ERRORS.STALE_REVISION, t('api.errors.staleRevision', { instance: action.instance }));
+  if (err?.code === 'scope_changed' || err?.code === 'consent_denied') {
+    return axiError(ERRORS.CONSENT_DENIED, t('api.errors.consentDenied'));
+  }
   if (err?.code === 'project_completed') return axiError(ERRORS.PROJECT_COMPLETED, t('app.projectReadOnly'));
   if (err?.code === 'unknown_instance') {
     // Die Instanz stand eben noch in der Liste: ihr Einhängen hat die Frist gerissen.
@@ -400,9 +452,10 @@ function serviceError(t, action, method, err, context) {
  * @param {object} viewmodel @param {object} spec Katalogaktion @param {{ instance: string, method: string, args?: any[] }} action
  * @param {Function} t @param {{ moduleId: string, i18n: object, names: string[] }} context wie bei `callFailedError`
  * @param {AbortSignal} [taskSignal]
+ * @param {() => void} [onTaskCancelled]
  * @returns {Promise<object>}
  */
-async function callAsyncTask(viewmodel, spec, action, t, context, taskSignal) {
+async function callAsyncTask(viewmodel, spec, action, t, context, taskSignal, onTaskCancelled) {
   const host = viewmodel._asyncTaskHost;
   if (!host) {
     return unknownMethodError(t, context.moduleId, action.method, viewmodel);
@@ -414,9 +467,12 @@ async function callAsyncTask(viewmodel, spec, action, t, context, taskSignal) {
     if (spec.op === 'cancel') {
       value = { cancelled: host.cancel(spec.task) };
     } else {
-      const out = await host.start(spec.task, args[0], taskSignal);
+      const out = await host.start(spec.task, args[0], taskSignal, viewmodel);
       if (out.status === 'done') value = out.value;
-      else if (out.status === 'cancelled') value = { cancelled: true };
+      else if (out.status === 'cancelled') {
+        onTaskCancelled?.();
+        value = { cancelled: true };
+      }
       else if (out.status === 'failed') throw out.error;
       else throw new Error(out.status === 'rejected' ? out.reason : `unknown outcome ${String(out?.status)}`);
     }

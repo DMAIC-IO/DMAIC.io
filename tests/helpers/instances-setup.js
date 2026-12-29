@@ -5,6 +5,9 @@
 import { createInstances } from '../../js/core/instances.js';
 import { defineModel, number, command, setCommandObserver } from '../../js/core/model.js';
 import { initialModel } from '../../js/core/initial-model.js';
+import { RevisionedLocalAdapter } from '../../js/core/storage/local-adapter.js';
+import { ModuleRegistry } from '../../js/core/module-registry.js';
+import { uid } from '../../js/core/uid.js';
 import { StateManager } from '../../js/core/state-manager.js';
 import { deepFreeze } from '../../js/core/deep-freeze.js';
 
@@ -139,4 +142,41 @@ export function setup({ states = {}, completed = false, modules = {}, live, work
   const source = Object.freeze({ read: () => ({}), list: () => [] });
   const svc = createInstances({ stateManager: sm, moduleRegistry, workspace: ws, eventBus: bus, createSource: () => source, i18n });
   return { svc, sm, bus, ws, mods, source, loaded };
+}
+
+/** Shared Store fixture with explicit ordering of reads and commits. */
+export async function makeRevisionedInstances({ module = targetModule(), workspace = makeWorkspace() } = {}) {
+  const prefix = `test-instance-run-${uid()}_`;
+  const projectId = uid();
+  const adapter = new RevisionedLocalAdapter(prefix);
+  const peer = new RevisionedLocalAdapter(prefix);
+  const makeValue = (n) => ({ _schema: { version: '1.0' }, n, zoom: 1 });
+  await peer.replaceProjects([{ id: projectId, entry: {
+    id: projectId, name: 'Run fixture', status: 'active', created: '', modified: '',
+  }, doc: {
+    projectMeta: { name: 'Run fixture', cycle: 'dmaic' },
+    phases: { define: PHASES().define },
+    moduleStates: { d1: makeValue(1), d2: makeValue(2) },
+  } }]);
+  const moduleRegistry = new ModuleRegistry();
+  moduleRegistry.register({ id: 'sipoc', phase: 'define', cycles: { dmaic: { phase: 'define' } },
+    load: async () => ({ default: module }) });
+  await moduleRegistry.loadModule('sipoc');
+  const bus = makeBus();
+  // Delay invalidation so the test controls the interleaving with the Store.
+  adapter.subscribe = () => () => {};
+  const stateManager = new StateManager(bus, adapter);
+  stateManager.setModuleRegistry(moduleRegistry);
+  await adapter.ready();
+  await stateManager.load();
+  const incarnation = stateManager.getProjectIncarnation();
+  const instances = createInstances({ stateManager, moduleRegistry, workspace, eventBus: bus,
+    createSource: () => source });
+  const source = Object.freeze({ read: instances.readSync, list: instances.list, ensureLoaded: instances.load });
+  async function commitInOtherTab(instanceId, n) {
+    const base = await peer.readRevisionedProject(projectId);
+    return peer.commitProject({ projectId, incarnation, operationId: uid(),
+      instances: [{ instanceId, expectedRevision: base.instances.get(instanceId).revision, value: makeValue(n) }] });
+  }
+  return { adapter, bus, commitInOtherTab, incarnation, instances, makeValue, moduleRegistry, projectId, stateManager };
 }

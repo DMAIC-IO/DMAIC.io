@@ -25,6 +25,8 @@ import { createInstanceModels, resetInstanceHistory } from './instance-models.js
 import { stripPaths } from './view-fields.js';
 
 /**
+ * @typedef {{ model: any, viewKeys: string[], mode: 'snapshot'|'inverse'|null,
+ *   read: (source: import('./source-reader.js').Source, options?: object) => object }} RunModel
  * @typedef {{ instanceId: string, moduleId: string, phase: string, title: string }} InstanceInfo
  */
 /**
@@ -40,6 +42,14 @@ import { stripPaths } from './view-fields.js';
  *   readSync: (instanceId: string, options?: object) => object,
  *   load: (instanceId: string) => Promise<boolean>,
  *   write: (instanceId: string, fn: (model: any) => any, assertScope?: () => void) => Promise<{ mounted: boolean, result: any }>,
+ *   loadRunModel: (instanceId: string, moduleId: string, value: object|null, eventBus: object,
+ *     onInverses: (commands: object[], count: number) => void, assertScope: () => void) => Promise<RunModel>,
+ *   loadRunModelSync: (instanceId: string, moduleId: string, value: object|null, eventBus: object,
+ *     onInverses?: (commands: object[], count: number) => void) => RunModel,
+ *   runPublished: (callback?: (bus: any) => void) => void,
+ *   isRunModuleLoaded: (moduleId: string) => boolean,
+ *   emitRunEvent: (name: string, payload: any) => void,
+ *   hasRunModel: (instanceId: string, record: object) => boolean,
  *   withModel: (instanceId: string, fn: (model: any) => any) => Promise<any>,
  * }} InstancesService
  */
@@ -361,8 +371,37 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
     return fn(owned?.model ?? m.loadDetached(stateManager.getModuleState(instanceId), { instanceId, eventBus, stateManager }));
   }
 
+  function makeRunModel(instanceId, mod, value, redact, bus, onInverses) {
+    if (typeof mod?.loadDetached !== 'function') return null;
+    const model = mod.loadDetached(value, { instanceId, eventBus: bus, stateManager, i18n, onInverses });
+    const viewKeys = viewFieldsOf(mod);
+    return {
+      model, viewKeys, mode: mod.historyOptions?.mode ?? null,
+      read: (source, options) => redacted(redact, stripPaths(mod.readDetached(model, source, options, i18n), viewKeys)),
+    };
+  }
+
+  async function loadRunModel(instanceId, moduleId, value, bus, onInverses, assertScope) {
+    assertScope();
+    const mod = await moduleRegistry.loadModule(moduleId);
+    assertScope();
+    const redact = await moduleRegistry.loadRedactor?.(moduleId) ?? null;
+    assertScope();
+    return makeRunModel(instanceId, mod, value, redact, bus, onInverses);
+  }
+
+  function loadRunModelSync(instanceId, moduleId, value, bus, onInverses) {
+    const mod = moduleRegistry.getLoaded(moduleId);
+    if (!mod) throw codeError('not_loaded');
+    return makeRunModel(instanceId, mod, value, moduleRegistry.redactorOf?.(moduleId) ?? null, bus, onInverses);
+  }
+
   return {
-    list, read, readSync, load, write, withModel,
+    list, read, readSync, load, write, withModel, loadRunModel, loadRunModelSync,
+    runPublished: (callback) => callback?.(eventBus),
+    isRunModuleLoaded: (id) => Boolean(moduleRegistry.getLoaded(id)),
+    emitRunEvent: (name, payload) => eventBus?.emit?.(name, payload),
+    hasRunModel: (id, record) => models.get(id) === record,
     ensureModel, releaseModel: models.release, publishCommitted: models.publishCommitted,
     hasModel: (id) => Boolean(models.get(id)), pruneModels: models.prune,
     restartModelHistory: (id) => {

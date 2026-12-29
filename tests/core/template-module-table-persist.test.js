@@ -280,22 +280,21 @@ suite('createModule table() — entprelltes Speichern', () => {
   });
 
   test('vor dem Wechsel (_persistAllModuleStates): die ausstehende Ansicht kommt in den Stand des alten Projekts', async () => {
-    const { mod, container, data, context } = await mount({ project: { id: 'p1' } });
+    const project = { id: 'p1', epoch: 1 };
+    const { mod, container, data, context, calls } = await mount({ project });
     const widget = document.createElement('div');
     widget.setAttribute('x-widget', 'datagrid');
     let pending = true;
     widget._datagrid = { flushView: () => { if (!pending) return false; pending = false; data().model.n = 9; return true; } };
     container.append(widget);
-    const saved = [];
-    const ws = Object.create(Workspace.prototype);
-    ws._stateManager = {
-      get: (path) => (path === 'phases' ? { define: [{ instanceId: context.instanceId }] } : undefined),
-      setModuleState: (id, s) => saved.push([id, s]),
-    };
-    ws._instances = new Map([[context.instanceId, mod]]);
+    context.stateManager.get = (path) => (path === 'phases' ? { define: [{ instanceId: context.instanceId }] } : undefined);
+    const ws = Object.assign(Object.create(Workspace.prototype), {
+      _stateManager: context.stateManager, _builtFor: project.id, _builtEpoch: project.epoch,
+      _instances: new Map([[context.instanceId, mod]]),
+    });
     ws._persistAllModuleStates();
-    assertEqual(saved.length, 1);
-    assertEqual(saved[0][1].n, 9, 'die gemeldete Ansicht ist im Stand');
+    assertEqual(calls.length, 1);
+    assertEqual(calls[0].n, 9, 'die gemeldete Ansicht ist im Stand');
   });
 
   // openInstance (core/instance-handoff.js) writes through `_ui.services.stateManager`.

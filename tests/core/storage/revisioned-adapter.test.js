@@ -101,6 +101,9 @@ function externalFixture(writable = true) {
   function commit(request) {
     if (receipts.has(request.operationId)) return receipts.get(request.operationId);
     if (!project.writable) return { status: 'read_only' };
+    for (const [id, revision] of request.expectedInstances ?? []) {
+      if (project.instances.get(id)?.revision !== revision) return { status: 'conflict' };
+    }
     const targets = new Set(request.instances.map(change => change.instanceId));
     if (targets.size !== request.instances.length) return { status: 'conflict' };
     const next = structuredClone(project);
@@ -221,6 +224,18 @@ function change(base, instanceId, value) {
 
 for (const [name, fixture] of [['local IDB', localFixture], ['simulated external port', externalFixture]]) {
   suite('Revisioned adapter contract — ' + name, () => {
+    test('a compare-only dependency can reject a write without altering either instance', async () => {
+      const { a, b, projectId, instanceIds: [first, second] } = await fixture();
+      const base = await a.readRevisionedProject(projectId);
+      assertEqual((await b.commitProject(request(base, [change(base, first, { n: 1 })]))).status, 'committed');
+      const staged = { ...request(base, [change(base, second, { n: 2 })]),
+        expectedInstances: new Map([[first, base.instances.get(first).revision]]) };
+      assertEqual((await a.commitProject(staged)).status, 'conflict');
+      const actual = await b.readRevisionedProject(projectId);
+      assertEqual(actual.instances.get(first).value.n, 1);
+      assertEqual(actual.instances.get(second).value, base.instances.get(second).value);
+    });
+
     test('commits exactly one simultaneous write against the same revision', async () => {
       const { a, b, projectId, instanceIds: [id] } = await fixture();
       const base = await a.readRevisionedProject(projectId, { instanceIds: [id] });

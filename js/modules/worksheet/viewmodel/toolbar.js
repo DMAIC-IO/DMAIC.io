@@ -259,7 +259,13 @@ export function toolbarView(ctx) {
           message: 'pasteClipboard has to ask about dropped texts, but such a question is already open; answer it first or use pasteBlock, which does not ask',
         });
       }
-      void this.askThenPaste({ sheetId, ...block }, losses);
+      const ask = vm => vm.askThenPaste({ sheetId, ...block }, losses);
+      if (this._ui.continueInView) {
+        void this._ui.continueInView(ask);
+      } else {
+        const paste = ask(this);
+        this._ui.waitForAgentWork?.(paste);
+      }
     },
 
     /**
@@ -391,14 +397,20 @@ export function toolbarView(ctx) {
       const idx = suggestColumns(sheet, this.activeView?.selection);
       const unconfirmed = idx.filter((i) => sheet.columns[i].roleManual !== true);
       const columnIds = idx.map((i) => sheet.columns[i].id);
-      if (unconfirmed.length === 0) { void this.openChartSuggestion(sheet.id, columnIds); return; }
-      void this.confirmRolesThen(sheet, unconfirmed, () => { void this.openChartSuggestion(sheet.id, columnIds); });
+      const show = vm => vm.openChartSuggestion(sheet.id, columnIds);
+      const ask = vm => vm.confirmRolesThen(sheet, unconfirmed, () => show(vm));
+      if (unconfirmed.length && this._ui.continueInView) {
+        void this._ui.continueInView(ask);
+      } else {
+        const pending = unconfirmed.length ? ask(this) : show(this);
+        this._ui.waitForAgentWork?.(pending);
+      }
     },
 
     /**
      * Die Rollenbestätigung zeigen; bestätigt: Rollen setzen (ein Schritt),
      * dann `next`.
-     * @param {any} sheet @param {number[]} indices @param {() => void} next
+     * @param {any} sheet @param {number[]} indices @param {() => void|Promise<void>} next
      * @returns {Promise<void>}
      */
     async confirmRolesThen(sheet, indices, next) {
@@ -439,7 +451,7 @@ export function toolbarView(ctx) {
         roleApi = null;
       }
       this.state.roleDraft = [];
-      if (ok === true) next();
+      if (ok === true) await next();
     },
 
     /**
@@ -459,7 +471,7 @@ export function toolbarView(ctx) {
     async openChartSuggestion(sheetId, columnIds) {
       const out = await this._asyncTaskHost.start('toChartSuggestion', { sheetId, columnIds });
       if (out.status === 'rejected') ctx.notify(rejectedText(ctx.i18n, out), 'error');
-      if (out.status === 'done') ctx.eventBus.emit('module:activated', out.value);
+      if (out.status === 'done') this._ui.services.eventBus.emit('module:activated', out.value);
     },
   };
 }

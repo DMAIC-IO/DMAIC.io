@@ -349,7 +349,7 @@ function executeCommand(vm, vmCommands, name, args) {
 }
 
 /** Glieder, die createModule selbst setzt — kein view-Glied, computed, Feld, Kommando oder Task darf so heißen. */
-const RESERVED_MEMBERS = Object.freeze(['model', 'state', 't', 'fieldError', 'moduleId', 'read', 'cssVars', 'chartSVG', 'changeRoute', '_ui', '_asyncTasks', '_asyncTaskHost', 'asyncTasks']);
+const RESERVED_MEMBERS = Object.freeze(['model', 'state', 't', 'fieldError', 'moduleId', 'read', 'cssVars', 'chartSVG', 'changeRoute', '_ui', '_asyncTasks', '_asyncTaskHost', '_agentComputed', 'asyncTasks']);
 /** Window of the coalesced save for models with `table()` (ms). */
 const PERSIST_DEBOUNCE_MS = 150;
 /**
@@ -791,8 +791,15 @@ export function createModule(base) {
       const dataCtxTarget = {};
       let dataResult;
       let computedDefs = null;
-      // Der Leser fremder Instanzen: `ctx.source` und die `derived`.
-      const source = view || derivedList.length > 0 ? deferredSource(context.stateManager) : null;
+      // The agent can evaluate a view computation with its own synchronous
+      // source while ordinary UI effects keep the mounted source and cache.
+      const liveSource = view || derivedList.length > 0 ? deferredSource(context.stateManager) : null;
+      let computedSource = liveSource;
+      const source = liveSource && Object.freeze({
+        read: (id, opts) => computedSource.read(id, opts),
+        list: (opts) => computedSource.list(opts),
+        ensureLoaded: (id) => computedSource.ensureLoaded(id),
+      });
       /** @type {Function[]} */
       const partInits = [];
       /** @type {Function[]} */
@@ -964,7 +971,25 @@ export function createModule(base) {
           });
         }
         copyMembers(comp, dataResult);
-        if (cellNames.length > 0) defineComputedSlots(comp, cellNames);
+        if (cellNames.length > 0) {
+          defineComputedSlots(comp, cellNames);
+          const evaluating = new Set();
+          Object.defineProperty(comp, '_agentComputed', {
+            value(name, receiver, runSource) {
+              if (Object.hasOwn(derivedDefs, name)) return evaluateDerived(receiver.model, runSource, [name], _t)[name];
+              const previous = computedSource;
+              if (evaluating.has(name)) throw new Error(`computed cycle: ${name}`);
+              evaluating.add(name);
+              computedSource = runSource;
+              try { return computedDefs[name].call(receiver); }
+              catch (error) { return { error: error?.message ?? String(error) }; }
+              finally {
+                computedSource = previous;
+                evaluating.delete(name);
+              }
+            },
+          });
+        }
         if (taskNames.length > 0) defineAsyncTaskSlots(comp, taskNames);
         for (const [name, value] of Object.entries(module._keptTaskValues ?? {})) comp._asyncTasks[name].value = value;
         // Der Griff gehört zur Komponente, nicht zum Alpine-Proxy: im Getter lesen, nicht nachträglich setzen.

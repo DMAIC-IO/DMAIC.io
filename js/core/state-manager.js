@@ -153,6 +153,10 @@ export class StateManager {
     this._settingsFailed = false;
     /** Project status as this tab knows it; counts while another tab's version is stored. */
     this._knownStatus = 'active';
+    /** @type {Map<string, { request: import('./storage/storage-adapter.js').CommitRequest,
+     *   settled: (receipt: import('./storage/storage-adapter.js').CommitOutcome) => Promise<void>,
+     *   canResubmit: () => boolean, recovering?: boolean }>} */
+    this._agentReceipts = new Map();
     /** @type {{ unsaved: boolean, conflict: null|'changed'|'deleted', restorable: boolean }} last reported */
     this._storageStatus = { unsaved: false, conflict: null, restorable: false };
     this._retryTimer = null;
@@ -213,6 +217,107 @@ export class StateManager {
     return this._adapter.readCommitOutcome(projectId, incarnation, operationId);
   }
 
+  /** Refresh a run's confirmed base while preserving independent session drafts.
+   * @param {string} projectId
+   * @param {string[]|undefined} instanceIds
+   * @param {() => void} assertScope
+   */
+  async synchronizeAgentProject(projectId, instanceIds, assertScope) {
+    const session = this._revisioned;
+    if (!session || session.projectId !== projectId) return { status: /** @type {const} */ ('missing') };
+    let selection = instanceIds;
+    for (;;) {
+      assertScope();
+      const before = session.confirmed;
+      const snapshot = await this.readRevisionedProject(projectId, selection ? { instanceIds: selection } : undefined);
+      assertScope();
+      if (session !== this._revisioned) return { status: /** @type {const} */ ('missing') };
+      if (session.confirmed !== before) continue;
+      if (snapshot.status === 'missing' || snapshot.incarnation !== session.incarnation) {
+        return { status: /** @type {const} */ ('missing') };
+      }
+      if (!selection) {
+        session.accept(snapshot);
+        return snapshot;
+      }
+      if (snapshot.structure.revision !== before.structure.revision) {
+        selection = undefined;
+        continue;
+      }
+      const instances = new Map(before.instances);
+      for (const id of selection) {
+        if (snapshot.instances.has(id)) instances.set(id, snapshot.instances.get(id));
+        else instances.delete(id);
+      }
+      const current = { ...before, ...snapshot, instances };
+      session.accept(current);
+      return current;
+    }
+  }
+
+  /** Return the confirmed structure revision and its normalized working shape. */
+  getAgentStructure() {
+    const session = this._revisioned;
+    return session && !session.lifecycleConflict
+      ? { revision: session.confirmed.structure.revision, value: session.projection }
+      : null;
+  }
+
+  /** Identify a pending local generation without turning it into a Merge intent.
+   * @param {string} [instanceId]
+   */
+  getAgentDraft(instanceId) {
+    return instanceId === undefined ? this._revisioned?.structureDraft : this._revisioned?.drafts.get(instanceId);
+  }
+
+  /** Collect mounted user input for a separate, noninteractive conditional save.
+   * @param {() => void} capture
+   */
+  captureAgentDraft(capture) {
+    const previous = this._capturingAgentDraft;
+    this._capturingAgentDraft = true;
+    try { capture(); }
+    finally { this._capturingAgentDraft = previous; }
+  }
+
+  /** Save local input independently before the run captures its CAS base.
+   * @param {string} [instanceId]
+   */
+  async flushAgentDraft(instanceId) {
+    if (this.getAgentDraft(instanceId)) await this._revisioned.flush(false);
+  }
+
+  /**
+   * Retry the receipt of a submitted run through the existing storage notice.
+   * @param {import('./storage/storage-adapter.js').CommitRequest} request
+   * @param {(receipt: import('./storage/storage-adapter.js').CommitOutcome) => Promise<void>} settled
+   * @param {() => boolean} canResubmit
+   */
+  recoverAgentCommit(request, settled, canResubmit) {
+    this._agentReceipts.set(request.operationId, { request, settled, canResubmit });
+    this._reportStorageStatus();
+  }
+
+  /** @private */
+  async _recoverAgentCommits() {
+    for (const [id, pending] of this._agentReceipts) {
+      if (pending.recovering) continue;
+      pending.recovering = true;
+      const { request, settled, canResubmit } = pending;
+      try {
+        const receipt = await this.readCommitOutcome(request.projectId, request.incarnation, id)
+          ?? (canResubmit() ? await this.commitProject(request) : null);
+        if (!receipt || receipt.status === 'unconfirmed') continue;
+        this._agentReceipts.delete(id);
+        await settled(receipt);
+      } catch {
+        // The next storage retry still looks up the same operation.
+      } finally {
+        pending.recovering = false;
+      }
+    }
+  }
+
   /** @param {ProjectMerge|null} merge */
   setProjectMerge(merge) { this._projectMerge = merge; }
 
@@ -237,20 +342,20 @@ export class StateManager {
     return this._revisioned?.projectId === projectId ? this._revisioned.structureIntent() : null;
   }
 
-  /** @param {{ projectId: string, incarnation: string, structure: CurrentProject['structure'], writable: boolean }} result */
-  publishRevisionedStructure({ projectId, incarnation, structure, writable }) {
+  /** @param {{ projectId: string, incarnation: string, structure: CurrentProject['structure'], writable: boolean, preserveDraft?: boolean }} result */
+  publishRevisionedStructure({ projectId, incarnation, structure, writable, preserveDraft }) {
     const session = this._revisioned;
     if (session?.projectId !== projectId || session.incarnation !== incarnation || session.lifecycleConflict) return false;
-    session.publishStructure(cloneState(structure), writable);
+    session.publishStructure(cloneState(structure), writable, preserveDraft);
     return true;
   }
 
-  /** @param {{ projectId: string, incarnation: string, instanceId: string, revision: string, value: object|null }} result */
-  publishRevisionedInstance({ projectId, incarnation, instanceId, revision, value }) {
+  /** @param {{ projectId: string, incarnation: string, instanceId: string, revision: string, value: object|null, preserveDraft?: boolean }} result */
+  publishRevisionedInstance({ projectId, incarnation, instanceId, revision, value, preserveDraft }) {
     const session = this._revisioned;
     if (session?.projectId !== projectId || session.incarnation !== incarnation || session.lifecycleConflict
         || !instanceModuleIds(session.confirmed.structure.value.phases).has(instanceId)) return false;
-    session.publishInstance(instanceId, { revision, value: cloneState(value) });
+    session.publishInstance(instanceId, { revision, value: cloneState(value) }, preserveDraft);
     return true;
   }
 
@@ -487,10 +592,11 @@ export class StateManager {
    * Revision der Projektstruktur (Instanzliste, Phasenzuordnung): ein Hash
    * über `phases`. Dieselbe Regel wie `getModuleRevision`. Gemerkte
    * Tabellenstände (`tableSnapshots`) gehören nicht zur Struktur.
+   * @param {object} [phases] prepared phases for an agent reading
    * @returns {number}
    */
-  getStructureRevision() {
-    return cyrb53(JSON.stringify(this._state.phases ?? {}, (key, value) => (key === 'tableSnapshots' ? undefined : value)));
+  getStructureRevision(phases = this._state.phases) {
+    return cyrb53(JSON.stringify(phases ?? {}, (key, value) => (key === 'tableSnapshots' ? undefined : value)));
   }
 
   /**
@@ -558,7 +664,7 @@ export class StateManager {
       this._moduleCache.set(instanceId, snapshot);
       this._adapter.putModule(this._projectId, instanceId, snapshot);
     }
-    this._scheduleFlush();
+    if (!this._capturingAgentDraft) this._scheduleFlush();
     this._eventBus.emit('data:changed', `module:${instanceId}`);
   }
 
@@ -690,7 +796,7 @@ export class StateManager {
     const revisionedConflict = this._revisioned?.conflict
       ?? (this._projectMerge?.hasConflict?.(this._projectId) ? 'changed' : null);
     return {
-      unsaved: failing || this._settingsFailed || this._revisionedReadFailed || this._revisioned?.failing === true
+      unsaved: failing || this._agentReceipts.size > 0 || this._settingsFailed || this._revisionedReadFailed || this._revisioned?.failing === true
         || [...this._heldSessions.values()].some(session => session.failing),
       conflict: revisionedConflict ?? conflict, restorable,
     };
@@ -728,6 +834,7 @@ export class StateManager {
         }
       }
       await this.flushNow();
+      await this._recoverAgentCommits();
     }
     this._reportStorageStatus(); // still failing: arm the next attempt
   }

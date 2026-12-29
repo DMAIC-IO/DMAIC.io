@@ -9,7 +9,7 @@ import { stripPaths } from './view-fields.js';
  * @typedef {{ kind: 'remote' } | { kind: 'snapshot' } | { kind: 'inverse', commands: object[] }} PublishedHistory
  * @typedef {{
  *   projectId: string, incarnation: string|null, epoch: number, instanceId: string, moduleId: string,
- *   model: any, history: ModuleHistory|null, mode: 'snapshot'|'inverse'|null, saved: object|null,
+ *   identity: symbol, model: any, history: ModuleHistory|null, mode: 'snapshot'|'inverse'|null, saved: object|null,
  *   revision: string|null, released: boolean, joinDetached: boolean,
  *   refresh?: (value: object|null) => void, syncHistory?: () => void,
  *   restore: (model: object, value: object|null) => void,
@@ -113,7 +113,7 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
           else Object.assign(target, fresh);
         };
       /** @type {InstanceModel} */
-      const record = { projectId, incarnation, epoch, instanceId: id, moduleId, model, history, mode, saved,
+      const record = { projectId, incarnation, epoch, instanceId: id, moduleId, identity: Symbol(), model, history, mode, saved,
         revision: null, released: false, joinDetached: false, restore };
       resetInstanceHistory(record);
       if (mode === 'inverse') {
@@ -190,10 +190,30 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
     const { instanceId: id, beforeRevision, revision, before, after, history: contribution } = change;
     const record = get(id);
     if (!record || record !== change.record || publishing.has(id) || record.projectId !== change.projectId
-        || record.incarnation !== change.incarnation || record.epoch !== change.epoch || record.revision === revision) return false;
+        || record.incarnation !== change.incarnation || record.epoch !== change.epoch) return false;
     if (typeof revision !== 'string' || (beforeRevision !== null && typeof beforeRevision !== 'string')
         || typeof stateManager.getConfirmedInstance !== 'function') return false;
     const confirmed = stateManager.getConfirmedInstance(id);
+    if (beforeRevision === revision) {
+      // The Store deliberately keeps the content revision for a view-only
+      // save. Another writer can have saved a later view at that revision.
+      const keys = Object.keys(schemaOf(record.model)?.view ?? {});
+      if (confirmed?.revision !== revision || !keys.length
+          || !sameState(stripPaths(confirmed.value, keys), stripPaths(after, keys))) return false;
+      const view = value => keys.map(key => value?.[key]);
+      if (sameState(view(confirmed.value), view(after))) return true;
+      if (!sameState(view(confirmed.value), view(before)) || !sameState(stateManager.getModuleState(id), confirmed.value)) return false;
+      publishing.add(id);
+      try {
+        if (!stateManager.publishRevisionedInstance({ ...change, value: after, preserveDraft: true })) return false;
+      } finally {
+        publishing.delete(id);
+      }
+      if (get(id) !== record) return false;
+      restore(record, stateManager.getModuleState(id));
+      return true;
+    }
+    if (record.revision === revision) return false;
     const alreadyObserved = confirmed?.revision === revision;
     const viewKeys = alreadyObserved ? Object.keys(schemaOf(record.model)?.view ?? {}) : [];
     const sameResult = (left, right) => sameState(stripPaths(left, viewKeys), stripPaths(right, viewKeys));
@@ -205,7 +225,7 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
     if (!alreadyObserved) {
       publishing.add(id);
       try {
-        if (!stateManager.publishRevisionedInstance({ ...change, value: after })) return false;
+        if (!stateManager.publishRevisionedInstance({ ...change, value: after, preserveDraft: true })) return false;
       } finally {
         publishing.delete(id);
       }

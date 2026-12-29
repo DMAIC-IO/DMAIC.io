@@ -40,6 +40,10 @@ function flushChanged() {
  */
 export function worksheetChanged(name, { instanceId, eventBus }) {
   if (name !== null && VIEW_ONLY.has(name)) return;
+  if (eventBus?.defer) {
+    eventBus.defer(instanceId, (liveBus) => worksheetChanged(name, { instanceId, eventBus: liveBus }));
+    return;
+  }
   bumpWorksheetRevision(instanceId, { again: name === null });
   pending.set(instanceId, eventBus);
   if (scheduled) return;
