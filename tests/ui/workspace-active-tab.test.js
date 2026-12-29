@@ -68,11 +68,12 @@ suite('workspace — only the active tab in the DOM', () => {
     });
     const { setModuleState } = w.sm;
     w.sm.setModuleState = (id, state) => {
-      if (id === 'a') order.push(`${el(w, 'a').isConnected ? 'save' : 'late'}:${state.title}`);
+      if (id === 'a') order.push(`${input.isConnected ? 'save' : 'late'}:${state.title}`);
       setModuleState(id, state);
     };
     input.focus();
     await w.tab('b');
+    w.sm.setModuleState = setModuleState;
     assertDeepEqual(order.slice(0, 2), ['blur', 'save:open']);
     assertEqual(w.sm.getModuleState('a').title, 'open');
     await w.tab('a');

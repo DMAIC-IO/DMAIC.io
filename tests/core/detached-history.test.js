@@ -4,7 +4,8 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-utils.js';
 import {
-  beginDetachedGroup, detachedGroupStarted, endDetachedGroup, rememberDetachedWrite, startsFrom, takeDetachedSteps,
+  beginDetachedGroup, detachedGroupStarted, endDetachedGroup, rememberDetachedState, rememberDetachedWrite, startsFrom,
+  takeDetachedStates, takeDetachedSteps,
 } from '../../js/core/detached-history.js';
 
 const cmd = (n) => ({ type: 'c', n });
@@ -83,5 +84,36 @@ suite('detached history', () => {
     rememberDetachedWrite('i', null, a, [cmd(1)]);
     assertDeepEqual(takeDetachedSteps(a)?.undo, [[cmd(1)]]);
     assertEqual(takeDetachedSteps(null), null);
+  });
+
+  test('snapshot history: the states each step started from, handed out once', () => {
+    const [a, b, c] = [{}, {}, {}];
+    rememberDetachedState('i', a, b);
+    rememberDetachedState('i', b, c);
+    const chain = takeDetachedStates(c);
+    assertTrue(chain?.states[0] === a && chain.states[1] === b && chain.states.length === 2);
+    assertTrue(startsFrom(chain, a));
+    assertEqual(startsFrom(chain, b), false);
+    assertEqual(takeDetachedStates(c), null);
+  });
+
+  test('snapshot history: a group is one step, a write without a saved state before it none', () => {
+    const [a, b, c, d] = [{}, {}, {}, {}];
+    rememberDetachedState('i', null, a);
+    assertEqual(takeDetachedStates(a), null);
+    rememberDetachedState('i', a, b);
+    beginDetachedGroup('i');
+    try {
+      rememberDetachedState('i', b, c);
+      rememberDetachedState('i', c, d);
+      const states = takeDetachedStates(d)?.states ?? [];
+      assertTrue(states.length === 2 && states[0] === a && states[1] === b);
+    } finally { endDetachedGroup('i'); }
+  });
+
+  test('snapshot history: at most 50 states are kept', () => {
+    let state = {};
+    for (let i = 0; i < 60; i++) { const next = {}; rememberDetachedState('i', state, next); state = next; }
+    assertEqual(takeDetachedStates(state)?.states.length, 50);
   });
 });

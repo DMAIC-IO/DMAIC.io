@@ -231,6 +231,19 @@ suite('ModuleHistory — Umkehr-Kommandos', () => {
     assertEqual(h.canUndo, false);
   });
 
+  test('joinLast: the open step goes on with the last snapshot step', () => {
+    const h = new ModuleHistory();
+    h.reset('a');
+    h.record('b');
+    h.begin();
+    h.joinLast();
+    h.record('c');
+    h.end();
+    assertEqual(h.undo(), 'a');
+    assertEqual(h.canUndo, false);
+    assertEqual(h.redo(), 'c');
+  });
+
   test('joinLast without a step or without an open one changes nothing', () => {
     const h = new ModuleHistory();
     h.reset(null);

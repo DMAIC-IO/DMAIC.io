@@ -178,9 +178,9 @@ export class ModuleHistory {
     this._dirty = false;
   }
 
-  /** The open step goes on with the last inverse step instead of starting a new one. */
+  /** The open step goes on with the last step instead of starting a new one. */
   joinLast() {
-    if (this._open && typeof this._undo.at(-1) === 'object') this._dirty = true;
+    if (this._open && this._undo.length > 0) this._dirty = true;
   }
 
   /** Schließt den offenen Schritt; endet er auf dem Ausgangsstand, entsteht kein Eintrag. */

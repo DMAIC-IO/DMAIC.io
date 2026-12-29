@@ -21,7 +21,7 @@
  * bleibt dem Kern vorbehalten. `interact` schickt einen Stapel der
  * API an andere Instanzen; die Workspace bindet den Aufrufer.
  */
-import { rememberDetachedWrite } from './detached-history.js';
+import { rememberDetachedState, rememberDetachedWrite } from './detached-history.js';
 import { stripPaths } from './view-fields.js';
 
 /**
@@ -296,8 +296,10 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
     assertScope?.();
     stateManager.setModuleState(instanceId, model.toJSON());
     // For the undo history of the instance, once it is opened.
+    const now = stateManager.getModuleState(instanceId);
     const traced = model.$contentWrites - writes === covered;
-    rememberDetachedWrite(instanceId, saved, stateManager.getModuleState(instanceId), traced ? inverses : null);
+    if (m.snapshotHistory) rememberDetachedState(instanceId, saved, now);
+    else rememberDetachedWrite(instanceId, saved, now, traced ? inverses : null);
     return { mounted: false, result };
   }
 

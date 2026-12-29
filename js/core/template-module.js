@@ -5,7 +5,7 @@ import { getModuleHelp, hasModuleHelp } from './help-registry.js';
 import { getModuleReferences, hasModuleReferences } from './references-registry.js';
 import { initialModel, loadModel } from './initial-model.js';
 import { stateWithRowIds } from './dataset-ids.js';
-import { detachedGroupStarted, startsFrom, takeDetachedSteps } from './detached-history.js';
+import { detachedGroupStarted, startsFrom, takeDetachedStates, takeDetachedSteps } from './detached-history.js';
 import { ModuleHistory } from './module-history.js';
 import { trackFieldSteps } from './history-fields.js';
 import { schemaOf, checkParams, setModelName, setCommandObserver, replaceFields, runCommand, cloneJSON, setModelContext, activeContext, setHistoryMode, collectInverses, jsonWithoutTables, schemaHasTable, tableCellCount, reservedCommandParams, reservedParamText, asAutoWrite } from './model.js';
@@ -692,6 +692,8 @@ export function createModule(base) {
       }
       return model;
     },
+    /** Undo works on saved states, not on inverse commands (`core/instances.js` keeps those of a closed instance). */
+    snapshotHistory: Boolean(history) && !inverseHistory,
     /**
      * Der Lesezustand eines Models ohne Mount, gleich dem gemounteten `read()`:
      * Felder ohne Ansichtsfelder, die Ableitungen des Models, `asyncTasks` im Ruhezustand.
@@ -1484,8 +1486,18 @@ export function createModule(base) {
         if (remote || !startsFrom(this._detachedSteps, left.state)) this._resetHistory(model);
         this._adoptDetachedSteps();
         this._openedWith = null;
-      } else if (remote) this._resetHistory(model);
-      else this._recordHistory(model);
+        return;
+      }
+      if (remote) { this._resetHistory(model); return; }
+      // Every write is a step of its own; the last one leads to the current state.
+      const chain = takeDetachedStates(saved);
+      const states = startsFrom(chain, left.state) ? /** @type {any} */ (chain).states : [];
+      this._fieldSteps?.split();
+      for (const state of states.slice(1)) this._history.record(JSON.stringify(state));
+      this._recordHistory(model);
+      // An API run that has written already goes on in its own step.
+      this._joinDetached = states.length > 0 && JSON.stringify(states.at(-1)) !== JSON.stringify(saved)
+        && detachedGroupStarted(this._context.instanceId);
     },
 
     /** Take over the steps written while the instance was closed (`core/detached-history.js`). */

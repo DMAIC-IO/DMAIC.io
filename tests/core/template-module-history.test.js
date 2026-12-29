@@ -1065,6 +1065,53 @@ suite('createModule history — writes into a closed instance', () => {
     } finally { endDetachedGroup(id); }
   });
 
+  test('snapshot history: every write into the closed instance is a step of its own', async () => {
+    const m = await mount(true);
+    m.data().model.inc({}); await flush();
+    await detach(m.container);
+    await writeClosed(m, (model) => { model.name = 'one'; });
+    await writeClosed(m, (model) => { model.name = 'two'; });
+    await writeClosed(m, () => {});
+    await writeClosed(m, (model) => model.inc({}));
+    await attach(m.container);
+    const seen = () => [m.data().model.name, m.data().model.n];
+    assertDeepEqual(await undoAll(m.mod, seen), [['two', 1], ['one', 1], ['start', 1], ['start', 0]]);
+    assertTrue(m.mod.historyStep('redo'));
+    assertTrue(m.mod.historyStep('redo'));
+    assertDeepEqual(seen(), ['one', 1]);
+  });
+
+  test('snapshot history: after a remote state only what is known to lead back is a step', async () => {
+    const m = await mount(true);
+    m.data().model.inc({}); await flush();
+    await detach(m.container);
+    await writeClosed(m, (model) => { model.name = 'one'; });
+    stored[m.context.instanceId] = { name: 'remote', n: 7 };
+    try { m.mod.applyRemoteState(stored[m.context.instanceId]); } catch { /* the workspace ignores it, too */ }
+    await attach(m.container);
+    assertEqual(m.mod.historyCan('undo'), false);
+  });
+
+  test('snapshot history: a run that starts while the instance is closed and ends while it is open is one step', async () => {
+    const m = await mount(true);
+    const id = m.context.instanceId;
+    try {
+      m.data().model.inc({}); await flush();
+      await detach(m.container);
+      await writeClosed(m, (model) => { model.name = 'before'; });
+      beginDetachedGroup(id);
+      await writeClosed(m, () => {});
+      await writeClosed(m, (model) => { model.name = 'run 1'; });
+      await writeClosed(m, (model) => { model.name = 'run 2'; });
+      await attach(m.container);
+      m.mod.historyBegin();
+      m.data().model.inc({}); await flush();
+      endDetachedGroup(id);
+      m.mod.historyEnd();
+      assertDeepEqual(await undoAll(m.mod, () => [m.data().model.name, m.data().model.n]), [['before', 1], ['start', 1], ['start', 0]]);
+    } finally { endDetachedGroup(id); }
+  });
+
   test('snapshot history: a write before the first opening is the starting point, as before', async () => {
     const m = await mount(true, { beforeOpen: (closed) => writeClosed(closed, (model) => model.inc({})) });
     assertEqual(m.data().model.n, 1);
