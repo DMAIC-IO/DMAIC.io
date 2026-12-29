@@ -87,15 +87,22 @@ export async function waitForOfflineWorker(registration) {
  * Ask the active worker about its offline files or start the full download.
  * @param {ServiceWorker} worker
  * @param {'offline-status'|'offline-download'} command
+ * @param {(percent: number) => void} [onProgress]
  * @returns {Promise<boolean>}
  */
-export async function requestOfflineFiles(worker, command) {
+export async function requestOfflineFiles(worker, command, onProgress) {
   const { port1, port2 } = new MessageChannel();
   let timeout;
   try {
     return await new Promise((resolve) => {
       timeout = setTimeout(() => resolve(false), command === 'offline-status' ? 5000 : 300000);
-      port1.onmessage = (event) => resolve(event.data?.ready === true);
+      port1.onmessage = ({ data }) => {
+        if (Number.isInteger(data?.progress) && data.progress >= 0 && data.progress <= 100) {
+          onProgress?.(data.progress);
+        } else {
+          resolve(data?.ready === true);
+        }
+      };
       worker.postMessage(command, [port2]);
     });
   } catch {

@@ -80,6 +80,8 @@
       "start": "Make available offline",
       "startTab": "Preload for this tab",
       "downloading": "Downloading for offline use …",
+      "progressPending": "Offline download",
+      "progress": "Offline {percent}%",
       "ready": "Available offline",
       "tabReady": "Preloaded for this tab",
       "retry": "Retry offline download",

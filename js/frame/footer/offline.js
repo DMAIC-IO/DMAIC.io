@@ -13,21 +13,35 @@ export async function initOfflineFooter({ i18n, eventBus, registration, prepareT
   const button = /** @type {HTMLButtonElement|null} */ (document.getElementById('footer-offline'));
   const status = document.getElementById('footer-offline-status');
   const controls = document.getElementById('footer-offline-controls');
-  if (!button || !status || !controls) return;
+  const progress = /** @type {HTMLProgressElement|null} */ (document.getElementById('footer-offline-progress'));
+  if (!button || !status || !controls || !progress) return;
   controls.hidden = false;
 
   const workerRegistration = await registration;
   await waitForOfflineWorker(workerRegistration);
   let worker = null;
   let state = 'checking';
+  let percent = null;
 
   const canDownload = () => ['start', 'startTab', 'retry'].includes(state);
+  const renderLabel = () => {
+    if (state !== 'downloading') {
+      button.textContent = i18n.t(`footer.offline.${state}`);
+      return;
+    }
+    button.textContent = percent === null
+      ? i18n.t('footer.offline.progressPending')
+      : i18n.t('footer.offline.progress', { percent });
+  };
   const render = () => {
     const actionable = canDownload();
     button.hidden = state === 'checking';
     button.tabIndex = actionable ? 0 : -1;
     button.setAttribute('aria-disabled', String(!actionable));
-    if (!button.hidden) button.textContent = i18n.t(`footer.offline.${state}`);
+    if (!button.hidden) renderLabel();
+    progress.hidden = state !== 'downloading';
+    if (percent === null) progress.removeAttribute('value');
+    else progress.value = percent;
     status.textContent = state === 'retry' ? i18n.t('footer.offline.failed')
       : actionable || state === 'checking' ? '' : i18n.t(`footer.offline.${state}`);
   };
@@ -48,10 +62,16 @@ export async function initOfflineFooter({ i18n, eventBus, registration, prepareT
     if (!canDownload()) return;
     const current = worker;
     state = 'downloading';
+    percent = null;
     render();
     try {
       if (current) {
-        const ready = await requestOfflineFiles(current, 'offline-download');
+        const ready = await requestOfflineFiles(current, 'offline-download', (value) => {
+          if (worker !== current || state !== 'downloading') return;
+          percent = value;
+          progress.value = value;
+          renderLabel();
+        });
         if (worker !== current) return;
         state = ready ? 'ready' : 'retry';
       } else {

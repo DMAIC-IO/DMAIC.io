@@ -17,6 +17,8 @@ const OFFLINE_READY = new URL('.offline-ready', SCOPE).href;
 const NETWORK_TIMEOUT_MS = 3000;
 const DOWNLOAD_CONCURRENCY = 4;
 let download = null;
+let downloadProgress = null;
+const downloadPorts = new Set();
 
 function fetchDownload(url, timeoutMs = 15000) {
   const request = new Request(url, { cache: 'reload', priority: 'low' });
@@ -25,27 +27,52 @@ function fetchDownload(url, timeoutMs = 15000) {
   });
 }
 
-async function cacheFiles(cache, urls) {
+async function cacheFiles(cache, urls, onCached = undefined) {
   await runLimited(urls, DOWNLOAD_CONCURRENCY, async (url) => {
-    if (await cache.match(url, { ignoreVary: true })) return;
-    await cache.put(url, await fetchDownload(url));
+    if (!(await cache.match(url, { ignoreVary: true }))) await cache.put(url, await fetchDownload(url));
+    onCached?.();
   });
 }
 
-async function downloadOfflineFiles(cache) {
+async function downloadOfflineFiles(cache, onProgress = undefined) {
   const cached = new Set((await cache.keys()).map((request) => request.url));
-  const missing = [...PACKED_DATA].filter((url) => !cached.has(new URL(url, SCOPE).href));
+  const remaining = OFFLINE_FILES.filter((url) => !cached.has(new URL(url, SCOPE).href));
+  let completed = OFFLINE_FILES.length - remaining.length;
+  const report = () => onProgress?.(Math.min(99, Math.floor(completed * 100 / Math.max(1, OFFLINE_FILES.length))));
+  const onCached = () => { completed++; report(); };
+  report();
+  const missing = remaining.filter((url) => PACKED_DATA.has(url));
   if (missing.length) {
     const data = await (await fetchDownload(DATA_PACK, 120000)).json();
-    await runLimited(missing, DOWNLOAD_CONCURRENCY, (url) => {
+    await runLimited(missing, DOWNLOAD_CONCURRENCY, async (url) => {
       if (typeof data?.[url] !== 'string') throw new Error(`Missing offline data: ${url}`);
-      return cache.put(url, new Response(data[url], {
+      await cache.put(url, new Response(data[url], {
         headers: { 'Content-Type': 'application/json; charset=utf-8' },
       }));
+      onCached();
     });
   }
-  await cacheFiles(cache, OFFLINE_FILES.filter((url) => !PACKED_DATA.has(url)));
+  await cacheFiles(cache, remaining.filter((url) => !PACKED_DATA.has(url)), onCached);
   await cache.put(OFFLINE_READY, new Response(null));
+  onProgress?.(100);
+}
+
+async function requestDownload(cache, port) {
+  downloadPorts.add(port);
+  if (downloadProgress !== null) port.postMessage({ progress: downloadProgress });
+  download ??= downloadOfflineFiles(cache, (progress) => {
+    if (progress === downloadProgress) return;
+    downloadProgress = progress;
+    for (const listener of downloadPorts) listener.postMessage({ progress });
+  }).finally(() => {
+    download = null;
+    downloadProgress = null;
+  });
+  try {
+    await download;
+  } finally {
+    downloadPorts.delete(port);
+  }
 }
 
 async function findPreviousOfflineCache() {
@@ -88,8 +115,7 @@ self.addEventListener('message', (event) => {
     try {
       const cache = await caches.open(CACHE);
       if (event.data === 'offline-download' && !(await cache.match(OFFLINE_READY))) {
-        download ??= downloadOfflineFiles(cache).finally(() => { download = null; });
-        await download;
+        await requestDownload(cache, port);
       }
       port.postMessage({ ready: Boolean(await cache.match(OFFLINE_READY)) });
     } catch {

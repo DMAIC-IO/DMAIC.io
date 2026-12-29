@@ -80,6 +80,8 @@
       "start": "Offline verfügbar machen",
       "startTab": "Für diesen Tab vorladen",
       "downloading": "Offline-Download läuft …",
+      "progressPending": "Offline-Download",
+      "progress": "Offline {percent} %",
       "ready": "Offline verfügbar",
       "tabReady": "Für diesen Tab vorgeladen",
       "retry": "Offline-Download erneut versuchen",

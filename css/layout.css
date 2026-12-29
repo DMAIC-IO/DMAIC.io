@@ -2850,6 +2850,14 @@ body.training-area-open .dmaic-tiles {
   white-space: nowrap;
 }
 
+.app-footer__offline-progress {
+  inline-size: 4.5rem;
+  block-size: 0.5rem;
+  margin-inline-end: var(--spacing-2xs);
+  vertical-align: middle;
+  accent-color: var(--color-accent);
+}
+
 .app-footer__action {
   background: none;
   border: none;
