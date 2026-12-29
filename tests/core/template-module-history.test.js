@@ -12,6 +12,7 @@ import { beginDetachedGroup, endDetachedGroup } from '../../js/core/detached-his
 import { createInstances } from '../../js/core/instances.js';
 import { Workspace } from '../../js/ui/workspace.js';
 import { makeRevisionedInstances } from '../helpers/instances-setup.js';
+import { uid } from '../../js/core/uid.js';
 
 /** A Model of its own per module: `createModule` names the Model after the module id. */
 const own = (M) => class extends M {};
@@ -105,6 +106,36 @@ async function mount(history, { Model = Doc, html = '<input class="f" x-model="m
 }
 
 suite('workspace model ownership', () => {
+  test('a Merge receipt keeps a mounted input that its persist watch has yet to flush', async () => {
+    let fixture;
+    const { data, context } = await mount(true, { beforeOpen: async ({ mod, context }) => {
+      fixture = await makeRevisionedInstances({ module: mod, moduleId: mod.Model.moduleName,
+        states: { d1: new mod.Model().toJSON() } });
+      context.instanceId = 'd1';
+      context.stateManager = fixture.stateManager;
+      context.eventBus = fixture.bus;
+      context.modelRecord = await fixture.instances.ensureModel('d1');
+    } });
+    const { stateManager, adapter, instances, projectId, incarnation } = fixture;
+    stateManager._scheduleFlush = () => {};
+    data().model.n = 1;
+    await flush();
+    const intent = stateManager.getInteractiveIntent(projectId, 'd1');
+    const after = { ...intent.local, name: 'merge result' };
+    const receipt = await adapter.commitProject({ projectId, incarnation, operationId: uid(),
+      instances: [{ instanceId: 'd1', expectedRevision: intent.base.revision, value: after }] });
+    assertEqual(receipt.status, 'committed');
+    data().model.n = 2;
+    assertEqual(stateManager.getModuleState('d1').n, 1, 'the new mounted input is still pending');
+    assertEqual(instances.publishCommitted({ ...intent, intent, record: context.modelRecord, epoch: context.modelRecord.epoch,
+      before: intent.base.value, after, beforeRevision: intent.base.revision, revision: receipt.instanceRevisions.get('d1'),
+      history: { kind: 'snapshot' } }), true);
+    assertEqual(data().model.n, 2);
+    assertEqual(stateManager.getModuleState('d1').n, 2);
+    assertEqual(stateManager.getConfirmedInstance('d1').value.name, 'merge result');
+    assertEqual(stateManager.getInteractiveIntent(projectId, 'd1').local.n, 2);
+  });
+
   test('the mounted controls follow the offline cursor until the Store confirms it', async () => {
     let fixture;
     const { mod, data, context } = await mount(true, { beforeOpen: async ({ mod, context }) => {

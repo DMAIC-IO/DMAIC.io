@@ -717,4 +717,132 @@ suite('StateManager — conditional History', () => {
     assertEqual(await fx.step('redo'), true);
     assertEqual((await fx.stored()).value.n, 2);
   });
+
+  test('an unreadable conflict refresh exposes a provisional Undo and keeps the original request', async () => {
+    const fx = await historyFixture();
+    await fx.edit(model => { model.n = 2; });
+    await fx.sm.flushNow();
+    const base = await fx.stored();
+    await commitRemote(fx.second, fx.projectId, fx.instanceId, { ...base.value, n: 9 });
+    const originalRead = fx.adapter.readRevisionedProject.bind(fx.adapter);
+    fx.adapter.readRevisionedProject = async (...args) => {
+      fx.adapter.readRevisionedProject = originalRead;
+      throw new Error('conflict refresh unavailable');
+    };
+    const requests = [];
+    const commit = fx.adapter.commitProject.bind(fx.adapter);
+    fx.adapter.commitProject = async (request, guard) => {
+      requests.push(request.operationId);
+      return commit(request, guard);
+    };
+    const lookups = [];
+    const receipt = fx.adapter.readCommitOutcome.bind(fx.adapter);
+    fx.adapter.readCommitOutcome = async (...args) => {
+      lookups.push(args[2]);
+      if (lookups.length === 1) return undefined;
+      if (lookups.length === 2) throw new Error('receipt lookup unavailable');
+      return receipt(...args);
+    };
+    const observed = [];
+    fx.sm.setProjectMerge({ onStoreChange: async () => {}, resolveInteractive: async intent => { observed.push(intent); } });
+    assertEqual(await fx.step('undo'), true);
+    assertEqual(fx.record.model.n, 1);
+    assertEqual(fx.record.history.canRedo, false);
+    assertEqual(fx.record.draftHistory.canRedo, true);
+    await fx.sm.flushNow();
+    assertEqual(requests.length, 1, 'an unavailable receipt leaves the original request pending');
+    assertEqual(fx.record.model.n, 1);
+    await fx.sm.flushNow();
+    assertEqual(requests.length, 1, 'a receipt read failure also keeps the request pending');
+    await fx.sm.flushNow();
+    assertDeepEqual(requests, [requests[0], requests[0]]);
+    assertDeepEqual(lookups, [requests[0], requests[0], requests[0]]);
+    assertEqual(observed.length, 1);
+    assertDeepEqual(observed[0].base, base);
+    assertEqual(observed[0].local.n, 1);
+    assertEqual((await fx.stored()).value.n, 9);
+  });
+
+  test('an unreadable refresh after a Store notice waits for the exact committed receipt', async () => {
+    const fx = await historyFixture();
+    await fx.edit(model => { model.n = 2; });
+    await fx.sm.flushNow();
+    const originalRead = fx.adapter.readRevisionedProject.bind(fx.adapter);
+    const requests = [];
+    const commit = fx.adapter.commitProject.bind(fx.adapter);
+    fx.adapter.commitProject = async (request, guard) => {
+      requests.push(request.operationId);
+      const outcome = await commit(request, guard);
+      await fx.sm.synchronizeAgentProject(fx.projectId, [fx.instanceId], () => {});
+      fx.adapter.readRevisionedProject = async () => {
+        fx.adapter.readRevisionedProject = originalRead;
+        throw new Error('post-notice refresh unavailable');
+      };
+      return outcome;
+    };
+    assertEqual(await fx.step('undo'), true);
+    assertEqual(fx.record.history.canRedo, false);
+    assertEqual(fx.record.draftHistory.canRedo, true);
+    await fx.sm.flushNow();
+    assertEqual(requests.length, 1, 'the Store receipt already confirmed the original operation');
+    assertEqual(fx.record.draftHistory, undefined);
+    assertEqual(fx.record.history.canRedo, true);
+  });
+
+  test('an explicit Redo on a contested offline cursor offers its latest local state to Merge', async () => {
+    const fx = await historyFixture();
+    await fx.edit(model => { model.n = 2; });
+    await fx.sm.flushNow();
+    const base = await fx.stored();
+    fx.disconnect(true);
+    assertEqual(await fx.step('undo'), true);
+    await commitRemote(fx.second, fx.projectId, fx.instanceId, { ...base.value, n: 9 });
+    const observed = [];
+    fx.sm.setProjectMerge({ onStoreChange: async () => {}, resolveInteractive: async intent => { observed.push(intent); } });
+    fx.disconnect(false);
+    await fx.sm.retrySaving();
+    assertEqual(observed.length, 1);
+    assertEqual(observed[0].kind, 'undo');
+    await fx.sm.flushAgentDraft(fx.instanceId);
+    assertEqual(observed.length, 1, 'an agent flush does not re-open Merge');
+    assertEqual(await fx.step('redo'), true);
+    assertEqual(observed.length, 2);
+    assertDeepEqual(observed[1].base, base);
+    assertEqual(observed[1].kind, 'redo');
+    assertEqual(observed[1].local.n, 2);
+    assertEqual(fx.record.model.n, 2);
+    assertEqual(fx.record.draftHistory.canRedo, false);
+    assertEqual(fx.record.history.canRedo, false);
+    assertEqual((await fx.stored()).value.n, 9);
+  });
+
+  test('an Undo contested in a noninteractive drain remains available for an interactive handoff', async () => {
+    const fx = await historyFixture();
+    await fx.edit(model => { model.n = 2; });
+    await fx.sm.flushNow();
+    const base = await fx.stored();
+    await commitRemote(fx.second, fx.projectId, fx.instanceId, { ...base.value, n: 9 });
+    const observed = [];
+    fx.sm.setProjectMerge({ onStoreChange: async () => {}, resolveInteractive: async intent => { observed.push(intent); } });
+    const stage = fx.sm.stageHistoryStep.bind(fx.sm);
+    fx.sm.stageHistoryStep = (...args) => {
+      // Join the existing noninteractive drain while it is awaiting schemas.
+      void fx.sm._revisioned.flush(false);
+      return stage(...args);
+    };
+    assertEqual(await fx.step('undo'), false);
+    assertEqual(observed.length, 0, 'the noninteractive drain stays silent');
+    assertEqual(fx.record.model.n, 9);
+    assertEqual(fx.record.history.canRedo, false);
+    const pending = fx.sm.getInteractiveIntent(fx.projectId, fx.instanceId);
+    assertEqual(pending.kind, 'undo');
+    assertDeepEqual(pending.base, base);
+    assertEqual(pending.local.n, 1);
+    await fx.sm.flushAgentDraft(fx.instanceId);
+    assertEqual(observed.length, 0);
+    await fx.sm.flushNow();
+    assertDeepEqual(observed, [pending]);
+    await fx.sm.flushNow();
+    assertEqual(observed.length, 1, 'the deferred intent is handed off once');
+  });
 });

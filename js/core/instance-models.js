@@ -275,6 +275,11 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
         || record.incarnation !== change.incarnation || record.epoch !== change.epoch) return false;
     if (typeof revision !== 'string' || (beforeRevision !== null && typeof beforeRevision !== 'string')
         || typeof stateManager.getConfirmedInstance !== 'function') return false;
+    const capture = change.intent && record.captureHistoryInput;
+    if (capture) {
+      stateManager.captureAgentDraft(capture);
+      if (get(id) !== record || record.captureHistoryInput !== capture || publishing.has(id)) return false;
+    }
     const confirmed = stateManager.getConfirmedInstance(id);
     const publish = (value) => {
       publishing.add(id);

@@ -241,7 +241,11 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
         applied = true;
         return true;
       };
-      if (offline) return expose(() => stateManager.stageLocalHistory(intent));
+      if (offline) {
+        const shown = expose(() => stateManager.stageLocalHistory(intent));
+        if (shown && draft?.contested && inScope()) await stateManager.resolveHistoryConflict(intent);
+        return shown;
+      }
       if (draft?.contested) {
         await stateManager.resolveHistoryConflict(intent);
         return false;
