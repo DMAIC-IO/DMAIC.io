@@ -230,6 +230,32 @@ suite('kano: Viewmodel im Browser', () => {
     assertEqual(mod.historyCan('undo'), false, 'ein Schritt');
   });
 
+  test('applySync right after the view is built waits for the trees instead of refusing', async () => {
+    const w = world({ t1: treeOf('Lieferung', [['n1', 'Schnell'], ['n2', 'Günstig']]) });
+    let open;
+    const gate = new Promise((r) => { open = r; });
+    const { read } = w.instances;
+    w.instances.read = async (id, opts) => { await gate; return read(id, opts); };
+    const h = await mount({ ...V, source: { instanceId: 't1', level: 'need' } }, { w });
+    const vm = h.vm();
+    assertEqual(vm.state.trees.length, 0, 'the trees are still being read');
+    const run = vm._asyncTaskHost.start('applySync', {});
+    // A change elsewhere starts a second read meanwhile.
+    w.bus.emit('module:added', { instanceId: 'x', moduleId: 'todo' });
+    open();
+    assertDeepEqual(await run, { status: 'done', value: 2 });
+    assertDeepEqual(vm.model.items.map((i) => i.label), ['Schnell', 'Günstig']);
+  });
+
+  test('applySync right after the view is built still refuses with the reason once the trees are read', async () => {
+    const h = await mount(null, { w: world({}) });
+    const vm = h.vm();
+    const out = await vm._asyncTaskHost.start('applySync', {});
+    assertTrue(out.status === 'rejected' || out.status === 'failed', out.status);
+    assertEqual(out.reason ?? out.error.message, tr('sourceNone'));
+    assertEqual(vm.model.items.length, 0);
+  });
+
   test('Baum ändert sich: data:changed zieht Status nach, module:removed zeigt Hinweis und sourceHint', async () => {
     const w = world({ t1: treeOf('Lieferung', [['n1', 'Schnell'], ['n2', 'Günstig']]) });
     const h = await mount(filled(), { w });
