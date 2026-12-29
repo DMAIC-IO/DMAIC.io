@@ -44,8 +44,8 @@ export function validateCandidate(Model, value, context) {
   let normalized;
   try {
     normalized = Model.fromJSON(value, { context, repair: false }).toJSON();
-  } catch (error) {
-    if (!(error instanceof Error)) error = new Error(String(error));
+  } catch (thrown) {
+    const error = thrown instanceof Error ? thrown : new Error(String(thrown));
     const { invariant, param } = /** @type {Error & {invariant?:string, param?:string}} */ (error);
     if (invariant && Object.hasOwn(invariants, invariant)) {
       const paths = invariants[invariant].fields.filter(name => Object.hasOwn(fields, name)).map(name => [name]);
