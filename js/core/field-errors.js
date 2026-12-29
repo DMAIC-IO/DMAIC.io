@@ -2,7 +2,9 @@
  * D.Mike — letzte Ablehnung je x-field (field-errors.js)
  *
  * Speicher hinter `fieldError(path)` einer Komponente der neuen Form. Schlüssel
- * ist der Ausdruck des `x-field` (`model.lsl`). Ein Eintrag merkt sich die
+ * ist der konkrete Modelpfad bei dynamischen Bindungen, sonst der Ausdruck des
+ * `x-field` (`model.lsl`). Eine dynamische Bindung kann beim Abbau ihren
+ * Eintrag über ihren Besitzer-Token löschen. Ein Eintrag merkt sich die
  * Werte seiner Wurzelfelder (Feldregel: das Feld selbst; Invariante: deren
  * Felder). Sobald einer davon abweicht — gleich über welchen Weg —, ist der
  * Eintrag gelöscht, nicht nur verborgen: die Rückkehr zum gemerkten Wert bringt
@@ -11,8 +13,8 @@
  */
 
 /**
- * @typedef {{ set: (path: string, entry: { message: string, model: object, fields: string[] }) => void,
- *   clear: (path: string) => void, message: (path: string) => string, dispose: () => void }} FieldErrors
+ * @typedef {{ set: (path: string, entry: { message: string, model: object, fields: string[] }, owner?: symbol) => void,
+ *   clear: (path: string, owner?: symbol) => void, message: (path: string) => string, dispose: () => void }} FieldErrors
  */
 
 /**
@@ -21,7 +23,7 @@
  * @returns {FieldErrors}
  */
 export function createFieldErrors(Alpine) {
-  /** @type {Map<string, { message: string, model: object, fields: string[], values: any[], watch: any }>} */
+  /** @type {Map<string, { message: string, model: object, fields: string[], values: any[], watch: any, owner?: symbol }>} */
   const entries = new Map();
   // Nur der Zähler je Pfad ist reaktiv: das Model bleibt so, wie es übergeben wurde.
   const version = Alpine.reactive({});
@@ -35,9 +37,9 @@ export function createFieldErrors(Alpine) {
     return true;
   };
   return {
-    set(path, { message, model, fields }) {
+    set(path, { message, model, fields }, owner) {
       drop(path);
-      const entry = { message, model, fields: [...fields], values: fields.map((f) => model[f]), watch: null };
+      const entry = { message, model, fields: [...fields], values: fields.map((f) => model[f]), watch: null, owner };
       entries.set(path, entry);
       // Der Effekt liest die Wurzelfelder und löscht beim ersten Abweichen.
       // Er läuft sofort einmal (ohne Abweichung), danach über Alpines Scheduler.
@@ -47,7 +49,8 @@ export function createFieldErrors(Alpine) {
       });
       bump(path);
     },
-    clear(path) {
+    clear(path, owner) {
+      if (owner !== undefined && entries.get(path)?.owner !== owner) return;
       if (drop(path)) bump(path);
     },
     message(path) {

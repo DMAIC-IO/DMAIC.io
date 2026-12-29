@@ -180,6 +180,7 @@ export function registerFieldDirective(Alpine, { i18n, widgets }) {
 
     // Die letzte Ablehnung für `fieldError(path)` der Komponente; beim Tippen entsteht keine.
     const rejectionPath = ch.errorPath ?? expression;
+    const rejectionOwner = ch.errorPath ? Symbol() : undefined;
     const fieldErrors = () => data._ui?.fieldErrors;
     // Die Markierung lebt so lange wie die Meldung: fällt sie weg, weil ein
     // Invariantenpartner den Wert gültig gemacht hat, fällt auch die Markierung.
@@ -219,7 +220,7 @@ export function registerFieldDirective(Alpine, { i18n, widgets }) {
           message: ch.rejected.message,
           model: ch.kind === 'state' ? data.state : data.model,
           fields: ch.rejected.fields,
-        });
+        }, rejectionOwner);
       }
     };
     const onInput = () => { mergeDraft = null; commit(true); };
@@ -304,7 +305,7 @@ export function registerFieldDirective(Alpine, { i18n, widgets }) {
       if (live) el.removeEventListener('input', onInput);
       if (live) el.removeEventListener('blur', onBlur);
       el.removeEventListener('change', onChange);
-      if (ch.errorPath) fieldErrors()?.clear(ch.errorPath);
+      if (rejectionOwner) fieldErrors()?.clear(rejectionPath, rejectionOwner);
     });
   });
 

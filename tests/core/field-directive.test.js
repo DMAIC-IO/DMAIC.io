@@ -357,6 +357,25 @@ suite('x-field — dynamic object keys', () => {
     } finally { host.remove(); }
   });
 
+  test('teardown leaves the newest rejection from another input at the same concrete path', async () => {
+    const { host, inputs: [first, second, third], fieldErrors } = await mountDynamic([
+      dynamicPath, 'model.params.wide[p.id]', 'model.params.wide[p.id]',
+    ]);
+    try {
+      const path = 'model.params.wide.p';
+      change(second, '2');
+      change(third, '3');
+      const message = fieldErrors.message(path);
+      assertTrue(message.includes('common.inputRejected'));
+      Alpine.destroyTree(first);
+      assertEqual(fieldErrors.message(path), message);
+      Alpine.destroyTree(second);
+      assertEqual(fieldErrors.message(path), message);
+      Alpine.destroyTree(third);
+      assertEqual(fieldErrors.message(path), '');
+    } finally { host.remove(); }
+  });
+
   test('stores and clears rejection under the concrete field path', async () => {
     const { host, inputs: [wide, narrow], fieldErrors } = await mountDynamic([
       dynamicPath, 'model.params.narrow[p.id]',
