@@ -102,6 +102,144 @@ suite('project merge dialog', () => {
     } finally { wiring.dispose(); }
   });
 
+  async function setupComparison(moduleId, paths, deps = {}) {
+    await inlineTileTemplate(DIALOG_TEMPLATE);
+    const i18n = deps.i18n ?? { t: (key, params) => Object.values(params ?? {}).join(' ') || key, getLanguage: () => 'en' };
+    const dialog = createDialogService({ i18n });
+    const eventBus = new EventBus();
+    const conflicts = paths.map(({ path, base, local, remote }, index) => ({
+      id: String(index), paths: [path], base, local, remote,
+    }));
+    const stand = side => {
+      const result = {};
+      for (const { paths: [path], ...unit } of conflicts) {
+        const parent = path.slice(0, -1).reduce((object, key) => (object[key] ??= {}), result);
+        parent[path.at(-1)] = unit[side];
+      }
+      return result;
+    };
+    const entry = {
+      moduleId, intent: { base: { value: stand('base') }, local: stand('local') },
+      remote: { value: stand('remote') }, choices: new Map(),
+      result: { value: stand('remote'), conflicts, changes: [] },
+    };
+    const merge = {
+      getConflict: () => ({ canConfirm: false, entries: new Map([['instance', entry]]) }),
+      choose(_id, _entry, unit) {
+        entry.choices.set(unit, 'local');
+        entry.result.value = stand('local');
+        eventBus.emit('project:conflict', { projectId: 'p' });
+      },
+    };
+    const wiring = connectProjectMergeDialog({
+      merge, stateManager: { getActiveProjectId: () => 'p', ...deps.stateManager }, eventBus, dialog, i18n, notify,
+    });
+    const panel = document.querySelector('[data-ref="project-merge"]');
+    const find = (ref, index = 0) => panel.querySelectorAll(`[data-ref="${ref}"]`)[index];
+    return { wiring, panel, find, refresh: () => eventBus.emit('project:conflict', { projectId: 'p' }) };
+  }
+
+  test('previews the same divergent worksheet cell and formula in both versions', async () => {
+    const sheet = (cells, formula) => ({
+      id: 'sheet_7', name: 'Measurements', columns: [{ id: 'length', name: 'Length' }],
+      data: { rowCount: cells.length, columns: [cells] }, formulas: { length: { 1: formula } },
+    });
+    const fx = await setupComparison('worksheet', [{
+      path: ['sheets'],
+      base: [sheet(['old first', 'old second'], '=1')],
+      local: [sheet(['shared first', 'local second'], '=2')],
+      remote: [sheet(['shared first', 'saved second'], '=3')],
+    }]);
+    try {
+      for (const [side, text, formula] of [
+        ['local', 'local second', '=2'], ['remote', 'saved second', '=3'], ['result', 'saved second', '=3'],
+      ]) {
+        const preview = fx.find(`merge-${side}`).textContent;
+        assertEqual(preview.includes(text), true);
+        assertEqual(preview.includes(formula), true);
+        assertEqual(preview.includes('shared first'), false);
+      }
+    } finally { fx.wiring.dispose(); }
+  });
+
+  test('shows the changed property of a same-named list entry as text', async () => {
+    const list = threshold => [{ name: 'Reading', settings: { threshold, untouched: 'not part of conflict' } }];
+    const fx = await setupComparison('fixture', [{
+      path: ['readings'], base: list('old'), local: list('<b>own</b>'), remote: list('saved'),
+    }]);
+    try {
+      assertEqual(fx.find('merge-local').textContent.includes('<b>own</b>'), true);
+      assertEqual(fx.find('merge-remote').textContent.includes('saved'), true);
+      assertEqual(fx.find('merge-local').textContent.includes('Reading'), true);
+      assertEqual(fx.find('merge-local').textContent.includes('not part of conflict'), false);
+      assertEqual(fx.find('merge-local').querySelector('b'), null);
+    } finally { fx.wiring.dispose(); }
+  });
+
+  test('uses the localized label for each nested project charter date', async () => {
+    for (const [language, expected] of [['de', 'Projektstart / Geplantes Ende'], ['en', 'Project start / Planned end']]) {
+      const file = new URL(`../../js/modules/project-charter/resources/i18n/ui.${language}.json`, import.meta.url);
+      const translations = await (await fetch(file)).json();
+      const keyOf = key => key.replace('modules.project-charter.', '');
+      const i18n = { t: key => translations[keyOf(key)] ?? key,
+        exists: key => Object.hasOwn(translations, keyOf(key)), getLanguage: () => language };
+      const fx = await setupComparison('project-charter', ['startDate', 'endDate'].map(field => ({
+        path: ['header', field], base: '', local: '2027-01-02', remote: '2027-01-03',
+      })), { i18n });
+      try {
+        assertEqual([...fx.panel.querySelectorAll('th[scope="rowgroup"]')].map(node => node.textContent).join(' / '),
+          expected);
+      } finally { fx.wiring.dispose(); }
+    }
+  });
+
+  test('preserves scroll position and keeps the selected unit visible across renders', async () => {
+    const style = document.createElement('style');
+    style.textContent = '.project-merge__comparison { height: 190px; overflow: auto; } .project-merge__table td { height: 36px; }';
+    document.head.append(style);
+    const fx = await setupComparison('fixture', Array.from({ length: 20 }, (_, n) => ({
+      path: [`field${n}`], base: 'base', local: 'local', remote: 'remote',
+    })));
+    try {
+      fx.find('merge-use-local', 14).focus();
+      const groups = () => fx.panel.querySelector('.project-merge__comparison');
+      const scroll = groups().scrollTop;
+      assertEqual(scroll > 0, true);
+      fx.find('merge-use-local', 14).click();
+      assertEqual(groups().scrollTop, scroll);
+      assertEqual(document.activeElement, fx.find('merge-use-local', 14));
+      fx.refresh();
+      assertEqual(groups().scrollTop, scroll);
+      const viewport = groups().getBoundingClientRect();
+      const target = document.activeElement.getBoundingClientRect();
+      assertEqual(target.top >= viewport.top && target.bottom <= viewport.bottom, true);
+    } finally { fx.wiring.dispose(); style.remove(); }
+  });
+
+  test('announces export success, incomplete backup and failure inside the modal', async () => {
+    let outcome = 'success';
+    const originalClick = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = () => {};
+    const fx = await setupComparison('fixture', [], { stateManager: {
+      async exportAllJSON() { if (outcome === 'failure') throw new Error('test export failure'); return '{}'; },
+      isExportIncomplete: () => outcome === 'incomplete',
+    } });
+    try {
+      for (const [next, message] of [
+        ['success', 'app.projectMerge.exported'], ['incomplete', 'app.storage.exportIncomplete'], ['failure', 'common.exportFailed'],
+      ]) {
+        outcome = next;
+        fx.find('merge-export').click();
+        await Promise.resolve();
+        const status = fx.find('merge-export-status');
+        assertEqual(status?.textContent, message);
+        assertEqual(status.getAttribute('role'), 'status');
+        fx.refresh();
+        assertEqual(fx.find('merge-export-status'), status);
+      }
+    } finally { fx.wiring.dispose(); HTMLAnchorElement.prototype.click = originalClick; }
+  });
+
   test('opens immediately, previews the choice and pauses until reopened', async () => {
     await inlineTileTemplate(DIALOG_TEMPLATE);
     const i18n = { t: key => key, getLanguage: () => 'en' };

@@ -21,6 +21,60 @@ function atPath(value, path) {
   }, value);
 }
 
+/** First differing leaf at the same position in both versions. */
+function differingPath(local, remote, path = []) {
+  if (local === remote) return null;
+  if (!local || !remote || typeof local !== 'object' || typeof remote !== 'object'
+      || Array.isArray(local) !== Array.isArray(remote)) return path;
+  for (const key of new Set([...Object.keys(local), ...Object.keys(remote)])) {
+    if (key === 'id') continue;
+    const difference = differingPath(local[key], remote[key], [...path, key]);
+    if (difference) return difference;
+  }
+  return null;
+}
+
+function sheetDifference(local, remote) {
+  const localColumns = local?.data?.columns ?? [];
+  const remoteColumns = remote?.data?.columns ?? [];
+  let cell = null;
+  for (let column = 0; column < Math.max(localColumns.length, remoteColumns.length) && !cell; column++) {
+    const own = localColumns[column] ?? [];
+    const saved = remoteColumns[column] ?? [];
+    for (let row = 0; row < Math.max(own.length, saved.length); row++) {
+      if (own[row] !== saved[row]) { cell = { column, row }; break; }
+    }
+  }
+  let formula = null;
+  for (const id of new Set([...Object.keys(local?.formulas ?? {}), ...Object.keys(remote?.formulas ?? {})])) {
+    const own = local?.formulas?.[id] ?? {};
+    const saved = remote?.formulas?.[id] ?? {};
+    const row = Object.keys({ ...own, ...saved }).find(key => own[key] !== saved[key]);
+    if (row !== undefined) {
+      const column = local?.columns.find(head => head.id === id) ?? remote?.columns.find(head => head.id === id);
+      formula = { id, row: Number(row), name: column?.name };
+      break;
+    }
+  }
+  return { cell, formula, columns: local?.columns ?? remote?.columns };
+}
+
+function comparisonEvidence(local, remote, moduleId, path) {
+  if (moduleId === 'worksheet' && path[0] === 'sheets') {
+    if (Array.isArray(local) && Array.isArray(remote)) {
+      const index = Array.from({ length: Math.max(local.length, remote.length) }, (_, i) => i)
+        .find(i => !sameContentValue(local[i], remote[i]));
+      return index === undefined ? null : { index, ...sheetDifference(local[index], remote[index]) };
+    }
+    return sheetDifference(local, remote);
+  }
+  if (local && remote && typeof local === 'object' && typeof remote === 'object') {
+    const leaf = differingPath(local, remote);
+    return leaf?.length ? { leaf } : null;
+  }
+  return null;
+}
+
 function button(name, label, action, attrs = {}) {
   const node = h('button', { type: 'button', class: 'btn btn--secondary', 'data-ref': name, ...attrs }, label);
   node.addEventListener('click', action);
@@ -60,9 +114,16 @@ function createPresentation(i18n, stateManager) {
     if (moduleId === 'worksheet' && field === 'sheets') {
       return member === undefined ? t('sheets') : values.find(value => value?.name)?.name ?? t('sheet');
     }
-    const label = moduleId === 'voc-ctx-tree' && field === 'vocs'
-      ? t('customerStatements') : translated(`modules.${moduleId}.${field}`, t('field'));
-    return values.find(value => value?.name)?.name || label;
+    if (moduleId === 'voc-ctx-tree' && field === 'vocs') {
+      if (path.length === 1) return t('customerStatements');
+      if (member === 'text') return translated('modules.voc-ctx-tree.vocText', t('customerStatements'));
+      if (member === 'source') return translated('modules.voc-ctx-tree.vocSource', t('field'));
+    }
+    const dotted = path.join('.');
+    const camel = field + path.slice(1).map(part => part.charAt(0).toUpperCase() + part.slice(1)).join('');
+    const label = [`fields.${dotted}.label`, dotted, camel, path.at(-1), field]
+      .map(key => translated(`modules.${moduleId}.${key}`, null)).find(Boolean);
+    return label || values.find(value => value?.name)?.name || t('field');
   }
 
   function shortList(items, format) {
@@ -70,13 +131,29 @@ function createPresentation(i18n, stateManager) {
     return items.length > 3 ? t('more', { preview, count: number.format(items.length - 3) }) : preview;
   }
 
-  function sheet(value, base) {
+  function sheet(value, base, evidence) {
     const { name, columns, data, formulas } = value;
     const dims = t('sheetDimensions', { name, rows: number.format(data.rowCount), columns: number.format(columns.length) });
-    if (!base || value === base) return dims;
     const changes = [];
+    const exampleAt = (column, row) => t('sheetExample', {
+      column: column.name || t('sheetColumn', { index: number.format(column.index + 1) }),
+      row: number.format(row + 1), value: summarize(column.value, undefined, null),
+    });
+    if (evidence?.cell) {
+      const { column, row } = evidence.cell;
+      changes.push(exampleAt({ index: column, name: columns[column]?.name || evidence.columns?.[column]?.name,
+        value: data.columns[column]?.[row] }, row));
+    }
+    if (evidence?.formula) {
+      const { id, row, name } = evidence.formula;
+      changes.push(t('sheetFormulaExample', {
+        column: columns.find(column => column.id === id)?.name || name || t('sheetColumnName'),
+        row: number.format(row + 1), value: summarize(formulas?.[id]?.[row], undefined, null),
+      }));
+    }
+    if (!base || value === base) return changes.length ? `${dims} · ${changes.join(', ')}` : dims;
     if (!sameContentValue(columns, base.columns)) changes.push(t('sheetColumnsChanged'));
-    if (!sameContentValue(formulas, base.formulas)) changes.push(t('sheetFormulasChanged'));
+    if (!evidence?.formula && !sameContentValue(formulas, base.formulas)) changes.push(t('sheetFormulasChanged'));
     if (!sameContentValue(data.rowIds, base.data?.rowIds)) changes.push(t('sheetRowsChanged'));
     let count = 0;
     let example;
@@ -87,15 +164,16 @@ function createPresentation(i18n, stateManager) {
       for (let row = 0; row < Math.max(column.length, previous.length); row++) {
         if (column[row] === previous[row]) continue;
         count++;
-        example ??= t('sheetExample', { column: columns[index]?.name ?? base.columns?.[index]?.name,
-          row: number.format(row + 1), value: summarize(column[row], undefined, null) });
+        if (!evidence) example ??= exampleAt({
+          index, name: columns[index]?.name ?? base.columns?.[index]?.name, value: column[row],
+        }, row);
       }
     }
-    if (count) changes.push(t('sheetCellsChanged', { count: number.format(count), example }));
+    if (count) changes.push(t('sheetCellsChanged', { count: number.format(count) }) + (example ? ` (${example})` : ''));
     return changes.length ? `${dims} · ${changes.join(', ')}` : dims;
   }
 
-  function summarize(value, base, moduleId, path = []) {
+  function summarize(value, base, moduleId, path = [], evidence = null) {
     if (value === undefined) return t('missing');
     if (value === null || value === '') return t('empty');
     if (typeof value === 'boolean') return t(value ? 'enabled' : 'disabled');
@@ -112,10 +190,28 @@ function createPresentation(i18n, stateManager) {
       return changes.size ? `${summary} · ${[...changes].join(', ')}` : summary;
     }
     if (moduleId === 'worksheet' && path[0] === 'sheets') {
-      if (Array.isArray(value)) return t('sheetList', {
-        count: number.format(value.length), sheets: shortList(value, item => sheet(item, base?.find?.(stand => stand.id === item.id))),
-      });
-      return sheet(value, base);
+      if (Array.isArray(value)) {
+        const sample = value[evidence?.index];
+        const shown = sample ? [sample, ...value.filter(item => item !== sample)] : value;
+        return t('sheetList', {
+          count: number.format(value.length), sheets: shortList(shown, item =>
+            sheet(item, base?.find?.(stand => stand.id === item.id), item === sample ? evidence : evidence && {})),
+        });
+      }
+      return sheet(value, base, evidence);
+    }
+    if (evidence?.leaf) {
+      const [first, ...rest] = evidence.leaf;
+      const label = (parts) => fieldLabel(moduleId, [...path, ...parts], []);
+      const detail = summarize(atPath(value, evidence.leaf), undefined, moduleId);
+      if (Array.isArray(value)) {
+        const item = value[first];
+        const name = item?.name || item?.label || item?.title || (rest[0] !== 'text' ? item?.text : null);
+        const entry = t('listEntry', { index: number.format(Number(first) + 1), name: name ? ` · ${name}` : '' });
+        const example = rest.length ? t('propertyExample', { field: label(rest), value: detail }) : detail;
+        return t('list', { count: number.format(value.length), items: `${entry} · ${example}` });
+      }
+      return t('propertyExample', { field: label(evidence.leaf), value: detail });
     }
     if (Array.isArray(value)) {
       const changed = Array.isArray(base) ? value.filter((item, index) => !sameContentValue(item, base[index])) : value;
@@ -202,9 +298,10 @@ export function connectProjectMergeDialog({ merge, stateManager, eventBus, dialo
       };
       const label = (path) => fieldLabel(entry.moduleId, path,
         ['local', 'remote', 'base'].map(side => field(path, side)));
-      const value = (side) => paths.map(path => h('p', { class: 'project-merge__value' },
+      const evidence = paths.map(path => comparisonEvidence(field(path, 'local'), field(path, 'remote'), entry.moduleId, path));
+      const value = (side) => paths.map((path, index) => h('p', { class: 'project-merge__value' },
         grouped ? h('strong', null, `${label(path)} · `) : null,
-        summarize(field(path, side), field(path, 'base'), entry.moduleId, path)));
+        summarize(field(path, side), field(path, 'base'), entry.moduleId, path, evidence[index])));
       const unitTitle = paths.map(label).join(' / ');
       const headingId = `project-merge-unit-${open.heading++}`;
       const pick = (side) => button(`merge-use-${side}`, t(side === 'local' ? 'useLocal' : 'useRemote'),
@@ -267,7 +364,7 @@ export function connectProjectMergeDialog({ merge, stateManager, eventBus, dialo
     const restore = content.contains(focused);
     const group = focused?.closest('[data-merge-unit]');
     const focusRef = focused?.getAttribute('data-ref');
-    const comparison = content.querySelector('.project-merge__comparison');
+    const scrollTop = content.querySelector('.project-merge__comparison')?.scrollTop ?? 0;
     view.expanded = new Map();
     for (const details of content.querySelectorAll('details[open]')) {
       const row = details.closest('[data-merge-unit]');
@@ -304,18 +401,31 @@ export function connectProjectMergeDialog({ merge, stateManager, eventBus, dialo
         render();
         view.content.querySelector(ref('merge-cancel-discard'))?.focus();
       }, { disabled: busy });
-    content.replaceChildren(overview, groups, status, h('footer', { class: 'project-merge__footer' },
+    content.replaceChildren(overview, groups, status, view.exportStatus, h('footer', { class: 'project-merge__footer' },
       discard,
-      button('merge-export', t('export'), () => void exportAllProjects({ stateManager, eventBus, i18n, notify })),
+      button('merge-export', t('export'), () => {
+        view.exportStatus.replaceChildren();
+        const announce = (text, type, icon, options) => {
+          if (open !== view) return notify(text, type, icon, options);
+          view.exportStatus.textContent = type === 'success' ? t('exported') : text;
+        };
+        void exportAllProjects({ stateManager, eventBus, i18n, notify: announce });
+      }),
       button('merge-confirm', t(message && conflict.canConfirm ? 'retry' : 'confirm'), () => void resolve('confirm'),
         { class: 'btn btn--primary', disabled: !conflict.canConfirm || busy })));
-    groups.scrollTop = comparison?.scrollTop ?? 0;
+    groups.scrollTop = scrollTop;
     if (restore) {
       const sameGroup = group && [...groups.querySelectorAll('[data-merge-unit]')].find(row =>
         row.getAttribute('data-merge-entry') === group.getAttribute('data-merge-entry') &&
         row.getAttribute('data-merge-unit') === group.getAttribute('data-merge-unit'));
       const target = focusRef && (group ? sameGroup : content)?.querySelector(ref(focusRef));
       (target && !target.matches(':disabled') ? target : overview).focus({ preventScroll: true });
+      if (target === document.activeElement && groups.contains(target)) {
+        const viewport = groups.getBoundingClientRect();
+        const focusedBox = target.getBoundingClientRect();
+        if (focusedBox.top < viewport.top) groups.scrollTop += focusedBox.top - viewport.top;
+        else if (focusedBox.bottom > viewport.bottom) groups.scrollTop += focusedBox.bottom - viewport.bottom;
+      }
     }
   }
 
@@ -366,7 +476,10 @@ export function connectProjectMergeDialog({ merge, stateManager, eventBus, dialo
       if (ownsFocus) (pendingButton || (trigger?.isConnected ? trigger : fallback))?.focus();
     }
 
-    open = { id: projectId, content, handle, operation: null, error: null, askDiscard: false, expanded: new Map(), heading: 0 };
+    const exportStatus = h('div', { role: 'status', 'aria-atomic': 'true', 'data-ref': 'merge-export-status',
+      class: 'project-merge__export-status' });
+    open = { id: projectId, content, handle, operation: null, error: null, askDiscard: false,
+      expanded: new Map(), heading: 0, exportStatus };
     document.addEventListener('focusin', keepFocus);
     window.addEventListener('keydown', cycleFocus, true);
     render();

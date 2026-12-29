@@ -3058,6 +3058,10 @@ body.dmike-context-help-armed .context-help__btn {
   display: none;
 }
 
+.project-merge__export-status:empty {
+  position: absolute;
+}
+
 .project-merge__footer,
 .project-merge__discard {
   display: flex;
