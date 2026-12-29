@@ -144,6 +144,8 @@ export default createModule({
           this.state.responses = this.state.responses.filter((r) => ids.has(r.endpointId));
         }
       },
+      /** Der Stand hat sich geändert, während die Ansicht weg war. */
+      dropStaleState() { this.dropRemoved(); },
       /**
        * Nach `addEndpoint` dieser Instanz das Namensfeld fokussieren.
        * @param {{ instanceId?: string, command?: string, result?: any }} e

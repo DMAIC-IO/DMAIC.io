@@ -35,13 +35,15 @@ import { captureScroll, restoreScroll } from './scroll-memory.js';
  * `session` outlives the view within the session (tab, phase and project
  * switch): for runtime objects that are neither model nor UI state. Keys with
  * `$` belong to the core.
+ * `restored`: the kept UI state (`defineState(…, { keep })`) came back from
+ * the view before. An `init` that fills such a field only does so without it.
  * @typedef {{ context: object,
  *   notify: (message: string, type?: string, titleKey?: string) => void,
  *   dialog: any, i18n: any, eventBus: any, instanceId: string, moduleId: string,
  *   cssVars: (map: Record<string, string>) => Record<string, string>,
  *   source: import('./source-reader.js').Source,
  *   instances?: import('./instances.js').ModuleInstances,
- *   session: import('./session-state.js').SessionEntry,
+ *   session: import('./session-state.js').SessionEntry, readonly restored: boolean,
  *   openDialog: (ref: string, opts?: import('./command-directives.js').DialogOptions) => Promise<void>,
  *   history: { step: (dir: 'undo'|'redo') => boolean, can: (dir: 'undo'|'redo') => boolean,
  *     amend: (fn: () => void) => void }|null }} ViewContext
@@ -728,6 +730,8 @@ export function createModule(base) {
     _leftAt: null,
     /** @type {import('./session-state.js').SessionEntry} What the view leaves behind for its return. */
     _session: createSessionEntry(),
+    /** The running component got the kept UI state of the one before. */
+    _restored: false,
     /** @type {{ pending: () => boolean, cancel: () => void }|null} Scroll positions being set again. */
     _scrollRestore: null,
     /** A remote state arrived while the component was torn down. */
@@ -801,6 +805,7 @@ export function createModule(base) {
           source,
           instances: context.instances,
           session: module._session,
+          get restored() { return module._restored; },
           cssVars: (map) => readCssVars(container.querySelector('[x-data]'), map),
           openDialog: (ref, opts) => openDialogSafely(alpine(), container.querySelector('[x-data]'), ref, opts),
           history: history ? {
@@ -898,7 +903,9 @@ export function createModule(base) {
         const fieldErrors = view ? createFieldErrors(alpine()) : null;
         if (view) {
           Object.assign(comp, { state: UiState ? UiState.create() : {}, moduleId: id });
-          Object.assign(comp.state, module._session.get('$state'));
+          const keptState = module._session.get('$state');
+          Object.assign(comp.state, keptState);
+          module._restored = keptState !== undefined;
           comp.cssVars = function cssVars(map) { return readCssVars(this.$root, map); };
           comp.chartSVG = (type, config) => context.chartManager.renderSVG(type, config);
           Object.defineProperty(comp, 'fieldError', {

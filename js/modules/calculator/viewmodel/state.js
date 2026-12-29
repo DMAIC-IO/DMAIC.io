@@ -3,8 +3,9 @@
  *
  * Die Anzeige, die das letzte Kommando hinterlassen hat: Zeile darüber,
  * Hauptzeile (nur Schlüssel und Zahlen) und der Stand, zu dem sie gehört.
- * Je Komponente, nie gespeichert; passt der Stand nicht mehr (Rückgängig,
- * Neuladen, Schreiben von außen), gilt die Anzeige beim Einhängen.
+ * Nie gespeichert, bleibt aber für die Sitzung (auch nach Sprachwechsel,
+ * übersetzt); passt der Stand nicht mehr (Rückgängig, Schreiben von außen)
+ * oder ist die Seite neu geladen, gilt die Anzeige beim Einhängen.
  */
 import {
   defineState, object, oneOf, text, number, list, boolean,

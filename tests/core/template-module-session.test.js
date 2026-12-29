@@ -135,6 +135,17 @@ suite('session state — UI state', () => {
     m.remove();
   });
 
+  test('ctx.restored tells init whether kept values were set', async () => {
+    const seen = [];
+    const m = await mount({ view: (ctx) => ({ init() { seen.push(ctx.restored); } }) });
+    await detach(m);
+    await attach(m);
+    m.mod.setState({ name: 'example', n: 5 });
+    await flush();
+    assertDeepEqual(seen, [false, true, false]);
+    m.remove();
+  });
+
   test('ctx.session is handed to the view and outlives it', async () => {
     let ctxSession;
     const m = await mount({ view: (ctx) => ({ init() { ctxSession = ctx.session; } }) });

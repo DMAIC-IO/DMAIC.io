@@ -2,7 +2,7 @@
  * D.Mike — Datenimport: UI-State.
  *
  * `sourceRev` zählt die eingelesenen Quellen; der Lauf `parse` liest ihn,
- * damit eine neue Quelle (Bytes in der Closure des Viewmodels) ihn neu
+ * damit eine neue Quelle (Bytes in `ctx.session`) ihn neu
  * startet. Nicht gespeichert.
  */
 import { defineState, number } from '../../../core/model.js';

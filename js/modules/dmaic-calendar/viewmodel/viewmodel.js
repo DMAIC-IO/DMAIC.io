@@ -41,10 +41,7 @@ const tint = (p, pct) => `color-mix(in srgb, ${phaseVar(p)} ${pct}%, transparent
 function calendarView(ctx) {
   return {
     init() {
-      const now = new Date();
-      this.state.viewYear = now.getFullYear();
-      this.state.viewMonth = now.getMonth();
-      this.state.weekStart = isoOf(mondayOf(now));
+      if (!ctx.restored) this.goToday();
       this.$watch(() => this.model.viewMode, (mode) => {
         if (mode === 'week') this.state.weekStart = isoOf(mondayOf(new Date(this.state.viewYear, this.state.viewMonth, 15)));
       });

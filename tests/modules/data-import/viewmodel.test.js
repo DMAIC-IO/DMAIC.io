@@ -9,6 +9,7 @@ import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../../tes
 import Alpine from '../../../vendor/alpinejs/csp.js';
 import mod from '../../../js/modules/data-import/viewmodel/viewmodel.js';
 import { setFields } from '../../../js/core/model.js';
+import { createSessionEntry } from '../../../js/core/session-state.js';
 import { uid } from '../../../js/core/uid.js';
 import { buildInitialWorksheetState } from '../../../js/core/worksheet-sheets.js';
 
@@ -35,8 +36,9 @@ function ensureTemplate() {
  * `instances.interact` spielt den Stapel des Schreibwegs (`module.add`,
  * `renameSheet`, `writeColumns`) direkt auf dem Store nach.
  * @param {object|null} [model] gespeicherter Zustand der Instanz
+ * @param {import('../../../js/core/session-state.js').SessionEntry} [session] was die vorige Ansicht hinterließ
  */
-async function mount(model = null) {
+async function mount(model = null, session = undefined) {
   ensureTemplate();
   while (mounted.length) mounted.pop().remove();
   const states = { 'di-1': model };
@@ -109,6 +111,7 @@ async function mount(model = null) {
     dialog: { confirm: async () => true },
     theme: 'light',
     language: 'de',
+    session,
   };
   const container = document.createElement('div');
   document.body.append(container);
@@ -140,6 +143,17 @@ suite('data-import: Viewmodel im Browser', () => {
     assertEqual(read.file.source, 'text');
     assertEqual(read.file.formatId, 'csv');
     assertDeepEqual(read.activeParams, ['options.csv.preset', 'options.csv.delimiter', 'options.csv.hasHeader', 'options.csv.skipRows']);
+  });
+
+  test('die gewählte Quelle ist nach einem Neuaufbau der Instanz noch da (Projektwechsel)', async () => {
+    const session = createSessionEntry();
+    const h = await mount(null, session);
+    await h.run('importText', { text: CSV, format: 'csv' });
+    const saved = JSON.parse(JSON.stringify(h.vm().model.toJSON()));
+    await mod.destroy();
+    const again = await mount(saved, session);
+    await again.settle();
+    assertEqual(again.vm().previewColumns.length, 2);
   });
 
   test('ein leerer Text ergibt null und einen Fehler unter asyncTasks.parse.error', async () => {

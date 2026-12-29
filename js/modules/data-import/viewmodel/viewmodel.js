@@ -1,8 +1,9 @@
 /**
  * D.Mike — Datenimport: Viewmodel.
  *
- * Die Bytes der gewählten Quelle und das volle Parse-Ergebnis leben in der
- * Closure des `view`-Blocks, nicht im Zustand. Der auto-Lauf `parse` liest
+ * Die Bytes der gewählten Quelle liegen in `ctx.session` (sie überstehen Tab-
+ * und Projektwechsel), das volle Parse-Ergebnis in der Closure des
+ * `view`-Blocks, beides nicht im Zustand. Der auto-Lauf `parse` liest
  * Quelle, Zähler `sourceRev` und die Optionen des aktiven Formats, wartet
  * abbrechbar und parst; sein Wert ist die Zusammenfassung ohne Werte. Die
  * Läufe `importText` (Text wie eine Datei einlesen) und `sendToWorksheet`
@@ -145,14 +146,12 @@ export default createModule({
     }),
   },
   /** @type {import('./state.types.js').DataImportViewFn} */
-  view() {
-    /** @type {{ buffer: ArrayBuffer|null, error?: unknown }|null} Bytes der gewählten Quelle oder der Lesefehler */
-    let source = null;
+  view(ctx) {
     /** @type {import('../../../core/parser/index.js').ParseResult|null} volles Ergebnis des letzten Laufs */
     let parsed = null;
     return {
-      /** Die Quelle des Laufs `parse`. @returns {{ buffer: ArrayBuffer|null, error?: unknown }|null} */
-      sourceOf() { return source; },
+      /** Die Quelle des Laufs `parse`: Bytes oder der Lesefehler; bleibt für die Sitzung. @returns {{ buffer: ArrayBuffer|null, error?: unknown }|null} */
+      sourceOf() { return ctx.session.get('source') ?? null; },
       /** Das volle Ergebnis des Laufs `parse` behalten. @param {any} next @returns {void} */
       keepParsed(next) { parsed = next; },
       /**
@@ -162,7 +161,7 @@ export default createModule({
        * @returns {void}
        */
       loadSource(next, file) {
-        source = next;
+        ctx.session.set('source', next);
         parsed = null;
         setFields(this.model, { file, activeSheet: 0, textColumns: [] });
         this.state.sourceRev = this.state.sourceRev + 1;

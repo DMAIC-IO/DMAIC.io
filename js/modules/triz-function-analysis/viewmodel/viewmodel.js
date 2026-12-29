@@ -238,6 +238,8 @@ export default createModule({
         const known = this.model.components.some((c) => c.id === id) || this.model.functions.some((f) => f.id === id);
         if (!known) this.state.selectedId = null;
       },
+      /** Der Stand hat sich geändert, während die Ansicht weg war. */
+      dropStaleState() { this.dropStaleSelection(); },
       /** @param {Component} c @returns {boolean} */
       isSystem(c) { return c.kind === 'system'; },
 

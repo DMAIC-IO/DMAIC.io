@@ -12,6 +12,7 @@ import Alpine from '../../vendor/alpinejs/csp.js';
 import { registerCommandDirectives } from '../../js/core/command-directives.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
 import { registerTablistDirective } from '../../js/core/tablist.js';
+import { createSessionEntry } from '../../js/core/session-state.js';
 import mod from '../../js/modules/calculator/viewmodel/viewmodel.js';
 
 const ID = 'calculator';
@@ -72,9 +73,9 @@ function unmountAll() {
  * Eine Instanz einhängen (eigene Kopie des Moduls wie in der Registry).
  * @param {string} instanceId
  * @param {object|null} model gespeicherter Zustand
- * @param {{ keep?: boolean, confirm?: boolean, hidden?: boolean }} [opts]
+ * @param {{ keep?: boolean, confirm?: boolean, hidden?: boolean, session?: import('../../js/core/session-state.js').SessionEntry }} [opts]
  */
-async function mount(instanceId, model, { keep = false, confirm = true, hidden = false } = {}) {
+async function mount(instanceId, model, { keep = false, confirm = true, hidden = false, session } = {}) {
   await prepare();
   if (!keep) unmountAll();
   const states = { [instanceId]: model };
@@ -110,6 +111,7 @@ async function mount(instanceId, model, { keep = false, confirm = true, hidden =
     dialog: { confirm: async (o) => { confirms.push(o); return confirm; }, show: () => ({ close() {}, setTitle() {} }) },
     theme: 'light',
     language: 'de',
+    session,
   };
   // Die Tastatur gilt nur im Arbeitsbereich der App.
   const host = document.createElement('div');
@@ -355,15 +357,15 @@ suite('calculator Viewmodel — Altprojekt und Sprache', () => {
     assertEqual(/** @type {HTMLInputElement} */ (h.q('[data-ref="usl"]')).value, '13,5');
     assertEqual(h.inst.historyCan('undo'), false);
   });
-  test('Anzeige übersteht das Neueinhängen, nicht das Entfernen der Instanz', async () => {
-    const h = await mount('c1', null);
+  test('Anzeige übersteht das Neueinhängen, nicht das Ende der Sitzung', async () => {
+    const session = createSessionEntry();
+    const h = await mount('c1', null, { session });
     await h.press('2', '+', '3', 'calculate');
     assertEqual(h.top(), '2+3 =');
-    const again = await mount('c1', h.saved());
+    const again = await mount('c1', h.saved(), { session });
     assertEqual(again.top(), '2+3 =');
     assertEqual(again.result(), '5');
-    again.context.eventBus.emit('module:removed', { instanceId: 'c1' });
-    const fresh = await mount('c1', again.saved());
+    const fresh = await mount('c1', again.saved(), { session: createSessionEntry() });
     assertEqual(fresh.top(), '');
     assertEqual(fresh.result(), '5');
   });

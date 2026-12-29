@@ -69,6 +69,8 @@ export const orgView = (ctx) => {
       ]), () => this.$nextTick(() => this.measureHeights()));
       this.$nextTick(() => {
         this.measureHeights();
+        // A view the user moved or zoomed comes back as it was left.
+        if (this.state.userAdjusted) return;
         this.pinY();
         if (this.model.orgChart.length) this.fit();
       });
@@ -328,11 +330,14 @@ export const orgView = (ctx) => {
       if (e?.instanceId !== ctx.instanceId) return;
       if (e.command === 'addOrgNode') this.afterAddNode(e.args?.parentId ?? null, e.result);
       else if (e.command === 'moveOrgNode') this.expand(e.args?.parentId ?? null);
-      else if (e.command === 'removeOrgNode') {
-        const ids = new Set(this.model.orgChart.map((n) => n.id));
-        this.state.collapsed = this.state.collapsed.filter((id) => ids.has(id));
-        if (this.state.selectedId !== null && !ids.has(this.state.selectedId)) this.state.selectedId = null;
-      }
+      else if (e.command === 'removeOrgNode') this.dropStaleState();
+    },
+
+    /** Auswahl und Einklappung gelöschter Knoten entfallen; auch nach einer Änderung, während die Ansicht weg war. */
+    dropStaleState() {
+      const ids = new Set(this.model.orgChart.map((n) => n.id));
+      this.state.collapsed = this.state.collapsed.filter((id) => ids.has(id));
+      if (this.state.selectedId !== null && !ids.has(this.state.selectedId)) this.state.selectedId = null;
     },
 
     /**

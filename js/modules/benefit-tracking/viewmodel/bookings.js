@@ -26,6 +26,11 @@ export const bookingsView = (ctx) => ({
       (/** @type {boolean} */ exists) => { if (!exists) this.state.bookingBenefitId = ''; });
   },
 
+  /** The saved state changed while the view was away. */
+  dropStaleState() {
+    if (!this.hasBookingBenefit) this.state.bookingBenefitId = '';
+  },
+
   /** A quantity for reading, at most two decimals. @param {number} value @returns {string} */
   quantityText(value) { return formatNumber(roundTo(value, 2), ctx.i18n.getLanguage()); },
 

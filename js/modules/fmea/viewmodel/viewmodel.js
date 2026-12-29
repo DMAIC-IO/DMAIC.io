@@ -634,7 +634,7 @@ export default createModule({
        * Sortieren (Oberfläche oder API-Client) ein Hinweis mit der Methode.
        */
       init() {
-        this.state.structureVisible = this.hasElements;
+        if (!ctx.restored) this.state.structureVisible = this.hasElements;
         onCommand = (e) => {
           if (e?.instanceId === ctx.instanceId && e.command === 'sortByPriority') {
             const key = this.isMsr ? 'sortedByMsr' : 'sortedByAP';

@@ -25,29 +25,6 @@ const TYPED_MAP = { '*': '×', '/': '÷' };
 /** @param {any} m @returns {string} Schlüssel des Stands, zu dem eine Anzeige gehört */
 const snapKey = (m) => JSON.stringify(snapOf(m));
 
-/**
- * Die letzte Anzeige je Instanz. Ein Sprachwechsel baut den Alpine-Baum und
- * damit den UI-State neu auf; passt die Anzeige noch zum Stand, steht sie
- * danach übersetzt wieder da.
- * @type {Map<string, any>}
- */
-const LAST_DISPLAY = new Map();
-
-/**
- * Busse, an denen das Aufräumen der Map hängt. Entfernt wird beim Löschen
- * der Instanz (`module:removed`), nicht in `destroy` — das läuft auch beim
- * Sprachwechsel, nach dem die Anzeige wieder dastehen soll.
- * @type {WeakSet<object>}
- */
-const CLEANUP_BUSES = new WeakSet();
-
-/** @param {any} bus */
-function installCleanup(bus) {
-  if (!bus?.on || CLEANUP_BUSES.has(bus)) return;
-  CLEANUP_BUSES.add(bus);
-  bus.on('module:removed', (/** @type {any} */ p) => { if (p?.instanceId) LAST_DISPLAY.delete(p.instanceId); });
-}
-
 /** Ziele, in denen getippt wird; die Tastatur des Rechners schweigt dort. */
 const TEXT_TARGETS = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
 
@@ -70,26 +47,19 @@ export default createModule({
        * auch einem Aufruf des API-Clients.
        */
       init() {
-        /** @param {any} d */
-        const show = (d) => {
-          this.state.display = d;
-          if (d) LAST_DISPLAY.set(ctx.instanceId, d);
-          else LAST_DISPLAY.delete(ctx.instanceId);
+        // Verfällt, sobald die Anzeige nicht mehr zum Stand passt: auch ihre Zeile darüber.
+        const expire = () => {
+          if (this.state.display && !currentDisplay(/** @type {any} */ (this.state.display), this.model)) this.state.display = null;
         };
-        installCleanup(ctx.eventBus);
-        const saved = currentDisplay(LAST_DISPLAY.get(ctx.instanceId) ?? null, this.model);
-        if (saved) this.state.display = saved;
+        expire();
         onCommand = (e) => {
           if (e?.instanceId !== ctx.instanceId || !e.command) return;
           const next = nextDisplay(/** @type {any} */ (this.state.display), e.command, e.args, e.result, this.model);
-          if (next) show(next);
+          if (next) this.state.display = next;
         };
         ctx.eventBus?.on?.('command:executed', onCommand);
-        // Ändert sich der Stand ohne Kommando (Rückgängig, Schreiben von
-        // außen), verfällt die Anzeige: auch ihre Zeile darüber.
-        this.$watch(() => snapKey(this.model), () => {
-          if (this.state.display && !currentDisplay(/** @type {any} */ (this.state.display), this.model)) show(null);
-        });
+        // Der Stand kann sich ohne Kommando ändern (Rückgängig, Schreiben von außen).
+        this.$watch(() => snapKey(this.model), expire);
       },
 
       /** Meldet den Beobachter der Kommandos ab. */
