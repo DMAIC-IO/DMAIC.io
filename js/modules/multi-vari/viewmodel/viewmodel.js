@@ -47,7 +47,7 @@ export default createModule({
        * @param {object} ref Spaltenbezug
        * @returns {{ values: any[]|null, name: string|null }}
        */
-      column(ref) { return inputColumns(this.model, ctx.source)(ref); },
+      column(ref) { return inputColumns(this.model, this._ui?.source ?? ctx.source)(ref); },
 
       /** Das Ergebnis des letzten Laufs, oder null. */
       get result() { return this.analysis?.result ?? null; },

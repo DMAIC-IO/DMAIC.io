@@ -284,8 +284,10 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
     isAuto: (name) => defOf(name).auto,
     params: (name) => defOf(name).params,
     hasPersistentAuto: Object.values(defs).some(def => Boolean(def.persists)),
-    forkAuto(receiver, previous, persistentOnly = false) {
-      const auto = Object.fromEntries(Object.entries(defs).filter(([, def]) => def.auto && (!persistentOnly || def.persists)));
+    hasReadAuto: Object.values(defs).some(def => def.auto && !def.persists),
+    forkAuto(receiver, previous, mode = 'all') {
+      const auto = Object.fromEntries(Object.entries(defs).filter(([, def]) =>
+        def.auto && (mode === 'all' || Boolean(def.persists) === (mode === 'persistent'))));
       if (!Object.keys(auto).length) return null;
       const slots = Object.fromEntries(Object.keys(auto).map(name => [name,
         { ...statuses[name], ...previous?.slots[name], running: false, progress: null }]));
@@ -381,8 +383,8 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
 /**
  * @typedef {{ names: string[], isAuto: (name: string) => boolean, params: (name: string) => Record<string, object>,
  *   start: (name: string, args?: any, ownerSignal?: AbortSignal) => Promise<TaskOutcome>, cancel: (name: string) => boolean,
- *   hasPersistentAuto: boolean,
- *   forkAuto: (receiver: any, previous?: { slots: Record<string, TaskStatus>, errors: Record<string, string> }, persistentOnly?: boolean) =>
+ *   hasPersistentAuto: boolean, hasReadAuto: boolean,
+ *   forkAuto: (receiver: any, previous?: { slots: Record<string, TaskStatus>, errors: Record<string, string> }, mode?: 'all'|'persistent'|'read') =>
  *     { slots: Record<string, TaskStatus>, errors: Record<string, string>, readStatus: AsyncTaskHost['readStatus'],
  *       settle: (timeoutMs: number) => Promise<boolean>, release: () => void }|null,
  *   refreshAuto: () => void, noteWrite: () => void, blockedReason: (name: string) => string|null,

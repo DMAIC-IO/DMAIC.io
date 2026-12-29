@@ -821,13 +821,14 @@ export class Workspace {
    * und ihre Hülle schon im DOM stand.
    *
    * @param {string} instanceId
-   * @param {{ timeoutMs?: number }} [opts] Frist für das Warten INSGESAMT
+   * @param {{ timeoutMs?: number, followRemounts?: boolean }} [opts]
    * @returns {Promise<object|null>} das lebende Modul, oder null — auch dann,
    *   wenn das Einhängen scheiterte oder die Frist riss
    */
-  async whenInstanceReady(instanceId, { timeoutMs = MOUNT_TIMEOUT_MS } = {}) {
+  async whenInstanceReady(instanceId, { timeoutMs = MOUNT_TIMEOUT_MS, followRemounts = true } = {}) {
     if (!this._isProjectViewCurrent()) return null;
     const sameView = this._captureMountScope();
+    const container = this._containers.get(instanceId);
     const deadline = Date.now() + timeoutMs;
     // In einer Schleife: während des Wartens kann `_showPhase` die Hülle neu
     // einhängen, dann steht eine ZWEITE Einhängung im Flug. Die Frist gilt
@@ -847,6 +848,7 @@ export class Workspace {
       ]);
       clearTimeout(timer);
       if (timedOut || !sameView()) return null;
+      if (!followRemounts && (this._containers.get(instanceId) !== container || this._pending.has(instanceId))) return null;
     }
     return this._instances.get(instanceId) ?? null;
   }

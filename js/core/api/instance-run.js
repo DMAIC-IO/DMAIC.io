@@ -277,8 +277,15 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
     const target = await prepare(id);
     assertCurrent();
     if (!target.read) throw failure('unknown_instance', id);
+    const view = views.get(id);
+    if (view?.projectAuto) {
+      const projectAuto = view.projectAuto;
+      view.projectAuto = undefined;
+      await projectAuto();
+      assertCurrent();
+    }
     const mountedStatus = host?.getAgentTaskStatus?.(id);
-    const preparedStatus = views.get(id)?.autoStatus;
+    const preparedStatus = view?.autoStatus;
     const taskStatus = mountedStatus || preparedStatus ? { ...mountedStatus, ...preparedStatus } : undefined;
     return target.read(source, options, taskStatus);
   }
@@ -290,13 +297,14 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
 
   async function publishViews(accept) {
     for (const [id, view] of views) {
-      if (!sameScope() || !moduleOf(id) || !accept(id)) continue;
-      for (const apply of view.afterCommit.values()) {
-        if (!sameScope() || !accept(id)) break;
-        try { await apply(); }
+      const isCurrent = () => sameScope() && Boolean(moduleOf(id)) && accept(id);
+      const callbacks = [...view.afterCommit.values()];
+      view.afterCommit.clear();
+      for (const apply of callbacks) {
+        if (!isCurrent()) break;
+        try { await apply(isCurrent); }
         catch (error) { console.warn('[api] publish confirmed view failed', error); }
       }
-      view.afterCommit.clear();
     }
   }
 
@@ -399,7 +407,7 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
         stateManager.publishRevisionedStructure({ projectId, incarnation, writable: !stateManager.isCompleted(),
           preserveDraft: true, added, structure: { revision: outcome.structureRevision, value: request.structure.value } });
       }
-      const published = [];
+      const published = new Map();
       for (const { id, target, after } of changes) {
         if (!sameScope()) break;
         // A newly created instance has no live record until the structural
@@ -417,16 +425,16 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
         }
         if (instances.publishCommitted({ record, projectId, incarnation, epoch, instanceId: id,
           beforeRevision: target.base.revision, before: target.before, after: value, revision, history: target.history() })) {
-          published.push(id);
+          published.set(id, record.model.$contentWrites);
         }
       }
       if (!sameScope()) return;
-      for (const id of published) {
+      for (const id of published.keys()) {
         instances.runPublished(afterPublication.get(id));
         instances.emitRunEvent('data:changed', `module:${id}`);
       }
       for (const { name, payload } of events) {
-        if (published.includes(payload?.instanceId)) instances.emitRunEvent(name, payload);
+        if (published.has(payload?.instanceId)) instances.emitRunEvent(name, payload);
       }
       if (structureChanged && stateManager.getAgentStructure()?.revision === outcome.structureRevision) {
         const before = instanceModuleIds(originalStructure.phases);
@@ -438,7 +446,9 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
       await publishViews(id => {
         const change = changes.find(candidate => candidate.id === id);
         if (!change) return targetCurrent(id, bases.get(id));
-        return published.includes(id) && !stateManager.getAgentDraft(id)
+        const record = change.target.record;
+        return published.has(id) && record && instances.hasRunModel(id, record)
+          && published.get(id) === record.model.$contentWrites && !stateManager.getAgentDraft(id)
           && stateManager.getConfirmedInstance(id)?.revision === outcome.instanceRevisions.get(id);
       });
       if (sameScope()) for (const id of affected) void stateManager.flushAgentDraft(id);

@@ -118,25 +118,27 @@ export default createModule({
   },
   /** @type {import('./state.types.js').DataTransformationViewFn} */
   view(ctx) {
-    /** @type {{ original: (number|null)[], transformed: (number|null)[] }|null} Werte des letzten Laufs */
-    let kept = null;
+    /** @type {{ kept: { original: (number|null)[], transformed: (number|null)[] }|null }} Werte des letzten Laufs */
+    const live = { kept: null };
+    const stateOf = vm => vm._ui?.agentTransient?.('data-transformation', () => ({ ...live })) ?? live;
+    const sourceOf = vm => vm._ui?.source ?? ctx.source;
     const lang = () => ctx.i18n.getLanguage();
     return {
       /** Die Zahlen der Quellspalte (für die Schieber). @returns {number[]} */
-      sourceNumbers() { return sourceValues(ctx.source, this.model.columnRef); },
+      sourceNumbers() { return sourceValues(sourceOf(this), this.model.columnRef); },
       /** The source column by row, cells without a number as `null` (for the run). @returns {(number|null)[]} */
-      sourceRows() { return sourceCells(ctx.source, this.model.columnRef); },
+      sourceRows() { return sourceCells(sourceOf(this), this.model.columnRef); },
       /** Der Name der Quellspalte, leer ohne lesbare Spalte. @returns {string} */
-      sourceName() { return this.model.columnRef ? (columnName(ctx.source, /** @type {any} */ (this.model.columnRef)) ?? '') : ''; },
+      sourceName() { return this.model.columnRef ? (columnName(sourceOf(this), /** @type {any} */ (this.model.columnRef)) ?? '') : ''; },
       /**
        * Die Werte des letzten Laufs behalten.
        * @param {{ original: (number|null)[], transformed: (number|null)[] }|null} next @returns {void}
        */
-      keepSeries(next) { kept = next; },
+      keepSeries(next) { stateOf(this).kept = next; },
       /** The source column and those it is calculated from, never a target. @returns {Set<string>} */
-      sourceColumns() { return sourceKeys(ctx.source, this.model); },
+      sourceColumns() { return sourceKeys(sourceOf(this), this.model); },
       /** Die Ziele, die der Lauf annimmt (wie `read().targetColumns`). */
-      targetOptions() { return sendTargets(ctx.source, this.model); },
+      targetOptions() { return sendTargets(sourceOf(this), this.model); },
 
       // ─── Auswahl und Parameter ─────────────────────────────
       /** Die Transformationen in Anzeigereihenfolge. */
@@ -191,7 +193,7 @@ export default createModule({
       // ─── Ergebnisse ────────────────────────────────────────
       computed: {
         /** Original- und transformierte Werte des letzten Laufs; null ohne Ergebnis. */
-        series() { return this.analysis ? kept : null; },
+        series() { return this.analysis ? stateOf(this).kept : null; },
         /** Zeilen der Kennwert-Tabelle. */
         statRows() { return statRows(/** @type {Result|null} */ (this.analysis), lang(), this.t); },
         /** Normalitätszeilen vorher und nachher. */

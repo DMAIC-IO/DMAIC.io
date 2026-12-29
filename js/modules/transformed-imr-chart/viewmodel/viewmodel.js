@@ -76,7 +76,8 @@ export default createModule({
        * @returns {{ values: number[], lambda: number|undefined }}
        */
       inputs() {
-        return { values: inputValues(this.model, sourceColumns(ctx.source)), lambda: lambdaOf(this.model) };
+        const source = this._ui?.source ?? ctx.source;
+        return { values: inputValues(this.model, sourceColumns(source)), lambda: lambdaOf(this.model) };
       },
 
       /** Das Ergebnis des letzten Laufs, oder null. */

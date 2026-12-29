@@ -171,13 +171,19 @@ export default createModule({
           return;
         }
         const original = live.source;
-        this._ui.afterAgentCommit('data-import', vm => {
-          if (live.source !== original) return;
-          live.source = state.source;
-          live.parsed = state.parsed;
-          vm.state.sourceRev = vm.state.sourceRev + 1;
-          return vm._asyncTaskHost.settle(SETTLE_MS);
-        });
+        this._ui.afterAgentCommit('data-import', vm => vm.acceptPreparedSource(original, state));
+      },
+      /**
+       * Die bestätigte Eingabe in die tatsächlich eingehängte Ansicht übernehmen.
+       * @param {typeof live.source} original @param {typeof live} prepared
+       * @returns {Promise<boolean>|undefined}
+       */
+      acceptPreparedSource(original, prepared) {
+        if (live.source !== original) return;
+        live.source = prepared.source;
+        live.parsed = prepared.parsed;
+        this.state.sourceRev = this.state.sourceRev + 1;
+        return this._asyncTaskHost.settle(SETTLE_MS);
       },
       /**
        * Eine gewählte oder abgelegte Datei einlesen.

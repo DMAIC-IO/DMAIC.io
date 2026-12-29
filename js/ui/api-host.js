@@ -271,16 +271,30 @@ export function createApiHost({ stateManager, moduleRegistry, eventBus, router, 
     },
 
     async settleAgentModel(scope) {
-      const viewmodel = workspace.getLiveViewmodel(scope.instanceId);
-      if (!viewmodel?._asyncTaskHost?.hasPersistentAuto) return;
-      await this.withAgentViewmodel(viewmodel, { ...scope, persistentOnly: true }, async invocation => {
+      const { instanceId, instanceRun } = scope;
+      const viewmodel = workspace.getLiveViewmodel(instanceId);
+      const taskHost = viewmodel?._asyncTaskHost;
+      const settle = async invocation => {
         if (!(await invocation._asyncTaskHost.settle(SETTLE_TASKS_TIMEOUT_MS))) {
           throw new Error('Automatic task did not settle');
         }
-      });
+      };
+      if (taskHost?.hasReadAuto) {
+        // Pure results are needed only by a read in this stack. The mounted
+        // task still updates the UI in response to the confirmed Model.
+        instanceRun.viewState(instanceId).projectAuto = async () => {
+          const current = workspace.getLiveViewmodel(instanceId);
+          if (current?._asyncTaskHost?.hasReadAuto) {
+            await this.withAgentViewmodel(current, { ...scope, autoMode: 'read' }, settle);
+          }
+        };
+      }
+      if (taskHost?.hasPersistentAuto) {
+        await this.withAgentViewmodel(viewmodel, { ...scope, autoMode: 'persistent' }, settle);
+      }
     },
 
-    async withAgentViewmodel(viewmodel, { model, source, instanceRun, reenter, instanceId, moduleId, persistentOnly }, invoke) {
+    async withAgentViewmodel(viewmodel, { model, source, instanceRun, reenter, instanceId, moduleId, autoMode, detached }, invoke) {
       instanceRun.assertScope();
       let active = true;
       const check = () => {
@@ -335,8 +349,17 @@ export function createApiHost({ stateManager, moduleRegistry, eventBus, router, 
                 if (!prepared.transient.has(key)) prepared.transient.set(key, create());
                 return prepared.transient.get(key);
               },
-              afterAgentCommit: (key, action) => prepared.afterCommit.set(key, () => {
-                if (!ui.isGone?.()) return action(viewmodel);
+              afterAgentCommit: (key, action) => prepared.afterCommit.set(key, async isCurrent => {
+                if (!detached) {
+                  if (isCurrent() && !ui.isGone?.()) return action(viewmodel);
+                  return;
+                }
+                // A new instance's temporary view is already disposed. Only
+                // use the actual mount started by structural publication.
+                if (workspace.isPending(instanceId) &&
+                    !await workspace.whenInstanceReady(instanceId, { followRemounts: false })) return;
+                const current = workspace.getLiveViewmodel(instanceId);
+                if (isCurrent() && current?._ui && !current._ui.isGone?.()) return action(current);
               }),
               services: Object.freeze({ ...ui.services, instances: runInstances,
                 stateManager: instanceRun.state, eventBus: runEventBus }) };
@@ -355,8 +378,9 @@ export function createApiHost({ stateManager, moduleRegistry, eventBus, router, 
                 const settled = await auto.settle(timeout);
                 check();
                 if (settled) {
-                  prepared.auto = { slots: auto.slots, errors: auto.errors };
-                  prepared.autoStatus = auto.readStatus();
+                  prepared.auto = { slots: { ...prepared.auto?.slots, ...auto.slots }, errors: auto.errors };
+                  prepared.autoStatus = { ...prepared.autoStatus, ...auto.readStatus() };
+                  if (autoMode !== 'persistent') prepared.projectAuto = undefined;
                 }
                 return settled;
               },
@@ -375,7 +399,7 @@ export function createApiHost({ stateManager, moduleRegistry, eventBus, router, 
         },
       });
       try {
-        auto = viewmodel._asyncTaskHost?.forkAuto?.(invocation, prepared.auto, persistentOnly);
+        auto = viewmodel._asyncTaskHost?.forkAuto?.(invocation, prepared.auto, autoMode);
         const result = await invoke(invocation);
         check();
         for (const work of pending) {
@@ -409,7 +433,7 @@ export function createApiHost({ stateManager, moduleRegistry, eventBus, router, 
         instanceRun.assertScope();
         const viewmodel = instance?.getActionData?.();
         if (!viewmodel) return invoke(null);
-        return await this.withAgentViewmodel(viewmodel, scope, invoke);
+        return await this.withAgentViewmodel(viewmodel, { ...scope, detached: true }, invoke);
       } finally {
         await workspace.disposeDetached(instanceId, instance);
       }
