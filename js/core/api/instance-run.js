@@ -51,6 +51,7 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
   let structureTouched = false;
   let dataVersion = 0;
   let discarded = false;
+  let publicationPending = false;
   /** @type {Promise<CommitOutcome>|undefined} */
   let committing;
 
@@ -483,29 +484,34 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
 
     /** @param {CommitOutcome} receipt @param {boolean} [recovering] */
     const confirm = async (receipt, recovering = false) => {
-      try {
-        if (recovering && receipt.status === 'committed' && sameScope()) {
-          // A receipt can acknowledge an older write. Refresh only if the
-          // Store has moved, so a plain lost response keeps the Undo chain.
-          const ids = request.instances.map(change => change.instanceId);
-          const latest = await stateManager.readRevisionedProject(projectId, { instanceIds: ids });
-          if (!sameScope() || latest.status !== 'current' || latest.incarnation !== incarnation) return;
-          const moved = request.structure && latest.structure.revision !== receipt.structureRevision
-            || request.instances.some(({ instanceId, value, view }) => {
-              const stored = latest.instances.get(instanceId);
-              return stored?.revision !== receipt.instanceRevisions.get(instanceId)
-                || !sameState(stored?.value, committedInstanceValue(value, view?.keys ?? [], receipt, instanceId));
-            });
-          if (moved) {
-            await stateManager.synchronizeAgentProject(projectId, request.structure ? undefined : ids,
-              () => { if (!sameScope()) throw failure('scope_changed'); }, captureInputs);
-          }
+      if (!sameScope()) return;
+      if (recovering && receipt.status === 'committed') {
+        // A receipt can acknowledge an older write. Refresh only if the
+        // Store has moved, so a plain lost response keeps the Undo chain.
+        const ids = request.instances.map(change => change.instanceId);
+        const latest = await stateManager.readRevisionedProject(projectId, { instanceIds: ids });
+        if (!sameScope() || latest.status !== 'current' || latest.incarnation !== incarnation) return;
+        const moved = request.structure && latest.structure.revision !== receipt.structureRevision
+          || request.instances.some(({ instanceId, value, view }) => {
+            const stored = latest.instances.get(instanceId);
+            return stored?.revision !== receipt.instanceRevisions.get(instanceId)
+              || !sameState(stored?.value, committedInstanceValue(value, view?.keys ?? [], receipt, instanceId));
+          });
+        if (moved) {
+          const current = await stateManager.synchronizeAgentProject(projectId, request.structure ? undefined : ids,
+            () => { if (!sameScope()) throw failure('scope_changed'); }, captureInputs);
+          if (current.status !== 'current') return;
         }
-        await publish(receipt);
-      } catch (err) {
-        // A confirmed transaction stays durable even if a view cannot update.
-        console.warn('[api] publish confirmed run failed', err);
       }
+      await publish(receipt);
+    };
+    /** @param {import('../storage/storage-adapter.js').CommittedProject} [receipt] */
+    const recover = (receipt) => {
+      publicationPending = true;
+      stateManager.recoverAgentCommit(request, async result => {
+        await confirm(result, true);
+        publicationPending = false;
+      }, beforeCommit, receipt);
     };
     /** @type {CommitOutcome} */
     let outcome;
@@ -519,14 +525,20 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
         outcome = await stateManager.readCommitOutcome(projectId, incarnation, operationId) ?? outcome;
       } catch { /* The storage recovery path will check again. */ }
     }
-    if (outcome.status === 'unconfirmed') stateManager.recoverAgentCommit(request, receipt => confirm(receipt, true), beforeCommit);
-    else await confirm(outcome, recovering);
+    if (outcome.status === 'unconfirmed') recover();
+    else {
+      try { await confirm(outcome, recovering); }
+      catch {
+        if (outcome.status === 'committed' && sameScope()) recover(outcome);
+      }
+    }
     return outcome;
   }
 
   const run = {
     state, source, read, write, readStructure, changeStructure, prepareStructure, prepare, viewState,
     preparedDataVersion,
+    hasPendingPublication: () => publicationPending,
     isCurrent: sameScope, isNew: isAdded, assertScope: assertCurrent,
     noteStructureEvent: (name, payload) => structuralEvents.push({ name, payload }),
     readBase(id, receipt) {

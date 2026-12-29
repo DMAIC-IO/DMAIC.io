@@ -821,7 +821,7 @@ export function createApiRuntime(deps) {
       let receipt;
       try {
         receipt = await instanceRun.commit();
-        run.submitted = receipt.status === 'unconfirmed';
+        run.submitted = receipt.status === 'unconfirmed' || instanceRun.hasPendingPublication();
       } catch (error) {
         if (!authorized()) return { ...localDenied(), results, rolledBack: true };
         return finishUnsuccessfulRun({ status: 'failed', error }, results);

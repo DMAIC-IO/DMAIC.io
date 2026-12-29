@@ -151,6 +151,7 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
   });
   eventBus?.on?.('project:imported', models.prune);
   eventBus?.on?.('project:reopened', models.prune);
+  eventBus?.on?.('project:deleted', ({ projectId }) => models.dropProject(projectId));
   eventBus?.on?.('state:instances-confirmed', revisions => {
     for (const [id, revision] of revisions) models.confirmDraftHistory(id, revision);
   });

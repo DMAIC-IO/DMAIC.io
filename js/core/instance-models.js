@@ -10,7 +10,7 @@ import { stripPaths } from './view-fields.js';
  * @typedef {{
  *   projectId: string, incarnation: string|null, epoch: number, instanceId: string, moduleId: string,
  *   identity: symbol, model: any, history: ModuleHistory|null, mode: 'snapshot'|'inverse'|null, saved: object|null,
- *   revision: string|null, released: boolean, joinDetached: boolean,
+ *   revision: string|null, observedRevision: string|null, released: boolean, joinDetached: boolean,
  *   draftHistory?: ModuleHistory, captureHistoryInput?: () => void,
  *   stepHistory?: (direction: 'undo'|'redo') => Promise<boolean>,
  *   refresh?: (value: object|null) => void, syncHistory?: () => void,
@@ -27,12 +27,16 @@ export function resetInstanceHistory(record) {
 }
 
 /**
- * Models and undo stacks for the current project activation, independent of the workspace.
+ * Models belong to the current activation. Compatible histories last for the browser session.
  * @param {{stateManager: any, loadModule: (id: string) => Promise<any>, findModule: (id: string) => string|undefined, eventBus: any, i18n?: any, missing: () => Error}} deps
  */
 export function createInstanceModels({ stateManager, loadModule, findModule, eventBus, i18n, missing }) {
   /** @type {Map<string, { moduleId: string, promise: Promise<InstanceModel|null>, record?: InstanceModel }>} */
   const entries = new Map();
+  /** @type {Map<string, {incarnation: string|null, instances: Map<string, {
+   *   moduleId: string, saved: object|null, revision: string|null, history: ModuleHistory, draftHistory?: ModuleHistory
+   * }>}>} */
+  const retained = new Map();
   let projectId;
   let epoch;
   let incarnation;
@@ -43,7 +47,23 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
     const currentIncarnation = stateManager.getProjectIncarnation?.() ?? stateManager.getLocalProjectBinding?.() ?? null;
     const projectChanged = currentProject !== projectId || currentEpoch !== epoch || currentIncarnation !== incarnation;
     if (projectChanged) {
-      for (const id of entries.keys()) release(projectId, id);
+      if (projectId && entries.size) {
+        const owner = retained.get(projectId) ?? { incarnation, instances: new Map() };
+        for (const [id, { record }] of entries) {
+          if (!record?.history) continue;
+          const history = record.history.fork();
+          const draftHistory = record.draftHistory?.fork();
+          history.end();
+          draftHistory?.end();
+          if (history.canUndo || history.canRedo || draftHistory) {
+            owner.instances.set(id, { moduleId: record.moduleId, saved: record.saved, revision: record.observedRevision,
+              history, draftHistory });
+          }
+        }
+        if (owner.instances.size) retained.set(projectId, owner);
+      }
+      for (const id of entries.keys()) retire(id);
+      if (retained.get(currentProject)?.incarnation !== currentIncarnation) retained.delete(currentProject);
     }
     projectId = currentProject;
     epoch = currentEpoch;
@@ -52,6 +72,10 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
 
   function prune() {
     updateScope();
+    const saved = retained.get(projectId)?.instances;
+    for (const [id, entry] of saved ?? []) {
+      if (findModule(id) !== entry.moduleId) saved.delete(id);
+    }
     for (const [id, entry] of entries) {
       if (findModule(id) !== entry.moduleId) release(projectId, id);
     }
@@ -67,7 +91,17 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
 
   /** @param {string} owner @param {string} id */
   function release(owner, id) {
-    if (owner !== projectId) return;
+    retained.get(owner)?.instances.delete(id);
+    if (owner === projectId) retire(id);
+  }
+
+  function dropProject(owner) {
+    retained.delete(owner);
+    if (owner === projectId) for (const id of entries.keys()) retire(id);
+  }
+
+  /** @param {string} id */
+  function retire(id) {
     const record = entries.get(id)?.record;
     if (record) {
       record.released = true;
@@ -105,6 +139,7 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
       if (typeof module?.loadDetached !== 'function') return null;
       const services = { instanceId: id, eventBus, stateManager, i18n };
       const saved = stateManager.getModuleState(id);
+      const observedRevision = stateManager.getConfirmedInstance?.(id)?.revision ?? null;
       const model = module.loadDetached(saved, services);
       const { mode = null, depth } = module.historyOptions ?? {};
       const history = mode ? new ModuleHistory({ depth }) : null;
@@ -119,8 +154,24 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
         };
       /** @type {InstanceModel} */
       const record = { projectId, incarnation, epoch, instanceId: id, moduleId, identity: Symbol(), model, history, mode, saved,
-        revision: null, released: false, joinDetached: false, restore };
+        revision: null, observedRevision, released: false, joinDetached: false, restore };
       resetInstanceHistory(record);
+      const savedHistories = retained.get(projectId)?.instances;
+      const remembered = savedHistories?.get(id);
+      savedHistories?.delete(id);
+      if (history && remembered?.moduleId === moduleId && remembered.revision === observedRevision &&
+          sameContent(record, remembered.saved, saved)) {
+        const draft = remembered.draftHistory;
+        const pending = draft && stateManager.getAgentDraft?.(id);
+        history.adopt(draft && !pending ? draft : remembered.history);
+        record.draftHistory = pending ? draft : undefined;
+        if (mode === 'snapshot') {
+          for (const cursor of record.draftHistory ? [history, record.draftHistory] : [history]) {
+            if (!sameState(remembered.saved, saved)) cursor.carry(remembered.saved, saved);
+            cursor.amend(JSON.stringify(model.toJSON()));
+          }
+        }
+      }
       if (mode === 'inverse') {
         const steps = takeDetachedSteps(saved);
         for (const commands of steps?.undo ?? []) history.recordInverse(commands, []);
@@ -177,6 +228,7 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
   function remoteChanged(id) {
     const record = get(id);
     if (!record || publishing.has(id)) return;
+    record.observedRevision = stateManager.getConfirmedInstance?.(id)?.revision ?? null;
     const value = stateManager.getModuleState(id);
     if (record.saved === value) return;
     if (sameState(record.saved, value)) {
@@ -215,8 +267,10 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
    */
   function confirmDraftHistory(id, revision) {
     const record = get(id);
-    if (!record?.draftHistory || stateManager.getAgentDraft(id)) return;
+    if (!record) return;
     const confirmed = stateManager.getConfirmedInstance(id);
+    if (confirmed?.revision === revision) record.observedRevision = revision;
+    if (!record.draftHistory || stateManager.getAgentDraft(id)) return;
     if (confirmed?.revision !== revision || !sameContent(record, confirmed.value, record.saved)) {
       resetInstanceHistory(record);
       return;
@@ -244,6 +298,7 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
       remoteChanged(id);
       return false;
     }
+    record.observedRevision = revision;
     // View-only transactions can share a revision. Only move their cursor if
     // the exact receipt still describes the visible stand.
     const cursorMoved = (revision !== baseRevision || sameState(visible, result)) && finish();
@@ -321,10 +376,11 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
       if (!publish(result)) return false;
       if (get(id) !== record) return false;
     }
-    record.revision = revision;
     const visible = stateManager.getModuleState(id);
     const keepsDraft = !sameResult(visible, result) || Boolean(change.intent && stateManager.getAgentDraft(id));
     if ((!alreadyObserved || change.intent) && !keepsDraft && visible !== record.saved) restore(record, visible);
+    record.revision = revision;
+    record.observedRevision = revision;
     const merged = Boolean(change.intent && !keepsDraft);
     if (merged) resetInstanceHistory(record);
 
@@ -367,6 +423,6 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
     return true;
   }
 
-  return { ensure, get, release, prune, refreshContext, detachedWrite, remoteChanged, publishCommitted,
+  return { ensure, get, release, dropProject, prune, refreshContext, detachedWrite, remoteChanged, publishCommitted,
     publishHistoryStep, publishLocalHistory, confirmDraftHistory };
 }

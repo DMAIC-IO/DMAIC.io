@@ -405,6 +405,44 @@ suite('StateManager — revisioned persistence', () => {
 });
 
 suite('StateManager — conditional History', () => {
+  test('a project switch keeps unchanged History and a replacement drops it', async () => {
+    const fx = await historyFixture();
+    await fx.edit(model => { model.n = 2; });
+    await fx.sm.flushNow();
+    const other = await fx.sm.createProject('Other project');
+    await fx.sm.switchProject(other);
+    assertEqual(fx.sm.getActiveProjectId(), other);
+    await fx.sm.switchProject(fx.projectId);
+    const rebound = await fx.svc.ensureModel(fx.instanceId);
+    assertEqual(rebound === fx.record, false);
+    assertEqual(await fx.step('undo'), true);
+    assertEqual((await fx.stored()).value.n, 1);
+    assertEqual(await fx.step('redo'), true);
+
+    await fx.sm.switchProject(other);
+    const saved = await readCurrent(fx.second, fx.projectId);
+    await fx.second.replaceProjects([{ id: fx.projectId, doc: { ...saved.structure.value,
+      moduleStates: { [fx.instanceId]: saved.instances.get(fx.instanceId).value } } }]);
+    await fx.sm.switchProject(fx.projectId);
+    assertEqual(await fx.step('undo'), false);
+    assertEqual((await fx.stored()).value.n, 2);
+  });
+
+  test('an intervening revision invalidates inactive History even when content returns to its old value', async () => {
+    const fx = await historyFixture();
+    await fx.edit(model => { model.n = 2; });
+    await fx.sm.flushNow();
+    const other = await fx.sm.createProject('Other project');
+    await fx.sm.switchProject(other);
+    assertEqual(fx.sm.getActiveProjectId(), other);
+    const before = await fx.stored();
+    assertEqual((await commitRemote(fx.second, fx.projectId, fx.instanceId, { ...before.value, n: 9 })).status, 'committed');
+    assertEqual((await commitRemote(fx.second, fx.projectId, fx.instanceId, before.value)).status, 'committed');
+    await fx.sm.switchProject(fx.projectId);
+    assertEqual(await fx.step('undo'), false);
+    assertEqual((await fx.stored()).value.n, 2);
+  });
+
   test('confirms snapshot Undo and Redo and keeps a view committed in the meantime', async () => {
     const fx = await historyFixture();
     await fx.edit(model => { model.n = 2; });

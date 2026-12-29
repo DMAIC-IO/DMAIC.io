@@ -954,6 +954,80 @@ suite('api runtime — Lesen vor Schreiben (stale_revision)', () => {
     assertEqual(stateManager.getStorageStatus().unsaved, false);
   });
 
+  for (const delayed of [false, true]) {
+    test(`an ${delayed ? 'eventually' : 'immediately'} known agent receipt survives a failed refresh`, async () => {
+      const { runtime, instances, stateManager } = await revisionedRuntime();
+      await runtime.interact([read('d1')]);
+      const record = await instances.ensureModel('d1');
+      const commit = stateManager.commitProject.bind(stateManager);
+      const lookup = stateManager.readCommitOutcome.bind(stateManager);
+      const readProject = stateManager.readRevisionedProject.bind(stateManager);
+      let submissions = 0;
+      let receiptAvailable = !delayed;
+      stateManager.commitProject = async (...args) => {
+        submissions++;
+        assertEqual((await commit(...args)).status, 'committed');
+        return { status: 'unconfirmed' };
+      };
+      stateManager.readCommitOutcome = async (...args) => {
+        if (!receiptAvailable) return undefined;
+        const receipt = await lookup(...args);
+        stateManager.readRevisionedProject = async () => { throw new Error('Refresh unavailable'); };
+        return receipt;
+      };
+      const out = await runtime.interact(setDoc('d1', 9));
+      assertEqual(out.ok, !delayed);
+      assertEqual(out.rolledBack, undefined);
+      if (delayed) {
+        receiptAvailable = true;
+        await stateManager.retrySaving();
+      }
+      assertEqual(stateManager.getStorageStatus().unsaved, true);
+      assertEqual(record.history.canUndo, false);
+
+      stateManager.readRevisionedProject = readProject;
+      stateManager.readCommitOutcome = async () => { throw new Error('Receipt lookup unavailable'); };
+      await stateManager.retrySaving();
+      await stateManager.retrySaving();
+      assertEqual(submissions, 1);
+      assertEqual(record.model.n, 9);
+      assertEqual(stateManager.getStorageStatus().unsaved, false);
+      stateManager.commitProject = commit;
+      stateManager.readCommitOutcome = lookup;
+      assertEqual(await instances.applyHistoryStep('d1', 'undo'), true);
+      assertEqual(record.model.n, 1);
+      assertEqual(record.history.canUndo, false);
+    });
+  }
+
+  test('retrying a confirmed publication after failed synchronization keeps a newer Store revision', async () => {
+    const { runtime, instances, stateManager, commitInOtherTab } = await revisionedRuntime();
+    await runtime.interact([read('d1')]);
+    const record = await instances.ensureModel('d1');
+    const commit = stateManager.commitProject.bind(stateManager);
+    const synchronize = stateManager.synchronizeAgentProject.bind(stateManager);
+    let submissions = 0;
+    stateManager.commitProject = async (...args) => {
+      submissions++;
+      assertEqual((await commit(...args)).status, 'committed');
+      assertEqual((await commitInOtherTab('d1', 17)).status, 'committed');
+      stateManager.synchronizeAgentProject = async () => { throw new Error('Synchronization unavailable'); };
+      return { status: 'unconfirmed' };
+    };
+
+    const out = await runtime.interact(setDoc('d1', 9));
+    assertEqual(out.ok, true);
+    assertEqual(stateManager.getStorageStatus().unsaved, true);
+    stateManager.synchronizeAgentProject = synchronize;
+    stateManager.readCommitOutcome = async () => { throw new Error('Receipt lookup unavailable'); };
+    await stateManager.retrySaving();
+
+    assertEqual(submissions, 1);
+    assertEqual(stateManager.getStorageStatus().unsaved, false);
+    assertEqual(record.model.n, 17);
+    assertEqual(record.history.canUndo, false);
+  });
+
   test('an asynchronous Viewmodel call reenters the same run and keeps the live receiver separate', async () => {
     let entered;
     let resume;

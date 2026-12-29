@@ -305,13 +305,14 @@ export class StateManager {
   }
 
   /**
-   * Retry the receipt of a submitted run through the existing storage notice.
+   * Retry receipt lookup or publication through the existing storage notice.
    * @param {import('./storage/storage-adapter.js').CommitRequest} request
    * @param {(receipt: import('./storage/storage-adapter.js').CommitOutcome) => Promise<void>} settled
    * @param {import('./storage/storage-adapter.js').BeforeCommit} beforeCommit
+   * @param {import('./storage/storage-adapter.js').CommittedProject} [receipt]
    */
-  recoverAgentCommit(request, settled, beforeCommit) {
-    this._agentReceipts.set(request.operationId, { request, settled, beforeCommit });
+  recoverAgentCommit(request, settled, beforeCommit, receipt) {
+    this._agentReceipts.set(request.operationId, { request, settled, beforeCommit, receipt });
     this._reportStorageStatus();
   }
 
@@ -322,15 +323,18 @@ export class StateManager {
       pending.recovering = true;
       const { request, settled, beforeCommit } = pending;
       try {
-        const known = await this.readCommitOutcome(request.projectId, request.incarnation, id);
-        if (known === undefined) continue;
-        const refused = known === null ? beforeCommit() : null;
-        const receipt = known ?? (refused ? { status: refused } : await this.commitProject(request, beforeCommit));
-        if (receipt.status === 'unconfirmed') continue;
+        if (!pending.receipt) {
+          const known = await this.readCommitOutcome(request.projectId, request.incarnation, id);
+          if (known === undefined) continue;
+          const refused = known === null ? beforeCommit() : null;
+          const receipt = known ?? (refused ? { status: refused } : await this.commitProject(request, beforeCommit));
+          if (receipt.status === 'unconfirmed') continue;
+          pending.receipt = receipt;
+        }
+        await settled(pending.receipt);
         this._agentReceipts.delete(id);
-        await settled(receipt);
       } catch {
-        // The next storage retry still looks up the same operation.
+        // A known receipt stays available even if its publication needs a refresh.
       } finally {
         pending.recovering = false;
       }
@@ -1481,6 +1485,7 @@ export class StateManager {
         this._moduleCache = new Map();
         this._projectEpoch++;
       }
+      this._eventBus.emit('project:deleted', { projectId });
       return true;
     }
     if (projectId === this._projectId) {
@@ -1492,6 +1497,7 @@ export class StateManager {
     // registry entry, and drains its pending writes for this project.
     await this._withinLimit(this._adapter.deleteProject(projectId));
 
+    this._eventBus.emit('project:deleted', { projectId });
     return true;
   }
 
