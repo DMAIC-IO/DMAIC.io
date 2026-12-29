@@ -219,6 +219,21 @@ export class StateManager {
    */
   commitProject(request, beforeCommit) { return this._adapter.commitProject(request, beforeCommit); }
 
+  /**
+   * Intercept the asynchronous adapter entry point for the opt-in browser tests.
+   * @param {(request: import('./storage/storage-adapter.js').CommitRequest,
+   *   commit: () => Promise<import('./storage/storage-adapter.js').CommitOutcome>) =>
+   *   Promise<import('./storage/storage-adapter.js').CommitOutcome>} wrap
+   */
+  interceptProjectCommitForTests(wrap) {
+    if (new URLSearchParams(location.search).get('e2e') !== '1') {
+      throw new Error('Project commit interception requires ?e2e=1');
+    }
+    const adapter = this._adapter;
+    const commit = adapter.commitProject.bind(adapter);
+    adapter.commitProject = (request, beforeCommit) => wrap(request, () => commit(request, beforeCommit));
+  }
+
   /** @param {string} projectId @param {string} incarnation @param {string} operationId */
   readCommitOutcome(projectId, incarnation, operationId) {
     return this._adapter.readCommitOutcome(projectId, incarnation, operationId);
