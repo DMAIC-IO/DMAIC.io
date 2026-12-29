@@ -11,9 +11,11 @@ import { committedInstanceValue } from './storage-adapter.js';
 /** @typedef {Extract<RevisionedProject, {status: 'current'}>} CurrentProject */
 /** @typedef {{ revision: string|null, value: object|null }} InstanceBase */
 /** @typedef {{ revision: string, value: ProjectStructure }} StructureBase */
-/** @typedef {{ projectId: string, incarnation: string, instanceId: string, base: InstanceBase, local: object|null, kind: 'edit'|'undo'|'redo' }} InteractiveIntent */
+/** @typedef {{ projectId: string, incarnation: string, instanceId: string, base: InstanceBase, local: object|null,
+ *   kind: 'edit'|'undo'|'redo', reviewPaths?: string[][] }} InteractiveIntent */
 /** @typedef {{ projectId: string, incarnation: string, base: StructureBase, local: ProjectStructure }} StructureIntent */
-/** @typedef {(submitted: object|null, local: object|null, accepted: object|null) => object|null} RebaseMergedDraft */
+/** @typedef {(submitted: object|null, local: object|null, accepted: object|null) =>
+ *   { value: object|null, overlaps: string[][] }} RebaseMergedDraft */
 /** @typedef {
  *  {kind: 'structure', intent: StructureIntent, state: StructureBase, initialized: ReadonlyMap<string,string>}
  *  | {kind: 'instance', intent: InteractiveIntent, state: InstanceBase, rebase: RebaseMergedDraft|null}
@@ -26,7 +28,8 @@ import { committedInstanceValue } from './storage-adapter.js';
  *   confirm: (outcome: Extract<CommitOutcome, {status: 'committed'}>, publish: () => void) => void,
  * }} HistoryWrite */
 /** @typedef {Draft<object|null, InstanceBase> & {kind?: InteractiveIntent['kind'], history?: HistoryWrite,
- *   hidden?: boolean, mergeView?: boolean, offered?: boolean, resolution?: Pick<InteractiveIntent, 'local'|'kind'>}} InstanceDraft */
+ *   hidden?: boolean, mergeView?: boolean, offered?: boolean, rebase?: RebaseMergedDraft, overlaps?: Map<string,string[]>,
+ *   resolution?: Pick<InteractiveIntent, 'local'|'kind'>}} InstanceDraft */
 /** @typedef {Draft<ProjectStructure, StructureBase>} StructureDraft */
 /** @typedef {{ request: CommitRequest, structure: StructureDraft|null, instances: Map<string, InstanceDraft>, confirmed: CurrentProject }} Batch */
 /** @typedef {'changed'|'deleted'} StorageConflict */
@@ -57,6 +60,19 @@ function applyView(target, { changed, removed }) {
   const value = { ...target, ...changed };
   for (const key of removed) delete value[key];
   return value;
+}
+
+/**
+ * Discard overlap evidence covered by a receipt and retain later input.
+ * A path value identifies the generation that introduced that overlap.
+ * @param {Map<string,string[]>|undefined} previous @param {string[][]} incoming
+ * @param {Map<string,string[]>} [acknowledged]
+ */
+function keepOverlaps(previous, incoming, acknowledged) {
+  const overlaps = new Map(previous);
+  for (const [key, path] of acknowledged ?? []) if (overlaps.get(key) === path) overlaps.delete(key);
+  for (const path of incoming) overlaps.set(JSON.stringify(path), path);
+  return overlaps;
 }
 
 /**
@@ -133,14 +149,30 @@ export class RevisionedSession {
 
   /** @param {string} id @param {object|null} value */
   stageInstance(id, value) {
-    if (sameState(this.cache.get(id) ?? null, value)) return;
+    const visible = this.cache.get(id) ?? null;
+    if (sameState(visible, value)) return;
     const previous = this.drafts.get(id);
     // A deferred conflict is hidden behind the current Store view. A new edit
     // of that view starts from the confirmed value instead of the hidden move.
     const draft = previous?.hidden && previous.contested ? undefined : previous;
-    this.drafts.set(id, { base: draft?.base ?? this.confirmed.instances.get(id) ?? NO_INSTANCE,
-      local: value, contested: draft?.contested, kind: draft?.hidden ? undefined : draft?.kind });
+    if (draft?.rebase) {
+      // The visible Model can still hold its last valid state while the
+      // contested draft combines a receipt with edits the Model never loaded.
+      const { value: content, overlaps } = draft.rebase(visible, value, draft.local);
+      const local = content && value ? applyView(content, changedView(this._instanceViewKeys(id), visible, value)) : content;
+      this.drafts.set(id, { ...draft, local, contested: true, resolution: undefined, mergeView: undefined,
+        overlaps: keepOverlaps(draft.overlaps, overlaps) });
+    } else {
+      this.drafts.set(id, { base: draft?.base ?? this.confirmed.instances.get(id) ?? NO_INSTANCE,
+        local: value, contested: draft?.contested, kind: draft?.hidden ? undefined : draft?.kind });
+    }
     this._cache(id, value);
+  }
+
+  /** @param {string} id */
+  _instanceViewKeys(id) {
+    const moduleId = instanceModuleIds(this.confirmed.structure.value.phases).get(id);
+    return this.ports.viewKeys(moduleId) ?? [];
   }
 
   /** Queue a candidate without moving the cache or the confirmed cursor.
@@ -189,7 +221,9 @@ export class RevisionedSession {
     draft.viewed = true;
     const { projectId, incarnation } = this;
     const { local, kind = 'edit' } = draft.resolution ?? draft;
-    const intent = { projectId, incarnation, instanceId, base: cloneState(draft.base), local: cloneState(local), kind };
+    const reviewPaths = draft.overlaps?.size ? cloneState([...draft.overlaps.values()]) : undefined;
+    const intent = { projectId, incarnation, instanceId, base: cloneState(draft.base), local: cloneState(local), kind,
+      ...(reviewPaths && { reviewPaths }) };
     this.intentDrafts.set(intent, draft);
     return intent;
   }
@@ -250,25 +284,26 @@ export class RevisionedSession {
     const submitted = this.intentDrafts.get(intent);
     const draft = this.drafts.get(id);
     if (!submitted || !draft || submitted.base.revision !== intent.base.revision) return;
-    const moduleId = instanceModuleIds(this.confirmed.structure.value.phases).get(id);
-    const keys = this.ports.viewKeys(moduleId) ?? [];
+    const keys = this._instanceViewKeys(id);
     if (draft === submitted) {
       this.drafts.delete(id);
       this.viewRetries.delete(id);
       if (intent.kind !== 'edit' || !latest?.value || !draft.local) return;
       const local = applyView(latest.value, changedView(keys, draft.base.value, draft.local));
       if (!sameState(local, latest.value)) {
-        this.drafts.set(id, { base: latest, local, mergeView: true });
-        this._cache(id, local);
+        this.drafts.set(id, { base: latest, local, mergeView: true, ...(rebase && { rebase }) });
+        // Immediate Model publication adopts this cache. A superseded
+        // receipt uses the last visible Model only as the input baseline.
+        if (!rebase) this._cache(id, local);
       }
     } else if (rebase && draft.base === submitted.base) {
       // Only later edits descend from the acknowledged generation. Apply
       // their delta to the accepted state and keep its revision as the base.
-      const content = rebase(submitted.local, draft.local, accepted.value);
+      const { value: content, overlaps } = rebase(submitted.local, draft.local, accepted.value);
       const local = content && draft.local ? applyView(content, changedView(keys, draft.base.value, draft.local)) : content;
-      this.drafts.set(id, { ...draft, base: accepted, local, contested: true, resolution: undefined });
+      this.drafts.set(id, { ...draft, base: accepted, local, contested: true, resolution: undefined, rebase,
+        overlaps: keepOverlaps(draft.overlaps, overlaps, submitted.overlaps) });
       this.viewRetries.delete(id);
-      this._cache(id, local);
     }
   }
 

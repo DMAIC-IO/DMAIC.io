@@ -7,6 +7,20 @@
 import { readWorksheet } from './source-reader.js';
 
 /**
+ * Highest numbered ID already allocated by the worksheet.
+ * @param {unknown} sheets @param {number} counter @returns {number}
+ */
+export function highestAllocatedSheet(sheets, counter) {
+  if (!Array.isArray(sheets)) return counter;
+  return sheets.reduce((highest, sheet) => {
+    const id = typeof sheet?.id === 'string' ? /^sheet_(\d+)$/.exec(sheet.id) : null;
+    const allocated = Number(id?.[1]);
+    return Number.isSafeInteger(allocated) ? Math.max(highest, allocated) : highest;
+  }, counter);
+}
+
+
+/**
  * Generate a unique sheet name by appending a number if necessary.
  * Collects all existing sheet names across all worksheets and ensures
  * the returned name does not collide. Reads the sheet names through the

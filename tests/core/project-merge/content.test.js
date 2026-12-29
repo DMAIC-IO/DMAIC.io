@@ -204,6 +204,27 @@ suite('worksheet merge', () => {
     assertEqual(merged.addSheet({ name: 'After merge' }) === retired, false);
   });
 
+  test('reserves sheet IDs retained by legacy migration beyond its recorded counter', () => {
+    const migrated = WorksheetModel.fromJSON({
+      sheets: [{ id: 'sheet_1', name: 'First', state: null }, { id: 'sheet_3', name: 'Legacy', state: null }],
+      activeSheetId: 'sheet_1', sheetCounter: 2,
+    });
+    assertEqual(migrated.sheetCounter, 2);
+    assertDeepEqual(migrated.sheets.map(sheet => sheet.id), ['sheet_1', 'sheet_3']);
+    const base = migrated.toJSON();
+    const local = WorksheetModel.fromJSON(base);
+    local.removeSheet({ id: 'sheet_3' });
+    const remote = WorksheetModel.fromJSON(base);
+    remote.renameSheet({ id: 'sheet_1', name: 'Stored name' });
+    const input = { moduleId: 'worksheet', Model: WorksheetModel, base, local: local.toJSON(), remote: remote.toJSON() };
+    const conflicts = mergeContent(input).conflicts;
+    const selected = mergeContent({ ...input, choices: new Map(conflicts.map(unit => [unit.id, 'local'])) });
+    assertEqual(selected.valid, true);
+    assertEqual(selected.value.sheetCounter, 3);
+    const merged = WorksheetModel.fromJSON(selected.value);
+    assertEqual(merged.addSheet({ name: 'After merge' }), 'sheet_4');
+  });
+
   test('keeps legacy collections with missing, empty or duplicate IDs atomic', () => {
     for (const id of [undefined, '', 'two']) {
       const result = worksheet([sheet(id, 'A'), second], [sheet(id, 'local'), second], [sheet(id, 'A'), sheet('two', 'remote')]);

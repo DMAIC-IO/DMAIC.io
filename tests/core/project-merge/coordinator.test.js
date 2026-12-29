@@ -1,6 +1,7 @@
 import { suite, test, assertDeepEqual, assertEqual } from '../../test-utils.js';
 import { defineModel, number, text } from '../../../js/core/model.js';
 import { createProjectMerge } from '../../../js/core/project-merge/coordinator.js';
+import { WorksheetModel } from '../../../js/modules/worksheet/domain/model.js';
 
 const Model = defineModel({ fields: { title: text(), owner: text() }, view: { selection: text() } });
 const saved = (title, owner = '', selection = '') => ({ ...new Model().toJSON(), title, owner, selection });
@@ -20,13 +21,15 @@ function barrier() {
   return { entered, release: pause, wait: () => { enter(); return released; } };
 }
 
-function fixture(intent = draft(), remote = saved('Fremd'), revision = 'r2', FixtureModel = Model) {
+function fixture(intent = draft(), remote = saved('Fremd'), revision = 'r2', FixtureModel = Model, moduleId = 'fixture') {
   let confirmed = null;
   let activeProject = 'p';
   let epoch = 0;
   let activeIncarnation = 'i';
+  const projectStructure = structure();
+  projectStructure.phases.define[0].moduleId = moduleId;
   let project = { status: 'current', projectId: 'p', incarnation: 'i', writable: true,
-    structure: { revision: 's1', value: structure() }, instances: new Map([['module', { revision, value: remote }]]) };
+    structure: { revision: 's1', value: projectStructure }, instances: new Map([['module', { revision, value: remote }]]) };
   let local = new Map(intent ? [[intent.instanceId, intent]] : []);
   let localStructure = null;
   const commitRequests = [], receiptRequests = [], publications = [], events = [], reads = [];
@@ -85,8 +88,9 @@ function fixture(intent = draft(), remote = saved('Fremd'), revision = 'r2', Fix
         const current = local.get(intent.instanceId);
         if (current === intent) local.delete(intent.instanceId);
         else if (rebase && current?.base.revision === intent.base.revision) {
+          const rebased = rebase(intent.local, current.local, state.value);
           local.set(intent.instanceId, { ...current, base: state, contested: true,
-            local: rebase(intent.local, current.local, state.value) });
+            local: rebased.value, reviewPaths: rebased.overlaps });
         }
       }
       if (latest.status === 'current' && latest.incarnation === activeIncarnation && instanceIds && confirmed) {
@@ -307,6 +311,45 @@ suite('project merge coordinator', () => {
     const conflict = merge.getConflict('p');
     assertEqual(conflict.canConfirm, false);
     assertEqual(conflict.entries.get('module').result.conflicts[0].invariant, 'range');
+  });
+
+  test('requires a new choice when a later worksheet edit overlaps the previously rejected sheet', async () => {
+    const initial = new WorksheetModel();
+    const sheetId = initial.activeSheetId;
+    const columnId = initial.sheets[0].columns[0].id;
+    const otherSheetId = initial.addSheet({ name: 'Other sheet' });
+    const base = initial.toJSON();
+    const local = WorksheetModel.fromJSON(base);
+    const remote = WorksheetModel.fromJSON(base);
+    local.setCells({ sheetId, columnId, startRow: 0, values: ['rejected cell'] });
+    local.renameSheet({ id: otherSheetId, name: 'independent local change' });
+    remote.setCells({ sheetId, columnId, startRow: 0, values: ['stored cell'] });
+    const intent = { ...draft(local.toJSON()), base: { revision: 'r1', value: base } };
+    const { merge, store } = fixture(intent, remote.toJSON(), 'r2', WorksheetModel, 'worksheet');
+    await merge.resolveInteractive(intent);
+    const unit = () => merge.getConflict('p').entries.get('module').result.conflicts[0];
+    merge.choose('p', 'module', unit().id, 'remote');
+    const hold = barrier();
+    store.holdAfterCommit(hold);
+    const confirmation = merge.confirm('p');
+    try {
+      await hold.entered;
+      local.setCells({ sheetId, columnId, startRow: 1, values: ['later input'] });
+      store.setLocal({ ...intent, local: local.toJSON() });
+    } finally { hold.release(); }
+    await confirmation;
+    assertEqual(store.commitRequests.length, 1);
+    assertEqual(merge.getConflict('p').canConfirm, false);
+    assertDeepEqual(unit().paths, [['sheets', sheetId]]);
+    assertEqual(unit().choice, undefined);
+    assertDeepEqual(unit().local.data.columns[0].slice(0, 2), ['rejected cell', 'later input']);
+    assertDeepEqual(unit().remote.data.columns[0].slice(0, 2), ['stored cell', null]);
+    merge.choose('p', 'module', unit().id, 'remote');
+    await merge.confirm('p');
+    assertEqual(merge.hasConflict('p'), false);
+    assertEqual(store.commitRequests.length, 1);
+    assertDeepEqual(store.value.sheets[0].data.columns[0].slice(0, 2), ['stored cell', null]);
+    assertEqual(store.value.sheets[1].name, 'independent local change');
   });
 
   test('installs the current choice if another entry suspends the same refresh', async () => {

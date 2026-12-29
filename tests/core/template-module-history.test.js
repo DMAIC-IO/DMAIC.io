@@ -12,6 +12,7 @@ import { beginDetachedGroup, endDetachedGroup } from '../../js/core/detached-his
 import { createInstances } from '../../js/core/instances.js';
 import { Workspace } from '../../js/ui/workspace.js';
 import { makeRevisionedInstances } from '../helpers/instances-setup.js';
+import { createProjectMerge } from '../../js/core/project-merge/coordinator.js';
 import { uid } from '../../js/core/uid.js';
 
 /** A Model of its own per module: `createModule` names the Model after the module id. */
@@ -190,6 +191,96 @@ suite('workspace model ownership', () => {
     assertEqual(stateManager.getModuleState('d1').n, 2);
     assertEqual(stateManager.getConfirmedInstance('d1').value.name, 'merge result');
     assertEqual(stateManager.getInteractiveIntent(projectId, 'd1').local.n, 2);
+  });
+
+  test('a mounted capture keeps the rebased draft and takes only later input after a superseded receipt', async () => {
+    const RangeModel = defineModel({
+      fields: { lower: number(), upper: number({ default: 10 }), note: text(), storedNote: text() },
+      invariants: { range: { fields: ['upper', 'lower'], test: model => model.lower <= model.upper } },
+    });
+    let fixture;
+    const { mod, data } = await mount(true, {
+      Model: RangeModel,
+      html: '<span x-text="model.lower"></span>',
+      beforeOpen: async ({ mod, context }) => {
+        fixture = await makeRevisionedInstances({ module: mod, moduleId: mod.Model.moduleName,
+          states: { d1: new mod.Model().toJSON() } });
+        context.instanceId = 'd1';
+        context.stateManager = fixture.stateManager;
+        context.eventBus = fixture.bus;
+        context.modelRecord = await fixture.instances.ensureModel('d1');
+      },
+    });
+    const { stateManager, instances, adapter, bus, projectId, incarnation, moduleRegistry } = fixture;
+    const merge = createProjectMerge({ stateManager, instances, moduleRegistry, eventBus: bus });
+    stateManager.setProjectMerge(merge);
+    stateManager._scheduleFlush = () => {};
+
+    const workspace = Object.assign(Object.create(Workspace.prototype), {
+      _stateManager: stateManager, _builtFor: projectId, _builtEpoch: stateManager.getProjectEpoch(),
+      _instances: new Map([['d1', mod]]),
+    });
+    data().model.lower = 3;
+    await flush();
+    assertEqual(stateManager.getInteractiveIntent(projectId, 'd1').local.lower, 3);
+
+    const write = adapter.commitProject.bind(adapter);
+    async function foreignWrite(patch) {
+      const current = (await adapter.readRevisionedProject(projectId)).instances.get('d1');
+      return write({ projectId, incarnation, operationId: uid(),
+        instances: [{ instanceId: 'd1', expectedRevision: current.revision, value: { ...current.value, ...patch } }] });
+    }
+    assertEqual((await foreignWrite({ upper: 8 })).status, 'committed');
+
+    const entered = Promise.withResolvers();
+    const hold = Promise.withResolvers();
+    const requests = [];
+    let receiptRevision, repeated;
+    adapter.commitProject = async (request, guard) => {
+      requests.push(request);
+      const receipt = await write(request, guard);
+      if (requests.length === 1) {
+        receiptRevision = receipt.instanceRevisions?.get('d1');
+        entered.resolve(receipt);
+        await hold.promise;
+      }
+      return receipt;
+    };
+    const unregister = stateManager.registerPendingWork(() => {
+      const prior = stateManager.getAgentDraft('d1');
+      workspace._persistAllModuleStates();
+      if (repeated || !receiptRevision || prior?.base.revision !== receiptRevision) return;
+      workspace._persistAllModuleStates();
+      repeated = { sameGeneration: stateManager.getAgentDraft('d1') === prior, range: [prior.local.lower, prior.local.upper] };
+      data().model.note = 'later mounted input';
+    });
+
+    try {
+      const synchronizing = merge.onStoreChange({ projectId, instanceIds: ['d1'], structureChanged: false });
+      try {
+        assertEqual((await entered.promise).status, 'committed');
+        data().model.lower = 9;
+        assertEqual(stateManager.getModuleState('d1').lower, 3);
+        assertEqual((await foreignWrite({ storedNote: 'later Store revision' })).status, 'committed');
+      } finally { hold.resolve(); }
+      await synchronizing;
+      assertDeepEqual(repeated, { sameGeneration: true, range: [9, 8] });
+      assertEqual(requests.length, 1);
+      const view = merge.getConflict(projectId);
+      assertEqual(view.canConfirm, false);
+      const entry = view.entries.get('d1');
+      assertDeepEqual([entry.intent.local.lower, entry.intent.local.upper], [9, 8]);
+      assertDeepEqual([data().model.lower, data().model.upper], [9, 10]);
+      assertEqual(entry.intent.local.note, 'later mounted input');
+      assertEqual(entry.result.value.storedNote, 'later Store revision');
+      const group = entry.result.conflicts.find(unit => unit.invariant === 'range');
+      merge.choose(projectId, 'd1', group.id, 'remote');
+      await merge.confirm(projectId);
+      assertEqual(merge.hasConflict(projectId), false);
+      const saved = (await adapter.readRevisionedProject(projectId)).instances.get('d1').value;
+      assertDeepEqual([saved.lower, saved.upper, saved.note, saved.storedNote],
+        [3, 8, 'later mounted input', 'later Store revision']);
+    } finally { unregister(); }
   });
 
   test('the mounted controls follow the offline cursor until the Store confirms it', async () => {

@@ -46,6 +46,7 @@ const keyOf = (/** @type {Intent} */ intent) => 'instanceId' in intent ? intent.
 function sameIntent(a, b) {
   return a === b || a.incarnation === b.incarnation && a.base.revision === b.base.revision
     && equal(a.base.value, b.base.value) && equal(a.local, b.local)
+    && equal('reviewPaths' in a ? a.reviewPaths : undefined, 'reviewPaths' in b ? b.reviewPaths : undefined)
     && ('kind' in a ? a.kind : undefined) === ('kind' in b ? b.kind : undefined);
 }
 
@@ -229,8 +230,8 @@ export function createProjectMerge({ stateManager, instances, moduleRegistry, ev
       entry.record = instances.getRunModelRecord(key) ?? await instances.ensureModel(key);
       const model = { moduleId, Model, context };
       entry.compare = choices => mergeContent({ ...model, base: modelBase, local: intent.local ?? modelBase,
-        remote: modelRemote, choices });
-      entry.rebase = (submitted, local, accepted) => local === null ? null
+        remote: modelRemote, choices, reviewPaths: intent.reviewPaths });
+      entry.rebase = (submitted, local, accepted) => local === null ? { value: null, overlaps: [] }
         : applyContentDelta({ moduleId, Model, base: submitted ?? defaults(), local, remote: accepted ?? defaults() });
     }
     return entry;

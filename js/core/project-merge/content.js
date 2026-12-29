@@ -1,4 +1,5 @@
 import { isPositionKey } from '../point-annotations.js';
+import { highestAllocatedSheet } from '../worksheet-sheets.js';
 import { sameContentValue, validateCandidate } from './validate.js';
 
 const ABSENT = Symbol('absent');
@@ -12,7 +13,7 @@ const MIXED_ANNOTATION_MODULES = new Set(['control-chart', 'attribute-control-ch
 /** @typedef {Sides & {id:string, paths:string[][], invariant?:string, error?:Error, choice?:Choice}} Conflict */
 /** @typedef {Sides & {path:string[], value:any}} Change */
 /** @typedef {{moduleId:string, Model:any, base:Record<string, any>, local:Record<string, any>, remote:Record<string, any>,
- *            context?:any, choices?:Map<string, Choice>}} MergeInput */
+ *            context?:any, choices?:Map<string, Choice>, reviewPaths?:string[][]}} MergeInput */
 
 const get = (record, key) => Object.hasOwn(record, key) ? record[key] : ABSENT;
 const exposed = value => value === ABSENT ? undefined : value;
@@ -42,8 +43,10 @@ function mergeUnit({ base, local, remote }, path, state) {
   if (!localChanged && !remoteChanged) return remote;
 
   const values = { base: exposed(base), local: exposed(local), remote: exposed(remote) };
+  const needsReview = localChanged && state.reviewPaths.some(unit =>
+    path.every((segment, i) => i >= unit.length || segment === unit[i]));
   let value = remote;
-  if (!remoteChanged) value = local;
+  if (!remoteChanged && !needsReview) value = local;
   else if (localChanged && !same(local, remote)) {
     const paths = [path];
     const id = conflictId(paths);
@@ -106,8 +109,8 @@ function mergeField(spec, sides, path, state) {
       const counters = [base, local, remote];
       // The allocator must remember IDs from both versions of the collection.
       if (counters.every(counter => Number.isSafeInteger(counter) && counter >= 0)) {
-        const value = Math.max(...counters);
-        if (local !== base || remote !== base) state.changes.push({ path, base, local, remote, value });
+        const value = Math.max(...counters, state.allocatedSheetId);
+        if (local !== base || value !== remote) state.changes.push({ path, base, local, remote, value });
         return value;
       }
     }
@@ -189,10 +192,14 @@ function resolveValidation(input, candidate, state) {
  * @param {MergeInput} input
  * @param {Choice} [preferred]
  */
-function compareFields({ moduleId, Model, base, local, remote, choices }, preferred) {
+function compareFields({ moduleId, Model, base, local, remote, choices, reviewPaths = [] }, preferred) {
   const sides = { base, local, remote };
   const candidate = ownEntries(remote);
-  const state = { moduleId, choices, preferred, conflicts: [], changes: [] };
+  const allocatedSheetId = moduleId === 'worksheet'
+    ? [base, local, remote].reduce((counter, stand) => highestAllocatedSheet(stand.sheets, counter), 0) : 0;
+  /** @type {Conflict[]} */
+  const conflicts = [];
+  const state = { moduleId, choices, preferred, reviewPaths, allocatedSheetId, conflicts, changes: [] };
   for (const [key, spec] of Object.entries(Model.schema.fields)) {
     put(candidate, key, mergeField(spec, sidesAt(sides, key), [key], state));
   }
@@ -200,13 +207,18 @@ function compareFields({ moduleId, Model, base, local, remote, choices }, prefer
 }
 
 /**
- * Apply the later local content delta over the acknowledged Store value.
- * The next Store comparison validates this draft and resolves invariants.
- * @param {Omit<MergeInput, 'choices'|'context'>} delta
- * @returns {Record<string, any>}
+ * Apply the later local content delta and identify composite units whose
+ * local copy may still include edits that the previous resolution rejected.
+ * The next comparison treats these units as choices and validates the draft.
+ * @param {Omit<MergeInput, 'choices'|'context'|'reviewPaths'>} delta
+ * @returns {{value: Record<string, any>, overlaps: string[][]}}
  */
 export function applyContentDelta(delta) {
-  return Object.fromEntries(compareFields(delta, 'local').candidate);
+  const { candidate, state } = compareFields(delta, 'local');
+  const overlaps = state.conflicts
+    .filter(unit => [unit.base, unit.local, unit.remote].some(value => value !== null && typeof value === 'object'))
+    .map(unit => unit.paths[0]);
+  return { value: Object.fromEntries(candidate), overlaps };
 }
 
 /**
@@ -218,7 +230,7 @@ export function applyContentDelta(delta) {
  * @param {MergeInput} options
  * @returns {{value:Record<string, any>, conflicts:Conflict[], changes:Change[], valid:boolean}}
  */
-export function mergeContent({ moduleId, Model, base, local, remote, context, choices = new Map() }) {
-  const { candidate, state } = compareFields({ moduleId, Model, base, local, remote, choices });
+export function mergeContent({ moduleId, Model, base, local, remote, context, choices = new Map(), reviewPaths }) {
+  const { candidate, state } = compareFields({ moduleId, Model, base, local, remote, choices, reviewPaths });
   return resolveValidation({ base, local, remote, Model, context, choices }, candidate, state);
 }

@@ -31,6 +31,7 @@
 import { command, text, number, list, object, recordInverse, markTableChanged } from '../../../core/model.js';
 import { requireIndex, requireForm } from '../../../core/validate.js';
 import { TableData } from '../../../core/table-data.js';
+import { highestAllocatedSheet } from '../../../core/worksheet-sheets.js';
 import { metaWithoutLink } from '../../../core/table-link/link-meta.js';
 import { sheetOf } from './commands-cells.js';
 import { SHEET_SHAPE, GRID_VIEW_SHAPE, FALLBACK_SHEET_NAME, FALLBACK_COPY_WORD, newSheetState } from './sheet.js';
@@ -67,14 +68,6 @@ function nextSheetId(model) {
   let n = model.sheetCounter + 1;
   while (taken.has(`sheet_${n}`)) n++;
   return { id: `sheet_${n}`, n };
-}
-
-/** @param {{id:string}[]} sheets @param {number} counter */
-function highestAllocatedSheet(sheets, counter) {
-  return sheets.reduce((highest, { id }) => {
-    const allocated = Number(/^sheet_(\d+)$/.exec(id)?.[1]);
-    return Number.isSafeInteger(allocated) ? Math.max(highest, allocated) : highest;
-  }, counter);
 }
 
 /**
