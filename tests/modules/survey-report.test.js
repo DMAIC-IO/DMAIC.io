@@ -19,6 +19,12 @@ const STRINGS = {
   groupsTitle: 'Gruppenvergleich nach „{question}“', fewResponses: 'wenig Antworten', meanShort: 'Ø {value}', differs: 'unterschiedlich',
   questionsTitle: 'Alle Fragen', nResponses: 'n = {n}', other: 'Sonstige', filter: 'Gefiltert: {question} = {option}',
   noResponses: 'Noch keine Antworten.', anonymous: 'anonym',
+  qualityTitle: 'Antwortqualität', colQuestion: 'Frage', colSeen: 'gesehen', colComplete: 'vollständig', colPartial: 'teilweise',
+  colEmpty: 'ohne Antwort', colCompleteness: 'Vollständigkeit', colStraight: 'überall gleich bewertet', straightOf: '{straight} von {checked}',
+  colCi: '95-%-KI', colP: 'p-Wert (Holm)', shareBase: 'Basis: alle', shareBaseSkipped: 'Basis: alle, {skipped} ohne Antwort',
+  shareBaseMulti: 'Basis: angekreuzt', shareBaseMultiSkipped: 'Basis: angekreuzt, {skipped} ohne Kreuz',
+  testFisher: 'Fisher', testChiSquare: 'Chi-Quadrat', testKruskal: 'Kruskal-Wallis', testSignificant: 'signifikant', testLeftOut: 'ohne {groups}',
+  testApproximate: 'unsicher', testFewGroups: 'zu wenig Gruppen', testConstant: 'alle gleich', testSingle: '{method}: p = {p} · {note}', testRows: '{method} je Zeile, Holm',
   cat: { M: 'Basis', O: 'Leistung', A: 'Begeisterung', I: 'Indifferent', R: 'Umgekehrt', Q: 'Widersprüchlich' },
 };
 const RECIPIENTS = [{ id: 'p1', name: 'Anna Beispiel', organisation: '', group: 'Kunde', email: '', note: '', sentAt: '2026-10-01', sentVersion: 1 }];
@@ -45,6 +51,13 @@ suite('survey-report — structure', () => {
     assertTrue(!h.includes('data-section="groups"'), 'no group section without groupBy');
     for (const id of ['g', 'm', 'c', 'r', 'k', 't']) assertTrue(h.includes(`data-question-id="${id}"`), id);
     assertTrue(!h.includes('data-question-id="i"'), 'info questions are skipped');
+  });
+
+  test('answer quality: one row per question, last section', () => {
+    const h = html();
+    const part = h.slice(h.indexOf('data-section="quality"'));
+    assertTrue(part.includes('<h2>Antwortqualität</h2>'));
+    assertTrue(part.includes('<tr><td>R</td><td class="num">5</td><td class="num">3</td><td class="num">2</td><td class="num">0</td><td class="num">60 %</td><td class="num">—</td></tr>'), part.slice(0, 1500));
   });
 
   test('period from first to last submittedAt', () => {
@@ -106,5 +119,34 @@ suite('survey-report — names and escaping', () => {
 
   test('untitled survey uses the fallback title', () => {
     assertEqual(/<title>([^<]*)<\/title>/.exec(html({}, { ...SURVEY, title: '' }))[1], 'Fragebogen');
+  });
+});
+
+suite('survey-report — intervals and tests', () => {
+  const thrice = [1, 2, 3].flatMap((k) => RESPONSES.map((r) => ({ ...r, id: `${r.id}-${k}` })));
+  const groups = (responses) => {
+    const h = buildReportHtml({ ...data(), responses }, STRINGS, { ...OPTS, groupBy: 'g' });
+    return h.slice(h.indexOf('data-section="groups"'), h.indexOf('data-section="questions"'));
+  };
+
+  test('shares and means carry their interval, choices their base', () => {
+    const h = html();
+    assertTrue(h.includes('<td class="num">15–95 %</td>'), 'ga: 3 of 5');
+    assertTrue(h.includes('Basis: angekreuzt, 2 ohne Kreuz'), 'two skipped m');
+    assertTrue(h.includes('Basis: alle, 2 ohne Antwort'), 'two skipped c');
+    assertTrue(h.includes('<td>M1</td><td class="num">2</td><td class="num">67 %</td>'), 'm1: 2 of the 3 who ticked something');
+  });
+
+  test('few answers: the reason instead of p-values', () => {
+    const part = groups(RESPONSES);
+    assertTrue(part.includes('zu wenig Gruppen'));
+    assertTrue(!part.includes('p-Wert (Holm)'));
+  });
+
+  test('enough answers: a p-value per row with the tested n', () => {
+    const part = groups(thrice);
+    assertTrue(part.includes('<th>p-Wert (Holm)</th>'));
+    assertTrue(part.includes('Kruskal-Wallis je Zeile, Holm'));
+    assertTrue(part.includes('n = 15'));
   });
 });

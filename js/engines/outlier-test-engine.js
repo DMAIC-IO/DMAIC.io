@@ -156,10 +156,12 @@ export function grubbsTest(data, alpha = 0.05, side = 'two-sided') {
 
 // ─── Dixon Q Test ───────────────────────────────────────────
 
+/** One-sided levels of the columns of DIXON_TABLE. */
+const DIXON_LEVELS = [0.10, 0.05, 0.025, 0.01, 0.005];
+
 /**
- * Critical values for Dixon's Q test (Rorabacher 1991, two-sided),
- * indexed by [n][alphaKey]. n covers 3..30. Approximated for missing α
- * via log-linear interpolation between 0.10 / 0.05 / 0.01.
+ * One-sided critical values for Dixon's Q test (Dixon 1951, Rorabacher 1991) by
+ * n = 3..30, one column per level of DIXON_LEVELS.
  *
  * The variant is selected from n:
  *   r10 (Q):  n =  3..7
@@ -169,37 +171,37 @@ export function grubbsTest(data, alpha = 0.05, side = 'two-sided') {
  */
 const DIXON_TABLE = {
   // r10
-  3:  { '0.10': 0.886, '0.05': 0.941, '0.01': 0.988 },
-  4:  { '0.10': 0.679, '0.05': 0.765, '0.01': 0.889 },
-  5:  { '0.10': 0.557, '0.05': 0.642, '0.01': 0.780 },
-  6:  { '0.10': 0.482, '0.05': 0.560, '0.01': 0.698 },
-  7:  { '0.10': 0.434, '0.05': 0.507, '0.01': 0.637 },
+  3:  [0.886, 0.941, 0.970, 0.988, 0.994],
+  4:  [0.679, 0.765, 0.829, 0.889, 0.926],
+  5:  [0.557, 0.642, 0.710, 0.780, 0.821],
+  6:  [0.482, 0.560, 0.625, 0.698, 0.740],
+  7:  [0.434, 0.507, 0.568, 0.637, 0.680],
   // r11
-  8:  { '0.10': 0.479, '0.05': 0.554, '0.01': 0.683 },
-  9:  { '0.10': 0.441, '0.05': 0.512, '0.01': 0.635 },
-  10: { '0.10': 0.409, '0.05': 0.477, '0.01': 0.597 },
+  8:  [0.479, 0.554, 0.615, 0.683, 0.725],
+  9:  [0.441, 0.512, 0.570, 0.635, 0.677],
+  10: [0.409, 0.477, 0.534, 0.597, 0.639],
   // r21
-  11: { '0.10': 0.517, '0.05': 0.576, '0.01': 0.679 },
-  12: { '0.10': 0.490, '0.05': 0.546, '0.01': 0.642 },
-  13: { '0.10': 0.467, '0.05': 0.521, '0.01': 0.615 },
+  11: [0.517, 0.576, 0.625, 0.679, 0.713],
+  12: [0.490, 0.546, 0.592, 0.642, 0.675],
+  13: [0.467, 0.521, 0.565, 0.615, 0.649],
   // r22
-  14: { '0.10': 0.492, '0.05': 0.546, '0.01': 0.641 },
-  15: { '0.10': 0.472, '0.05': 0.525, '0.01': 0.616 },
-  16: { '0.10': 0.454, '0.05': 0.507, '0.01': 0.595 },
-  17: { '0.10': 0.438, '0.05': 0.490, '0.01': 0.577 },
-  18: { '0.10': 0.424, '0.05': 0.475, '0.01': 0.561 },
-  19: { '0.10': 0.412, '0.05': 0.462, '0.01': 0.547 },
-  20: { '0.10': 0.401, '0.05': 0.450, '0.01': 0.535 },
-  21: { '0.10': 0.391, '0.05': 0.440, '0.01': 0.524 },
-  22: { '0.10': 0.382, '0.05': 0.430, '0.01': 0.514 },
-  23: { '0.10': 0.374, '0.05': 0.421, '0.01': 0.505 },
-  24: { '0.10': 0.367, '0.05': 0.413, '0.01': 0.497 },
-  25: { '0.10': 0.360, '0.05': 0.406, '0.01': 0.489 },
-  26: { '0.10': 0.354, '0.05': 0.399, '0.01': 0.486 },
-  27: { '0.10': 0.348, '0.05': 0.393, '0.01': 0.475 },
-  28: { '0.10': 0.342, '0.05': 0.387, '0.01': 0.469 },
-  29: { '0.10': 0.337, '0.05': 0.381, '0.01': 0.463 },
-  30: { '0.10': 0.332, '0.05': 0.376, '0.01': 0.457 },
+  14: [0.492, 0.546, 0.590, 0.641, 0.674],
+  15: [0.472, 0.525, 0.568, 0.616, 0.647],
+  16: [0.454, 0.507, 0.548, 0.595, 0.624],
+  17: [0.438, 0.490, 0.531, 0.577, 0.605],
+  18: [0.424, 0.475, 0.516, 0.561, 0.589],
+  19: [0.412, 0.462, 0.503, 0.547, 0.575],
+  20: [0.401, 0.450, 0.491, 0.535, 0.562],
+  21: [0.391, 0.440, 0.480, 0.524, 0.551],
+  22: [0.382, 0.430, 0.470, 0.514, 0.541],
+  23: [0.374, 0.421, 0.461, 0.505, 0.532],
+  24: [0.367, 0.413, 0.452, 0.497, 0.524],
+  25: [0.360, 0.406, 0.445, 0.489, 0.516],
+  26: [0.354, 0.399, 0.438, 0.482, 0.508],
+  27: [0.348, 0.393, 0.432, 0.475, 0.501],
+  28: [0.342, 0.387, 0.426, 0.469, 0.495],
+  29: [0.337, 0.381, 0.419, 0.463, 0.489],
+  30: [0.332, 0.376, 0.414, 0.457, 0.483],
 };
 
 /** Dixon Q variant for a given sample size. */
@@ -211,22 +213,23 @@ function dixonVariant(n) {
 }
 
 /**
- * Pick the closest tabulated critical value, with log-linear interpolation
- * between α = {0.10, 0.05, 0.01} when an off-table α is requested.
+ * Critical value of Dixon's Q: the table at α one-sided and at α/2 two-sided,
+ * log-linear between its levels. Levels outside the table use its edge.
+ * @param {number} n
+ * @param {number} alpha
+ * @param {'two-sided'|'upper'|'lower'} side
  */
-function dixonCritical(n, alpha) {
+function dixonCritical(n, alpha, side) {
   const row = DIXON_TABLE[n];
   if (!row) return NaN;
-  const a = alpha;
-  if (a <= 0.01) return row['0.01'];
-  if (a >= 0.10) return row['0.10'];
-  // log-linear in α
-  const a1 = a >= 0.05 ? 0.10 : 0.05;
-  const a2 = a >= 0.05 ? 0.05 : 0.01;
-  const c1 = row[a1.toFixed(2)];
-  const c2 = row[a2.toFixed(2)];
-  const t = (Math.log(a) - Math.log(a1)) / (Math.log(a2) - Math.log(a1));
-  return c1 + t * (c2 - c1);
+  const level = side === 'two-sided' ? alpha / 2 : alpha;
+  const next = DIXON_LEVELS.findIndex((l) => level >= l);
+  if (next === 0) return row[0];
+  if (next < 0) return row[row.length - 1];
+  if (level === DIXON_LEVELS[next]) return row[next];
+  const [upper, lower] = [DIXON_LEVELS[next - 1], DIXON_LEVELS[next]];
+  const t = Math.log(level / upper) / Math.log(lower / upper);
+  return row[next - 1] + t * (row[next] - row[next - 1]);
 }
 
 /**
@@ -277,7 +280,7 @@ export function dixonQTest(data, alpha = 0.05, side = 'two-sided') {
   const sortedIdx = data.map((v, i) => i).sort((a, b) => data[a] - data[b]);
   const sorted = sortedIdx.map((i) => data[i]);
   const stat = dixonStatistic(sorted, side);
-  const critical = dixonCritical(n, alpha);
+  const critical = dixonCritical(n, alpha, side);
   const reject = stat.q > critical;
   const origIdx = sortedIdx[stat.sortedIdx];
   return {

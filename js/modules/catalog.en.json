@@ -5,6 +5,11 @@
     "description": "Chain of activities and decisions with rework loops",
     "whenToUse": "When a process is a chain of activities and yes/no decisions with rework loops — not for a plain chain without branches (Process Map covers that)."
   },
+  "affinity-diagram": {
+    "name": "Affinity Diagram",
+    "description": "Collect single statements, group the ones that belong together and take the groups over as needs into the VoC tree",
+    "whenToUse": "When there are many single statements, for example from interviews, complaints or surveys, and they should become a few clear themes — not for finding new ideas for a solution, use brainwriting for that."
+  },
   "attribute-capability": {
     "name": "Attribute Capability",
     "description": "Capability from counts — share defective, defects per unit, PPM, yield, process Z",
@@ -25,10 +30,20 @@
     "description": "Bar chart from worksheet columns: frequency, mean, or sum per category",
     "whenToUse": "Compare counts or values across categories, optionally split or stacked by a group."
   },
+  "benefit-tracking": {
+    "name": "Benefit Tracking",
+    "description": "Compare the planned and the realised benefit of a project, hard and soft savings kept apart",
+    "whenToUse": "When the project has to show at its end what it was worth, or to put the planned benefit into numbers beforehand — not for describing the benefit in words, which belongs in the project charter."
+  },
   "boxplot": {
     "name": "Boxplot",
     "description": "Horizontal boxplots for comparing distributions",
     "whenToUse": "Compare the spread, median and outliers of one or more numeric columns, optionally split by a group."
+  },
+  "brainwriting": {
+    "name": "Brainwriting 6-3-5",
+    "description": "Write ideas down silently, pass the sheets around and select the best ideas afterwards",
+    "whenToUse": "When a team needs many ideas for a solution and everyone should contribute equally — not for combining partial solutions, which the morphological box does, and not for rating worked-out solutions, which the solution selection does."
   },
   "calculator": {
     "name": "Calculator",
@@ -65,6 +80,11 @@
     "description": "Pearson, Spearman, and Kendall correlation between variables",
     "whenToUse": "When two or more numeric variables may be related: computes the correlation of two columns (Pearson, Spearman and Kendall side by side, with confidence interval and diagnostics) or of three or more columns as a correlation matrix; each column needs at least 5 numeric values."
   },
+  "data-collection-plan": {
+    "name": "Data Collection Plan",
+    "description": "Agree on what is measured, how and by whom, and count occurrences on a check sheet",
+    "whenToUse": "Before a measurement, to agree on metrics, definitions, sampling and responsibility, and to count occurrences on a check sheet — not for calculating the required sample size, that is what Sample Size is for, and not for checking the measurement system, use the MSA modules for that."
+  },
   "data-import": {
     "name": "Data Import",
     "description": "Read data from third-party formats (Minitab .mpx, CSV/TSV/TXT, Excel/ODS, JSON/NDJSON, Q-DAS AQDEF) into a worksheet",
@@ -73,7 +93,7 @@
   "data-transformation": {
     "name": "Data Transformation",
     "description": "Transform data (Box-Cox, Johnson, Log, …) for normality",
-    "whenToUse": "When non-normal measurements should be transformed for a method that assumes normality — Box-Cox, Yeo-Johnson, Johnson, logarithm, square root, reciprocal, square — and the result is reused as a new column. Requires the measurements as a numeric column of a data collection (at least three values)."
+    "whenToUse": "When non-normal measurements should be transformed for a method that assumes normality — Box-Cox, Yeo-Johnson, Johnson, logarithm, square root, reciprocal, square — and the result is reused as a new column. Also when a column should be shifted by rows to remove a time lag. Requires the measurements as a numeric column of a data collection (at least three values)."
   },
   "deployment-flowchart": {
     "name": "Deployment Flowchart",
@@ -100,6 +120,11 @@
     "description": "Design of Experiments: Full Factorial, Fractional, Plackett-Burman, CCD, Box-Behnken, Taguchi",
     "whenToUse": "When the effect of several factors on one or more responses is to be studied in a planned experiment: full or fractional factorial, Plackett-Burman, response surface (CCD, Box-Behnken), Taguchi or optimal (D, A, G), also as an EVOP project over several phases. Which design type fits is settled beforehand in the DoE advisor (doe-advisor)."
   },
+  "dot-plot": {
+    "name": "Dot Plot",
+    "description": "Equal values as stacked dots over the value axis",
+    "whenToUse": "Show the distribution of small samples value by value: clusters, gaps and outliers as stacked dots, one row per group on a shared axis. For large samples the histogram fits better."
+  },
   "five-why": {
     "name": "5-Why Analysis",
     "description": "Root cause analysis with branching question paths",
@@ -108,7 +133,7 @@
   "fmea": {
     "name": "FMEA",
     "description": "Failure Mode and Effects Analysis with RPN calculation",
-    "whenToUse": "When a process or a design should be surveyed systematically for what can go wrong, what effect it has, how often it occurs and how reliably it is detected — rated by action priority (AIAG-VDA) or risk priority number, with actions and their effect on the rating; not for collecting possible causes without rating them, that is what Ishikawa and the cause-and-effect matrix are for."
+    "whenToUse": "When a process or a design should be surveyed systematically for what can go wrong, what effect it has, how often it occurs and how reliably it is detected — rated by action priority (AIAG-VDA) or risk priority number, with actions and their effect on the rating; as FMEA-MSR also by whether the system notices a failure in customer operation and reacts in time; not for collecting possible causes without rating them, that is what Ishikawa and the cause-and-effect matrix are for."
   },
   "gage-run-chart": {
     "name": "Gage Run Chart",
@@ -255,6 +280,11 @@
     "description": "Project mandate: problem statement and measurable goals",
     "whenToUse": "At the start of a project, to record the problem, measurable goals and the project organisation — the basis every later phase refers to."
   },
+  "project-closure": {
+    "name": "Project Closure",
+    "description": "Settle what is missing before the project ends, have the process owner accept the process and hand open topics to the task list",
+    "whenToUse": "When the improvement is running and the process is to pass into the responsibility of the process owner — not for recording experience, use lessons learned for that."
+  },
   "raci-matrix": {
     "name": "RACI Matrix",
     "description": "Responsibility Assignment Matrix: roles per activity and stakeholder",
@@ -290,6 +320,11 @@
     "description": "Centrally manage and test REST API endpoints",
     "whenToUse": "When data should be fetched regularly from a web service — manage endpoints with headers and a schedule, and check the response."
   },
+  "risk-register": {
+    "name": "Risk Register",
+    "description": "Collect risks to solution, implementation and acceptance and sort them roughly in a 3×3 matrix",
+    "whenToUse": "Before a solution is introduced, to find out what endangers the project and which risks need a closer look first — not for possible failures of the product or process, which the FMEA rates by severity, occurrence and detection."
+  },
   "run-chart": {
     "name": "Run Chart",
     "description": "Median run chart with four runs tests",
@@ -297,8 +332,8 @@
   },
   "sample-size": {
     "name": "Sample Size",
-    "description": "Calculate the required sample size for tests on variances, means, proportions and rates",
-    "whenToUse": "When you need to know how many observations a test requires: computes the required sample size for variance tests (chi-square, F), mean tests (one- and two-sample t), proportions (defect rate, yield) and Poisson rates (defects per unit) from the effect to detect, the significance level and the target power."
+    "description": "Calculate the required sample size for tests on variances, means, proportions and rates, for paired comparisons, ANOVA and two-level factorial designs",
+    "whenToUse": "When you need to know how many observations a test requires: computes the required sample size for variance tests (chi-square, F), mean tests (one- and two-sample t, paired, one-way ANOVA), two-level factorial designs, proportions (defect rate, yield) and Poisson rates (defects per unit) from the effect to detect, the significance level and the target power."
   },
   "short-run-chart": {
     "name": "Control Chart (Short-Run Z-MR)",

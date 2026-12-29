@@ -15,6 +15,7 @@ suite('histogram: fremde Beispielformen', () => {
   test('columnRef, colRef, seriesRefs, colRefsK → eine Zeile', () => {
     for (const d of [{ columnRef: src('a') }, { colRef: src('a') }, { seriesRefs: [src('a'), src('b')] }, { colRefsK: [src('a')] }]) {
       assertDeepEqual(fromExample({ ...d, sourceWorksheetData: {} }, {}, { csvToWorksheet }).datasets, [{ valueRef: src('a'), groupRef: null }]);
+      assertEqual(fromExample({ ...d, sourceWorksheetData: {} }, {}, { csvToWorksheet }).includeTotals, false, 'an example is a new chart');
     }
   });
   test('CSV-Form → Arbeitsblatt und erste Spalte', () => {
@@ -24,6 +25,6 @@ suite('histogram: fremde Beispielformen', () => {
   });
   test('fremde Schlüssel fallen weg', () => {
     const out = fromExample({ columnRef: src('a'), lsl: 1, usl: 2, sourceWorksheetData: {} }, {}, { csvToWorksheet });
-    assertDeepEqual(Object.keys(out).sort(), ['datasets', 'sourceWorksheetData']);
+    assertDeepEqual(Object.keys(out).sort(), ['datasets', 'includeTotals', 'sourceWorksheetData']);
   });
 });

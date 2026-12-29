@@ -24,6 +24,7 @@
   "test_cases": [
     {
       "id": "coeff_simple_linear",
+      "evidence": { "kind": "scipy", "source": "statsmodels OLS; statsmodels 0.14.6: coefDetails", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Simple linear regression — intercept and slope with CI (95%)",
       "reference": "NumPy OLS via normal equations (mirrors JS)",
@@ -85,6 +86,7 @@
     },
     {
       "id": "coeff_multi_linear_2x",
+      "evidence": { "kind": "scipy", "source": "statsmodels OLS; statsmodels 0.14.6: coefDetails", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Multiple linear regression (2 predictors) — 3 coefficients with t-tests",
       "reference": "NumPy OLS via normal equations (mirrors JS)",
@@ -403,6 +405,7 @@
     },
     {
       "id": "coeff_conf99",
+      "evidence": { "kind": "scipy", "source": "statsmodels OLS; statsmodels 0.14.6: coefDetails", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Simple linear regression with 99% confidence interval — wider than 95%",
       "reference": "NumPy OLS via normal equations (mirrors JS)",

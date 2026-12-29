@@ -9,9 +9,8 @@
  * `stats` aus Model und Arbeitsblatt.
  */
 import { defineModel, text, boolean, oneOf, columnRef, datasets } from '../../../core/model.js';
-import { sourceColumns } from '../../../core/source-columns.js';
 import barChart from '../../../widgets/bar-chart/schema.js';
-import { buildChartData, hasData, frequencyTotal, canStack } from './chart-data.js';
+import { chartDataOf, totalRowCount, hasData, frequencyTotal, canStack } from './chart-data.js';
 import { from0, rowIdsOptional } from './migrations.js';
 
 /**
@@ -40,6 +39,8 @@ export const State = defineModel({
     }),
     aggregation: oneOf(['mean', 'sum'], { default: 'mean' }),
     stacked: boolean({ default: false }),
+    // Total rows of a linked table are left out unless this is set.
+    showTotals: boolean({ default: false }),
     chart: barChart.edits(),
   },
   view: {
@@ -56,7 +57,7 @@ export const State = defineModel({
      */
     stats(src) {
       const row = this.datasets[0];
-      const data = buildChartData(row, sourceColumns(src), this.aggregation);
+      const data = chartDataOf(this, src);
       if (!hasData(data)) return null;
       return {
         categories: [...data.categories],
@@ -64,6 +65,15 @@ export const State = defineModel({
         total: row?.y ? null : frequencyTotal(data),
       };
     },
+    /**
+     * How many total rows of a linked table the chosen columns hold; the chart
+     * leaves them out unless `showTotals` is set.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
+     * @this {import('./model.types.js').StateModel}
+     * @returns {number}
+     */
+    totalRows(src) { return totalRowCount(this, src); },
     /**
      * Die Felder, die im aktuellen Zustand wirken: `aggregation` nur mit
      * gesetzter Wertespalte, `stacked` nur mit gesetzter Gruppenspalte und nicht für Mittelwerte.

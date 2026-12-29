@@ -10,13 +10,33 @@
         },
         {
           "type": "definition",
+          "term": "Projektdaten",
+          "content": "Nummer, Bereich, Prozess, Kunden, Start und geplantes Ende. Zu den Kunden zählen auch interne, z. B. die nächste Abteilung im Ablauf. Der Projekttitel steht nicht hier: Er ist der Projektname der App."
+        },
+        {
+          "type": "definition",
+          "term": "Eignung für Six Sigma",
+          "content": "Vier Fragen vor dem Start: Ist die Aufgabe bedeutend genug? Hängt sie mit einem Prozess zusammen? Wird er immer wieder durchlaufen? Ist die Lösung unbekannt? Nur bei viermal Ja lohnt sich Six Sigma. Der Block ist freiwillig und anfangs zugeklappt."
+        },
+        {
+          "type": "definition",
           "term": "Problemstellung (Problem Statement)",
           "content": "Beschreibt knapp das aktuelle Problem mit Fakten: Was passiert? Wo, wann, wie oft? Welche Auswirkung hat es? Bewusst ohne Ursachen und ohne Lösungen — die werden später in Analyze und Improve erarbeitet."
         },
         {
           "type": "definition",
           "term": "Projektziele",
-          "content": "Was soll am Ende erreicht werden? Jedes Ziel bekommt eine Zeile mit Beschreibung, Zieldatum, Messgröße und Zielwert. „Ausschuss von 4,2 % auf 1,5 % senken bis 31.12.\" ist ein gutes Ziel; „Qualität verbessern\" ist keins."
+          "content": "Was soll am Ende erreicht werden? Jedes Ziel bekommt eine Zeile mit Beschreibung, Zieldatum, Messgröße, Basis, aktuellem Wert und Zielwert. „Ausschuss von 4,2 % auf 1,5 % senken bis 31.12.\" ist ein gutes Ziel; „Qualität verbessern\" ist keins."
+        },
+        {
+          "type": "definition",
+          "term": "Basis, Aktuell und KI",
+          "content": "Die Basis ist der Wert zu Projektbeginn, „Aktuell“ der zuletzt gemessene. Erst mit der Basis ist erkennbar, wie groß der Schritt zum Ziel ist. Das Konfidenzintervall (KI) gehört zum aktuellen Wert und zeigt, wie sicher er ist: Bei wenigen Daten ist es breit. Alle drei Felder sind freiwillig und werden von Hand eingetragen."
+        },
+        {
+          "type": "definition",
+          "term": "Nutzen und Barrieren",
+          "content": "Messbare Einsparungen lassen sich in Geld nachweisen, weiche nur schwer. Barrieren sind Hindernisse, die die Projektleitung nicht selbst beseitigen kann, z. B. fehlende Kapazität oder Arbeitszeitregelungen. Sie gehören vor den Sponsor."
         },
         {
           "type": "definition",
@@ -32,6 +52,11 @@
           "type": "definition",
           "term": "Organigramm (Team und Rollen)",
           "content": "Sponsor, Projektleiter (Black/Green Belt), Kernteam. Klar dokumentierte Rollen vermeiden später Zuständigkeitslücken. Zuständigkeiten im Detail regelt die RACI-Matrix, Interessen und Einfluss die Stakeholder-Analyse."
+        },
+        {
+          "type": "definition",
+          "term": "Freigabe",
+          "content": "Wer dem Auftrag zugestimmt hat, mit Rolle, Name und Datum — mindestens Sponsor und Projektleitung. Der Eintrag sperrt nichts und ersetzt keine rechtsgültige Unterschrift."
         }
       ]
     },
@@ -41,12 +66,15 @@
         {
           "type": "list",
           "items": [
+            "Eignung prüfen: Passt das Thema zu Six Sigma?",
+            "Projektdaten eintragen: Prozess, Kunden, Start und geplantes Ende.",
             "{{term:problembeschreibung|Problemstellung}} in 2–4 Sätzen formulieren — mit Fakten, ohne Vermutungen.",
             "In der Problembeschreibung auch festhalten, was NICHT Teil des Projekts ist.",
-            "Ziele anlegen, jeweils mit Messgröße, Zielwert und Zieldatum.",
+            "Ziele anlegen, jeweils mit Messgröße, Basis, Zielwert und Zieldatum.",
+            "Nutzen und Barrieren festhalten.",
             "Im Organigramm Team und Rollen eintragen, mindestens Sponsor und Projektleiter.",
-            "Den ZEG der Ziele im Projektverlauf nachführen.",
-            "Charter mit Sponsor abstimmen und freigeben — er ist die Basis für alles, was folgt."
+            "Aktuelle Werte und ZEG der Ziele im Projektverlauf nachführen.",
+            "Charter mit Sponsor abstimmen und die Freigabe eintragen — er ist die Basis für alles, was folgt."
           ]
         }
       ]

@@ -31,6 +31,16 @@ suite('router/route-path', () => {
     const r = parseHash('#/project/ab12/module/new/sipoc');
     assertEqual(r.kind, 'module-new');
     assertEqual(r.moduleType, 'sipoc');
+    assertEqual(r.phaseId, null);
+  });
+
+  test('module-new with a target phase: parse and serialise', () => {
+    const r = parseHash('#/project/ab12/module/new/todo/improve');
+    assertEqual(r.kind, 'module-new');
+    assertEqual(r.moduleType, 'todo');
+    assertEqual(r.phaseId, 'improve');
+    assertEqual(serializeRoute(r), '#/project/ab12/module/new/todo/improve');
+    assertEqual(serializeRoute({ kind: 'module-new', projectId: 'ab12', moduleType: 'todo' }), '#/project/ab12/module/new/todo');
   });
 
   test('parse: page with sub tail', () => {

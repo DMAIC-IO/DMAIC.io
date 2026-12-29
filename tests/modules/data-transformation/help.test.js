@@ -34,7 +34,7 @@ suite('data-transformation: Handbuch aus help.<lang>.json', () => {
   test('deutsche Texte schließen Zitate typografisch', async () => {
     const all = JSON.stringify((await load('de')).sections);
     assertTrue(!all.includes('\\"'), 'ASCII-Anführungszeichen im deutschen Handbuch');
-    assertEqual((all.match(/„[^“]*“/g) ?? []).length, 4, 'typografische Zitate');
+    assertEqual((all.match(/„[^“]*“/g) ?? []).length, 5, 'typografische Zitate');
   });
 
   test('λ leer heißt geschätzt; Box-Cox rechnet bei Werten ≤ 0 mit Yeo-Johnson', async () => {

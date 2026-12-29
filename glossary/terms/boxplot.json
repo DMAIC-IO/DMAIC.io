@@ -18,7 +18,7 @@
       {
         "type": "list",
         "items": [
-          "**Box** — vom unteren Quartil $Q_1$ bis zum oberen Quartil $Q_3$; sie enthält die mittleren 50 % der Werte",
+          "**Box** — vom unteren {{term:quartil|Quartil}} $Q_1$ bis zum oberen Quartil $Q_3$; sie enthält die mittleren 50 % der Werte",
           "**Medianlinie** — der {{term:median|Median}} innerhalb der Box; ihre Lage zeigt die {{term:schiefe|Schiefe}}",
           "**Interquartilsabstand** — $IQR = Q_3 - Q_1$, das robuste Streuungsmaß",
           "**Antennen (Whisker)** — bis zum äußersten Wert innerhalb von $1{,}5 \\cdot IQR$ ab der Box",

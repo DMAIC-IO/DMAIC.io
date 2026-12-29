@@ -1,0 +1,222 @@
+{
+  "$schema": "../../../../../schemas/module-context-help.schema.json",
+  "fields": {
+    "currency": {
+      "help": "Die Währung aller Beträge. Ein Wechsel tauscht nur das Zeichen, er rechnet nichts um."
+    },
+    "benefits": {
+      "help": "Die Nutzen des Projekts, eine Zeile je Nutzen, höchstens 50.",
+      "id": {
+        "help": "Die id der Zeile; Wert für benefitId."
+      },
+      "name": {
+        "help": "Was besser wird, etwa „Weniger Ausschuss“; leer ist erlaubt."
+      },
+      "kind": {
+        "help": "Hart: in der Rechnung des Unternehmens nachweisbar, etwa weniger Materialkosten. Weich: spürbar, aber nicht als Geld zu verbuchen, etwa frei gewordene Zeit ohne geringere Kosten."
+      },
+      "unit": {
+        "help": "Worin die Menge gezählt wird, etwa Stück, Stunden oder Anrufe. Für einen Pauschalbetrag: Menge 1 und der Betrag als Wert je Einheit."
+      },
+      "unitValue": {
+        "help": "Was eine Einheit wert ist, etwa die Kosten eines Ausschussteils. Der Wert gilt für Plan und Ergebnis, damit eine Preisänderung nicht als Verbesserung erscheint. Ohne Wert steht die Zeile in keiner Summe."
+      },
+      "plannedQuantity": {
+        "help": "Die Einsparung, die das Projekt je Jahr erreichen soll. Für einen Nutzen, der nicht geplant war, steht hier 0."
+      },
+      "realizedQuantity": {
+        "help": "Die nachgewiesene Einsparung je Jahr, wie gemessen. Den vorsichtigen Wert rechnet das Modul aus dem Konfidenzintervall im Projektauftrag; tragen Sie ihn hier nicht ein, sonst wird zweimal abgezogen. Hat sich etwas verschlechtert, ist der Wert negativ."
+      },
+      "confirmedBy": {
+        "help": "Wer die realisierte Menge und den Wert geprüft hat, meist das Controlling."
+      },
+      "bookings": {
+        "help": "Die Menge, die in einem Monat nachgewiesen ist. Sobald eine Menge gebucht ist, ersetzen die Buchungen die Menge je Jahr; beides wird nie addiert. Gerechnet wird mit den zwölf Monaten bis zum letzten gebuchten; weniger Monate werden auf ein Jahr hochgerechnet.",
+        "id": {
+          "help": "Die id der Buchung; Wert für bookingId."
+        },
+        "year": {
+          "help": "Das Kalenderjahr der Buchung."
+        },
+        "month": {
+          "help": "Der Kalendermonat, 1 bis 12. Jeder Monat kommt je Nutzen einmal vor."
+        },
+        "quantity": {
+          "help": "Die Menge dieses Monats in der Einheit der Zeile. Leer heißt: noch nicht gebucht, der Monat zählt nicht mit. War nichts eingespart, gehört eine 0 hinein."
+        }
+      },
+      "goal": {
+        "help": "Das Ziel im Projektauftrag, auf dem dieser Nutzen beruht. Aus seinem Konfidenzintervall folgt der vorsichtige Wert. Leer heißt: kein Ziel verknüpft.",
+        "instanceId": {
+          "help": "Die Instanz des Projektauftrags."
+        },
+        "goalId": {
+          "help": "Die id des Ziels im Projektauftrag."
+        }
+      }
+    },
+    "costs": {
+      "help": "Was das Projekt kostet, eine Zeile je Kostenart, höchstens 50. Aus Kosten und hartem Nutzen folgt die Amortisation.",
+      "id": {
+        "help": "Die id der Kostenzeile; Wert für costId."
+      },
+      "name": {
+        "help": "Wofür das Geld ausgegeben wird, etwa „Neue Waage“; leer ist erlaubt."
+      },
+      "recurrence": {
+        "help": "Einmalig: fällt einmal an, etwa Anschaffung oder Schulung. Pro Jahr: läuft weiter, etwa Wartung oder Lizenzen, und mindert den Nutzen jedes Jahr."
+      },
+      "planned": {
+        "help": "Der geplante Betrag in der gewählten Währung, bei laufenden Kosten je Jahr."
+      },
+      "actual": {
+        "help": "Der tatsächlich angefallene Betrag, bei laufenden Kosten je Jahr. Nichts ausgegeben: 0 eintragen."
+      }
+    },
+    "summary": {
+      "help": "Beträge je Zeile und die Summen der harten und der weichen Nutzen."
+    },
+    "payback": {
+      "help": "Die Projektkosten und die Monate, bis sie wieder eingespart sind."
+    },
+    "monthly": {
+      "help": "Was die Buchungen je Monat ergeben, ein Eintrag je Zeile mit einer gebuchten Menge."
+    },
+    "cautious": {
+      "help": "Der realisierte Nutzen, gerechnet mit der ungünstigen Grenze des Konfidenzintervalls statt mit dem gemessenen Wert. Beispiel: von 38 auf 33 Minuten gesenkt, Intervall 31 bis 36. An der Grenze 36 bleiben 2 von 5 Minuten, also 40 % der Menge."
+    }
+  },
+  "state": {
+    "charterTexts": {
+      "help": "Die Schätzung zu messbaren und weichen Einsparungen aus dem Projektauftrag, nur zum Lesen. Geändert wird sie dort."
+    },
+    "bookingBenefitId": {
+      "help": "Der Nutzen, dessen Monate darunter stehen."
+    }
+  },
+  "actions": {
+    "read": {
+      "help": "Liefert Währung, Nutzen, Kosten, die Summen, die Amortisation, das Ergebnis der Monatsbuchungen und die vorsichtigen Werte."
+    },
+    "addBenefit": {
+      "help": "Hängt eine leere Zeile für einen harten Nutzen an und gibt ihre id zurück. Höchstens 50 Zeilen.",
+      "params": {
+        "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
+      }
+    },
+    "removeBenefit": {
+      "help": "Entfernt eine Zeile.",
+      "params": {
+        "benefitId": "Die id der Zeile. Eine unbekannte id ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit benefitId."
+      }
+    },
+    "addCost": {
+      "help": "Hängt eine leere Zeile für einmalige Kosten an und gibt ihre id zurück. Höchstens 50 Zeilen.",
+      "params": {
+        "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
+      }
+    },
+    "removeCost": {
+      "help": "Entfernt eine Kostenzeile.",
+      "params": {
+        "costId": "Die id der Kostenzeile. Eine unbekannte id ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit costId."
+      }
+    },
+    "addBooking": {
+      "help": "Hängt einen Monat ohne Menge an und gibt seine id zurück. Ohne Angabe ist es der Monat nach dem letzten gebuchten, sonst der laufende. Höchstens 120 Monate je Nutzen.",
+      "params": {
+        "benefitId": "Die id der Zeile. Eine unbekannte id ist ein Fehler.",
+        "year": "Das Jahr, nur zusammen mit month.",
+        "month": "Der Monat, 1 bis 12, nur zusammen mit year. Ein schon gebuchter Monat ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit benefitId und wahlweise year und month."
+      }
+    },
+    "removeBooking": {
+      "help": "Entfernt einen gebuchten Monat. Nach dem letzten gilt wieder die Menge je Jahr.",
+      "params": {
+        "benefitId": "Die id der Zeile. Eine unbekannte id ist ein Fehler.",
+        "bookingId": "Die id der Buchung. Eine unbekannte id ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit benefitId und bookingId."
+      }
+    },
+    "linkGoal": {
+      "help": "Verknüpft den Nutzen mit einem Ziel im Projektauftrag oder löst die Verknüpfung.",
+      "params": {
+        "benefitId": "Die id der Zeile. Eine unbekannte id ist ein Fehler.",
+        "instanceId": "Die Instanz des Projektauftrags; null löst die Verknüpfung.",
+        "goalId": "Die id des Ziels dort; null zusammen mit instanceId.",
+        "command": "Das Kommando als ein Objekt mit benefitId, instanceId und goalId."
+      }
+    }
+  },
+  "types": {
+    "Summary": {
+      "lines": "Ein Eintrag je Zeile, in der Reihenfolge der Tabelle.",
+      "hard": "Die Summen der harten Nutzen.",
+      "soft": "Die Summen der weichen Nutzen."
+    },
+    "LineResult": {
+      "id": "Die id der Zeile.",
+      "planned": "Geplante Menge mal Wert je Einheit. Ein Strich heißt: Eine Angabe fehlt.",
+      "realized": "Realisierte Menge mal Wert je Einheit. Ein Strich heißt: Eine Angabe fehlt.",
+      "share": "Die realisierte Menge im Verhältnis zur geplanten, auch ohne Geldwert. In den Summen stehen die Beträge im Verhältnis."
+    },
+    "Totals": {
+      "count": "Die Zahl der Zeilen dieser Art.",
+      "planned": "Die Summe der geplanten Beträge je Jahr.",
+      "realized": "Die Summe der realisierten Beträge je Jahr, soweit eingetragen.",
+      "share": "Die realisierte Summe im Verhältnis zur geplanten. Ein Strich, solange in einer Zeile mit Geldwert eine Menge fehlt.",
+      "incomplete": "Zeilen, in denen die geplante oder die realisierte Menge fehlt.",
+      "unvalued": "Zeilen ohne Wert je Einheit; sie stehen in keiner Summe."
+    },
+    "Payback": {
+      "planned": "Geplante Kosten gegen den geplanten harten Nutzen.",
+      "realized": "Tatsächliche Kosten gegen den realisierten harten Nutzen."
+    },
+    "PaybackSide": {
+      "once": "Die Summe der einmaligen Kosten, soweit eingetragen.",
+      "yearly": "Die Summe der laufenden Kosten je Jahr, soweit eingetragen.",
+      "months": "Einmalige Kosten geteilt durch harten Nutzen minus laufende Kosten, umgerechnet in Monate. Weicher Nutzen zählt nicht mit, Zinsen auch nicht. Ein Strich, wenn eine Angabe fehlt oder der Nutzen die laufenden Kosten nicht deckt.",
+      "status": "ok, oder der Grund, warum es keine Amortisation gibt: noCosts (keine Kosten), costsIncomplete (ein Betrag fehlt), noBenefit (kein harter Nutzen mit Wert), benefitIncomplete (eine Menge fehlt), notCovered (laufende Kosten nicht gedeckt)."
+    },
+    "MonthlyResult": {
+      "id": "Die id der Zeile.",
+      "months": "Die Zahl der gebuchten Monate, die zählen, 1 bis 12.",
+      "from": "Der erste Monat, der zählt, als JJJJ-MM.",
+      "to": "Der letzte gebuchte Monat, als JJJJ-MM.",
+      "booked": "Die Summe der Mengen, die zählen.",
+      "perYear": "Die Menge je Jahr: der Mittelwert der gebuchten Monate mal zwölf."
+    },
+    "Cautious": {
+      "lines": "Ein Eintrag je Zeile, in der Reihenfolge der Tabelle.",
+      "hard": "Die vorsichtige Summe der harten Nutzen. Ein Strich, solange eine Zeile mit Geldwert keinen vorsichtigen Betrag hat.",
+      "soft": "Die vorsichtige Summe der weichen Nutzen. Ein Strich, solange eine Zeile mit Geldwert keinen vorsichtigen Betrag hat."
+    },
+    "CautiousLine": {
+      "id": "Die id der Zeile.",
+      "status": "ok, oder der Grund, warum es keinen Wert gibt: notLinked (kein Ziel), goalUnread (Projektauftrag noch nicht geladen), goalMissing (Ziel gelöscht), valuesMissing (Angaben fehlen), valuesUnreadable (Angaben nicht lesbar), noDirection (Zielwert gleich Ausgangswert), intervalMismatch (aktueller Wert außerhalb des Intervalls), noImprovement (keine Verbesserung), quantityMissing (realisierte Menge fehlt).",
+      "missing": "Die leeren Angaben des Ziels: baseline, current, target, interval.",
+      "unreadable": "Die Angaben des Ziels, die keine Zahl oder kein Intervall sind.",
+      "direction": "decrease (gesenkt wird) oder increase (gesteigert wird), aus Ausgangswert und Zielwert.",
+      "baseline": "Der Ausgangswert des Ziels, wie das Modul ihn aus dem Projektauftrag liest.",
+      "current": "Der aktuelle Wert des Ziels, wie das Modul ihn aus dem Projektauftrag liest.",
+      "limit": "Die Grenze des Konfidenzintervalls, bei der am wenigsten Verbesserung bleibt: die obere, wenn gesenkt werden soll, die untere, wenn gesteigert werden soll.",
+      "factor": "Die Verbesserung bis zur ungünstigen Grenze im Verhältnis zur gemessenen. 0 % oder weniger heißt: Die Verbesserung ist nicht belegt.",
+      "quantity": "Realisierte Menge mal verbleibender Anteil. Eine negative Menge bleibt, wie sie ist.",
+      "amount": "Vorsichtige Menge mal Wert je Einheit."
+    },
+    "CautiousTotal": {
+      "amount": "Die Summe der vorsichtigen Beträge, leer, solange einer fehlt.",
+      "open": "Zeilen mit Wert je Einheit, aber ohne vorsichtigen Betrag."
+    }
+  },
+  "tile": {
+    "settings": {
+      "showSoft": {
+        "help": "Zeigt neben dem harten auch den weichen Nutzen, in einer eigenen Spalte. Die beiden werden nie addiert."
+      }
+    }
+  }
+}

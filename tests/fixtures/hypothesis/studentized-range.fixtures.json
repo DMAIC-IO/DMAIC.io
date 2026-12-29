@@ -18,6 +18,7 @@
   "test_cases": [
     {
       "id": "ppf_k2_df1.5_p0.5",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.studentized_range; scipy 1.18.0: quantile", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Quantile, k=2, df=1.5, p=0.5",
       "reference": "scipy.stats.studentized_range",
@@ -32,6 +33,7 @@
     },
     {
       "id": "cdf_k2_df1.5_p0.5",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.studentized_range; scipy 1.18.0: cdf", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "CDF at the rounded p=0.5 quantile, k=2, df=1.5",
       "reference": "scipy.stats.studentized_range",
@@ -46,6 +48,7 @@
     },
     {
       "id": "ppf_k2_df1.5_p0.9",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.studentized_range; scipy 1.18.0: quantile", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Quantile, k=2, df=1.5, p=0.9",
       "reference": "scipy.stats.studentized_range",

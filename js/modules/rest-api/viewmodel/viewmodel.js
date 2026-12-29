@@ -214,7 +214,7 @@ export default createModule({
       get activeResponse() { return this.state.responses.find((r) => r.endpointId === this.model.activeId) ?? null; },
       get hasResponse() { return this.activeResponse !== null; },
       get showResponse() { return this.hasResponse && !this.activeLoading; },
-      get responseStatus() { return this.activeResponse ? statusText(this.activeResponse) : ''; },
+      get responseStatus() { return this.activeResponse ? statusText(this.activeResponse, (key) => this.t(key)) : ''; },
       get statusClass() { return `rest-api__status rest-api__status--${this.activeResponse?.ok ? 'ok' : 'err'}`; },
       get responseBody() {
         const r = this.activeResponse;

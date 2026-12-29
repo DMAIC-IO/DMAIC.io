@@ -7,6 +7,7 @@
  * selbst binden `x-field`/`x-model` im Template.
  */
 import { CHART_TYPES, NELSON_RULES } from '../../../engines/control-chart-engine.js';
+import { pointLabels } from '../../../core/point-labels.js';
 import { frozenInUse } from '../domain/analyze.js';
 import { otherAnnotatedSizes, hasOtherColumnAnnotations } from '../domain/annotations.js';
 
@@ -40,6 +41,19 @@ export function inputView(ctx) {
       if (a?.status !== 'ok' || a.misaligned.length === 0) return '';
       return this.t('stagesSplitSubgroup', { stages: a.misaligned.join(', '), n: a.n });
     },
+    /** Note on the stage column: it wins over typed boundaries, or it cannot be read; empty otherwise. */
+    get stageColumnNote() {
+      /** @type {Analysis|null} */
+      const a = this.analysis;
+      if (!this.model.stageRef || a?.status !== 'ok') return '';
+      if (!a.stageColumn) return this.t('stageColumnUnreadable');
+      return this.model.stagesText.trim() ? this.t('stageColumnWins') : '';
+    },
+    /** Note that the label column gives no label; empty otherwise. */
+    get labelColumnNote() {
+      if (!this.model.labelRef || this.analysis?.status !== 'ok') return '';
+      return pointLabels(ctx.source, this.model.columnRef, this.model.labelRef, ctx.i18n.getLanguage()) ? '' : this.t('labelColumnUnreadable');
+    },
     /** Frozen limits are in use right now (not just stored). */
     get frozenInUse() { return frozenInUse(this.model, this.analysis); },
     /** Phase I/II badge; names what the computation uses. */
@@ -53,6 +67,11 @@ export function inputView(ctx) {
       const fl = this.model.frozenLimits;
       if (!fl || this.frozenInUse) return '';
       return this.t('phase2_inactive', { type: this.t(`tile.typeLabel_${fl.chartTypeId}`), n: fl.subgroupSize });
+    },
+    /** Note that frozen limits win over the historical values; empty otherwise. */
+    get historicalInactive() {
+      const set = this.model.historicalMean !== null || this.model.historicalSigma !== null;
+      return set && this.frozenInUse ? this.t('historicalInactive') : '';
     },
     /** Text und Klasse des Phase-II-Knopfs. */
     get phase2Button() {

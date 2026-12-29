@@ -5,7 +5,8 @@
  * Knotenliste mit `pid` (Geschwisterfolge = Listenfolge) und der globale
  * Organigrammstil. Ohne DOM, ohne i18n.
  *
- * Gespeichert: `{ _schema, problemStatement, goals, orgChart, orgStyle }`.
+ * Gespeichert: `{ _schema, header, suitability, problemStatement, goals,
+ * benefit, barriers, approvals, orgChart, orgStyle }`.
  * Stilschlüssel eines Knotens stehen nur, wenn sie gesetzt sind (fehlend =
  * erbt vom globalen Stil). Dass ids und Baum stimmig sind, sichern die
  * Invarianten — beim Laden repariert, beim Schreiben abgelehnt.
@@ -15,10 +16,10 @@ import {
 } from '../../../core/model.js';
 import { requireForm } from '../../../core/validate.js';
 import { uid } from '../../../core/uid.js';
-import { from0 } from './migrations.js';
+import { from0, from10 } from './migrations.js';
 import { childrenOf, isDescendant, moveNode, subtreeIds } from './tree.js';
 
-/** Eine Zielzeile. @typedef {{ id: string, description: string, targetDate: string, metric: string, targetValue: string, achievementLevel: number }} Goal */
+/** Eine Zielzeile. @typedef {{ id: string, description: string, targetDate: string, metric: string, baseline?: string, currentValue?: string, confidenceInterval?: string, targetValue: string, achievementLevel: number }} Goal */
 
 /**
  * Ein Organigrammknoten.
@@ -57,6 +58,9 @@ function renewDuplicateIds(items) {
   }
 }
 
+/** Answers to a suitability question; empty = not answered yet. */
+const ANSWERS = ['', 'yes', 'no'];
+
 const TITLE_MAX = 100;
 const DESC_MAX = 300;
 const NODE_STYLE_KEYS = ['bg', 'borderColor', 'borderStyle'];
@@ -83,19 +87,49 @@ const nodeBorderWidth = (v) => (v && v !== 1 ? v : 0);
 /** @param {string[]} ids @returns {boolean} */
 const distinct = (ids) => new Set(ids).size === ids.length;
 
-/** Persisted state of the project charter: problem statement, goals, org chart nodes and the org chart style. */
+/** Persisted state of the project charter: header data, problem statement, goals, org chart nodes and the org chart style. */
 export class State extends defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': from10 },
   fields: {
+    header: object({
+      number: text(),
+      area: text(),
+      process: text(),
+      customers: text(),
+      startDate: text(),
+      endDate: text(),
+    }),
+    suitability: object({
+      significant: oneOf(ANSWERS),
+      processBased: oneOf(ANSWERS),
+      repeated: oneOf(ANSWERS),
+      solutionUnknown: oneOf(ANSWERS),
+    }),
     problemStatement: richText({ maxLength: 10000 }),
     goals: list(object({
       id: text(),
       description: text(),
       targetDate: text(),
       metric: text(),
+      // Optional, like every field added in 1.1: an API client may still set
+      // `goals` in the form of 1.0; a missing value counts as empty.
+      baseline: text({ optional: true }),
+      currentValue: text({ optional: true }),
+      confidenceInterval: text({ optional: true }),
       targetValue: text(),
       achievementLevel: number({ integer: true, min: 0, max: 100 }),
+    })),
+    benefit: object({
+      hardSavings: text(),
+      softSavings: text(),
+    }),
+    barriers: text(),
+    approvals: list(object({
+      id: text(),
+      role: text(),
+      name: text(),
+      date: text(),
     })),
     orgChart: list(object({
       id: text(),
@@ -119,12 +153,13 @@ export class State extends defineModel({
   },
   invariants: {
     uniqueIds: {
-      fields: ['goals', 'orgChart'],
+      fields: ['goals', 'approvals', 'orgChart'],
       test(m) {
-        return distinct(m.goals.map((g) => g.id)) && distinct(m.orgChart.map((n) => n.id));
+        return distinct(m.goals.map((g) => g.id)) && distinct(m.approvals.map((a) => a.id)) && distinct(m.orgChart.map((n) => n.id));
       },
       repair(m) {
         renewDuplicateIds(m._v.goals);
+        renewDuplicateIds(m._v.approvals);
         renewDuplicateIds(m._v.orgChart);
       },
     },
@@ -161,7 +196,7 @@ export class State extends defineModel({
       returns: text(),
       run() {
         const id = uid();
-        this.goals.push({ id, description: '', targetDate: '', metric: '', targetValue: '', achievementLevel: 0 });
+        this.goals.push({ id, description: '', targetDate: '', metric: '', baseline: '', currentValue: '', confidenceInterval: '', targetValue: '', achievementLevel: 0 });
         return id;
       },
     }),
@@ -180,6 +215,20 @@ export class State extends defineModel({
         const at = beforeId === null ? rest.length : rest.findIndex((g) => g.id === beforeId);
         rest.splice(at, 0, goal);
         this.goals = rest;
+      },
+    }),
+    addApproval: command({
+      returns: text(),
+      run() {
+        const id = uid();
+        this.approvals.push({ id, role: '', name: '', date: '' });
+        return id;
+      },
+    }),
+    removeApproval: command({
+      params: { id: idOf('approvals') },
+      run({ id }) {
+        this.approvals = this.approvals.filter((a) => a.id !== id);
       },
     }),
     addOrgNode: command({
@@ -279,6 +328,7 @@ export class State extends defineModel({
    * @returns {boolean}
    */
   hasContent() {
-    return this.problemStatement !== '' || this.goals.length > 0 || this.orgChart.length > 0;
+    const texts = [...Object.values(this.header), ...Object.values(this.suitability), this.problemStatement, ...Object.values(this.benefit), this.barriers];
+    return texts.some((v) => v !== '') || [this.goals, this.approvals, this.orgChart].some((l) => l.length > 0);
   }
 }

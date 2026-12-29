@@ -17,6 +17,7 @@
       <div class="field-group" data-ref="bin-width-row" x-show="isManual">
         <label data-help-key="modules.histogram.fields.binWidth.help" x-text="t('binWidth')"></label>
         <input class="field field--num" data-ref="bin-width" x-field="model.binWidth" :placeholder="t('binWidthAuto')">
+        <span class="field-hint" data-ref="bin-width-hint" x-show="binWidthUnused" x-text="t('binWidthLinearOnly')"></span>
       </div>
     </div>
 
@@ -36,11 +37,21 @@
   </div>
 
   <div class="histogram__output dmike-split__output">
+    <template x-if="totalRows">
+      <div class="totals-switch" data-ref="totals">
+        <label class="field-check" data-help-anchor="box" data-help-key="modules.histogram.fields.includeTotals.help">
+          <input type="checkbox" data-action="include-totals" x-model="model.includeTotals">
+          <span x-text="t('includeTotals')"></span>
+        </label>
+        <span class="field-hint" data-ref="totals-hint" x-text="t(model.includeTotals ? 'totalsIncluded' : 'totalsLeftOut')"></span>
+      </div>
+    </template>
+
     <div class="histogram__placeholder" data-ref="placeholder" x-show="!hasSeries" x-text="t('placeholderText')"></div>
     <template x-if="hasSeries">
       <div class="histogram__chart-area" data-ref="chart-area">
         <div class="histogram__chart" data-ref="chart" x-widget="histogram-chart" x-widget-config="histogram" x-widget-value="model.histogramChart"></div>
-        <div data-ref="stats-panel" x-show="model.showStats" x-widget="stats-table" x-widget-rows="stats" x-widget-conf-level="model.confLevel"></div>
+        <div data-ref="stats-panel" x-show="model.showStats" x-widget="stats-table" x-widget-rows="stats" x-widget-conf-level="model.confLevel" x-widget-table="'stats'"></div>
       </div>
     </template>
   </div>

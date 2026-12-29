@@ -10,12 +10,13 @@
 import { defineModel, command, list, object, text, number, boolean, columnRef, datasets } from '../../../core/model.js';
 import { CHART_COLORS } from '../../../core/chart/chart-colors.js';
 import { computeSeriesStats } from '../../../core/stats-panel.js';
-import { sourceColumns } from '../../../core/source-columns.js';
+import { rowReader } from '../../../core/value-groups.js';
+import { totalRowCount } from '../../../core/include-totals.js';
 import { applyEdits } from '../../../core/chart-edits.js';
 import { referenceLineOf } from '../../../core/chart/types/probability-plot.js';
 import probabilityPlotChart from '../../../widgets/probability-plot-chart/schema.js';
 import { buildSeries } from './series.js';
-import { from0, rowIdsOptional } from './migrations.js';
+import { from0, rowIdsOptional, from1_1 } from './migrations.js';
 
 const opt = { optional: true };
 
@@ -76,13 +77,15 @@ function finiteOrNull(v) {
 }
 
 export const State = defineModel({
-  version: '1.1',
-  migrations: { '0→1.0': from0, '1.0→1.1': rowIdsOptional },
+  version: '1.2',
+  migrations: { '0→1.0': from0, '1.0→1.1': rowIdsOptional, '1.1→1.2': from1_1 },
   fields: {
     datasets: datasets({
       valueRef: columnRef({ types: ['numeric'], minCount: 2, required: true }),
       groupRef: columnRef({ group: true }),
     }, { multi: true, colors: CHART_COLORS }),
+    /** Total rows of a linked table count as well; off for a new chart, on for one stored before the field existed. */
+    includeTotals: boolean({ default: false }),
     chart: probabilityPlotChart.edits(),
   },
   view: {
@@ -98,6 +101,15 @@ export const State = defineModel({
   },
   derived: {
     /**
+     * How many total rows of linked tables the drawn columns hold; the chart
+     * leaves them out unless `includeTotals` is set.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src
+     * @this {import('./model.types.js').StateModel}
+     * @returns {number}
+     */
+    totalRows(src) { return totalRowCount(src, this.datasets.filter((d) => d.valueRef).flatMap((d) => [d.valueRef, d.groupRef])); },
+    /**
      * Kennzahlen und Referenzgerade je gezeichneter Reihe (Konfidenzniveau in
      * Prozent), auf den Reihen nach den Editor-Einstellungen: Namen nach
      * `label`, ausgeblendete Reihen fehlen. `null`, solange nichts rechenbar
@@ -108,7 +120,7 @@ export const State = defineModel({
      * @returns {SeriesStats[]|null}
      */
     stats(src) {
-      const { series } = buildSeries(this, sourceColumns(src));
+      const { series } = buildSeries(this, rowReader(this, src));
       const shown = applyEdits({ series }, this.chart ?? {}, probabilityPlotChart.editable, new Set()).series
         .filter((/** @type {any} */ s) => s.visible !== false);
       if (shown.length === 0) return null;
@@ -124,7 +136,7 @@ export const State = defineModel({
      * @returns {string[]}
      */
     omitted(src) {
-      const { omitted, noLevels } = buildSeries(this, sourceColumns(src));
+      const { omitted, noLevels } = buildSeries(this, rowReader(this, src));
       return [...omitted, ...noLevels];
     },
     /**

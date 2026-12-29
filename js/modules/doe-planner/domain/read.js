@@ -6,12 +6,14 @@
  * worksheet is only read through `readSheet` and `readColumn`.
  */
 import { checkConfig, designOf, plannedRuns } from './designs/registry.js';
-import { evaluateDesign, computeDispersionAnalysis, computeEVOPEffects } from './analysis.js';
+import { evaluateDesign, computeDispersionAnalysis, computeEVOPEffects, evopSetting } from './analysis.js';
 import { designSignature } from './signatures.js';
 import { actualRows, modelTerms, isOptimal, letter } from './design.js';
+import { varianceRatioOf } from './split-plot.js';
 import { runRows } from './runtable.js';
-import { numberOf } from './source.js';
+import { numberOf, sourceData } from './source.js';
 import { readSheet, readColumn } from '../../../core/source-columns.js';
+import { parseTermId } from '../../../engines/doe-terms.js';
 
 /**
  * The reader of the worksheets (`core/source.js`).
@@ -91,15 +93,24 @@ export function recommendation(m) {
  * Planned and generated runs, resolution.
  * @param {any} m planner model
  * @param {boolean} pending the design does not belong to the configuration
+ * @param {import('../../../core/source-reader.js').Source|null|undefined} src reader of the worksheets
  * @returns {{ runs: number|null, resolution: string, generatedRuns: number }}
  */
-export function summaryOf(m, pending) {
+export function summaryOf(m, pending, src) {
   const type = designOf(m);
+  // Rows of the source sheet that cannot be used are not in the plan; without a usable one there is no plan.
+  const source = src && isOptimal(m) && m.sourceWorksheet ? sourceData(src, m.sourceWorksheet, m.factors, m.responses) : null;
   return {
-    runs: plannedRuns(m),
+    runs: source && !source.ok ? null : plannedRuns(m, source ? source.rowCount : null),
     resolution: type ? type.resolution(m) : '',
     generatedRuns: !pending && m.design ? m.design.actualMatrix.length : 0,
   };
+}
+
+/** @param {string} id canonical term @returns {string} its factors as letters: "A", "AB", "A²" */
+function termLetters(id) {
+  const { kind = '', factors = [] } = parseTermId(id) ?? {};
+  return factors.map(letter).join('') + (kind === 'quad' ? '²' : '');
 }
 
 /**
@@ -107,21 +118,25 @@ export function summaryOf(m, pending) {
  * @param {any} m planner model
  * @param {boolean} pending
  * @returns {{ efficiency: object|null, vif: object[], alias: { generators: string[],
- *   aliases: Array<{ term: string, aliasedWith: string[] }> }|null, power: object[] }|null} null without a current design
+ *   aliases: Array<{ term: string, aliasedWith: string[], longer?: number }> }|null, power: object[],
+ *   powerGroups?: object[] }|null} null without a current design
  */
 export function evaluationOf(m, pending) {
   if (pending || !m.design) return null;
   const d = m.design;
-  const ev = evaluateDesign(d.codedMatrix, m.factors.length, d.p, d.designType, 0.05, { terms: modelTerms(m, d) });
+  const ev = evaluateDesign(d.codedMatrix, m.factors.length, d.p, d.designType, 0.05, {
+    terms: modelTerms(m, d), wholePlotIds: d.wholePlotIds, blockIds: d.blockIds, varianceRatio: varianceRatioOf(m),
+  });
   const al = ev.aliasStructure;
   return {
     efficiency: ev.efficiency ?? null,
     vif: ev.vif ?? [],
     alias: al ? {
       generators: [...(al.generatorStrings || [])],
-      aliases: (al.aliases || []).map((a) => ({ term: a.term, aliasedWith: [...a.aliasedWith] })),
+      aliases: (al.aliases || []).map((a) => ({ term: a.term, aliasedWith: [...a.aliasedWith], ...(a.longer ? { longer: a.longer } : {}) })),
     } : null,
     power: ev.power ?? [],
+    ...(ev.powerGroups ? { powerGroups: ev.powerGroups.map((g) => ({ ...g, terms: g.terms.map(termLetters) })) } : {}),
   };
 }
 
@@ -196,6 +211,8 @@ export function dispersionOf(m, src, staleness, progress) {
   if (type && !type.dispersion) return null;
   // Runs of one whole plot are no independent replicates.
   if (m.design.wholePlotIds) return null;
+  // The variance over blocks would contain the differences between them.
+  if (m.design.blockIds) return null;
   const values = /** @type {Array<Array<number|null>>} */ (responseValues(m, src));
   if (!values.length) return null;
   const idx = Math.min(m.analysisResponseIdx, values.length - 1);
@@ -219,7 +236,7 @@ export function dispersionOf(m, src, staleness, progress) {
 /**
  * The closed phases with a design and values of the first response, as cycles of the EVOP effects.
  * @param {any} m planner model
- * @returns {Array<{ cycleNumber: number, codedMatrix: number[][], y: Array<number|null>, factorNames: string[] }>}
+ * @returns {Array<{ cycleNumber: number, codedMatrix: number[][], y: Array<number|null>, factorNames: string[], terms: string[], setting: string }>}
  */
 export function evopCycles(m) {
   return m.projectPhases
@@ -229,6 +246,8 @@ export function evopCycles(m) {
       codedMatrix: ph.design.codedMatrix,
       y: ph.yValues[0] || [],
       factorNames: (ph.factors || []).map((f, i) => f.name || letter(i)),
+      terms: modelTerms(ph, ph.design),
+      setting: evopSetting(ph.factors || []),
     }))
     .filter((c) => c.y.length > 0);
 }
@@ -243,8 +262,9 @@ export function evopOf(m) {
   const cycles = evopCycles(m);
   let summary = null;
   if (cycles.length) {
-    const evop = computeEVOPEffects(cycles);
-    summary = evop.effects.length === 0 ? null : evop;
+    const evop = computeEVOPEffects(cycles, undefined, m.evopGoal);
+    // Effects that cannot be told from the phases are named, even if none is left.
+    summary = evop.effects.length === 0 && !evop.aliasedTerms.some((a) => a.withPhases) ? null : evop;
   }
   return {
     projectMode: true,

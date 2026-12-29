@@ -16,6 +16,7 @@
   "test_cases": [
     {
       "id": "di_max_below_lower",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package desirability 2.1, dMax, dMin, dTarget: value", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "kind=max, y < L → d=0",
       "inputs": {
@@ -331,6 +332,42 @@
       },
       "expected": {
         "value": 0
+      }
+    },
+    {
+      "id": "di_minitab_yield_max",
+      "evidence": { "kind": "minitab", "source": "Minitab 22.5.1, Response Optimizer after Fit Regression Model (tools/fixture-generator/minitab/session-2026-12-23-results.json, response_optimizer): value", "retrieved_at": "2026-12-23" },
+      "tier": "standard",
+      "description": "Response Optimizer: maximize yield, weight 2",
+      "reference": "Minitab 22.5.1, session of 2026-12-23",
+      "inputs": {
+        "y": 82.7171,
+        "kind": "max",
+        "lower": 70,
+        "target": 0,
+        "upper": 90,
+        "shapeS": 2
+      },
+      "expected": {
+        "value": 0.4043115810250001
+      }
+    },
+    {
+      "id": "di_minitab_cost_min",
+      "evidence": { "kind": "minitab", "source": "Minitab 22.5.1, Response Optimizer after Fit Regression Model (tools/fixture-generator/minitab/session-2026-12-23-results.json, response_optimizer): value", "retrieved_at": "2026-12-23" },
+      "tier": "standard",
+      "description": "Response Optimizer: minimize cost, weight 0.5",
+      "reference": "Minitab 22.5.1, session of 2026-12-23",
+      "inputs": {
+        "y": 51.9342,
+        "kind": "min",
+        "lower": 40,
+        "target": 0,
+        "upper": 70,
+        "shapeS": 0.5
+      },
+      "expected": {
+        "value": 0.7760111683045118
       }
     }
   ]

@@ -10,22 +10,33 @@
  */
 import { formatNumber } from '../../../core/number-format.js';
 import { runUiCommand, commandErrorText } from '../../../core/command-directives.js';
+import { EVOP_GOALS } from '../domain/model.js';
 import { responseValues } from '../domain/read.js';
+import { aliasList } from './analysis.js';
 
 /** Icon of a phase's decision. */
 const DECISION_ICONS = /** @type {Record<string, string>} */ ({ recenter: 'action.loop', repeat: 'action.reset', stop: 'status.ok' });
+
+/** Texts per direction of the response. */
+const GOAL_TEXT = /** @type {Record<string, { option: string, best: string }>} */ ({
+  max: { option: 'evopGoalMax', best: 'evopBestPointMax' },
+  min: { option: 'evopGoalMin', best: 'evopBestPointMin' },
+});
 
 /**
  * @typedef {{ cycleNumber: number, doeName: string, decision?: string|null }} PhaseLike
  */
 
 /**
- * The EVOP effects as the input side shows them.
+ * The EVOP effects as the runs tab shows them.
  * @typedef {object} EvopView
  * @property {string} cyclesText
  * @property {string} totalRunsText
  * @property {string} meanText
  * @property {Array<{ term: string, effect: string, errorLimit: string, significant: boolean, cls: string }>} effects
+ * @property {string} aliasedText terms the phases cannot separate; empty without any
+ * @property {string} noLimitText why error limit and verdict are missing; empty when they are there
+ * @property {string} mainEffectsText that only main effects are evaluated; empty unless every phase is Plackett-Burman
  * @property {string} bestPoint empty without one
  * @property {string} recommendationClass
  * @property {string} recommendationText
@@ -46,6 +57,11 @@ export const evopView = (ctx) => ({
 
   /** @returns {boolean} the project has phases */
   get hasPhases() { return this.model.projectPhases.length > 0; },
+
+  /** @returns {Array<{ value: string, label: string, selected: boolean }>} the directions of the response */
+  get evopGoalOptions() {
+    return EVOP_GOALS.map((value) => ({ value, label: this.t(GOAL_TEXT[value].option), selected: value === this.model.evopGoal }));
+  },
 
   // ── Timeline ──────────────────────────────────────────────
 
@@ -103,8 +119,8 @@ export const evopView = (ctx) => ({
     return v && !(/** @type {any} */ (v).error) ? v : null;
   },
 
-  /** @returns {string} */
-  get bestPointLabel() { return `${this.t('evopBestPoint')}:`; },
+  /** @returns {string} names the direction */
+  get bestPointLabel() { return `${this.t(GOAL_TEXT[this.model.evopGoal].best)}:`; },
 
   computed: {
     /**
@@ -116,6 +132,9 @@ export const evopView = (ctx) => ({
       if (!e) return null;
       const lang = ctx.context.language;
       const num = (/** @type {number} */ v) => formatNumber(v, lang, { decimals: 4 });
+      // `repeat` is then the only recommendation (computeEVOPEffects).
+      const noLimit = e.residualDf <= 0;
+      const evaluated = this.model.projectPhases.filter((/** @type {any} */ ph) => ph.design && ph.yValues?.[0]?.length);
       return {
         cyclesText: this.t('evopCycles', { n: e.cycleCount }),
         totalRunsText: this.t('evopTotalRuns', { n: e.totalRuns }),
@@ -123,13 +142,18 @@ export const evopView = (ctx) => ({
         effects: e.effects.map((/** @type {any} */ x) => ({
           term: x.term,
           effect: num(x.cumulativeEffect),
-          errorLimit: `±${x.errorLimit === Infinity ? '∞' : num(x.errorLimit)}`,
+          errorLimit: x.errorLimit === null ? '—' : `±${num(x.errorLimit)}`,
           significant: Boolean(x.significant),
           cls: x.significant ? 'doe__evop-sig' : '',
         })),
+        aliasedText: e.aliasedTerms.length ? this.t('dispersionAliased', {
+          terms: aliasList(e.aliasedTerms.map((/** @type {any} */ a) => (a.withPhases ? { ...a, with: [...a.with.slice(0, 2), this.t('evopPhaseDifference')] } : a))),
+        }) : '',
+        noLimitText: noLimit ? this.t('evopNoLimit') : '',
+        mainEffectsText: evaluated.every((/** @type {any} */ ph) => ph.designType === 'pb') ? this.t('evopMainEffectsOnly') : '',
         bestPoint: e.bestPointDescription || '',
         recommendationClass: `doe__evop-recommendation doe__evop-rec--${e.overallRecommendation}`,
-        recommendationText: this.t(`evopRec_${e.overallRecommendation}`),
+        recommendationText: this.t(noLimit ? 'evopRec_repeatNoLimit' : `evopRec_${e.overallRecommendation}`),
       };
     },
   },

@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../../../schemas/module-examples.schema.json",
+  "examples": [
+    {
+      "id": "affinity-diagram-pizza-lieferung",
+      "type": "project",
+      "title": {
+        "de": "Pizza-Lieferung: Kundenaussagen gruppiert",
+        "en": "Pizza delivery: customer statements grouped"
+      },
+      "description": {
+        "de": "Zehn Aussagen aus Bewertungen und Anrufen: acht in drei benannten Gruppen, zwei noch ohne Gruppe. Die Gruppen lassen sich an den VoC-Baum übergeben.",
+        "en": "Ten statements from reviews and calls: eight in three named groups, two still ungrouped. The groups can be handed over to the VoC tree."
+      },
+      "source": "Qprovement Lehrkonfiguration",
+      "license": "public-domain",
+      "file": "projects/affinity-diagram-pizza-lieferung.json",
+      "format": "json",
+      "tags": [
+        "define",
+        "voc",
+        "affinity-diagram",
+        "pizza-lehrcase"
+      ]
+    }
+  ]
+}

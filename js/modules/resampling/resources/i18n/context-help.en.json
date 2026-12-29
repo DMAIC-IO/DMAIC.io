@@ -72,6 +72,12 @@
     },
     "labels": {
       "help": "The column names per sample; empty for a column that is not chosen."
+    },
+    "includeTotals": {
+      "help": "Whether total rows of a linked table are included. Off in new analyses: a total is no measured value and distorts the result. On in analyses made before this setting existed, so that their results stay the same, also after another column is chosen. Takes effect only if the chosen columns come from a linked table with a total row."
+    },
+    "totalRows": {
+      "help": "Number of total rows of linked tables in the chosen columns; 0 if there are none. They are missing in the calculation while includeTotals is off."
     }
   },
   "actions": {

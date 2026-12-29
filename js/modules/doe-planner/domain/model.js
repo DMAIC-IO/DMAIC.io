@@ -21,7 +21,7 @@ import { activeTerms, isOptimal, modelTerms } from './design.js';
 import { configSignature, designSignature } from './signatures.js';
 import { experimentOf } from './experiment.js';
 import { designFor } from './generate.js';
-import { evaluateDesign, computeEVOPEffects, recenteredFactors } from './analysis.js';
+import { evaluateDesign, computeEVOPEffects, evopSetting, recenteredFactors } from './analysis.js';
 import { DESIGNS } from './designs/registry.js';
 import fracType from './designs/frac.js';
 import taguchiType from './designs/taguchi.js';
@@ -34,12 +34,15 @@ import {
   evopOf, evopCycles, runsOf,
 } from './read.js';
 import { splitPlotOf } from './split-plot.js';
+import { blockingOf } from './blocks.js';
 
 /** The design-type modules with their own helpers (the registry type knows only the common ones). */
 const frac = /** @type {any} */ (fracType);
 const taguchi = /** @type {any} */ (taguchiType);
 const optimal = /** @type {any} */ (optimalType);
 
+/** Directions of the EVOP response, the default first. @type {readonly ('max'|'min')[]} */
+export const EVOP_GOALS = Object.freeze(['max', 'min']);
 /** Fewest levels of a factor. */
 export const MIN_LEVELS = 2;
 /** Fewest responses of a plan. */
@@ -235,7 +238,7 @@ function openPhase(m, cycleNumber, doeName) {
 }
 
 /**
- * Opens the next phase: re-centered on the best run of all closed cycles, or with the same levels.
+ * Opens the next phase: re-centered on the best run at the levels of the phase just closed, or with the same levels.
  * @param {any} m @param {boolean} recenter
  * @returns {void}
  */
@@ -245,7 +248,7 @@ function startPhase(m, recenter) {
   let factors = plain(m.factors);
   const cycles = evopCycles(m);
   if (recenter && prev && prev.yValues && prev.yValues.length && m.design && cycles.length) {
-    factors = plain(recenteredFactors(m.factors, computeEVOPEffects(cycles).bestPointCoded));
+    factors = plain(recenteredFactors(m.factors, computeEVOPEffects(cycles, evopSetting(m.factors), m.evopGoal).bestPointCoded));
   }
   m.doeName = `${m.projectName} - Phase ${n}`;
   m.factors = factors;
@@ -262,10 +265,23 @@ function startPhase(m, recenter) {
  * @property {{ dEfficiency: number, aEfficiency: number, gEfficiency: number, conditionNumber: number,
  *   maxLeverage: number }|null} efficiency efficiencies in percent
  * @property {Array<{ term: string, vif: number }>} vif per model term
- * @property {{ generators: string[], aliases: Array<{ term: string, aliasedWith: string[] }> }|null} alias
- *   generators and aliases of a fractional design, null without aliasing
+ * @property {{ generators: string[], aliases: Array<{ term: string, aliasedWith: string[], longer?: number }> }|null} alias
+ *   generators and aliases of a fractional design, `longer` counts the aliases not listed; null without aliasing
  * @property {Array<{ effectSize: number, power: number|null, dfError: number }>} power per effect size,
- *   power null without error degrees of freedom
+ *   for the least precise main effect; power null without error degrees of freedom. In a split-plot design for the
+ *   factors that change from run to run
+ * @property {PowerGroup[]} [powerGroups] power per error and kind of terms, only if it differs
+ */
+
+/**
+ * Power of the terms that share one error and one precision.
+ * @typedef {object} PowerGroup
+ * @property {'run'|'wholePlot'} error tested against the error between runs or between whole plots
+ * @property {Array<'main'|'interaction'|'quadratic'>} kinds kinds of terms with this power
+ * @property {string[]} terms these terms as letters ("A", "AB", "A²")
+ * @property {number} [varianceRatio] assumed variance between whole plots over the one between runs; whole plots only
+ * @property {Array<{ effectSize: number, power: number|null, dfError: number }>} rows per effect size, for the least
+ *   precise term; power null without degrees of freedom
  */
 
 /**
@@ -313,8 +329,21 @@ function startPhase(m, recenter) {
  * The whole plots of a split-plot design.
  * @typedef {object} SplitPlot
  * @property {number} wholePlots whole plots
- * @property {number} runsPerPlot runs in each whole plot
+ * @property {number} runsPerPlot runs per whole plot, the average when they differ
+ * @property {number} minRuns runs of the smallest whole plot
+ * @property {number} maxRuns runs of the largest whole plot
  * @property {number} errorDf degrees of freedom of the whole plot error; 0 leaves the hard factors without a test
+ */
+
+/**
+ * The blocks of a design and what they give up.
+ * @typedef {object} Blocking
+ * @property {number} blocks blocks over all replicates
+ * @property {number} runsPerBlock runs per block, the average when they differ
+ * @property {number} [minRuns] runs of the smallest block, only when they differ
+ * @property {number} [maxRuns] runs of the largest block, only when they differ
+ * @property {string[]} twoFactor two-factor interactions that cannot be estimated, as letters ("AB")
+ * @property {string[]} higher interactions of three factors, and of more where a block effect has no shorter one
  */
 
 /**
@@ -325,8 +354,9 @@ function startPhase(m, recenter) {
  * @property {boolean} [noReplicates] replicates are missing
  * @property {string} [responseName] the analysed response
  * @property {object|null} [meanModel] model of the mean
- * @property {object|null} [dispersionModel] model of ln(s²)
- * @property {Array<{ term: string, coefficient: number, effect: number, p: number, kind: 'main'|'quad'|'ix', prefer: 'low'|'high'|'mid' }>}
+ * @property {object|null} [dispersionModel] model of ln(s²); judged as a whole by Lenth's method it has no p-values and no R²
+ * @property {import('./analysis.js').LenthVerdict|null} [lenth] verdict by Lenth's method; null while the model has an error degree of freedom
+ * @property {Array<{ term: string, coefficient: number, effect: number, p: number|null, kind: 'main'|'quad'|'ix', prefer: 'low'|'high'|'mid' }>}
  *   [significantDispersion] factors that affect the spread
  */
 
@@ -355,7 +385,10 @@ export class State extends defineModel({
       randomize: boolean({ default: true }),
       centerPoints: boolean(),
       replicates: number({ integer: true, min: 1, max: 10, default: 1 }),
-      alphaType: oneOf(['rotatable', 'face-centered', 'spherical']),
+      blockReplicates: boolean({ optional: true }),
+      blocksPerReplicate: number({ integer: true, min: 2, max: 64, optional: true }),
+      wholePlotVarianceRatio: number({ min: 0, max: 1000, nullable: true, optional: true }),
+      alphaType: oneOf(['rotatable', 'face-centered', 'spherical', 'orthogonal']),
       ccdCenterPoints: number({ integer: true, min: 1, max: 100, default: 3 }),
       bbCenterPoints: number({ integer: true, min: 1, max: 100, default: 3 }),
       taguchiArray: text(),
@@ -378,6 +411,7 @@ export class State extends defineModel({
       runOrder: list(number({ integer: true })),
       replicateIds: list(number({ integer: true })),
       wholePlotIds: list(number({ integer: true }), { optional: true }),
+      blockIds: list(number({ integer: true }), { optional: true }),
       resolution: text(),
       p: number({ integer: true, min: 0 }),
       designType: oneOf(['full', 'frac', 'pb', 'ccd', 'bb', 'taguchi', 'dopt', 'aopt', 'gopt']),
@@ -399,6 +433,7 @@ export class State extends defineModel({
       runOrderColumnId: text({ nullable: true }),
       stdOrderColumnId: text({ nullable: true }),
       wholePlotColumnId: text({ optional: true }),
+      blockColumnId: text({ optional: true }),
       designSignature: text({ nullable: true }),
       snapshot: object({
         name: text(),
@@ -423,6 +458,7 @@ export class State extends defineModel({
     sourceWorksheet: object({ instanceId: text(), sheetId: text() }, { nullable: true }),
     projectMode: boolean(),
     projectName: text(),
+    evopGoal: oneOf(['max', 'min']),
     projectPhases: list(object({
       cycleNumber: number({ integer: true, min: 1 }),
       doeName: text(),
@@ -440,7 +476,10 @@ export class State extends defineModel({
         randomize: boolean({ default: true }),
         centerPoints: boolean(),
         replicates: number({ integer: true, min: 1, max: 10, default: 1 }),
-        alphaType: oneOf(['rotatable', 'face-centered', 'spherical']),
+        blockReplicates: boolean({ optional: true }),
+        blocksPerReplicate: number({ integer: true, min: 2, max: 64, optional: true }),
+        wholePlotVarianceRatio: number({ min: 0, max: 1000, nullable: true, optional: true }),
+        alphaType: oneOf(['rotatable', 'face-centered', 'spherical', 'orthogonal']),
         ccdCenterPoints: number({ integer: true, min: 1, max: 100, default: 3 }),
         bbCenterPoints: number({ integer: true, min: 1, max: 100, default: 3 }),
         taguchiArray: text(),
@@ -455,6 +494,7 @@ export class State extends defineModel({
         runOrder: list(number({ integer: true })),
         replicateIds: list(number({ integer: true })),
         wholePlotIds: list(number({ integer: true }), { optional: true }),
+        blockIds: list(number({ integer: true }), { optional: true }),
         resolution: text(),
         p: number({ integer: true, min: 0 }),
         designType: oneOf(['full', 'frac', 'pb', 'ccd', 'bb', 'taguchi', 'dopt', 'aopt', 'gopt']),
@@ -472,6 +512,7 @@ export class State extends defineModel({
         runOrderColumnId: text({ nullable: true }),
         stdOrderColumnId: text({ nullable: true }),
         wholePlotColumnId: text({ optional: true }),
+        blockColumnId: text({ optional: true }),
         designSignature: text({ nullable: true }),
         snapshot: object({
           name: text(),
@@ -508,6 +549,7 @@ export class State extends defineModel({
     })),
   },
   view: {
+    tab: oneOf(['factors', 'design', 'runs']),
     analysisResponseIdx: number({ integer: true, min: 0 }),
     activePhaseIdx: number({ integer: true, min: -1, default: -1 }),
   },
@@ -890,8 +932,12 @@ export class State extends defineModel({
     /**
      * Why the configuration yields no design: 'tooFewFactors', 'duplicateFactorNames', 'incompleteFactor',
      * 'noResponse', 'unnamedResponse', 'noDesignType', 'twoLevelOnly', 'noResolution', 'noPBDesign',
-     * 'bbUnavailable', 'noTaguchiArray', 'tooFewOptimalRuns' or 'source-not-found'; for a split-plot design
-     * 'allFactorsHard', 'splitPlotDesignType', 'splitPlotCenterPoints' or 'splitPlotSmallPlots'; null while valid.
+     * 'pbUnavailable', 'bbUnavailable', 'noTaguchiArray', 'tooFewOptimalRuns' or 'source-not-found'; for a split-plot design
+     * 'allFactorsHard', 'splitPlotDesignType' or 'splitPlotSmallPlots'; for replicates as blocks
+     * 'blocksNeedReplicates', 'blocksDesignType' or 'blocksProject', for several blocks per replicate also
+     * 'blocksTwoLevelOnly', 'blocksHardFactors' or 'blocksNotPossible', in a central composite or Box-Behnken design
+     * 'blocksContinuousOnly', 'blocksNoOrthogonal' or 'blocksNeedAlpha'; for an orthogonal axial distance without
+     * such blocks 'alphaNeedsBlocks'; null while valid.
      * @param {import('../../../core/source-reader.js').Source} src reader of the worksheets
      * @this {import('./model.types.js').StateModel}
      * @returns {string|null}
@@ -921,7 +967,7 @@ export class State extends defineModel({
      * @this {import('./model.types.js').StateModel}
      * @returns {Summary}
      */
-    summary(src, d) { return summaryOf(this, d.pending); },
+    summary(src, d) { return summaryOf(this, d.pending, src); },
     /**
      * Evaluation of the current design; null without one or while a new one is pending.
      * @param {import('../../../core/source-reader.js').Source} src reader of the worksheets
@@ -939,6 +985,15 @@ export class State extends defineModel({
      * @returns {SplitPlot|null}
      */
     splitPlot(src, d) { return splitPlotOf(this, d.pending); },
+    /**
+     * The blocks of the current design and the interactions they give up; null for a design without
+     * blocks, without a design or while a new one is pending.
+     * @param {import('../../../core/source-reader.js').Source} src reader of the worksheets
+     * @param {any} d other derivations
+     * @this {import('./model.types.js').StateModel}
+     * @returns {Blocking|null}
+     */
+    blocking(src, d) { return blockingOf(this, d.pending); },
     /**
      * State of the bound datasheet: 'none' without a binding or when the sheet is gone, 'bound' while it
      * matches the design and factors, 'stale' after a change of plan or factors (also while pending).

@@ -4,15 +4,76 @@
     <div class="dmike-split__section-title" x-text="t('sectionData')"></div>
     <div class="xyplot__picker" data-ref="picker-wrap" data-help-key="" x-field="model.datasets"></div>
 
+    <div class="dmike-split__section-title" x-text="t('sectionOptions')"></div>
+    <label class="field-check" data-help-key="modules.xy-plot.fields.fitLine.help">
+      <input type="checkbox" data-ref="fit-line" x-model="model.fitLine">
+      <span x-text="t('fitLine')"></span>
+    </label>
+    <div class="field-group">
+      <label data-help-key="modules.xy-plot.fields.confLevel.help" x-text="t('confLevel')"></label>
+      <input class="field field--num" data-ref="conf-level" x-field="model.confLevel">
+      <span class="field-hint field-hint--warn" data-ref="conf-level-note" x-show="confLevelInvalid" x-text="t('confLevelInvalid')"></span>
+    </div>
+    <label class="field-check" data-help-key="modules.xy-plot.fields.showStats.help">
+      <input type="checkbox" data-ref="show-stats" x-model="model.showStats">
+      <span x-text="t('showStats')"></span>
+    </label>
+
     <div class="field-error" data-ref="error-box" x-show="errorText" x-text="errorText"></div>
   </div>
 
   <div class="xyplot__output dmike-split__output">
+    <template x-if="totalRows">
+      <div class="xyplot__totals" data-ref="totals">
+        <label class="field-check" data-help-anchor="box" data-help-key="modules.xy-plot.fields.showTotals.help">
+          <input type="checkbox" data-action="show-totals" x-model="model.showTotals">
+          <span x-text="t('showTotals')"></span>
+        </label>
+        <span class="field-hint" data-ref="totals-hint" x-show="!model.showTotals" x-text="t('totalsLeftOut')"></span>
+      </div>
+    </template>
     <div class="xyplot__placeholder" data-ref="placeholder" x-show="!hasSeries" x-text="t('placeholderText')"></div>
     <template x-if="hasSeries">
       <div class="xyplot__chart-area" data-ref="chart-area">
         <div class="xyplot__plot-wrap" data-ref="plot" x-widget="scatter-chart" x-widget-config="scatter" x-widget-value="model.chart" x-widget-legacy-edit-key="legacyEditKey"></div>
-        <div data-ref="stats-panel" x-show="model.showStats" x-widget="stats-table" x-widget-rows="statsRows" x-widget-conf-level="model.confLevel"></div>
+        <template x-if="fitRows.length">
+          <div class="xyplot__fit" x-table-export="fitTableExport">
+            <table class="dmike-table" data-ref="fit-table">
+              <thead><tr>
+                <th><span data-help-key="modules.xy-plot.types.SeriesFit.name" x-text="t('fitColSeries')"></span></th>
+                <th><span data-help-key="modules.xy-plot.fields.fits.help" x-text="t('fitTitle')"></span></th>
+                <th><span data-help-key="modules.xy-plot.types.SeriesFit.r2">R²</span></th>
+                <th><span data-help-key="modules.xy-plot.types.SeriesFit.n">n</span></th>
+              </tr></thead>
+              <tbody>
+                <template x-for="row in fitRows" :key="row.key">
+                  <tr><td x-text="row.name"></td><td x-text="row.equation"></td><td x-text="row.r2"></td><td x-text="row.n"></td></tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </template>
+        <template x-if="model.showStats && areaRows.length">
+          <div class="xyplot__areas" x-table-export="areaTableExport">
+            <table class="dmike-table" data-ref="area-table">
+              <thead><tr>
+                <th><span data-help-key="modules.xy-plot.fields.areas.help" x-text="t('areaTitle')"></span></th>
+                <th><span data-help-key="modules.xy-plot.types.AreaValue.area" x-text="t('areaCol.area')"></span></th>
+                <th><span data-help-key="modules.xy-plot.types.AreaValue.above" x-text="t('areaCol.above')"></span></th>
+                <th><span data-help-key="modules.xy-plot.types.AreaValue.below" x-text="t('areaCol.below')"></span></th>
+                <th><span data-help-key="modules.xy-plot.types.AreaValue.net" x-text="t('areaCol.net')"></span></th>
+                <th><span data-help-key="modules.xy-plot.types.AreaValue.xFrom" x-text="t('areaCol.xFrom')"></span></th>
+                <th><span data-help-key="modules.xy-plot.types.AreaValue.xTo" x-text="t('areaCol.xTo')"></span></th>
+              </tr></thead>
+              <tbody>
+                <template x-for="row in areaRows" :key="row.key">
+                  <tr><td x-text="row.name"></td><td x-text="row.area"></td><td x-text="row.above"></td><td x-text="row.below"></td><td x-text="row.net"></td><td x-text="row.xFrom"></td><td x-text="row.xTo"></td></tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </template>
+        <div data-ref="stats-panel" x-show="model.showStats" x-widget="stats-table" x-widget-rows="statsRows" x-widget-conf-level="model.confLevel" x-widget-table="'stats'"></div>
       </div>
     </template>
   </div>

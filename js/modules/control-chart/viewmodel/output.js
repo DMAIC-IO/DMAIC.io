@@ -6,6 +6,8 @@
  * Texte baut der Presenter (`present.js`), einmal je Rechnung und Sprache.
  */
 import { columnName } from '../../../core/source-columns.js';
+import { pointLabels } from '../../../core/point-labels.js';
+import { liveCards } from '../../../core/live-cards.js';
 import { annotationsOf, rowOfPoint } from '../domain/annotations.js';
 import { errorOf } from '../domain/analyze.js';
 import { kpiOf, chartViewsOf, violationRowsOf } from './present.js';
@@ -18,8 +20,9 @@ import { kpiOf, chartViewsOf, violationRowsOf } from './present.js';
 export function outputView(ctx) {
   /** KPI-Leiste je Rechnung und Sprache. */
   const kpis = new WeakMap();
-  /** Teilkarten je Rechnung, Spaltenname und Sprache. */
+  /** Teilkarten je Rechnung, Spaltenname, Achsenbeschriftung und Sprache. */
   const views = new WeakMap();
+  const cardsOf = liveCards();
   /** Zuletzt gemeldeter Fehler des `computed` (nur einmal warnen). */
   let warned = null;
   /** Globale Texte (Punkt, Regel). */
@@ -61,12 +64,16 @@ export function outputView(ctx) {
       const a = this.analysis;
       const col = columnName(ctx.source, this.model.columnRef) ?? '';
       const lang = ctx.i18n.getLanguage();
+      const axis = pointLabels(ctx.source, this.model.columnRef, this.model.labelRef, lang);
+      const axisKey = JSON.stringify(axis);
       const hit = views.get(a);
-      if (hit && hit.lang === lang && hit.col === col) return hit.value;
-      const value = chartViewsOf(a, this.model, col, this.t, lang);
-      views.set(a, { lang, col, value });
+      if (hit && hit.lang === lang && hit.col === col && hit.axisKey === axisKey) return hit.value;
+      const value = chartViewsOf(a, this.model, col, this.t, lang, axis);
+      views.set(a, { lang, col, axisKey, value });
       return value;
     },
+    /** The subcharts for `x-for`: lasting items, so that undo redraws the charts (core/live-cards.js). */
+    get chartCards() { return cardsOf(this.model, () => this.chartViews); },
     /** Mit Ergebnis, ohne Verletzung auf einer der beiden Teilkarten. */
     get showNoViolations() {
       return this.hasResult && this.violationRows.length === 0;

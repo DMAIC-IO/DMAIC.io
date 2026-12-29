@@ -8,7 +8,7 @@
  * (entries `recipientFile.example.<lang>`).
  */
 import { suite, test, assert, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
-import { mount, stored, settle, typeIn, de, helpEntry } from './view-harness.js';
+import { mount, stored, settle, until, typeIn, de, helpEntry, withoutRunner } from './view-harness.js';
 import { loadTexts } from '../../../js/modules/survey-builder/viewmodel/texts.js';
 
 /** @param {string} path relative to this file @returns {Promise<any>} */
@@ -137,7 +137,7 @@ suite('survey-builder recipients: unnamed', () => {
 
 suite('survey-builder recipients: file', () => {
   for (const lang of ['de', 'en']) {
-    test(`buildRecipientFile of the example in ${lang} is the earlier file; the recipient is sent with the current version`, async () => {
+    test(`buildRecipientFile of the example in ${lang} is the earlier file but for the runner; the recipient is sent with the current version`, async () => {
       const json = example();
       json.survey.lang = lang;
       json.dirtyStructure = lang === 'de';
@@ -147,7 +147,7 @@ suite('survey-builder recipients: file', () => {
       const want = ORACLES[`recipientFile.example.${lang}`];
       assertEqual(out.value.fileName, want.fileName);
       assertEqual(out.value.mimeType, 'text/html;charset=utf-8');
-      assert(out.value.content === want.content, 'content differs from the earlier file');
+      assert(withoutRunner(out.value.content) === withoutRunner(want.content), 'content differs from the earlier file');
       const m = h.vm().model;
       assertEqual(m.survey.version, want.version);
       const r = m.recipients.find((x) => x.id === 'rec-2');
@@ -199,6 +199,167 @@ suite('survey-builder recipients: file cancelled', () => {
     await loadTexts(json.survey.lang);
     await settle();
     assertDeepEqual({ version: m.survey.version, exportedOnce: m.exportedOnce, dirty: m.dirtyStructure, ...sent() }, before);
+  });
+});
+
+suite('survey-builder recipients: all files', () => {
+  const start = (h) => h.vm()._asyncTaskHost.start('buildAllRecipientFiles', {});
+
+  test('one file per recipient, each the file of buildRecipientFile; all are sent with the version of the export', async () => {
+    const json = example();
+    json.dirtyStructure = true;
+    const h = await mount(json);
+    const out = await start(h);
+    assertEqual(out.status, 'done');
+    const m = h.vm().model;
+    const general = await h.vm()._asyncTaskHost.start('buildSurveyFile', {});
+    assertEqual(out.value.fileName, general.value.fileName.replace('.html', '.zip'));
+    assertDeepEqual(out.value.files.map((f) => f.recipientId), m.recipients.map((r) => r.id));
+    assertTrue(m.recipients.every((r) => r.sentVersion === m.survey.version && r.sentAt), 'all sent');
+    assertEqual(m.dirtyStructure, false);
+    const single = await h.vm()._asyncTaskHost.start('buildRecipientFile', { recipientId: 'rec-2' });
+    const { recipientId: _id, ...same } = out.value.files.find((f) => f.recipientId === 'rec-2');
+    assertDeepEqual(same, single.value);
+  });
+
+  test('recipients with the same name get numbered files', async () => {
+    const base = withRecipients().recipients[1];
+    const h = await mount(withRecipients({ recipients: ['Anna', 'anna', '', ''].map((name, i) => ({ ...base, id: `rc${i}`, name })), responses: [], answeredRecipientIds: [] }));
+    const names = (await start(h)).value.files.map((f) => f.fileName);
+    assertDeepEqual(names, ['Fragebogen_Anna.html', 'Fragebogen_anna_2.html', 'Fragebogen_v1.html', 'Fragebogen_v1_2.html']);
+  });
+
+  test('without recipients there is no button and the run is refused with its reason', async () => {
+    const h = await mount(stored({ tab: 'recipients' }));
+    assertEqual(shown(h.$('[data-ref="exportAllRecipients"]')), false);
+    const out = await start(h);
+    assertEqual(out.status, 'rejected');
+    assertEqual(out.reason, de('exportAllNoRecipients'));
+  });
+
+  test('cancelled while the texts load: nothing is marked', async () => {
+    const h = await mount(withRecipients());
+    const before = JSON.stringify(h.vm().model.recipients);
+    const run = start(h);
+    h.vm()._asyncTaskHost.cancel('buildAllRecipientFiles');
+    assertEqual((await run).status, 'cancelled');
+    await settle();
+    assertEqual(JSON.stringify(h.vm().model.recipients), before);
+  });
+
+  test('a recipient deleted while the files are built does not stop the others', async () => {
+    const h = await mount(withRecipients());
+    const run = start(h);
+    h.vm().model.removeRecipient({ recipientId: 'rc1' });
+    assertEqual((await run).status, 'done');
+    assertEqual(h.vm().model.recipientStatus('rc2'), 'sent');
+  });
+
+  test('the button downloads one ZIP', async () => {
+    const h = await mount(withRecipients());
+    assertTrue(shown(h.$('[data-ref="exportAllRecipients"]')), 'button shown');
+    const clicked = [];
+    const real = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function click() { clicked.push(this.download); };
+    try {
+      h.$('[data-ref="exportAllRecipients"]').click();
+      await until(() => clicked.length > 0);
+    } finally {
+      HTMLAnchorElement.prototype.click = real;
+    }
+    assertDeepEqual(clicked, ['Fragebogen_v1.zip']);
+  });
+});
+
+suite('survey-builder recipients: from the stakeholder analysis', () => {
+  const person = (id, name, category = 'kunde') => ({ id, name, role: 'Einkauf', power: 3, interest: 3, support: 'neutral', category, notes: 'vertraulich' });
+  /**
+   * An instances service over `{ instanceId: stakeholders }`; the object may
+   * change later. As in the app, the people come only when asked for by name.
+   */
+  const analyses = (found) => ({
+    list: ({ modules }) => (modules.includes('stakeholder-analysis') ? Object.keys(found).map((instanceId) => ({ instanceId, title: '' })) : []),
+    read: async (id, { fields = [] } = {}) => ({
+      stakeholders: fields.includes('stakeholders') ? structuredClone(found[id]) : { $bulk: true, kind: 'table', rowCount: found[id].length, columns: [] },
+    }),
+    interact: async () => ({ ok: false, results: [] }),
+  });
+  const button = (h) => h.$('[data-ref="importStakeholders"]');
+  const box = (h, key) => h.$(`[data-stakeholder="${key}"] input`);
+  const open = async (h) => {
+    button(h).click();
+    await until(() => h.forms.length === 1);
+    assertEqual(h.forms.length, 1, 'dialog');
+  };
+
+  test('without an analysis the button is disabled with the reason, and follows the project', async () => {
+    const found = {};
+    const h = await mount(withRecipients(), { instances: analyses(found) });
+    assertEqual(button(h).disabled, true);
+    assertEqual(button(h).title, de('stakeholdersNoSource'));
+    found.sa = [person('1', 'Clara')];
+    h.bus.emit('module:added', {});
+    await settle();
+    assertEqual(button(h).disabled, false);
+    h.destroy();
+    assertEqual(h.listeners('module:added'), 0);
+  });
+
+  test('the chosen stakeholders are appended in one step; someone in the list is marked and not preselected', async () => {
+    const h = await mount(withRecipients(), { instances: analyses({ sa: [person('1', 'Anna'), person('2', 'Clara', 'behoerde'), person('3', 'Dora')] }) });
+    await open(h);
+    assertDeepEqual(['sa:1', 'sa:2', 'sa:3'].map((k) => box(h, k).checked), [false, true, true]);
+    assertTrue(h.$('[data-stakeholder="sa:1"]').textContent.includes(de('stakeholderKnown')));
+    box(h, 'sa:3').click();
+    await settle();
+    h.forms[0].confirm();
+    await settle();
+    assertEqual(h.calls('importRecipients').length, 1);
+    const added = h.vm().model.recipients.slice(2).map((r) => [r.name, r.group, r.note, r.sentAt]);
+    assertDeepEqual(added, [['Clara', de('stakeholderCategory.authority'), 'Einkauf', null]]);
+    assertDeepEqual(h.notes, [[de('stakeholdersImported', { n: 1 }), 'success']]);
+  });
+
+  test('cancelled or with nothing ticked, nothing is added', async () => {
+    const h = await mount(withRecipients(), { instances: analyses({ sa: [person('1', 'Clara')] }) });
+    await open(h);
+    h.forms[0].cancel();
+    await settle();
+    await open(h);
+    box(h, 'sa:1').click();
+    await settle();
+    h.forms[0].confirm();
+    await settle();
+    assertEqual(h.forms.length, 0);
+    assertEqual(h.calls('importRecipients').length, 0);
+    assertEqual(h.vm().model.recipients.length, 2);
+  });
+
+  test('an analysis without named stakeholders gives an info toast instead of a dialog', async () => {
+    const h = await mount(withRecipients(), { instances: analyses({ sa: [person('1', '')] }) });
+    button(h).click();
+    await until(() => h.notes.length > 0);
+    assertDeepEqual(h.notes, [[de('stakeholdersNone'), 'info']]);
+    assertEqual(h.forms.length, 0);
+  });
+
+  test('an analysis that cannot be read gives an error toast; the next click works again', async () => {
+    const instances = analyses({ sa: [person('1', 'Clara')] });
+    const read = instances.read;
+    instances.read = async () => { throw new Error('gone'); };
+    const h = await mount(withRecipients(), { instances });
+    const warn = console.warn;
+    console.warn = () => {};
+    try {
+      button(h).click();
+      await until(() => h.notes.length > 0);
+    } finally {
+      console.warn = warn;
+    }
+    assertDeepEqual(h.notes, [[de('stakeholdersFailed'), 'error']]);
+    instances.read = read;
+    await open(h);
+    h.forms[0].cancel();
   });
 });
 

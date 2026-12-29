@@ -20,6 +20,7 @@
   "test_cases": [
     {
       "id": "rec_g_basic",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package qcc 2.7, qcc(type = g): g.cl, g.sigma, g.ucl", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "g chart with 6 counts — Benneyan limits",
       "reference": "Hand-verified",
@@ -72,6 +73,7 @@
     },
     {
       "id": "rec_edge_min_n",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package qcc 2.7, qcc(type = g): g.cl, g.sigma, g.ucl", "retrieved_at": "2026-12-24" },
       "tier": "edge",
       "description": "edge tier",
       "inputs": {
@@ -90,6 +92,7 @@
     },
     {
       "id": "rec_stress_n500",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package qcc 2.7, qcc(type = g): g.cl, g.sigma, g.ucl", "retrieved_at": "2026-12-24" },
       "tier": "stress",
       "description": "stress tier",
       "inputs": {

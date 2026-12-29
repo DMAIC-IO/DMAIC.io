@@ -5,7 +5,6 @@
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
 import { State } from '../../../js/modules/pareto/domain/model.js';
 import { from0 } from '../../../js/modules/pareto/domain/migrations.js';
-import { buildPrefill } from '../../../js/modules/chart-suggestion/domain/prefill.js';
 
 const ref = (c) => ({ instanceId: 'w', sheetId: 's', columnId: c });
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -118,15 +117,10 @@ suite('pareto: Migration', () => {
   });
 });
 
+/** What the chart suggestion stored in a new instance up to 2.15.0; projects may hold it unopened. */
 suite('pareto: Migration — Vorbelegung der Diagrammempfehlung', () => {
-  const cat = (id) => ({ id, name: id, role: 'categorical', type: 'text', values: ['a', 'b'], roleConfirmed: false });
-  const cont = (id) => ({ id, name: id, role: 'continuous', type: 'numeric', values: [1, 2], roleConfirmed: false });
-
   test('zwei Kategorienspalten → x und g, Aggregation Vorgabe, Darstellung leer', () => {
-    const p = buildPrefill('pareto', [cat('a'), cat('b')], 'w', 's');
-    assertEqual(p.target, 'pareto');
-    assertDeepEqual(p.state, { xRef: ref('a'), gRef: ref('b'), yRef: null });
-    const m = State.fromJSON(p.state);
+    const m = State.fromJSON({ xRef: ref('a'), gRef: ref('b'), yRef: null });
     assertDeepEqual(plain(m.datasets), [{ x: ref('a'), y: null, g: ref('b') }]);
     assertEqual(m.aggregation, 'sum');
     assertDeepEqual(plain(m.chart), {});
@@ -134,9 +128,7 @@ suite('pareto: Migration — Vorbelegung der Diagrammempfehlung', () => {
   });
 
   test('eine Spalte → nur x', () => {
-    const p = buildPrefill('pareto', [cont('k')], 'w', 's');
-    assertDeepEqual(p.state, { xRef: ref('k'), yRef: null, gRef: null });
-    const m = State.fromJSON(p.state);
+    const m = State.fromJSON({ xRef: ref('k'), yRef: null, gRef: null });
     assertDeepEqual(plain(m.datasets), [{ x: ref('k'), y: null, g: null }]);
     assertEqual(m.aggregation, 'sum');
     assertDeepEqual(plain(m.chart), {});

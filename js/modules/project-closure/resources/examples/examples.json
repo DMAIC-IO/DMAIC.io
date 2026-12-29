@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../../../schemas/module-examples.schema.json",
+  "examples": [
+    {
+      "id": "project-closure-pizza-lieferung",
+      "type": "project",
+      "title": {
+        "de": "Pizza-Lieferung: kurz vor der Übergabe",
+        "en": "Pizza delivery: shortly before the hand-over"
+      },
+      "description": {
+        "de": "Zehn Punkte, davon zwei offen und einer mit Grund nicht zutreffend. Die Filialleitung kann den Prozess abnehmen, sobald die beiden offenen Punkte geklärt sind. Zwei offene Themen lassen sich an die Aufgabenliste übergeben.",
+        "en": "Ten points, two of them open and one not applicable with a reason. The branch manager can accept the process once the two open points are settled. Two open topics can be handed to the task list."
+      },
+      "source": "Qprovement Lehrkonfiguration",
+      "license": "public-domain",
+      "file": "projects/project-closure-pizza-lieferung.json",
+      "format": "json",
+      "tags": [
+        "control",
+        "project-closure",
+        "pizza-lehrcase"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "$schema": "../../../../../schemas/module-context-help.schema.json",
+  "fields": {
+    "subject": {
+      "help": "Was in andere Hände übergeht, meist der verbesserte Prozess mit seinen Grenzen."
+    },
+    "handedOverBy": {
+      "help": "Wer für das Projekt übergibt, meist die Projektleitung."
+    },
+    "processOwner": {
+      "help": "Wer den Prozess künftig verantwortet und die Übergabe abnimmt. Der Name steht mit der Abnahme in der Projektdatei."
+    },
+    "points": {
+      "help": "Was vor der Übergabe geklärt sein soll, höchstens 50 Punkte. Entfernen Sie, was nie passt, und ergänzen Sie eigene Punkte.",
+      "id": {
+        "help": "Die id des Punkts; Wert für pointId."
+      },
+      "key": {
+        "help": "Welcher vorgegebene Punkt es ist; sein Text kommt aus der App. Leer bei einem eigenen Punkt."
+      },
+      "text": {
+        "help": "Eine Aussage, die am Ende stimmen soll. Vorgegebene Punkte haben einen festen Text, eigene lassen sich ändern."
+      },
+      "status": {
+        "help": "Offen, erledigt oder nicht zutreffend. Erst wenn kein Punkt mehr offen ist, lässt sich die Abnahme eintragen."
+      },
+      "note": {
+        "help": "Bei „Erledigt“: wo der Nachweis steht. Bei „Nicht zutreffend“ ist der Grund Pflicht."
+      }
+    },
+    "acceptance": {
+      "help": "Der Prozesseigner bestätigt, dass er den Prozess übernimmt. Wird danach ein Punkt wieder geöffnet, bleibt die Abnahme sichtbar und eine Meldung sagt, was sich geändert hat.",
+      "date": {
+        "help": "Der Tag der Abnahme."
+      },
+      "processOwner": {
+        "help": "Wer abgenommen hat."
+      }
+    },
+    "topics": {
+      "help": "Was nach dem Projekt noch zu tun ist oder ein eigenes Projekt wert wäre, höchstens 50 Themen. In der Aufgabenliste geht es nicht verloren.",
+      "id": {
+        "help": "Die id des Themas; Wert für topicId."
+      },
+      "text": {
+        "help": "Was offen ist, kurz und als Aufgabe formuliert."
+      },
+      "person": {
+        "help": "Wer sich darum kümmert, wenn das Projektteam aufgelöst ist."
+      },
+      "due": {
+        "help": "Bis wann es erledigt sein soll. Darf leer bleiben."
+      }
+    },
+    "handovers": {
+      "help": "Welche Aufgabe aus welchem Thema stammt. Damit entstehen beim erneuten Übergeben keine Dubletten.",
+      "topicId": {
+        "help": "Die id des Themas."
+      },
+      "instanceId": {
+        "help": "Die Instanz der Aufgabenliste."
+      },
+      "itemId": {
+        "help": "Die id der Aufgabe dort."
+      },
+      "text": {
+        "help": "Der übergebene Text."
+      },
+      "person": {
+        "help": "Die übergebene Person."
+      },
+      "due": {
+        "help": "Der übergebene Termin."
+      }
+    },
+    "summary": {
+      "help": "Die Zahlen der Checkliste und wo der Abschluss steht."
+    }
+  },
+  "actions": {
+    "read": {
+      "help": "Liefert Namen, Checkliste, Abnahme, offene Themen und die Zahlen dazu."
+    },
+    "addPoint": {
+      "help": "Fügt der Checkliste einen eigenen Punkt hinzu. Er steht am Ende und ist offen.",
+      "params": {
+        "text": "Der Text des Punkts, nicht leer.",
+        "command": "Das Kommando als ein Objekt mit text."
+      }
+    },
+    "removePoint": {
+      "help": "Entfernt einen Punkt aus der Checkliste.",
+      "params": {
+        "pointId": "Die id des Punkts. Eine unbekannte id ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit pointId."
+      }
+    },
+    "accept": {
+      "help": "Trägt ein, dass der Prozesseigner den Prozess übernimmt. Möglich, wenn kein Punkt offen ist, jeder nicht zutreffende Punkt einen Grund hat und der Prozesseigner genannt ist. Der Eintrag ersetzt keine Unterschrift; dafür gibt es das Übergabeprotokoll im Export.",
+      "params": {
+        "date": "Der Tag, an dem der Prozesseigner zugestimmt hat.",
+        "command": "Das Kommando als ein Objekt mit date."
+      }
+    },
+    "revokeAcceptance": {
+      "help": "Nimmt die Abnahme zurück. Checkliste und Themen bleiben, wie sie sind.",
+      "params": {
+        "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
+      }
+    },
+    "addTopic": {
+      "help": "Fügt ein offenes Thema hinzu, noch ohne Person und Termin.",
+      "params": {
+        "text": "Der Text des Themas, nicht leer.",
+        "command": "Das Kommando als ein Objekt mit text."
+      }
+    },
+    "removeTopic": {
+      "help": "Entfernt ein Thema. Eine schon übergebene Aufgabe bleibt in der Aufgabenliste.",
+      "params": {
+        "topicId": "Die id des Themas. Eine unbekannte id ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit topicId."
+      }
+    },
+    "recordHandover": {
+      "help": "Merkt sich, welche Aufgabe zu einem Thema gehört. Ersetzt den bisherigen Vermerk des Themas.",
+      "params": {
+        "topicId": "Die id des Themas. Eine unbekannte id ist ein Fehler.",
+        "instanceId": "Die Instanz der Aufgabenliste.",
+        "itemId": "Die id der Aufgabe dort.",
+        "text": "Der übergebene Text.",
+        "person": "Die übergebene Person.",
+        "due": "Der übergebene Termin oder leer.",
+        "command": "Das Kommando als ein Objekt mit topicId, instanceId, itemId, text, person und due."
+      }
+    },
+    "toTodo": {
+      "params": {
+        "command": "Ein leeres Objekt; der Ablauf nimmt keine Angaben."
+      }
+    }
+  },
+  "asyncTasks": {
+    "toTodo": {
+      "help": "Legt jedes Thema mit Person und Termin als Aufgabe an und öffnet die Aufgabenliste; fehlt sie, entsteht sie. Beim nächsten Mal gibt es keine Dubletten: Ein geändertes Thema ändert seine Aufgabe, solange sie dort weder bearbeitet noch erledigt ist.",
+      "cancel": {
+        "help": "Wartet nicht länger auf die Übergabe und öffnet die Aufgabenliste nicht. Die Übergabe selbst hält das nicht auf: Die Aufgaben können trotzdem noch entstehen, dann alle zusammen. Eine erneute Übergabe legt sie nicht doppelt an."
+      }
+    }
+  },
+  "types": {
+    "Summary": {
+      "total": "Alle Punkte der Checkliste.",
+      "done": "Punkte, die erledigt sind.",
+      "open": "Punkte, die noch offen sind. Solange es welche gibt, ist keine Abnahme möglich.",
+      "notApplicable": "Punkte, die für dieses Projekt nicht gelten. Jeder braucht einen Grund.",
+      "unexplained": "Nicht zutreffende Punkte ohne Grund.",
+      "topics": "Offene Themen mit einem Text.",
+      "state": "Wo der Abschluss steht: open (es fehlt noch etwas), ready (bereit zur Abnahme), accepted (abgenommen) oder outdated (abgenommen, seitdem geändert)."
+    }
+  },
+  "state": {
+    "acceptDate": {
+      "help": "Der Tag, an dem der Prozesseigner zugestimmt hat. Vorgabe ist heute."
+    }
+  }
+}

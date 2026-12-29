@@ -1,0 +1,135 @@
+{
+  "$schema": "../../../../../schemas/module-context-help.schema.json",
+  "fields": {
+    "topic": {
+      "help": "The question all cards answer. In the VoC tree it becomes the customer voice."
+    },
+    "cards": {
+      "help": "The statements, one per card, at most 200. The order inside a group is the order of the list.",
+      "id": {
+        "help": "The id of the card; value for cardId."
+      },
+      "text": {
+        "help": "A single statement, as close to the original wording as possible. An empty card is not counted."
+      },
+      "groupId": {
+        "help": "The id of the group. Without it the card is ungrouped."
+      }
+    },
+    "groups": {
+      "help": "The groups in display order, at most 30.",
+      "id": {
+        "help": "The id of the group; value for groupId."
+      },
+      "name": {
+        "help": "What the cards of the group say together, best worded as a need: “Food arrives hot” instead of “Temperature”."
+      }
+    },
+    "handovers": {
+      "help": "Which need in the VoC tree came from which group. So handing over again adds no duplicates.",
+      "groupId": {
+        "help": "The id of the group."
+      },
+      "instanceId": {
+        "help": "The instance of the VoC tree."
+      },
+      "vocId": {
+        "help": "The id of the customer voice there."
+      },
+      "needId": {
+        "help": "The id of the need there."
+      },
+      "text": {
+        "help": "The name that was handed over."
+      }
+    },
+    "summary": {
+      "help": "The numbers of the diagram: cards, groups and what can be handed over."
+    }
+  },
+  "state": {
+    "dropPreview": {
+      "help": "Where the dragged card would land."
+    }
+  },
+  "actions": {
+    "read": {
+      "help": "Returns topic, cards, groups and their numbers."
+    },
+    "addCards": {
+      "help": "Turns every line with content into a card. This way a list from another application can be pasted at once.",
+      "params": {
+        "text": "The statements, one per line. If not all fit under the limit of 200 cards, none is added.",
+        "groupId": "The group of the new cards. Without it they are ungrouped.",
+        "command": "The command as one object with text and optionally groupId."
+      }
+    },
+    "removeCard": {
+      "help": "Removes a card.",
+      "params": {
+        "cardId": "The id of the card. An unknown id is an error.",
+        "command": "The command as one object with cardId."
+      }
+    },
+    "moveCard": {
+      "help": "Moves a card inside its group or to another one. By keyboard: select the grip, then Alt and the arrow keys.",
+      "params": {
+        "cardId": "The id of the card. An unknown id is an error.",
+        "groupId": "The target group; null leaves the card ungrouped.",
+        "to": "The position in the target after the move, starting at 0.",
+        "command": "The command as one object with cardId, groupId and to."
+      }
+    },
+    "addGroup": {
+      "help": "Adds an empty group. Drag the cards that belong together into it and name the group only afterwards.",
+      "params": {
+        "command": "An empty object; the command takes no details."
+      }
+    },
+    "removeGroup": {
+      "help": "Removes a group. Its cards are kept without a group, and a need already handed over stays in the VoC tree.",
+      "params": {
+        "groupId": "The id of the group. An unknown id is an error.",
+        "command": "The command as one object with groupId."
+      }
+    },
+    "recordHandover": {
+      "help": "Keeps which need in the VoC tree belongs to a group. Replaces the previous note of the group.",
+      "params": {
+        "groupId": "The id of the group. An unknown id is an error.",
+        "instanceId": "The instance of the VoC tree.",
+        "vocId": "The id of the customer voice there.",
+        "needId": "The id of the need there.",
+        "text": "The name handed over.",
+        "command": "The command as one object with groupId, instanceId, vocId, needId and text."
+      }
+    },
+    "toVocTree": {
+      "params": {
+        "command": "An empty object; the run takes no details."
+      }
+    }
+  },
+  "asyncTasks": {
+    "toVocTree": {
+      "help": "Adds the topic as a customer voice and every group with a name and a card as a need to the VoC tree and opens it; if there is no tree, it is added. Next time there are no duplicates: a renamed group changes its need as long as it was not edited there. The cards stay here.",
+      "cancel": {
+        "help": "Stops waiting for the hand-over and does not open the tree. This does not stop the hand-over itself: the needs may still be added, then all together. Handing over again does not duplicate them."
+      }
+    }
+  },
+  "types": {
+    "Summary": {
+      "cards": "Cards with a text.",
+      "grouped": "Cards that are in a group.",
+      "ungrouped": "Cards that are not in a group yet. A statement that fits nowhere may stay here.",
+      "groups": "All groups, also the ones without a name.",
+      "ready": "Groups with a name and at least one card. Only these go to the VoC tree.",
+      "perGroup": "One entry per group, in display order."
+    },
+    "GroupCount": {
+      "groupId": "The id of the group.",
+      "cards": "The number of cards with a text in this group."
+    }
+  }
+}

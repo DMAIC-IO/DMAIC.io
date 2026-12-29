@@ -6,7 +6,7 @@
  * binden mit `x-field`, Verfahren und Reiter mit `x-set`. Hier bleiben die
  * Anzeige in der App-Sprache (Zusammenfassung, Kennzahlen, Tabellen,
  * Diagrammkonfiguration), die Handler der Prozentfelder (Prozenttext →
- * Anteil über die gekoppelten Kommandos), die Prognose (flüchtig wie in der
+ * Anteil), die Prognose (flüchtig wie in der
  * Altform: UI-State und das Viewmodel-Kommando `predict`), `swapSuccess`
  * (braucht die Stufen des Fits, die ein Model-Kommando nicht kennt), der Lauf
  * `saveAsModel` (Momentaufnahme ins eigene Model) und das Leeren von Y bzw.
@@ -20,17 +20,18 @@ import { markRejection, clearRejection } from '../../../core/param-input.js';
 import { formatNumber, parseNumber, roundTo } from '../../../core/number-format.js';
 import { requireEnum } from '../../../core/validate.js';
 import { uid } from '../../../core/uid.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { finiteOrNull as num } from '../../../core/api/api-results.js';
 import { analyze, predictFor, equationOf, warningsOf, warningText } from '../domain/analyze.js';
 import { refKey } from '../domain/columns.js';
+import { coefficientTable, vifTable } from '../domain/tables.js';
 import { buildRecord } from '../domain/record.js';
 import { UiState } from './state.js';
 import {
   summaryOf, kpisOf, qualityOf, coefView, vifRows, overdispersionView, classView, predictView, fmt,
 } from './present.js';
-import { residualsConfig, qqConfig, cooksConfig, rocConfig } from './charts.js';
+import { residualsConfig, qqConfig, cooksConfig, rocConfig, probabilityCells } from './charts.js';
 
 /** @typedef {import('../domain/analyze.js').Analysis} Analysis */
 
@@ -239,7 +240,7 @@ export default createModule({
       /** α in Prozent. */
       get alphaDisplay() { return formatNumber(roundTo(this.model.alpha * 100, 2), lang(), { profile: 'input' }); },
       /**
-       * Ein Prozentfeld über das gekoppelte Kommando übernehmen; außerhalb
+       * Ein Prozentfeld übernehmen; außerhalb
        * von (0; 100) abgewiesen, das Feld springt auf den gespeicherten Wert
        * zurück. Gleicher Wert schreibt nicht.
        * @param {'confLevel'|'alpha'} field @param {Event} event
@@ -254,10 +255,7 @@ export default createModule({
           return;
         }
         clearRejection(el);
-        if (v !== this.model[field]) {
-          if (field === 'confLevel') this.model.setConfLevel({ value: v });
-          else this.model.setAlpha({ value: v });
-        }
+        if (v !== this.model[field]) setFields(this.model, { [field]: v });
         el.value = shown();
       },
       /** @param {Event} event */
@@ -287,11 +285,12 @@ export default createModule({
       get hasError() { return this.errorText !== ''; },
 
       // ── Reiter ──────────────────────────────────────────────
-      /** Die Reiter zum Ergebnis; ROC nur binomial. */
+      /** Die Reiter zum Ergebnis; Wahrscheinlichkeit und ROC nur binomial. */
       get tabs() {
         if (!this.fit) return [];
         return [
           { id: 'model', label: this.t('tabModel') },
+          ...(this.isBinomial ? [{ id: 'probability', label: this.t('tabProbability') }] : []),
           { id: 'diagnostics', label: this.t('tabDiagnostics') },
           ...(this.isBinomial ? [{ id: 'roc', label: this.t('tabROC') }] : []),
           { id: 'prediction', label: this.t('tabPrediction') },
@@ -344,51 +343,12 @@ export default createModule({
       /** Die Modellgleichung. */
       get equation() { return this.fit ? equationOf(this.fit, lang()) : ''; },
       /** Die Koeffiziententabelle. */
-      get coefs() { return this.fit ? coefView(this.fit, this.t, lang()) : { ratioHeader: '', rows: [] }; },
+      get coefs() { return this.fit ? coefView(this.fit, this.model.alpha, this.t, lang()) : { ratioHeader: '', rows: [] }; },
       /**
-       * Table export of the coefficient table: raw values; the "coef [lo; hi]"
-       * and "ratio [lo; hi]" cells are split into value, lower and upper columns.
-       * The significance stars (a visual marker of the p-value) are omitted.
-       * Null without a fit.
+       * The coefficient table for the table menu; `null` without a fit.
        * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
        */
-      coefTableExport() {
-        const r = /** @type {any} */ (this.fit);
-        if (!r || !Array.isArray(r.terms) || r.terms.length === 0) return null;
-        const isBinomial = r.family.name === 'binomial';
-        const isCount = r.family.name === 'poisson' || r.family.name === 'negbin';
-        const ratioHeader = isBinomial ? this.t('oddsRatioShort') : (isCount ? this.t('rateRatioShort') : '');
-        const lo = this.t('common.tableExport.ciLow');
-        const hi = this.t('common.tableExport.ciHigh');
-        const coefLabel = this.t('coefficient');
-        /** @type {import('../../../core/table-export/descriptor.js').TableColumn[]} */
-        const columns = [
-          { label: this.t('term'), type: 'text' },
-          { label: coefLabel, type: 'numeric' },
-          { label: `${coefLabel} – ${lo}`, type: 'numeric' },
-          { label: `${coefLabel} – ${hi}`, type: 'numeric' },
-          { label: this.t('common.sym.se'), type: 'numeric' },
-          { label: this.t('common.sym.z'), type: 'numeric' },
-          { label: this.t('pValue'), type: 'numeric' },
-        ];
-        if (ratioHeader) {
-          columns.push(
-            { label: ratioHeader, type: 'numeric' },
-            { label: `${ratioHeader} – ${lo}`, type: 'numeric' },
-            { label: `${ratioHeader} – ${hi}`, type: 'numeric' },
-          );
-        }
-        const rows = r.terms.map((/** @type {string} */ term, /** @type {number} */ j) => {
-          const row = [term, num(r.coefficients[j]), num(r.ciLower[j]), num(r.ciUpper[j]),
-            num(r.stdErrors[j]), num(r.zValues[j]), num(r.pValues[j])];
-          if (ratioHeader) {
-            const o = j === 0 ? null : (isBinomial ? r.oddsRatios?.[j] : r.rateRatios?.[j]);
-            row.push(o ? num(isBinomial ? o.or : o.rr) : null, o ? num(o.lower) : null, o ? num(o.upper) : null);
-          }
-          return row;
-        });
-        return { title: this.t('coefTable'), columns, rows };
-      },
+      coefTableExport() { return linkable(coefficientTable(this.fit, this.t), { table: 'coefficients', params: {} }); },
       /** Beschriftung des Speicherknopfs. */
       get saveLabel() { return this.model.savedModelId ? this.t('updateModel') : this.t('saveAsModel'); },
       /** Status neben dem Knopf. */
@@ -397,6 +357,22 @@ export default createModule({
       get orphanModelText() {
         if (this.hasFit || !this.model.savedModelId || !this.model.modelRecord) return '';
         return this.t('savedModelStatus', { name: this.model.savedModelName ?? '' });
+      },
+
+      // ── Reiter Wahrscheinlichkeit ───────────────────────────
+      /** The charts of the event probability by column key (key of the settings field). */
+      get probabilityCharts() {
+        return Object.fromEntries(probabilityCells(this.analysis, this.model.colRefs.map(keyOf), this.t, lang()).map((c) => [c.key, c]));
+      },
+      /** What the reader of the charts has to know; empty when nothing. @returns {string[]} */
+      get probabilityNotes() {
+        if (!this.isBinomial) return [];
+        const separation = warningsOf(this.fit).filter((w) => w.code.startsWith('warnSeparation')).map((w) => warningText(w, this.t, lang()));
+        return [
+          ...separation,
+          ...(this.model.colRefs.length > 1 ? [this.t('probabilityHeld')] : []),
+          ...(this.fit.invXtWX == null ? [this.t('predictCiUnavailable')] : []),
+        ];
       },
 
       // ── Reiter Diagnostik ───────────────────────────────────
@@ -409,19 +385,10 @@ export default createModule({
       /** Die VIF-Tabelle; leer ohne. */
       get vif() { return this.fit ? vifRows(this.fit, lang()) : []; },
       /**
-       * Table export of the VIF table: raw VIF per predictor; the warning
-       * marker column (derived from the VIF) is omitted. Null without VIFs.
+       * The VIF table for the table menu; `null` without VIFs.
        * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
        */
-      vifTableExport() {
-        const r = /** @type {any} */ (this.fit);
-        if (!r || !Array.isArray(r._vifs) || r._vifs.length === 0) return null;
-        return {
-          title: this.t('common.sym.vif'),
-          columns: [{ label: this.t('term'), type: 'text' }, { label: this.t('common.sym.vif'), type: 'numeric' }],
-          rows: r._vifs.map((/** @type {number} */ v, /** @type {number} */ j) => [r.terms[j + 1], num(v)]),
-        };
-      },
+      vifTableExport() { return linkable(vifTable(this.fit, this.t), { table: 'vif', params: {} }); },
       /** Die Überdispersionsprüfung; `null` ohne. */
       get overdispersion() { return this.fit ? overdispersionView(this.fit, lang()) : null; },
 

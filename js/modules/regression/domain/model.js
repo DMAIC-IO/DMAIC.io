@@ -16,14 +16,15 @@ import scatterChart from '../../../widgets/scatter-chart/schema.js';
 import histogramChart from '../../../widgets/histogram-chart/schema.js';
 import pieChart from '../../../widgets/pie-chart/schema.js';
 import barChart from '../../../widgets/bar-chart/schema.js';
-import { analyze, activeResultOf, activeXOf, apiResult, predictorsOf, degreeAvailability } from './analyze.js';
+import { analyze, activeResultOf, activeXOf, apiResult, predictorsOf, degreeAvailability, canCenter } from './analyze.js';
 import { experimentOptions, importArgsOf } from './design-preset.js';
 import { requireForm } from '../../../core/validate.js';
 import { parseTermId } from '../../../engines/doe-terms.js';
 import { plannerExperiments } from './record.js';
 import { effectsOf } from './effects.js';
-import { noticeBasis, refKey } from './columns.js';
-import { from0 } from './migrations.js';
+import { noticeBasis, refKey, rowRefsOf } from './columns.js';
+import { totalRowCount } from '../../../core/include-totals.js';
+import { from0, from1_0 } from './migrations.js';
 
 /**
  * Ein Anteil der Kontextvorgabe, auf (0; 1) geklemmt.
@@ -48,13 +49,15 @@ const clampFraction = (v) => Math.min(0.9999, Math.max(0.0001, v));
  * @property {Coefficient[]} coefficients  Koeffiziententabelle
  * @property {string[]} excludedTerms  ausgeschlossene Terme
  * @property {boolean} [saturated]  so viele Koeffizienten wie Zeilen: keine Fehlerschätzung, keine Tests; fehlt sonst
- * @property {SplitPlotState} [splitPlot]  Split-Plot-Auswertung, nur mit Whole-Plot-Spalte
- * @property {Centering} [centering]  zentrierte Einheiten von Koeffizienten und Termtests; nur bei Übernahme aus dem Versuchsplaner und Split-Plot mit Wechselwirkung oder Potenz
+ * @property {string[]} [missingLowerTerms]  fehlende Terme niedrigerer Ordnung zu Wechselwirkungen und Potenzen des Modells; fehlt, wenn keine fehlen
+ * @property {SplitPlotState} [splitPlot]  Auswertung mit mehreren Fehlern, nur mit Whole-Plot- oder Blockspalte
+ * @property {Centering} [centering]  zentrierte Einheiten von Koeffizienten und Termtests; bei Übernahme aus dem Versuchsplaner und Split-Plot mit Wechselwirkung oder Potenz, sonst nur mit `centerPredictors`
  * @property {Anova|null} anova  Varianzanalyse des Modells
  */
 
 /**
  * @typedef {object} Centering
+ * @property {'middle'|'mean'} reference  Art der Bezugspunkte: Bereichsmitte oder Mittelwert
  * @property {CenterPoint[]} points  Bezugspunkte; leer, wenn die Tests in Originaleinheiten bleiben
  * @property {string[]} missing  Terme, die dem Modell zum Zentrieren fehlen
  */
@@ -62,13 +65,14 @@ const clampFraction = (v) => Math.min(0.9999, Math.max(0.0001, v));
 /**
  * @typedef {object} CenterPoint
  * @property {string} predictor  Prädiktor
- * @property {number} at  Mitte seines Bereichs
+ * @property {number} at  sein Bezugspunkt: Bereichsmitte oder Mittelwert der verwerteten Zeilen
  */
 
 /**
  * @typedef {object} SplitPlotState
- * @property {'missingWholePlot'|'singleRunPlots'|'unbalanced'|'singular'|'hierarchy'|null} reason  warum es keine Tests gibt; leer mit Auswertung
+ * @property {'missingBlock'|'singleRunBlocks'|'tooFewBlocks'|'blocksAreWholePlots'|'noErrorDf'|'missingWholePlot'|'singleRunPlots'|'singular'|'noSubplotError'|'notEstimable'|'hierarchy'|null} reason  warum es keine Tests gibt; leer mit Auswertung
  * @property {string[]} missing  Terme, die dem Modell für die Varianzanalyse fehlen
+ * @property {'reml'} [method]  gemischtes Modell bei nicht balancierten Daten; fehlt bei exakter Auswertung und ohne Auswertung
  */
 
 /**
@@ -87,6 +91,7 @@ const clampFraction = (v) => Math.min(0.9999, Math.max(0.0001, v));
  * @typedef {object} Anova
  * @property {AnovaRow} regression  Zeile Regression
  * @property {AnovaRow[]} terms  Zeile je Term
+ * @property {AnovaRow} [blockError]  Zeile Blöcke, nur mit Blockspalte
  * @property {AnovaRow} [wholePlotError]  Zeile Whole-Plot-Fehler, nur Split-Plot
  * @property {AnovaRow} error  Zeile Residuen, bei Split-Plot der Subplot-Fehler
  * @property {AnovaRow} total  Zeile Gesamt
@@ -100,12 +105,14 @@ const clampFraction = (v) => Math.min(0.9999, Math.max(0.0001, v));
  * @property {number|null} [ms]  mittlere Quadratsumme, fehlt in Gesamt
  * @property {number|null} [f]  F-Wert, nur Regression und Terme
  * @property {number|null} [p]  p-Wert, nur Regression und Terme
- * @property {'wholePlot'|'subplot'|'both'} [testedAgainst]  Fehler, gegen den der Term getestet ist, nur Split-Plot
+ * @property {'wholePlot'|'subplot'|'block'|'residual'|'both'} [testedAgainst]  Fehler, gegen den der Term getestet ist, nur bei exakter Auswertung mit mehreren Fehlern
+ * @property {number|null} [dfError]  Freiheitsgrade des Fehlers, nur Termzeilen des gemischten Modells
+ * @property {number|null} [variance]  geschätzte Varianz, nur Fehlerzeilen des gemischten Modells
  */
 
 /**
  * @typedef {object} Effects
- * @property {'hierarchy'|'missingWholePlot'|'singleRunPlots'|'unbalanced'|'singular'|null} reason  warum es keine Auswertung gibt; leer mit Auswertung
+ * @property {'missingBlock'|'singleRunBlocks'|'tooFewBlocks'|'blocksAreWholePlots'|'noErrorDf'|'hierarchy'|'missingWholePlot'|'singleRunPlots'|'unbalanced'|'singular'|'noSubplotError'|'notEstimable'|null} reason  warum es keine Auswertung gibt; leer mit Auswertung
  * @property {string[]} missing  Terme, die dem Modell dafür fehlen
  * @property {string[]} omitted  Terme, die kein einzelner Effekt eines Fehlers sind
  * @property {EffectGroup[]} groups  Effekte je Fehler
@@ -113,8 +120,8 @@ const clampFraction = (v) => Math.min(0.9999, Math.max(0.0001, v));
 
 /**
  * @typedef {object} EffectGroup
- * @property {'residual'|'wholePlot'|'subplot'} error  Fehler, gegen den die Effekte stehen
- * @property {'t'|'lenth'} method  t-Werte oder Effekte mit der Grenze nach Lenth
+ * @property {'residual'|'wholePlot'|'subplot'|'block'|'mixed'} error  Fehler, gegen den die Effekte stehen; mixed: jeder Term gegen seinen eigenen
+ * @property {'t'|'lenth'|'p'} method  t-Werte oder Effekte mit der Grenze nach Lenth
  * @property {'tooFewEffects'|'lenthDesign'|'noNoise'|null} reason  warum es keine Grenze gibt; leer mit Grenze
  * @property {number|null} df  Freiheitsgrade der Grenze
  * @property {number|null} limit  Grenze der Beträge
@@ -197,6 +204,7 @@ const clampFraction = (v) => Math.min(0.9999, Math.max(0.0001, v));
  * @property {Array<{ instanceId: string, sheetId: string, columnId: string }>} colRefs  Faktorspalten als X
  * @property {{ instanceId: string, sheetId: string, columnId: string }} yRef  Antwortspalte als Y
  * @property {{ instanceId: string, sheetId: string, columnId: string }} [wholePlotRef]  Whole-Plot-Spalte, nur Split-Plot
+ * @property {{ instanceId: string, sheetId: string, columnId: string }} [blockRef]  Blockspalte, nur bei Replikationen als Blöcken
  * @property {string[]} designTerms  geplante Terme (kanonische ids)
  * @property {{ experimentId: string, sourceColumn: string, transform: 'identity'|'mean'|'lnvar' }} source  Planer, Antwortspalte und Variante
  */
@@ -210,14 +218,18 @@ const X_COLUMN_TYPES = [...COLUMN_TYPES, 'text'];
 
 /** Persisted state of the regression: predictors, response, model form, degree, confidence and α, excluded terms and the saved model. */
 export class State extends defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': from1_0 },
   fields: {
     colRefs: list(columnRef({ nullable: false, types: X_COLUMN_TYPES, minCount: 1 }), { default: [] }),
+    /** Total rows of a linked table count as well; off for a new analysis, on for one stored before the field existed. */
+    includeTotals: boolean({ default: false }),
     yRef: columnRef({ types: COLUMN_TYPES, minCount: 1 }),
     wholePlotRef: columnRef({ types: ['numeric', 'text'], minCount: 1 }),
+    blockRef: columnRef({ types: ['numeric', 'text'], minCount: 1 }),
     regType: oneOf(['polynomial', 'exponential', 'logarithmic', 'power'], { default: 'polynomial' }),
     polyDegree: oneOf([1, 2, 3], { default: 1 }),
+    centerPredictors: oneOf(['none', 'mean', 'middle'], { default: 'none' }),
     confLevel: number({ exclusiveMin: 0, exclusiveMax: 1, default: (c) => clampFraction(roundTo(c.confidenceLevel / 100, 4)) }),
     alpha: number({ exclusiveMin: 0, exclusiveMax: 1, default: (c) => clampFraction(roundTo(1 - c.confidenceLevel / 100, 4)) }),
     excludedTerms: list(text(), { default: [] }),
@@ -291,6 +303,7 @@ export class State extends defineModel({
     coefSortByP: boolean(),
     showCI: boolean({ default: true }),
     showPI: boolean(),
+    residualType: oneOf(['plain', 'standardized'], { default: 'plain' }),
     exampleWorksheetId: text({ nullable: true }),
   },
   invariants: {
@@ -310,6 +323,7 @@ export class State extends defineModel({
         colRefs: list(columnRef({ nullable: false })),
         yRef: columnRef({ nullable: false }),
         wholePlotRef: columnRef({ nullable: false, optional: true }),
+        blockRef: columnRef({ nullable: false, optional: true }),
         designTerms: list(text({ nonEmpty: true })),
         source: object({
           experimentId: text({ nonEmpty: true }),
@@ -326,16 +340,19 @@ export class State extends defineModel({
        * und Termen von vorher.
        * @param {ImportArgs} p
        */
-      run({ colRefs, yRef, wholePlotRef, designTerms, source }) {
+      run({ colRefs, yRef, wholePlotRef, blockRef, designTerms, source }) {
         const keys = colRefs.map(refKey);
         requireForm('colRefs', colRefs, keys.length > 0 && new Set(keys).size === keys.length, 'at least one column, each once');
         requireForm('yRef', yRef, !keys.includes(refKey(yRef)), 'a column that is not among colRefs');
         requireForm('wholePlotRef', wholePlotRef, !wholePlotRef || ![...keys, refKey(yRef)].includes(refKey(wholePlotRef)), 'a column that is neither among colRefs nor yRef');
+        const taken = [...keys, refKey(yRef), ...(wholePlotRef ? [refKey(wholePlotRef)] : [])];
+        requireForm('blockRef', blockRef, !blockRef || !taken.includes(refKey(blockRef)), 'a column that is neither among colRefs nor yRef nor wholePlotRef');
         const bad = designTerms.find((t) => parseTermId(t) == null);
         requireForm('designTerms', bad ?? designTerms, bad === undefined, 'term ids like M0, Q1, I0_1');
         this.colRefs = colRefs;
         this.yRef = yRef;
         this.wholePlotRef = wholePlotRef ?? null;
+        this.blockRef = blockRef ?? null;
         this.regType = 'polynomial';
         this.excludedTerms = [];
         this.designNotice = null;
@@ -369,8 +386,31 @@ export class State extends defineModel({
         this.pendingDesignTerms = [];
       },
     }),
+    includeTerms: command({
+      params: { terms: list(text({ nonEmpty: true })) },
+      /**
+       * Take several excluded terms in as one step, such as the lower-order
+       * terms a model lacks. Notice and pending preset are dropped as with
+       * `setTerm`.
+       * @param {{ terms: string[] }} p
+       */
+      run({ terms }) {
+        this.excludedTerms = this.excludedTerms.filter((t) => !terms.includes(t));
+        this.designNotice = null;
+        this.pendingDesignTerms = [];
+      },
+    }),
   },
   derived: {
+    /**
+     * How many total rows of linked tables the chosen columns hold; the
+     * analysis leaves them out unless `includeTotals` is set.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
+     * @this {any}
+     * @returns {number}
+     */
+    totalRows(src) { return totalRowCount(src, rowRefsOf(this)); },
     /**
      * Das gezeigte Modell als Zahlen: beim Polynom das Gesamtmodell, sonst
      * das gewählte Einzelmodell; `null` ohne X oder Y oder wenn der Fit
@@ -468,7 +508,8 @@ export class State extends defineModel({
      * @returns {string[]}
      */
     activeParams() {
-      return this.regType === 'polynomial' ? ['regType', 'polyDegree', 'confLevel', 'alpha'] : ['regType', 'confLevel', 'alpha'];
+      if (this.regType !== 'polynomial') return ['regType', 'confLevel', 'alpha'];
+      return ['regType', 'polyDegree', ...(canCenter(this) ? ['centerPredictors'] : []), 'confLevel', 'alpha'];
     },
     /**
      * Die Versuche der Planer, die die Übernahme anbietet.

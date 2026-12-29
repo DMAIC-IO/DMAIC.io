@@ -187,6 +187,15 @@ suite('api catalog — validator world', () => {
     assertTrue(world.phases.length > 0);
   });
 
+  test('buildWorld names the runs declared read-only', () => {
+    const worldOf = (mark) => buildWorld({
+      moduleRegistry: makeRegistry(), stateManager: makeStateManager(PHASES), i18n: I18N,
+      registry: { ...REGISTRY, worksheet: { ...REGISTRY.worksheet, actions: { ...REGISTRY.worksheet.actions, ...REGISTRY.board.actions, compute: { ...REGISTRY.board.actions.compute, ...mark } } } },
+    });
+    assertDeepEqual(worldOf({ readOnly: true }).modules.get('worksheet').readOnlyMethods, ['compute']);
+    assertDeepEqual(worldOf({}).modules.get('worksheet').readOnlyMethods, []);
+  });
+
   test('buildWorld carries the completed flag of the project', () => {
     const world = buildWorld({
       moduleRegistry: makeRegistry(), stateManager: makeStateManager(PHASES), i18n: I18N,

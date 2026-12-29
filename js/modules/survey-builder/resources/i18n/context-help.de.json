@@ -26,6 +26,9 @@
         "hint": {
           "help": "Ein Erklärtext unter der Überschrift."
         },
+        "whenMode": {
+          "help": "Ob eine Bedingung genügt oder alle zutreffen müssen. Ohne Bedingung erscheint der Abschnitt oder die Frage immer. Auf eine ausgeblendete oder unbeantwortete Frage trifft keine Bedingung zu, auch „enthält nicht“ nicht."
+        },
         "questions": {
           "help": "Die Fragen des Abschnitts in ihrer Reihenfolge.",
           "text": {
@@ -101,7 +104,7 @@
       "help": "Welche Empfänger schon geantwortet haben; daraus folgt der Status nicht verschickt, verschickt oder beantwortet."
     },
     "transfers": {
-      "help": "Was schon übergeben wurde: die in den VoC-Baum übernommenen Antworten und je Kano-Frage die Kano-Instanz, an die sie geht (instanceId), dazu je Kano-Instanz die dort angelegten Merkmale und Befragten (byInstance)."
+      "help": "Was schon übergeben wurde: die in den VoC-Baum übernommenen Antworten (responseKeys), die Bedürfnisse aus Bewertungszeilen (needs), die Kano-Zeilen aus Knoten des VoC-Baums (nodes) und je Kano-Frage die Kano-Instanz, an die sie geht (instanceId), dazu je Kano-Instanz die dort angelegten Merkmale und Befragten (byInstance)."
     },
     "ui": {
       "help": "Die Einstellungen der Auswertung: der Filter (Frage und Option oder leer), die Gruppierung (Einfachauswahl-Frage oder leer) und ob der Bericht bei Freitexten Namen nennt (reportWithNames; bei einem anonymen Fragebogen ohne Wirkung). Setzbar über instance.set.",
@@ -177,6 +180,14 @@
         "command": "Das Kommando als ein Objekt mit sectionId und direction."
       }
     },
+    "placeSection": {
+      "help": "Setzt einen Abschnitt vor einen anderen oder ans Ende. Steht er schon dort, geschieht nichts. Bedingungen, die danach auf eine spätere Frage zeigten, entfallen; die Rückgabe zählt sie.",
+      "params": {
+        "sectionId": "Der Abschnitt.",
+        "beforeId": "Der Abschnitt, vor dem er stehen soll; ohne Angabe ans Ende.",
+        "command": "Das Kommando als ein Objekt mit sectionId und beforeId (optional)."
+      }
+    },
     "removeSection": {
       "help": "Einen Abschnitt samt seinen Fragen löschen. Die Oberfläche fragt vorher nach, wenn Antworten betroffen sind; die API führt die Aktion ohne Rückfrage aus. Bedingungen auf diese Fragen entfallen; die Rückgabe zählt sie.",
       "params": {
@@ -198,6 +209,15 @@
         "questionId": "Die Frage.",
         "direction": "up oder down.",
         "command": "Das Kommando als ein Objekt mit questionId und direction."
+      }
+    },
+    "placeQuestion": {
+      "help": "Setzt eine Frage an eine Stelle in ihrem oder einem anderen Abschnitt. Steht sie schon dort, geschieht nichts. Bedingungen, die danach auf eine spätere Frage zeigten, entfallen; die Rückgabe zählt sie.",
+      "params": {
+        "questionId": "Die Frage.",
+        "sectionId": "Der Abschnitt, in dem sie stehen soll.",
+        "beforeId": "Die Frage dieses Abschnitts, vor der sie stehen soll; ohne Angabe ans Ende.",
+        "command": "Das Kommando als ein Objekt mit questionId, sectionId und beforeId (optional)."
       }
     },
     "removeQuestion": {
@@ -259,6 +279,15 @@
         "command": "Das Kommando als ein Objekt mit questionId, itemId und direction."
       }
     },
+    "placeItem": {
+      "help": "Setzt eine Option oder Zeile innerhalb ihrer Frage vor eine andere oder ans Ende.",
+      "params": {
+        "questionId": "Die Frage.",
+        "itemId": "Die Option oder Zeile.",
+        "beforeId": "Die Option oder Zeile, vor der sie stehen soll; ohne Angabe ans Ende.",
+        "command": "Das Kommando als ein Objekt mit questionId, itemId und beforeId (optional)."
+      }
+    },
     "removeItem": {
       "help": "Eine Option oder Zeile löschen. Die Oberfläche fragt vorher nach, wenn Antworten betroffen sind; die API führt die Aktion ohne Rückfrage aus. Bedingungen auf eine gelöschte Option entfallen; die Rückgabe zählt sie.",
       "params": {
@@ -268,11 +297,12 @@
       }
     },
     "setConditions": {
-      "help": "Bestimmt, wann ein Abschnitt oder eine Frage erscheint: sobald bei einer früheren Einfach- oder Mehrfachauswahl eine der genannten Optionen gewählt wurde. Jede Bedingung genügt für sich; ohne Bedingung erscheint er immer.",
+      "help": "Bestimmt, wann ein Abschnitt oder eine Frage erscheint. Eine Bedingung trifft zu, wenn die Antwort auf eine frühere Einfach- oder Mehrfachauswahl eine der genannten Optionen enthält, verneint, wenn sie keine davon enthält. Eine ausgeblendete oder unbeantwortete Frage erfüllt keine von beiden. Je nach mode genügt eine Bedingung oder es müssen alle zutreffen; ohne Bedingung erscheint der Abschnitt oder die Frage immer.",
       "params": {
         "nodeId": "Der Abschnitt oder die Frage.",
-        "conditions": "Je Bedingung { questionId, optionIds }: eine frühere Einfach- oder Mehrfachauswahl und mindestens eine ihrer Optionen; [] entfernt alle Bedingungen.",
-        "command": "Das Kommando als ein Objekt mit nodeId und conditions."
+        "conditions": "Je Bedingung { questionId, optionIds, not }: eine frühere Einfach- oder Mehrfachauswahl und mindestens eine ihrer Optionen; not: true (optional) verneint die Bedingung. [] entfernt alle Bedingungen.",
+        "mode": "any (eine Bedingung genügt, auch ohne Angabe) oder all (alle müssen zutreffen).",
+        "command": "Das Kommando als ein Objekt mit nodeId, conditions und mode (optional)."
       }
     },
     "markExported": {
@@ -285,6 +315,13 @@
       "help": "Einen leeren Empfänger anlegen. Je Empfänger entsteht eine eigene Fragebogendatei, an deren Antwort sich der Empfänger erkennen lässt.",
       "params": {
         "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
+      }
+    },
+    "importRecipients": {
+      "help": "Mehrere Empfänger auf einmal ans Ende der Liste setzen, als noch nicht verschickt. In der Oberfläche kommen sie aus der Stakeholder-Analyse: Name, Kategorie als Gruppe und Rolle als Notiz, als Kopie. Einfluss, Interesse, Haltung und Notizen bleiben dort. Liefert die Zahl der neuen Empfänger.",
+      "params": {
+        "recipients": "Die neuen Empfänger, je mit name (nicht leer), organisation, group, email und note.",
+        "command": "Das Kommando als ein Objekt mit recipients."
       }
     },
     "setRecipientField": {
@@ -308,6 +345,12 @@
       "params": {
         "recipientId": "Der Empfänger.",
         "command": "Das Kommando als ein Objekt mit recipientId."
+      }
+    },
+    "markAllSent": {
+      "help": "Markiert alle Empfänger auf einmal als verschickt, ohne Dateien zu bauen, und hält dabei die aktuelle Fragebogen-Version fest. Liefert die Zahl der Empfänger.",
+      "params": {
+        "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
       }
     },
     "importResponse": {
@@ -365,6 +408,22 @@
         "command": "Das Kommando als ein Objekt mit keys."
       }
     },
+    "recordNeeds": {
+      "help": "Festhalten, welches Bedürfnis im VoC-Baum aus welcher Bewertungszeile stammt. Ersetzt den Vermerk derselben Zeile; Vermerke zu gelöschten Zeilen entfallen. Die Übergabe setzt das selbst.",
+      "params": {
+        "questionId": "Die Bewertungsfrage.",
+        "needs": "Je Zeile rowId, die Instanz des Baums (instanceId), vocId, needId und der übergebene Text (text).",
+        "command": "Das Kommando als ein Objekt mit questionId und needs."
+      }
+    },
+    "takeTreeNodes": {
+      "help": "Knoten des VoC-Baums (Bedürfnisse, Treiber oder Anforderungen) als Zeilen einer Kano-Frage übernehmen. Wiederholt entsteht keine Zeile doppelt; ein umbenannter Knoten ändert seine Zeile nur, solange sie hier nicht bearbeitet und der Fragebogen nicht exportiert, verschickt oder beantwortet wurde. Liefert die Zahlen added, updated, unchanged und kept (Wortlaut beibehalten).",
+      "params": {
+        "questionId": "Die Kano-Frage.",
+        "nodes": "Die Knoten, die Zeilen werden, je mit ihrem Baum, ihrer id und ihrem Text (nicht leer); jeder Knoten einmal. Die Ebene im Dialog legt fest, welche zur Auswahl stehen: Bedürfnisse, Treiber oder Anforderungen.",
+        "command": "Das Kommando als ein Objekt mit questionId und nodes."
+      }
+    },
     "buildSurveyFile": {
       "params": {
         "command": "Ein leeres Objekt; der Ablauf nimmt keine Angaben."
@@ -373,6 +432,11 @@
     "buildRecipientFile": {
       "params": {
         "command": "Das Kommando als ein Objekt mit recipientId."
+      }
+    },
+    "buildAllRecipientFiles": {
+      "params": {
+        "command": "Ein leeres Objekt; der Ablauf nimmt keine Angaben."
       }
     },
     "buildReport": {
@@ -388,6 +452,11 @@
     "takeToVocTree": {
       "params": {
         "command": "Das Kommando als ein Objekt mit keys."
+      }
+    },
+    "ratingToNeeds": {
+      "params": {
+        "command": "Das Kommando als ein Objekt mit questionId und rowIds."
       }
     },
     "handOverToKano": {
@@ -413,8 +482,14 @@
         "command": "Das Kommando als ein Objekt mit recipientId."
       }
     },
+    "buildAllRecipientFiles": {
+      "help": "Baut für jeden Empfänger die persönliche Fragebogen-Datei, auch für schon verschickte, und markiert alle als verschickt. In der Oberfläche kommen die Dateien gesammelt als ZIP; vor dem Verschicken entpacken und jedem nur seine eigene Datei senden. Liefert den Namen der ZIP-Datei und je Empfänger Dateiname, Typ und Inhalt. Gleiche Namen bekommen eine Nummer.",
+      "cancel": {
+        "help": "Bricht das Bauen ab; kein Empfänger wird markiert."
+      }
+    },
     "buildReport": {
-      "help": "Baut den Bericht der Auswertung unter dem aktiven Filter und der aktiven Gruppierung als HTML-Datei und liefert Dateiname, Typ und Inhalt. Dieselbe Datei erzeugt der Export im Format html; die Aufgabe lädt nichts herunter.",
+      "help": "Baut den Bericht der Auswertung unter dem aktiven Filter und der aktiven Gruppierung als HTML-Datei und liefert Dateiname, Typ und Inhalt. Dieselbe Datei erzeugt der Export im Format html; die Aufgabe lädt nichts herunter. Sie ändert nichts und läuft auch in einem abgeschlossenen Projekt.",
       "cancel": {
         "help": "Bricht das Bauen ab."
       }
@@ -435,8 +510,19 @@
         "command": "Das Kommando als ein Objekt mit keys."
       }
     },
+    "ratingToNeeds": {
+      "help": "Legt eine Bewertungsfrage als Kundenstimme und die angehakten Zeilen als Bedürfnisse darunter im VoC-Baum des Projekts an; gibt es keinen, entsteht einer. Beim nächsten Mal gibt es keine Dubletten: Eine umbenannte Zeile ändert ihr Bedürfnis, solange es im Baum nicht bearbeitet wurde. Der Filter spielt keine Rolle. Liefert die Instanz des Baums, die Kundenstimme und die Zahl je Ergebnis.",
+      "cancel": {
+        "help": "Wartet nicht länger auf die Übergabe. Eine schon abgeschickte Übergabe hält das nicht auf; erneut übergeben legt nichts doppelt an."
+      },
+      "params": {
+        "questionId": "Die Bewertungsfrage; sie braucht einen Text.",
+        "rowIds": "Die ids der Zeilen, mindestens eine, jede mit Text.",
+        "command": "Das Kommando als ein Objekt mit questionId und rowIds."
+      }
+    },
     "handOverToKano": {
-      "help": "Eine Kano-Frage mit allen Antworten, ohne Filter, an die gewählte Kano-Instanz übergeben oder an eine neue in dieser Phase. Eine wiederholte Übergabe ersetzt nur, was von dieser Frage kam. Scheitert sie mittendrin, bleibt alles unverändert. Liefert die Kano-Instanz.",
+      "help": "Eine Kano-Frage mit allen Antworten, ohne Filter, an die gewählte Kano-Instanz übergeben oder an eine neue in dieser Phase. Eine wiederholte Übergabe ersetzt nur, was von dieser Frage kam. Zeilen aus dem VoC-Baum bleiben mit ihrem Knoten verknüpft, die Kano-Kategorie erscheint dann im Baum; das gilt für die Zeilen einer Ebene, und nur, wenn die Kano-Analyse zu diesem Baum und dieser Ebene gehört oder sich darauf einstellen lässt. Zeilen ohne Verknüpfung nennt die Meldung. Scheitert sie mittendrin, bleibt alles unverändert. Liefert die Kano-Instanz.",
       "cancel": {
         "help": "Bricht die Übergabe ab; es entsteht nichts Halbes."
       },
@@ -451,7 +537,13 @@
       "help": "Der ausgewählte Abschnitt im Entwurf, leer ohne Auswahl. Rein eine Ansicht; sie wird nicht gespeichert."
     },
     "conditionDraft": {
-      "help": "Der Entwurf einer neuen Bedingung für den gewählten Abschnitt oder die gewählte Frage: Quelle und Optionen. setConditions übernimmt sie. Rein eine Ansicht; sie wird nicht gespeichert."
+      "help": "Der Entwurf einer neuen Bedingung für den gewählten Abschnitt oder die gewählte Frage: Quelle, Vergleich und Optionen. setConditions übernimmt sie. Rein eine Ansicht; sie wird nicht gespeichert."
+    },
+    "conditionMode": {
+      "help": "Wie die Bedingungen im Entwurf zusammenwirken: any oder all. setConditions übernimmt es. Rein eine Ansicht; sie wird nicht gespeichert."
+    },
+    "drag": {
+      "help": "Das Ziel, während ein Abschnitt, eine Frage oder ein Eintrag verschoben wird, sonst leer. Rein eine Ansicht; es wird nicht gespeichert."
     },
     "expandedResponses": {
       "help": "Die ids der Antworten, deren Einzelheiten aufgeklappt sind. Rein eine Ansicht; sie wird nicht gespeichert."
@@ -478,7 +570,8 @@
       "id": "Die Id der Option.",
       "text": "Die Antwortoption.",
       "count": "Wie oft sie gewählt wurde.",
-      "share": "Ihr Anteil an den Antworten auf die Frage."
+      "share": "Ihr Anteil an allen, die die Frage beantwortet haben. Bei einer Mehrfachauswahl ist es der Anteil von denen, die etwas angekreuzt haben: Wer nichts ankreuzt, lässt sich nicht von jemandem unterscheiden, der die Frage übersprungen hat. Wie viele nicht geantwortet haben, zeigt die Tabelle Antwortqualität.",
+      "ci": "95-%-Konfidenzintervall des Anteils (exakt nach Clopper-Pearson): Über viele solche Befragungen enthalten 95 von 100 dieser Bereiche den wahren Anteil."
     },
     "StatRow": {
       "id": "Die Id der Zeile.",
@@ -489,6 +582,7 @@
       "dist": "Wie oft jede Stufe von 1 bis 5 gewählt wurde.",
       "na": "Wie oft keine Angabe gewählt wurde.",
       "topShare": "Anteil der Bewertungen 4 und 5.",
+      "ci": "95-%-Konfidenzintervall des Mittelwerts (t-Verteilung), begrenzt auf die Skala von 1 bis 5. Es fehlt bei weniger als zwei Bewertungen und wenn alle gleich sind.",
       "counts": "Wie viele Antworten in jede Kano-Kategorie M, O, A, I, R und Q fallen.",
       "unanswered": "Wie viele Antworten sich nicht einordnen ließen.",
       "category": "Die Kano-Kategorie der Zeile, aus den Antwortpaaren ermittelt.",
@@ -507,10 +601,11 @@
       "type": "Der Fragetyp; er bestimmt, welche der folgenden Teile vorkommen.",
       "questionId": "Die Frage.",
       "n": "Wie viele Antworten die Frage sahen, also unter dem Filter und mit erfüllter Bedingung.",
-      "answered": "Wie viele davon geantwortet haben (Einfach- und Mehrfachauswahl).",
+      "answered": "Wie viele davon geantwortet haben (Einfach- und Mehrfachauswahl). Darauf beziehen sich die Anteile. Eine Mehrfachauswahl ohne Kreuz zählt nicht mit.",
       "options": "Die Optionen mit Häufigkeit und Anteil (Einfach- und Mehrfachauswahl).",
       "otherCount": "Wie viele Antworten einen Sonstige-Text tragen.",
       "otherTexts": "Die Sonstige-Texte.",
+      "otherCi": "95-%-Konfidenzintervall des Anteils der Sonstige-Texte (Einfach- und Mehrfachauswahl).",
       "rows": "Die Zeilen mit ihren Kennzahlen (Bewertung und Kano).",
       "answers": "Die Freitexte (Freitextfrage)."
     },
@@ -541,7 +636,22 @@
     "GroupComparison": {
       "questionId": "Die Einfachauswahl-Frage, nach der gruppiert wird.",
       "groups": "Die Gruppen mit Antwortzahl; few markiert wenig Antworten.",
-      "questions": "Je verglichener Frage die Anteile, Mittelwerte oder Kategorien je Gruppe."
+      "questions": "Je verglichener Frage die Anteile, Mittelwerte oder Kategorien je Gruppe, mit 95-%-Konfidenzintervall und Signifikanztest (Verfahren, p-Wert nach Holm, getestete Antworten, ausgelassene Gruppen)."
+    },
+    "QuestionQuality": {
+      "questionId": "Die Frage.",
+      "n": "Wie viele Antworten die Frage sahen, also unter dem Filter und mit erfüllter Bedingung.",
+      "complete": "Wie viele davon vollständig sind. Bei Bewertungen braucht jede Zeile einen Wert, „k. A.“ zählt als Antwort; bei Kano-Fragen braucht jede Zeile beide Teile, die Wichtigkeit zählt nicht.",
+      "partial": "Wie viele nur einen Teil der Zeilen beantwortet haben (Bewertung und Kano).",
+      "empty": "Wie viele die Frage gesehen, aber nicht beantwortet haben.",
+      "completeness": "Vollständige Antworten geteilt durch alle, die die Frage sahen.",
+      "straight": "Wie viele in jeder bewerteten Zeile denselben Wert gegeben haben. Geprüft wird ab drei bewerteten Zeilen, „k. A.“ bleibt außen vor. Das kann Durchklicken sein oder ehrlich gemeint; die Antworten zählen weiter mit.",
+      "checked": "Bei wie vielen Antworten genug Zeilen bewertet sind, um das zu prüfen."
+    },
+    "StraightLined": {
+      "responseId": "Die Antwort.",
+      "straight": "In wie vielen Bewertungsfragen jede bewertete Zeile denselben Wert trägt.",
+      "checked": "Wie viele Bewertungsfragen sich prüfen ließen."
     },
     "SurveyResults": {
       "filter": "Der aktive Filter aus Frage und Option, sonst leer.",
@@ -552,7 +662,9 @@
       "ratingRanking": "Alle Bewertungszeilen, nach Mittelwert absteigend.",
       "kanoOverview": "Alle Kano-Zeilen.",
       "freeText": "Wie viele Freitexte es gibt und wie viele übernommen sind.",
-      "groupComparison": "Der Vergleich je Gruppe; leer ohne Gruppierung."
+      "groupComparison": "Der Vergleich je Gruppe; leer ohne Gruppierung.",
+      "quality": "Je Frage, wie vollständig sie beantwortet ist und wie oft überall derselbe Wert steht.",
+      "straightLined": "Antworten, in denen mindestens eine Bewertungsfrage überall denselben Wert trägt; der Filter ändert sie nicht."
     }
   }
 }

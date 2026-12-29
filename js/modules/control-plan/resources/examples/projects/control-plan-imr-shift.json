@@ -53,6 +53,9 @@
     "frozenLimits": null
   },
   "plan": {
+    "_schema": {
+      "version": "1.1"
+    },
     "rows": [
       {
         "id": "row-diameter",
@@ -72,22 +75,37 @@
           {
             "id": "step-stop",
             "text": "Maschine anhalten, letzte Teile seit dem Signal sperren",
-            "responsible": "Werker Drehmaschine"
+            "responsible": "Werker Drehmaschine",
+            "kind": "action",
+            "noTo": null
           },
           {
             "id": "step-cause",
             "text": "Ursache suchen: Werkzeugverschleiß, Material, Einstellung",
-            "responsible": "Schichtleitung"
+            "responsible": "Schichtleitung",
+            "kind": "action",
+            "noTo": null
           },
           {
             "id": "step-fix",
             "text": "Korrigieren und die nächsten fünf Teile messen",
-            "responsible": "Einrichter"
+            "responsible": "Einrichter",
+            "kind": "action",
+            "noTo": null
+          },
+          {
+            "id": "step-verify",
+            "text": "Liegen alle fünf Teile innerhalb der Eingriffsgrenzen?",
+            "responsible": "Einrichter",
+            "kind": "check",
+            "noTo": "step-cause"
           },
           {
             "id": "step-ack",
             "text": "Signal in der Karte mit Ursache und Maßnahme quittieren",
-            "responsible": "Schichtleitung"
+            "responsible": "Schichtleitung",
+            "kind": "action",
+            "noTo": null
           }
         ],
         "chartInstanceId": "__chart__",
@@ -111,17 +129,23 @@
           {
             "id": "step-ra-check",
             "text": "Messung wiederholen und Messgerät mit dem Normal prüfen",
-            "responsible": "Qualitätssicherung"
+            "responsible": "Qualitätssicherung",
+            "kind": "action",
+            "noTo": null
           },
           {
             "id": "step-ra-tool",
             "text": "Schneide und Vorschub prüfen, Wendeplatte bei Verschleiß tauschen",
-            "responsible": "Einrichter"
+            "responsible": "Einrichter",
+            "kind": "action",
+            "noTo": null
           },
           {
             "id": "step-ra-release",
             "text": "Teile seit der letzten guten Messung sperren und nachmessen",
-            "responsible": "Schichtleitung"
+            "responsible": "Schichtleitung",
+            "kind": "action",
+            "noTo": null
           }
         ],
         "chartInstanceId": null,

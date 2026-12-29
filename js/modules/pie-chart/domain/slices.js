@@ -8,6 +8,7 @@
  * Donut-Loch) rechnet der Diagrammtyp.
  */
 import { PALETTE } from '../../../core/chart/chart-data-prep.js';
+import { sourceColumns, totalRowsOf, withoutTotals } from '../../../core/source-columns.js';
 import { parseDecimalInput } from '../../../core/parse-decimal.js';
 
 /**
@@ -67,6 +68,28 @@ export function buildSlices(row, read) {
     acc.set(key, (acc.get(key) || 0) + 1);
   }
   return toSlices(acc);
+}
+
+/** @param {DatasetRow|undefined} row @returns {(object|null|undefined)[]} */
+const slotsOf = (row) => [row?.value, row?.label];
+
+/**
+ * Number of total rows of a linked table in the chosen columns.
+ * @param {any} model @param {import('../../../core/source-reader.js').Source} src
+ * @returns {number}
+ */
+export function totalRowCount({ datasets: [row] }, src) {
+  return totalRowsOf(sourceColumns(src), slotsOf(row)).size;
+}
+
+/**
+ * The chart data of a model; without the total rows of a linked table unless `showTotals` is set.
+ * @param {any} model @param {import('../../../core/source-reader.js').Source} src
+ * @returns {PieSlice[]}
+ */
+export function slicesOf({ datasets: [row], showTotals }, src) {
+  const read = sourceColumns(src);
+  return buildSlices(row, showTotals ? read : withoutTotals(read, slotsOf(row)));
 }
 
 /**

@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../../../schemas/module-examples.schema.json",
+  "examples": [
+    {
+      "id": "dot-plot-pizza-fahrer",
+      "type": "project",
+      "title": {
+        "de": "Lieferzeit pro Fahrer (Punktdiagramm)",
+        "en": "Delivery time by driver (dot plot)"
+      },
+      "description": {
+        "de": "Lieferzeiten der Fahrer A/B/C als gestapelte Punkte, ein Stapel je Minute — derselbe Datensatz wie Einzelwertdiagramm und ANOVA.",
+        "en": "Delivery times of drivers A/B/C as stacked dots, one stack per minute — same data as the individual value plot and ANOVA examples."
+      },
+      "source": "Qprovement synthetisch, NumPy default_rng, Seed=801",
+      "license": "public-domain",
+      "file": "projects/dot-plot-pizza-fahrer.json",
+      "format": "json",
+      "tags": [
+        "dot-plot",
+        "groups",
+        "pizza"
+      ]
+    }
+  ]
+}

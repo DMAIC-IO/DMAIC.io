@@ -21,7 +21,7 @@
         {
           "type": "definition",
           "term": "Prozessvarianz (PV)",
-          "content": "Bezugsgröße, gegen die die Linearitätsabweichung normiert wird. Zwei Modi: *Toleranz* (PV = USL − LSL) für Fähigkeitsstudien oder 6·$σ_{P}$ aus einer laufenden Prozessstreuung. AIAG bevorzugt PV, VDA 5 stets die Toleranz."
+          "content": "Bezugsgröße, gegen die der Bias normiert wird (%Bias). Zwei Modi: *Toleranz* (PV = USL − LSL) für Fähigkeitsstudien oder 6·$σ_{P}$ aus einer laufenden Prozessstreuung. AIAG bevorzugt PV, VDA 5 stets die Toleranz."
         },
         {
           "type": "paragraph",
@@ -74,7 +74,7 @@
         {
           "type": "definition",
           "term": "AIAG %Linearität",
-          "content": "%Lin = 100 · |a| · Range($x_{ref}$) / PV. Range ist die Differenz zwischen dem größten und kleinsten Referenzwert. PV ist entweder die Toleranz T = USL − LSL oder 6·$σ_{P}$."
+          "content": "%Lin = 100 · |a| mit der Steigung a der Regressionsgerade, wie in Minitab. Der Wert sagt, um wie viel Prozent einer Referenzeinheit sich der Bias je Einheit des Referenzwerts ändert. Messbereich und PV gehen nicht ein."
         },
         {
           "type": "definition",

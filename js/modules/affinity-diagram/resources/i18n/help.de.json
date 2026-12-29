@@ -1,0 +1,65 @@
+{
+  "$schema": "../../../../../schemas/module-help.schema.json",
+  "sections": {
+    "methodology": {
+      "title": "Methodik",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "Ein {{term:affinitaetsdiagramm}} ordnet viele einzelne Aussagen von unten nach oben: Erst liegen zusammengehörige Aussagen beieinander, dann bekommt jede Gruppe einen Namen. Die Themen entstehen aus den Aussagen und werden nicht vorher festgelegt."
+        },
+        {
+          "type": "definition",
+          "term": "Karte",
+          "content": "Eine einzelne Aussage, möglichst im Wortlaut. Wer zwei Dinge in einem Satz sagt, ergibt zwei Karten."
+        },
+        {
+          "type": "definition",
+          "term": "Gruppe",
+          "content": "Karten, die dasselbe meinen. Der Name fasst sie zusammen und ist am besten als Bedürfnis formuliert."
+        },
+        {
+          "type": "definition",
+          "term": "Übergabe an den VoC-Baum",
+          "content": "Das Thema wird zur Kundenstimme, jede Gruppe zum Bedürfnis. Merkmale und Anforderungen ergänzen Sie im Baum. Die Karten bleiben hier als Beleg."
+        }
+      ]
+    },
+    "example": {
+      "title": "Vorgehen",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Schreiben Sie das Thema als Frage auf.",
+            "Sammeln Sie die Aussagen, eine je Zeile. Eine Liste aus einer Tabelle oder Umfrage können Sie einfügen.",
+            "Legen Sie Gruppen an und ziehen Sie Karten hinein, die zusammengehören. Lassen Sie jede Karte dort, wo sich das Team einig ist.",
+            "Benennen Sie die Gruppen erst zum Schluss, mit einem kurzen Satz aus Sicht der Kunden.",
+            "Übergeben Sie die Gruppen an den VoC-Baum und leiten Sie dort messbare Anforderungen ab."
+          ]
+        }
+      ]
+    },
+    "pitfalls": {
+      "title": "Grenzen und Fallstricke",
+      "blocks": [
+        {
+          "type": "pitfall",
+          "content": "Wer die Gruppen vor dem Sortieren festlegt, findet nur, was er schon erwartet hat."
+        },
+        {
+          "type": "pitfall",
+          "content": "Viele Karten in einer Gruppe heißen nicht, dass das Thema wichtiger ist. Die Zahl hängt davon ab, wen Sie wie gefragt haben. Zum Gewichten dienen das Kano-Modell und der paarweise Vergleich."
+        },
+        {
+          "type": "pitfall",
+          "content": "Zwingen Sie keine Karte in eine Gruppe. Eine einzelne Aussage kann ein eigenes Bedürfnis sein."
+        },
+        {
+          "type": "pitfall",
+          "content": "Lassen Sie Namen und andere persönliche Angaben von Kunden weg; für das Diagramm zählt nur die Aussage."
+        }
+      ]
+    }
+  }
+}

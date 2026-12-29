@@ -36,6 +36,12 @@
     },
     "chartData": {
       "help": "Die Kategorien und die Reihen (Name, Wert je Kategorie, Farbe) aus den gewählten Spalten, wie das Diagramm sie zeichnet; ohne Gruppenspalte genau eine Reihe. Leer, solange es keine Daten gibt."
+    },
+    "showTotals": {
+      "help": "Ob Summenzeilen einer verknüpften Tabelle mitgezeichnet werden. Voreingestellt aus: Eine Summe ist kein eigener Eintrag und würde den Vergleich der Balken verfälschen. Wirkt nur, wenn die gewählten Spalten aus einer verknüpften Tabelle mit Summenzeile stammen."
+    },
+    "totalRows": {
+      "help": "Anzahl der Summenzeilen verknüpfter Tabellen in den gewählten Spalten; 0, wenn es keine gibt. Sie fehlen im Diagramm und in den Kennzahlen, solange showTotals aus ist."
     }
   },
   "types": {

@@ -1,0 +1,91 @@
+{
+  "subject": "Auslieferung im Stadtgebiet, von der Ofenentnahme bis zur Haustür",
+  "handedOverBy": "Projektleitung Lieferzeit",
+  "processOwner": "Filialleitung",
+  "points": [
+    {
+      "id": "goal",
+      "key": "goal",
+      "text": "",
+      "status": "done",
+      "note": "Median der Lieferzeit von 47 auf 31 Minuten gesunken, Ziel 35 Minuten"
+    },
+    {
+      "id": "benefit",
+      "key": "benefit",
+      "text": "",
+      "status": "done",
+      "note": "Controlling hat die geringeren Erstattungen bestätigt"
+    },
+    {
+      "id": "controlPlan",
+      "key": "controlPlan",
+      "text": "",
+      "status": "done",
+      "note": "Schichtleitung trägt die Lieferzeit jeden Abend in die Regelkarte ein"
+    },
+    {
+      "id": "reaction",
+      "key": "reaction",
+      "text": "",
+      "status": "done",
+      "note": "Reaktionsplan hängt an der Ausgabe"
+    },
+    {
+      "id": "documents",
+      "key": "documents",
+      "text": "",
+      "status": "done",
+      "note": "Arbeitsanweisung „Ausgabe und Tourenplanung“, Stand 3"
+    },
+    {
+      "id": "training",
+      "key": "training",
+      "text": "",
+      "status": "open",
+      "note": "Zwei Aushilfen fehlen noch"
+    },
+    {
+      "id": "access",
+      "key": "access",
+      "text": "",
+      "status": "notApplicable",
+      "note": "Es gibt keine neuen Dateien oder Zugänge"
+    },
+    {
+      "id": "lessons",
+      "key": "lessons",
+      "text": "",
+      "status": "done",
+      "note": "Siehe Lessons Learned"
+    },
+    {
+      "id": "team",
+      "key": "team",
+      "text": "",
+      "status": "open",
+      "note": ""
+    },
+    {
+      "id": "own",
+      "key": "",
+      "text": "Der Ersatzofen ist gewartet und einsatzbereit",
+      "status": "done",
+      "note": "Wartungsbericht liegt im Büro"
+    }
+  ],
+  "topics": [
+    {
+      "id": "t1",
+      "text": "Tourenplanung auch für die zweite Filiale prüfen",
+      "person": "Filialleitung",
+      "due": "2027-03-31"
+    },
+    {
+      "id": "t2",
+      "text": "Kartenzahlung an der Haustür anbieten",
+      "person": "Einkauf",
+      "due": ""
+    }
+  ]
+}

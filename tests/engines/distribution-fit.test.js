@@ -4,7 +4,8 @@
  * `generator_script` in the fixture.
  */
 import { suite, test, assertAlmostEqual, assertEqual, assertDeepEqual, assertTrue } from '../test-utils.js';
-import { runDistributionFit, ksPValue, poissonPMF, binomialPMF, gammaCDF } from '../../js/engines/distribution-fit-engine.js';
+import { runDistributionFit, ksPValue, poissonPMF, binomialPMF, gammaCDF,
+  CONTINUOUS_DISTRIBUTIONS, fitContinuous, distributionFunctions } from '../../js/engines/distribution-fit-engine.js';
 
 const resp = await fetch(new URL('../fixtures/distributions/distribution-fit.fixtures.json', import.meta.url));
 const fixture = await resp.json();
@@ -215,9 +216,95 @@ suite('distribution-fit engine: ranking', () => {
     assertTrue(results.slice(2).every((r) => r.score === null), 'fits without spread');
   });
 
+  /** 50 values of a normal distribution 500 ± 5, rounded to whole numbers. */
+  const ROUNDED = [
+    497, 507, 496, 500, 504, 501, 508, 498, 501, 507, 497, 497, 499, 504, 500, 491, 496, 503, 499, 506, 502, 506, 499, 505, 500,
+    504, 498, 505, 495, 506, 502, 505, 507, 498, 503, 499, 499, 495, 494, 502, 499, 504, 493, 498, 495, 503, 492, 498, 505, 492,
+  ];
+  const names = (results) => results.map((r) => r.name);
+
+  test('auto: a binomial distribution with an estimated n does not rank before a fitting continuous one', () => {
+    const results = ranking(ROUNDED);
+    const fitting = results.filter((r) => r.type === 'cont' && r.score >= 0.05).length;
+    assertTrue(fitting > 1, 'several continuous distributions fit');
+    assertEqual(names(results).indexOf('Binomial'), fitting, names(results).join());
+    assertTrue(results[fitting].score > results[0].score, 'its p-value stays the largest');
+  });
+
+  test('auto: only the order changes, no value', () => {
+    const [auto, discrete] = [ranking(ROUNDED), ranking(ROUNDED, 'discrete')]
+      .map((results) => results.find((r) => r.name === 'Binomial'));
+    assertDeepEqual([auto.params, auto.chi2, auto.score], [discrete.params, discrete.chi2, discrete.score]);
+    const others = ranking(ROUNDED).filter((r) => r.name !== 'Binomial').map((r) => r.score);
+    assertDeepEqual(others, [...others].sort((a, b) => b - a));
+  });
+
+  test('a known n or the data type discrete leaves the binomial distribution first', () => {
+    assertEqual(ranking(ROUNDED, 'discrete')[0].name, 'Binomial');
+    const { inputs } = fixture.known_n_cases[0];
+    const known = runDistributionFit(inputs.data, 'auto', inputs.n).results;
+    assertTestedFirst(known);
+  });
+
+  test('auto: without a fitting continuous distribution the binomial one keeps its place', () => {
+    const counts = [0, 1, 1, 1, 2, 2, 2, 2, 1, 1, 2, 1, 3, 1, 2, 2, 1, 1, 2, 2, 1, 2, 1, 2, 3, 1, 2, 1, 1, 2];
+    const results = ranking(counts);
+    assertTrue(results.every((r) => r.type === 'disc' || !(r.score >= 0.05)), JSON.stringify(results));
+    assertEqual(results[0].name, 'Binomial');
+  });
+
   test('integers beyond 2^53 are not told apart: not testable', () => {
     const top = 1e20;
     const results = ranking([0, 1, 1, 2, 2, 2, 3, 3, 4].map((i) => top - i * 1e6), 'discrete');
     assertTrue(results.every((r) => r.score === null), JSON.stringify(results));
+  });
+});
+
+suite('distribution-fit engine: single distributions', () => {
+  const PARAMS = {
+    normal: { 'μ': 10, 'σ': 2 }, lognormal: { 'μ_log': 1, 'σ_log': 0.5 }, weibull: { k: 1.5, 'λ': 5 },
+    exponential: { 'λ': 0.2 }, gamma: { 'α': 2, 'β': 0.4 },
+  };
+
+  test('exponential: closed form', () => {
+    const f = distributionFunctions('exponential', { 'λ': 1 });
+    assertAlmostEqual(f.quantile(0.0013498980316300946), 0.0013508099647481938, 1e-15);
+    assertAlmostEqual(f.quantile(0.5), Math.LN2, 1e-15);
+    assertAlmostEqual(f.upper(5), 0.006737946999085467, 1e-17);
+  });
+  test('quantile inverts lower for every distribution', () => {
+    for (const id of CONTINUOUS_DISTRIBUTIONS) {
+      const f = distributionFunctions(id, PARAMS[id]);
+      for (const p of [0.00135, 0.5, 0.99865]) assertAlmostEqual(f.lower(f.quantile(p)), p, 1e-10, `${id} ${p}`);
+    }
+  });
+  test('lower and upper add up to 1, the far tail is never negative', () => {
+    for (const id of CONTINUOUS_DISTRIBUTIONS) {
+      const f = distributionFunctions(id, PARAMS[id]);
+      const m = f.quantile(0.5);
+      assertAlmostEqual(f.lower(m * 1.2) + f.upper(m * 1.2), 1, 1e-12, id);
+      const far = f.upper(f.quantile(0.99865) * 5);
+      assertTrue(far >= 0 && far < 1e-3, `${id}: ${far}`);
+    }
+  });
+  test('nothing lies below 0 except for the normal distribution', () => {
+    for (const id of CONTINUOUS_DISTRIBUTIONS.filter((d) => d !== 'normal')) {
+      const f = distributionFunctions(id, PARAMS[id]);
+      assertEqual(f.lower(0), 0, id);
+      assertEqual(f.lower(-1), 0, id);
+      assertEqual(f.upper(-1), 1, id);
+      assertEqual(f.pdf(-1), 0, id);
+    }
+  });
+  test('fitContinuous gives the fit of runDistributionFit', () => {
+    const rnd = seededRandom(7);
+    const data = Array.from({ length: 80 }, () => Math.round(50 * (-Math.log(1 - rnd())) ** (1 / 1.5)) / 10 + 0.1);
+    const all = runDistributionFit(data, 'continuous').results;
+    const names = { normal: 'Normal', lognormal: 'Log-Normal', weibull: 'Weibull', exponential: 'Exponential', gamma: 'Gamma' };
+    for (const id of CONTINUOUS_DISTRIBUTIONS) {
+      const one = fitContinuous(id, data), other = all.find((r) => r.name === names[id]);
+      assertDeepEqual(one.params, other.params, id);
+      assertDeepEqual(one.ks, other.ks, id);
+    }
   });
 });

@@ -5,6 +5,8 @@
   "whenToUse": "Eine Reihe über die Zeit auf nicht zufällige Muster prüfen — Häufung, Mischung, Trend, Oszillation —, bevor Eingriffsgrenzen gebildet werden.",
   "sectionData": "Datenquelle",
   "dataColumn": "Werte-Spalte",
+  "labelColumn": "Beschriftungs-Spalte (optional)",
+  "labelColumnUnreadable": "Die Beschriftungs-Spalte fehlt oder ist leer. Die Achse zeigt die laufende Nummer.",
   "sectionSettings": "Einstellungen",
   "alpha": "Signifikanzniveau α",
   "alphaHint": "Schwelle, ab der ein Test als signifikant gilt (Standard 0,05).",

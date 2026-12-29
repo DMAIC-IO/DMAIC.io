@@ -414,6 +414,36 @@ suite('Morphological Box Model — writes are checked, never repaired', () => {
   });
 });
 
+suite('Morphological Box Model — ideas from a brainwriting', () => {
+  const idea = (/** @type {string} */ ideaId) => ({ label: ideaId, origin: { instanceId: 'bw', ideaId } });
+
+  test('a new parameter has only the given options; an existing one is extended', () => {
+    const s = sampleBox();
+    const id = s.importOptions({ parameterId: null, name: 'Oven', options: [idea('i1')] });
+    assertEqual(s.importOptions({ parameterId: id, name: 'ignored', options: [idea('i2')] }), id);
+    const p = s.parameters.at(-1);
+    assertDeepEqual([p.id, p.name, p.options.map(o => o.label)], [id, 'Oven', ['i1', 'i2']]);
+    assertDeepEqual(p.options[1].origin, { instanceId: 'bw', ideaId: 'i2' });
+  });
+
+  test('known and repeated ideas, no idea and an unknown parameter are refused, nothing is written', () => {
+    const s = sampleBox();
+    s.importOptions({ parameterId: null, name: '', options: [idea('i1')] });
+    const before = JSON.stringify(s);
+    for (const options of [[idea('i2'), idea('i1')], [idea('i2'), idea('i2')], []]) {
+      assertEqual(errorOf(() => s.importOptions({ parameterId: null, name: '', options })).param, 'options');
+    }
+    assertEqual(errorOf(() => s.importOptions({ parameterId: 'nope', name: '', options: [idea('i2')] })).param, 'parameterId');
+    assertEqual(JSON.stringify(s), before);
+  });
+
+  test('options without an origin stay valid', () => {
+    const s = sampleBox();
+    setFields(s, { parameters: [{ id: 'p', name: '', options: [{ id: 'o', label: 'x' }] }] });
+    assertDeepEqual(s.parameters[0].options, [{ id: 'o', label: 'x' }]);
+  });
+});
+
 suite('Morphological Box Model — derived', () => {
   test('leerer Kasten: alle Kennzahlen null beziehungsweise leer', () => {
     assertDeepEqual(evaluateDerived(new State(), {}), {

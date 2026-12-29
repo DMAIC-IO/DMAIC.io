@@ -40,6 +40,9 @@
   "xLabelDefault": "Factor X",
   "yLabelDefault": "Factor Y",
   "zLabelDefault": "Response Z",
+  "includeTotals": "Include the total row",
+  "totalsIncluded": "The total row of the linked table counts here as a measured point.",
+  "totalsLeftOut": "The total row of the linked table is no measured point and is missing in the chart.",
   "invariants": {
     "coefficientCount": "There are exactly six coefficients b0 to b5.",
     "axisOrder": "X min must be less than X max, and Y min less than Y max."

@@ -79,6 +79,9 @@
 .todo__col-check { width: 32px; text-align: center; }
 .todo__col-text  { min-width: 200px; }
 .todo__col-owner { width: 140px; }
+.todo__col-priority { width: 90px; }
+.todo__col-kind  { width: 130px; }
+.todo__col-created { width: 100px; }
 .todo__col-due   { width: 120px; }
 
 /* Wide enough for the longest status label plus the select's arrow. */
@@ -90,6 +93,11 @@
 
 .todo__inline-date {
   width: auto;
+}
+
+.todo__cell-created {
+  color: var(--color-text-secondary);
+  white-space: nowrap;
 }
 
 /* ─── Row states ──────────────────────────────────────── */

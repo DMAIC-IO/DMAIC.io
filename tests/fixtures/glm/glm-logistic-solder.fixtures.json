@@ -24,6 +24,7 @@
   "test_cases": [
     {
       "id": "logistic_solder_demo",
+      "evidence": { "kind": "scipy", "source": "statsmodels GLM(family=Binomial()); statsmodels 0.14.6: coefficients, stdErrors, pValues, deviance, nullDeviance", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "DEMO_DATASETS.solder — 50 obs, binomial logit, Defect ~ Temperature + Pressure",
       "reference": "statsmodels.api.GLM(family=Binomial())",

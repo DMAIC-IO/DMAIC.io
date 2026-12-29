@@ -29,6 +29,11 @@
           "content": "With many categories, the long tail (smallest contributions) is collapsed into a single \"Other\" bar at the end. The chart stays readable without losing the tail. The chart editor lets you tune the maximum bar count."
         },
         {
+          "type": "definition",
+          "term": "Total row of a linked table",
+          "content": "If the columns come from a linked table with a total row, the total is missing in the chart and its figures: it is no entry of its own. A hint above the chart says so, and “Draw the total row” brings it back."
+        },
+        {
           "type": "paragraph",
           "content": "Classic Six-Sigma uses: prioritising defect types, weighting complaint reasons, identifying cost drivers. The module accepts a categorical column (frequency mode), optionally a value column (sum per category — e.g. complaint cost) and/or a grouping column for stacked Pareto charts."
         }

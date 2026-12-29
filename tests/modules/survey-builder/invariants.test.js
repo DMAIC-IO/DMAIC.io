@@ -155,3 +155,20 @@ suite('survey-builder invariants — writes that break one roll back', () => {
     assertDeepEqual(m.toJSON(), VALID);
   });
 });
+
+suite('survey-builder invariants — combined conditions', () => {
+  test('explicit defaults written by an api stay; a repair keeps mode and negation', () => {
+    const j = broken((s) => {
+      s.survey.sections[1].when = [{ questionId: 'q1', optionIds: ['o1'], not: false }];
+      s.survey.sections[1].whenMode = 'any';
+      s.survey.sections[1].questions[0].when = [{ questionId: 'q1', optionIds: ['o1'], not: true }];
+      s.survey.sections[1].questions[0].whenMode = 'all';
+    });
+    assertDeepEqual(SurveyModel.fromJSON(copy(j)).toJSON(), j);
+    const damaged = copy(j);
+    damaged.survey.sections[1].questions[0].when[0].optionIds.push('zz');
+    damaged.survey.sections[1].questions[0].multiline = true;
+    const q = repaired(damaged).m.question('q3');
+    assertDeepEqual([copy(q.when), q.whenMode], [[{ questionId: 'q1', optionIds: ['o1'], not: true }], 'all']);
+  });
+});

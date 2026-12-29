@@ -195,4 +195,51 @@ suite('ModuleHistory — Umkehr-Kommandos', () => {
     h.amend('b');
     assertEqual(h.canRedo, true, 'gleicher Stand lässt Wiederholen stehen');
   });
+
+  test('amend with view keys: the follow-up joins the last step that changed more than the view', () => {
+    const at = (tab, x, y) => JSON.stringify({ tab, x, y });
+    const h = new ModuleHistory();
+    h.reset(at('a', 0, 0));
+    h.record(at('a', 1, 0));
+    h.record(at('b', 1, 0));
+    h.record(at('c', 1, 0));
+    h.amend(at('c', 1, 1), ['tab']);
+    assertEqual(h.undo(), at('b', 1, 1));
+    assertEqual(h.undo(), at('a', 1, 1));
+    assertEqual(h.undo(), at('a', 0, 0), 'the state before the change stays as it was');
+  });
+
+  test('amend with view keys: view steps taken back meanwhile get the follow-up, too', () => {
+    const at = (tab, x) => JSON.stringify({ tab, x });
+    const h = new ModuleHistory();
+    h.reset(at('a', 0));
+    h.record(at('b', 0));
+    h.undo();
+    h.amend(at('a', 1), ['tab']);
+    assertEqual(h.redo(), at('b', 1));
+  });
+
+  test('joinLast: the open step goes on with the last inverse step', () => {
+    const h = new ModuleHistory();
+    h.reset(null);
+    h.recordInverse([{ type: 'a' }], []);
+    h.begin();
+    h.joinLast();
+    h.recordInverse([{ type: 'b' }], []);
+    h.end();
+    assertDeepEqual(h.undo(), { kind: 'inverse', cmds: [{ type: 'b' }, { type: 'a' }] });
+    assertEqual(h.canUndo, false);
+  });
+
+  test('joinLast without a step or without an open one changes nothing', () => {
+    const h = new ModuleHistory();
+    h.reset(null);
+    h.begin(); h.joinLast(); h.end();
+    assertEqual(h.canUndo, false);
+    h.recordInverse([{ type: 'a' }], []);
+    h.joinLast();
+    h.recordInverse([{ type: 'b' }], []);
+    assertDeepEqual(h.undo(), { kind: 'inverse', cmds: [{ type: 'b' }] });
+    assertTrue(h.canUndo);
+  });
 });

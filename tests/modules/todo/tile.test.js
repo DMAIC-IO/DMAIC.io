@@ -6,6 +6,7 @@
  */
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
 import tile from '../../../js/modules/todo/tile/tile.js';
+import { CYCLES, getPhaseIds } from '../../../js/core/cycles/cycles.js';
 import descriptor from '../../../js/modules/todo/module.js';
 import { validateSchema, resolveSettings } from '../../../js/pages/dashboard/tile-settings.js';
 
@@ -36,8 +37,14 @@ suite('todo Kachel: Vertrag', () => {
     assertEqual(tile.template, 'js/modules/todo/resources/tile.html');
     assertEqual(descriptor.id, 'todo');
     assertEqual(descriptor.group, 'team');
-    assertDeepEqual(descriptor.allowedPhases, ['define']);
-    assertDeepEqual(descriptor.cycles.eightd, { phase: 'team', allowedPhases: ['team', 'containment'] });
+    assertDeepEqual(descriptor.cycles.dmaic.phase, 'define');
+    assertDeepEqual(descriptor.cycles.eightd.phase, 'team');
+  });
+
+  test('the list is allowed in every phase of every cycle', () => {
+    assertDeepEqual(Object.keys(descriptor.cycles), Object.keys(CYCLES));
+    for (const id of Object.keys(CYCLES)) assertDeepEqual(descriptor.cycles[id].allowedPhases, getPhaseIds(id), id);
+    assertDeepEqual(descriptor.allowedPhases, getPhaseIds('dmaic'));
   });
 
   test('ohne eigenes enumerate: die Kachel-Id ist todo:<instanceId> wie bisher', () => {

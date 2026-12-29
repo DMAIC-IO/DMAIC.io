@@ -4,7 +4,6 @@
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
 import { State } from '../../../js/modules/mosaic/domain/model.js';
 import { from0 } from '../../../js/modules/mosaic/domain/migrations.js';
-import { buildPrefill } from '../../../js/modules/chart-suggestion/domain/prefill.js';
 
 const ref = (c) => ({ instanceId: 'w', sheetId: 's', columnId: c });
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -76,9 +75,8 @@ suite('mosaic: Migration', () => {
   });
 
   test('Vorbelegung der Diagrammempfehlung: genau eine Zeile x/g, Darstellung leer', () => {
-    const cat = (id) => ({ id, name: id, role: 'categorical', type: 'text', values: ['a', 'b'], roleConfirmed: false });
-    const p = buildPrefill('mosaic', [cat('a'), cat('b')], 'w', 's');
-    const m = State.fromJSON(p.state);
+    // What the chart suggestion stored in a new instance up to 2.15.0; projects may hold it unopened.
+    const m = State.fromJSON({ xRef: ref('a'), gRef: ref('b') });
     assertDeepEqual(plain(m.datasets), [{ x: ref('a'), g: ref('b') }]);
     assertDeepEqual(plain(m.chart), {});
     assertEqual(m.hasContent(), true);

@@ -14,10 +14,10 @@ import { applyEdits, diffEdits, pickShown } from '../../../js/core/chart-edits.j
 import scatterChart from '../../../js/widgets/scatter-chart/schema.js';
 import { State } from '../../../js/modules/msa-typ2/domain/model.js';
 import {
-  readAnalysis, analysisMessage, resultOf, byOperatorChart, interactionChart, runStrips,
+  readAnalysis, analysisMessage, byOperatorChart, interactionChart, runStrips,
   componentsChart, byPartChart, xbarChart, rChart, varCompRows, anovaRows,
-  anovaTableDescriptor, varCompTableDescriptor,
 } from '../../../js/modules/msa-typ2/viewmodel/present.js';
+import { anovaTable, resultOf, varCompTable } from '../../../js/modules/msa-typ2/domain/tables.js';
 
 const ref = (col) => ({ instanceId: 'ws1', sheetId: 's1', columnId: col });
 
@@ -219,7 +219,7 @@ suite('MSA Typ 2 Viewmodel — Tabellenexport', () => {
   test('ANOVA: Rohwerte, null wo die Tabelle einen Strich zeigt', () => {
     const h = host();
     const r = resultOf(h.vm.analysis);
-    const d = anovaTableDescriptor(r, t);
+    const d = anovaTable(r, t);
     assertEqual(d.title, 'anovaTitle');
     assertDeepEqual(d.columns.map((c) => c.label), ['anovaSource', 'SS', 'df', 'MS', 'F', 'p']);
     assertDeepEqual(d.rows.map((row) => row[0]), anovaRows(r, t, 'de').map((row) => row.label));
@@ -228,14 +228,14 @@ suite('MSA Typ 2 Viewmodel — Tabellenexport', () => {
     assertEqual(equip[3], r.anova.equip.ms);
     assertDeepEqual(equip.slice(4), [null, null]);
     assertDeepEqual(d.rows.at(-1), ['sourceTotal', r.anova.total.ss, r.anova.total.df, null, null, null]);
-    assertEqual(anovaTableDescriptor(null, t), null);
+    assertEqual(anovaTable(null, t), null);
     h.release();
   });
 
   test('Varianzkomponenten: Rohwerte in Prozent wie die Tabelle, Quellen ohne Einrückung', () => {
     const h = host();
     const r = resultOf(h.vm.analysis);
-    const d = varCompTableDescriptor(r, t);
+    const d = varCompTable(r, t);
     assertEqual(d.title, 'varCompTitle');
     const hasTol = r.varComp.grr.pctTolerance != null;
     const hasProcess = r.varComp.grr.pctProcess != null;
@@ -244,7 +244,7 @@ suite('MSA Typ 2 Viewmodel — Tabellenexport', () => {
     assertDeepEqual(d.rows.map((row) => row[0]), ['gageRR', 'repeatability', 'reproducibility', 'sourceOperator', 'sourceInteract', 'partToPartVar', 'sourceTotal']);
     const grr = r.varComp.grr;
     assertDeepEqual(d.rows[0].slice(1, 6), [grr.variance, grr.sigma, grr.studyVar, grr.pctContribution, grr.pctStudyVar]);
-    assertEqual(varCompTableDescriptor(null, t), null);
+    assertEqual(varCompTable(null, t), null);
     h.release();
   });
 
@@ -252,7 +252,7 @@ suite('MSA Typ 2 Viewmodel — Tabellenexport', () => {
     const vc = (extra = {}) => ({ variance: 1, sigma: 1, studyVar: 6, pctContribution: NaN, pctStudyVar: 50, ...extra });
     const keys = ['grr', 'repeatability', 'reproducibility', 'operator', 'interact', 'part', 'total'];
     const r = { mode: 'typ2', varComp: Object.fromEntries(keys.map((k) => [k, vc({ pctTolerance: 12.5, pctProcess: 8 })])) };
-    const d = varCompTableDescriptor(r, t);
+    const d = varCompTable(r, t);
     assertDeepEqual(d.columns.slice(6).map((c) => c.label), ['%tolerance', '%process']);
     assertDeepEqual(d.rows[0].slice(1), [1, 1, 6, null, 50, 12.5, 8]);
   });

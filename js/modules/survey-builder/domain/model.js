@@ -31,6 +31,8 @@ import { isRecipientSent } from './recipients.js';
 import { resultsSnapshot } from './results.js';
 import { recipientName } from './labels.js';
 import { from0 } from './migrations.js';
+import { countOutcomes, planLinks } from './handover/links.js';
+import { nodeKey } from './handover/nodes.js';
 
 /** Schalter einer Frage; welche eine Frage hat, hängt vom Typ ab (`emptyQuestion`). */
 export const QUESTION_FLAGS = Object.freeze(['required', 'other', 'noAnswer', 'importance', 'multiline']);
@@ -83,7 +85,7 @@ function dedupe(items, seen = new Set()) {
  * Nur die gültigen Bedingungen eines Knotens: Quelle eine frühere Ein- oder
  * Mehrfachauswahl, Optionen dieser Quelle, mindestens eine. Sonst null.
  * @param {any} survey @param {string} nodeId @param {unknown} when
- * @returns {Array<{ questionId: string, optionIds: string[] }>|null}
+ * @returns {Array<{ questionId: string, optionIds: string[], not?: boolean }>|null}
  */
 function validWhen(survey, nodeId, when) {
   if (!Array.isArray(when)) return null;
@@ -94,7 +96,7 @@ function validWhen(survey, nodeId, when) {
     if (!src) continue;
     const known = new Set(src.options.map((o) => o.id));
     const optionIds = (Array.isArray(c.optionIds) ? c.optionIds : []).filter((id) => known.has(id));
-    if (optionIds.length) out.push({ questionId: src.id, optionIds });
+    if (optionIds.length) out.push({ ...c, optionIds });
   }
   return out.length ? out : null;
 }
@@ -108,6 +110,7 @@ export function cleanConditions(survey) {
   for (const node of [...survey.sections, ...questionsOf(survey)]) {
     const before = Array.isArray(node.when) ? node.when.length : 0;
     node.when = validWhen(survey, node.id, node.when);
+    if (node.when === null) delete node.whenMode;
     removed += before - (node.when ? node.when.length : 0);
   }
   return removed;
@@ -120,17 +123,19 @@ export function cleanConditions(survey) {
  */
 function shapedQuestion(q) {
   const base = emptyQuestion(q.type, q.id);
+  /** @type {Record<string, any>} */
   const out = { ...base, text: q.text, hint: q.hint, required: q.required, when: q.when };
   for (const k of ['options', 'rows', 'other', 'noAnswer', 'importance', 'multiline']) {
     if (k in base && q[k] !== undefined) out[k] = q[k];
   }
+  if (q.whenMode !== undefined) out.whenMode = q.whenMode;
   return out;
 }
 
-/** @param {Record<string, any>} q @returns {boolean} genau die typeigenen Schlüssel */
+/** @param {Record<string, any>} q @returns {boolean} genau die typeigenen Schlüssel; `whenMode` darf fehlen */
 function hasOwnShape(q) {
   const want = Object.keys(emptyQuestion(q.type, q.id)).sort();
-  return JSON.stringify(Object.keys(q).sort()) === JSON.stringify(want);
+  return JSON.stringify(Object.keys(q).filter((k) => k !== 'whenMode').sort()) === JSON.stringify(want);
 }
 
 /** @param {any} survey @param {any} ui @returns {boolean} Filter auf eine vorhandene Frage, Gruppierung auf eine Einfachauswahl */
@@ -154,6 +159,29 @@ function answers(a, itemId) {
   return Object.hasOwn(a.ratings ?? {}, itemId) || Object.hasOwn(a.kano ?? {}, itemId);
 }
 
+/**
+ * Moves an entry in front of another one of the same list, or to its end.
+ * @param {any[]} list written in place @param {any} entry not in the list, or at its old place
+ * @param {string|undefined} beforeId
+ */
+function placeInto(list, entry, beforeId) {
+  const at = list.findIndex((x) => x.id === entry.id);
+  if (at >= 0) list.splice(at, 1);
+  const to = beforeId === undefined ? list.length : list.findIndex((x) => x.id === beforeId);
+  list.splice(to, 0, entry);
+}
+
+/** @param {ReadonlyArray<{ id: string }>} list @param {string} id @param {string|undefined} beforeId @throws {Error} unknown target, with `param` */
+function requireBefore(list, id, beforeId) {
+  if (beforeId !== undefined) requireKnownId('beforeId', beforeId, list.map((x) => x.id).filter((x) => x !== id));
+}
+
+/** Is the entry at this place already? @param {ReadonlyArray<{ id: string }>} list @param {string} id @param {string|undefined} beforeId @returns {boolean} */
+function isPlaced(list, id, beforeId) {
+  const at = list.findIndex((x) => x.id === id);
+  return at >= 0 && list[at + 1]?.id === beforeId;
+}
+
 /** @param {'up'|'down'} direction @returns {-1|1} */
 const step = (direction) => (direction === 'up' ? -1 : 1);
 
@@ -174,14 +202,16 @@ export class SurveyModel extends defineModel({
         id: text(),
         title: text(),
         hint: text(),
-        when: list(object({ questionId: text(), optionIds: list(text()) }), { nullable: true }),
+        when: list(object({ questionId: text(), optionIds: list(text()), not: boolean({ optional: true }) }), { nullable: true }),
+        whenMode: oneOf(['any', 'all'], { optional: true }),
         questions: list(object({
           id: text(),
           type: oneOf(['single', 'multi', 'rating', 'kano', 'text', 'info']),
           text: text(),
           hint: text(),
           required: boolean(),
-          when: list(object({ questionId: text(), optionIds: list(text()) }), { nullable: true }),
+          when: list(object({ questionId: text(), optionIds: list(text()), not: boolean({ optional: true }) }), { nullable: true }),
+          whenMode: oneOf(['any', 'all'], { optional: true }),
           options: list(object({ id: text(), text: text(), group: text({ optional: true }) }), { optional: true }),
           rows: list(object({ id: text(), text: text() }), { optional: true }),
           other: boolean({ optional: true }),
@@ -228,7 +258,13 @@ export class SurveyModel extends defineModel({
         // Set by the 0→1.0 step: a transfer made before the markers existed; cleared by the next transfer.
         legacy: boolean({ optional: true }),
       })),
-      vocTree: object({ responseKeys: list(text()) }),
+      vocTree: object({
+        responseKeys: list(text()),
+        // Rating rows handed over as needs; absent until first used.
+        needs: list(object({ questionId: text(), rowId: text(), instanceId: text(), vocId: text(), needId: text(), text: text() }), { optional: true }),
+        // Tree nodes taken over as rows of a Kano question; absent until first used.
+        nodes: list(object({ questionId: text(), rowId: text(), instanceId: text(), nodeId: text(), text: text() }), { optional: true }),
+      }),
     }),
     ui: object({
       filter: object({ questionId: text(), optionId: text() }, { nullable: true }),
@@ -284,6 +320,18 @@ export class SurveyModel extends defineModel({
         return { removedConditions: cleanConditions(this.survey) };
       },
     }),
+    placeSection: command({
+      params: { sectionId: idOf('survey.sections'), beforeId: text({ optional: true }) },
+      returns: object({ removedConditions: number({ integer: true }) }),
+      run({ sectionId, beforeId }) {
+        const list = this.survey.sections;
+        requireBefore(list, sectionId, beforeId);
+        if (isPlaced(list, sectionId, beforeId)) return { removedConditions: 0 };
+        placeInto(list, this.section(sectionId), beforeId);
+        this.dirtyStructure = true;
+        return { removedConditions: cleanConditions(this.survey) };
+      },
+    }),
     removeSection: command({
       params: { sectionId: idOf('survey.sections') },
       returns: object({ removedConditions: number({ integer: true }) }),
@@ -335,6 +383,21 @@ export class SurveyModel extends defineModel({
         return { removedConditions: cleanConditions(this.survey) };
       },
     }),
+    placeQuestion: command({
+      params: { questionId: text(), sectionId: idOf('survey.sections'), beforeId: text({ optional: true }) },
+      returns: object({ removedConditions: number({ integer: true }) }),
+      run({ questionId, sectionId, beforeId }) {
+        const q = this._requireQuestion(questionId);
+        const target = this.section(sectionId).questions;
+        requireBefore(target, questionId, beforeId);
+        if (isPlaced(target, questionId, beforeId)) return { removedConditions: 0 };
+        const from = this.sectionOf(questionId);
+        if (from.id !== sectionId) from.questions = from.questions.filter((x) => x.id !== questionId);
+        placeInto(target, q, beforeId);
+        this.dirtyStructure = true;
+        return { removedConditions: cleanConditions(this.survey) };
+      },
+    }),
     removeQuestion: command({
       params: { questionId: text() },
       returns: object({ removedConditions: number({ integer: true }) }),
@@ -378,7 +441,7 @@ export class SurveyModel extends defineModel({
         if (q.type === type) return { removedConditions: 0 };
         const sec = this.sectionOf(questionId);
         const i = sec.questions.findIndex((x) => x.id === questionId);
-        sec.questions[i] = { ...emptyQuestion(type, q.id), text: q.text, hint: q.hint, required: q.required, when: q.when };
+        sec.questions[i] = { ...emptyQuestion(type, q.id), text: q.text, hint: q.hint, required: q.required, when: q.when, ...(q.whenMode ? { whenMode: q.whenMode } : {}) };
         if (this.ui.groupBy === questionId && type !== 'single') this.ui = { ...this.ui, groupBy: null };
         this.dirtyStructure = true;
         return { removedConditions: cleanConditions(this.survey) };
@@ -420,6 +483,16 @@ export class SurveyModel extends defineModel({
         this.dirtyStructure = true;
       },
     }),
+    placeItem: command({
+      params: { questionId: text(), itemId: text(), beforeId: text({ optional: true }) },
+      run({ questionId, itemId, beforeId }) {
+        const { q, kind, item } = this._requireItem(questionId, itemId);
+        requireBefore(q[kind], itemId, beforeId);
+        if (isPlaced(q[kind], itemId, beforeId)) return;
+        placeInto(q[kind], item, beforeId);
+        this.dirtyStructure = true;
+      },
+    }),
     removeItem: command({
       params: { questionId: text(), itemId: text() },
       returns: object({ removedConditions: number({ integer: true }) }),
@@ -439,9 +512,13 @@ export class SurveyModel extends defineModel({
 
     // ── Bedingungen ───────────────────────────────────────
     setConditions: command({
-      params: { nodeId: text(), conditions: list(object({ questionId: text(), optionIds: list(text()) })) },
+      params: {
+        nodeId: text(),
+        conditions: list(object({ questionId: text(), optionIds: list(text()), not: boolean({ optional: true }) })),
+        mode: oneOf(['any', 'all'], { optional: true }),
+      },
       returns: number({ integer: true }),
-      run({ nodeId, conditions }) {
+      run({ nodeId, conditions, mode = 'any' }) {
         const ids = [...this.survey.sections.map((s) => s.id), ...questionsOf(this.survey).map((q) => q.id)];
         requireKnownId('nodeId', nodeId, ids);
         const sources = availableSources(this.survey, nodeId);
@@ -452,7 +529,10 @@ export class SurveyModel extends defineModel({
           c.optionIds.forEach((id, j) => requireKnownId(`conditions[${i}].optionIds[${j}]`, id, options));
         });
         const node = this.section(nodeId) ?? this.question(nodeId);
-        node.when = validWhen(this.survey, nodeId, conditions);
+        // Only what differs from the default is stored: without AND and NOT the questionnaire keeps its earlier form.
+        node.when = validWhen(this.survey, nodeId, conditions
+          .map(({ questionId, optionIds, not }) => ({ questionId, optionIds, ...(not ? { not } : {}) })));
+        if (mode === 'all' && node.when) node.whenMode = mode; else delete node.whenMode;
         this.dirtyStructure = true;
         return node.when ? node.when.length : 0;
       },
@@ -480,6 +560,20 @@ export class SurveyModel extends defineModel({
         return id;
       },
     }),
+    importRecipients: command({
+      params: {
+        recipients: list(object({
+          name: text({ trim: true, nonEmpty: true }), organisation: text(), group: text(), email: text(), note: text(),
+        })),
+      },
+      returns: number({ integer: true }),
+      run({ recipients }) {
+        for (const { name, organisation, group, email, note } of recipients) {
+          this.recipients.push({ id: uid(), name, organisation, group, email, note, sentAt: null, sentVersion: null });
+        }
+        return recipients.length;
+      },
+    }),
     setRecipientField: command({
       params: { recipientId: idOf('recipients'), field: oneOf(['name', 'organisation', 'group', 'email', 'note']), value: text() },
       run({ recipientId, field, value }) { this.recipients.find((r) => r.id === recipientId)[field] = value; },
@@ -503,6 +597,14 @@ export class SurveyModel extends defineModel({
         const r = this.recipients.find((x) => x.id === recipientId);
         r.sentAt = new Date().toISOString();
         r.sentVersion = this.survey.version;
+      },
+    }),
+    markAllSent: command({
+      returns: number({ integer: true }),
+      run() {
+        const sentAt = new Date().toISOString();
+        for (const r of this.recipients) Object.assign(r, { sentAt, sentVersion: this.survey.version });
+        return this.recipients.length;
       },
     }),
 
@@ -594,6 +696,62 @@ export class SurveyModel extends defineModel({
         const set = new Set(this.transfers.vocTree.responseKeys);
         keys.forEach((k) => set.add(k));
         this.transfers.vocTree.responseKeys = [...set];
+      },
+    }),
+    recordNeeds: command({
+      params: {
+        questionId: text(),
+        needs: list(object({ rowId: text(), instanceId: text(), vocId: text(), needId: text(), text: text() })),
+      },
+      run({ questionId, needs }) {
+        requireKnownId('questionId', questionId, questionsOf(this.survey).filter((q) => q.type === 'rating').map((q) => q.id));
+        const rowIds = this.question(questionId).rows.map((r) => r.id);
+        needs.forEach((n, i) => requireKnownId(`needs[${i}].rowId`, n.rowId, rowIds));
+        const { vocTree } = this.transfers;
+        const kept = this._liveMarkers(vocTree.needs).filter((m) => m.questionId !== questionId || !needs.some((n) => n.rowId === m.rowId));
+        this.transfers = { ...this.transfers, vocTree: { ...vocTree, needs: [...kept, ...needs.map((n) => ({ questionId, ...n }))] } };
+      },
+    }),
+    takeTreeNodes: command({
+      params: {
+        questionId: text(),
+        nodes: list(object({
+          instanceId: text({ nonEmpty: true }), nodeId: text({ nonEmpty: true }), text: text({ trim: true, nonEmpty: true }),
+        })),
+      },
+      returns: object({
+        added: number({ integer: true }), updated: number({ integer: true }), unchanged: number({ integer: true }), kept: number({ integer: true }),
+      }),
+      run({ questionId, nodes }) {
+        this._requireKanoQuestion(questionId);
+        const keys = nodes.map(nodeKey);
+        keys.forEach((key, i) => requireForm(`nodes[${i}]`, nodes[i].nodeId, keys.indexOf(key) === i, 'every node once'));
+        const { rows } = this.question(questionId);
+        const { vocTree } = this.transfers;
+        const markers = this._liveMarkers(vocTree.nodes);
+        const links = planLinks({
+          sources: nodes.map((n, i) => ({ key: keys[i], text: n.text })),
+          targets: rows,
+          markers: markers.filter((m) => m.questionId === questionId).map((m) => ({ key: nodeKey(m), id: m.rowId, text: m.text })),
+          frozen: this.leftTheHouse,
+        });
+        /** @type {typeof markers} */
+        const written = [];
+        links.forEach(({ text: name, outcome, id, mark }, i) => {
+          const rowId = id ?? uid();
+          if (outcome === 'added') {
+            rows.push({ id: rowId, text: name });
+            this.dirtyStructure = true;
+          }
+          if (outcome === 'updated') rows.find((r) => r.id === rowId).text = name;
+          if (mark) written.push({ questionId, rowId, instanceId: nodes[i].instanceId, nodeId: nodes[i].nodeId, text: name });
+        });
+        if (written.length > 0) {
+          const replaced = new Set(written.map(nodeKey));
+          const kept = markers.filter((m) => m.questionId !== questionId || !replaced.has(nodeKey(m)));
+          this.transfers = { ...this.transfers, vocTree: { ...vocTree, nodes: [...kept, ...written] } };
+        }
+        return countOutcomes(links);
       },
     }),
   },
@@ -704,15 +862,18 @@ export class SurveyModel extends defineModel({
 
   // ─── Versand und Version ───────────────────────────────
 
+  /** @returns {boolean} der Fragebogen hat das Haus verlassen: exportiert, verschickt oder beantwortet */
+  get leftTheHouse() {
+    return this.exportedOnce || this.responses.length > 0 || this.recipients.some((r) => r.sentAt);
+  }
+
   /**
    * Die Version, die der nächste Export trägt: eins höher nur, wenn sich der
-   * Aufbau geändert hat, nachdem der Fragebogen das Haus verlassen hat
-   * (exportiert, verschickt oder beantwortet).
+   * Aufbau geändert hat, nachdem der Fragebogen das Haus verlassen hat (`leftTheHouse`).
    * @returns {number}
    */
   get nextExportVersion() {
-    const leftTheHouse = this.exportedOnce || this.responses.length > 0 || this.recipients.some((r) => r.sentAt);
-    return this.dirtyStructure && leftTheHouse ? this.survey.version + 1 : this.survey.version;
+    return this.dirtyStructure && this.leftTheHouse ? this.survey.version + 1 : this.survey.version;
   }
 
   /** @param {string} id Empfänger-id @returns {'not-sent'|'sent'|'answered'} */
@@ -760,6 +921,15 @@ export class SurveyModel extends defineModel({
   /** @param {string} questionId @throws {Error} keine Kano-Frage, mit `param` `questionId` */
   _requireKanoQuestion(questionId) {
     requireKnownId('questionId', questionId, questionsOf(this.survey).filter((q) => q.type === 'kano').map((q) => q.id));
+  }
+
+  /**
+   * The markers whose question still has the row.
+   * @template {{ questionId: string, rowId: string }} T
+   * @param {ReadonlyArray<T>|undefined} markers @returns {T[]}
+   */
+  _liveMarkers(markers) {
+    return (markers ?? []).filter((m) => this.question(m.questionId)?.rows?.some((/** @type {any} */ r) => r.id === m.rowId));
   }
 
   /**

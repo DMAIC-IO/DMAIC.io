@@ -7,6 +7,11 @@
       <label data-help-key="modules.run-chart.fields.columnRef.help" x-text="t('dataColumn')"></label>
       <div data-ref="col-picker-wrap" data-help-key="" x-field="model.columnRef"></div>
     </div>
+    <div class="field-group">
+      <label data-help-key="modules.run-chart.fields.labelRef.help" x-text="t('labelColumn')"></label>
+      <div data-ref="label-picker-wrap" data-help-key="" x-field="model.labelRef"></div>
+      <span class="field-hint field-hint--warn" data-ref="label-note" x-show="labelColumnNote" x-text="labelColumnNote"></span>
+    </div>
 
     <div class="dmike-split__section-title" x-text="t('sectionSettings')"></div>
     <div class="field-group">

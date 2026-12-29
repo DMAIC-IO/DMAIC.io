@@ -55,6 +55,15 @@ export function toNumeric(val, colType) {
  */
 
 /**
+ * The chosen columns whose rows belong together.
+ * @param {{ colRefs: readonly ColumnRef[], yRef: ColumnRef|null, wholePlotRef?: ColumnRef|null, blockRef?: ColumnRef|null, regType?: string }} m
+ * @returns {(ColumnRef|null|undefined)[]}
+ */
+export const rowRefsOf = (m) => [
+  ...m.colRefs, m.yRef, ...(m.regType === undefined || m.regType === 'polynomial' ? [m.wholePlotRef, m.blockRef] : []),
+];
+
+/**
  * Die Spalte zum Bezug; `null`, wenn sie nicht lesbar ist (gelöscht).
  * @param {Source} src
  * @param {ColumnRef|null} ref

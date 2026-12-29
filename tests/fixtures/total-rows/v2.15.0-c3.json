@@ -1,0 +1,3790 @@
+{
+ "writtenBy": "v2.15.0",
+ "totalRow": 4,
+ "columns": [
+  {
+   "id": "line",
+   "name": "line",
+   "shortName": "line",
+   "type": "text",
+   "unit": null,
+   "role": null,
+   "roleConfirmed": false,
+   "format": {},
+   "meta": {
+    "lock": "hard",
+    "reason": "linked-table",
+    "managedBy": "Source",
+    "managedRef": "table-link:{\"id\":\"link-1\",\"source\":\"src-1\",\"table\":\"stats\",\"params\":{},\"lang\":\"en\",\"key\":\"line\"}"
+   },
+   "values": [
+    "A",
+    "B",
+    "A",
+    "B",
+    "Total",
+    "A",
+    "B",
+    "A",
+    "B",
+    "A",
+    "B",
+    "A"
+   ],
+   "valueCount": 12
+  },
+  {
+   "id": "x",
+   "name": "x",
+   "shortName": "x",
+   "type": "numeric",
+   "unit": null,
+   "role": null,
+   "roleConfirmed": false,
+   "format": {},
+   "meta": {
+    "lock": "hard",
+    "reason": "linked-table",
+    "managedBy": "Source",
+    "managedRef": "table-link:{\"id\":\"link-1\",\"source\":\"src-1\",\"table\":\"stats\",\"params\":{},\"lang\":\"en\",\"key\":\"x\"}"
+   },
+   "values": [
+    1,
+    2,
+    3,
+    4,
+    66,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "valueCount": 12
+  },
+  {
+   "id": "z",
+   "name": "z",
+   "shortName": "z",
+   "type": "numeric",
+   "unit": null,
+   "role": null,
+   "roleConfirmed": false,
+   "format": {},
+   "meta": {
+    "lock": "hard",
+    "reason": "linked-table",
+    "managedBy": "Source",
+    "managedRef": "table-link:{\"id\":\"link-1\",\"source\":\"src-1\",\"table\":\"stats\",\"params\":{},\"lang\":\"en\",\"key\":\"z\"}"
+   },
+   "values": [
+    4,
+    9,
+    2,
+    7,
+    60,
+    5,
+    8,
+    1,
+    6,
+    3,
+    10,
+    5
+   ],
+   "valueCount": 12
+  },
+  {
+   "id": "y",
+   "name": "y",
+   "shortName": "y",
+   "type": "numeric",
+   "unit": null,
+   "role": null,
+   "roleConfirmed": false,
+   "format": {},
+   "meta": {
+    "lock": "hard",
+    "reason": "linked-table",
+    "managedBy": "Source",
+    "managedRef": "table-link:{\"id\":\"link-1\",\"source\":\"src-1\",\"table\":\"stats\",\"params\":{},\"lang\":\"en\",\"key\":\"y\"}"
+   },
+   "values": [
+    2.1,
+    4.3,
+    5.8,
+    8.4,
+    131.2,
+    9.7,
+    12.5,
+    13.6,
+    16.4,
+    17.7,
+    20.9,
+    19.8
+   ],
+   "valueCount": 12
+  },
+  {
+   "id": "defects",
+   "name": "defects",
+   "shortName": "defects",
+   "type": "numeric",
+   "unit": null,
+   "role": null,
+   "roleConfirmed": false,
+   "format": {},
+   "meta": {
+    "lock": "hard",
+    "reason": "linked-table",
+    "managedBy": "Source",
+    "managedRef": "table-link:{\"id\":\"link-1\",\"source\":\"src-1\",\"table\":\"stats\",\"params\":{},\"lang\":\"en\",\"key\":\"defects\"}"
+   },
+   "values": [
+    1,
+    2,
+    2,
+    4,
+    58,
+    3,
+    6,
+    5,
+    8,
+    7,
+    11,
+    9
+   ],
+   "valueCount": 12
+  },
+  {
+   "id": "ok",
+   "name": "ok",
+   "shortName": "ok",
+   "type": "numeric",
+   "unit": null,
+   "role": null,
+   "roleConfirmed": false,
+   "format": {},
+   "meta": {
+    "lock": "hard",
+    "reason": "linked-table",
+    "managedBy": "Source",
+    "managedRef": "table-link:{\"id\":\"link-1\",\"source\":\"src-1\",\"table\":\"stats\",\"params\":{},\"lang\":\"en\",\"key\":\"ok\"}"
+   },
+   "values": [
+    0,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueCount": 12
+  },
+  {
+   "id": "shift",
+   "name": "shift",
+   "shortName": "shift",
+   "type": "text",
+   "unit": null,
+   "role": null,
+   "roleConfirmed": false,
+   "format": {},
+   "meta": {
+    "lock": "hard",
+    "reason": "linked-table",
+    "managedBy": "Source",
+    "managedRef": "table-link:{\"id\":\"link-1\",\"source\":\"src-1\",\"table\":\"stats\",\"params\":{},\"lang\":\"en\",\"key\":\"shift\"}"
+   },
+   "values": [
+    "early",
+    "early",
+    "late",
+    "late",
+    "early",
+    "early",
+    "late",
+    "late",
+    "early",
+    "late",
+    "early",
+    "late"
+   ],
+   "valueCount": 12
+  },
+  {
+   "id": "after",
+   "name": "after",
+   "shortName": "after",
+   "type": "numeric",
+   "unit": null,
+   "role": null,
+   "roleConfirmed": false,
+   "format": {},
+   "meta": {
+    "lock": "hard",
+    "reason": "linked-table",
+    "managedBy": "Source",
+    "managedRef": "table-link:{\"id\":\"link-1\",\"source\":\"src-1\",\"table\":\"stats\",\"params\":{},\"lang\":\"en\",\"key\":\"after\"}"
+   },
+   "values": [
+    0,
+    1,
+    1,
+    1,
+    1,
+    0,
+    1,
+    1,
+    0,
+    1,
+    1,
+    1
+   ],
+   "valueCount": 12
+  }
+ ],
+ "cases": [
+  {
+   "name": "individual values",
+   "moduleId": "process-capability",
+   "state": {
+    "_schema": {
+     "version": "1.1"
+    },
+    "params": {
+     "name": "",
+     "unit": "mm",
+     "lsl": 0,
+     "target": 60,
+     "usl": 150,
+     "confidence": 95,
+     "subgroupMode": "size",
+     "subgroupSize": 1,
+     "withinMethod": "",
+     "unbiased": true,
+     "mrSpan": 2,
+     "evaluation": "normal",
+     "boxcoxLambda": null
+    },
+    "columnRef": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "y"
+    },
+    "subgroupColumnRef": null,
+    "embeddedValues": null,
+    "embeddedLabel": "",
+    "histogramChart": {},
+    "probabilityPlot": {},
+    "locationChart": {},
+    "dispersionChart": {}
+   },
+   "results": {
+    "analysis": {
+     "result": {
+      "n": 12,
+      "xbar": 21.866666666666664,
+      "s": 34.966382123232,
+      "sigmaWithin": 21.18794326241135,
+      "sigmaOverall": 34.966382123232,
+      "withinMethod": "averageMR",
+      "withinDf": 11,
+      "subgroupSize": 1,
+      "xmin": 2.1,
+      "xmax": 131.2,
+      "subgroupCount": 12,
+      "nBar": 1,
+      "unbiased": true,
+      "mrSpan": 2,
+      "T": 150,
+      "mid": 75,
+      "targetVal": 60,
+      "hasLsl": true,
+      "hasUsl": true,
+      "twoSided": true,
+      "lsl": 0,
+      "usl": 150,
+      "Cp": 1.1799163179916319,
+      "CPU": 2.0158214783821475,
+      "CPL": 0.3440111576011157,
+      "Cpk": 0.3440111576011157,
+      "Pp": 0.7149724530233786,
+      "PPU": 1.2214907152986076,
+      "PPL": 0.20845419074814947,
+      "Ppk": 0.20845419074814947,
+      "CpCI": [
+       0.69493585856851,
+       1.6656188520706634
+      ],
+      "CpkCI": [
+       0.1068756237077712,
+       0.5811466914944603
+      ],
+      "PpCI": [
+       0.4210976557560916,
+       1.009284792750355
+      ],
+      "PpkCI": [
+       0.0007127785085288829,
+       0.41619560298777003
+      ],
+      "confidence": 0.95,
+      "ppmAboveUsl": 123.92461576590559,
+      "ppmBelowLsl": 265866.5387122333,
+      "ppmTotal": 265990.46332799917,
+      "ppmWithinBelowLsl": 151028.2267878674,
+      "ppmWithinAboveUsl": 0.0007357156046977305,
+      "ppmWithinTotal": 151028.227523583,
+      "ppmObservedBelowLsl": 0,
+      "ppmObservedAboveUsl": 0,
+      "ppmObservedTotal": 0,
+      "zBenchWithin": 1.0320334356071728,
+      "zBenchOverall": 0.6249849643342044,
+      "sigmaLevel": 1.0320334356071728,
+      "sigmaLevelShifted": 2.1249849643342045,
+      "cpkStatus": "fail",
+      "cpStatus": "warn",
+      "overall": "fail",
+      "evaluation": "normal",
+      "basis": "cpk",
+      "lslNatural": false,
+      "quantiles": null,
+      "fitParams": null,
+      "transformed": null
+     },
+     "method": "averageMR",
+     "methods": [
+      "averageMR",
+      "medianMR",
+      "sqrtMSSD"
+     ],
+     "hint": null,
+     "empty": false,
+     "check": {
+      "test": "anderson-darling",
+      "statistic": 2.562349939480052,
+      "p": 5.944339002838691e-7,
+      "status": "violated"
+     },
+     "stability": {
+      "status": "signals",
+      "chartType": "i-mr",
+      "signals": [
+       4
+      ],
+      "signalsDispersion": [
+       4,
+       5
+      ]
+     },
+     "suggestion": "lognormal",
+     "lambda": null,
+     "warning": "warnNormal suggestDistribution {\"name\":\"evaluationNames.lognormal\"}"
+    },
+    "activeParams": [
+     "name",
+     "lsl",
+     "target",
+     "usl",
+     "unit",
+     "evaluation",
+     "confidence",
+     "subgroupMode",
+     "subgroupSize",
+     "withinMethod",
+     "mrSpan"
+    ],
+    "subgroupModeValues": [
+     "size",
+     "column"
+    ],
+    "withinMethodOptions": [
+     "",
+     "averageMR",
+     "medianMR",
+     "sqrtMSSD"
+    ],
+    "activeColumnSlots": [
+     "value"
+    ],
+    "pickableColumns": {
+     "value": [
+      {
+       "key": "ws-1|sheet-1|x",
+       "name": "x"
+      },
+      {
+       "key": "ws-1|sheet-1|z",
+       "name": "z"
+      },
+      {
+       "key": "ws-1|sheet-1|y",
+       "name": "y"
+      },
+      {
+       "key": "ws-1|sheet-1|defects",
+       "name": "defects"
+      },
+      {
+       "key": "ws-1|sheet-1|ok",
+       "name": "ok"
+      },
+      {
+       "key": "ws-1|sheet-1|after",
+       "name": "after"
+      }
+     ],
+     "subgroup": [
+      {
+       "key": "ws-1|sheet-1|line",
+       "name": "line"
+      },
+      {
+       "key": "ws-1|sheet-1|x",
+       "name": "x"
+      },
+      {
+       "key": "ws-1|sheet-1|z",
+       "name": "z"
+      },
+      {
+       "key": "ws-1|sheet-1|defects",
+       "name": "defects"
+      },
+      {
+       "key": "ws-1|sheet-1|ok",
+       "name": "ok"
+      },
+      {
+       "key": "ws-1|sheet-1|shift",
+       "name": "shift"
+      },
+      {
+       "key": "ws-1|sheet-1|after",
+       "name": "after"
+      }
+     ]
+    },
+    "values": [
+     2.1,
+     4.3,
+     5.8,
+     8.4,
+     131.2,
+     9.7,
+     12.5,
+     13.6,
+     16.4,
+     17.7,
+     20.9,
+     19.8
+    ],
+    "charts": {
+     "chartType": "i-mr",
+     "first": {
+      "values": [
+       2.1,
+       4.3,
+       5.8,
+       8.4,
+       131.2,
+       9.7,
+       12.5,
+       13.6,
+       16.4,
+       17.7,
+       20.9,
+       19.8
+      ],
+      "cl": [
+       21.866666666666664,
+       21.866666666666664,
+       21.866666666666664,
+       21.866666666666664,
+       21.866666666666664,
+       21.866666666666664,
+       21.866666666666664,
+       21.866666666666664,
+       21.866666666666664,
+       21.866666666666664,
+       21.866666666666664,
+       21.866666666666664
+      ],
+      "ucl": [
+       85.4304964539007,
+       85.4304964539007,
+       85.4304964539007,
+       85.4304964539007,
+       85.4304964539007,
+       85.4304964539007,
+       85.4304964539007,
+       85.4304964539007,
+       85.4304964539007,
+       85.4304964539007,
+       85.4304964539007,
+       85.4304964539007
+      ],
+      "lcl": [
+       -41.69716312056738,
+       -41.69716312056738,
+       -41.69716312056738,
+       -41.69716312056738,
+       -41.69716312056738,
+       -41.69716312056738,
+       -41.69716312056738,
+       -41.69716312056738,
+       -41.69716312056738,
+       -41.69716312056738,
+       -41.69716312056738,
+       -41.69716312056738
+      ],
+      "sigma": [
+       21.18794326241135,
+       21.18794326241135,
+       21.18794326241135,
+       21.18794326241135,
+       21.18794326241135,
+       21.18794326241135,
+       21.18794326241135,
+       21.18794326241135,
+       21.18794326241135,
+       21.18794326241135,
+       21.18794326241135,
+       21.18794326241135
+      ]
+     },
+     "second": {
+      "values": [
+       null,
+       2.1999999999999997,
+       1.5,
+       2.6000000000000005,
+       122.79999999999998,
+       121.49999999999999,
+       2.8000000000000007,
+       1.0999999999999996,
+       2.799999999999999,
+       1.3000000000000007,
+       3.1999999999999993,
+       1.0999999999999979
+      ],
+      "cl": [
+       23.9,
+       23.9,
+       23.9,
+       23.9,
+       23.9,
+       23.9,
+       23.9,
+       23.9,
+       23.9,
+       23.9,
+       23.9,
+       23.9
+      ],
+      "ucl": [
+       78.0813,
+       78.0813,
+       78.0813,
+       78.0813,
+       78.0813,
+       78.0813,
+       78.0813,
+       78.0813,
+       78.0813,
+       78.0813,
+       78.0813,
+       78.0813
+      ],
+      "lcl": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "sigma": [
+       18.060433333333332,
+       18.060433333333332,
+       18.060433333333332,
+       18.060433333333332,
+       18.060433333333332,
+       18.060433333333332,
+       18.060433333333332,
+       18.060433333333332,
+       18.060433333333332,
+       18.060433333333332,
+       18.060433333333332,
+       18.060433333333332
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "subgroups of three",
+   "moduleId": "process-capability",
+   "state": {
+    "_schema": {
+     "version": "1.1"
+    },
+    "params": {
+     "name": "",
+     "unit": "mm",
+     "lsl": 0,
+     "target": 60,
+     "usl": 150,
+     "confidence": 95,
+     "subgroupMode": "size",
+     "subgroupSize": 3,
+     "withinMethod": "",
+     "unbiased": true,
+     "mrSpan": 2,
+     "evaluation": "normal",
+     "boxcoxLambda": null
+    },
+    "columnRef": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "y"
+    },
+    "subgroupColumnRef": null,
+    "embeddedValues": null,
+    "embeddedLabel": "",
+    "histogramChart": {},
+    "probabilityPlot": {},
+    "locationChart": {},
+    "dispersionChart": {}
+   },
+   "results": {
+    "analysis": {
+     "result": {
+      "n": 12,
+      "xbar": 21.866666666666664,
+      "s": 34.966382123232,
+      "sigmaWithin": 36.416730501454815,
+      "sigmaOverall": 34.966382123232,
+      "withinMethod": "pooled",
+      "withinDf": 8,
+      "subgroupSize": 3,
+      "xmin": 2.1,
+      "xmax": 131.2,
+      "subgroupCount": 4,
+      "nBar": 3,
+      "unbiased": true,
+      "mrSpan": 2,
+      "T": 150,
+      "mid": 75,
+      "targetVal": 60,
+      "hasLsl": true,
+      "hasUsl": true,
+      "twoSided": true,
+      "lsl": 0,
+      "usl": 150,
+      "Cp": 0.6864976524732574,
+      "CPU": 1.1728431004920896,
+      "CPL": 0.20015220445442525,
+      "Cpk": 0.20015220445442525,
+      "Pp": 0.7149724530233786,
+      "PPU": 1.2214907152986076,
+      "PPL": 0.20845419074814947,
+      "Ppk": 0.20845419074814947,
+      "CpCI": [
+       0.3583401640486089,
+       1.0163454039409674
+      ],
+      "CpkCI": [
+       -0.012420919481247017,
+       0.4127253283900975
+      ],
+      "PpCI": [
+       0.4210976557560916,
+       1.009284792750355
+      ],
+      "PpkCI": [
+       0.0007127785085288829,
+       0.41619560298777003
+      ],
+      "confidence": 0.95,
+      "ppmAboveUsl": 123.92461576590559,
+      "ppmBelowLsl": 265866.5387122333,
+      "ppmTotal": 265990.46332799917,
+      "ppmWithinBelowLsl": 274100.9607364398,
+      "ppmWithinAboveUsl": 216.97296389445324,
+      "ppmWithinTotal": 274317.9337003342,
+      "ppmObservedBelowLsl": 0,
+      "ppmObservedAboveUsl": 0,
+      "ppmObservedTotal": 0,
+      "zBenchWithin": 0.5998055005957457,
+      "zBenchOverall": 0.6249849643342044,
+      "sigmaLevel": 0.5998055005957457,
+      "sigmaLevelShifted": 2.1249849643342045,
+      "cpkStatus": "fail",
+      "cpStatus": "fail",
+      "overall": "fail",
+      "evaluation": "normal",
+      "basis": "cpk",
+      "lslNatural": false,
+      "quantiles": null,
+      "fitParams": null,
+      "transformed": null
+     },
+     "method": "pooled",
+     "methods": [
+      "pooled",
+      "rbar",
+      "sbar"
+     ],
+     "hint": null,
+     "empty": false,
+     "check": {
+      "test": "anderson-darling",
+      "statistic": 2.562349939480052,
+      "p": 5.944339002838691e-7,
+      "status": "violated"
+     },
+     "stability": {
+      "status": "stable",
+      "chartType": "xbar-r",
+      "signals": [],
+      "signalsDispersion": []
+     },
+     "suggestion": "lognormal",
+     "lambda": null,
+     "warning": "warnNormal suggestDistribution {\"name\":\"evaluationNames.lognormal\"}"
+    },
+    "activeParams": [
+     "name",
+     "lsl",
+     "target",
+     "usl",
+     "unit",
+     "evaluation",
+     "confidence",
+     "subgroupMode",
+     "subgroupSize",
+     "withinMethod",
+     "unbiased"
+    ],
+    "subgroupModeValues": [
+     "size",
+     "column"
+    ],
+    "withinMethodOptions": [
+     "",
+     "pooled",
+     "rbar",
+     "sbar"
+    ],
+    "activeColumnSlots": [
+     "value"
+    ],
+    "pickableColumns": {
+     "value": [
+      {
+       "key": "ws-1|sheet-1|x",
+       "name": "x"
+      },
+      {
+       "key": "ws-1|sheet-1|z",
+       "name": "z"
+      },
+      {
+       "key": "ws-1|sheet-1|y",
+       "name": "y"
+      },
+      {
+       "key": "ws-1|sheet-1|defects",
+       "name": "defects"
+      },
+      {
+       "key": "ws-1|sheet-1|ok",
+       "name": "ok"
+      },
+      {
+       "key": "ws-1|sheet-1|after",
+       "name": "after"
+      }
+     ],
+     "subgroup": [
+      {
+       "key": "ws-1|sheet-1|line",
+       "name": "line"
+      },
+      {
+       "key": "ws-1|sheet-1|x",
+       "name": "x"
+      },
+      {
+       "key": "ws-1|sheet-1|z",
+       "name": "z"
+      },
+      {
+       "key": "ws-1|sheet-1|defects",
+       "name": "defects"
+      },
+      {
+       "key": "ws-1|sheet-1|ok",
+       "name": "ok"
+      },
+      {
+       "key": "ws-1|sheet-1|shift",
+       "name": "shift"
+      },
+      {
+       "key": "ws-1|sheet-1|after",
+       "name": "after"
+      }
+     ]
+    },
+    "values": [
+     2.1,
+     4.3,
+     5.8,
+     8.4,
+     131.2,
+     9.7,
+     12.5,
+     13.6,
+     16.4,
+     17.7,
+     20.9,
+     19.8
+    ],
+    "charts": {
+     "chartType": "xbar-r",
+     "first": {
+      "values": [
+       4.066666666666666,
+       49.76666666666666,
+       14.166666666666666,
+       19.466666666666665
+      ],
+      "cl": [
+       21.866666666666664,
+       21.866666666666664,
+       21.866666666666664,
+       21.866666666666664
+      ],
+      "ucl": [
+       84.94229414072964,
+       84.94229414072964,
+       84.94229414072964,
+       84.94229414072964
+      ],
+      "lcl": [
+       -41.20896080739631,
+       -41.20896080739631,
+       -41.20896080739631,
+       -41.20896080739631
+      ],
+      "sigma": [
+       21.025209158020992,
+       21.025209158020992,
+       21.025209158020992,
+       21.025209158020992
+      ]
+     },
+     "second": {
+      "values": [
+       3.6999999999999997,
+       122.79999999999998,
+       3.8999999999999986,
+       3.1999999999999993
+      ],
+      "cl": [
+       61.65352473896301,
+       61.65352473896301,
+       61.65352473896301,
+       61.65352473896301
+      ],
+      "ucl": [
+       158.69617267809076,
+       158.69617267809076,
+       158.69617267809076,
+       158.69617267809076
+      ],
+      "lcl": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "sigma": [
+       32.347549313042585,
+       32.347549313042585,
+       32.347549313042585,
+       32.347549313042585
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "subgroups by column",
+   "moduleId": "process-capability",
+   "state": {
+    "_schema": {
+     "version": "1.1"
+    },
+    "params": {
+     "name": "",
+     "unit": "mm",
+     "lsl": 0,
+     "target": 60,
+     "usl": 150,
+     "confidence": 95,
+     "subgroupMode": "column",
+     "subgroupSize": 1,
+     "withinMethod": "",
+     "unbiased": true,
+     "mrSpan": 2,
+     "evaluation": "normal",
+     "boxcoxLambda": null
+    },
+    "columnRef": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "y"
+    },
+    "subgroupColumnRef": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "shift"
+    },
+    "embeddedValues": null,
+    "embeddedLabel": "",
+    "histogramChart": {},
+    "probabilityPlot": {},
+    "locationChart": {},
+    "dispersionChart": {}
+   },
+   "results": {
+    "analysis": {
+     "result": {
+      "n": 12,
+      "xbar": 21.866666666666664,
+      "s": 34.966382123232,
+      "sigmaWithin": 45.71917986509799,
+      "sigmaOverall": 34.966382123232,
+      "withinMethod": "pooled",
+      "withinDf": 4,
+      "subgroupSize": null,
+      "xmin": 2.1,
+      "xmax": 131.2,
+      "subgroupCount": 4,
+      "nBar": 2,
+      "unbiased": true,
+      "mrSpan": 2,
+      "T": 150,
+      "mid": 75,
+      "targetVal": 60,
+      "hasLsl": true,
+      "hasUsl": true,
+      "twoSided": true,
+      "lsl": 0,
+      "usl": 150,
+      "Cp": 0.5468164580766024,
+      "CPU": 0.9342055399317598,
+      "CPL": 0.15942737622144496,
+      "Cpk": 0.15942737622144496,
+      "Pp": 0.7149724530233786,
+      "PPU": 1.2214907152986076,
+      "PPL": 0.20845419074814947,
+      "Ppk": 0.20845419074814947,
+      "CpCI": [
+       0.1902926296577552,
+       0.912679373514298
+      ],
+      "CpkCI": [
+       -0.05914503851118835,
+       0.37799979095407826
+      ],
+      "PpCI": [
+       0.4210976557560916,
+       1.009284792750355
+      ],
+      "PpkCI": [
+       0.0007127785085288829,
+       0.41619560298777003
+      ],
+      "confidence": 0.95,
+      "ppmAboveUsl": 123.92461576590559,
+      "ppmBelowLsl": 265866.5387122333,
+      "ppmTotal": 265990.46332799917,
+      "ppmWithinBelowLsl": 316224.6873695482,
+      "ppmWithinAboveUsl": 2534.494307014272,
+      "ppmWithinTotal": 318759.1816765624,
+      "ppmObservedBelowLsl": 0,
+      "ppmObservedAboveUsl": 0,
+      "ppmObservedTotal": 0,
+      "zBenchWithin": 0.47117136847678337,
+      "zBenchOverall": 0.6249849643342044,
+      "sigmaLevel": 0.47117136847678337,
+      "sigmaLevelShifted": 2.1249849643342045,
+      "cpkStatus": "fail",
+      "cpStatus": "fail",
+      "overall": "fail",
+      "evaluation": "normal",
+      "basis": "cpk",
+      "lslNatural": false,
+      "quantiles": null,
+      "fitParams": null,
+      "transformed": null
+     },
+     "method": "pooled",
+     "methods": [
+      "pooled",
+      "rbar",
+      "sbar"
+     ],
+     "hint": null,
+     "empty": false,
+     "check": {
+      "test": "anderson-darling",
+      "statistic": 2.562349939480052,
+      "p": 5.944339002838691e-7,
+      "status": "violated"
+     },
+     "stability": {
+      "status": "stable",
+      "chartType": "xbar-r",
+      "signals": [],
+      "signalsDispersion": []
+     },
+     "suggestion": "lognormal",
+     "lambda": null,
+     "warning": "warnNormal suggestDistribution {\"name\":\"evaluationNames.lognormal\"}"
+    },
+    "activeParams": [
+     "name",
+     "lsl",
+     "target",
+     "usl",
+     "unit",
+     "evaluation",
+     "confidence",
+     "subgroupMode",
+     "withinMethod",
+     "unbiased"
+    ],
+    "subgroupModeValues": [
+     "size",
+     "column"
+    ],
+    "withinMethodOptions": [
+     "",
+     "pooled",
+     "rbar",
+     "sbar"
+    ],
+    "activeColumnSlots": [
+     "value",
+     "subgroup"
+    ],
+    "pickableColumns": {
+     "value": [
+      {
+       "key": "ws-1|sheet-1|x",
+       "name": "x"
+      },
+      {
+       "key": "ws-1|sheet-1|z",
+       "name": "z"
+      },
+      {
+       "key": "ws-1|sheet-1|y",
+       "name": "y"
+      },
+      {
+       "key": "ws-1|sheet-1|defects",
+       "name": "defects"
+      },
+      {
+       "key": "ws-1|sheet-1|ok",
+       "name": "ok"
+      },
+      {
+       "key": "ws-1|sheet-1|after",
+       "name": "after"
+      }
+     ],
+     "subgroup": [
+      {
+       "key": "ws-1|sheet-1|line",
+       "name": "line"
+      },
+      {
+       "key": "ws-1|sheet-1|x",
+       "name": "x"
+      },
+      {
+       "key": "ws-1|sheet-1|z",
+       "name": "z"
+      },
+      {
+       "key": "ws-1|sheet-1|defects",
+       "name": "defects"
+      },
+      {
+       "key": "ws-1|sheet-1|ok",
+       "name": "ok"
+      },
+      {
+       "key": "ws-1|sheet-1|shift",
+       "name": "shift"
+      },
+      {
+       "key": "ws-1|sheet-1|after",
+       "name": "after"
+      }
+     ]
+    },
+    "values": [
+     2.1,
+     4.3,
+     5.8,
+     8.4,
+     131.2,
+     9.7,
+     12.5,
+     13.6,
+     16.4,
+     17.7,
+     20.9,
+     19.8
+    ],
+    "charts": {
+     "chartType": "xbar-r",
+     "first": {
+      "values": [
+       3.2,
+       7.1,
+       70.44999999999999,
+       13.05,
+       16.4,
+       17.7,
+       20.9,
+       19.8
+      ],
+      "cl": [
+       21.866666666666664,
+       21.866666666666664,
+       21.866666666666664,
+       21.866666666666664,
+       21.866666666666664,
+       21.866666666666664,
+       21.866666666666664,
+       21.866666666666664
+      ],
+      "ucl": [
+       118.85169300536143,
+       118.85169300536143,
+       118.85169300536143,
+       118.85169300536143,
+       159.02420626196064,
+       159.02420626196064,
+       159.02420626196064,
+       159.02420626196064
+      ],
+      "lcl": [
+       -75.1183596720281,
+       -75.1183596720281,
+       -75.1183596720281,
+       -75.1183596720281,
+       -115.29087292862731,
+       -115.29087292862731,
+       -115.29087292862731,
+       -115.29087292862731
+      ],
+      "sigma": [
+       32.328342112898255,
+       32.328342112898255,
+       32.328342112898255,
+       32.328342112898255,
+       45.71917986509799,
+       45.71917986509799,
+       45.71917986509799,
+       45.71917986509799
+      ]
+     },
+     "second": {
+      "values": [
+       2.1999999999999997,
+       2.6000000000000005,
+       121.49999999999999,
+       1.0999999999999996,
+       null,
+       null,
+       null,
+       null
+      ],
+      "cl": [
+       51.57123488783053,
+       51.57123488783053,
+       51.57123488783053,
+       51.57123488783053,
+       51.57123488783053,
+       51.57123488783053,
+       51.57123488783053,
+       51.57123488783053
+      ],
+      "ucl": [
+       168.48322437854233,
+       168.48322437854233,
+       168.48322437854233,
+       168.48322437854233,
+       168.48322437854233,
+       168.48322437854233,
+       168.48322437854233,
+       168.48322437854233
+      ],
+      "lcl": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "sigma": [
+       38.9706631635706,
+       38.9706631635706,
+       38.9706631635706,
+       38.9706631635706,
+       38.9706631635706,
+       38.9706631635706,
+       38.9706631635706,
+       38.9706631635706
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "Weibull distribution",
+   "moduleId": "process-capability",
+   "state": {
+    "_schema": {
+     "version": "1.1"
+    },
+    "params": {
+     "name": "",
+     "unit": "mm",
+     "lsl": 0,
+     "target": null,
+     "usl": 150,
+     "confidence": 95,
+     "subgroupMode": "size",
+     "subgroupSize": 1,
+     "withinMethod": "",
+     "unbiased": true,
+     "mrSpan": 2,
+     "evaluation": "weibull",
+     "boxcoxLambda": null
+    },
+    "columnRef": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "y"
+    },
+    "subgroupColumnRef": null,
+    "embeddedValues": null,
+    "embeddedLabel": "",
+    "histogramChart": {},
+    "probabilityPlot": {},
+    "locationChart": {},
+    "dispersionChart": {}
+   },
+   "results": {
+    "analysis": {
+     "result": {
+      "n": 12,
+      "xbar": 21.866666666666664,
+      "s": 34.966382123232,
+      "sigmaOverall": 34.966382123232,
+      "xmin": 2.1,
+      "xmax": 131.2,
+      "T": 150,
+      "mid": 75,
+      "targetVal": 75,
+      "hasLsl": true,
+      "hasUsl": true,
+      "twoSided": true,
+      "lsl": 0,
+      "usl": 150,
+      "ppmObservedBelowLsl": 0,
+      "ppmObservedAboveUsl": 0,
+      "ppmObservedTotal": 0,
+      "sigmaWithin": null,
+      "withinMethod": null,
+      "withinDf": null,
+      "subgroupSize": null,
+      "subgroupCount": null,
+      "nBar": null,
+      "unbiased": null,
+      "mrSpan": null,
+      "Cp": null,
+      "CPU": null,
+      "CPL": null,
+      "Cpk": null,
+      "CpCI": null,
+      "CpkCI": null,
+      "Pp": null,
+      "PPU": 0.8937126227097012,
+      "PPL": null,
+      "Ppk": 0.8937126227097012,
+      "PpCI": null,
+      "PpkCI": null,
+      "confidence": 0.95,
+      "ppmBelowLsl": 0,
+      "ppmAboveUsl": 2421.5914734803737,
+      "ppmTotal": 2421.5914734803737,
+      "ppmWithinBelowLsl": null,
+      "ppmWithinAboveUsl": null,
+      "ppmWithinTotal": null,
+      "zBenchWithin": null,
+      "zBenchOverall": 2.817283003557241,
+      "sigmaLevel": null,
+      "sigmaLevelShifted": 4.317283003557241,
+      "cpkStatus": null,
+      "cpStatus": null,
+      "overall": "fail",
+      "evaluation": "weibull",
+      "basis": "ppk",
+      "lslNatural": true,
+      "quantiles": {
+       "low": 0.013511428510249378,
+       "median": 13.650376593541733,
+       "high": 166.2157761881582
+      },
+      "fitParams": {
+       "k": 0.902074319844234,
+       "λ": 20.492669738282757
+      },
+      "transformed": null
+     },
+     "method": "",
+     "methods": [],
+     "hint": null,
+     "empty": false,
+     "check": {
+      "test": "kolmogorov-smirnov",
+      "statistic": 0.2780149200241394,
+      "p": 0.0098218850170822,
+      "status": "violated"
+     },
+     "stability": {
+      "status": "signals",
+      "chartType": "i-mr",
+      "signals": [
+       4
+      ],
+      "signalsDispersion": [
+       4,
+       5
+      ]
+     },
+     "suggestion": null,
+     "lambda": null,
+     "warning": "warnDistribution {\"name\":\"evaluationNames.weibull\"}"
+    },
+    "activeParams": [
+     "name",
+     "lsl",
+     "target",
+     "usl",
+     "unit",
+     "evaluation"
+    ],
+    "subgroupModeValues": [
+     "size",
+     "column"
+    ],
+    "withinMethodOptions": [
+     ""
+    ],
+    "activeColumnSlots": [
+     "value"
+    ],
+    "pickableColumns": {
+     "value": [
+      {
+       "key": "ws-1|sheet-1|x",
+       "name": "x"
+      },
+      {
+       "key": "ws-1|sheet-1|z",
+       "name": "z"
+      },
+      {
+       "key": "ws-1|sheet-1|y",
+       "name": "y"
+      },
+      {
+       "key": "ws-1|sheet-1|defects",
+       "name": "defects"
+      },
+      {
+       "key": "ws-1|sheet-1|ok",
+       "name": "ok"
+      },
+      {
+       "key": "ws-1|sheet-1|after",
+       "name": "after"
+      }
+     ],
+     "subgroup": [
+      {
+       "key": "ws-1|sheet-1|line",
+       "name": "line"
+      },
+      {
+       "key": "ws-1|sheet-1|x",
+       "name": "x"
+      },
+      {
+       "key": "ws-1|sheet-1|z",
+       "name": "z"
+      },
+      {
+       "key": "ws-1|sheet-1|defects",
+       "name": "defects"
+      },
+      {
+       "key": "ws-1|sheet-1|ok",
+       "name": "ok"
+      },
+      {
+       "key": "ws-1|sheet-1|shift",
+       "name": "shift"
+      },
+      {
+       "key": "ws-1|sheet-1|after",
+       "name": "after"
+      }
+     ]
+    },
+    "values": [
+     2.1,
+     4.3,
+     5.8,
+     8.4,
+     131.2,
+     9.7,
+     12.5,
+     13.6,
+     16.4,
+     17.7,
+     20.9,
+     19.8
+    ],
+    "charts": {
+     "chartType": "i-mr",
+     "first": {
+      "values": [
+       -1.173870194363021,
+       -0.7826958639689416,
+       -0.6006296624316556,
+       -0.3567092485297312,
+       2.589503623078281,
+       -0.2557036227573723,
+       -0.06816274878329272,
+       -0.0028959584812501523,
+       0.14757012099351413,
+       0.21121338228531683,
+       0.3548572896342041,
+       0.30734984664505405
+      ],
+      "cl": [
+       0.03081891361009215,
+       0.03081891361009215,
+       0.03081891361009215,
+       0.03081891361009215,
+       0.03081891361009215,
+       0.03081891361009215,
+       0.03081891361009215,
+       0.03081891361009215,
+       0.03081891361009215,
+       0.03081891361009215,
+       0.03081891361009215,
+       0.03081891361009215
+      ],
+      "ucl": [
+       1.7877457556453151,
+       1.7877457556453151,
+       1.7877457556453151,
+       1.7877457556453151,
+       1.7877457556453151,
+       1.7877457556453151,
+       1.7877457556453151,
+       1.7877457556453151,
+       1.7877457556453151,
+       1.7877457556453151,
+       1.7877457556453151,
+       1.7877457556453151
+      ],
+      "lcl": [
+       -1.7261079284251306,
+       -1.7261079284251306,
+       -1.7261079284251306,
+       -1.7261079284251306,
+       -1.7261079284251306,
+       -1.7261079284251306,
+       -1.7261079284251306,
+       -1.7261079284251306,
+       -1.7261079284251306,
+       -1.7261079284251306,
+       -1.7261079284251306,
+       -1.7261079284251306
+      ],
+      "sigma": [
+       0.5856422806784076,
+       0.5856422806784076,
+       0.5856422806784076,
+       0.5856422806784076,
+       0.5856422806784076,
+       0.5856422806784076,
+       0.5856422806784076,
+       0.5856422806784076,
+       0.5856422806784076,
+       0.5856422806784076,
+       0.5856422806784076,
+       0.5856422806784076
+      ]
+     },
+     "second": {
+      "values": [
+       null,
+       0.39117433039407934,
+       0.18206620153728603,
+       0.24392041390192443,
+       2.9462128716080125,
+       2.8452072458356534,
+       0.1875408739740796,
+       0.06526679030204256,
+       0.15046607947476429,
+       0.0636432612918027,
+       0.14364390734888727,
+       0.04750744298915005
+      ],
+      "cl": [
+       0.6606044926052438,
+       0.6606044926052438,
+       0.6606044926052438,
+       0.6606044926052438,
+       0.6606044926052438,
+       0.6606044926052438,
+       0.6606044926052438,
+       0.6606044926052438,
+       0.6606044926052438,
+       0.6606044926052438,
+       0.6606044926052438,
+       0.6606044926052438
+      ],
+      "ucl": [
+       2.1581948773413315,
+       2.1581948773413315,
+       2.1581948773413315,
+       2.1581948773413315,
+       2.1581948773413315,
+       2.1581948773413315,
+       2.1581948773413315,
+       2.1581948773413315,
+       2.1581948773413315,
+       2.1581948773413315,
+       2.1581948773413315,
+       2.1581948773413315
+      ],
+      "lcl": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "sigma": [
+       0.49919679491202923,
+       0.49919679491202923,
+       0.49919679491202923,
+       0.49919679491202923,
+       0.49919679491202923,
+       0.49919679491202923,
+       0.49919679491202923,
+       0.49919679491202923,
+       0.49919679491202923,
+       0.49919679491202923,
+       0.49919679491202923,
+       0.49919679491202923
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "Box-Cox",
+   "moduleId": "process-capability",
+   "state": {
+    "_schema": {
+     "version": "1.1"
+    },
+    "params": {
+     "name": "",
+     "unit": "mm",
+     "lsl": 1,
+     "target": 60,
+     "usl": 150,
+     "confidence": 95,
+     "subgroupMode": "size",
+     "subgroupSize": 1,
+     "withinMethod": "",
+     "unbiased": true,
+     "mrSpan": 2,
+     "evaluation": "boxcox",
+     "boxcoxLambda": 0.5
+    },
+    "columnRef": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "y"
+    },
+    "subgroupColumnRef": null,
+    "embeddedValues": null,
+    "embeddedLabel": "",
+    "histogramChart": {},
+    "probabilityPlot": {},
+    "locationChart": {},
+    "dispersionChart": {}
+   },
+   "results": {
+    "analysis": {
+     "result": {
+      "n": 12,
+      "xbar": 21.866666666666664,
+      "s": 34.966382123232,
+      "sigmaWithin": null,
+      "sigmaOverall": 34.966382123232,
+      "withinMethod": "averageMR",
+      "withinDf": 11,
+      "subgroupSize": 1,
+      "xmin": 2.1,
+      "xmax": 131.2,
+      "subgroupCount": 12,
+      "nBar": 1,
+      "unbiased": true,
+      "mrSpan": 2,
+      "T": 149,
+      "mid": 75.5,
+      "targetVal": 60,
+      "hasLsl": true,
+      "hasUsl": true,
+      "twoSided": true,
+      "lsl": 1,
+      "usl": 150,
+      "Cp": 1.16742264273686,
+      "CPU": 1.7138143308665261,
+      "CPL": 0.6210309546071935,
+      "Cpk": 0.6210309546071935,
+      "Pp": 0.7368066291745073,
+      "PPU": 1.0816560463452962,
+      "PPL": 0.3919572120037186,
+      "Ppk": 0.3919572120037186,
+      "CpCI": [
+       0.6875774528854447,
+       1.6479822614763255
+      ],
+      "CpkCI": [
+       0.3002300318389018,
+       0.9418318773754852
+      ],
+      "PpCI": [
+       0.4339573405645428,
+       1.0401068221283822
+      ],
+      "PpkCI": [
+       0.14216780414702443,
+       0.6417466198604127
+      ],
+      "confidence": 0.95,
+      "ppmAboveUsl": 587.318864760554,
+      "ppmBelowLsl": 119823.09562283529,
+      "ppmTotal": 120410.41448759584,
+      "ppmWithinBelowLsl": 31224.598678974162,
+      "ppmWithinAboveUsl": 0.13631818613280075,
+      "ppmWithinTotal": 31224.734997160293,
+      "ppmObservedBelowLsl": 0,
+      "ppmObservedAboveUsl": 0,
+      "ppmObservedTotal": 0,
+      "zBenchWithin": 1.8630909576202692,
+      "zBenchOverall": 1.1729376021745797,
+      "sigmaLevel": 1.8630909576202692,
+      "sigmaLevelShifted": 2.6729376021745797,
+      "cpkStatus": "fail",
+      "cpStatus": "warn",
+      "overall": "fail",
+      "evaluation": "boxcox",
+      "basis": "cpk",
+      "lslNatural": false,
+      "quantiles": null,
+      "fitParams": null,
+      "transformed": {
+       "lambda": 0.5,
+       "xbar": 5.983277654546124,
+       "s": 5.088376546646593,
+       "sigmaWithin": 3.2114758049543544,
+       "lsl": 0,
+       "usl": 22.49489742783178
+      }
+     },
+     "method": "averageMR",
+     "methods": [
+      "averageMR",
+      "medianMR",
+      "sqrtMSSD"
+     ],
+     "hint": null,
+     "empty": false,
+     "check": {
+      "test": "anderson-darling",
+      "statistic": 1.3120595203424745,
+      "p": 0.0011769506251782592,
+      "status": "violated"
+     },
+     "stability": {
+      "status": "signals",
+      "chartType": "i-mr",
+      "signals": [
+       4
+      ],
+      "signalsDispersion": [
+       4,
+       5
+      ]
+     },
+     "suggestion": null,
+     "lambda": 0.5,
+     "warning": "warnBoxcox"
+    },
+    "activeParams": [
+     "name",
+     "lsl",
+     "target",
+     "usl",
+     "unit",
+     "evaluation",
+     "boxcoxLambda",
+     "confidence",
+     "subgroupMode",
+     "subgroupSize",
+     "withinMethod",
+     "mrSpan"
+    ],
+    "subgroupModeValues": [
+     "size",
+     "column"
+    ],
+    "withinMethodOptions": [
+     "",
+     "averageMR",
+     "medianMR",
+     "sqrtMSSD"
+    ],
+    "activeColumnSlots": [
+     "value"
+    ],
+    "pickableColumns": {
+     "value": [
+      {
+       "key": "ws-1|sheet-1|x",
+       "name": "x"
+      },
+      {
+       "key": "ws-1|sheet-1|z",
+       "name": "z"
+      },
+      {
+       "key": "ws-1|sheet-1|y",
+       "name": "y"
+      },
+      {
+       "key": "ws-1|sheet-1|defects",
+       "name": "defects"
+      },
+      {
+       "key": "ws-1|sheet-1|ok",
+       "name": "ok"
+      },
+      {
+       "key": "ws-1|sheet-1|after",
+       "name": "after"
+      }
+     ],
+     "subgroup": [
+      {
+       "key": "ws-1|sheet-1|line",
+       "name": "line"
+      },
+      {
+       "key": "ws-1|sheet-1|x",
+       "name": "x"
+      },
+      {
+       "key": "ws-1|sheet-1|z",
+       "name": "z"
+      },
+      {
+       "key": "ws-1|sheet-1|defects",
+       "name": "defects"
+      },
+      {
+       "key": "ws-1|sheet-1|ok",
+       "name": "ok"
+      },
+      {
+       "key": "ws-1|sheet-1|shift",
+       "name": "shift"
+      },
+      {
+       "key": "ws-1|sheet-1|after",
+       "name": "after"
+      }
+     ]
+    },
+    "values": [
+     2.1,
+     4.3,
+     5.8,
+     8.4,
+     131.2,
+     9.7,
+     12.5,
+     13.6,
+     16.4,
+     17.7,
+     20.9,
+     19.8
+    ],
+    "charts": {
+     "chartType": "i-mr",
+     "first": {
+      "values": [
+       0.8982753492378879,
+       2.147288270665544,
+       2.8166378315169185,
+       3.7965506984757758,
+       20.908513701242164,
+       4.2289646009589745,
+       5.0710678118654755,
+       5.37563556583431,
+       6.099382692526634,
+       6.414273587185052,
+       7.143303560529969,
+       6.899438184514796
+      ],
+      "cl": [
+       5.983277654546124,
+       5.983277654546124,
+       5.983277654546124,
+       5.983277654546124,
+       5.983277654546124,
+       5.983277654546124,
+       5.983277654546124,
+       5.983277654546124,
+       5.983277654546124,
+       5.983277654546124,
+       5.983277654546124,
+       5.983277654546124
+      ],
+      "ucl": [
+       15.617705069409187,
+       15.617705069409187,
+       15.617705069409187,
+       15.617705069409187,
+       15.617705069409187,
+       15.617705069409187,
+       15.617705069409187,
+       15.617705069409187,
+       15.617705069409187,
+       15.617705069409187,
+       15.617705069409187,
+       15.617705069409187
+      ],
+      "lcl": [
+       -3.6511497603169394,
+       -3.6511497603169394,
+       -3.6511497603169394,
+       -3.6511497603169394,
+       -3.6511497603169394,
+       -3.6511497603169394,
+       -3.6511497603169394,
+       -3.6511497603169394,
+       -3.6511497603169394,
+       -3.6511497603169394,
+       -3.6511497603169394,
+       -3.6511497603169394
+      ],
+      "sigma": [
+       3.2114758049543544,
+       3.2114758049543544,
+       3.2114758049543544,
+       3.2114758049543544,
+       3.2114758049543544,
+       3.2114758049543544,
+       3.2114758049543544,
+       3.2114758049543544,
+       3.2114758049543544,
+       3.2114758049543544,
+       3.2114758049543544,
+       3.2114758049543544
+      ]
+     },
+     "second": {
+      "values": [
+       null,
+       1.249012921427656,
+       0.6693495608513746,
+       0.9799128669588573,
+       17.111963002766387,
+       16.67954910028319,
+       0.842103210906501,
+       0.3045677539688345,
+       0.7237471266923237,
+       0.3148908946584186,
+       0.7290299733449164,
+       0.24386537601517233
+      ],
+      "cl": [
+       3.6225447079885114,
+       3.6225447079885114,
+       3.6225447079885114,
+       3.6225447079885114,
+       3.6225447079885114,
+       3.6225447079885114,
+       3.6225447079885114,
+       3.6225447079885114,
+       3.6225447079885114,
+       3.6225447079885114,
+       3.6225447079885114,
+       3.6225447079885114
+      ],
+      "ucl": [
+       11.834853560998466,
+       11.834853560998466,
+       11.834853560998466,
+       11.834853560998466,
+       11.834853560998466,
+       11.834853560998466,
+       11.834853560998466,
+       11.834853560998466,
+       11.834853560998466,
+       11.834853560998466,
+       11.834853560998466,
+       11.834853560998466
+      ],
+      "lcl": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "sigma": [
+       2.7374362843366513,
+       2.7374362843366513,
+       2.7374362843366513,
+       2.7374362843366513,
+       2.7374362843366513,
+       2.7374362843366513,
+       2.7374362843366513,
+       2.7374362843366513,
+       2.7374362843366513,
+       2.7374362843366513,
+       2.7374362843366513,
+       2.7374362843366513
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "defects, size by column",
+   "moduleId": "attribute-capability",
+   "state": {
+    "_schema": {
+     "version": "1.0"
+    },
+    "kind": "defects",
+    "source": "columns",
+    "name": "",
+    "unitName": "",
+    "countRef": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "defects"
+    },
+    "sizeMode": "column",
+    "sizeRef": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "x"
+    },
+    "constantSize": {
+     "defectives": null,
+     "defects": null
+    },
+    "totals": {
+     "defectives": {
+      "count": null,
+      "units": null
+     },
+     "defects": {
+      "count": null,
+      "units": null
+     }
+    },
+    "target": {
+     "defectives": null,
+     "defects": 1
+    },
+    "confidence": 95,
+    "controlChart": {},
+    "cumulativeChart": {},
+    "sizeChart": {},
+    "histogramChart": {},
+    "bayesView": false,
+    "bayesPrior": "uniform",
+    "bayesChart": {}
+   },
+   "results": {
+    "analysis": {
+     "result": {
+      "count": 116,
+      "units": 132,
+      "samples": 12,
+      "confidence": 95,
+      "rate": {
+       "value": 0.8787878787878788,
+       "lower": 0.7261594280410095,
+       "upper": 1.054022352108311
+      },
+      "ppm": {
+       "value": 584714.0163222194,
+       "lower": 516236.645124295,
+       "upper": 651466.996646744
+      },
+      "yield": {
+       "value": 0.4152859836777806,
+       "lower": 0.348533003353256,
+       "upper": 0.483763354875705
+      },
+      "z": {
+       "value": -0.21396805670473262,
+       "lower": -0.38928408672697473,
+       "upper": -0.0407104761615808
+      },
+      "sigmaLevelShifted": {
+       "value": 1.2860319432952674,
+       "lower": 1.1107159132730253,
+       "upper": 1.4592895238384191
+      }
+     },
+     "skipped": 0,
+     "stability": "stable",
+     "signals": [],
+     "judgement": "undecided",
+     "empty": false,
+     "hint": null
+    },
+    "points": [
+     {
+      "row": 1,
+      "count": 1,
+      "size": 1,
+      "rate": 1,
+      "ucl": 3.691098478471155,
+      "lcl": 0,
+      "signal": false,
+      "cumulative": 1
+     },
+     {
+      "row": 2,
+      "count": 2,
+      "size": 2,
+      "rate": 1,
+      "ucl": 2.8673917746267295,
+      "lcl": 0,
+      "signal": false,
+      "cumulative": 1
+     },
+     {
+      "row": 3,
+      "count": 2,
+      "size": 3,
+      "rate": 0.6666666666666666,
+      "ucl": 2.502476160559856,
+      "lcl": 0,
+      "signal": false,
+      "cumulative": 0.8333333333333334
+     },
+     {
+      "row": 4,
+      "count": 4,
+      "size": 4,
+      "rate": 1,
+      "ucl": 2.2849431786295167,
+      "lcl": 0,
+      "signal": false,
+      "cumulative": 0.9
+     },
+     {
+      "row": 5,
+      "count": 58,
+      "size": 66,
+      "rate": 0.8787878787878788,
+      "ucl": 1.2249593835998747,
+      "lcl": 0.5326163739758829,
+      "signal": false,
+      "cumulative": 0.881578947368421
+     },
+     {
+      "row": 6,
+      "count": 3,
+      "size": 5,
+      "rate": 0.6,
+      "ucl": 2.1364914137348796,
+      "lcl": 0,
+      "signal": false,
+      "cumulative": 0.8641975308641975
+     },
+     {
+      "row": 7,
+      "count": 6,
+      "size": 6,
+      "rate": 1,
+      "ucl": 2.026908873361978,
+      "lcl": 0,
+      "signal": false,
+      "cumulative": 0.8735632183908046
+     },
+     {
+      "row": 8,
+      "count": 5,
+      "size": 7,
+      "rate": 0.7142857142857143,
+      "ucl": 1.9417413725354322,
+      "lcl": 0,
+      "signal": false,
+      "cumulative": 0.8617021276595744
+     },
+     {
+      "row": 9,
+      "count": 8,
+      "size": 8,
+      "rate": 1,
+      "ucl": 1.8730898267073042,
+      "lcl": 0,
+      "signal": false,
+      "cumulative": 0.8725490196078431
+     },
+     {
+      "row": 10,
+      "count": 7,
+      "size": 9,
+      "rate": 0.7777777777777778,
+      "ucl": 1.816224745348971,
+      "lcl": 0,
+      "signal": false,
+      "cumulative": 0.8648648648648649
+     },
+     {
+      "row": 11,
+      "count": 11,
+      "size": 10,
+      "rate": 1.1,
+      "ucl": 1.7681185770711951,
+      "lcl": 0,
+      "signal": false,
+      "cumulative": 0.8842975206611571
+     },
+     {
+      "row": 12,
+      "count": 9,
+      "size": 11,
+      "rate": 0.8181818181818182,
+      "ucl": 1.7267314290686802,
+      "lcl": 0.030844328507077523,
+      "signal": false,
+      "cumulative": 0.8787878787878788
+     }
+    ],
+    "bayes": {
+     "status": "off",
+     "prior": null,
+     "reference": null,
+     "level": null,
+     "mean": null,
+     "lower": null,
+     "upper": null,
+     "limit": null,
+     "yieldAtLeast": null,
+     "pMet": null,
+     "pMissed": null,
+     "priorA": null,
+     "priorB": null,
+     "a": null,
+     "b": null,
+     "priorsAgree": null,
+     "sensitivity": []
+    },
+    "activeParams": [
+     "kind",
+     "source",
+     "name",
+     "unitName",
+     "confidence",
+     "target.defects",
+     "countRef",
+     "sizeMode",
+     "sizeRef"
+    ],
+    "pickableColumns": [
+     {
+      "key": "ws-1|sheet-1|x",
+      "name": "x"
+     },
+     {
+      "key": "ws-1|sheet-1|z",
+      "name": "z"
+     },
+     {
+      "key": "ws-1|sheet-1|y",
+      "name": "y"
+     },
+     {
+      "key": "ws-1|sheet-1|defects",
+      "name": "defects"
+     },
+     {
+      "key": "ws-1|sheet-1|ok",
+      "name": "ok"
+     },
+     {
+      "key": "ws-1|sheet-1|after",
+      "name": "after"
+     }
+    ]
+   }
+  },
+  {
+   "name": "defects, constant size",
+   "moduleId": "attribute-capability",
+   "state": {
+    "_schema": {
+     "version": "1.0"
+    },
+    "kind": "defects",
+    "source": "columns",
+    "name": "",
+    "unitName": "",
+    "countRef": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "defects"
+    },
+    "sizeMode": "constant",
+    "sizeRef": null,
+    "constantSize": {
+     "defectives": null,
+     "defects": 2.5
+    },
+    "totals": {
+     "defectives": {
+      "count": null,
+      "units": null
+     },
+     "defects": {
+      "count": null,
+      "units": null
+     }
+    },
+    "target": {
+     "defectives": null,
+     "defects": null
+    },
+    "confidence": 95,
+    "controlChart": {},
+    "cumulativeChart": {},
+    "sizeChart": {},
+    "histogramChart": {},
+    "bayesView": false,
+    "bayesPrior": "uniform",
+    "bayesChart": {}
+   },
+   "results": {
+    "analysis": {
+     "result": {
+      "count": 116,
+      "units": 30,
+      "samples": 12,
+      "confidence": 95,
+      "rate": {
+       "value": 3.8666666666666667,
+       "lower": 3.1951014833804416,
+       "upper": 4.637698349276568
+      },
+      "ppm": {
+       "value": 979071.9866680083,
+       "lower": 959037.6318344497,
+       "upper": 990320.048124803
+      },
+      "yield": {
+       "value": 0.020928013331991645,
+       "lower": 0.009679951875196996,
+       "upper": 0.04096236816555028
+      },
+      "z": {
+       "value": -2.034948783412631,
+       "lower": -2.3385274433363037,
+       "upper": -1.7396258546360488
+      },
+      "sigmaLevelShifted": {
+       "value": -0.5349487834126312,
+       "lower": -0.8385274433363037,
+       "upper": -0.2396258546360488
+      }
+     },
+     "skipped": 0,
+     "stability": "unstable",
+     "signals": [
+      5
+     ],
+     "judgement": null,
+     "empty": false,
+     "hint": null
+    },
+    "points": [
+     {
+      "row": 1,
+      "count": 1,
+      "size": 2.5,
+      "rate": 0.4,
+      "ucl": 7.597618287902193,
+      "lcl": 0.13571504543114044,
+      "signal": false,
+      "cumulative": 0.4
+     },
+     {
+      "row": 2,
+      "count": 2,
+      "size": 2.5,
+      "rate": 0.8,
+      "ucl": 7.597618287902193,
+      "lcl": 0.13571504543114044,
+      "signal": false,
+      "cumulative": 0.6
+     },
+     {
+      "row": 3,
+      "count": 2,
+      "size": 2.5,
+      "rate": 0.8,
+      "ucl": 7.597618287902193,
+      "lcl": 0.13571504543114044,
+      "signal": false,
+      "cumulative": 0.6666666666666666
+     },
+     {
+      "row": 4,
+      "count": 4,
+      "size": 2.5,
+      "rate": 1.6,
+      "ucl": 7.597618287902193,
+      "lcl": 0.13571504543114044,
+      "signal": false,
+      "cumulative": 0.9
+     },
+     {
+      "row": 5,
+      "count": 58,
+      "size": 2.5,
+      "rate": 23.2,
+      "ucl": 7.597618287902193,
+      "lcl": 0.13571504543114044,
+      "signal": true,
+      "cumulative": 5.36
+     },
+     {
+      "row": 6,
+      "count": 3,
+      "size": 2.5,
+      "rate": 1.2,
+      "ucl": 7.597618287902193,
+      "lcl": 0.13571504543114044,
+      "signal": false,
+      "cumulative": 4.666666666666667
+     },
+     {
+      "row": 7,
+      "count": 6,
+      "size": 2.5,
+      "rate": 2.4,
+      "ucl": 7.597618287902193,
+      "lcl": 0.13571504543114044,
+      "signal": false,
+      "cumulative": 4.3428571428571425
+     },
+     {
+      "row": 8,
+      "count": 5,
+      "size": 2.5,
+      "rate": 2,
+      "ucl": 7.597618287902193,
+      "lcl": 0.13571504543114044,
+      "signal": false,
+      "cumulative": 4.05
+     },
+     {
+      "row": 9,
+      "count": 8,
+      "size": 2.5,
+      "rate": 3.2,
+      "ucl": 7.597618287902193,
+      "lcl": 0.13571504543114044,
+      "signal": false,
+      "cumulative": 3.9555555555555557
+     },
+     {
+      "row": 10,
+      "count": 7,
+      "size": 2.5,
+      "rate": 2.8,
+      "ucl": 7.597618287902193,
+      "lcl": 0.13571504543114044,
+      "signal": false,
+      "cumulative": 3.84
+     },
+     {
+      "row": 11,
+      "count": 11,
+      "size": 2.5,
+      "rate": 4.4,
+      "ucl": 7.597618287902193,
+      "lcl": 0.13571504543114044,
+      "signal": false,
+      "cumulative": 3.890909090909091
+     },
+     {
+      "row": 12,
+      "count": 9,
+      "size": 2.5,
+      "rate": 3.6,
+      "ucl": 7.597618287902193,
+      "lcl": 0.13571504543114044,
+      "signal": false,
+      "cumulative": 3.8666666666666667
+     }
+    ],
+    "bayes": {
+     "status": "off",
+     "prior": null,
+     "reference": null,
+     "level": null,
+     "mean": null,
+     "lower": null,
+     "upper": null,
+     "limit": null,
+     "yieldAtLeast": null,
+     "pMet": null,
+     "pMissed": null,
+     "priorA": null,
+     "priorB": null,
+     "a": null,
+     "b": null,
+     "priorsAgree": null,
+     "sensitivity": []
+    },
+    "activeParams": [
+     "kind",
+     "source",
+     "name",
+     "unitName",
+     "confidence",
+     "target.defects",
+     "countRef",
+     "sizeMode",
+     "constantSize.defects"
+    ],
+    "pickableColumns": [
+     {
+      "key": "ws-1|sheet-1|x",
+      "name": "x"
+     },
+     {
+      "key": "ws-1|sheet-1|z",
+      "name": "z"
+     },
+     {
+      "key": "ws-1|sheet-1|y",
+      "name": "y"
+     },
+     {
+      "key": "ws-1|sheet-1|defects",
+      "name": "defects"
+     },
+     {
+      "key": "ws-1|sheet-1|ok",
+      "name": "ok"
+     },
+     {
+      "key": "ws-1|sheet-1|after",
+      "name": "after"
+     }
+    ]
+   }
+  },
+  {
+   "name": "defectives, constant size, Bayes view",
+   "moduleId": "attribute-capability",
+   "state": {
+    "_schema": {
+     "version": "1.0"
+    },
+    "kind": "defectives",
+    "source": "columns",
+    "name": "",
+    "unitName": "",
+    "countRef": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "defects"
+    },
+    "sizeMode": "constant",
+    "sizeRef": null,
+    "constantSize": {
+     "defectives": 100,
+     "defects": null
+    },
+    "totals": {
+     "defectives": {
+      "count": null,
+      "units": null
+     },
+     "defects": {
+      "count": null,
+      "units": null
+     }
+    },
+    "target": {
+     "defectives": null,
+     "defects": null
+    },
+    "confidence": 95,
+    "controlChart": {},
+    "cumulativeChart": {},
+    "sizeChart": {},
+    "histogramChart": {},
+    "bayesView": true,
+    "bayesPrior": "uniform",
+    "bayesChart": {}
+   },
+   "results": {
+    "analysis": {
+     "result": {
+      "count": 116,
+      "units": 1200,
+      "samples": 12,
+      "confidence": 95,
+      "rate": {
+       "value": 0.09666666666666666,
+       "lower": 0.0805349828039175,
+       "upper": 0.1148049371860213
+      },
+      "ppm": {
+       "value": 96666.66666666667,
+       "lower": 80534.98280391749,
+       "upper": 114804.9371860213
+      },
+      "yield": {
+       "value": 0.9033333333333333,
+       "lower": 0.8851950628139786,
+       "upper": 0.9194650171960825
+      },
+      "z": {
+       "value": 1.3007812744389262,
+       "lower": 1.2013644125994312,
+       "upper": 1.4014820698901846
+      },
+      "sigmaLevelShifted": {
+       "value": 2.8007812744389264,
+       "lower": 2.701364412599431,
+       "upper": 2.901482069890185
+      }
+     },
+     "skipped": 0,
+     "stability": "unstable",
+     "signals": [
+      5
+     ],
+     "judgement": null,
+     "empty": false,
+     "hint": null
+    },
+    "points": [
+     {
+      "row": 1,
+      "count": 1,
+      "size": 100,
+      "rate": 0.01,
+      "ucl": 0.1853176677890454,
+      "lcl": 0.008015665544287912,
+      "signal": false,
+      "cumulative": 0.01
+     },
+     {
+      "row": 2,
+      "count": 2,
+      "size": 100,
+      "rate": 0.02,
+      "ucl": 0.1853176677890454,
+      "lcl": 0.008015665544287912,
+      "signal": false,
+      "cumulative": 0.015
+     },
+     {
+      "row": 3,
+      "count": 2,
+      "size": 100,
+      "rate": 0.02,
+      "ucl": 0.1853176677890454,
+      "lcl": 0.008015665544287912,
+      "signal": false,
+      "cumulative": 0.016666666666666666
+     },
+     {
+      "row": 4,
+      "count": 4,
+      "size": 100,
+      "rate": 0.04,
+      "ucl": 0.1853176677890454,
+      "lcl": 0.008015665544287912,
+      "signal": false,
+      "cumulative": 0.0225
+     },
+     {
+      "row": 5,
+      "count": 58,
+      "size": 100,
+      "rate": 0.58,
+      "ucl": 0.1853176677890454,
+      "lcl": 0.008015665544287912,
+      "signal": true,
+      "cumulative": 0.134
+     },
+     {
+      "row": 6,
+      "count": 3,
+      "size": 100,
+      "rate": 0.03,
+      "ucl": 0.1853176677890454,
+      "lcl": 0.008015665544287912,
+      "signal": false,
+      "cumulative": 0.11666666666666667
+     },
+     {
+      "row": 7,
+      "count": 6,
+      "size": 100,
+      "rate": 0.06,
+      "ucl": 0.1853176677890454,
+      "lcl": 0.008015665544287912,
+      "signal": false,
+      "cumulative": 0.10857142857142857
+     },
+     {
+      "row": 8,
+      "count": 5,
+      "size": 100,
+      "rate": 0.05,
+      "ucl": 0.1853176677890454,
+      "lcl": 0.008015665544287912,
+      "signal": false,
+      "cumulative": 0.10125
+     },
+     {
+      "row": 9,
+      "count": 8,
+      "size": 100,
+      "rate": 0.08,
+      "ucl": 0.1853176677890454,
+      "lcl": 0.008015665544287912,
+      "signal": false,
+      "cumulative": 0.09888888888888889
+     },
+     {
+      "row": 10,
+      "count": 7,
+      "size": 100,
+      "rate": 0.07,
+      "ucl": 0.1853176677890454,
+      "lcl": 0.008015665544287912,
+      "signal": false,
+      "cumulative": 0.096
+     },
+     {
+      "row": 11,
+      "count": 11,
+      "size": 100,
+      "rate": 0.11,
+      "ucl": 0.1853176677890454,
+      "lcl": 0.008015665544287912,
+      "signal": false,
+      "cumulative": 0.09727272727272727
+     },
+     {
+      "row": 12,
+      "count": 9,
+      "size": 100,
+      "rate": 0.09,
+      "ucl": 0.1853176677890454,
+      "lcl": 0.008015665544287912,
+      "signal": false,
+      "cumulative": 0.09666666666666666
+     }
+    ],
+    "bayes": {
+     "status": "ok",
+     "prior": "uniform",
+     "reference": null,
+     "level": 0.95,
+     "mean": 0.0973377703826955,
+     "lower": 0.08123388923573496,
+     "upper": 0.11471031002756238,
+     "limit": 0.1117664428100007,
+     "yieldAtLeast": 0.8882335571899993,
+     "pMet": null,
+     "pMissed": null,
+     "priorA": 1,
+     "priorB": 1,
+     "a": 117,
+     "b": 1085,
+     "priorsAgree": null,
+     "sensitivity": [
+      {
+       "prior": "uniform",
+       "priorA": 1,
+       "priorB": 1,
+       "mean": 0.0973377703826955,
+       "lower": 0.08123388923573496,
+       "upper": 0.11471031002756238,
+       "limit": 0.1117664428100007,
+       "pMet": null
+      },
+      {
+       "prior": "jeffreys",
+       "priorA": 0.5,
+       "priorB": 0.5,
+       "mean": 0.09700249791840133,
+       "lower": 0.08091852287566995,
+       "upper": 0.11435724189659568,
+       "limit": 0.1114159710250715,
+       "pMet": null
+      }
+     ]
+    },
+    "activeParams": [
+     "kind",
+     "source",
+     "name",
+     "unitName",
+     "confidence",
+     "target.defectives",
+     "countRef",
+     "sizeMode",
+     "constantSize.defectives",
+     "bayesView",
+     "bayesPrior"
+    ],
+    "pickableColumns": [
+     {
+      "key": "ws-1|sheet-1|x",
+      "name": "x"
+     },
+     {
+      "key": "ws-1|sheet-1|z",
+      "name": "z"
+     },
+     {
+      "key": "ws-1|sheet-1|y",
+      "name": "y"
+     },
+     {
+      "key": "ws-1|sheet-1|defects",
+      "name": "defects"
+     },
+     {
+      "key": "ws-1|sheet-1|ok",
+      "name": "ok"
+     },
+     {
+      "key": "ws-1|sheet-1|after",
+      "name": "after"
+     }
+    ]
+   }
+  },
+  {
+   "name": "nested",
+   "moduleId": "multi-vari",
+   "state": {
+    "_schema": {
+     "version": "1.0"
+    },
+    "measurement": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "y"
+    },
+    "factors": [
+     {
+      "id": "f1",
+      "ref": {
+       "instanceId": "ws-1",
+       "sheetId": "sheet-1",
+       "columnId": "line"
+      }
+     },
+     {
+      "id": "f2",
+      "ref": {
+       "instanceId": "ws-1",
+       "sheetId": "sheet-1",
+       "columnId": "shift"
+      }
+     }
+    ],
+    "modelForm": "nested",
+    "estimator": "anova",
+    "showPoints": true,
+    "connectMeans": true,
+    "showGroupMean": true,
+    "showRefLine": true,
+    "logY": false,
+    "exampleWorksheetId": null,
+    "stripEdits": {}
+   },
+   "results": {
+    "analysis": {
+     "result": {
+      "strips": [
+       {
+        "idx": 0,
+        "rowLevel": "",
+        "panels": [
+         {
+          "panelLevel": "",
+          "groups": [
+           {
+            "level": "A",
+            "mean": 11.449999999999998,
+            "series": [
+             {
+              "level": "early",
+              "values": [
+               2.1,
+               9.7
+              ],
+              "mean": 5.8999999999999995
+             },
+             {
+              "level": "late",
+              "values": [
+               5.8,
+               13.6,
+               17.7,
+               19.8
+              ],
+              "mean": 14.224999999999998
+             }
+            ]
+           },
+           {
+            "level": "B",
+            "mean": 12.499999999999998,
+            "series": [
+             {
+              "level": "early",
+              "values": [
+               4.3,
+               16.4,
+               20.9
+              ],
+              "mean": 13.866666666666665
+             },
+             {
+              "level": "late",
+              "values": [
+               8.4,
+               12.5
+              ],
+              "mean": 10.45
+             }
+            ]
+           },
+           {
+            "level": "Total",
+            "mean": 131.2,
+            "series": [
+             {
+              "level": "early",
+              "values": [
+               131.2
+              ],
+              "mean": 131.2
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "seriesLevels": [
+       "early",
+       "late"
+      ],
+      "factorNames": [
+       "line",
+       "shift"
+      ],
+      "grandMean": 21.866666666666664,
+      "n": 12,
+      "droppedRows": 0,
+      "warnings": [
+       "unbalanced",
+       "emptyCells"
+      ],
+      "yMin": 2.1,
+      "yMax": 131.2,
+      "balanced": false,
+      "panelCount": 1,
+      "limits": [],
+      "renderable": true,
+      "vc": {
+       "modelForm": "nested",
+       "estimator": "anova",
+       "balanced": false,
+       "n": 12,
+       "terms": [
+        {
+         "id": "A",
+         "label": "line",
+         "df": 2,
+         "ss": 13043.491666666669,
+         "ms": 6521.745833333334,
+         "variance": 1893.8148343801574,
+         "sd": 43.51798288501154,
+         "percent": 97.5845986801313,
+         "clamped": false
+        },
+        {
+         "id": "B(A)",
+         "label": "shift (in line)",
+         "df": 2,
+         "ss": 106.4158333333333,
+         "ms": 53.20791666666665,
+         "variance": 4.129863721804654,
+         "sd": 2.0322066139555433,
+         "percent": 0.21280385314324854,
+         "clamped": false
+        },
+        {
+         "id": "Error",
+         "label": "Error",
+         "df": 7,
+         "ss": 299.219166666664,
+         "ms": 42.74559523809486,
+         "variance": 42.74559523809486,
+         "sd": 6.538011566072276,
+         "percent": 2.202597466725453,
+         "clamped": false
+        }
+       ],
+       "totalVariance": 1940.690293340057,
+       "converged": null,
+       "iterations": null,
+       "warnings": [
+        "unbalanced"
+       ]
+      }
+     },
+     "error": null
+    }
+   }
+  },
+  {
+   "name": "crossed",
+   "moduleId": "multi-vari",
+   "state": {
+    "_schema": {
+     "version": "1.0"
+    },
+    "measurement": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "y"
+    },
+    "factors": [
+     {
+      "id": "f1",
+      "ref": {
+       "instanceId": "ws-1",
+       "sheetId": "sheet-1",
+       "columnId": "shift"
+      }
+     },
+     {
+      "id": "f2",
+      "ref": {
+       "instanceId": "ws-1",
+       "sheetId": "sheet-1",
+       "columnId": "ok"
+      }
+     }
+    ],
+    "modelForm": "crossed",
+    "estimator": "anova",
+    "showPoints": true,
+    "connectMeans": true,
+    "showGroupMean": true,
+    "showRefLine": true,
+    "logY": false,
+    "exampleWorksheetId": null,
+    "stripEdits": {}
+   },
+   "results": {
+    "analysis": {
+     "result": {
+      "strips": [
+       {
+        "idx": 0,
+        "rowLevel": "",
+        "panels": [
+         {
+          "panelLevel": "",
+          "groups": [
+           {
+            "level": "early",
+            "mean": 30.766666666666666,
+            "series": [
+             {
+              "level": "0",
+              "values": [
+               2.1,
+               4.3,
+               9.7
+              ],
+              "mean": 5.366666666666667
+             },
+             {
+              "level": "1",
+              "values": [
+               131.2,
+               16.4,
+               20.9
+              ],
+              "mean": 56.166666666666664
+             }
+            ]
+           },
+           {
+            "level": "late",
+            "mean": 12.966666666666667,
+            "series": [
+             {
+              "level": "0",
+              "values": [
+               8.4,
+               13.6
+              ],
+              "mean": 11
+             },
+             {
+              "level": "1",
+              "values": [
+               5.8,
+               12.5,
+               17.7,
+               19.8
+              ],
+              "mean": 13.95
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "seriesLevels": [
+       "0",
+       "1"
+      ],
+      "factorNames": [
+       "shift",
+       "ok"
+      ],
+      "grandMean": 21.866666666666664,
+      "n": 12,
+      "droppedRows": 0,
+      "warnings": [
+       "unbalanced",
+       "negativeComponent"
+      ],
+      "yMin": 2.1,
+      "yMax": 131.2,
+      "balanced": false,
+      "panelCount": 1,
+      "limits": [],
+      "renderable": true,
+      "vc": {
+       "modelForm": "crossed",
+       "estimator": "anova",
+       "balanced": false,
+       "n": 12,
+       "terms": [
+        {
+         "id": "A",
+         "label": "shift",
+         "df": 1,
+         "ss": 950.5200000000004,
+         "ms": 950.5200000000004,
+         "variance": 0,
+         "sd": 0,
+         "percent": 0,
+         "clamped": true
+        },
+        {
+         "id": "B",
+         "label": "ok",
+         "df": 1,
+         "ss": 2266.359215686273,
+         "ms": 2266.359215686273,
+         "variance": 114.07246987336582,
+         "sd": 10.680471425614407,
+         "percent": 8.253895113752856,
+         "clamped": false
+        },
+        {
+         "id": "A*B",
+         "label": "shift × ok",
+         "df": 1,
+         "ss": 1616.2041176470584,
+         "ms": 1616.2041176470584,
+         "variance": 190.9662065972222,
+         "sd": 13.81905230459825,
+         "percent": 13.817663817348036,
+         "clamped": false
+        },
+        {
+         "id": "Error",
+         "label": "Error",
+         "df": 8,
+         "ss": 8616.043333333333,
+         "ms": 1077.0054166666666,
+         "variance": 1077.0054166666666,
+         "sd": 32.817760689399066,
+         "percent": 77.92844106889912,
+         "clamped": false
+        }
+       ],
+       "totalVariance": 1382.0440931372545,
+       "converged": null,
+       "iterations": null,
+       "warnings": [
+        "unbalanced",
+        "negativeComponent"
+       ]
+      }
+     },
+     "error": null
+    }
+   }
+  },
+  {
+   "name": "nested, REML",
+   "moduleId": "multi-vari",
+   "state": {
+    "_schema": {
+     "version": "1.0"
+    },
+    "measurement": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "y"
+    },
+    "factors": [
+     {
+      "id": "f1",
+      "ref": {
+       "instanceId": "ws-1",
+       "sheetId": "sheet-1",
+       "columnId": "shift"
+      }
+     },
+     {
+      "id": "f2",
+      "ref": {
+       "instanceId": "ws-1",
+       "sheetId": "sheet-1",
+       "columnId": "line"
+      }
+     }
+    ],
+    "modelForm": "nested",
+    "estimator": "reml",
+    "showPoints": true,
+    "connectMeans": true,
+    "showGroupMean": true,
+    "showRefLine": true,
+    "logY": false,
+    "exampleWorksheetId": null,
+    "stripEdits": {}
+   },
+   "results": {
+    "analysis": {
+     "result": {
+      "strips": [
+       {
+        "idx": 0,
+        "rowLevel": "",
+        "panels": [
+         {
+          "panelLevel": "",
+          "groups": [
+           {
+            "level": "early",
+            "mean": 30.766666666666666,
+            "series": [
+             {
+              "level": "A",
+              "values": [
+               2.1,
+               9.7
+              ],
+              "mean": 5.8999999999999995
+             },
+             {
+              "level": "B",
+              "values": [
+               4.3,
+               16.4,
+               20.9
+              ],
+              "mean": 13.866666666666665
+             },
+             {
+              "level": "Total",
+              "values": [
+               131.2
+              ],
+              "mean": 131.2
+             }
+            ]
+           },
+           {
+            "level": "late",
+            "mean": 12.966666666666667,
+            "series": [
+             {
+              "level": "A",
+              "values": [
+               5.8,
+               13.6,
+               17.7,
+               19.8
+              ],
+              "mean": 14.224999999999998
+             },
+             {
+              "level": "B",
+              "values": [
+               8.4,
+               12.5
+              ],
+              "mean": 10.45
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "seriesLevels": [
+       "A",
+       "B",
+       "Total"
+      ],
+      "factorNames": [
+       "shift",
+       "line"
+      ],
+      "grandMean": 21.866666666666664,
+      "n": 12,
+      "droppedRows": 0,
+      "warnings": [
+       "unbalanced",
+       "emptyCells"
+      ],
+      "yMin": 2.1,
+      "yMax": 131.2,
+      "balanced": false,
+      "panelCount": 1,
+      "limits": [],
+      "renderable": true,
+      "vc": {
+       "modelForm": "nested",
+       "estimator": "reml",
+       "balanced": false,
+       "n": 12,
+       "terms": [
+        {
+         "id": "A",
+         "label": "shift",
+         "df": null,
+         "ss": null,
+         "ms": null,
+         "variance": 0,
+         "sd": 0,
+         "percent": 0,
+         "clamped": false
+        },
+        {
+         "id": "B(A)",
+         "label": "line (in shift)",
+         "df": null,
+         "ss": null,
+         "ms": null,
+         "variance": 2841.874757400362,
+         "sd": 53.309237073891445,
+         "percent": 98.51356237473827,
+         "clamped": false
+        },
+        {
+         "id": "Error",
+         "label": "Error",
+         "df": null,
+         "ss": null,
+         "ms": null,
+         "variance": 42.88008131928685,
+         "sd": 6.548288426702572,
+         "percent": 1.486437625261718,
+         "clamped": false
+        }
+       ],
+       "totalVariance": 2884.754838719649,
+       "converged": true,
+       "iterations": 9,
+       "warnings": [
+        "unbalanced"
+       ]
+      }
+     },
+     "error": null
+    }
+   }
+  },
+  {
+   "name": "measured points",
+   "moduleId": "contour-plot",
+   "state": {
+    "_schema": {
+     "version": "1.2"
+    },
+    "modelType": "quadratic",
+    "b": [
+     50,
+     8,
+     5,
+     -3,
+     -2,
+     1.5
+    ],
+    "customFormula": "50 + 8*x + 5*y - 3*x*x - 2*y*y + 1.5*x*y",
+    "xLabel": "",
+    "yLabel": "",
+    "zLabel": "",
+    "xMin": -3,
+    "xMax": 3,
+    "yMin": -3,
+    "yMax": 3,
+    "goal": "max",
+    "datasets": [
+     {
+      "x": {
+       "instanceId": "ws-1",
+       "sheetId": "sheet-1",
+       "columnId": "x"
+      },
+      "y": {
+       "instanceId": "ws-1",
+       "sheetId": "sheet-1",
+       "columnId": "z"
+      },
+      "z": {
+       "instanceId": "ws-1",
+       "sheetId": "sheet-1",
+       "columnId": "y"
+      }
+     }
+    ],
+    "chartEdits": {},
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "formulaError": null,
+    "activeParams": [
+     "modelType",
+     "b",
+     "xLabel",
+     "yLabel",
+     "zLabel",
+     "xMin",
+     "xMax",
+     "yMin",
+     "yMax",
+     "goal",
+     "datasets"
+    ],
+    "surface": {
+     "zMin": -20.5,
+     "zMax": 62.08953168044078,
+     "range": 82.58953168044079,
+     "optimum": {
+      "x": 1.787878787878788,
+      "y": 1.9090909090909092,
+      "z": 62.08953168044078
+     }
+    },
+    "dataPoints": [
+     {
+      "x": 1,
+      "y": 4,
+      "z": 2.1
+     },
+     {
+      "x": 2,
+      "y": 9,
+      "z": 4.3
+     },
+     {
+      "x": 3,
+      "y": 2,
+      "z": 5.8
+     },
+     {
+      "x": 4,
+      "y": 7,
+      "z": 8.4
+     },
+     {
+      "x": 66,
+      "y": 60,
+      "z": 131.2
+     },
+     {
+      "x": 5,
+      "y": 5,
+      "z": 9.7
+     },
+     {
+      "x": 6,
+      "y": 8,
+      "z": 12.5
+     },
+     {
+      "x": 7,
+      "y": 1,
+      "z": 13.6
+     },
+     {
+      "x": 8,
+      "y": 6,
+      "z": 16.4
+     },
+     {
+      "x": 9,
+      "y": 3,
+      "z": 17.7
+     },
+     {
+      "x": 10,
+      "y": 10,
+      "z": 20.9
+     },
+     {
+      "x": 11,
+      "y": 5,
+      "z": 19.8
+     }
+    ]
+   }
+  },
+  {
+   "name": "continuous",
+   "moduleId": "distribution-fit",
+   "state": {
+    "_schema": {
+     "version": "1.0"
+    },
+    "columnRef": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "y"
+    },
+    "dataType": "continuous",
+    "trials": null,
+    "chart": {},
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "result": {
+     "stats": {
+      "n": 12,
+      "mean": 21.866666666666664,
+      "stdDev": 34.966382123232,
+      "median": 13.05,
+      "skewness": 3.2758718209011306,
+      "kurtosis": 11.069525842212753,
+      "min": 2.1,
+      "max": 131.2
+     },
+     "results": [
+      {
+       "name": "Log-Normal",
+       "type": "cont",
+       "params": {
+        "μ_log": 2.5056305217484427,
+        "σ_log": 1.0150025288804947
+       },
+       "ks": {
+        "D": 0.21603296006022277,
+        "p": 0.12618957825176136
+       },
+       "score": 0.12618957825176136
+      },
+      {
+       "name": "Exponential",
+       "type": "cont",
+       "params": {
+        "λ": 0.04573170731707318
+       },
+       "ks": {
+        "D": 0.30117389806831196,
+        "p": 0.04520671970660872
+       },
+       "score": 0.04520671970660872
+      },
+      {
+       "name": "Weibull",
+       "type": "cont",
+       "params": {
+        "k": 0.902074319844234,
+        "λ": 20.492669738282757
+       },
+       "ks": {
+        "D": 0.2780149200241394,
+        "p": 0.0098218850170822
+       },
+       "score": 0.0098218850170822
+      },
+      {
+       "name": "Gamma",
+       "type": "cont",
+       "params": {
+        "α": 0.9967288408443773,
+        "β": 0.045582111623980674
+       },
+       "ks": {
+        "D": 0.30093314312950215,
+        "p": 0.007668927690345051
+       },
+       "score": 0.007668927690345051
+      },
+      {
+       "name": "Normal",
+       "type": "cont",
+       "params": {
+        "μ": 21.866666666666664,
+        "σ": 34.966382123232
+       },
+       "ks": {
+        "D": 0.42769431184698187,
+        "p": 0.000001891368970822506
+       },
+       "score": 0.000001891368970822506
+      }
+     ],
+     "normalityTests": [
+      {
+       "W": 0.49518971800432,
+       "p": 0.000016285425801312365,
+       "name": "Shapiro-Wilk"
+      },
+      {
+       "A2": 2.562349939480052,
+       "p": 5.944339002838691e-7,
+       "name": "Anderson-Darling"
+      },
+      {
+       "JB": 37.41903820698184,
+       "p": 7.491332887354929e-9,
+       "skewness": 2.8512804389689634,
+       "exKurtosis": 6.505295984609424,
+       "name": "Jarque-Bera"
+      },
+      {
+       "K2": null,
+       "p": null,
+       "skewZ": null,
+       "kurtZ": null,
+       "name": "D'Agostino-Pearson",
+       "tooSmall": true
+      }
+     ],
+     "_dataType": "continuous"
+    },
+    "activeParams": [
+     "dataType"
+    ],
+    "activeColumnSlots": [
+     "columnRef"
+    ]
+   }
+  },
+  {
+   "name": "discrete",
+   "moduleId": "distribution-fit",
+   "state": {
+    "_schema": {
+     "version": "1.0"
+    },
+    "columnRef": {
+     "instanceId": "ws-1",
+     "sheetId": "sheet-1",
+     "columnId": "defects"
+    },
+    "dataType": "discrete",
+    "trials": null,
+    "chart": {},
+    "exampleWorksheetId": null
+   },
+   "results": {
+    "result": {
+     "stats": {
+      "n": 12,
+      "mean": 9.666666666666666,
+      "stdDev": 15.529053903941321,
+      "median": 5.5,
+      "skewness": 3.225053565449928,
+      "kurtosis": 10.798320353759724,
+      "min": 1,
+      "max": 58
+     },
+     "results": [
+      {
+       "name": "Poisson",
+       "type": "disc",
+       "params": {
+        "λ": 9.666666666666666
+       },
+       "chi2": {
+        "chi2": 18.172575611809062,
+        "df": 6,
+        "p": 0.005815086408563097
+       },
+       "score": 0.005815086408563097
+      },
+      {
+       "name": "Binomial",
+       "type": "disc",
+       "params": {},
+       "chi2": {
+        "chi2": null,
+        "df": null,
+        "p": null
+       },
+       "score": null
+      }
+     ],
+     "normalityTests": [
+      {
+       "W": 0.5144290256319979,
+       "p": 0.000022615584624422382,
+       "name": "Shapiro-Wilk"
+      },
+      {
+       "A2": 2.410121520561967,
+       "p": 0.000001492507246954791,
+       "name": "Anderson-Darling"
+      },
+      {
+       "JB": 35.82267050045485,
+       "p": 1.664201609852256e-8,
+       "skewness": 2.807048825025447,
+       "exKurtosis": 6.334607215652975,
+       "name": "Jarque-Bera"
+      },
+      {
+       "K2": null,
+       "p": null,
+       "skewZ": null,
+       "kurtZ": null,
+       "name": "D'Agostino-Pearson",
+       "tooSmall": true
+      }
+     ],
+     "_dataType": "discrete"
+    },
+    "activeParams": [
+     "dataType",
+     "trials"
+    ],
+    "activeColumnSlots": [
+     "columnRef"
+    ]
+   }
+  }
+ ]
+}

@@ -4,10 +4,17 @@
   "description": "Normales Wahrscheinlichkeitsnetz zur Prüfung auf Normalverteilung, mit optionaler Gruppierung",
   "whenToUse": "Prüfen, ob eine oder mehrere numerische Spalten einer Verteilung folgen: Punkte auf der Geraden bedeuten eine gute Anpassung.",
   "sectionData": "Datenquelle",
+  "sectionOptions": "Optionen",
+  "confLevel": "Konfidenzniveau (%)",
+  "confLevelInvalid": "Kein Intervall: Das Konfidenzniveau muss unter 100 % liegen.",
+  "showStats": "Statistiktabelle",
   "placeholderText": "Wählen Sie mindestens eine numerische Spalte aus, um das Wahrscheinlichkeitsnetz zu erstellen. Optional eine Gruppierungs-Spalte hinzufügen, um mehrere Gruppen im selben Plot zu vergleichen.",
   "chartTitle": "Wahrscheinlichkeitsnetz – {col}",
   "xLabel": "Messwert",
   "yLabel": "Wahrscheinlichkeit",
   "errNoGroupLevels": "Nicht gezeichnet, weil die Gruppierungsspalte keine gültigen Werte enthält: {names}",
-  "errTooFew": "Nicht gezeichnet, weil weniger als 2 Werte: {names}"
+  "errTooFew": "Nicht gezeichnet, weil weniger als 2 Werte: {names}",
+  "includeTotals": "Summenzeile mitrechnen",
+  "totalsIncluded": "Die Summenzeile der verknüpften Tabelle zählt hier wie ein Messwert mit. Ohne sie ändern sich Diagramm und Kennzahlen.",
+  "totalsLeftOut": "Die Summenzeile der verknüpften Tabelle ist nicht mitgerechnet."
 }

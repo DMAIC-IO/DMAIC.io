@@ -1,7 +1,7 @@
 /**
  * D.Mike — Arbeitsblatt vorladen (worksheet-preload.js)
  *
- * Der Leser `Source` (`ctx.source`, `derived`, `worksheet-columns`) liest über
+ * Der Leser `Source` (`ctx.source`, `derived`, `readWorksheet`) liest über
  * `readSync`. Das liefert `not_loaded`, solange der Code des Moduls
  * `worksheet` nicht geladen ist, also auch dann, wenn ein Projekt
  * Arbeitsblätter hat, aber keines eingehängt wurde (Histogramm direkt nach
@@ -16,12 +16,12 @@
  * rechnet. War das
  * Modul schon geladen, geschieht nichts.
  *
- * `app.js` startet das direkt nach `registerWorksheetReader`, vor dem ersten
- * Mount (nicht über `startupTasks`): so ist das Fenster, in dem die Fassade
- * `not_loaded` liest, so kurz wie möglich. Das Laden blockiert den Start
+ * `app.js` startet das direkt nach `registerReader`, vor dem ersten
+ * Mount (nicht über `startupTasks`): so ist das Fenster, in dem das Lesen
+ * `not_loaded` meldet, so kurz wie möglich. Das Laden blockiert den Start
  * nicht (`run` wartet nicht): die Startaufgaben, etwa der E2E-Griff, kämen
- * sonst erst nach dem Laden des Arbeitsblatt-Codes. Bis dahin liefert die
- * Fassade `null`, und `worksheetsReadable` ist `false` — wer aus einem leeren
+ * sonst erst nach dem Laden des Arbeitsblatt-Codes. Bis dahin liefert das
+ * Lesen `null`, und `worksheetsReadable` ist `false` — wer aus einem leeren
  * Ergebnis schreibt (`ColumnPicker.refresh`), wartet darauf. Der `bump`
  * danach lässt jeden Leser neu rechnen. Scheitert das Laden, versucht es der
  * nächste Auslöser erneut. `uniqueSheetName` sieht die Blattnamen ab dem

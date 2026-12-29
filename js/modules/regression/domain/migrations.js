@@ -1,6 +1,7 @@
 /**
  * D.Mike — Regression: Migrationen. Rein.
  */
+import { keepIncludedTotals } from '../../../core/include-totals.js';
 import { noticeBasis } from './columns.js';
 
 const REG_TYPES = ['polynomial', 'exponential', 'logarithmic', 'power'];
@@ -174,6 +175,7 @@ const fraction = (v) => (typeof v === 'number' && Number.isFinite(v) && v > 0 &&
 export function from0(json) {
   /** @type {Record<string, any>} */
   const out = {};
+  if (typeof json.includeTotals === 'boolean') out.includeTotals = json.includeTotals;
   out.colRefs = Array.isArray(json.colRefs) ? json.colRefs.map(refOrNull).filter(Boolean) : [];
   out.yRef = refFromKey(json.yKey);
   out.regType = REG_TYPES.includes(json.regType) ? json.regType : 'polynomial';
@@ -207,3 +209,11 @@ export function from0(json) {
   out.exampleWorksheetId = textOrNull(json.exampleWorksheetId);
   return out;
 }
+
+/**
+ * '1.0→1.1': `includeTotals` is new; an analysis with a chosen column goes on
+ * counting the total rows of linked tables, so its results stay.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export const from1_0 = (json) => keepIncludedTotals(json, [...(json.colRefs ?? []), json.yRef, json.wholePlotRef, json.blockRef]);

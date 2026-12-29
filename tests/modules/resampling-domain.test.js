@@ -166,6 +166,6 @@ suite('resampling: Model — derived', () => {
   });
 
   test('nur validation und decision sind Ableitungen', () => {
-    assertDeepEqual(Object.keys(evaluateDerived(new State(), data)), ['validation', 'decision']);
+    assertDeepEqual(Object.keys(evaluateDerived(new State(), data)), ['totalRows', 'validation', 'decision']);
   });
 });

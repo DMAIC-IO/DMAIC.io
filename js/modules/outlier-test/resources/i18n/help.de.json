@@ -42,6 +42,11 @@
           "type": "definition",
           "term": "Z-Score und Modified Z-Score",
           "content": "Z = (xᵢ − x̄)/s, Schwelle typisch 3. Achtung: Mittelwert und Standardabweichung werden selbst durch Ausreißer verzerrt („Maskierung\"). Der Modified Z-Score (Iglewicz & Hoaglin 1993) nutzt Median und MAD und ist robuster — Schwelle typisch 3,5."
+        },
+        {
+          "type": "definition",
+          "term": "Summenzeile einer verknüpften Tabelle",
+          "content": "Stammen die Spalten aus einer verknüpften Tabelle mit Summenzeile, rechnet eine neue Auswertung ohne die Summe: Sie ist kein Messwert. Auswertungen, die es vor dieser Einstellung schon gab, rechnen weiter mit ihr, damit ihre Ergebnisse gleich bleiben. Über dem Ergebnis steht ein Hinweis, und „Summenzeile mitrechnen“ schaltet um. Bei älteren Verknüpfungen erkennt die App die Summenzeile erst, wenn sie die Quelle gelesen hat; gibt es die Quelle nicht mehr, zählt die Summe ohne Hinweis mit."
         }
       ]
     },

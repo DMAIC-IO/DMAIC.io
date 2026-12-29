@@ -24,6 +24,7 @@
   "test_cases": [
     {
       "id": "imr-stable",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package qcc 2.7, qcc(type = xbar.one, xbar, R); Rspc 1.2.2 EvaluateRules; stats lm: cl, ucl, lcl, sigma, secondary_cl, secondary_ucl, secondary_lcl, drift, violations", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "I-MR, 50 stabile Werte (seed=2, µ=10, σ=0.5), kein Trend, Grenzen aus Basis (k=20). Erwartet: stable.",
       "inputs": {
@@ -230,6 +231,7 @@
     },
     {
       "id": "imr-drift",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package qcc 2.7, qcc(type = xbar.one, xbar, R); Rspc 1.2.2 EvaluateRules; stats lm: cl, ucl, lcl, sigma, secondary_cl, secondary_ucl, secondary_lcl, drift, violations", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "I-MR, 50 Werte mit linearer Drift +0.02/Punkt (seed=2 Basis). Nur Regel 1 aktiv, um das Drift-Signal isoliert zu prüfen. Erwartet: unstable, driver=drift.",
       "inputs": {
@@ -439,6 +441,7 @@
     },
     {
       "id": "imr-outlier-rule1",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package qcc 2.7, qcc(type = xbar.one, xbar, R); Rspc 1.2.2 EvaluateRules; stats lm: cl, ucl, lcl, sigma, secondary_cl, secondary_ucl, secondary_lcl, drift, violations", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "I-MR, 50 Werte (seed=2 Basis), 4σ-Ausreißer bei Index 25 außerhalb der Basis (k=20). Nur Regel 1 aktiv. Erwartet: marginal, Regel 1 an Index 25.",
       "inputs": {

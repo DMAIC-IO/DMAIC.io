@@ -40,6 +40,9 @@
   "xLabelDefault": "Faktor X",
   "yLabelDefault": "Faktor Y",
   "zLabelDefault": "Antwort Z",
+  "includeTotals": "Summenzeile mitrechnen",
+  "totalsIncluded": "Die Summenzeile der verknüpften Tabelle zählt hier als Messpunkt mit.",
+  "totalsLeftOut": "Die Summenzeile der verknüpften Tabelle ist kein Messpunkt und fehlt im Diagramm.",
   "invariants": {
     "coefficientCount": "Es gibt genau sechs Koeffizienten b0 bis b5.",
     "axisOrder": "X min muss kleiner als X max sein, Y min kleiner als Y max."

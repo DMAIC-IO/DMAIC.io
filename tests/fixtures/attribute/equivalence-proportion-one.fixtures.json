@@ -24,6 +24,7 @@
   "test_cases": [
     {
       "id": "eq1_standard_equivalent",
+      "evidence": { "kind": "scipy", "source": "statsmodels binom_tost; statsmodels 0.14.6: pValue, pLower, pUpper", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "48 of 1000 against p0 0.05 with limits +-0.02; statsmodels.stats.proportion.binom_tost(48, 1000, 0.03, 0.07)[0] for pValue; equivalent",
       "reference": "statsmodels 0.14.6 / SciPy 1.18",
@@ -47,6 +48,7 @@
     },
     {
       "id": "eq1_standard_not",
+      "evidence": { "kind": "scipy", "source": "statsmodels binom_tost; statsmodels 0.14.6: pValue, pLower, pUpper", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "3 of 200 against p0 0.0151 with asymmetric limits -0.015/+0.0149 (absolute 0.0001 to 0.03); statsmodels binom_tost(3, 200, 0.0001, 0.03)[0] for pValue; not equivalent",
       "reference": "statsmodels 0.14.6 / SciPy 1.18",
@@ -116,6 +118,7 @@
     },
     {
       "id": "eq1_stress_large",
+      "evidence": { "kind": "scipy", "source": "statsmodels binom_tost; statsmodels 0.14.6: pValue, pLower, pUpper", "retrieved_at": "2026-12-23" },
       "tier": "stress",
       "tolerance_override": "stress_large_counts",
       "description": "Large counts (5000 of 100000)",

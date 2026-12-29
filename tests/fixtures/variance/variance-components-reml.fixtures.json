@@ -26,6 +26,7 @@
   "test_cases": [
     {
       "id": "nested-unbalanced-reml",
+      "evidence": { "kind": "scipy", "source": "statsmodels MixedLM(reml=True); statsmodels 0.14.6: terms, error", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Nested two-factor design, unbalanced at both levels, REML estimator",
       "inputs": {
@@ -123,6 +124,7 @@
     },
     {
       "id": "crossed-unbalanced-two-factor-reml",
+      "evidence": { "kind": "scipy", "source": "statsmodels MixedLM(reml=True); statsmodels 0.14.6: terms, error", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Crossed two-factor design with three cells removed, REML estimator",
       "inputs": {
@@ -209,6 +211,7 @@
     },
     {
       "id": "crossed-balanced-reml",
+      "evidence": { "kind": "scipy", "source": "statsmodels MixedLM(reml=True); statsmodels 0.14.6: terms, error", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Crossed two-factor design, fully balanced (3 x 2 x 3 replicates), REML estimator",
       "inputs": {

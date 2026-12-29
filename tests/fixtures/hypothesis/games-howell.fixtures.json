@@ -24,6 +24,7 @@
   "test_cases": [
     {
       "id": "balanced_equal_var",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.tukey_hsd(equal_var=False); scipy 1.18.0: comparisons", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "k=3, n=10 each, equal SD 2",
       "reference": "Games & Howell (1976) formulas with scipy.stats.studentized_range; checked in test_anova.py against the k=2 identity (Q(2,v)=sqrt2|T_v|, equals the Welch t-test) and the PlantGrowth adjusted p-values printed at https://metricgate.com/docs/games-howell-test/ (0.0237, 0.1129, 0.4746; a documentation page, not a textbook table)",
@@ -115,6 +116,7 @@
     },
     {
       "id": "unbalanced_equal_var",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.tukey_hsd(equal_var=False); scipy 1.18.0: comparisons", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "k=4, n=6/9/12/8, equal SD 1.5",
       "reference": "Games & Howell (1976) formulas with scipy.stats.studentized_range; checked in test_anova.py against the k=2 identity (Q(2,v)=sqrt2|T_v|, equals the Welch t-test) and the PlantGrowth adjusted p-values printed at https://metricgate.com/docs/games-howell-test/ (0.0237, 0.1129, 0.4746; a documentation page, not a textbook table)",
@@ -252,6 +254,7 @@
     },
     {
       "id": "unequal_var",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.tukey_hsd(equal_var=False); scipy 1.18.0: comparisons", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "k=3, n=8/12/10, SD 1/2/4 (ratio 4)",
       "reference": "Games & Howell (1976) formulas with scipy.stats.studentized_range; checked in test_anova.py against the k=2 identity (Q(2,v)=sqrt2|T_v|, equals the Welch t-test) and the PlantGrowth adjusted p-values printed at https://metricgate.com/docs/games-howell-test/ (0.0237, 0.1129, 0.4746; a documentation page, not a textbook table)",

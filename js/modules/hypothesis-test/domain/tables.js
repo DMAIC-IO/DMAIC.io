@@ -4,6 +4,7 @@
  * Table descriptors with raw values, for the table menu and for linked tables.
  */
 import { finiteOrNull } from '../../../core/api/api-results.js';
+import { withTotals } from '../../../core/table-export/descriptor.js';
 
 /**
  * @typedef {import('../../../core/table-export/descriptor.js').TableDescriptor} TableDescriptor
@@ -69,15 +70,17 @@ const shownTables = {
     if (!a.isK || !rows || rows.length === 0) return null;
     /** @type {Record<string, string>} */
     const SRC = { factor: 'between', error: 'within', total: 'total' };
+    const cells = (/** @type {any} */ row) => [
+      t(SRC[row.source]), finiteOrNull(row.ss), finiteOrNull(row.df), finiteOrNull(row.ms), finiteOrNull(row.f), finiteOrNull(row.p),
+    ];
+    const isTotal = (/** @type {any} */ row) => row.source === 'total';
     return {
       title: t('sectionResult'),
       columns: [
         textCol('source', t('source')), numCol('ss', t('common.sym.ss')), numCol('df', t('common.sym.df')),
         numCol('ms', t('common.sym.ms')), numCol('f', t('common.sym.f')), numCol('p', t('common.sym.p')),
       ],
-      rows: rows.map((/** @type {any} */ row) => [
-        t(SRC[row.source]), finiteOrNull(row.ss), finiteOrNull(row.df), finiteOrNull(row.ms), finiteOrNull(row.f), finiteOrNull(row.p),
-      ]),
+      ...withTotals(rows.filter((/** @type {any} */ row) => !isTotal(row)).map(cells), rows.filter(isTotal).map(cells)),
     };
   },
 
@@ -91,11 +94,13 @@ const shownTables = {
     if (!a.isK || !groups || groups.length === 0) return null;
     const showCi = groups.some((/** @type {any} */ g) => g.ci);
     const showCld = a.pairwise != null && a.pairwise.letters.length > 0;
+    const showSd = groups.some((/** @type {any} */ g) => g.sdInterval !== undefined);
     const ciHeader = t('groupCi', { level: Math.round((1 - a.alpha) * 100) });
     const columns = [
       textCol('group', t('group')), numCol('n', t('common.sym.n')), numCol('mean', t('common.sym.xbar')), numCol('variance', t('common.sym.s2')),
     ];
     if (showCi) columns.push(numCol('ciLow', `${ciHeader} ${t('ciLower')}`), numCol('ciHigh', `${ciHeader} ${t('ciUpper')}`));
+    if (showSd) columns.push(numCol('sdLow', `${t('sdIntervalHeader')} ${t('ciLower')}`), numCol('sdHigh', `${t('sdIntervalHeader')} ${t('ciUpper')}`));
     if (showCld) columns.push(textCol('letters', t('groupingLabel')));
     return {
       title: t('sectionResult'),
@@ -104,6 +109,7 @@ const shownTables = {
         /** @type {TableCell[]} */
         const row = [String(g.name), finiteOrNull(g.n), finiteOrNull(g.mean), finiteOrNull(g.variance)];
         if (showCi) row.push(finiteOrNull(g.ci?.[0]), finiteOrNull(g.ci?.[1]));
+        if (showSd) row.push(finiteOrNull(g.sdInterval?.[0]), finiteOrNull(g.sdInterval?.[1]));
         if (showCld) row.push(g.letters);
         return row;
       }),
@@ -156,6 +162,7 @@ const shownTables = {
     const ci = t('equivCiLabel', { level });
     return {
       title: t('sectionEquivalence'),
+      rowId: [],
       columns: [
         numCol('diff', 'D'), numCol('se', 'SE'), numCol('df', t('common.sym.df')),
         numCol('ciLow', `${ci} ${t('ciLower')}`), numCol('ciHigh', `${ci} ${t('ciUpper')}`),
@@ -200,6 +207,27 @@ export function resultTable(name, a, model, t) {
   return a?.status === 'ok' ? shownTables[name]({ a, model, t }) : null;
 }
 
+/** Text key per prior of the Bayes view. */
+const PRIOR_KEYS = { sceptical: 'bayesPriorSceptical', weak: 'bayesPriorWeak', wide: 'bayesPriorWide' };
+
+/**
+ * The Bayes view under every prior, one row each; null unless shown.
+ * @param {import('./bayes.js').BayesResult|undefined} b @param {Shown['t']} t
+ * @returns {TableDescriptor|null}
+ */
+export function bayesTable(b, t) {
+  if (b?.status !== 'ok') return null;
+  return {
+    title: t('sectionBayes'),
+    rowId: ['prior'],
+    columns: [
+      textCol('prior', t('bayesPrior')), numCol('priorSd', t('bayesPriorSd')), numCol('mean', t('bayesMeanShort')),
+      numCol('lower', t('ciLower')), numCol('upper', t('ciUpper')), numCol('pGreater', t('bayesPGreater')),
+    ],
+    rows: b.sensitivity.map((r) => [t(PRIOR_KEYS[r.prior]), r.priorSd, r.mean, r.lower, r.upper, r.pGreater]),
+  };
+}
+
 /** @param {keyof typeof shownTables} name */
 const linked = (name) => (/** @type {TableContext} */ { d, model, t }) => resultTable(name, d('result'), model, t);
 
@@ -207,4 +235,5 @@ const linked = (name) => (/** @type {TableContext} */ { d, model, t }) => result
 export default {
   normality: linked('normality'), anova: linked('anova'), groups: linked('groups'), pairwise: linked('pairwise'),
   equivalence: linked('equivalence'),
+  bayes: (/** @type {TableContext} */ { d, t }) => bayesTable(d('bayes'), t),
 };

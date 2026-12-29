@@ -10,7 +10,12 @@
 
 import ChartBase from '../chart-base.js';
 import { h } from '../../dom.js';
-import { svgEl, resolveColor, formatNum, drawMarker } from '../chart-core.js';
+import { svgEl, formatNum, drawMarker, sampleLabels } from '../chart-core.js';
+import { ellipsizeLabel } from './bar.js';
+
+/** Font size and height (px) of the stage names above the plot. */
+const STAGE_NAME_SIZE = 12;
+const STAGE_NAME_ROOM = 14;
 
 /** SPC control chart: one subchart (I, MR, X̄, R or S) with zone bands, control lines and the data line. */
 export default class ControlChartType extends ChartBase {
@@ -34,7 +39,8 @@ export default class ControlChartType extends ChartBase {
       lcl: 0,
       /** Estimated sigma */
       sigma: 0,
-      /** Index labels (1-based) */
+      /** Label per point (e.g. a date), shown on the x axis instead of the
+       *  sample number and in the tooltip; empty = sample numbers. */
       labels: [],
       /** Sample number before values[0]; a window over the last N points
        *  sets it so the x axis and tooltips keep the real sample numbers. */
@@ -49,6 +55,8 @@ export default class ControlChartType extends ChartBase {
       baselineEnd: null,
       /** Optional list of stage boundary indices for multi-stage charts */
       stageBoundaries: null,
+      /** Name per stage (one more than the boundaries); empty = no names */
+      stageNames: [],
       /** Show zone bands */
       showZones: true,
       /** Zone colors */
@@ -78,6 +86,60 @@ export default class ControlChartType extends ChartBase {
       pointStrokeWidth: 0,
     };
     super(container, Object.assign(defaults, config), context);
+  }
+
+  /**
+   * The stages with a name: first and last point (0-based, end exclusive).
+   * @private
+   * @returns {Array<{ name: string, start: number, end: number }>}
+   */
+  _namedStages() {
+    const { stageNames, stageBoundaries, values } = this.config;
+    if (!stageNames?.length) return [];
+    const bounds = [0, ...(stageBoundaries || []), values.length];
+    return stageNames
+      .map((name, i) => ({ name, start: bounds[i], end: bounds[i + 1] }))
+      .filter((s) => s.name && s.end > s.start);
+  }
+
+  /** @override Room for the stage names. */
+  _getTopGutter() {
+    return this._namedStages().length ? STAGE_NAME_ROOM : 0;
+  }
+
+  /** @override The labels of the samples, when there are any. */
+  _axisTickLabels(axis, tick) {
+    const { labels, xOffset } = this.config;
+    return axis === 'x' && labels?.length ? sampleLabels(labels, tick.ticks, xOffset) : super._axisTickLabels(axis, tick);
+  }
+
+  /** @override Labels carry no exponent. */
+  _axisExpMarker(axis) {
+    return axis === 'x' && this.config.labels?.length ? null : super._axisExpMarker(axis);
+  }
+
+  /**
+   * The stage names above the plot, each centred over the visible part of its
+   * stage and shortened to it.
+   * @private
+   */
+  _drawStageNames(svg, xScale, plotArea) {
+    const stages = this._namedStages();
+    if (!stages.length) return;
+    const { xOffset } = this.config;
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = `600 ${STAGE_NAME_SIZE}px ${getComputedStyle(this.container).fontFamily}`;
+    for (const { name, start, end } of stages) {
+      const x1 = Math.max(xScale(xOffset + start + 0.5), plotArea.x);
+      const x2 = Math.min(xScale(xOffset + end + 0.5), plotArea.x + plotArea.w);
+      const room = x2 - x1 - 6;
+      if (room < STAGE_NAME_SIZE) continue;
+      svgEl('text', {
+        x: (x1 + x2) / 2, y: plotArea.y - 5, 'text-anchor': 'middle',
+        'font-size': `${STAGE_NAME_SIZE}px`, 'font-weight': 600,
+        fill: this._color('var(--color-text-secondary)'), 'data-part': 'stage-name',
+      }, svg).textContent = ellipsizeLabel(name, room, (s) => ctx.measureText(s).width);
+    }
   }
 
   // ── Abstract Implementation ────────────────────────────────────────
@@ -203,7 +265,7 @@ export default class ControlChartType extends ChartBase {
         if (y >= plotArea.y && y <= plotArea.y + plotArea.h) {
           plotGroup.appendChild(svgEl('line', {
             x1: plotArea.x, y1: y, x2: plotArea.x + plotArea.w, y2: y,
-            stroke: resolveColor('var(--color-border-secondary)'), 'stroke-width': 0.5,
+            stroke: this._color('var(--color-border-secondary)'), 'stroke-width': 0.5,
             'stroke-dasharray': '3,3',
           }));
         }
@@ -243,17 +305,19 @@ export default class ControlChartType extends ChartBase {
       const sx = xScale(xOffset + b + 0.5);
       plotGroup.appendChild(svgEl('line', {
         x1: sx, y1: plotArea.y, x2: sx, y2: plotArea.y + plotArea.h,
-        stroke: resolveColor(this.config.phaseColor), 'stroke-width': 1.5,
+        stroke: this._color(this.config.phaseColor), 'stroke-width': 1.5,
         'stroke-dasharray': '6,4',
       }));
     }
+
+    this._drawStageNames(svg, xScale, plotArea);
 
     // ── Phase divider (legacy single-baseline) ──
     if (baselineEnd !== null && baselineEnd < values.length) {
       const px = xScale(xOffset + baselineEnd + 0.5);
       plotGroup.appendChild(svgEl('line', {
         x1: px, y1: plotArea.y, x2: px, y2: plotArea.y + plotArea.h,
-        stroke: resolveColor(this.config.phaseColor), 'stroke-width': 1.5,
+        stroke: this._color(this.config.phaseColor), 'stroke-width': 1.5,
         'stroke-dasharray': '6,4',
       }));
     }
@@ -273,7 +337,7 @@ export default class ControlChartType extends ChartBase {
     if (pathD) {
       plotGroup.appendChild(svgEl('path', {
         d: pathD, fill: 'none',
-        stroke: resolveColor(this.config.lineColor), 'stroke-width': 1.8,
+        stroke: this._color(this.config.lineColor), 'stroke-width': 1.8,
       }));
     }
 
@@ -297,7 +361,7 @@ export default class ControlChartType extends ChartBase {
       // Excluded points: render as a gray ✕ and skip the regular marker logic.
       if (isExcluded) {
         const r = (this.config.pointSize ?? this.config.pointRadius * 2) / 2;
-        const c = resolveColor(this.config.excludedColor);
+        const c = this._color(this.config.excludedColor);
         plotGroup.appendChild(svgEl('line', {
           x1: x - r, y1: y - r, x2: x + r, y2: y + r,
           stroke: c, 'stroke-width': 1.5, opacity: 0.7,
@@ -312,13 +376,13 @@ export default class ControlChartType extends ChartBase {
       if (isViol) {
         plotGroup.appendChild(svgEl('circle', {
           cx: x, cy: y, r: this.config.violationRadius + 4,
-          fill: 'none', stroke: resolveColor(this.config.violationColor),
+          fill: 'none', stroke: this._color(this.config.violationColor),
           'stroke-width': 2, opacity: 0.4,
         }));
       } else if (isOutOfSpec) {
         plotGroup.appendChild(svgEl('circle', {
           cx: x, cy: y, r: this.config.violationRadius + 3,
-          fill: 'none', stroke: resolveColor(this.config.uslColor),
+          fill: 'none', stroke: this._color(this.config.uslColor),
           'stroke-width': 1.5, opacity: 0.5,
         }));
       }
@@ -334,17 +398,17 @@ export default class ControlChartType extends ChartBase {
         plotGroup.appendChild(svgEl('circle', {
           cx: x, cy: y,
           r: this.config.violationRadius,
-          fill: resolveColor(pointColor),
+          fill: this._color(pointColor),
         }));
       } else {
         const sym = this.config.pointSymbol || 'circle';
         const sizePx = this.config.pointSize ?? (this.config.pointRadius * 2);
         const r = sizePx / 2;
         const stroke = this.config.pointStroke != null
-          ? resolveColor(this.config.pointStroke)
+          ? this._color(this.config.pointStroke)
           : 'none';
         const sw = this.config.pointStrokeWidth ?? 0;
-        drawMarker(plotGroup, sym, x, y, r, resolveColor(pointColor), stroke, sw);
+        drawMarker(plotGroup, sym, x, y, r, this._color(pointColor), stroke, sw);
       }
     }
 
@@ -363,7 +427,7 @@ export default class ControlChartType extends ChartBase {
         if (yp >= plotArea.y && yp <= plotArea.y + plotArea.h) {
           const txt = svgEl('text', {
             x: plotArea.x + plotArea.w - 6, y: yp + 4,
-            fill: resolveColor(z.color), 'font-size': 9, 'font-weight': 500,
+            fill: this._color(z.color), 'font-size': 9, 'font-weight': 500,
             'text-anchor': 'end', opacity: 0.6,
           });
           txt.textContent = z.label;
@@ -380,7 +444,8 @@ export default class ControlChartType extends ChartBase {
 
   /** @override */
   _findNearby(dataX, dataY, proximityPx) {
-    const { values, violationIndices, xOffset } = this.config;
+    const { values, violationIndices, xOffset, labels } = this.config;
+    const stages = this._namedStages();
     const mx = this._xScale(dataX);
     const my = this._yScale(dataY);
     const results = [];
@@ -394,17 +459,20 @@ export default class ControlChartType extends ChartBase {
 
       if (dist <= proximityPx * 2) {
         const isViol = violSet.has(i);
+        const stage = stages.find((s) => i >= s.start && i < s.end);
         const node = h('div', null,
-          h('strong', null, `#${xOffset + i + 1}`),
+          h('strong', null, `#${xOffset + i + 1}${labels?.[i] ? ` · ${labels[i]}` : ''}`),
           h('br'),
+          stage ? stage.name : null,
+          stage ? h('br') : null,
           formatNum(values[i], null, this.locale),
           isViol ? h('br') : null,
-          isViol ? h('span', { style: `color:${resolveColor('var(--color-error)')}` }, `⚑ ${this.context?.i18n?.t('chart.nelsonRule') ?? 'chart.nelsonRule'}`) : null,
+          isViol ? h('span', { style: `color:${this._color('var(--color-error)')}` }, `⚑ ${this.context?.i18n?.t('chart.nelsonRule') ?? 'chart.nelsonRule'}`) : null,
         );
         results.push({
           node,
           px, py,
-          color: resolveColor(isViol ? 'var(--color-error)' : 'var(--color-accent)'),
+          color: this._color(isViol ? 'var(--color-error)' : 'var(--color-accent)'),
           dist,
         });
       }
@@ -456,7 +524,7 @@ export default class ControlChartType extends ChartBase {
 
     plotGroup.appendChild(svgEl('line', {
       x1: plotArea.x, y1: y, x2: plotArea.x + plotArea.w, y2: y,
-      stroke: resolveColor(color), 'stroke-width': 1.5,
+      stroke: this._color(color), 'stroke-width': 1.5,
       'stroke-dasharray': dashed ? '6,4' : 'none',
       ...(ref ? {
         'data-ref': 'line',
@@ -467,7 +535,7 @@ export default class ControlChartType extends ChartBase {
 
     const txt = svgEl('text', {
       x: plotArea.x - 4, y: y + 4,
-      fill: resolveColor(color), 'font-size': 10, 'font-weight': 500,
+      fill: this._color(color), 'font-size': 10, 'font-weight': 500,
       'text-anchor': 'end',
     });
     txt.textContent = `${label} ${formatNum(value, null, this.locale)}`;
@@ -502,7 +570,7 @@ export default class ControlChartType extends ChartBase {
     if (pathD) {
       plotGroup.appendChild(svgEl('path', {
         d: pathD, fill: 'none',
-        stroke: resolveColor(color), 'stroke-width': 1.5,
+        stroke: this._color(color), 'stroke-width': 1.5,
         'stroke-dasharray': dashed ? '6,4' : 'none',
         ...(ref ? {
           'data-ref': 'line',
@@ -516,7 +584,7 @@ export default class ControlChartType extends ChartBase {
       const yMean = yScale(mean);
       const txt = svgEl('text', {
         x: xScale(xOffset + 0.5) - 4, y: yMean + 4,
-        fill: resolveColor(color), 'font-size': 10, 'font-weight': 500,
+        fill: this._color(color), 'font-size': 10, 'font-weight': 500,
         'text-anchor': 'end',
       });
       txt.textContent = `${label}̄ ${formatNum(mean, null, this.locale)}`;

@@ -111,6 +111,12 @@
   accent-color: var(--color-accent);
 }
 
+.dt-param__note {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
 .dt-field-error {
   font-size: var(--font-size-xs);
   color: var(--color-error);

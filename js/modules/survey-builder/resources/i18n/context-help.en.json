@@ -26,6 +26,9 @@
         "hint": {
           "help": "An explanation below the heading."
         },
+        "whenMode": {
+          "help": "Whether one condition suffices or all must hold. Without a condition the section or question always appears. No condition holds for a hidden or unanswered question, not even \"does not contain\"."
+        },
         "questions": {
           "help": "The questions of the section in their order.",
           "text": {
@@ -101,7 +104,7 @@
       "help": "Which recipients have answered; this gives the status not sent, sent or answered."
     },
     "transfers": {
-      "help": "What was handed over: the answers taken into the VoC tree and per Kano question the Kano instance it goes to (instanceId), plus per Kano instance the features and respondents created there (byInstance)."
+      "help": "What was handed over: the answers taken into the VoC tree (responseKeys), the needs from rating rows (needs), the Kano rows from nodes of the VoC tree (nodes) and per Kano question the Kano instance it goes to (instanceId), plus per Kano instance the features and respondents created there (byInstance)."
     },
     "ui": {
       "help": "The settings of the results: the filter (question and option, or empty), the grouping (single choice question or empty) and whether the report names the authors of free texts (reportWithNames; no effect for an anonymous questionnaire). Settable via instance.set.",
@@ -177,6 +180,14 @@
         "command": "The command as one object with sectionId and direction."
       }
     },
+    "placeSection": {
+      "help": "Puts a section in front of another one or at the end. If it is there already, nothing happens. Conditions that would then point at a later question are removed; the return value counts them.",
+      "params": {
+        "sectionId": "The section.",
+        "beforeId": "The section it is placed in front of; omitted puts it at the end.",
+        "command": "The command as one object with sectionId and beforeId (optional)."
+      }
+    },
     "removeSection": {
       "help": "Delete a section with its questions, without asking. Conditions on these questions are removed; the return value counts them.",
       "params": {
@@ -198,6 +209,15 @@
         "questionId": "The question.",
         "direction": "up or down.",
         "command": "The command as one object with questionId and direction."
+      }
+    },
+    "placeQuestion": {
+      "help": "Puts a question at a place in its own or another section. If it is there already, nothing happens. Conditions that would then point at a later question are removed; the return value counts them.",
+      "params": {
+        "questionId": "The question.",
+        "sectionId": "The section it goes to.",
+        "beforeId": "The question of that section it is placed in front of; omitted puts it at the end.",
+        "command": "The command as one object with questionId, sectionId and beforeId (optional)."
       }
     },
     "removeQuestion": {
@@ -259,6 +279,15 @@
         "command": "The command as one object with questionId, itemId and direction."
       }
     },
+    "placeItem": {
+      "help": "Puts an option or row in front of another one of its question or at the end.",
+      "params": {
+        "questionId": "The question.",
+        "itemId": "The option or row.",
+        "beforeId": "The option or row it is placed in front of; omitted puts it at the end.",
+        "command": "The command as one object with questionId, itemId and beforeId (optional)."
+      }
+    },
     "removeItem": {
       "help": "Delete an option or row, without asking. Conditions on a deleted option are removed; the return value counts them.",
       "params": {
@@ -268,11 +297,12 @@
       }
     },
     "setConditions": {
-      "help": "Decides when a section or question appears: as soon as one of the named options was chosen in an earlier single or multiple choice question. Each condition suffices on its own; without a condition it always appears.",
+      "help": "Decides when a section or question appears. A condition holds when the answer to an earlier single or multiple choice question contains one of the named options, negated when it contains none of them. A hidden or unanswered question fulfils neither. Depending on mode one condition suffices or all must hold; without a condition the section or question always appears.",
       "params": {
         "nodeId": "The section or question.",
-        "conditions": "Per condition { questionId, optionIds }: an earlier single or multiple choice question and at least one of its options; [] removes all conditions.",
-        "command": "The command as one object with nodeId and conditions."
+        "conditions": "Per condition { questionId, optionIds, not }: an earlier single or multiple choice question and at least one of its options; not: true (optional) negates the condition. [] removes all conditions.",
+        "mode": "any (one condition suffices, also when omitted) or all (all must hold).",
+        "command": "The command as one object with nodeId, conditions and mode (optional)."
       }
     },
     "markExported": {
@@ -285,6 +315,13 @@
       "help": "Add an empty recipient. Each recipient gets their own questionnaire file, whose answers identify the recipient.",
       "params": {
         "command": "An empty object; the command takes no arguments."
+      }
+    },
+    "importRecipients": {
+      "help": "Append several recipients to the list at once, as not sent yet. In the interface they come from the stakeholder analysis: name, category as the group and role as the note, as a copy. Influence, interest, attitude and notes stay there. Returns the number of new recipients.",
+      "params": {
+        "recipients": "The new recipients, each with name (not empty), organisation, group, email and note.",
+        "command": "The command as one object with recipients."
       }
     },
     "setRecipientField": {
@@ -308,6 +345,12 @@
       "params": {
         "recipientId": "The recipient.",
         "command": "The command as one object with recipientId."
+      }
+    },
+    "markAllSent": {
+      "help": "Marks all recipients as sent at once without building files and records the current questionnaire version. Returns the number of recipients.",
+      "params": {
+        "command": "An empty object; the command takes no arguments."
       }
     },
     "importResponse": {
@@ -365,6 +408,22 @@
         "command": "The command as one object with keys."
       }
     },
+    "recordNeeds": {
+      "help": "Record which need in the VoC tree comes from which rating row. Replaces the record of the same row; records of deleted rows are dropped. The hand-over sets this itself.",
+      "params": {
+        "questionId": "The rating question.",
+        "needs": "Per row the rowId, the instance of the tree (instanceId), vocId, needId and the text handed over (text).",
+        "command": "The command as one object with questionId and needs."
+      }
+    },
+    "takeTreeNodes": {
+      "help": "Take nodes of the VoC tree (needs, drivers or requirements) over as rows of a Kano question. Repeating adds no row twice; a renamed node changes its row only while it was not edited here and the questionnaire was not exported, sent or answered. Returns the numbers added, updated, unchanged and kept (wording kept).",
+      "params": {
+        "questionId": "The Kano question.",
+        "nodes": "The nodes that become rows, each with its tree, its id and its text (not empty); every node once. The level in the dialog decides which ones are on offer: needs, drivers or requirements.",
+        "command": "The command as one object with questionId and nodes."
+      }
+    },
     "buildSurveyFile": {
       "params": {
         "command": "An empty object; the task takes no inputs."
@@ -373,6 +432,11 @@
     "buildRecipientFile": {
       "params": {
         "command": "The command as one object with recipientId."
+      }
+    },
+    "buildAllRecipientFiles": {
+      "params": {
+        "command": "An empty object; the run takes no arguments."
       }
     },
     "buildReport": {
@@ -388,6 +452,11 @@
     "takeToVocTree": {
       "params": {
         "command": "The command as one object with keys."
+      }
+    },
+    "ratingToNeeds": {
+      "params": {
+        "command": "The command as one object with questionId and rowIds."
       }
     },
     "handOverToKano": {
@@ -413,8 +482,14 @@
         "command": "The command as one object with recipientId."
       }
     },
+    "buildAllRecipientFiles": {
+      "help": "Builds the personal questionnaire file of every recipient, including those already sent, and marks all of them as sent. In the interface the files arrive together as a ZIP; unpack it before sending and send each person only their own file. Returns the name of the ZIP file and, per recipient, file name, type and content. Equal names get a number.",
+      "cancel": {
+        "help": "Cancels the build; no recipient is marked."
+      }
+    },
     "buildReport": {
-      "help": "Builds the report of the results under the active filter and grouping as an HTML file and returns file name, type and content. The export in the html format produces the same file; the task downloads nothing.",
+      "help": "Builds the report of the results under the active filter and grouping as an HTML file and returns file name, type and content. The export in the html format produces the same file; the task downloads nothing. It changes nothing and also runs in a completed project.",
       "cancel": {
         "help": "Cancels the build."
       }
@@ -435,8 +510,19 @@
         "command": "The command as one object with keys."
       }
     },
+    "ratingToNeeds": {
+      "help": "Creates a rating question as a customer voice and the ticked rows as needs below it in the VoC tree of the project; if there is none, one is created. Doing it again adds no duplicates: a renamed row changes its need as long as the need was not edited in the tree. The filter has no influence. Returns the instance of the tree, the customer voice and the number per outcome.",
+      "cancel": {
+        "help": "Stops waiting for the hand-over. One that is already sent is not held up; handing over again adds nothing twice."
+      },
+      "params": {
+        "questionId": "The rating question; it needs a text.",
+        "rowIds": "The ids of the rows, at least one, each with a text.",
+        "command": "The command as one object with questionId and rowIds."
+      }
+    },
     "handOverToKano": {
-      "help": "Hand over a Kano question with all its responses, without filter, to the chosen Kano instance or to a new one in this phase. A repeated hand-over replaces only what came from this question. If it fails midway, everything stays unchanged. Returns the Kano instance.",
+      "help": "Hand over a Kano question with all its responses, without filter, to the chosen Kano instance or to a new one in this phase. A repeated hand-over replaces only what came from this question. Rows from the VoC tree stay linked to their node, so the Kano category appears in the tree; this holds for the rows of one level, and only if the Kano analysis belongs to this tree and level or can be put on them. The message names rows without a link. If it fails midway, everything stays unchanged. Returns the Kano instance.",
       "cancel": {
         "help": "Cancels the hand-over; nothing half-done remains."
       },
@@ -451,7 +537,13 @@
       "help": "The selected section in the draft, empty without selection. A pure view; it is not saved."
     },
     "conditionDraft": {
-      "help": "The draft of a new condition for the selected section or question: source and options. setConditions takes it over. A pure view; it is not saved."
+      "help": "The draft of a new condition for the selected section or question: source, comparison and options. setConditions takes it over. A pure view; it is not saved."
+    },
+    "conditionMode": {
+      "help": "How the conditions of the draft combine: any or all. setConditions takes it over. A pure view; it is not saved."
+    },
+    "drag": {
+      "help": "The target while a section, a question or an entry is moved, otherwise empty. A pure view; it is not saved."
     },
     "expandedResponses": {
       "help": "The ids of the responses whose details are expanded. A pure view; it is not saved."
@@ -478,7 +570,8 @@
       "id": "The id of the option.",
       "text": "The answer option.",
       "count": "How often it was chosen.",
-      "share": "Its share of the responses to the question."
+      "share": "Its share of all who answered the question. For a multiple choice it is the share of those who ticked something: someone who ticks nothing cannot be told from someone who skipped the question. How many did not answer is in the answer quality table.",
+      "ci": "95% confidence interval of the share (exact, Clopper-Pearson): over many such surveys, 95 of 100 of these ranges would contain the true share."
     },
     "StatRow": {
       "id": "The id of the row.",
@@ -489,6 +582,7 @@
       "dist": "How often each level from 1 to 5 was chosen.",
       "na": "How often no answer was chosen.",
       "topShare": "Share of ratings 4 and 5.",
+      "ci": "95% confidence interval of the mean (t distribution), cut to the scale from 1 to 5. Missing with fewer than two ratings and when all are the same.",
       "counts": "How many answers fall into each Kano category M, O, A, I, R and Q.",
       "unanswered": "How many answers could not be classified.",
       "category": "The Kano category of the row, determined from the answer pairs.",
@@ -507,10 +601,11 @@
       "type": "The question type; it decides which of the following parts appear.",
       "questionId": "The question.",
       "n": "How many responses saw the question, that is under the filter and with its condition met.",
-      "answered": "How many of them answered (single and multiple choice).",
+      "answered": "How many of them answered (single and multiple choice). The shares refer to them. A multiple choice with nothing ticked does not count.",
       "options": "The options with count and share (single and multiple choice).",
       "otherCount": "How many answers carry an Other text.",
       "otherTexts": "The Other texts.",
+      "otherCi": "95% confidence interval of the share of Other texts (single and multiple choice).",
       "rows": "The rows with their figures (rating and Kano).",
       "answers": "The free texts (free-text question)."
     },
@@ -541,7 +636,22 @@
     "GroupComparison": {
       "questionId": "The single-choice question used for grouping.",
       "groups": "The groups with their response count; few marks few responses.",
-      "questions": "Per compared question the shares, means or categories per group."
+      "questions": "Per compared question the shares, means or categories per group, with 95% confidence interval and significance test (method, Holm-adjusted p-value, tested responses, groups left out)."
+    },
+    "QuestionQuality": {
+      "questionId": "The question.",
+      "n": "How many responses saw the question, that is under the filter and with its condition met.",
+      "complete": "How many of them are complete. A rating needs a value in every row, “n/a” counts as an answer; a Kano question needs both parts in every row, the importance does not count.",
+      "partial": "How many answered only some of the rows (rating and Kano).",
+      "empty": "How many saw the question but did not answer it.",
+      "completeness": "Complete answers divided by all who saw the question.",
+      "straight": "How many gave the same value in every rated row. Checked from three rated rows on, “n/a” is left out. This can be clicking through or meant honestly; the responses still count.",
+      "checked": "For how many responses enough rows are rated to check this."
+    },
+    "StraightLined": {
+      "responseId": "The response.",
+      "straight": "In how many rating questions every rated row has the same value.",
+      "checked": "How many rating questions could be checked."
     },
     "SurveyResults": {
       "filter": "The active filter of question and option, otherwise empty.",
@@ -552,7 +662,9 @@
       "ratingRanking": "All rating rows, by mean descending.",
       "kanoOverview": "All Kano rows.",
       "freeText": "How many free texts there are and how many are taken over.",
-      "groupComparison": "The comparison per group; empty without a grouping."
+      "groupComparison": "The comparison per group; empty without a grouping.",
+      "quality": "Per question, how completely it was answered and how often the same value is given throughout.",
+      "straightLined": "Responses in which at least one rating question has the same value throughout; the filter does not change them."
     }
   }
 }

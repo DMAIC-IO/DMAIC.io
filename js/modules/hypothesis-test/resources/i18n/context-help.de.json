@@ -51,6 +51,42 @@
     },
     "result": {
       "help": "Das Ergebnis der Analyse als Zahlen: Route, Normalitätsbefunde, Haupttest (Statistik, Freiheitsgrade, p, Intervall, Entscheidung), Teststärke, Paarvergleiche und Residuen; `{ status: 'insufficient', reason }`, solange die Eingaben nicht reichen."
+    },
+    "permutationCheck": {
+      "help": "Schaltet den Permutationstest neben dem Haupttest ein, vorbelegt aus. Nur bei Mittelwerten wirksam; der Haupttest ändert sich dadurch nicht. Bei einer Stichprobe und bei Paaren werden die Vorzeichen der Abweichungen vertauscht (Annahme: symmetrische Streuung um den Zielwert), bei Gruppen die Zugehörigkeit der Werte."
+    },
+    "permutationB": {
+      "help": "Zahl der zufälligen Permutationen, wenn nicht alle aufgezählt werden: eine ganze Zahl von 1000 bis 100000, vorbelegt 10000. Bis 20000 mögliche Permutationen zählt der Test alle auf; B wirkt dann nicht."
+    },
+    "permutationSeed": {
+      "help": "Startwert des Zufallsgenerators, eine ganze Zahl von 0 bis 2147483647, vorbelegt 42. Gleiche Daten mit gleichem Startwert ergeben denselben p-Wert. Bei exakter Aufzählung ohne Wirkung."
+    },
+    "permutationResult": {
+      "help": "Die gespeicherte Zusammenfassung des letzten Laufs, sonst leer. Nur der Lauf permute schreibt sie; ob sie zu den aktuellen Eingaben passt, sagt permutation."
+    },
+    "permutation": {
+      "help": "Der Permutationstest neben dem Haupttest: Stand, p-Wert, Zahl der Permutationen und ob er zur selben Entscheidung kommt."
+    },
+    "bayesView": {
+      "help": "Schaltet die Bayes-Ansicht neben dem Haupttest ein, vorbelegt aus. Nur bei Mittelwerten mit einer Stichprobe, zwei Stichproben oder Paaren wirksam; der Haupttest ändert sich dadurch nicht."
+    },
+    "bayesPrior": {
+      "help": "Die Vorannahme über den Effekt, eine Normalverteilung um „kein Unterschied“. Ihre Streuung ist ein Vielfaches der Streuung der Werte: „sceptical“ 0,5, „weak“ 1 (vorbelegt), „wide“ 10. Die Tabelle zeigt immer alle drei."
+    },
+    "bayesSigma": {
+      "help": "Die bekannte Streuung σ des Prozesses in der Einheit der Messwerte, größer als 0; leer heißt: Streuung der Stichprobe. Bei zwei Stichproben gilt sie für beide, bei Paaren ist es die Streuung der Differenzen."
+    },
+    "bayesChart": {
+      "help": "Anpassungen des Diagramms der Posterior-Verteilung."
+    },
+    "bayes": {
+      "help": "Die Bayes-Ansicht der Mittelwerttests: Posterior, Glaubwürdigkeitsintervall und Wahrscheinlichkeiten, auch je Vorannahme."
+    },
+    "includeTotals": {
+      "help": "Ob Summenzeilen einer verknüpften Tabelle mitgerechnet werden. In neuen Auswertungen aus: Eine Summe ist kein Messwert und verfälscht das Ergebnis. In Auswertungen aus der Zeit vor dieser Einstellung an, damit ihre Ergebnisse gleich bleiben, auch nach der Wahl einer anderen Spalte. Wirkt nur, wenn die gewählten Spalten aus einer verknüpften Tabelle mit Summenzeile stammen."
+    },
+    "totalRows": {
+      "help": "Anzahl der Summenzeilen verknüpfter Tabellen in den gewählten Spalten; 0, wenn es keine gibt. Sie fehlen in der Rechnung, solange includeTotals aus ist."
     }
   },
   "actions": {
@@ -73,6 +109,25 @@
         "testType": "'one', 'two', 'paired' oder 'k'. Jeder andere Wert ist ein Fehler.",
         "command": "Das Kommando als ein Objekt mit testType."
       }
+    },
+    "rollPermutationSeed": {
+      "help": "Würfelt einen neuen Startwert für den Permutationstest und gibt ihn zurück. Ein vorhandenes Ergebnis gilt danach als veraltet.",
+      "params": {
+        "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
+      }
+    },
+    "permute": {
+      "params": {
+        "command": "Ein leeres Objekt; der Ablauf nimmt keine Angaben."
+      }
+    }
+  },
+  "asyncTasks": {
+    "permute": {
+      "help": "Rechnet den Permutationstest und kehrt nach der letzten Permutation zurück; permutation enthält danach das Ergebnis. Er startet nicht, solange ein Lauf läuft, permutationCheck aus ist, die Kategorie nicht 'mean' ist oder der Haupttest noch kein Ergebnis hat.",
+      "cancel": {
+        "help": "Bricht den laufenden Permutationstest ab; das vorige Ergebnis bleibt. Ohne Lauf geschieht nichts."
+      }
     }
   },
   "types": {
@@ -90,7 +145,7 @@
       "main": "Ergebnis des Hauptverfahrens: Prüfgröße, Freiheitsgrade, p-Wert, Intervall und Entscheidung.",
       "anova": "Nur bei k Stichproben: ANOVA-Tabelle, Modellgüte und Gruppenkennzahlen.",
       "numeric": "Zahlenausgabe des Tests: Prüfgröße, Freiheitsgrade, p-Wert, Intervall, Entscheidung, Teststärke und Hinweise.",
-      "secondary": "Gegenprobe mit dem Rangtest, wenn das parametrische Verfahren bleibt, die Stichproben aber nicht normal sind; sonst leer.",
+      "secondary": "Vergleichstest neben dem Hauptverfahren, sonst leer: der Rangtest, wenn das parametrische Verfahren trotz nicht normaler Stichproben bleibt; Levene neben Bonett bei zwei Varianzen; die Mehrfachvergleiche nach Banga & Fox neben Levene bei mindestens drei Varianzen.",
       "power": "Teststärke, Größe des Effekts und benötigter Stichprobenumfang; leer, wenn nicht berechnet. Die Teststärke folgt dem Vorzeichen des Effekts in den Daten. requiredN ist leer, wenn der Effekt nicht in der gewählten Testrichtung liegt: Dann reicht kein Stichprobenumfang.",
       "pairwise": "Paarvergleiche nach dem Gesamttest (nur k Stichproben) mit Verfahren, Vergleichen und Gruppenbuchstaben.",
       "residualPlot": "Residuen und Anpassungswerte für die Residuendiagramme; leer, wenn es keine gibt.",
@@ -123,7 +178,7 @@
       "ci": "Konfidenzintervall [unten, oben]; leer ohne Intervall.",
       "decision": "Entscheidung gegen α: „reject“ oder „keep“.",
       "power": "Teststärke als Anteil; nicht bei k Stichproben.",
-      "powerApprox": "Wahr, wenn die Teststärke eine Normalapproximation (Bonett) ist.",
+      "powerApprox": "Wahr, wenn die Teststärke die Näherung für den Bonett-Test ist (Varianzen ohne Normalverteilung).",
       "notes": "Hinweise zum Intervall als Codes mit Zahlen."
     },
     "SampleStats": {
@@ -162,10 +217,11 @@
       "mean": "Mittelwert x̄ der Gruppe mit vier Nachkommastellen. Spalte „x̄“.",
       "variance": "Stichprobenvarianz s² der Gruppe mit vier Nachkommastellen. Spalte „s²“.",
       "ci": "Konfidenzintervall des Gruppenmittelwerts mit Unter- und Obergrenze, Niveau 1 − α; nur im Fisher- und Welch-Weg, sonst fehlt die Spalte.",
-      "letters": "Die Gruppierungsbuchstaben (Compact Letter Display) aus den paarweisen Vergleichen: Gruppen mit gemeinsamem Buchstaben unterscheiden sich nicht signifikant, Gruppen ohne gemeinsamen Buchstaben unterscheiden sich."
+      "letters": "Die Gruppierungsbuchstaben (Compact Letter Display) aus den paarweisen Vergleichen: Gruppen mit gemeinsamem Buchstaben unterscheiden sich nicht signifikant, Gruppen ohne gemeinsamen Buchstaben unterscheiden sich.",
+      "sdInterval": "Vergleichsintervall der Standardabweichung nach Banga & Fox, nur bei Varianzen mit mindestens drei Gruppen ohne Normalverteilung. Überschneiden sich die Intervalle zweier Gruppen nicht, streuen sie signifikant verschieden. Kein Konfidenzintervall für σ; „–“, wenn die Gruppe zu klein ist oder die Gruppengrößen zu verschieden sind. Spalte „Vergleichsintervall σ“."
     },
     "PairwiseCell": {
-      "text": "Der Bonferroni-korrigierte p-Wert der Paarung: p · m, höchstens 1, mit m = k(k − 1)/2 Paaren. Ab α gilt das Paar als nicht signifikant unterschiedlich, darunter als signifikant. „—“ in leeren Zellen."
+      "text": "Der p-Wert der Paarung, korrigiert für die Zahl der Paare. Die Zeile darüber nennt das Verfahren: Tukey oder Games-Howell bei Mittelwerten, Banga & Fox bei Varianzen ohne Normalverteilung, sonst Bonferroni (p · m, höchstens 1, mit m = k(k − 1)/2 Paaren). Ab α gilt das Paar als nicht signifikant unterschiedlich, darunter als signifikant. „—“ in leeren Zellen."
     },
     "PowerInfo": {
       "requiredLine": "Die Zeile „Benötigtes n“, bei zwei Stichproben „je Gruppe“ (gleich große Gruppen): das kleinste n zwischen 4 und 5000, bei dem die Power das Ziel erreicht. Wird das Ziel bis 5000 nicht erreicht, steht „> 5.000“ (englisch „> 5,000“). Liegt der Effekt in den Daten nicht in der gewählten Testrichtung, steht statt der Zahl, dass kein Stichprobenumfang ausreicht. Hinter der Zahl steht „Erreicht“ oder „Nicht erreicht“ für die aktuelle Power."
@@ -178,6 +234,51 @@
       "metrics": "Kennzahlen des Äquivalenztests: Verfahren, Differenz D, Standardfehler, Freiheitsgrade, Konfidenzintervall zum Niveau 1 − 2α und Minitabs Intervall, die beiden einseitigen Tests t_L/p_L und t_U/p_U, der p-Wert (der größere der beiden), die Grenzen und α.",
       "chart": "Das Konfidenzintervall der Differenz mit dem Schätzwert D als Strich, dahinter das Band der Äquivalenzgrenzen und eine Linie bei 0. Liegt das Intervall ganz im Band, ist die Äquivalenz gezeigt.",
       "notes": "Hinweis, dass das Ergebnis nur eine Näherung ist: Die Normalverteilung ist abgelehnt und eine Stichprobe hat weniger als 20 Werte."
+    },
+    "PermutationCheck": {
+      "status": "Stand: „off“ (ausgeschaltet oder keine Mittelwerte), „none“ (noch nicht gerechnet), „stale“ (Eingaben seit dem Lauf geändert) oder „ok“.",
+      "pValue": "p-Wert des Permutationstests: der Anteil der Permutationen, deren Prüfgröße mindestens so extrem ist wie die der Daten. Bei zufälligen Permutationen (1 + Treffer) / (B + 1).",
+      "exact": "Wahr, wenn alle möglichen Permutationen aufgezählt wurden (bis 20000), sonst wurden B zufällige gezogen.",
+      "permutations": "Zahl der gerechneten Permutationen: „exakt“, wenn alle möglichen aufgezählt wurden, „Monte Carlo“ bei zufälligen.",
+      "smallestP": "Der kleinste p-Wert, den die Aufzählung bei diesen Daten ergeben kann; leer bei zufälligen Permutationen. Liegt er nicht unter α, kann der Test H₀ nie ablehnen.",
+      "studentized": "Die Prüfgröße, die für jede Permutation neu berechnet wird. Wahr heißt nach Welch durch den Standardfehler geteilt: So hält der Test α auch bei ungleichen Varianzen näherungsweise ein. Mit „Gleiche Varianzen annehmen“ ist es die Mittelwertdifferenz bzw. Fishers F.",
+      "decision": "Entscheidung gegen α: „reject“ oder „keep“; leer, solange kein gültiges Ergebnis vorliegt.",
+      "agrees": "Wahr, wenn der Permutationstest dieselbe Entscheidung trifft wie der Haupttest; leer ohne gültiges Ergebnis."
+    },
+    "PermutationSummary": {
+      "inputsHash": "Fingerabdruck der Eingaben des Laufs, acht Hexadezimalzeichen; weicht er vom aktuellen ab, gilt das Ergebnis als veraltet.",
+      "pValue": "p-Wert des Permutationstests: der Anteil der Permutationen, deren Prüfgröße mindestens so extrem ist wie die der Daten. Bei zufälligen Permutationen (1 + Treffer) / (B + 1).",
+      "exact": "Wahr, wenn alle möglichen Permutationen aufgezählt wurden (bis 20000), sonst wurden B zufällige gezogen.",
+      "permutations": "Zahl der gerechneten Permutationen: „exakt“, wenn alle möglichen aufgezählt wurden, „Monte Carlo“ bei zufälligen.",
+      "smallestP": "Der kleinste p-Wert, den die Aufzählung bei diesen Daten ergeben kann; leer bei zufälligen Permutationen. Liegt er nicht unter α, kann der Test H₀ nie ablehnen.",
+      "studentized": "Die Prüfgröße, die für jede Permutation neu berechnet wird. Wahr heißt nach Welch durch den Standardfehler geteilt: So hält der Test α auch bei ungleichen Varianzen näherungsweise ein. Mit „Gleiche Varianzen annehmen“ ist es die Mittelwertdifferenz bzw. Fishers F."
+    },
+    "BayesResult": {
+      "status": "Stand: „off“ (ausgeschaltet), „unavailable“ (für diese Testart nicht angeboten), „insufficient“ (der Haupttest hat noch kein Ergebnis) oder „ok“.",
+      "prior": "Die gewählte Vorannahme.",
+      "reference": "Der Vergleichswert: μ₀ bei einer Stichprobe, μ_d₀ bei Paaren, 0 bei zwei Stichproben.",
+      "estimate": "Der Schätzwert aus den Daten allein: Mittelwert, mittlere Differenz oder Differenz der Mittelwerte.",
+      "standardError": "Standardfehler des Schätzwerts; das Modell behandelt ihn als bekannt.",
+      "level": "Wahrscheinlichkeit des Glaubwürdigkeitsintervalls, 1 − α.",
+      "mean": "Mittelwert der Posterior-Verteilung. Er liegt zwischen dem Schätzwert der Daten und dem Vergleichswert; je mehr Daten, desto näher am Schätzwert.",
+      "sd": "Standardabweichung der Posterior-Verteilung.",
+      "lower": "Glaubwürdigkeitsintervall: Der Parameter liegt unter Modell und Vorannahme mit der genannten Wahrscheinlichkeit darin. Es ist immer zweiseitig, unabhängig von der Testrichtung.",
+      "upper": "Obere Grenze des Glaubwürdigkeitsintervalls.",
+      "pGreater": "Wahrscheinlichkeit, dass der Parameter über dem Vergleichswert liegt, bei zwei Stichproben also μ₁ über μ₂. Anders als der p-Wert ist das eine Aussage über den Parameter, gegeben Modell und Vorannahme.",
+      "pLess": "Wahrscheinlichkeit, dass der Parameter unter dem Vergleichswert liegt; beide Wahrscheinlichkeiten ergeben zusammen 1.",
+      "priorSd": "Standardabweichung τ der gewählten Vorannahme.",
+      "tWidening": "Um welchen Anteil das t-Intervall derselben Daten breiter wäre, zum Beispiel 0,15 für 15 %; leer bei eingegebener Streuung σ.",
+      "priorsAgree": "Wahr, wenn alle Vorannahmen zum selben Bild führen: Die Wahrscheinlichkeiten unterscheiden sich um weniger als 5 Prozentpunkte, und der Vergleichswert liegt in allen Intervallen oder in keinem.",
+      "sensitivity": "Das Ergebnis unter jeder Vorannahme."
+    },
+    "BayesRow": {
+      "prior": "Die Vorannahme der Zeile; die gewählte ist fett.",
+      "priorSd": "Standardabweichung τ der Vorannahme in der Einheit der Messwerte: 0,5-, 1- oder 10-mal die Streuung.",
+      "mean": "Mittelwert der Posterior-Verteilung unter dieser Vorannahme.",
+      "lower": "Glaubwürdigkeitsintervall unter dieser Vorannahme.",
+      "upper": "Obere Grenze des Glaubwürdigkeitsintervalls.",
+      "pGreater": "Wahrscheinlichkeit, unter dieser Vorannahme über dem Vergleichswert zu liegen.",
+      "pLess": "Wahrscheinlichkeit, unter dieser Vorannahme unter dem Vergleichswert zu liegen."
     }
   }
 }

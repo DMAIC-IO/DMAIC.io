@@ -24,6 +24,7 @@
   "test_cases": [
     {
       "id": "ftest_standard_equal_var",
+      "evidence": { "kind": "r", "source": "R 4.4.1 var.test: statistic, pValue, ci", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Two samples with similar variances, two-sided — should not reject H0",
       "reference": "SciPy scipy.stats.f",
@@ -314,6 +315,7 @@
     },
     {
       "id": "ftest_standard_asymmetric_n",
+      "evidence": { "kind": "r", "source": "R 4.4.1 var.test: statistic, pValue, ci", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Asymmetric sample sizes n1=10, n2=25 with similar variances",
       "reference": "SciPy scipy.stats.f",
@@ -376,6 +378,7 @@
     },
     {
       "id": "ftest_standard_alpha_001",
+      "evidence": { "kind": "r", "source": "R 4.4.1 var.test: statistic, pValue, ci", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Borderline variances at stricter α=0.01 — should not reject",
       "reference": "SciPy scipy.stats.f",

@@ -1,4 +1,21 @@
 {
+  "_schema": {
+    "version": "1.1"
+  },
+  "header": {
+    "number": "BM-01",
+    "area": "Filiale Innenstadt",
+    "process": "Bestellung bis Übergabe an der Haustür",
+    "customers": "Privatkunden, Büros im Mittagsgeschäft",
+    "startDate": "-1M",
+    "endDate": "+5M"
+  },
+  "suitability": {
+    "significant": "yes",
+    "processBased": "yes",
+    "repeated": "yes",
+    "solutionUnknown": "yes"
+  },
   "problemStatement": "Lieferzeiten der Bella Margherita liegen seit Q3 im Schnitt bei 25 min, aber fast jede vierte Lieferung dauert länger als die zugesagten 30 min, einzelne über 40 min. Reklamationsquote wegen kalter Pizza ist von 4 % auf 11 % gestiegen. Im Mittagsgeschäft und in den Abendspitzen häufen sich die Verspätungen.",
   "goals": [
     {
@@ -6,6 +23,9 @@
       "description": "Lieferzeit für 95 % der Bestellungen unter 30 min senken",
       "targetDate": "+4M",
       "metric": "Lieferzeit (min, 95-%-Quantil)",
+      "baseline": "38",
+      "currentValue": "33",
+      "confidenceInterval": "[31; 36]",
       "targetValue": "30",
       "achievementLevel": 60
     },
@@ -14,6 +34,9 @@
       "description": "Pizza-Temperatur bei Übergabe mindestens 50 °C",
       "targetDate": "+3M",
       "metric": "Pizza-Temperatur (°C)",
+      "baseline": "43",
+      "currentValue": "51",
+      "confidenceInterval": "[50; 52]",
       "targetValue": "50",
       "achievementLevel": 100
     },
@@ -22,8 +45,30 @@
       "description": "Reklamationsquote auf < 5 % senken",
       "targetDate": "+5M",
       "metric": "Reklamationsquote (%)",
+      "baseline": "11",
+      "currentValue": "6",
+      "confidenceInterval": "[4; 9]",
       "targetValue": "5",
       "achievementLevel": 85
+    }
+  ],
+  "benefit": {
+    "hardSavings": "Weniger Gutscheine und Ersatzlieferungen",
+    "softSavings": "Bessere Bewertungen, mehr Stammkunden"
+  },
+  "barriers": "Abends fehlen Fahrer; zusätzliche Schichten muss die Geschäftsführung genehmigen",
+  "approvals": [
+    {
+      "id": "a1",
+      "role": "Sponsor",
+      "name": "S. Conti",
+      "date": "-10d"
+    },
+    {
+      "id": "a2",
+      "role": "Projektleitung",
+      "name": "L. Becker",
+      "date": "-10d"
     }
   ],
   "orgChart": [

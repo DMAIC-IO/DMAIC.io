@@ -364,6 +364,7 @@
     },
     {
       "id": "hl_stress_n1000",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package ResourceSelection 0.3.6, hoslem.test: statistic, df, pValue", "retrieved_at": "2026-12-24" },
       "tier": "stress",
       "description": "stress tier",
       "inputs": {

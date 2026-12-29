@@ -12,7 +12,7 @@ import { LEGACY_STATE } from './legacy.js';
 
 setModelName(State, 'fmea');
 
-const SCHEMA = { _schema: { name: 'fmea', version: '1.0' } };
+const SCHEMA = { _schema: { name: 'fmea', version: '1.1' } };
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const legacy = () => State.fromJSON(LEGACY_STATE);
 /** @param {Function} fn @returns {any} der geworfene Fehler */
@@ -21,8 +21,9 @@ function thrown(fn) {
   throw new Error('nicht geworfen');
 }
 const RISK = (over = {}) => ({ id: 'r1', step: '', failureMode: '', effect: '', cause: '', prevention: '', control: '',
-  specialChar: '', justification: '', sev: null, occ: null, det: null, actions: [], ...over });
-const ACT = (over = {}) => ({ id: 'a1', text: '', resp: '', date: '', done: false, deltaS: 0, deltaO: 0, deltaD: 0, ...over });
+  monitoring: '', systemResponse: '', specialChar: '', justification: '',
+  sev: null, occ: null, det: null, freq: null, mon: null, actions: [], ...over });
+const ACT = (over = {}) => ({ id: 'a1', text: '', resp: '', date: '', done: false, deltaS: 0, deltaO: 0, deltaD: 0, deltaF: 0, deltaM: 0, ...over });
 
 suite('fmea Model — Vorgaben und Schema', () => {
   test('neue FMEA: ap, process, leer', () => {
@@ -182,21 +183,22 @@ suite('fmea Model — Lesefläche und API-Katalog', () => {
   const entry = schemaApiEntry(State);
   const read = (m, options) => readSchemaModel(entry, m, options, evaluateDerived(m, /** @type {any} */ (undefined)));
 
-  test('read() ohne Parameter: Felder und die drei Ableitungen, ohne Ansichtsfelder', () => {
+  test('read() ohne Parameter: Felder und die fünf Ableitungen, ohne Ansichtsfelder', () => {
     const out = read(legacy(), { fields: ['method', 'fmeaType', 'risks', 'scales', 'stats', 'riskRatings', 'burndown'] });
-    assertDeepEqual(Object.keys(out), ['method', 'fmeaType', 'risks', 'scales', 'burndownEdits', 'stats', 'riskRatings', 'burndown']);
+    assertDeepEqual(Object.keys(out), ['method', 'fmeaType', 'risks', 'elements', 'scales', 'burndownEdits', 'stats', 'riskRatings', 'functionCoverage', 'failureNet', 'burndown']);
     assertEqual(out.risks[1].sev, 10, 'S 15 auf 10 geklemmt (A9)');
     assertEqual(out.risks[0].actions[0].id, 'a1');
     assertTrue(!('collapsed' in read(legacy())));
   });
-  test('Katalog: read und neun Kommandos; Zuklappen nur Oberfläche', () => {
-    assertDeepEqual(Object.keys(entry.actions), ['read', 'addRisk', 'removeRisk', 'setRiskValue', 'addRiskAction',
+  test('Katalog: read und achtzehn Kommandos; Zuklappen nur Oberfläche', () => {
+    assertDeepEqual(Object.keys(entry.actions), ['read', 'addRisk', 'removeRisk', 'setRiskValue', 'addElement', 'addProcessSteps',
+      'setElementName', 'moveElement', 'placeElement', 'removeElement', 'addFunction', 'setFunctionValue', 'removeFunction', 'addRiskAction',
       'removeRiskAction', 'setActionValue', 'setScaleValue', 'resetScales', 'sortByPriority']);
     assertDeepEqual(Object.keys(entry.actions.setActionValue.keys), ['riskId', 'actionId', 'field', 'value']);
   });
-  test('instance.set: method, fmeaType, risks, scales, burndownEdits; Invarianten', () => {
-    assertDeepEqual(entry.settable, ['method', 'fmeaType', 'risks', 'scales', 'burndownEdits']);
-    assertDeepEqual(entry.invariants, ['riskIds', 'actionIds', 'knownCollapsed', 'knownScaleKeys']);
+  test('instance.set: method, fmeaType, risks, elements, scales, burndownEdits; Invarianten', () => {
+    assertDeepEqual(entry.settable, ['method', 'fmeaType', 'risks', 'elements', 'scales', 'burndownEdits']);
+    assertDeepEqual(entry.invariants, ['riskIds', 'actionIds', 'structureIds', 'elementTree', 'riskFunctions', 'knownCollapsed', 'knownScaleKeys']);
     assertDeepEqual(entry.viewFields, ['collapsed']);
   });
 });

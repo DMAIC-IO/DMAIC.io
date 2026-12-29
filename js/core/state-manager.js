@@ -25,6 +25,7 @@
  */
 
 import { uid } from './uid.js';
+import { cloneState } from './plain-state.js';
 import { cyrb53 } from './hash.js';
 import { stripPaths } from './view-fields.js';
 import { VERSION } from './version.js';
@@ -275,9 +276,12 @@ export class StateManager {
   }
 
   /**
-   * Stored chart-editor label edits for one chart of a module instance.
+   * Chart settings of a module instance from before the chart widgets. New
+   * settings live in the module's model; the widget takes an old entry over
+   * when the instance is opened for the first time (widgets/chart-mount.js).
+   * Until then this is the only place that holds them.
    * @param {string} instanceId
-   * @param {string} chartKey - see ChartManager.forInstance
+   * @param {string} chartKey - the widget's `legacyEditKey`
    * @returns {object|null} e.g. { title, xLabel, showYLabel }
    */
   getChartEdits(instanceId, chartKey) {
@@ -285,9 +289,8 @@ export class StateManager {
   }
 
   /**
-   * Store one chart-editor edit. Arrays and objects are stored as given, so
-   * the caller passes a copy it no longer mutates (instance-chart-manager
-   * does). An empty value ('' / null / undefined) removes the key; empty
+   * Change one entry of the old chart settings (see getChartEdits); the app only
+   * clears entries it has taken over. An empty value ('' / null / undefined) removes the key; empty
    * chart and instance entries are pruned.
    * @param {string} instanceId
    * @param {string} chartKey
@@ -400,11 +403,12 @@ export class StateManager {
 
   /**
    * Revision der Projektstruktur (Instanzliste, Phasenzuordnung): ein Hash
-   * über `phases`. Dieselbe Regel wie `getModuleRevision`.
+   * über `phases`. Dieselbe Regel wie `getModuleRevision`. Gemerkte
+   * Tabellenstände (`tableSnapshots`) gehören nicht zur Struktur.
    * @returns {number}
    */
   getStructureRevision() {
-    return cyrb53(JSON.stringify(this._state.phases ?? {}));
+    return cyrb53(JSON.stringify(this._state.phases ?? {}, (key, value) => (key === 'tableSnapshots' ? undefined : value)));
   }
 
   /**
@@ -454,7 +458,7 @@ export class StateManager {
     if (this.isCompleted()) return;
     let snapshot;
     try {
-      snapshot = structuredClone(state);
+      snapshot = cloneState(state);
     } catch {
       // A module's toJSON that copies only shallowly leaves Alpine's reactive
       // proxies in the state, and structuredClone throws on proxies. Losing

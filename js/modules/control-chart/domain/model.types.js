@@ -8,6 +8,10 @@
  * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} columnRef
  * @property {number|null} baselineCount
  * @property {string} stagesText
+ * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} stageRef
+ * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} labelRef
+ * @property {number|null} historicalMean
+ * @property {number|null} historicalSigma
  * @property {number|null} usl
  * @property {number|null} lsl
  * @property {Array<1|2|3|4|5|6|7|8>} enabledRules

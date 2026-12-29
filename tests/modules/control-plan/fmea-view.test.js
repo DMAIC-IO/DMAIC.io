@@ -2,18 +2,18 @@
  * Control plan: FMEA import and the live risk link (viewmodel/fmea.js) in the
  * browser with the real module and template, `ctx.instances` as a fake.
  */
-import { suite, test, assertEqual, assertTrue, assertDeepEqual, fakeChartManager } from '../../test-utils.js';
+import { suite, test, assertEqual, assertTrue, assertDeepEqual, fakeChartManager, settle } from '../../test-utils.js';
 import Alpine from '../../../vendor/alpinejs/csp.js';
 import { registerCommandDirectives } from '../../../js/core/command-directives.js';
 import { registerFieldDirective } from '../../../js/core/field-directive.js';
+import { registerAsyncTaskDirectives } from '../../../js/core/async-task-directives.js';
+import { registerWidgetDirective } from '../../../js/core/widget-directive.js';
 import { WIDGETS } from '../../../js/widgets/registry.js';
 import { WIDGET_I18N } from '../../widget-i18n.js';
 import mod from '../../../js/modules/control-plan/viewmodel/viewmodel.js';
 
 const ID = 'control-plan';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
-const flush = () => new Promise((r) => setTimeout(r, 0));
-const settle = async () => { for (let i = 0; i < 6; i++) await flush(); };
 /** Waits until `ok()` holds; at most two seconds. @param {() => boolean} ok */
 async function until(ok) {
   for (let i = 0; i < 200 && !ok(); i++) await new Promise((r) => setTimeout(r, 10));
@@ -26,7 +26,9 @@ const plain = (v) => JSON.parse(JSON.stringify(v));
 async function prepare() {
   if (!prepared) {
     registerCommandDirectives(Alpine);
+    registerAsyncTaskDirectives(Alpine, { i18n: WIDGET_I18N });
     registerFieldDirective(Alpine, { i18n: WIDGET_I18N, widgets: WIDGETS });
+    registerWidgetDirective(Alpine, { i18n: WIDGET_I18N, widgets: WIDGETS });
     if (!Alpine.version) Alpine.start();
     prepared = true;
   }

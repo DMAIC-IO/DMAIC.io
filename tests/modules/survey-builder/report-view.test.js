@@ -45,6 +45,27 @@ async function exportFiles(h, fmt) {
   return Promise.all(blobs.map(async ([blob, name]) => ({ name, text: await blob.text(), type: blob.type })));
 }
 
+/**
+ * The report without what was added since the earlier form, to compare it
+ * with the frozen reports.
+ * @param {string} html @returns {string}
+ */
+function asEarlierReport(html) {
+  const [before, questions = ''] = html
+    .replace(/<section data-section="quality">[\s\S]*?<\/section>\n/, '')
+    .split(/(?=<section data-section="questions">)/);
+  const cell = '<td class="num">[^<]*<\\/td>';
+  const at = before.indexOf('<section data-section="groups">');
+  const groups = at < 0 ? '' : before.slice(at)
+    .replace(/(<td class="num[^>]*>[^<]*) <span class="few">[^<]*<\/span>/g, '$1')
+    .replace(/(<\/table>)(\n<p class="meta">[^<]*<\/p>)+/g, '$1');
+  return (at < 0 ? before : before.slice(0, at)) + groups + questions
+    .replace(/<table><thead><tr><th><\/th><th><\/th><th><\/th><th>[^<]*<\/th><th><\/th><\/tr><\/thead>/g, '<table>')
+    .replaceAll(`<th>${de('report.colCi')}</th>`, '')
+    .replace(new RegExp(`(<tr><td>[^<]*<\\/td>${cell}${cell})<td class="num">(?:—|[^<]*–[^<]*)<\\/td>`, 'g'), '$1')
+    .replace(/(<\/table>)\n<p class="meta">[^<]*<\/p>/g, '$1');
+}
+
 /** Compares two texts; a difference is reported with the text around its first place. */
 function assertSameText(actual, expected) {
   if (actual === expected) return;
@@ -88,7 +109,7 @@ suite('survey-builder report: content', () => {
     test(`example "${name}" equals the report of the earlier form, the timestamp aside`, async () => {
       const h = await mount(example(ui));
       const [file] = await exportFiles(h, 'html');
-      assertSameText(normalized(file.text), ORACLES[`report.example.${name}`].content);
+      assertSameText(normalized(asEarlierReport(file.text)), ORACLES[`report.example.${name}`].content);
     });
   }
 
@@ -161,6 +182,6 @@ suite('survey-builder report: task buildReport', () => {
     assertEqual(out.value.fileName, file.name);
     assertEqual(out.value.mimeType, 'text/html;charset=utf-8');
     assertSameText(normalized(out.value.content), normalized(file.text));
-    assertSameText(normalized(out.value.content), ORACLES['report.example.filtered'].content);
+    assertSameText(normalized(asEarlierReport(out.value.content)), ORACLES['report.example.filtered'].content);
   });
 });

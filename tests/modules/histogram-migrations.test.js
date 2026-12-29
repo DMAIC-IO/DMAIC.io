@@ -10,6 +10,11 @@ suite('histogram: Migration', () => {
   test('v1 seriesRefs → datasets', () => {
     assertDeepEqual(from0({ seriesRefs: [r, null, r] }).datasets, [{ valueRef: r, groupRef: null }, { valueRef: r, groupRef: null }]);
   });
+  test('stored by the chart suggestion up to 2.15.0: counts as an existing chart', () => {
+    const m = State.fromJSON({ datasets: [{ id: 'k1', valueRef: r, groupRef: null }] });
+    assertEqual(m.includeTotals, true);
+    assertEqual(m.datasets[0].id, 'k1');
+  });
   test('flache Diagrammfelder → view.histogramChart, leere Texte und Vorgaben entfallen', () => {
     const out = from0({
       datasets: [{ valueRef: r, groupRef: null }], chartTitleText: 'Mein Titel', chartXLabelText: '', chartYLabelText: 'Anzahl',

@@ -105,3 +105,21 @@ suite('Run chart type — sample axis and hover distance', () => {
     host.remove();
   });
 });
+
+suite('Run chart type — labels of the points', () => {
+  const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+
+  test('the ticks and the tooltip show the label of their sample', () => {
+    const { chart } = mount(fixtureConfig({ labels }));
+    assertEqual(chart._axisTickLabels('x', { ticks: [1, 1.5, 5] }).join('|'), 'Mon||Fri');
+    const [hit] = chart._findNearby(2, 2, 10);
+    assertTrue(hit.node.textContent.includes('#2 · Tue'), hit.node.textContent);
+    chart.destroy();
+  });
+
+  test('without labels the axis counts the samples', () => {
+    const { chart } = mount(fixtureConfig());
+    assertEqual(chart._axisTickLabels('x', { ticks: [1, 5], step: 1 }).join('|'), '1|5');
+    chart.destroy();
+  });
+});

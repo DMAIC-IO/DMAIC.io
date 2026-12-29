@@ -74,6 +74,7 @@ function opShapes() {
  * @param {{ ensure: () => Promise<object> }} deps.consent
  * @param {object} deps.host  siehe ui/api-host.js
  * @param {string} deps.appVersion
+ * @param {object} [deps.moduleResources]  texts of the modules, for the operations `tableState.*`
  * @param {object} [deps.instances]  Dienst aus core/instances.js; ohne ihn
  *   laufen Lesen und Schreiben über den Ansichtswechsel
  * @param {object} [deps.entries]  Auflöser aus api-entries.js (Naht für Tests)
@@ -116,6 +117,9 @@ export function createApiRuntime(deps) {
    */
   function staleRevision(op, params, revisions) {
     if (!isWritingAction({ op, method: params.method })) return null;
+    // A remembered state changes neither revision, and it is a copy of the
+    // table as it is now, not a value taken from an earlier reading.
+    if (op.startsWith('tableState.')) return null;
     if (op === 'instance.call' || op === 'instance.set') {
       // Eine Instanz, die es nicht gibt, meldet die Op selbst als
       // `unknown_instance` mit den gültigen Ids — die nützlichere Antwort.
@@ -646,6 +650,10 @@ export function createApiRuntime(deps) {
             assertDispatch?.();
             outcome = await ops[action.op](resolved.value, {
               callerPhase, assertDispatch, isCurrentProject, canDispatch: local?.isAuthorized, onRemoveCommit,
+              // Re-entered from a run an API client started: the new instance
+              // must not take the view. A button's stack is never inline; with
+              // `quiet` its caller shows the target itself, once all is written.
+              silent: inline || caller?.quiet === true,
               mountOptions: local ? EXACT_ACTIVATION : undefined, taskSignal: local?.signal,
             });
           } finally {
@@ -927,7 +935,8 @@ export function createApiRuntime(deps) {
      * @param {object|object[]} input
      * @param {{ instanceId: string|null, moduleId: string, quiet?: boolean, onBackgroundChange?: (ids: string[]) => void }} caller  `instanceId`
      *   null für einen Kerndienst (`Workspace#interactAsKernel`); `quiet`
-     *   unterdrückt den Hintergrund-Toast (im Wiedereintritt gilt der äußere Stapel);
+     *   unterdrückt den Hintergrund-Toast (im Wiedereintritt gilt der äußere Stapel)
+     *   and keeps the view when the stack adds an instance;
      *   `onBackgroundChange` gets the changed instances that are not displayed
      *   instead of the toast (set only by the workspace's example channel)
      * @returns {Promise<object>}

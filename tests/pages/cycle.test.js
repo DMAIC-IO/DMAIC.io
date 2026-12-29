@@ -1,11 +1,11 @@
 import { suite, test, assertEqual } from '../test-utils.js';
 import { computeSwitchImpact } from '../../js/pages/cycle/switch-impact.js';
 
-// Fake registry: id → def. project-charter maps to dmadv; triz only to eightd.
+// Fake registry: id → def. project-charter maps to dmadv; only-eightd only to eightd.
 const registry = {
   get: (id) => ({
     'project-charter': { cycles: { dmaic: { phase: 'define' }, dmadv: { phase: 'define' } } },
-    'triz-9-windows':  { cycles: { eightd: { phase: 'corrective' } } },
+    'only-eightd':     { cycles: { eightd: { phase: 'corrective' } } },
   }[id] || null),
 };
 
@@ -26,16 +26,16 @@ suite('computeSwitchImpact', () => {
   });
 
   test('a phase-placed instance with no target mapping is fallback', () => {
-    // triz has only an eightd mapping → switching 8D→DMADV, the corrective
+    // only-eightd has only an eightd mapping → switching 8D→DMADV, the corrective
     // instance has no dmadv mapping → else-branch fallback++.
-    const phases = { corrective: [{ moduleId: 'triz-9-windows' }] };
+    const phases = { corrective: [{ moduleId: 'only-eightd' }] };
     const r = computeSwitchImpact('eightd', 'dmadv', phases, registry);
     assertEqual(r.mapped, 0);
     assertEqual(r.fallback, 1);
   });
 
   test('extras are always fallback', () => {
-    const phases = { extras: [{ moduleId: 'triz-9-windows' }, { moduleId: 'x' }] };
+    const phases = { extras: [{ moduleId: 'only-eightd' }, { moduleId: 'x' }] };
     const r = computeSwitchImpact('dmaic', 'dmadv', phases, registry);
     assertEqual(r.fallback, 2);
   });

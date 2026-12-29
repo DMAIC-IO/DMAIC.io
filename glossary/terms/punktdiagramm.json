@@ -1,0 +1,88 @@
+{
+  "id": "punktdiagramm",
+  "category": "visualization",
+  "title": {
+    "de": "Punktdiagramm",
+    "en": "Dot Plot"
+  },
+  "short": {
+    "de": "Jeder Messwert als Punkt über der Werteachse, gleiche Werte gestapelt — zeigt Häufungen, Lücken und Ausreißer kleiner Stichproben.",
+    "en": "Every measured value as a dot over the value axis, equal values stacked — shows clusters, gaps and outliers of small samples."
+  },
+  "definition": {
+    "de": [
+      {
+        "type": "paragraph",
+        "text": "Ein **Punktdiagramm** zeichnet jeden Wert eines {{term:skalenniveau|metrischen}} Merkmals als Punkt über einer waagerechten Achse. Gleiche oder fast gleiche Werte stapeln sich nach oben. Anders als beim {{term:histogramm|Histogramm}} bleibt dabei jeder einzelne Wert erkennbar."
+      },
+      {
+        "type": "list",
+        "items": [
+          "**Häufungen** — wo liegen die meisten Werte, gibt es mehrere Gipfel?",
+          "**Lücken** — fehlen Werte in einem Bereich, etwa durch grobe Messauflösung oder Aussortieren?",
+          "**Ausreißer** — einzelne Punkte weit abseits der übrigen",
+          "**Gruppen** — Zeilen auf gemeinsamer Achse vergleichen Lage und Streuung"
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "Am besten eignet es sich für kleine Stichproben bis etwa 50 Werte je Gruppe. Bei sehr vielen Werten steht ein Punkt für mehrere Beobachtungen; dann ist ein {{term:histogramm|Histogramm}} meist die klarere Darstellung."
+      },
+      {
+        "type": "note",
+        "text": "Abgrenzung zum {{term:streudiagramm|Streudiagramm}}: Dort steht jeder Punkt für ein Wertepaar aus zwei Merkmalen. Im Punktdiagramm gibt es nur ein Merkmal, die Höhe eines Stapels ist eine Anzahl."
+      }
+    ],
+    "en": [
+      {
+        "type": "paragraph",
+        "text": "A **dot plot** draws every value of a {{term:skalenniveau|metric}} characteristic as a dot over a horizontal axis. Equal or nearly equal values stack upwards. Unlike in a {{term:histogramm|histogram}}, every single value stays visible."
+      },
+      {
+        "type": "list",
+        "items": [
+          "**Clusters** — where do most values lie, are there several peaks?",
+          "**Gaps** — are values missing in a range, for instance through coarse measurement resolution or sorting?",
+          "**Outliers** — single dots far from the others",
+          "**Groups** — rows on a shared axis compare location and spread"
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "It suits small samples of up to about 50 values per group best. With very many values one dot stands for several observations; a {{term:histogramm|histogram}} is usually clearer then."
+      },
+      {
+        "type": "note",
+        "text": "Distinction from the {{term:streudiagramm|scatter plot}}: there every dot stands for a pair of values of two characteristics. A dot plot has only one characteristic, and the height of a stack is a count."
+      }
+    ]
+  },
+  "aliases": {
+    "de": [
+      "Punktplot",
+      "Dotplot"
+    ],
+    "en": [
+      "dotplot",
+      "stacked dot plot"
+    ]
+  },
+  "seeAlso": [
+    "histogramm",
+    "boxplot",
+    "streudiagramm",
+    "median",
+    "spannweite",
+    "skalenniveau"
+  ],
+  "modules": [
+    "dot-plot"
+  ],
+  "algoLab": [],
+  "sources": [
+    {
+      "label": "Wilkinson, L. — Dot Plots, The American Statistician 53 (3), 1999",
+      "url": null
+    }
+  ]
+}

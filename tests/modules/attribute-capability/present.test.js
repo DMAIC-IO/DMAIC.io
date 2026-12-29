@@ -1,6 +1,5 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { analyze } from '../../../js/modules/attribute-capability/domain/analyze.js';
-import { sourceColumns } from '../../../js/core/source-columns.js';
 import {
   figureCards, statusOf, controlChartOf, cumulativeChartOf, sizeChartOf, histogramOf,
 } from '../../../js/modules/attribute-capability/viewmodel/present.js';
@@ -10,11 +9,11 @@ const T = (key, params) => (params ? `${key}:${Object.values(params).join('|')}`
 const totals = (kind, count, units, over = {}) => model({
   kind, source: 'totals', totals: { defectives: { count: null, units: null }, defects: { count: null, units: null }, [kind]: { count, units } }, ...over,
 });
-const cards = (m, lang = 'de') => figureCards(analyze(m, sourceColumns(sheet([]))), m, T, lang);
+const cards = (m, lang = 'de') => figureCards(analyze(m, sheet([])), m, T, lang);
 const card = (m, key, lang) => cards(m, lang).find((c) => c.key === key);
 const columns = (count, size, over) => {
   const m = model(over);
-  return { m, a: analyze(m, sourceColumns(sheet(count, size))) };
+  return { m, a: analyze(m, sheet(count, size)) };
 };
 
 suite('attribute-capability: figure cards', () => {

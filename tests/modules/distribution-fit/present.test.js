@@ -6,8 +6,9 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { analyze } from '../../../js/modules/distribution-fit/domain/analyze.js';
 import {
-  fmt, pText, quality, kpiCells, rankRows, detailTiles, normality, histogramConfig,
+  fmt, pText, kpiCells, rankRows, detailTiles, normality, histogramConfig,
 } from '../../../js/modules/distribution-fit/viewmodel/present.js';
+import { quality } from '../../../js/modules/distribution-fit/domain/tables.js';
 
 /** Übersetzer-Stub: der Schlüssel selbst. */
 const t = (k) => k;
@@ -238,7 +239,7 @@ suite('distribution-fit: Normalitätskarten', () => {
 suite('distribution-fit: Histogramm', () => {
   test('Konfiguration wie in der Altform (ohne binMethod: Vorgabe des Typs)', () => {
     assertDeepEqual(histogramConfig([1, 2, 3], t), {
-      title: 'histogram', data: [1, 2, 3], showNormalCurve: true,
+      title: 'histogram', data: [1, 2, 3], allowLogX: true, showNormalCurve: true,
       barColor: 'var(--color-chart-1)', normalCurveColor: 'var(--color-chart-2)', showLegend: false,
     });
   });

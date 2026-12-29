@@ -6,7 +6,7 @@
 
 import { notify } from '../notify.js';
 import { nonReactive } from '../non-reactive.js';
-import { createInstanceChartManager, createEditBoundChartManager, LABEL_EDIT_KEYS, TILE_EDIT_KEYS } from './instance-chart-manager.js';
+import { createEditBoundChartManager, LABEL_EDIT_KEYS, TILE_EDIT_KEYS } from './edit-bound-chart-manager.js';
 
 /** @type {Object<string, function(): Promise>} */
 const TYPE_MAP = {
@@ -15,6 +15,7 @@ const TYPE_MAP = {
   bar:                () => import('./types/bar.js'),
   boxplot:            () => import('./types/boxplot.js'),
   'individual-value-plot': () => import('./types/individual-value-plot.js'),
+  'dot-plot':         () => import('./types/dot-plot.js'),
   'control-chart':    () => import('./types/control-chart.js'),
   'run-chart':        () => import('./types/run-chart.js'),
   'gage-run-chart':   () => import('./types/gage-run-chart.js'),
@@ -105,19 +106,6 @@ export default class ChartManager {
       container.append(msg);
       return null;
     }
-  }
-
-  /**
-   * Chart manager bound to one module instance: persists title/axis-title
-   * edits per chart (see instance-chart-manager.js). Without a stateManager
-   * the shared manager itself is returned.
-   * @param {string} instanceId
-   * @param {Node} [moduleRoot] - the instance's container (see createInstanceChartManager)
-   * @returns {ChartManager}
-   */
-  forInstance(instanceId, moduleRoot) {
-    if (!this._stateManager || !instanceId) return this;
-    return createInstanceChartManager(this, this._stateManager, instanceId, moduleRoot);
   }
 
   /**
@@ -277,23 +265,6 @@ export default class ChartManager {
     const legend = this._stateManager.get('settings.chartShowLegend');
     if (legend != null) defaults.showLegend = legend;
     return defaults;
-  }
-
-  /**
-   * Config keys the chart editor of `type` may change and that are persisted
-   * per module instance: the chart class's `static editorKeys`. Falls back to
-   * the label keys when the type is unknown, fails to load or has no list.
-   * @param {string} type
-   * @returns {Promise<string[]>}
-   */
-  async editorKeys(type) {
-    try {
-      const Ctor = await this._loadType(type);
-      if (Array.isArray(Ctor?.editorKeys)) return Ctor.editorKeys;
-    } catch {
-      // unknown or unloadable type — fall through to the label keys
-    }
-    return LABEL_EDIT_KEYS;
   }
 
   /**

@@ -15,6 +15,7 @@ import { allViolations, excludedOf, signalsOf } from '../domain/analyze.js';
 /** @typedef {import('../domain/analyze.js').Analysis} Analysis */
 /** @typedef {Extract<Analysis, { status: 'ok' }>} Ok */
 /** @typedef {import('../domain/analyze.js').LimitValue} LimitValue */
+/** @typedef {NonNullable<ReturnType<typeof import('../../../core/point-labels.js').pointLabels>>} PointLabels */
 /** @typedef {(key: string, params?: Record<string, unknown>) => string} Translate */
 
 /**
@@ -27,6 +28,19 @@ export function fmt(v, lang, decimals) {
 
 /** @param {LimitValue} v @returns {number|null} der letzte Eintrag einer Grenzliste */
 const lastOf = (v) => (Array.isArray(v) ? v[v.length - 1] : v);
+
+/**
+ * The stage names as shown: dates in the app language, `''` for a stage without a name.
+ * @param {Ok} a @param {string} lang @returns {string[]}
+ */
+const stageNamesOf = (a, lang) => a.stageNames.map((name) => dateLabel(name, lang));
+
+/**
+ * What the last stage, which the figures describe, is called: its name from the
+ * stage column, else `null`.
+ * @param {Ok} a @param {string} lang @returns {string|null}
+ */
+export const lastStageName = (a, lang) => stageNamesOf(a, lang).at(-1) || null;
 
 /** @param {Ok} a @returns {string[]} die Teilkarten-Ids in Zeichenreihenfolge */
 const idsOf = (a) => a.ct.subcharts.map((/** @type {{ id: string }} */ s) => s.id);
@@ -48,13 +62,14 @@ export function kpiOf(a, t, lang) {
   const stages = a.fit.segments?.length ?? 0;
   const cap = /** @type {{ cp?: number|null, cpk?: number|null }|null} */ (a.capability);
   const cpk = cap ? cap.cpk : null;
+  const given = [a.meanFixed ? 'μ' : '', a.sigmaFixed ? 'σ' : ''].filter(Boolean).join(', ');
   /** @type {string} */
   let cpkClass = '';
   if (cap) cpkClass = `dmike-kpi--${(cpk ?? -Infinity) >= 1.33 ? 'good' : (cpk ?? -Infinity) >= 1.0 ? 'warn' : 'bad'}`;
   return {
     cl: fmt(lastOf(p.cl), lang, 4),
-    stageHint: stages > 1 ? ` (${t('stageN', { n: stages })})` : '',
-    sigmaText: t('statSigma', { v: fmt(lastOf(p.sigma), lang, 4) }),
+    stageHint: stages > 1 ? ` (${lastStageName(a, lang) ?? t('stageN', { n: stages })})` : '',
+    sigmaText: t('statSigma', { v: fmt(lastOf(p.sigma), lang, 4) }) + (given ? ` · ${t('statGiven', { names: given })}` : ''),
     ucl: fmt(lastOf(p.ucl), lang, 3),
     lcl: fmt(lastOf(p.lcl), lang, 3),
     violations: count,
@@ -91,9 +106,10 @@ const asList = (v) => /** @type {number[]} */ (Array.isArray(v) ? [...v] : [v]);
  * @param {{ subgroupSize: number, annotations: object, subgroupAnnotations: object, usl: number|null, lsl: number|null }} model
  * @param {Translate} t
  * @param {string} lang
+ * @param {PointLabels|null} [axis] labels of the values for the x axis; without them it counts the samples
  * @returns {object}
  */
-export function chartConfig(a, k, model, t, lang) {
+export function chartConfig(a, k, model, t, lang, axis = null) {
   const sc = a.ct.subcharts[k];
   const data = a.fit.subcharts[sc.id];
   const imr = a.ct.id === 'i-mr';
@@ -104,7 +120,7 @@ export function chartConfig(a, k, model, t, lang) {
   /** @type {Record<string, unknown>} */
   const config = {
     title: '',
-    xLabel: t('xLabelSample'),
+    xLabel: axis ? axis.name : t('xLabelSample'),
     yLabel: sc.yLabel[lang] || sc.yLabel.de || '',
     showLegend: false,
     showTitle: false,
@@ -115,11 +131,21 @@ export function chartConfig(a, k, model, t, lang) {
     sigma: asList(data.sigma),
     violationIndices: [...new Set(violations.map((v) => v.index))].sort((x, y) => x - y),
     excludedIndices: excludedOf(annotationsOf(model, a.rows)),
-    baselineEnd: !usingStages && blEnd < data.values.length ? blEnd : null,
+    // With both historical values the baseline enters nothing.
+    baselineEnd: !usingStages && !(a.meanFixed && a.sigmaFixed) && blEnd < data.values.length ? blEnd : null,
     usl: k === 0 ? model.usl ?? null : null,
     lsl: k === 0 ? model.lsl ?? null : null,
+    // Always named, empty without stages or label column: `chart.update` merges, a
+    // missing key would keep the lines and texts of a cleared input.
+    stageBoundaries: imr ? [...a.stages] : a.stages.map((b) => Math.ceil(b / n)),
+    stageNames: stageNamesOf(a, lang),
+    // A subgroup carries the label of its first value.
+    labels: axis ? data.values.map((_, i) => axis.labels[i * n] ?? '') : [],
   };
-  if (usingStages) config.stageBoundaries = imr ? [...a.stages] : a.stages.map((b) => Math.ceil(b / n));
+  if (a.stageNames.length > 0) {
+    // One name per drawn stage: the boundaries are those of the drawn stages too.
+    config.stageBoundaries = (a.fit.segments ?? []).slice(1).map((s) => s.start);
+  }
   return config;
 }
 
@@ -132,13 +158,14 @@ export function chartConfig(a, k, model, t, lang) {
  * @param {string} col Name der Messwertspalte
  * @param {Translate} t
  * @param {string} lang
+ * @param {PointLabels|null} [axis] labels of the values for the x axis
  * @returns {Record<string, { title: string, badge: ReturnType<typeof badgeOf>, config: object, legacyEditKey: string }>}
  */
-export function chartViewsOf(a, model, col, t, lang) {
+export function chartViewsOf(a, model, col, t, lang, axis = null) {
   return Object.fromEntries(idsOf(a).map((id, k) => [id, {
     title: t(`subchart_${id}`, { col }),
     badge: badgeOf((k === 0 ? a.primaryViolations : a.secondaryViolations).length, t),
-    config: chartConfig(a, k, model, t, lang),
+    config: chartConfig(a, k, model, t, lang, axis),
     legacyEditKey: id,
   }]));
 }

@@ -3,11 +3,12 @@
  *
  * Unter diesen Schlüsseln darf ein eigener Skalentext stehen: die 30 der
  * RPN-Skalen (je Stufe Bedeutung und Beschreibung, beim Auftreten die
- * Fehlerrate) und die 120 der beiden AP-Skalen
- * (`ap.<art>.<dimension>.<stufe>.meaning|criterion`). Ohne DOM, ohne i18n.
+ * Fehlerrate), die 120 der beiden AP-Skalen
+ * (`ap.<art>.<dimension>.<stufe>.meaning|criterion`) und die 60 der FMEA-MSR
+ * (Art `msr`, Dimensionen `sev`, `freq`, `mon`). Ohne DOM, ohne i18n.
  */
 
-/** Die 150 Schlüssel der Skalenzellen, RPN zuerst. */
+/** Die 210 Schlüssel der Skalenzellen, RPN zuerst, FMEA-MSR zuletzt. */
 export const SCALE_KEYS = Object.freeze([
   'sevNone', 'sevNoneDesc', 'sevLow', 'sevLowDesc',
   'sevMod', 'sevModDesc', 'sevHigh', 'sevHighDesc',
@@ -77,6 +78,36 @@ export const SCALE_KEYS = Object.freeze([
   'ap.design.det.8.meaning', 'ap.design.det.8.criterion',
   'ap.design.det.9.meaning', 'ap.design.det.9.criterion',
   'ap.design.det.10.meaning', 'ap.design.det.10.criterion',
+  'ap.msr.sev.1.meaning', 'ap.msr.sev.1.criterion',
+  'ap.msr.sev.2.meaning', 'ap.msr.sev.2.criterion',
+  'ap.msr.sev.3.meaning', 'ap.msr.sev.3.criterion',
+  'ap.msr.sev.4.meaning', 'ap.msr.sev.4.criterion',
+  'ap.msr.sev.5.meaning', 'ap.msr.sev.5.criterion',
+  'ap.msr.sev.6.meaning', 'ap.msr.sev.6.criterion',
+  'ap.msr.sev.7.meaning', 'ap.msr.sev.7.criterion',
+  'ap.msr.sev.8.meaning', 'ap.msr.sev.8.criterion',
+  'ap.msr.sev.9.meaning', 'ap.msr.sev.9.criterion',
+  'ap.msr.sev.10.meaning', 'ap.msr.sev.10.criterion',
+  'ap.msr.freq.1.meaning', 'ap.msr.freq.1.criterion',
+  'ap.msr.freq.2.meaning', 'ap.msr.freq.2.criterion',
+  'ap.msr.freq.3.meaning', 'ap.msr.freq.3.criterion',
+  'ap.msr.freq.4.meaning', 'ap.msr.freq.4.criterion',
+  'ap.msr.freq.5.meaning', 'ap.msr.freq.5.criterion',
+  'ap.msr.freq.6.meaning', 'ap.msr.freq.6.criterion',
+  'ap.msr.freq.7.meaning', 'ap.msr.freq.7.criterion',
+  'ap.msr.freq.8.meaning', 'ap.msr.freq.8.criterion',
+  'ap.msr.freq.9.meaning', 'ap.msr.freq.9.criterion',
+  'ap.msr.freq.10.meaning', 'ap.msr.freq.10.criterion',
+  'ap.msr.mon.1.meaning', 'ap.msr.mon.1.criterion',
+  'ap.msr.mon.2.meaning', 'ap.msr.mon.2.criterion',
+  'ap.msr.mon.3.meaning', 'ap.msr.mon.3.criterion',
+  'ap.msr.mon.4.meaning', 'ap.msr.mon.4.criterion',
+  'ap.msr.mon.5.meaning', 'ap.msr.mon.5.criterion',
+  'ap.msr.mon.6.meaning', 'ap.msr.mon.6.criterion',
+  'ap.msr.mon.7.meaning', 'ap.msr.mon.7.criterion',
+  'ap.msr.mon.8.meaning', 'ap.msr.mon.8.criterion',
+  'ap.msr.mon.9.meaning', 'ap.msr.mon.9.criterion',
+  'ap.msr.mon.10.meaning', 'ap.msr.mon.10.criterion',
 ]);
 
 /**

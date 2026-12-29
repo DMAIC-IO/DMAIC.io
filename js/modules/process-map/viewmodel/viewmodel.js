@@ -15,32 +15,19 @@
  */
 import { createModule } from '../../../core/template-module.js';
 import { substepsView } from '../../../core/flowchart/substeps-view.js';
+import { imageView } from '../../../core/flowchart/image-view.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { stepNumber } from '../domain/loops.js';
 import { chain, substeps, io } from '../interaction/gestures.js';
 import { toRows, toExportJSON, XLSX_SHEET } from '../io/export.js';
-import { buildPmapScene, renderSceneToSVG, SCENE_VARS, FONT } from '../io/scene.js';
+import { buildPmapScene, SCENE_VARS } from '../io/scene.js';
 import { ioPart } from './io.js';
 import { loopsPart } from './loops.js';
 import { importPart } from './import.js';
 import { UiState } from './state.js';
 
 /** @typedef {import('../domain/model.types.js').StateFields['steps'][number]} Step */
-
-/**
- * Textbreite für den Bildexport über einen Canvas (einmal je Aufruf von
- * `image()` angelegt).
- * @returns {(text: string, size: number, weight?: number) => number}
- */
-function canvasMeasure() {
-  const c = document.createElement('canvas').getContext('2d');
-  return (text, size, weight) => {
-    if (!c) return String(text).length * size * 0.6;
-    c.font = `${weight || 400} ${size}px ${FONT}`;
-    return c.measureText(String(text)).width;
-  };
-}
 
 /**
  * Zahl der Unterschritte je Schritt.
@@ -162,7 +149,7 @@ export default createModule({
       { icon: 'action.upload', title: 'importFromSipoc', onClick: (/** @type {any} */ d) => d.openImport() },
     ],
   },
-  view: [substepsView, chainPart, ioPart, loopsPart, importPart],
+  view: [substepsView, imageView, chainPart, ioPart, loopsPart, importPart],
 
   /** @type {import('./state.types.js').ProcessMapExports} */
   exports: {
@@ -170,11 +157,6 @@ export default createModule({
     table() { return toRows(this.model.steps, this.t); },
     tables() { return { [XLSX_SHEET]: toRows(this.model.steps, this.t) }; },
     tree() { return toExportJSON(this.model.steps, new Date().toISOString()); },
-    image() {
-      const scene = buildPmapScene(this.model.steps, {
-        t: this.t, colors: this.cssVars(SCENE_VARS), measure: canvasMeasure(),
-      });
-      return renderSceneToSVG(scene);
-    },
+    image() { return this.flowchartImage(SCENE_VARS, (opts) => buildPmapScene(this.model.steps, opts)); },
   },
 });

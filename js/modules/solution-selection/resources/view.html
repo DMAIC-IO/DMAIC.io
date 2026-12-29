@@ -271,30 +271,35 @@
         </template>
       </div>
     </div>
-    <div class="solution-selection__import" x-ref="criteriaForm">
-      <p class="solution-selection__summary" x-text="t('criteriaHint')"></p>
-      <div class="solution-selection__options" role="radiogroup" :aria-label="t('comparison')">
-        <template x-for="c in state.comparisons" :key="c.instanceId">
-          <label class="field-check solution-selection__option" data-help-key="" :data-comparison="c.instanceId">
-            <input type="radio" :name="comparisonGroup" :value="c.instanceId" :checked="isComparison(c.instanceId)" :disabled="!c.done" @change="showComparison(c.instanceId)">
-            <span class="solution-selection__option-text" x-text="c.label"></span>
-            <span class="solution-selection__mark" x-show="!c.done" x-text="t('comparisonOpen')"></span>
-          </label>
-        </template>
-      </div>
-      <div class="solution-selection__options" role="group" :aria-label="t('kpiCriteria')">
-        <template x-for="o in criterionOptions" :key="o.key">
-          <label class="field-check solution-selection__option" data-help-key="" :data-import-criterion="o.key">
-            <input type="checkbox" :value="o.key" x-model="state.pickedCriteria" :disabled="o.blocked !== null">
-            <span class="solution-selection__option-text">
-              <span x-text="o.name"></span>
-              <span class="solution-selection__detail" x-show="o.path" x-text="o.path"></span>
-            </span>
-            <template x-if="o.blocked"><span class="solution-selection__mark" x-text="t('criterionIsMust')"></span></template>
-            <template x-if="!o.blocked"><span class="solution-selection__import-weight" x-text="importWeightText(o)"></span></template>
-          </label>
-        </template>
-      </div>
+    <!-- The x-if keeps the scope of the module for rows that come into being while the dialog holds the form. -->
+    <div x-ref="criteriaForm">
+      <template x-if="state.openForm === 'criteriaForm'">
+        <div class="solution-selection__import">
+          <p class="solution-selection__summary" x-text="t('criteriaHint')"></p>
+          <div class="solution-selection__options" role="radiogroup" :aria-label="t('comparison')">
+            <template x-for="c in state.comparisons" :key="c.instanceId">
+              <label class="field-check solution-selection__option" data-help-key="" :data-comparison="c.instanceId">
+                <input type="radio" :name="comparisonGroup" :value="c.instanceId" :checked="isComparison(c.instanceId)" :disabled="!c.done" @change="showComparison(c.instanceId)">
+                <span class="solution-selection__option-text" x-text="c.label"></span>
+                <span class="solution-selection__mark" x-show="!c.done" x-text="t('comparisonOpen')"></span>
+              </label>
+            </template>
+          </div>
+          <div class="solution-selection__options" role="group" :aria-label="t('kpiCriteria')">
+            <template x-for="o in criterionOptions" :key="o.key">
+              <label class="field-check solution-selection__option" data-help-key="" :data-import-criterion="o.key">
+                <input type="checkbox" :value="o.key" x-model="state.pickedCriteria" :disabled="o.blocked !== null">
+                <span class="solution-selection__option-text">
+                  <span x-text="o.name"></span>
+                  <span class="solution-selection__detail" x-show="o.path" x-text="o.path"></span>
+                </span>
+                <template x-if="o.blocked"><span class="solution-selection__mark" x-text="t('criterionIsMust')"></span></template>
+                <template x-if="!o.blocked"><span class="solution-selection__import-weight" x-text="importWeightText(o)"></span></template>
+              </label>
+            </template>
+          </div>
+        </div>
+      </template>
     </div>
   </div>
 </section>

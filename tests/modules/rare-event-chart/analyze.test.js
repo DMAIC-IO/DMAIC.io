@@ -37,7 +37,7 @@ export const LEGACY_RESULT = {
   cl: 33.54606888146074, ucl: 395.4172500824992, lcl: 0.000010651005254878462, sigma: 0.8705846747856095,
   transformed: true,
   plotted: { cl: 2.6533182420538868, ucl: 5.265072266410716, lcl: 0.041564217697058314, sigma: 0.8705846747856095 },
-  signals: [15],
+  signals: [15], zeroRunLength: null, zeroRunSignals: [],
 };
 
 /** `read().result` der Altform für das Beispiel `spc-rare-event-t-chart`. */
@@ -46,7 +46,7 @@ export const EXAMPLE_RESULT = {
   cl: 21.580685914084842, ucl: 245.17518091977732, lcl: 0.00013526450683029717, sigma: 0.7543747362561878,
   transformed: true,
   plotted: { cl: 2.347327457576581, ucl: 4.610451666345144, lcl: 0.08420324880801777, sigma: 0.7543747362561878 },
-  signals: [3],
+  signals: [3], zeroRunLength: null, zeroRunSignals: [],
 };
 
 /** `read().result` der Altform für die Spalte „Counts“ (g-Karte). */
@@ -55,7 +55,7 @@ export const COUNTS_RESULT = {
   cl: 8.5, ucl: 35.458301133417145, lcl: 0, sigma: 8.986100377805714,
   transformed: false,
   plotted: { cl: 8.5, ucl: 35.458301133417145, lcl: 0, sigma: 8.986100377805714 },
-  signals: [],
+  signals: [], zeroRunLength: 3, zeroRunSignals: [],
 };
 
 const ref = (c) => ({ instanceId: 'ws1', sheetId: 's1', columnId: c });
@@ -233,7 +233,7 @@ suite('rare-event-chart: analyze', () => {
     const z = analyzeWith(computeGChart, inputsOf([0, 0, 0, 0, 0], model()));
     assertDeepEqual(resultOf(z), {
       chartType: 'g', n: 5, cl: 0, ucl: 0, lcl: 0, sigma: 0, transformed: false,
-      plotted: { cl: 0, ucl: 0, lcl: 0, sigma: 0 }, signals: [],
+      plotted: { cl: 0, ucl: 0, lcl: 0, sigma: 0 }, signals: [], zeroRunLength: 30, zeroRunSignals: [],
     });
     const two = resultOf(analyzeWith(computeTChart, inputsOf([5, 0, -1, 12], model({ chartTypeId: 't' }))));
     assertEqual(two.n, 2);
@@ -307,6 +307,17 @@ suite('rare-event-chart: signalIndices', () => {
 
   test('Altprojekt: Index 15 (612,5 Tage), Lücken an 7 und 12 zählen nicht', () => {
     assertDeepEqual(signalIndices(run(LEGACY_MODEL)), [15]);
+  });
+
+  test('Benneyan-Test: eine Folge von Nullen zählt zu den Signalen der g-Karte, jeder Punkt einmal', () => {
+    const a = analyzeWith(computeGChart, inputsOf([12, 7, 15, 0, 0, 0, 0, 9, 22, 5, 14, 8], model()));
+    assertDeepEqual(signalIndices(a), [5, 6]);
+    const r = resultOf(a);
+    assertEqual(r.zeroRunLength, 3);
+    assertDeepEqual(r.zeroRunSignals, [5, 6]);
+    assertDeepEqual(pointsOf(a).map((p) => p.signal).slice(3, 7), [false, false, true, true]);
+    const fit = { values: [20, 0, 0], cl: 5, ucl: 10, lcl: 1, sigma: 1, zeroRunLength: 2, zeroRunSignals: [2] };
+    assertDeepEqual(signalIndices({ status: 'ok', type: 'g', n: 3, fit }), [0, 1, 2], 'ohne Doppelte, sortiert');
   });
 
   test('leer ohne Ergebnis oder bei Fehler', () => {

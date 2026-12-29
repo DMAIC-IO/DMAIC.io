@@ -7,7 +7,9 @@
  * summary. No DOM, no i18n lookups — testable in node.
  */
 
-import { coerceNumeric } from '../../../core/worksheet-columns.js';
+import { rowsReader, samplesReader } from '../../../core/include-totals.js';
+import { columnValues } from '../../../core/source-columns.js';
+import { coerceNumeric } from '../../../core/coerce-numeric.js';
 import { summarizeBins } from '../../../engines/resampling-engine.js';
 import { STATS_BY_MODE, SEED_MAX } from './constants.js';
 import { parseDecimalInput } from '../../../core/parse-decimal.js';
@@ -67,6 +69,26 @@ export function readInputs(state, getValues) {
     if (u !== null && w !== null) { x.push(u); y.push(w); }
   }
   return { x, y };
+}
+
+/**
+ * The columns of the chosen setup.
+ * @param {any} m state of the model
+ * @returns {any[]} column references, `null` for an open choice
+ */
+export const refsOf = (m) => (m.mode === 'k' ? m.colRefsK : m.mode === 'one' ? [m.colRef1] : [m.colRef1, m.colRef2]);
+
+/**
+ * The samples of a state, without the total rows of linked tables unless they
+ * count. Pairs share their rows, so a total row in one column takes the pair
+ * out; other samples lose only their own.
+ * @param {any} m state of the model
+ * @param {import('../../../core/source-reader.js').Source} src reader of the worksheet
+ * @returns {ReturnType<typeof readInputs>}
+ */
+export function inputsOf(m, src) {
+  const rows = m.mode === 'paired' ? rowsReader(src, refsOf(m), m.includeTotals) : samplesReader(src, m.includeTotals);
+  return readInputs(m, (ref) => columnValues(rows, /** @type {any} */ (ref)));
 }
 
 function samplesOf(inputs) {

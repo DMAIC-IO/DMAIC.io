@@ -218,3 +218,13 @@ export function both(key, json, _before, after) {
   const mr = after(m);
   return { want: expected(o.state), got: canon(m.toJSON()), m, lr: o.result, mr };
 }
+
+/**
+ * The results without the figures added since the earlier viewmodel, to
+ * compare with its frozen snapshots.
+ * @param {any} results @returns {any}
+ */
+export function asEarlier(results) {
+  const added = new Set(['quality', 'straightLined', 'ci', 'otherCi', 'intervals', 'test']);
+  return JSON.parse(JSON.stringify(results, (key, value) => (added.has(key) ? undefined : value)));
+}

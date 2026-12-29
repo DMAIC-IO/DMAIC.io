@@ -7,16 +7,16 @@
 import { parseHex, parseRGBA, rgbaStr } from '../color-picker.js';
 import { resolveColor } from './chart-core.js';
 import { findSeries } from './fill-geometry.js';
-import { edBtnAdd, edInlineNum, edPairRow, edRefItemHeader, edSection, edSelectRow, edCaption } from './chart-editor.js';
+import { edBtnAdd, edInlineNum, edPairRow, edPatternOptions, edRefItemHeader, edSection, edSelectRow, edCaption } from './chart-editor.js';
 
 const COLOR_BELOW = 'rgba(192,57,43,0.25)';
 
 /** @param {any} s @returns {string} */
 const keyOf = (s) => s.key ?? s.name;
 
-/** Colour of a series, semi-transparent. @param {any} s @returns {string} */
-function softColor(s) {
-  const color = resolveColor(s.color);
+/** Colour of a series as drawn, semi-transparent. @param {any} s @param {(value: string) => string} colorOf @returns {string} */
+function softColor(s, colorOf) {
+  const color = colorOf(s.color);
   return rgbaStr({ ...(parseHex(color) ?? parseRGBA(color)), a: 0.25 });
 }
 
@@ -54,7 +54,7 @@ function seriesOptions(series, current) {
  * Build the section with add, edit and delete.
  * @param {any[]} fills - mutated in place
  * @param {any[]} series
- * @param {{ problemOf: (fill: any) => string|null, onUpdate: () => void, onChange: () => void, onOpenColorPicker: Function }} callbacks
+ * @param {{ problemOf: (fill: any) => string|null, onUpdate: () => void, onChange: () => void, onOpenColorPicker: Function, colorOf?: (value: string) => string }} callbacks
  *   `onUpdate` rebuilds the editor, `onChange` keeps its elements
  * @param {(key: string) => string} t - chart.editor.<key>
  * @param {(key: string) => string} tf - chart.editor.scatter.fill.<key>
@@ -130,6 +130,15 @@ export function edFillsSection(fills, series, callbacks, t, tf, field) {
       set(v === 'split' && !fill.colorBelow ? { zone: v, colorBelow: COLOR_BELOW } : { zone: v });
     }), 'fillZone'));
 
+    const patternSelect = (/** @type {'pattern'|'patternBelow'} */ key, /** @type {string} */ caption) => keyed(
+      edSelectRow(edCaption(caption, 'scatter.fill', key), edPatternOptions(), fill[key] ?? '', (v) => {
+        if (v) set({ [key]: v });
+        else { delete fill[key]; callbacks.onUpdate(); }
+      }), key === 'pattern' ? 'fillPattern' : 'fillPatternBelow');
+    editor.appendChild(fill.zone === 'split'
+      ? edPairRow(patternSelect('pattern', tf('patternAbove')), patternSelect('patternBelow', tf('patternBelow')))
+      : patternSelect('pattern', tf('pattern')));
+
     showProblem();
     editor.appendChild(hint);
     item.appendChild(editor);
@@ -138,7 +147,7 @@ export function edFillsSection(fills, series, callbacks, t, tf, field) {
 
   if (series.length) {
     const add = edBtnAdd(`+ ${tf('add')}`, () => {
-      fills.push({ series: keyOf(series[0]), to: 'value', value: 0, zone: 'all', color: softColor(series[0]) });
+      fills.push({ series: keyOf(series[0]), to: 'value', value: 0, zone: 'all', color: softColor(series[0], callbacks.colorOf ?? resolveColor) });
       callbacks.onUpdate();
     });
     add.dataset.key = 'addFill';

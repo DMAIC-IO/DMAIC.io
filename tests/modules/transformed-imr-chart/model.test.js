@@ -31,7 +31,7 @@ suite('transformed-imr-chart: Model — Schema und Vorgaben', () => {
   });
 
   test('Felder und Ansicht', () => {
-    assertDeepEqual(Object.keys(State.schema.fields).sort(), ['chart', 'columnRef', 'lambdaManual', 'lambdaMode', 'mrChart']);
+    assertDeepEqual(Object.keys(State.schema.fields).sort(), ['annotationSets', 'chart', 'columnRef', 'lambdaManual', 'lambdaMode', 'mrChart']);
     assertDeepEqual(Object.keys(State.schema.view), ['exampleWorksheetId']);
     assertEqual(State.schema.fields.chart.kind, controlChart.edits().kind);
   });
@@ -157,8 +157,8 @@ suite('transformed-imr-chart: Model — Ableitungen', () => {
     assertDeepEqual(derived(new State(), ['activeColumnSlots']).activeColumnSlots, ['columnRef']);
   });
 
-  test('nur die zwei billigen Ableitungen, ohne Wurf', () => {
+  test('die zwei billigen Ableitungen und das Signalprotokoll, ohne Wurf', () => {
     const d = evaluateDerived(State.fromJSON({ columnRef: ref('a') }), SRC);
-    assertDeepEqual(Object.keys(d).sort(), ['activeColumnSlots', 'activeParams']);
+    assertDeepEqual(Object.keys(d).sort(), ['activeColumnSlots', 'activeParams', 'signalLog']);
   });
 });

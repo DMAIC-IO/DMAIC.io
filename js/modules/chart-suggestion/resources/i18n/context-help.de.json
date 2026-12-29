@@ -45,9 +45,16 @@
       }
     },
     "openInModule": {
-      "help": "Das gewählte Diagramm als eigenes Modul mit denselben Spalten anlegen. Gibt es den Typ nur als Vorschau, wird nichts angelegt.",
       "params": {
-        "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
+        "command": "Ein leeres Objekt; der Ablauf nimmt keine Angaben."
+      }
+    }
+  },
+  "asyncTasks": {
+    "openInModule": {
+      "help": "Legt das gewählte Diagramm als eigenes Modul mit denselben Spalten an, neben diesem Vorschlag. Der Knopf öffnet es danach; ein API-Client bekommt die Kennung des neuen Diagramms, und die Ansicht bleibt. Gibt es den Typ nur als Vorschau, wird nichts angelegt.",
+      "cancel": {
+        "help": "Wartet nicht länger und öffnet das Diagramm nicht. Das Anlegen selbst hält das nicht auf: Das Diagramm kann trotzdem noch entstehen, dann vollständig."
       }
     }
   },

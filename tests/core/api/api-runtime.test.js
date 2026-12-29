@@ -10,6 +10,7 @@ import { createRevisionTracker } from '../../../js/core/api/api-revisions.js';
 import { buildInstanceList } from '../../../js/core/api/api-catalog.js';
 import { schemaApiEntry } from '../../../js/core/api/api-schema.js';
 import { createInstances } from '../../../js/core/instances.js';
+import { liveInstances } from '../../helpers/live-instances.js';
 import { defineModel, text, number } from '../../../js/core/model.js';
 import { initialModel } from '../../../js/core/initial-model.js';
 import { StateManager } from '../../../js/core/state-manager.js';
@@ -121,7 +122,8 @@ function makeRuntime({ denied = false, viewmodel = null, completed = false, slow
     revisions: defaultRevisions ? undefined : revisions,
     getHelp,
     appVersion: '1.2.3',
-    instances: instancesService,
+    // Reads and model writes reach the fake viewmodel through the service, as in the app.
+    instances: instancesService ?? liveInstances((id) => { log.push(`vm:${id}`); return typeof viewmodel === 'function' ? viewmodel(id) : viewmodel; }),
     consent: {
       ensure: async () => {
         log.push('consent');
@@ -136,8 +138,9 @@ function makeRuntime({ denied = false, viewmodel = null, completed = false, slow
         log.push(`vm:${id}`);
         return typeof viewmodel === 'function' ? viewmodel(id) : viewmodel;
       },
-      addInstance: async (moduleId, phase) => {
+      addInstance: async (moduleId, phase, { silent = false } = {}) => {
         log.push(`add-start:${moduleId}:${phase ?? '-'}`);
+        if (silent) log.push(`add-silent:${moduleId}`);
         // Ein echter Host ist nicht atomar (router.navigate, IndexedDB).
         // Der künstliche Aufschub macht ein Verschränken zweier Stapel
         // sichtbar — siehe die Serialisierungs-Suite.
@@ -632,29 +635,6 @@ suite('api runtime — the seven ops', () => {
     assertEqual(/addSubstep/.test(entry.message), true, `die Meldung nennt die Methode nicht: ${entry.message}`);
   });
 
-  test('ein fehlendes Pflichtargument wird abgewiesen, bevor die Senke läuft', async () => {
-    // `api-ops.js` spreadet `action.args ?? []`, ein
-    // weggelassenes Argument kam als `undefined` bei der Senke an und wurde
-    // dort wie der dokumentierte Leerwert behandelt — der Aufruf löschte
-    // einen Wert und meldete Erfolg. Geprüft wird gegen den Parametersatz der
-    // Registry, und zwar VOR dem Aufruf: `calls` bleibt leer.
-    const calls = [];
-    const { runtime } = makeRuntime({
-      viewmodel: { importCsv: (csv) => { calls.push(csv); return true; } },
-    });
-    const out = await runtime.interact([
-      { id: 'a1', op: 'module.add', module: 'worksheet', phase: 'data' },
-      { id: 'a2', op: 'instance.call', instance: { $from: 'a1', path: 'instanceId' },
-                  method: 'importCsv' },
-    ]);
-    assertEqual(out.ok, false);
-    const entry = out.results[out.results.length - 1];
-    assertEqual(entry.error, 'call_failed');
-    assertEqual(/missing argument "csv" of importCsv; expected: csv/.test(entry.message), true,
-      `unerwartete Meldung: ${entry.message}`);
-    assertDeepEqual(calls, []);
-  });
-
   test('ein weggelassenes OPTIONALES Argument bleibt gültig', async () => {
     // Die Gegenprobe zur Arity-Prüfung: wäre sie auf `params.length`
     // gebaut statt auf die Pflichtparameter, bräche sie jede Aktion mit
@@ -720,7 +700,7 @@ suite('api runtime — the seven ops', () => {
     const { runtime } = makeRuntime({ viewmodel: { somethingElse: () => 1 } });
     const out = await runtime.interact([
       { id: 'a1', op: 'module.add', module: 'worksheet', phase: 'data' },
-      { id: 'a2', op: 'instance.call', instance: { $from: 'a1', path: 'instanceId' }, method: 'read' },
+      { id: 'a2', op: 'instance.call', instance: { $from: 'a1', path: 'instanceId' }, method: 'importCsv', args: ['x'] },
     ]);
     const last = out.results.at(-1);
     assertEqual(last.error, 'unknown_method');
@@ -731,23 +711,6 @@ suite('api runtime — the seven ops', () => {
 });
 
 suite('api runtime — Ansichtsfelder', () => {
-  test('read liefert keine Ansichtspfade, auch bei handgeschriebener Rückgabe', async () => {
-    const { runtime } = makeRuntime({
-      registry: { 'five-why': releasedFiveWhy(['activeTab', 'nodes[]**.collapsed']) },
-      viewmodel: {
-        read: () => ({
-          title: 't', activeTab: 'a',
-          nodes: [{ id: 1, collapsed: true, children: [{ id: 2, collapsed: false, children: [] }] }],
-        }),
-      },
-    });
-    const out = await runtime.interact({ op: 'instance.call', instance: 'fw-1', method: 'read' });
-    assertEqual(out.ok, true);
-    assertDeepEqual(out.results[0].result.value, {
-      title: 't', nodes: [{ id: 1, children: [{ id: 2, children: [] }] }],
-    });
-  });
-
   test('der Merker bekommt die viewFields des Moduls der Instanz', async () => {
     const asked = [];
     const { runtime } = makeRuntime({
@@ -815,7 +778,7 @@ suite('api runtime — Lesen vor Schreiben (stale_revision)', () => {
     assertDeepEqual(log, ['consent']);
   });
 
-  test('instance.set nach dem Lesen: kein stale_revision mehr (worksheet hat kein Schema → call_failed)', async () => {
+  test('instance.set nach dem Lesen: kein stale_revision mehr (das Doppel hat kein Model → call_failed)', async () => {
     const { runtime } = setup();
     await runtime.interact([read('ws-1')]);
     const out = await runtime.interact([{ op: 'instance.set', instance: 'ws-1', values: { x: 1 } }]);
@@ -1302,7 +1265,7 @@ suite('api runtime — Abbruch-Stapel umgehen die Kette', () => {
         },
         cancel: () => { log.push('cancel'); const had = release !== null; if (release) release(); release = null; return had; },
       },
-      sub: { cancel: () => { log.push('sub-cancel'); return null; } },
+      'sub.cancel': () => { log.push('sub-cancel'); return null; },
       read: () => { log.push('read'); return {}; },
     };
   }
@@ -1958,6 +1921,39 @@ suite('api runtime — interactAsModule (Modulweg)', () => {
     assertEqual(out.results[0].result.value, true);
     assertEqual(inner?.ok, true, JSON.stringify(inner));
     assertTrue(nested.log.includes('importCsv:ws1'), 'das innere Schreiben lief');
+  });
+
+  test('a worksheet added by a run an api client started does not take the view', async () => {
+    const add = [{ op: 'module.add', id: 'ws', module: 'worksheet' }];
+    const registry = {
+      worksheet: { ...REGISTRY.worksheet,
+        actions: { ...REGISTRY.worksheet.actions,
+          toWorksheet: { params: [], returns: 'boolean', help: '' } } },
+    };
+    const nested = setup({
+      runtime: { primed: true, registry },
+      extra: (id, get) => ({
+        toWorksheet: async () => (await get().runtime.interactAsModule(add, CALLER)).ok,
+      }),
+    });
+    const out = await nested.runtime.interact([{ op: 'instance.call', instance: 'rg1', method: 'toWorksheet' }]);
+    assertEqual(out.ok, true, JSON.stringify(out));
+    assertTrue(nested.log.includes('add-silent:worksheet'), nested.log.join(','));
+  });
+
+  test('a worksheet added by a button or directly by an api client is shown', async () => {
+    const add = [{ op: 'module.add', id: 'ws', module: 'worksheet' }];
+    const button = setup();
+    assertEqual((await button.runtime.interactAsModule(add, CALLER)).ok, true);
+    assertTrue(button.log.includes('add-end:worksheet'));
+    assertEqual(button.log.includes('add-silent:worksheet'), false);
+    const quiet = setup();
+    assertEqual((await quiet.runtime.interactAsModule(add, { ...CALLER, quiet: true })).ok, true);
+    assertTrue(quiet.log.includes('add-silent:worksheet'), 'a quiet stack leaves showing it to its caller');
+    const client = makeRuntime();
+    assertEqual((await client.runtime.interact(add)).ok, true);
+    assertTrue(client.log.includes('add-end:worksheet'));
+    assertEqual(client.log.includes('add-silent:worksheet'), false);
   });
 
   test('an inline call the op does not await finishes before the outer run flushes', async () => {

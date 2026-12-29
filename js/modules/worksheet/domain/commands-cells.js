@@ -35,7 +35,7 @@ import { inferRole, defaultRoleForType } from '../../../core/datagrid/datagrid-r
 import { uid } from '../../../core/uid.js';
 import { readLink } from '../../../core/table-link/link-meta.js';
 import { freshRowIds } from '../../../core/datagrid/table/ops.js';
-import { COLUMN_SHAPE, fitsType } from './columns.js';
+import { COLUMN_SHAPE, LOSS_SHAPE, fitsType } from './columns.js';
 
 /**
  * @typedef {{ index: number, head?: any, start?: number, values?: any[], formulas?: Record<string, string|null> }} ColumnChange
@@ -498,11 +498,15 @@ function isBlankColumn(sheet, i) {
  * Typ, Format und Rolle eines Kopfs nach geänderten Werten neu erkennen (wie
  * das Einfügen): `head` wird verändert, geliefert werden die Werte, bei
  * erkanntem Typ in dessen Form.
- * @param {any} head @param {any[]} values @returns {any[]}
+ * @param {any} head @param {any[]} values
+ * @param {boolean} asText the column becomes text, whatever its values look like
+ * @param {(index: number) => boolean} computed the cells a formula fills again
+ * @returns {{ values: any[], typed: TypedColumn|null }} `typed` names the texts the type drops or changes
  */
-function retypeHead(head, values) {
+function retypeHead(head, values, asText, computed) {
   let out = values;
-  const detected = detectColumnType(values, { format: head.format });
+  const detected = detectColumnType(values, { format: head.format, asText, computed });
+  if (asText) head.type = 'text';
   if (detected) {
     head.type = detected.type;
     head.format = detected.format;
@@ -512,7 +516,7 @@ function retypeHead(head, values) {
   reinferRoleAfterRetype(col);
   head.role = col.role;
   head.roleManual = col.roleManual;
-  return out;
+  return { values: out, typed: detected };
 }
 
 /**
@@ -544,6 +548,138 @@ function retypeMovedHead(head, values) {
   head.role = col.role;
   head.roleManual = col.roleManual;
   return out;
+}
+
+// ─── Foreign data: what an import or a paste would write ─────────
+
+/**
+ * @typedef {import('../../../core/parser/column-types.js').TypedColumn} TypedColumn
+ * @typedef {{ column: number, name: string, type: string } & Pick<TypedColumn, 'lost'|'changed'>} ColumnLoss
+ *   `column`: position in the file or block, from 0
+ * @typedef {{ change: Change|null, columns: number, rows: number, losses: ColumnLoss[] }} Plan
+ *   `change` is `null` when there is nothing to write
+ */
+
+/**
+ * What the type of a column costs; nothing for a column taken as text.
+ * @param {number} column @param {any} head @param {TypedColumn|null} typed
+ * @returns {ColumnLoss[]} at most one
+ */
+function lossOf(column, head, typed) {
+  if (!typed || typed.detected !== undefined || (!typed.lost && !typed.changed)) return [];
+  return [{
+    column, name: head.name || head.shortName, type: typed.type,
+    ...(typed.lost ? { lost: typed.lost } : {}), ...(typed.changed ? { changed: typed.changed } : {}),
+  }];
+}
+
+/** @param {number[]} positions @param {number} count @throws {Error} a position beyond the last column */
+function requireTextColumns(positions, count) {
+  for (const p of positions) requireIndex('textColumns', p, count, { existing: true });
+}
+
+/**
+ * What `importCsv` would write into the sheet. Changes nothing.
+ * @param {any} sheet @param {{ csvText: string, textColumns?: number[] }} args
+ * @returns {Plan}
+ */
+export function planCsv(sheet, { csvText, textColumns = [] }) {
+  requireFreeRows(sheet);
+  let parsed;
+  try {
+    parsed = parseCsvText(csvText, { hasHeader: 'auto', detectTypes: false }).sheets[0];
+  } catch (e) {
+    if (e && /** @type {any} */ (e).code === 'errCsvEmpty') return { change: null, columns: 0, rows: 0, losses: [] };
+    throw e;
+  }
+  requireTextColumns(textColumns, parsed.columns.length);
+  const rows = parsed.columns.reduce((n, c) => Math.max(n, c.values.length), 0);
+  const oldCols = sheet.columns.length;
+  /** @type {ColumnLoss[]} */ const losses = [];
+  const cols = parsed.columns.map((c, i) => {
+    const asText = textColumns.includes(i);
+    const typed = detectColumnType(c.values, { asText });
+    const values = padded((typed?.values ?? c.values).map((v) => (isCell(v) ? v : null)), rows);
+    const type = asText ? 'text' : (typed && values.some((v) => v !== null) ? typed.type : 'numeric');
+    const head = {
+      id: uid(), name: c.name ?? '', shortName: c.shortName || `C${i + 1}`, type, unit: null,
+      role: inferRole({ type, values }), roleManual: false, format: { ...(typed?.format ?? {}) }, meta: null,
+    };
+    losses.push(...lossOf(i, head, typed));
+    /** @type {ColumnChange} */ const e = { index: i, head, start: 0, values };
+    if (i < oldCols) {
+      const fs = clearFormulasIn(sheet.formulas[sheet.columns[i].id], 0, rows - 1);
+      if (fs) e.formulas = fs;
+    }
+    return e;
+  });
+  return { change: { rowCount: rows, columnCount: cols.length, cols }, columns: cols.length, rows: parsed.rowCount, losses };
+}
+
+/**
+ * What `pasteBlock` would write into the sheet. Changes nothing.
+ * @param {any} sheet
+ * @param {{ columnId: string, startRow: number, rows: string[][], header?: boolean, textColumns?: number[] }} args
+ * @returns {Plan}
+ */
+export function planPaste(sheet, { columnId, startRow, rows, header: asHeader, textColumns = [] }) {
+  const ci = columnIndex(sheet, columnId);
+  requireIndex('startRow', startRow, sheet.data.rowCount);
+  if (rows.length === 0) return { change: null, columns: 0, rows: 0, losses: [] };
+  const { header, rows: valueRows } = asHeader === undefined ? splitHeader(rows)
+    : asHeader ? { header: rows[0], rows: rows.slice(1) } : { header: null, rows };
+  const width = Math.max(...rows.map((r) => r.length));
+  requireTextColumns(textColumns, width);
+  const heads = sheet.columns;
+  const isLocked = (/** @type {number} */ i) => i < heads.length && Boolean(heads[i].meta?.lock);
+  let free = 0;
+  for (let k = 0; k < width; k++) if (!isLocked(ci + k)) free++;
+  if (free === 0) requireUnlocked(heads[ci]);
+  const rowCount = Math.max(sheet.data.rowCount, startRow + valueRows.length);
+  const columnCount = Math.max(heads.length, ci + width);
+  const names = heads.map((/** @type {{ name: string }} */ h) => h.name);
+  const unique = (/** @type {string} */ name, /** @type {number} */ self) => {
+    if (!name) return name;
+    const others = names.filter((n, i) => i !== self && n);
+    if (!others.includes(name)) return name;
+    let n = 2;
+    while (others.includes(`${name} (${n})`)) n++;
+    return `${name} (${n})`;
+  };
+  /** @type {ColumnChange[]} */ const cols = [];
+  /** @type {ColumnLoss[]} */ const losses = [];
+  for (let k = 0; k < width; k++) {
+    const i = ci + k;
+    if (isLocked(i)) continue;
+    const existed = i < heads.length;
+    const head = existed ? copyHead(heads[i]) : {
+      id: uid(), name: '', shortName: `C${i + 1}`, type: 'numeric', unit: null,
+      role: defaultRoleForType('numeric'), roleManual: false, format: {}, meta: null,
+    };
+    if (!existed) names[i] = '';
+    const cur = existed ? sheet.data.columns[i] : [];
+    const cells = padded(cur, rowCount);
+    valueRows.forEach((r, ri) => { cells[startRow + ri] = (r[k] || '').trim() || null; });
+    if (header && header[k] && !head.name) {
+      head.name = unique(header[k].trim(), i);
+      names[i] = head.name;
+    }
+    const formulas = existed ? sheet.formulas[head.id] : undefined;
+    const computed = (/** @type {number} */ r) => Boolean(formulas?.[r]) && (r < startRow || r >= startRow + valueRows.length);
+    const { values, typed } = retypeHead(head, cells, textColumns.includes(k), computed);
+    losses.push(...lossOf(k, head, typed));
+    /** @type {ColumnChange} */ const e = { index: i, head };
+    if (existed) {
+      const run = changedRun(cur, values);
+      if (run) Object.assign(e, run);
+      const fs = clearFormulasIn(sheet.formulas[heads[i].id], startRow, startRow + valueRows.length - 1);
+      if (fs) e.formulas = fs;
+    } else {
+      Object.assign(e, { start: 0, values });
+    }
+    cols.push(e);
+  }
+  return { change: { rowCount, columnCount, cols }, columns: free, rows: valueRows.length, losses };
 }
 
 // ─── Bereiche ────────────────────────────────────────────────────
@@ -716,39 +852,20 @@ export const cellCommands = {
   /**
    * Den Inhalt des Blatts durch CSV-Daten ersetzen (Kopfzeile erkannt, Typen
    * je Spalte). Formeln des Blatts fallen weg; die Spalten bekommen neue ids.
+   *
+   * `textColumns`: positions of the columns of the text, from 0, that are taken
+   * as text. `losses` names the columns whose type dropped or changed texts.
    */
   importCsv: command({
-    params: { sheetId: text(), csvText: text() },
-    returns: object({ columns: number(), rows: number() }),
-    run({ sheetId, csvText }) {
+    params: { sheetId: text(), csvText: text(), textColumns: list(number({ integer: true, min: 0 }), { optional: true }) },
+    returns: object({ columns: number(), rows: number(), losses: list(object(LOSS_SHAPE), { optional: true }) }),
+    run({ sheetId, csvText, textColumns }) {
       const sheet = sheetOf(this, sheetId);
-      requireFreeRows(sheet);
-      let parsed;
-      try {
-        parsed = parseCsvText(csvText, { hasHeader: 'auto' }).sheets[0];
-      } catch (e) {
-        if (e && /** @type {any} */ (e).code === 'errCsvEmpty') return { columns: 0, rows: 0 };
-        throw e;
-      }
-      const rows = parsed.columns.reduce((n, c) => Math.max(n, c.values.length), 0);
-      const oldCols = sheet.columns.length;
-      const cols = parsed.columns.map((c, i) => {
-        const values = padded(c.values.map((v) => (isCell(v) ? v : null)), rows);
-        const type = c.values.every((v) => v === null) ? 'numeric' : c.type;
-        const head = {
-          id: uid(), name: c.name ?? '', shortName: c.shortName || `C${i + 1}`, type, unit: null,
-          role: inferRole({ type, values }), roleManual: false, format: { ...(c.format ?? {}) }, meta: null,
-        };
-        checkValue(HEAD_SPEC, `columns[${i}]`, head);
-        /** @type {ColumnChange} */ const e = { index: i, head, start: 0, values };
-        if (i < oldCols) {
-          const fs = clearFormulasIn(sheet.formulas[sheet.columns[i].id], 0, rows - 1);
-          if (fs) e.formulas = fs;
-        }
-        return e;
-      });
-      commit(this, sheet, { rowCount: rows, columnCount: cols.length, cols }, undefined, { rowWrite: true });
-      return { columns: cols.length, rows: parsed.rowCount };
+      const { change, columns, rows, losses } = planCsv(sheet, { csvText, textColumns });
+      if (!change) return { columns: 0, rows: 0 };
+      for (const e of change.cols) checkValue(HEAD_SPEC, `columns[${e.index}]`, e.head);
+      commit(this, sheet, change, undefined, { rowWrite: true });
+      return { columns, rows, ...(losses.length > 0 ? { losses } : {}) };
     },
   }),
 
@@ -763,67 +880,23 @@ export const cellCommands = {
    * `header`: fehlt es, wird geraten (erste Zeile Kopf, wenn jede Zelle nicht
    * leer und keine Zahl ist und die zweite Zeile eine Zahl enthält); `false`
    * nimmt alle Zeilen als Daten, `true` die erste Zeile als Kopf.
+   *
+   * `textColumns`: positions of the columns of the block, from 0, that become
+   * text. `losses` names the columns whose type dropped or changed texts, the
+   * cells that were there before included.
    */
   pasteBlock: command({
     params: {
       sheetId: text(), columnId: text(), startRow: number(), rows: list(list(text())), header: boolean({ optional: true }),
+      textColumns: list(number({ integer: true, min: 0 }), { optional: true }),
     },
-    returns: object({ columns: number(), rows: number() }),
-    run({ sheetId, columnId, startRow, rows, header: asHeader }) {
+    returns: object({ columns: number(), rows: number(), losses: list(object(LOSS_SHAPE), { optional: true }) }),
+    run({ sheetId, ...block }) {
       const sheet = sheetOf(this, sheetId);
-      const ci = columnIndex(sheet, columnId);
-      requireIndex('startRow', startRow, sheet.data.rowCount);
-      if (rows.length === 0) return { columns: 0, rows: 0 };
-      const { header, rows: valueRows } = asHeader === undefined ? splitHeader(rows)
-        : asHeader ? { header: rows[0], rows: rows.slice(1) } : { header: null, rows };
-      const width = Math.max(...rows.map((r) => r.length));
-      const heads = sheet.columns;
-      const isLocked = (/** @type {number} */ i) => i < heads.length && Boolean(heads[i].meta?.lock);
-      let free = 0;
-      for (let k = 0; k < width; k++) if (!isLocked(ci + k)) free++;
-      if (free === 0) requireUnlocked(heads[ci]);
-      const rowCount = Math.max(sheet.data.rowCount, startRow + valueRows.length);
-      const columnCount = Math.max(heads.length, ci + width);
-      const names = heads.map((/** @type {{ name: string }} */ h) => h.name);
-      const unique = (/** @type {string} */ name, /** @type {number} */ self) => {
-        if (!name) return name;
-        const others = names.filter((n, i) => i !== self && n);
-        if (!others.includes(name)) return name;
-        let n = 2;
-        while (others.includes(`${name} (${n})`)) n++;
-        return `${name} (${n})`;
-      };
-      /** @type {ColumnChange[]} */ const cols = [];
-      for (let k = 0; k < width; k++) {
-        const i = ci + k;
-        if (isLocked(i)) continue;
-        const existed = i < heads.length;
-        const head = existed ? copyHead(heads[i]) : {
-          id: uid(), name: '', shortName: `C${i + 1}`, type: 'numeric', unit: null,
-          role: defaultRoleForType('numeric'), roleManual: false, format: {}, meta: null,
-        };
-        if (!existed) names[i] = '';
-        const cur = existed ? sheet.data.columns[i] : [];
-        let values = padded(cur, rowCount);
-        valueRows.forEach((r, ri) => { values[startRow + ri] = (r[k] || '').trim() || null; });
-        if (header && header[k] && !head.name) {
-          head.name = unique(header[k].trim(), i);
-          names[i] = head.name;
-        }
-        values = retypeHead(head, values);
-        /** @type {ColumnChange} */ const e = { index: i, head };
-        if (existed) {
-          const run = changedRun(cur, values);
-          if (run) Object.assign(e, run);
-          const fs = clearFormulasIn(sheet.formulas[heads[i].id], startRow, startRow + valueRows.length - 1);
-          if (fs) e.formulas = fs;
-        } else {
-          Object.assign(e, { start: 0, values });
-        }
-        cols.push(e);
-      }
-      commit(this, sheet, { rowCount, columnCount, cols }, undefined, { rowWrite: true });
-      return { columns: free, rows: valueRows.length };
+      const { change, columns, rows, losses } = planPaste(sheet, block);
+      if (!change) return { columns: 0, rows: 0 };
+      commit(this, sheet, change, undefined, { rowWrite: true });
+      return { columns, rows, ...(losses.length > 0 ? { losses } : {}) };
     },
   }),
 

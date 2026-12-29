@@ -18,6 +18,7 @@
   "test_cases": [
     {
       "id": "ac_standard_defectives",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.binomtest(…).proportion_ci, statsmodels confint_poisson; statsmodels 0.14.6: rate", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "8 defectives in 250 units",
       "reference": "SciPy 1.18 (beta, chi2, norm)",
@@ -57,6 +58,7 @@
     },
     {
       "id": "ac_standard_book",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.binomtest(…).proportion_ci, statsmodels confint_poisson; statsmodels 0.14.6: rate", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Rate of the book example (p = 0.074529, process Z 1.4429)",
       "reference": "SciPy 1.18 (beta, chi2, norm)",
@@ -96,6 +98,7 @@
     },
     {
       "id": "ac_standard_defects",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.binomtest(…).proportion_ci, statsmodels confint_poisson; statsmodels 0.14.6: rate", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "37 defects in 120 units",
       "reference": "SciPy 1.18 (beta, chi2, norm)",

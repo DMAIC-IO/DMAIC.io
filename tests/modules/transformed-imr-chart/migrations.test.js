@@ -6,7 +6,6 @@
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
 import { State } from '../../../js/modules/transformed-imr-chart/domain/model.js';
 import { from0 } from '../../../js/modules/transformed-imr-chart/domain/migrations.js';
-import { buildPrefill } from '../../../js/modules/chart-suggestion/domain/prefill.js';
 
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const load = (json) => State.fromJSON(json);
@@ -72,13 +71,10 @@ suite('transformed-imr-chart: Migration — Auto-λ der Altform', () => {
   });
 });
 
+/** What the chart suggestion stored in a new instance up to 2.15.0; projects may hold it unopened. */
 suite('transformed-imr-chart: Migration — Vorbelegung aus dem Diagrammvorschlag', () => {
-  test('buildPrefill(transformed-imr-chart) → columnRef gesetzt, Modus auto, λ 0', () => {
-    const cols = [{ id: 'a', name: 'a', role: 'continuous', type: 'numeric', values: [1, 2, 3, 4, 5], roleConfirmed: false }];
-    const p = buildPrefill('transformed-imr-chart', cols, 'ws', 's');
-    assertEqual(p.target, 'transformed-imr-chart');
-    assertDeepEqual(Object.keys(p.state).sort(), ['columnRef', 'lambdaMode'], 'Form der Vorbelegung');
-    const m = load(p.state);
+  test('{ columnRef, lambdaMode: auto } → columnRef gesetzt, Modus auto, λ 0', () => {
+    const m = load({ columnRef: { instanceId: 'ws', sheetId: 's', columnId: 'a' }, lambdaMode: 'auto' });
     assertDeepEqual(plain(m.columnRef), { instanceId: 'ws', sheetId: 's', columnId: 'a' });
     assertEqual(m.lambdaMode, 'auto');
     assertEqual(m.lambdaManual, 0);

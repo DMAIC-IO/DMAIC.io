@@ -3,7 +3,7 @@
  * Editor-Rückmeldung in den Modulzustand, Übernahme alter chartEdits.
  */
 import Alpine from '../../vendor/alpinejs/csp.js';
-import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../test-utils.js';
+import { suite, test, assertEqual, assertTrue, assertDeepEqual, settle } from '../test-utils.js';
 import { defineModel, number, datasets, columnRef } from '../../js/core/model.js';
 import { registerWidgetDirective } from '../../js/core/widget-directive.js';
 import { WIDGETS } from '../../js/widgets/registry.js';
@@ -999,13 +999,13 @@ suite('Diagramm-Widgets: Streudiagramm toChart', () => {
       { from: 'a', to: 'c', shape: 'curve', x1: 10, y1: 0, x2: 90, y2: 40, highlight: true },
     ]);
     const { root, data } = await host('<div x-widget="node-links" x-widget-config="cfg"></div>', { cm, extra: { cfg: two } });
-    await wait(60);
+    await settle();
     const paths = () => [...root.querySelectorAll('svg path')].filter((p) => p.getAttribute('d')?.startsWith('M'));
     assertEqual(paths().length, 2);
     assertEqual(root.querySelectorAll('svg .hl').length, 1);
     assertEqual(root.querySelectorAll('.modebar, [data-ref="modebar"]').length, 0);
     data.cfg = mk([{ from: 'a', to: 'b', shape: 'elbow', x1: 10, y1: 0, x2: 50, y2: 40 }]);
-    await wait(60);
+    await settle();
     assertEqual(paths().length, 1);
     assertEqual(root.querySelectorAll('svg .hl').length, 0);
     root.remove();

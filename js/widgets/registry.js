@@ -19,6 +19,7 @@ import { mount as mountRunChart } from './run-chart/mount.js';
 import { mount as mountIntervalStackChart } from './interval-stack-chart/mount.js';
 import { mount as mountParetoChart } from './pareto-chart/mount.js';
 import { mount as mountBoxplotChart } from './boxplot-chart/mount.js';
+import { mount as mountDotPlotChart } from './dot-plot-chart/mount.js';
 import { mount as mountIndividualValuePlotChart } from './individual-value-plot-chart/mount.js';
 import { mount as mountHeatmapChart } from './heatmap-chart/mount.js';
 import { mount as mountMultiVariChart } from './multi-vari-chart/mount.js';
@@ -52,6 +53,7 @@ export const WIDGETS = Object.freeze({
   'interval-stack-chart': { schema: WIDGET_SCHEMAS['interval-stack-chart'], mount: mountIntervalStackChart },
   'pareto-chart': { schema: WIDGET_SCHEMAS['pareto-chart'], mount: mountParetoChart },
   'boxplot-chart': { schema: WIDGET_SCHEMAS['boxplot-chart'], mount: mountBoxplotChart },
+  'dot-plot-chart': { schema: WIDGET_SCHEMAS['dot-plot-chart'], mount: mountDotPlotChart },
   'individual-value-plot-chart': { schema: WIDGET_SCHEMAS['individual-value-plot-chart'], mount: mountIndividualValuePlotChart },
   'heatmap-chart': { schema: WIDGET_SCHEMAS['heatmap-chart'], mount: mountHeatmapChart },
   'contour-chart': { schema: WIDGET_SCHEMAS['contour-chart'], mount: mountContourChart },

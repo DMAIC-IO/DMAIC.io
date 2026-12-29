@@ -34,8 +34,8 @@
         },
         {
           "type": "definition",
-          "term": "Input-Typ: Prozessparameter (x) vs. Störgröße (n)",
-          "content": "Jeder Input kann als Prozessparameter (x) oder Störgröße (n) klassifiziert werden. Prozessparameter sind steuerbare Eingangsgrößen — Maschineneinstellungen, Rezepturen, Sollwerte. Störgrößen sind nicht oder schwer kontrollierbar — Umgebungstemperatur, Chargenschwankungen, Bedienerstreuung. Die Unterscheidung hilft bei der späteren DOE-Planung und {{term:ursachenanalyse|Ursachenanalyse}}."
+          "term": "Input-Typ: Prozessparameter (x), Störgröße (n), Material (M), Arbeitsanweisung (i)",
+          "content": "Jeder Input kann als Prozessparameter (x), Störgröße (n), Material (M) oder Arbeitsanweisung (i) klassifiziert werden. Prozessparameter sind steuerbare Eingangsgrößen — Maschineneinstellungen, Rezepturen, Sollwerte. Störgrößen sind nicht oder schwer kontrollierbar — Umgebungstemperatur, Chargenschwankungen, Bedienerstreuung. Material wird im Schritt verarbeitet oder verbraucht — Rohstoffe, Zukaufteile, Hilfsstoffe. Arbeitsanweisungen geben vor, wie gearbeitet wird — Rezepte, Prüfpläne, Standards. Die Unterscheidung hilft bei der späteren DOE-Planung und {{term:ursachenanalyse|Ursachenanalyse}}."
         },
         {
           "type": "definition",

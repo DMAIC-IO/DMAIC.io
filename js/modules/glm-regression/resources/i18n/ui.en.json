@@ -28,6 +28,13 @@
   "autoDetectProportionAmbiguous": "Response contains proportions in [0, 1]. Grouped binomial regression requires a trials column per observation; without it the likelihood is ill-defined.",
   "autoDetectDefault": "Response is non-negative → Poisson regression used as default.",
   "tabModel": "Model",
+  "tabProbability": "Probability",
+  "probabilityTitle": "Event probability per predictor",
+  "fittedProbability": "Model",
+  "observedProportion": "Observed proportion",
+  "probabilityCi": "CI {level}%",
+  "eventRate": "Overall rate",
+  "probabilityHeld": "Each chart changes one predictor only. Other continuous predictors are held at their mean, other categorical ones are averaged over their levels (on the logit scale).",
   "tabDiagnostics": "Diagnostics",
   "tabROC": "ROC / Classification",
   "tabPrediction": "Prediction",
@@ -113,5 +120,8 @@
   "predictCi": "CI {level} %:",
   "referenceLine": "Reference",
   "swapUnavailable": "Without a binary response there is no success class to swap.",
-  "noWorksheet": "No worksheet in the project. Please create a worksheet with data first."
+  "noWorksheet": "No worksheet in the project. Please create a worksheet with data first.",
+  "includeTotals": "Include the total row",
+  "totalsIncluded": "The total row of the linked table counts here like a measured value. Without it the results change.",
+  "totalsLeftOut": "The total row of the linked table is not included."
 }

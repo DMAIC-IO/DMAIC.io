@@ -528,6 +528,54 @@ suite('The same project in two tabs', () => {
     assertEqual(b.events.length, 0);
   });
 
+  // What is stored is compared with an own copy, not with the object
+  // getModuleState hands out: a writer into that object must not hide its change.
+  for (const [when, setup] of /** @type {const} */ ([
+    ['loaded', async () => {}],
+    ['saved', async () => { a.sm.setModuleState('i1', { text: 'start', cells: [[1, 2]] }); await a.sm.flushNow(); b = await openTab(db); }],
+  ])) {
+    test(`a ${when} state changed in place and saved is noticed by the other tab`, async () => {
+      if (when === 'loaded') a = await openTab(db);
+      await setup();
+      const read = a.sm.getModuleState('i1');
+      read.text = 'changed in place';
+      a.sm.setModuleState('i1', read);
+      await a.sm.flushNow();
+      b.sm.setModuleState('i1', { text: 'from B' });
+      await b.sm.flushNow();
+      assertEqual(storedText(), 'changed in place', 'B did not overwrite it');
+      assertDeepEqual(b.events.map((e) => e.conflict), ['changed']);
+    });
+  }
+
+  test('one changed cell makes a new revision, an equal state in new objects does not', async () => {
+    const key = `${PREFIX}p_${a.sm.getActiveProjectId()}_rev`;
+    const sheet = (last) => ({ cells: [[...Array(500).fill(1), last]], note: undefined });
+    a.sm.setModuleState('i1', sheet(1));
+    await a.sm.flushNow();
+    const rev = localStorage.getItem(key);
+    a.sm.setModuleState('i1', sheet(1));
+    await a.sm.flushNow();
+    assertEqual(localStorage.getItem(key), rev);
+    a.sm.setModuleState('i1', sheet(2));
+    await a.sm.flushNow();
+    assertTrue(localStorage.getItem(key) !== rev);
+  });
+
+  test('after a failed write the same state still counts as an edit', async () => {
+    const key = `${PREFIX}p_${a.sm.getActiveProjectId()}_rev`;
+    db.fail = true;
+    a.sm.setModuleState('i1', { text: 'edit' });
+    await a.sm.flushNow();
+    assertEqual(a.sm.hasUnsavedEdits(), true);
+    db.fail = false;
+    const rev = localStorage.getItem(key);
+    await a.sm.flushNow();
+    assertEqual(storedText(), 'edit');
+    assertTrue(localStorage.getItem(key) !== rev, 'the write that succeeds is announced');
+    assertEqual(a.sm.hasUnsavedEdits(), false);
+  });
+
   test('keeping this version overwrites the other one completely', async () => {
     a.sm.setModuleState('i2', { text: 'only in A' });
     await a.sm.flushNow();

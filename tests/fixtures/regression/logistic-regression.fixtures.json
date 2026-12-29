@@ -28,6 +28,7 @@
   "test_cases": [
     {
       "id": "logistic_standard_2x2",
+      "evidence": { "kind": "scipy", "source": "statsmodels GLM(family=Binomial()); statsmodels 0.14.6: coefficients, stdErrors, pValues, deviance, nullDeviance", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "2×2 table: 4 obs per group (p=0.25 vs p=0.75). Analytically: β₀ = logit(0.25) = -1.0986, β₁ = logit(0.75) - logit(0.25) = 2.1972, OR = 9",
       "reference": "Analytic (closed-form logistic regression)",
@@ -86,6 +87,7 @@
     },
     {
       "id": "logistic_standard_dose_response",
+      "evidence": { "kind": "scipy", "source": "statsmodels GLM(family=Binomial()); statsmodels 0.14.6: coefficients, stdErrors, pValues, deviance, nullDeviance", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Dose-response: probability increases with dose (10-100). Significant positive slope, strong pseudo-R².",
       "reference": "Qprovement glm-engine.js (IRLS, verified via demo-verify.mjs)",
@@ -168,6 +170,7 @@
     },
     {
       "id": "logistic_standard_multivariate",
+      "evidence": { "kind": "scipy", "source": "statsmodels GLM(family=Binomial()); statsmodels 0.14.6: coefficients, stdErrors, pValues, deviance, nullDeviance", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Two correlated predictors (age, weight). No separation, moderate pseudo-R².",
       "reference": "Qprovement glm-engine.js (IRLS)",

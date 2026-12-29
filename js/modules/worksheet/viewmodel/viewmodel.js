@@ -14,7 +14,10 @@
  *   (`sheetCsv`), XLSX und JSON über die Mapper unten;
  * - `openFormulaEditor` — den Formel-Editor zeigen (Werkzeugleiste, F4,
  *   Doppelklick auf eine Formelzelle im Raster, Hinweisknopf „=“ mit `text`);
- * - `suggestChart` — `chart-suggestion` mit den gewählten Spalten öffnen;
+ * - `pasteClipboard` — the paste of the grid: `pasteBlock` of the model, with a
+ *   question before it when the type of a column drops or changes texts;
+ * - `suggestChart` — `chart-suggestion` mit den gewählten Spalten öffnen (the
+ *   run `toChartSuggestion` hands them over, `suggestion.js`);
  * - `confirmRoles` — die Rollen aus der Bestätigung vor dem Vorschlag setzen,
  *   alle zusammen als ein Schritt im Verlauf.
  *
@@ -31,7 +34,7 @@
  * Tabelle.
  */
 import { createModule } from '../../../core/template-module.js';
-import { command, text, number, oneOf, list, object } from '../../../core/model.js';
+import { command, text, number, boolean, oneOf, list, object } from '../../../core/model.js';
 import { runExport } from '../../../core/exporter.js';
 import { downloadFile } from '../../../core/export-utils.js';
 import descriptor from '../module.js';
@@ -44,6 +47,7 @@ import { UiState } from './state.js';
 import { sheetsView, activeSheetOf } from './sheets.js';
 import { toolbarView } from './toolbar.js';
 import { dialogsView } from './dialogs.js';
+import { suggestionTasks } from './suggestion.js';
 import { worksheetChanged } from './changed.js';
 
 const optional = { optional: true };
@@ -114,6 +118,12 @@ export default createModule({
       },
       run(args) { this.showFormulaEditor(args, args.text ?? null); },
     }),
+    pasteClipboard: command({
+      params: {
+        sheetId: text(), columnId: text(), startRow: number({ integer: true, min: 0 }), rows: list(list(text())), header: boolean(optional),
+      },
+      run(args) { this.startPaste(args); },
+    }),
     suggestChart: command({
       params: {},
       run() { this.startChartSuggestion(); },
@@ -132,6 +142,7 @@ export default createModule({
       },
     }),
   },
+  asyncTasks: suggestionTasks,
   view: [sheetsView, toolbarView, dialogsView],
 
   exports: {

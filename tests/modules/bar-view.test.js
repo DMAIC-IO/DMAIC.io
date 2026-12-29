@@ -6,11 +6,11 @@
  * Spalte gelöscht“ und das Altprojekt mit der Übernahme alter chartEdits beim
  * Einhängen.
  */
-import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../test-utils.js';
+import { suite, test, assertEqual, assertTrue, assertDeepEqual, settle } from '../test-utils.js';
 import Alpine from '../../vendor/alpinejs/csp.js';
 import mod from '../../js/modules/bar/viewmodel/viewmodel.js';
 import { State } from '../../js/modules/bar/domain/model.js';
-import { installWorksheetRevisions } from '../../js/core/worksheet-data.js';
+import { installWorksheetRevisions } from '../../js/core/source.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
 import { registerWidgetDirective } from '../../js/core/widget-directive.js';
 import { WIDGETS } from '../../js/widgets/registry.js';
@@ -21,8 +21,6 @@ import { PALETTE } from '../../js/core/chart/chart-data-prep.js';
 const ID = 'bar';
 const INST = 'bar-1';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
-const flush = () => new Promise((r) => setTimeout(r, 0));
-const settle = async () => { for (let i = 0; i < 6; i++) await flush(); };
 const mounted = [];
 let prepared = false;
 let UI = null;
@@ -211,11 +209,13 @@ suite('bar: Viewmodel im Browser', () => {
     assertDeepEqual(JSON.parse(JSON.stringify(vm.statsTableExport())), {
       title: tr('statsTitle'),
       columns: [
-        { label: tr('statCategory'), type: 'text' },
-        { label: tr('statGroup'), type: 'text' },
-        { label: tr('statCount'), type: 'numeric' },
+        { key: 'category', label: tr('statCategory'), type: 'text' },
+        { key: 'group', label: tr('statGroup'), type: 'text' },
+        { key: 'count', label: tr('statCount'), type: 'numeric' },
       ],
       rows: [['A', 'W1', 2], ['B', 'W1', 1], ['C', 'W1', 0], ['A', 'W2', 1], ['B', 'W2', 1], ['C', 'W2', 1], [tr('statTotal'), null, 6]],
+      totalRows: [6],
+      link: { table: 'stats', params: {} },
     });
     assertTrue(h.container.querySelector('[data-ref="stats-panel"] [x-table-export="statsTableExport"] table.bar-module__stats-table') !== null, 'Tabelle ohne x-table-export');
     const table = h.container.querySelector('[data-ref="stats-panel"] table.bar-module__stats-table');
@@ -276,7 +276,7 @@ suite('bar: Viewmodel im Browser', () => {
     ]);
     assertEqual(vm.showGroupCol, false);
     const exported = JSON.parse(JSON.stringify(vm.statsTableExport()));
-    assertDeepEqual(exported.columns, [{ label: tr('statCategory'), type: 'text' }, { label: tr('statMean'), type: 'numeric' }]);
+    assertDeepEqual(exported.columns, [{ key: 'category', label: tr('statCategory'), type: 'text' }, { key: 'mean', label: tr('statMean'), type: 'numeric' }]);
     assertEqual(exported.rows.length, 3);
     assertEqual(exported.rows[0][0], 'A');
     assertTrue(Math.abs(exported.rows[0][1] - 34 / 3) < 1e-9, `Rohwert statt Text erwartet: ${exported.rows[0][1]}`);

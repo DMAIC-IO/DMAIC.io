@@ -27,17 +27,26 @@
 
 /* ── Reiter je Befragte:r ─────────────────────────────────────── */
 
+/* A survey has a hundred respondents: the tabs wrap instead of leaving the panel. */
+.kano__tabs {
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  max-height: 9rem;
+  overflow-y: auto;
+}
+
 .kano__tab-wrap {
   position: relative;
   display: flex;
-  flex: 1;
+  flex: 1 0 5.5rem;
 }
 
 .kano__tab-wrap .dmike-tab { flex: 1; padding-right: var(--spacing-l); }
 
+/* The offset leaves room for the help badge: the strip scrolls, a badge past its edge would widen it. */
 .kano__tab-del-btn {
   position: absolute;
-  right: 2px;
+  right: var(--spacing-sm);
   top: 50%;
   transform: translateY(-50%);
 }
@@ -73,6 +82,90 @@
 .kano__hint {
   margin: var(--spacing-md) 0;
   color: var(--color-text-tertiary);
+}
+
+/* ── Import dialog ───────────────────────────────────────────── */
+
+.kano__capture-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+}
+
+.kano__capture-actions[data-file-drop-over] { outline: 2px dashed var(--color-accent); }
+
+.kano__import,
+.kano__import-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.kano__import { gap: var(--spacing-md); }
+
+.kano__import-section > .btn { align-self: flex-start; }
+
+.kano__import-hint { margin: 0; }
+
+.kano__import-title {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.kano__import-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+}
+
+.kano__import-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-width: 16rem;
+  font-size: var(--font-size-sm);
+}
+
+.kano__import-scroll {
+  max-height: 34vh;
+  overflow: auto;
+}
+
+/* Form layout, not a result: no .dmike-table with its export menu. */
+.kano__import-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.kano__import-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  text-align: left;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-primary);
+}
+
+.kano__import-table th,
+.kano__import-table td {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-bottom: var(--border-width) solid var(--color-border-secondary);
+}
+
+/* Headers of online surveys are whole sentences: the selects must not widen the table. */
+.kano__import-features { table-layout: fixed; }
+.kano__import-features th:last-child { width: 2.5rem; }
+.kano__import-column { width: 100%; }
+
+.kano__import-problem {
+  color: var(--color-error);
+  font-size: var(--font-size-xs);
+}
+
+.kano__import-summary {
+  margin: 0;
+  padding-left: var(--spacing-l);
 }
 
 /* ── Ergebnistabelle ──────────────────────────────────────────── */

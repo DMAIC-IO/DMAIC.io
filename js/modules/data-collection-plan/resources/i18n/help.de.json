@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../schemas/module-help.schema.json",
+  "sections": {
+    "methodology": {
+      "title": "Methodik",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "Der Datenerhebungsplan hält vor der Messung fest, was gemessen wird, wie, von wem und wie oft. Die {{term:strichliste}} zählt während der Erhebung, wie oft etwas vorkommt."
+        },
+        {
+          "type": "definition",
+          "term": "Operationale Definition",
+          "content": "Eine Beschreibung der Messung, nach der verschiedene Personen denselben Wert erhalten. „Lieferzeit“ allein genügt nicht; „vom Eingang der Bestellung bis zum Klingeln, in Minuten“ schon."
+        },
+        {
+          "type": "definition",
+          "term": "Datenart",
+          "content": "Stetige Daten sind Messwerte, diskrete sind Anzahlen, attributive sind Zuordnungen. Stetige Daten enthalten mehr Information und kommen mit kleineren Stichproben aus."
+        },
+        {
+          "type": "definition",
+          "term": "Strichliste",
+          "content": "Kategorien als Zeilen, Tage oder Schichten als Spalten, ein Strich je Vorkommnis. Aus den Summen wird ein Pareto-Diagramm, das die häufigsten Kategorien zeigt."
+        }
+      ]
+    },
+    "example": {
+      "title": "Vorgehen",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Legen Sie im Plan je Messgröße eine Zeile an.",
+            "Schreiben Sie die operationale Definition und lassen Sie sie von einer zweiten Person ausprobieren.",
+            "Halten Sie Datenart, Quelle, Stichprobe, Zuständigkeit und Zeitraum fest.",
+            "Prüfen Sie das Messsystem, bevor Sie Daten sammeln.",
+            "Legen Sie für Vorkommnisse in der Strichliste Kategorien und Spalten an.",
+            "Setzen Sie je Vorkommnis einen Strich.",
+            "Öffnen Sie das Ergebnis als Pareto oder übernehmen Sie es ins Worksheet."
+          ]
+        }
+      ]
+    },
+    "pitfalls": {
+      "title": "Grenzen und Fallstricke",
+      "blocks": [
+        {
+          "type": "pitfall",
+          "content": "Überschneiden sich Kategorien, zählt dasselbe Vorkommnis einmal hier und einmal dort. Grenzen Sie sie vor dem Zählen ab."
+        },
+        {
+          "type": "pitfall",
+          "content": "Wird „Sonstiges“ zur größten Kategorie, fehlen Kategorien. Teilen Sie es auf."
+        },
+        {
+          "type": "pitfall",
+          "content": "Die Strichliste zählt Vorkommnisse, keine Anteile. Für eine Fehlerquote brauchen Sie auch die Zahl der geprüften Einheiten."
+        },
+        {
+          "type": "pitfall",
+          "content": "Häufig heißt nicht teuer. Ein seltener Fehler kann mehr kosten als der häufigste."
+        },
+        {
+          "type": "pitfall",
+          "content": "Die Übergabe ist eine Kopie. Zählen Sie danach weiter, übergeben Sie erneut."
+        }
+      ]
+    }
+  }
+}

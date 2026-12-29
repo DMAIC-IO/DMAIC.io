@@ -10,6 +10,9 @@
     "exampleWorksheetId": {
       "help": "The id of the example worksheet this module was loaded from; empty if it does not come from an example."
     },
+    "annotationSets": {
+      "help": "The annotations of the points, one entry per choice of data columns: refs names the columns (their order does not matter), annotations the annotations with comment, date, user and excluded (always false: this chart does not exclude points). Only those of the columns charted now apply; the others rest and apply again once their columns are chosen. The key of an annotation is the row id of the worksheet row of its point (in the values column), so it follows the row when rows are inserted, deleted or sorted; without row ids it is the position, counted from 0. If the row is missing, the annotation stays stored but applies to no point. The field is written only through the annotation commands."
+    },
     "analysis": {
       "help": "The computation for the current chart type and column: the engine values (g chart: center line ḡ, σ and limits; t chart: the transformed values with limits on both scales) and the number of values used, or the reason errCompute if the computation fails or yields non-finite values. Empty without a column, with a deleted column and with fewer than 2 usable values."
     },
@@ -17,13 +20,48 @@
       "help": "The computed result, each figure described individually under keys; empty without a column, with a deleted column, with fewer than 2 usable values (the t chart counts only values greater than 0) or if the computation fails (the interface then shows “Computation failed.”)."
     },
     "points": {
-      "help": "One row per plotted position in data order with the value on the plotted scale and whether it lies outside the limits; without a value at the gaps of the t chart. Empty without a result. read({ fields: ['points'] }) returns them in full."
+      "help": "One row per plotted position in data order with the value on the plotted scale and whether it is a signal; without a value at the gaps of the t chart. Empty without a result. read({ fields: ['points'] }) returns them in full."
     },
     "activeParams": {
       "help": "The setting fields that currently take effect when written: chartTypeId."
     },
     "activeColumnSlots": {
       "help": "The column fields that currently take effect when written: columnRef."
+    },
+    "signalLog": {
+      "help": "One row per signalling point, ascending by index: index (counted from 0 over the usable points), signal (which check signalled, in the app language: \"outside the control limits\" / \"too many zeros in a row (Benneyan)\"; several are joined with a comma in one row), rules (always empty: this chart has no numbered rules), comment, date, user, excluded (always false) and acknowledged (true when the point carries a non-blank comment). row is the row id of the worksheet row of the point in the values column, empty while the worksheet has no row ids yet. Empty without a result."
+    }
+  },
+  "actions": {
+    "annotate": {
+      "help": "Annotates a point or changes its annotation: only the given values (comment, date, user) are overwritten, the others stay. Without any content the annotation is removed. Unlike setAnnotation the command accepts every point of the result, also one without a signal; the signal log shows signalling points only. Without a chosen column it is an error.",
+      "params": {
+        "index": "The point, counted from 0 over the usable points, to annotate.",
+        "row": "The row id of the worksheet row of the point, as reported by signalLog[].row; the annotation then follows this row. Preferred; omitted, the row of point index is resolved at call time, and without row ids the index applies.",
+        "comment": "Comment / cause for the point; omitted keeps the stored one, empty clears it.",
+        "date": "Date of the annotation (ISO date YYYY-MM-DD); empty for none.",
+        "user": "Name of whoever made the annotation; empty for none.",
+        "command": "The command as one object with index and the values to set (optionally with row)."
+      }
+    },
+    "removeAnnotation": {
+      "help": "Removes the annotation of a point. In the interface it is the delete button in the annotation dialog, with a confirmation.",
+      "params": {
+        "index": "The point, counted from 0 over the usable points, that carries an annotation; a point without an annotation is an error.",
+        "row": "The row id of the worksheet row of the point, as reported by signalLog[].row. Preferred; omitted, the row of point index is resolved at call time, and without row ids the index applies.",
+        "command": "The command as one object with index (optionally with row)."
+      }
+    },
+    "setAnnotation": {
+      "help": "Annotates a signalling point with a comment, a date and a user, or changes its annotation; a comment acknowledges the signal, also in the control plan. A new point saved without a comment stores nothing. In the interface a click on a row of the signal list opens this dialog.",
+      "params": {
+        "index": "The point, counted from 0 over the usable points; it must be a signal in the current result.",
+        "row": "The row id of the worksheet row of the point, as reported by signalLog[].row; the annotation then follows this row. Preferred; omitted, the row of point index is resolved at call time, and without row ids the index applies.",
+        "comment": "Comment / cause for the signal, e.g. a lot put on hold; empty for none. The comment appears in the signal list.",
+        "date": "Date of the annotation as ISO date YYYY-MM-DD; empty for none. In the interface a new annotation gets today's date.",
+        "user": "Name of whoever made the annotation; empty for none. In the interface a new annotation gets the user name from the settings.",
+        "command": "The command as one object with index, comment, date and user (optionally with row)."
+      }
     }
   },
   "types": {
@@ -32,11 +70,13 @@
       "n": "Number of values used from the series; the t chart counts only values greater than 0. A result exists from 2 values. The sub-line of the Signals tile names this number as “of n data points”.",
       "cl": "Center line (CL) on the original scale. g chart: mean ḡ of the series. t chart: mean ȳ of the transformed values y = t^(1/3.6), transformed back (ȳ^3.6). The tile sub-line shows σ̂, for the t chart on the transformed scale. Empty if the value is not finite.",
       "ucl": "Upper control limit (UCL) on the original scale. g chart: ḡ + 3σ with σ = √(ḡ(ḡ + 1)). t chart: ȳ + 3σ with σ = MR̄/1.128 on the transformed scale, transformed back (y^3.6). A point above it is an unusually long stretch without an event. The tile sub-line shows the lower control limit (LCL). Empty if the value is not finite.",
-      "lcl": "Lower control limit (LCL) on the original scale. g chart: max(0, ḡ − 3σ), which is always 0; the g chart therefore cannot report a cluster of short gaps. t chart: ȳ − 3σ, capped at 0 and transformed back (y^3.6). The tile shows it as the sub-line next to UCL. Empty if the value is not finite.",
+      "lcl": "Lower control limit (LCL) on the original scale. g chart: max(0, ḡ − 3σ), which is always 0; there only the Benneyan test reports clusters. t chart: ȳ − 3σ, capped at 0 and transformed back (y^3.6). The tile shows it as the sub-line next to UCL. Empty if the value is not finite.",
       "sigma": "Spread σ of the chart. g chart: √(ḡ(ḡ + 1)). t chart: MR̄/1.128, the mean moving range of the transformed values divided by 1.128, so on the transformed scale and not on the scale of center line and limits. The tile shows it as σ̂ below the center line. Empty if the value is not finite.",
       "transformed": "True for the t chart: it is drawn on the transformed scale y = t^(1/3.6). False for the g chart.",
       "plotted": "Center line, limits and σ on the plotted scale. For the g chart these are the same values as above, for the t chart the transformed ones.",
-      "signals": "Positions (from 0) of the points strictly above the upper or below the lower limit of the plotted scale, counted among the numbers of the column (empty and non-numeric cells left out, not the worksheet rows); with the t chart, values up to 0 count as a gap. The tile counts these points; its sub-line names the number of data points. On the g chart the lower limit is 0, so signals occur only upward."
+      "signals": "Positions (from 0) of the points strictly above the upper or below the lower limit of the plotted scale, counted among the numbers of the column (empty and non-numeric cells left out, not the worksheet rows); with the t chart, values up to 0 count as a gap. The tile counts these points; its sub-line names the number of data points. On the g chart the lower limit is 0; the signals of the Benneyan test (zeroRunSignals) are added there, and the sub-line names their number.",
+      "zeroRunLength": "Number of zeros in a row from which the Benneyan test signals: ln(0.00135)/ln(p), rounded up, with p = ((N − 1)/N)/(ḡ + 1). The rarer the events, the shorter the run. Empty for the t chart.",
+      "zeroRunSignals": "Positions (from 0) of the zeros that complete or continue a run of this length, counted as in signals and contained there. They point to a cluster of events. Empty for the t chart."
     },
     "PlottedLimits": {
       "cl": "Center line on the plotted scale.",
@@ -46,7 +86,7 @@
     },
     "Point": {
       "value": "The value on the plotted scale: for the g chart the count, for the t chart y = t^(1/3.6). Empty at the gaps of the t chart (values up to 0).",
-      "signal": "True if the value lies strictly outside the limits of the plotted scale."
+      "signal": "True if the value lies strictly outside the limits of the plotted scale or the Benneyan test signals it (g chart)."
     }
   }
 }

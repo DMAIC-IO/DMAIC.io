@@ -1,0 +1,135 @@
+{
+  "$schema": "../../../../../schemas/module-context-help.schema.json",
+  "fields": {
+    "topic": {
+      "help": "Die Frage, auf die alle Karten antworten. Im VoC-Baum wird sie zur Kundenstimme."
+    },
+    "cards": {
+      "help": "Die Aussagen, eine je Karte, höchstens 200. Die Reihenfolge in einer Gruppe ist die Reihenfolge der Liste.",
+      "id": {
+        "help": "Die id der Karte; Wert für cardId."
+      },
+      "text": {
+        "help": "Eine einzelne Aussage, möglichst im Wortlaut. Eine leere Karte zählt nicht mit."
+      },
+      "groupId": {
+        "help": "Die id der Gruppe. Fehlt sie, liegt die Karte ohne Gruppe."
+      }
+    },
+    "groups": {
+      "help": "Die Gruppen in der angezeigten Reihenfolge, höchstens 30.",
+      "id": {
+        "help": "Die id der Gruppe; Wert für groupId."
+      },
+      "name": {
+        "help": "Was die Karten der Gruppe gemeinsam sagen, am besten als Bedürfnis: „Essen kommt heiß an“ statt „Temperatur“."
+      }
+    },
+    "handovers": {
+      "help": "Welches Bedürfnis im VoC-Baum aus welcher Gruppe stammt. Damit entstehen beim erneuten Übergeben keine Dubletten.",
+      "groupId": {
+        "help": "Die id der Gruppe."
+      },
+      "instanceId": {
+        "help": "Die Instanz des VoC-Baums."
+      },
+      "vocId": {
+        "help": "Die id der Kundenstimme dort."
+      },
+      "needId": {
+        "help": "Die id des Bedürfnisses dort."
+      },
+      "text": {
+        "help": "Der Name, der übergeben wurde."
+      }
+    },
+    "summary": {
+      "help": "Die Zahlen des Diagramms: Karten, Gruppen und was übergeben werden kann."
+    }
+  },
+  "state": {
+    "dropPreview": {
+      "help": "Wo die gezogene Karte landen würde."
+    }
+  },
+  "actions": {
+    "read": {
+      "help": "Liefert Thema, Karten, Gruppen und die Zahlen dazu."
+    },
+    "addCards": {
+      "help": "Macht aus jeder Zeile mit Inhalt eine Karte. Eine Liste aus einer anderen Anwendung lässt sich so auf einmal einfügen.",
+      "params": {
+        "text": "Die Aussagen, eine je Zeile. Passen nicht alle unter die Grenze von 200 Karten, wird keine angelegt.",
+        "groupId": "Die Gruppe der neuen Karten. Ohne Angabe liegen sie ohne Gruppe.",
+        "command": "Das Kommando als ein Objekt mit text und wahlweise groupId."
+      }
+    },
+    "removeCard": {
+      "help": "Entfernt eine Karte.",
+      "params": {
+        "cardId": "Die id der Karte. Eine unbekannte id ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit cardId."
+      }
+    },
+    "moveCard": {
+      "help": "Verschiebt eine Karte innerhalb ihrer Gruppe oder in eine andere. Mit der Tastatur: Griff wählen, dann Alt und Pfeiltasten.",
+      "params": {
+        "cardId": "Die id der Karte. Eine unbekannte id ist ein Fehler.",
+        "groupId": "Die Zielgruppe; null legt die Karte ohne Gruppe ab.",
+        "to": "Die Position im Ziel nach dem Verschieben, ab 0.",
+        "command": "Das Kommando als ein Objekt mit cardId, groupId und to."
+      }
+    },
+    "addGroup": {
+      "help": "Legt eine leere Gruppe an. Ziehen Sie die Karten hinein, die zusammengehören, und benennen Sie die Gruppe erst danach.",
+      "params": {
+        "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
+      }
+    },
+    "removeGroup": {
+      "help": "Entfernt eine Gruppe. Ihre Karten bleiben ohne Gruppe erhalten, ein schon übergebenes Bedürfnis bleibt im VoC-Baum.",
+      "params": {
+        "groupId": "Die id der Gruppe. Eine unbekannte id ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit groupId."
+      }
+    },
+    "recordHandover": {
+      "help": "Merkt sich, welches Bedürfnis im VoC-Baum zu einer Gruppe gehört. Ersetzt den bisherigen Vermerk der Gruppe.",
+      "params": {
+        "groupId": "Die id der Gruppe. Eine unbekannte id ist ein Fehler.",
+        "instanceId": "Die Instanz des VoC-Baums.",
+        "vocId": "Die id der Kundenstimme dort.",
+        "needId": "Die id des Bedürfnisses dort.",
+        "text": "Der übergebene Name.",
+        "command": "Das Kommando als ein Objekt mit groupId, instanceId, vocId, needId und text."
+      }
+    },
+    "toVocTree": {
+      "params": {
+        "command": "Ein leeres Objekt; der Ablauf nimmt keine Angaben."
+      }
+    }
+  },
+  "asyncTasks": {
+    "toVocTree": {
+      "help": "Legt das Thema als Kundenstimme und jede Gruppe mit Namen und Karte als Bedürfnis im VoC-Baum an und öffnet ihn; fehlt der Baum, entsteht er. Beim nächsten Mal gibt es keine Dubletten: Eine umbenannte Gruppe ändert ihr Bedürfnis, solange es dort nicht bearbeitet wurde. Die Karten bleiben hier.",
+      "cancel": {
+        "help": "Wartet nicht länger auf die Übergabe und öffnet den Baum nicht. Die Übergabe selbst hält das nicht auf: Die Bedürfnisse können trotzdem noch entstehen, dann alle zusammen. Eine erneute Übergabe legt sie nicht doppelt an."
+      }
+    }
+  },
+  "types": {
+    "Summary": {
+      "cards": "Karten mit einem Text.",
+      "grouped": "Karten, die in einer Gruppe liegen.",
+      "ungrouped": "Karten, die noch in keiner Gruppe liegen. Eine Aussage, die nirgends passt, darf hier bleiben.",
+      "groups": "Alle Gruppen, auch solche ohne Namen.",
+      "ready": "Gruppen mit einem Namen und mindestens einer Karte. Nur sie gehen in den VoC-Baum.",
+      "perGroup": "Ein Eintrag je Gruppe, in der angezeigten Reihenfolge."
+    },
+    "GroupCount": {
+      "groupId": "Die id der Gruppe.",
+      "cards": "Die Zahl der Karten mit Text in dieser Gruppe."
+    }
+  }
+}

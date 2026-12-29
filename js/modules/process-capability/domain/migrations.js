@@ -3,6 +3,7 @@
  */
 import { parseDecimalInput, decimalOr } from '../../../core/parse-decimal.js';
 import { roundTo } from '../../../core/number-format.js';
+import { keepIncludedTotals } from '../../../core/include-totals.js';
 import { columnRefFromJSON } from '../../../core/chart/chart-data-prep.js';
 import { WITHIN_METHODS } from '../../../engines/sigma-within-engine.js';
 
@@ -94,3 +95,22 @@ export function from0(json) {
     embeddedLabel: typeof d.embeddedLabel === 'string' ? d.embeddedLabel : '',
   };
 }
+
+/**
+ * 1.0 → 1.1: the evaluation. Every older state was computed with the normal
+ * distribution and stays that way.
+ * @param {any} json stored state of version 1.0
+ * @returns {any}
+ */
+export function from10(json) {
+  if (!json.params) return json;
+  return { ...json, params: { ...json.params, evaluation: 'normal', boxcoxLambda: null } };
+}
+
+/**
+ * '1.1→1.2': `includeTotals` is new; an analysis with a chosen column goes on
+ * counting the total rows of linked tables, so its results stay.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export const from11 = (json) => keepIncludedTotals(json, [json.columnRef, json.subgroupColumnRef]);

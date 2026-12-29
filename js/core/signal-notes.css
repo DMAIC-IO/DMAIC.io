@@ -1,0 +1,70 @@
+/**
+ * D.Mike — Signal notes (signal-notes.css)
+ *
+ * The list of signals with their annotations below a control chart
+ * (signal-notes.view.part.html), shared by the charts without numbered rules.
+ */
+.signal-notes__panel {
+  background: var(--color-bg-secondary);
+  border: var(--border-width) solid var(--color-border-secondary);
+  border-radius: var(--border-radius);
+  margin-bottom: var(--spacing-md);
+}
+
+.signal-notes__header {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-bottom: var(--border-width) solid var(--color-border-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-secondary);
+}
+
+.signal-notes__row {
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr) auto auto;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xs) var(--spacing-md);
+  border-bottom: var(--border-width) solid var(--color-border-secondary);
+  font-size: var(--font-size-xs);
+  align-items: center;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.signal-notes__row:hover { background: var(--color-bg-tertiary); }
+.signal-notes__row:last-child { border-bottom: none; }
+
+.signal-notes__idx { color: var(--color-text-tertiary); }
+.signal-notes__signal { color: var(--color-error); }
+
+.signal-notes__comment {
+  font-style: italic;
+  color: var(--color-text-secondary);
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.signal-notes__meta {
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+}
+
+.signal-notes__add {
+  color: var(--color-text-tertiary);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.signal-notes__row:hover .signal-notes__add,
+.signal-notes__row:focus-visible .signal-notes__add { opacity: 1; }
+
+.signal-notes__none {
+  padding: var(--spacing-lg) var(--spacing-md);
+  text-align: center;
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-sm);
+}

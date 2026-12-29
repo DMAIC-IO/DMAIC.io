@@ -139,10 +139,20 @@ export const responsesView = (ctx) => {
     /** @returns {boolean} */
     get hasResponses() { return this.model.responses.length > 0; },
 
-    /** @returns {Array<{ id: string, date: string, who: string }>} in import order */
+    /** @returns {Array<{ id: string, date: string, who: string, straight: string }>} in import order */
     get responseRows() {
       const locale = localeOf(ctx.i18n.getLanguage());
-      return this.model.responses.map((r) => ({ id: r.id, date: formatDateTime(r.submittedAt, locale), who: this.respondent(r) }));
+      return this.model.responses.map((r) => ({ id: r.id, date: formatDateTime(r.submittedAt, locale), who: this.respondent(r), straight: this.straightNote(r.id) }));
+    },
+
+    /**
+     * „in 1 von 2 Matrizen überall derselbe Wert“ — a hint to look at the
+     * response; it counts in the evaluation like any other.
+     * @param {string} id response id @returns {string} '' without such a matrix
+     */
+    straightNote(id) {
+      const s = (this.results.straightLined ?? []).find((x) => x.responseId === id);
+      return s ? this.t('straightNote', { straight: s.straight, checked: s.checked }) : '';
     },
 
     /** „anonym“, the recipient's name or „ohne Empfänger“. @param {Response} r @returns {string} */

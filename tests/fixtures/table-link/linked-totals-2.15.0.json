@@ -1,0 +1,291 @@
+{
+ "writtenBy": "2.15.0",
+ "phases": {
+  "analyze": [
+   {
+    "instanceId": "raw",
+    "moduleId": "worksheet"
+   },
+   {
+    "instanceId": "p1",
+    "moduleId": "pareto"
+   },
+   {
+    "instanceId": "linked",
+    "moduleId": "worksheet"
+   },
+   {
+    "instanceId": "p2",
+    "moduleId": "pareto"
+   },
+   {
+    "instanceId": "b2",
+    "moduleId": "bar"
+   }
+  ]
+ },
+ "modules": {
+  "raw": {
+   "_schema": {
+    "version": "1.1"
+   },
+   "sheets": [
+    {
+     "id": "s1",
+     "name": "S",
+     "columns": [
+      {
+       "id": "defect",
+       "name": "Defect",
+       "shortName": "defect",
+       "type": "text",
+       "unit": "",
+       "role": "freeText",
+       "roleManual": false,
+       "format": {},
+       "meta": null
+      },
+      {
+       "id": "count",
+       "name": "Count",
+       "shortName": "count",
+       "type": "numeric",
+       "unit": "",
+       "role": "categorical",
+       "roleManual": false,
+       "format": {},
+       "meta": null
+      }
+     ],
+     "formulas": {},
+     "data": {
+      "rowCount": 3,
+      "columns": [
+       [
+        "Scratch",
+        "Crack",
+        "Other"
+       ],
+       [
+        6,
+        3,
+        1
+       ]
+      ]
+     }
+    }
+   ],
+   "sheetCounter": 1,
+   "activeSheetId": "s1",
+   "gridView": {}
+  },
+  "p1": {
+   "_schema": {
+    "version": "1.1"
+   },
+   "datasets": [
+    {
+     "x": {
+      "instanceId": "raw",
+      "sheetId": "s1",
+      "columnId": "defect"
+     },
+     "y": {
+      "instanceId": "raw",
+      "sheetId": "s1",
+      "columnId": "count"
+     },
+     "g": null,
+     "id": "e255b6b2-fd26-4e09-9982-a40d71dd207e"
+    }
+   ],
+   "aggregation": "sum",
+   "chart": {},
+   "exampleWorksheetId": null
+  },
+  "linked": {
+   "_schema": {
+    "version": "1.1"
+   },
+   "sheets": [
+    {
+     "id": "s1",
+     "name": "S",
+     "columns": [
+      {
+       "id": "l0",
+       "name": "statCategory",
+       "shortName": "l0",
+       "type": "text",
+       "unit": "",
+       "role": "freeText",
+       "roleManual": false,
+       "format": {},
+       "meta": {
+        "lock": "hard",
+        "reason": "linked-table",
+        "managedBy": "Pareto",
+        "managedRef": "table-link:{\"id\":\"link1\",\"source\":\"p1\",\"table\":\"stats\",\"params\":{},\"lang\":\"de\",\"key\":\"category\"}"
+       }
+      },
+      {
+       "id": "l1",
+       "name": "statSum",
+       "shortName": "l1",
+       "type": "numeric",
+       "unit": "",
+       "role": "categorical",
+       "roleManual": false,
+       "format": {},
+       "meta": {
+        "lock": "hard",
+        "reason": "linked-table",
+        "managedBy": "Pareto",
+        "managedRef": "table-link:{\"id\":\"link1\",\"source\":\"p1\",\"table\":\"stats\",\"params\":{},\"lang\":\"de\",\"key\":\"sum\"}"
+       }
+      },
+      {
+       "id": "l2",
+       "name": "statCumPct",
+       "shortName": "l2",
+       "type": "numeric",
+       "unit": "",
+       "role": "categorical",
+       "roleManual": false,
+       "format": {},
+       "meta": {
+        "lock": "hard",
+        "reason": "linked-table",
+        "managedBy": "Pareto",
+        "managedRef": "table-link:{\"id\":\"link1\",\"source\":\"p1\",\"table\":\"stats\",\"params\":{},\"lang\":\"de\",\"key\":\"cumPct\"}"
+       }
+      }
+     ],
+     "formulas": {},
+     "data": {
+      "rowCount": 4,
+      "columns": [
+       [
+        "Scratch",
+        "Crack",
+        "Other",
+        "Summe"
+       ],
+       [
+        6,
+        3,
+        1,
+        10
+       ],
+       [
+        60,
+        90,
+        100,
+        100
+       ]
+      ]
+     }
+    }
+   ],
+   "sheetCounter": 1,
+   "activeSheetId": "s1",
+   "gridView": {}
+  },
+  "p2": {
+   "_schema": {
+    "version": "1.1"
+   },
+   "datasets": [
+    {
+     "x": {
+      "instanceId": "linked",
+      "sheetId": "s1",
+      "columnId": "l0"
+     },
+     "y": {
+      "instanceId": "linked",
+      "sheetId": "s1",
+      "columnId": "l1"
+     },
+     "g": null,
+     "id": "35fe4a05-3887-4477-83ff-082fb5085c94"
+    }
+   ],
+   "aggregation": "sum",
+   "chart": {},
+   "exampleWorksheetId": null
+  },
+  "b2": {
+   "_schema": {
+    "version": "1.1"
+   },
+   "datasets": [
+    {
+     "x": {
+      "instanceId": "linked",
+      "sheetId": "s1",
+      "columnId": "l0"
+     },
+     "y": {
+      "instanceId": "linked",
+      "sheetId": "s1",
+      "columnId": "l1"
+     },
+     "g": null,
+     "id": "67bd440c-b3f3-476b-acf9-604571c4f79b"
+    }
+   ],
+   "aggregation": "sum",
+   "stacked": false,
+   "chart": {},
+   "exampleWorksheetId": null
+  }
+ },
+ "before": {
+  "p2": {
+   "rows": [
+    {
+     "name": "Summe",
+     "value": 10,
+     "cumPct": 50
+    },
+    {
+     "name": "Scratch",
+     "value": 6,
+     "cumPct": 80
+    },
+    {
+     "name": "Crack",
+     "value": 3,
+     "cumPct": 95
+    },
+    {
+     "name": "Other",
+     "value": 1,
+     "cumPct": 100
+    }
+   ],
+   "total": 20
+  },
+  "b2": {
+   "categories": [
+    "Scratch",
+    "Crack",
+    "Other",
+    "Summe"
+   ],
+   "groups": [
+    {
+     "name": "statSum",
+     "values": [
+      6,
+      3,
+      1,
+      10
+     ]
+    }
+   ],
+   "total": null
+  }
+ }
+}

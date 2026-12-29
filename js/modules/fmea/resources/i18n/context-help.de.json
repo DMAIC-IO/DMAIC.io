@@ -5,7 +5,7 @@
       "help": "Die Bewertungsmethode: AP bewertet nach Aufgabenpriorität (AIAG-VDA) mit den Stufen H, M und L, RPN nach der Risikoprioritätszahl Bedeutung × Auftreten × Entdeckung. Eine neue FMEA nutzt die Vorgabe aus den Einstellungen."
     },
     "fmeaType": {
-      "help": "Die Art der FMEA: Prozess oder Design (Konstruktion). Sie wählt die Skalentexte der Aufgabenpriorität aus und wirkt nur bei der Methode AP."
+      "help": "Die Art der FMEA: Prozess, Design (Konstruktion) oder MSR (Monitoring und Systemreaktion im Kundenbetrieb). Sie wirkt nur bei der Methode AP: Prozess und Design wählen die Skalentexte aus, MSR bewertet Bedeutung, Häufigkeit und Monitoring nach einer eigenen Tabelle. Beim Umschalten bleiben alle Eingaben erhalten."
     },
     "risks": {
       "help": "Die Risiken in Bearbeitungsreihenfolge, jedes mit Kennung, Fehlerkette, Bewertung, besonderem Merkmal, Begründung und Maßnahmen.",
@@ -30,6 +30,12 @@
       "control": {
         "help": "Die Entdeckungsmaßnahme: was den Fehler oder seine Ursache entdeckt, bevor er den Kunden erreicht. Sie fließt in die Bewertung der Entdeckung ein. Freier Text."
       },
+      "monitoring": {
+        "help": "Das Monitoring bei FMEA-MSR: wie das System den Fehler oder seine Ursache im Kundenbetrieb selbst erkennt, zum Beispiel über eine Diagnose oder Plausibilitätsprüfung. Es fließt in die Bewertung M ein. Freier Text."
+      },
+      "systemResponse": {
+        "help": "Die Systemreaktion bei FMEA-MSR: was das System nach dem Erkennen tut, zum Beispiel warnen, die Leistung begrenzen oder in einen sicheren Zustand wechseln. Sie fließt in die Bewertung M ein. Freier Text."
+      },
       "specialChar": {
         "help": "Das besondere Merkmal: CC für ein kritisches, SC für ein signifikantes Merkmal, leer für keines. Ab einer Bedeutung von 9 weist die Karte darauf hin, es zu prüfen, solange noch keines gesetzt ist."
       },
@@ -37,13 +43,28 @@
         "help": "Die Begründung, warum ein Risiko mit hoher Aufgabenpriorität (H) keine Maßnahme bekommt. Das Feld erscheint bei der Methode AP, solange ein solches Risiko weder einen Maßnahmentext noch eine Begründung hat, und bleibt sichtbar, sobald es gefüllt ist. Freier Text."
       },
       "sev": {
-        "help": "Die Bedeutung (S) des Fehlers für den Kunden, 1 bis 10: 1 heißt kein erkennbarer Effekt, 10 Sicherheitsgefährdung oder Gesetzesverstoß; leer heißt noch nicht bewertet. Zusammen mit Auftreten und Entdeckung ergibt sie die Priorität: bei der Methode AP über die Tabelle des AIAG-VDA-Handbuchs (H, M oder L), bei RPN als Produkt Bedeutung × Auftreten × Entdeckung."
+        "help": "Die Bedeutung (S) des Fehlers für den Kunden, 1 bis 10: 1 heißt kein erkennbarer Effekt, 10 Sicherheitsgefährdung oder Gesetzesverstoß; leer heißt noch nicht bewertet. Zusammen mit Auftreten und Entdeckung ergibt sie die Priorität: bei der Methode AP über die Tabelle des AIAG-VDA-Handbuchs (H, M oder L), bei RPN als Produkt Bedeutung × Auftreten × Entdeckung. Bei FMEA-MSR zählt die Folge, die der Kunde trotz Monitoring und Systemreaktion noch erlebt, sofern beide zuverlässig wirken (M = 1), sonst die ursprüngliche Folge."
       },
       "occ": {
         "help": "Das Auftreten (O), 1 bis 10: 1 heißt, der Fehler ist unwahrscheinlich, 10 er tritt sehr häufig auf; leer heißt noch nicht bewertet. Zusammen mit Bedeutung und Entdeckung ergibt es die Priorität (AP-Tabelle bzw. RPN = Bedeutung × Auftreten × Entdeckung)."
       },
       "det": {
         "help": "Die Entdeckung (D), 1 bis 10: 1 heißt, der Fehler wird sicher entdeckt, 10 er wird fast nie entdeckt – eine hohe Zahl ist also schlecht; leer heißt noch nicht bewertet. Zusammen mit Bedeutung und Auftreten ergibt sie die Priorität (AP-Tabelle bzw. RPN = Bedeutung × Auftreten × Entdeckung)."
+      },
+      "freq": {
+        "help": "Die Häufigkeit (F) bei FMEA-MSR, 1 bis 10: wie oft die Fehlerursache im Kundenbetrieb über die Lebensdauer auftritt. 1 heißt nachweislich ausgeschlossen, 10 sehr häufig oder nicht bekannt; leer heißt noch nicht bewertet. Zusammen mit Bedeutung und Monitoring ergibt sie die Aufgabenpriorität aus der MSR-Tabelle."
+      },
+      "mon": {
+        "help": "Das Monitoring (M) bei FMEA-MSR, 1 bis 10: wie sicher das System den Fehler erkennt und rechtzeitig reagiert. 1 heißt immer, 10 heißt gar nicht oder zu spät – eine hohe Zahl ist also schlecht; leer heißt noch nicht bewertet. Sind Erkennen und Reagieren verschieden gut, zählt das schwächere. Zusammen mit Bedeutung und Häufigkeit ergibt es die Aufgabenpriorität aus der MSR-Tabelle."
+      },
+      "functionId": {
+        "help": "Die Funktion, gegen die dieser Fehler verstößt: Kennung einer Funktion aus der Struktur, leer ohne Zuordnung. Freiwillig; auf die Bewertung wirkt sie nicht."
+      },
+      "effectFunctionId": {
+        "help": "Die Funktion eine Ebene höher, die dieser Fehler beeinträchtigt: Kennung einer Funktion des Elements direkt über dem Element von functionId, leer ohne Zuordnung. Freiwillig; auf die Bewertung wirkt sie nicht. Ändert sich die Struktur später, bleibt die Zuordnung, und die Karte sagt, wenn sie nicht mehr passt."
+      },
+      "causeFunctionId": {
+        "help": "Die Funktion eine Ebene tiefer, deren Versagen diesen Fehler verursacht: Kennung einer Funktion eines Elements direkt unter dem Element von functionId, leer ohne Zuordnung. Freiwillig; auf die Bewertung wirkt sie nicht. Ändert sich die Struktur später, bleibt die Zuordnung, und die Karte sagt, wenn sie nicht mehr passt."
       },
       "actions": {
         "help": "Die Maßnahmen zu diesem Risiko in Tabellenreihenfolge, jede mit eigener Kennung.",
@@ -70,6 +91,36 @@
         },
         "deltaD": {
           "help": "Um wie viele Stufen, 0 bis 9, die Maßnahme die Entdeckungszahl senken soll, die Entdeckung also verbessert. Die Prognose des Risikos ist Entdeckung minus die Summe über alle seine Maßnahmen, mindestens 1."
+        },
+        "deltaF": {
+          "help": "Um wie viele Stufen, 0 bis 9, die Maßnahme die Häufigkeit (F) senken soll; gilt nur bei FMEA-MSR. Die Prognose des Risikos ist Häufigkeit minus die Summe über alle seine Maßnahmen, mindestens 1."
+        },
+        "deltaM": {
+          "help": "Um wie viele Stufen, 0 bis 9, die Maßnahme die Monitoringzahl (M) senken soll, Erkennen und Reagieren also verbessert; gilt nur bei FMEA-MSR. Die Prognose des Risikos ist Monitoring minus die Summe über alle seine Maßnahmen, mindestens 1."
+        }
+      }
+    },
+    "elements": {
+      "help": "Die Elemente des betrachteten Systems oder Prozesses als Baum, je mit ihren Funktionen. Ein freiwilliger Schritt vor der Fehleranalyse; auf RPN und AP wirkt er nicht.",
+      "id": {
+        "help": "Die Kennung des Elements; die Kommandos sprechen es damit an (elementId)."
+      },
+      "name": {
+        "help": "Der Name des Elements: Prozessschritt, Baugruppe, Bauteil oder Arbeitsmittel. Freitext. Ein Risiko, das aus einer Funktion entsteht, übernimmt ihn einmalig als Prozessschritt."
+      },
+      "parentId": {
+        "help": "Die Kennung des Elements darüber, leer auf der obersten Ebene. Geschwister stehen in der Reihenfolge der Liste."
+      },
+      "functions": {
+        "help": "Die Funktionen des Elements in Tabellenreihenfolge.",
+        "id": {
+          "help": "Die Kennung der Funktion, eindeutig über alle Elemente; Wert für functionId."
+        },
+        "text": {
+          "help": "Was das Element leisten soll, am besten mit einem Verb, etwa „Teig gleichmäßig kneten“. Aus dem Gegenteil ergeben sich die möglichen Fehler. Freitext."
+        },
+        "requirement": {
+          "help": "Woran sich messen lässt, dass die Funktion erfüllt ist: Grenzwert, Toleranz oder Bedingung. Freitext."
         }
       }
     },
@@ -85,6 +136,33 @@
     "riskRatings": {
       "help": "Je Risiko in Listenreihenfolge die Risikoprioritätszahl, die Aufgabenpriorität, beide nach allen Maßnahmen und ob eine Begründung fehlt — die Werte der Abzeichen auf der Karte."
     },
+    "failureNet": {
+      "help": "Die Zuordnungen von Folge und Ursache zu Funktionen der Ebene darüber und darunter: je Risiko mit mindestens einer davon ein Eintrag, und ob jede noch zur Struktur passt."
+    },
+    "functionCoverage": {
+      "help": "Je Funktion die Zahl der zugeordneten Risiken, in der Reihenfolge der Strukturtabelle. 0 heißt: Zu dieser Funktion ist noch kein Fehler untersucht."
+    },
+    "structureTable": {
+      "help": "Die Struktur als Baum: je Element eine Zeile, darunter seine Funktionen mit Anforderung und Zahl der Risiken."
+    },
+    "riskTable": {
+      "help": "Alle Risiken in einer Tabelle, je Ursache eine Zeile: RPN und AP vor den Maßnahmen und nach allen Maßnahmen. Die Reihenfolge ist die der Karten. Über das Menü lässt sich die Tabelle exportieren, mit einem Arbeitsblatt verknüpfen, als Diagramm darstellen oder aufs Dashboard legen.",
+      "number": {
+        "help": "Die Nummer der Risikokarte. Sie ergibt sich aus der Reihenfolge und ändert sich beim Sortieren."
+      },
+      "rpnBefore": {
+        "help": "Die Risikoprioritätszahl S × O × D aus der eingetragenen Bewertung; ein Strich, solange eine Stufe fehlt. Bei FMEA-MSR gibt es keine."
+      },
+      "apBefore": {
+        "help": "Die Aufgabenpriorität H, M oder L aus der eingetragenen Bewertung; ein Strich, solange eine Stufe fehlt."
+      },
+      "rpnAfter": {
+        "help": "Die Risikoprioritätszahl, wenn alle Maßnahmen wie geplant wirken, auch die noch offenen. Ohne Senkungen gleich dem Wert vorher."
+      },
+      "apAfter": {
+        "help": "Die Aufgabenpriorität, wenn alle Maßnahmen wie geplant wirken, auch die noch offenen. Ohne Senkungen gleich dem Wert vorher."
+      }
+    },
     "burndown": {
       "help": "Die Reihen des Burndowns der aktiven Methode, Plan (alle datierten Maßnahmen) und Ist (nur umgesetzte); leer, solange kein bewertetes Risiko eine datierte Maßnahme mit Wirkung hat."
     },
@@ -94,9 +172,10 @@
   },
   "actions": {
     "addRisk": {
-      "help": "Legt ein leeres Risiko am Ende der Liste an und liefert seine Kennung.",
+      "help": "Fügt am Ende der Liste ein Risiko hinzu und liefert seine Kennung. Ohne Angabe ist es leer; mit einer Funktion ist es ihr zugeordnet und trägt den Namen ihres Elements als Prozessschritt.",
       "params": {
-        "command": "Das Kommando als leeres Objekt."
+        "functionId": "Die Funktion, zu der das Risiko gehört; weglassbar. Eine unbekannte Kennung ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt, leer oder mit functionId."
       }
     },
     "removeRisk": {
@@ -110,9 +189,78 @@
       "help": "Setzt ein Feld eines Risikos.",
       "params": {
         "riskId": "Die Kennung des Risikos. Eine unbekannte Kennung ist ein Fehler.",
-        "field": "Welches Feld: step, failureMode, effect, cause, prevention, control, specialChar, justification, sev, occ oder det; jedes ist unter fields.risks beschrieben. Jeder andere Wert ist ein Fehler.",
-        "value": "Der Wert: Text für die Textfelder; für specialChar leer, CC oder SC; für sev, occ und det eine ganze Zahl 1 bis 10 (auch als Zahlentext), leer oder null nimmt die Bewertung zurück. Ein Wert außerhalb ist ein Fehler.",
+        "field": "Welches Feld: step, failureMode, effect, cause, prevention, control, monitoring, systemResponse, specialChar, justification, sev, occ, det, freq, mon, functionId, effectFunctionId oder causeFunctionId; jedes ist unter fields.risks beschrieben. Jeder andere Wert ist ein Fehler.",
+        "value": "Der Wert: Text für die Textfelder; für specialChar leer, CC oder SC; für sev, occ, det, freq und mon eine ganze Zahl 1 bis 10 (auch als Zahlentext), leer oder null nimmt die Bewertung zurück. Ein Wert außerhalb ist ein Fehler. Für functionId die Kennung einer vorhandenen Funktion oder leer; für effectFunctionId eine Funktion des Elements direkt darüber, für causeFunctionId eine eines Elements direkt darunter, jeweils von functionId aus gesehen, oder leer.",
         "command": "Das Kommando als ein Objekt mit riskId, field und value."
+      }
+    },
+    "addElement": {
+      "help": "Hängt ein leeres Element am Ende seiner Ebene an und liefert seine Kennung.",
+      "params": {
+        "parentId": "Die Kennung des Elements darüber; ohne Angabe oder leer entsteht das Element auf der obersten Ebene. Eine unbekannte Kennung ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit parentId (weglassbar)."
+      }
+    },
+    "addProcessSteps": {
+      "help": "Ergänzt die Struktur um Prozessschritte, die ihr noch fehlen, und liefert die Kennungen der neuen Elemente. Vorhandene Elemente bleiben unverändert.",
+      "params": {
+        "steps": "Die Schritte in Prozessreihenfolge, je mit name und optional substeps. Ein Schritt gilt als vorhanden, wenn ein Element der Struktur so heißt, ein Unterschritt, wenn ein Element unter seinem Schritt so heißt; Groß- und Kleinschreibung zählen nicht. Neue Schritte stehen am Ende der obersten Ebene, neue Unterschritte unter ihrem Schritt. Ein leerer Name ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit steps."
+      }
+    },
+    "setElementName": {
+      "help": "Setzt den Namen eines Elements.",
+      "params": {
+        "elementId": "Die Kennung des Elements. Eine unbekannte Kennung ist ein Fehler.",
+        "name": "Der neue Name; Freitext.",
+        "command": "Das Kommando als ein Objekt mit elementId und name."
+      }
+    },
+    "moveElement": {
+      "help": "Verschiebt ein Element samt allem darunter um einen Platz unter seinen Geschwistern. Am Rand geschieht nichts.",
+      "params": {
+        "elementId": "Die Kennung des Elements. Eine unbekannte Kennung ist ein Fehler.",
+        "direction": "up für nach oben, down für nach unten.",
+        "command": "Das Kommando als ein Objekt mit elementId und direction."
+      }
+    },
+    "placeElement": {
+      "help": "Setzt ein Element samt allem darunter an eine andere Stelle der Struktur. Funktionen und Risiken bleiben erhalten. Steht es schon dort, geschieht nichts. Auch Zuordnungen von Folgen und Ursachen bleiben, selbst wenn sie nicht mehr zu den Ebenen passen.",
+      "params": {
+        "elementId": "Die Kennung des Elements. Eine unbekannte Kennung ist ein Fehler.",
+        "parentId": "Die Kennung des neuen Elements darüber, leer für die oberste Ebene. Eine unbekannte Kennung, das Element selbst oder eines darunter ist ein Fehler.",
+        "beforeId": "Die Kennung des Elements, vor dem es stehen soll, eines der Kinder von parentId; ohne Angabe oder leer steht es am Ende. Jede andere Kennung ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit elementId, parentId und beforeId (weglassbar)."
+      }
+    },
+    "removeElement": {
+      "help": "Entfernt ein Element mit seinen Unterelementen und deren Funktionen. Risiken bleiben erhalten, verlieren aber die Zuordnung.",
+      "params": {
+        "elementId": "Die Kennung des Elements. Eine unbekannte Kennung ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit elementId."
+      }
+    },
+    "addFunction": {
+      "help": "Hängt einem Element eine leere Funktion an und liefert ihre Kennung.",
+      "params": {
+        "elementId": "Die Kennung des Elements. Eine unbekannte Kennung ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit elementId."
+      }
+    },
+    "setFunctionValue": {
+      "help": "Setzt den Text oder die Anforderung einer Funktion.",
+      "params": {
+        "functionId": "Die Kennung der Funktion. Eine unbekannte Kennung ist ein Fehler.",
+        "field": "Welches Feld: text oder requirement. Jeder andere Wert ist ein Fehler.",
+        "value": "Der neue Text.",
+        "command": "Das Kommando als ein Objekt mit functionId, field und value."
+      }
+    },
+    "removeFunction": {
+      "help": "Entfernt eine Funktion. Ihre Risiken bleiben erhalten, verlieren aber die Zuordnung.",
+      "params": {
+        "functionId": "Die Kennung der Funktion. Eine unbekannte Kennung ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit functionId."
       }
     },
     "addRiskAction": {
@@ -141,15 +289,15 @@
       "params": {
         "riskId": "Die Kennung des Risikos. Eine unbekannte Kennung ist ein Fehler.",
         "actionId": "Die Kennung der Maßnahme. Eine Kennung, die das Risiko nicht hat, ist ein Fehler.",
-        "field": "Welches Feld: text, resp, date, done, deltaS, deltaO oder deltaD; jedes ist unter fields.risks.actions beschrieben. Jeder andere Wert ist ein Fehler.",
-        "value": "Der Wert: Text für text und resp; für date ein Datum JJJJ-MM-TT oder leer; für done wahr oder falsch; für deltaS, deltaO und deltaD eine ganze Zahl 0 bis 9 (auch als Zahlentext). Ein Wert außerhalb ist ein Fehler.",
+        "field": "Welches Feld: text, resp, date, done, deltaS, deltaO, deltaD, deltaF oder deltaM; jedes ist unter fields.risks.actions beschrieben. Jeder andere Wert ist ein Fehler.",
+        "value": "Der Wert: Text für text und resp; für date ein Datum JJJJ-MM-TT oder leer; für done wahr oder falsch; für deltaS, deltaO, deltaD, deltaF und deltaM eine ganze Zahl 0 bis 9 (auch als Zahlentext). Ein Wert außerhalb ist ein Fehler.",
         "command": "Das Kommando als ein Objekt mit riskId, actionId, field und value."
       }
     },
     "setScaleValue": {
       "help": "Setzt einen eigenen Skalentext; er ersetzt den mitgelieferten.",
       "params": {
-        "key": "Der Schlüssel der Skalenzelle. Bei der Risikoprioritätszahl sind es sevNone, sevNoneDesc, sevLow, sevLowDesc, sevMod, sevModDesc, sevHigh, sevHighDesc, sevVHigh, sevVHighDesc, occUnlikely, occUnlikelyRate, occLow, occLowRate, occMod, occModRate, occHigh, occHighRate, occVHigh, occVHighRate, detCertain, detCertainDesc, detHigh, detHighDesc, detMod, detModDesc, detLow, detLowDesc, detVLow und detVLowDesc; bei der Aufgabenpriorität ap.<art>.<dimension>.<stufe>.meaning bzw. .criterion mit art process oder design, dimension sev, occ oder det und stufe 1 bis 10. Jeder andere Schlüssel ist ein Fehler.",
+        "key": "Der Schlüssel der Skalenzelle. Bei der Risikoprioritätszahl sind es sevNone, sevNoneDesc, sevLow, sevLowDesc, sevMod, sevModDesc, sevHigh, sevHighDesc, sevVHigh, sevVHighDesc, occUnlikely, occUnlikelyRate, occLow, occLowRate, occMod, occModRate, occHigh, occHighRate, occVHigh, occVHighRate, detCertain, detCertainDesc, detHigh, detHighDesc, detMod, detModDesc, detLow, detLowDesc, detVLow und detVLowDesc; bei der Aufgabenpriorität ap.<art>.<dimension>.<stufe>.meaning bzw. .criterion mit art process oder design und dimension sev, occ oder det, mit art msr und dimension sev, freq oder mon, stufe jeweils 1 bis 10. Jeder andere Schlüssel ist ein Fehler.",
         "text": "Der neue Text. Ein leerer Text lässt die Zelle leer.",
         "command": "Das Kommando als ein Objekt mit key und text."
       }
@@ -161,9 +309,29 @@
       }
     },
     "sortByPriority": {
-      "help": "Sortiert die Risiken nach der aktiven Bewertungsmethode, das dringendste zuerst: bei AP nach Stufe, dann Bedeutung, Auftreten und Entdeckung, bei RPN nach der Risikoprioritätszahl. Gleichrangige behalten ihre Reihenfolge.",
+      "help": "Sortiert die Risiken nach der aktiven Bewertungsmethode, das dringendste zuerst: bei AP nach Stufe, dann Bedeutung, Auftreten und Entdeckung (bei FMEA-MSR Bedeutung, Häufigkeit und Monitoring), bei RPN nach der Risikoprioritätszahl. Gleichrangige behalten ihre Reihenfolge.",
       "params": {
         "command": "Das Kommando als leeres Objekt."
+      }
+    },
+    "importProcessSteps": {
+      "help": "Übernimmt die Prozessschritte eines SIPOC oder einer Process Map einmalig als Elemente, Unterschritte als Unterelemente. Gleichnamige Elemente bleiben, wie sie sind, und werden nicht doppelt angelegt. Spätere Änderungen an der Quelle wirken sich nicht aus.",
+      "params": {
+        "command": "Das Kommando als ein Objekt mit instanceId."
+      },
+      "cancel": {
+        "help": "Bricht das Übernehmen ab; die Struktur bleibt, wie sie war."
+      }
+    }
+  },
+  "asyncTasks": {
+    "importProcessSteps": {
+      "help": "Liest die Prozessschritte der gewählten Quelle (SIPOC: Spalte Prozess; Process Map: Schritte samt Unterschritten, ohne Nacharbeitsschleifen) und legt an, was der Struktur fehlt. Alles oder nichts; ein zweiter Lauf legt nichts doppelt an. Liefert die Zahl der neuen Elemente.",
+      "params": {
+        "instanceId": "Die Instanz-Kennung eines SIPOC oder einer Process Map. Jede andere Kennung ist ein Fehler."
+      },
+      "cancel": {
+        "help": "Bricht das Übernehmen ab; die Struktur bleibt, wie sie war."
       }
     }
   },
@@ -210,6 +378,16 @@
       "planHM": "Die Zahl der H- und M-Risiken im Plan je Zeitpunkt, nur bei ap.",
       "actH": "Die Zahl der H-Risiken im Ist je Zeitpunkt, nur bei ap.",
       "actHM": "Die Zahl der H- und M-Risiken im Ist je Zeitpunkt, nur bei ap."
+    },
+    "FunctionCoverage": {
+      "functionId": "Die Kennung der Funktion.",
+      "elementId": "Die Kennung ihres Elements.",
+      "risks": "Die Zahl der Risiken, die der Funktion zugeordnet sind."
+    },
+    "FailureLinks": {
+      "riskId": "Die Kennung des Risikos.",
+      "effectFits": "Wahr, wenn die Funktion der Folge zum Element direkt darüber gehört, sonst falsch; null ohne Zuordnung.",
+      "causeFits": "Wahr, wenn die Funktion der Ursache zu einem Element direkt darunter gehört, sonst falsch; null ohne Zuordnung."
     }
   }
 }

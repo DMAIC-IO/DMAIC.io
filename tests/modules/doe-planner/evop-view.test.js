@@ -33,8 +33,8 @@ suite('doe-planner evop: project', () => {
     typeIn(h.$('.doe__project-name-input'), 'Beschichtung');
     await settle();
     assertEqual(h.vm().model.projectName, 'Beschichtung');
-    // Toggle, project name, phase history.
-    assertEqual(inputBadges(h.container).evop, 3);
+    // Toggle, project name, direction, phase history.
+    assertEqual(inputBadges(h.container).evop, 4);
     assertEqual(inputBadges(h.container).name, 1);
   });
 });
@@ -161,10 +161,91 @@ suite('doe-planner evop: phases', () => {
     assert(/^.+: \d+,\d{4}$/.test(meta[2]), meta[2]);
     const row = h.$$('.doe__evop-table tbody tr')[0].querySelectorAll('td');
     assert(/^-?\d+,\d{4}$/.test(row[1].textContent), row[1].textContent);
-    assert(/^±(\d+,\d{4}|∞)$/.test(row[2].textContent), row[2].textContent);
+    assert(/^±\d+,\d{4}$/.test(row[2].textContent), row[2].textContent);
     assertEqual(h.$('.doe__evop-recommendation').textContent, de(`evopRec_${summary.overallRecommendation}`));
-    // Toggle, name, phase history, effect table title and its four column headers.
-    assertEqual(inputBadges(h.container).evop, 3 + 1 + 4);
+    // Toggle, name, direction and phase history above the tabs; effect table title and its four column headers on the runs tab.
+    assertEqual(inputBadges(h.container).evop, 4);
+    assertEqual(h.$$('.doe__tab--runs .doe__evop-summary [data-help-key]').length, 1 + 4);
+  });
+});
+
+suite('doe-planner evop: no judgement possible', () => {
+  test('one phase without a spare run: effects without limit and verdict, and the reason', async () => {
+    const m = State.fromJSON(designed(plan()));
+    m.setProjectMode({ on: true });
+    m.completePhase({ decision: 'repeat', yValues: [[10, 14, 11, 16]] });
+    const h = await mount(m.toJSON());
+    await h.done();
+    const cells = h.$$('.doe__evop-table tbody tr').map((r) => [...r.querySelectorAll('td')].slice(2).map((c) => c.textContent.trim()));
+    assertDeepEqual(cells, [['—', '—'], ['—', '—'], ['—', '—']]);
+    assertEqual(h.$('.doe__evop-no-limit').textContent, de('evopNoLimit'));
+    assertEqual(h.$('.doe__evop-recommendation').textContent, de('evopRec_repeatNoLimit'));
+    assertEqual(h.$$('.doe__evop-sig').length, 0);
+  });
+
+  test('effects aliased with the phases are named; a table without effects is left out', () => {
+    const summary = { effects: [], aliasedTerms: [{ term: 'A', with: [], withPhases: true }, { term: 'B', with: ['C'], withPhases: true }], cycleMean: 1, cycleCount: 2, totalRuns: 2, residualDf: 0, overallRecommendation: 'repeat', bestPointDescription: '', bestPointCoded: [] };
+    const { evopSummaryView } = evopView(Object.assign(partContext(), { context: { language: 'de' } })).computed;
+    const v = evopSummaryView.call({ evop: { summary }, model: { projectPhases: [] }, t: de });
+    assertDeepEqual(v.effects, []);
+    assertEqual(v.aliasedText, de('dispersionAliased', { terms: `A (${de('evopPhaseDifference')}), B (C, ${de('evopPhaseDifference')})` }));
+  });
+});
+
+suite('doe-planner evop: direction of the response', () => {
+  test('the choice turns the best point, and both texts name the direction', async () => {
+    const m = State.fromJSON(designed(plan()));
+    m.setProjectMode({ on: true });
+    for (let i = 0; i < 2; i++) {
+      if (!m.design) m.regenerate({ source: null });
+      m.completePhase({ decision: 'repeat', yValues: [m.design.codedMatrix.map((r, j) => 50 + 5 * r[0] + r[1] + 0.1 * ((i + j) % 2))] });
+    }
+    const h = await mount(m.toJSON());
+    await h.done();
+    const select = h.$('.doe__evop-goal');
+    assertDeepEqual([...select.options].map((o) => [o.value, o.textContent]), [['max', de('evopGoalMax')], ['min', de('evopGoalMin')]]);
+    assertEqual(select.value, 'max');
+    const shown = () => [h.$('.doe__evop-best-label').textContent, h.$('.doe__evop-best code').textContent, h.$('.doe__evop-recommendation').textContent];
+    const [a, b] = plan().factors.map((f) => f.name);
+    assertDeepEqual(shown(), [`${de('evopBestPointMax')}:`, `${a}=+, ${b}=+`, de('evopRec_recenter')]);
+    select.value = 'min';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    await settle();
+    assertEqual(h.vm().model.evopGoal, 'min');
+    assertDeepEqual(shown(), [`${de('evopBestPointMin')}:`, `${a}=\u2212, ${b}=\u2212`, de('evopRec_recenter')]);
+  });
+});
+
+suite('doe-planner evop: terms the phases cannot separate', () => {
+  /** Two closed phases of a design with four runs, only the first factor acts. */
+  async function closed(rest) {
+    const m = State.fromJSON(designed(plan({ factors: threeFactors(), ...rest })));
+    m.setProjectMode({ on: true });
+    for (let i = 0; i < 2; i++) {
+      if (!m.design) m.regenerate({ source: null });
+      m.completePhase({ decision: 'repeat', yValues: [m.design.codedMatrix.map((r) => 50 + 5 * r[0])] });
+    }
+    const h = await mount(m.toJSON());
+    await h.done();
+    return h;
+  }
+  const rows = (h) => h.$$('.doe__evop-table tbody tr').length;
+
+  test('a fraction lists its main effects and names the aliased interactions below', async () => {
+    const h = await closed({ designType: 'frac', selectedRes: { k: 3, runs: 4, res: 'III', p: 1 } });
+    assertEqual(rows(h), 3);
+    assertEqual(h.$$('.doe__evop-sig').length, 1, 'one significant effect');
+    const [a, b, c] = threeFactors().map((f) => f.name);
+    assertEqual(h.$('.doe__evop-aliased').textContent,
+      de('dispersionAliased', { terms: `${a}×${b} (${c}), ${a}×${c} (${b}), ${b}×${c} (${a})` }));
+    assertEqual(h.$$('.doe__evop-main-only').length, 0);
+  });
+
+  test('a Plackett-Burman design says that only main effects are evaluated', async () => {
+    const h = await closed({ designType: 'pb', selectedPBIdx: 0 });
+    assertEqual(rows(h), 3);
+    assertEqual(h.$('.doe__evop-main-only').textContent, de('evopMainEffectsOnly'));
+    assertEqual(h.$$('.doe__evop-aliased').length, 0);
   });
 });
 

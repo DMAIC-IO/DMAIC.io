@@ -24,26 +24,36 @@ import {
   normalOrderStatistics,
   estimableTerms,
 } from '../../../engines/regression-engine.js';
-import { noncentralFCDF } from '../../../engines/math-utils.js';
+import { noncentralFCDF, tInv } from '../../../engines/math-utils.js';
+import { lenth } from '../../../engines/lenth-engine.js';
 import { defaultActiveTerms, termValue, compareTermIds, parseTermId } from '../../../engines/doe-terms.js';
 
 import { decimalOr } from '../../../core/parse-decimal.js';
 import { computeVIF } from '../../../engines/vif-engine.js';
+import { errorDegreesOfFreedom, coefficientVariances } from '../../../engines/split-plot-power-engine.js';
 import { computeDesignEfficiency } from '../../../engines/design-efficiency-engine.js';
 import { GENERATORS } from './tables.js';
+import { aliasesOf, definingWords, fractionGenerators } from './designs/fraction.js';
 
 // ─── Alias Structure ────────────────────────────────────────────────
 
+/** Interactions of up to this many factors are listed as aliases by name. */
+const LISTED_ALIAS_ORDER = 3;
+
 /**
  * Compute the alias structure for a fractional factorial design.
- * Shows which effects are confounded (aliased) with each other.
+ * Shows which effects are confounded (aliased) with each other, over the
+ * generators and all their products. Listed are the aliases of up to three
+ * factors, for a main effect without one its shortest; `longer` counts the
+ * others. A two-factor interaction without a listed alias is left out.
  *
  * @param {number} k - Total number of factors
  * @param {number} p - Number of generators
  * @param {string} designType - 'full', 'frac', 'pb', 'ccd'
- * @returns {{ aliases: { term: string, aliasedWith: string[] }[], generatorStrings: string[], definingRelation: string[] }}
+ * @param {number[][]|null} [ownGenerators] - generators of an existing design; default those of new designs
+ * @returns {{ aliases: { term: string, aliasedWith: string[], longer?: number }[], generatorStrings: string[], definingRelation: string[] }}
  */
-export function computeAliasStructure(k, p, designType) {
+export function computeAliasStructure(k, p, designType, ownGenerators = null) {
   // Full factorial: no aliases
   if (designType === 'full' || p === 0) {
     return { aliases: [], generatorStrings: [], definingRelation: [] };
@@ -52,7 +62,7 @@ export function computeAliasStructure(k, p, designType) {
   const letters = Array.from({ length: k }, (_, i) => String.fromCharCode(65 + i));
   const base = k - p;
   const key = `${k}-${p}`;
-  const gens = GENERATORS[key];
+  const gens = ownGenerators ?? GENERATORS[key];
 
   if (!gens) {
     return { aliases: [], generatorStrings: ['(unknown generators)'], definingRelation: [] };
@@ -65,71 +75,20 @@ export function computeAliasStructure(k, p, designType) {
     return `${genLetter} = ${baseCols}`;
   });
 
-  // Defining relation words: I = (generator letter)(base columns)
-  // e.g. if E = ABC, then defining word is ABCE
-  const definingRelation = gens.map((cols, gi) => {
-    const allCols = [...cols, base + gi].sort((a, b) => a - b);
-    return allCols.map(c => letters[c]).join('');
+  const words = definingWords(gens, k);
+  const named = (/** @type {number[]} */ word) => word.map((f) => letters[f]).join('');
+  const definingRelation = words.map(named);
+
+  const mains = letters.map((_, i) => [i]);
+  const pairs = mains.flatMap(([i]) => mains.slice(i + 1).map(([j]) => [i, j]));
+  const aliases = [...mains, ...pairs].flatMap((term) => {
+    const all = aliasesOf(term, words);
+    const order = term.length === 1 ? Math.max(LISTED_ALIAS_ORDER, all[0].length) : LISTED_ALIAS_ORDER;
+    const listed = all.filter((w) => w.length <= order);
+    if (!listed.length) return [];
+    const longer = all.length - listed.length;
+    return [{ term: named(term), aliasedWith: listed.map(named), ...(longer > 0 ? { longer } : {}) }];
   });
-
-  // Compute aliases for main effects
-  // A main effect X is aliased with any interaction that contains X in the defining relation
-  const aliases = [];
-
-  for (let i = 0; i < k; i++) {
-    const mainEffect = letters[i];
-    const aliasedWith = [];
-
-    for (const word of definingRelation) {
-      // "Multiply" the main effect by the defining word
-      // XOR operation: if letter is in both, it cancels out
-      const wordLetters = new Set(word.split(''));
-      if (wordLetters.has(mainEffect)) {
-        // Remove this letter from the word → the alias
-        wordLetters.delete(mainEffect);
-        if (wordLetters.size > 0) {
-          aliasedWith.push([...wordLetters].sort().join(''));
-        }
-      } else {
-        // Add this letter to the word → the alias
-        const alias = [...new Set([...word.split(''), mainEffect])].sort().join('');
-        aliasedWith.push(alias);
-      }
-    }
-
-    if (aliasedWith.length > 0) {
-      aliases.push({ term: mainEffect, aliasedWith });
-    }
-  }
-
-  // Compute aliases for 2-factor interactions
-  for (let a = 0; a < k; a++) {
-    for (let b = a + 1; b < k; b++) {
-      const ixName = letters[a] + letters[b];
-      const aliasedWith = [];
-
-      for (const word of definingRelation) {
-        const wordSet = new Set(word.split(''));
-        const ixSet = new Set([letters[a], letters[b]]);
-
-        // XOR: letters in one but not both
-        const result = new Set();
-        for (const l of wordSet) { if (!ixSet.has(l)) result.add(l); }
-        for (const l of ixSet) { if (!wordSet.has(l)) result.add(l); }
-
-        if (result.size > 0 && result.size <= 3) {
-          const alias = [...result].sort().join('');
-          if (alias !== ixName) {
-            aliasedWith.push(alias);
-          }
-        }
-      }
-
-      if (aliasedWith.length > 0) {
-        aliases.push({ term: ixName, aliasedWith });
-      }
-    }
-  }
 
   return { aliases, generatorStrings, definingRelation };
 }
@@ -159,10 +118,19 @@ export { computeDesignEfficiency };
  */
 
 /**
+ * @typedef {object} PowerOptions
+ * @property {string[]} [terms] - canonical model terms without the intercept
+ * @property {Array<[number, number]>} [excludedInteractions]
+ * @property {number} [dfError]
+ * @property {number} [variance]
+ */
+
+/**
  * Compute the statistical power to detect an effect of a given size.
  *
  * Exact noncentral F (matches Minitab):
- *   λ = n × (delta/sigma)^2 / 4   (noncentrality parameter for one main effect)
+ *   λ = (delta/sigma)^2 / 4 / v   (v = variance of the coefficient in units of the error)
+ *   In a two-level design with orthogonal columns v = 1/n, so λ = n × (delta/sigma)^2 / 4.
  *   F_crit = F⁻¹(1 − α; 1, df_error)
  *   Power = P(F > F_crit | F ~ F(1, df_error, λ))
  * A saturated model (df_error ≤ 0) has no error term; power is then null.
@@ -171,9 +139,11 @@ export { computeDesignEfficiency };
  * @param {number} k - Number of factors
  * @param {number[]} effectSizes - Array of effect sizes (delta/sigma) to evaluate
  * @param {number} [alpha=0.05] - Significance level
- * @param {Array<[number, number]>|{terms: string[]}} [excludedOrOpts] - Legacy: 2FI pairs
+ * @param {Array<[number, number]>|PowerOptions} [excludedOrOpts] - Legacy: 2FI pairs
  *   to omit from the mains + 2FI model. Options form: `{ terms }` — canonical
- *   model terms without the intercept; p = terms.length + 1
+ *   model terms without the intercept; p = terms.length + 1. `dfError` replaces n − p
+ *   where whole plots or blocks take part of it; `variance` is the variance of the
+ *   coefficient in units of the error, default 1/n as in a two-level design
  * @returns {PowerResult[]}
  */
 export function computePowerAnalysis(n, k, effectSizes = [0.5, 1.0, 1.5, 2.0], alpha = 0.05, excludedOrOpts) {
@@ -183,7 +153,7 @@ export function computePowerAnalysis(n, k, effectSizes = [0.5, 1.0, 1.5, 2.0], a
   // df_error = n - p (where p = number of model terms)
   // F = MS_effect / MS_error
 
-  const opts = /** @type {{ terms?: string[], excludedInteractions?: Array<[number, number]> }} */ ((excludedOrOpts && !Array.isArray(excludedOrOpts))
+  const opts = /** @type {PowerOptions} */ ((excludedOrOpts && !Array.isArray(excludedOrOpts))
     ? excludedOrOpts
     : { excludedInteractions: excludedOrOpts });
   const p = Array.isArray(opts.terms)
@@ -193,13 +163,13 @@ export function computePowerAnalysis(n, k, effectSizes = [0.5, 1.0, 1.5, 2.0], a
       { interactions: true, excludedInteractions: opts.excludedInteractions },
     ).termNames.length;
   const dfEffect = 1;
-  const dfError = n - p;
+  const dfError = opts.dfError ?? n - p;
 
   // Saturated model: no residual df, so no F-test and no power.
   const fCrit = dfError > 0 ? fDistQuantile(1 - alpha, dfEffect, dfError) : null;
 
   return effectSizes.map(es => {
-    const lambda = n * es * es / 4;
+    const lambda = opts.variance === undefined ? n * es * es / 4 : es * es / 4 / opts.variance;
     const power = fCrit === null
       ? null
       : 1 - noncentralFCDF(fCrit, dfEffect, dfError, lambda);
@@ -235,9 +205,79 @@ export function powerDisplay(power) {
  * @property {{ aliases: object[], generatorStrings: string[], definingRelation: string[] }} aliasStructure
  * @property {{ term: string, vif: number }[]} vif
  * @property {import('../../../engines/design-efficiency-engine.js').DesignEfficiency} efficiency
- * @property {PowerResult[]} power
+ * @property {PowerResult[]} power - for a main effect tested against the error between runs
+ * @property {PowerGroup[]} [powerGroups] - all kinds of terms and errors, only if their power differs
  * @property {Array<{ id: string, with: string[] }>} aliasedTerms - Model terms the design cannot estimate
  */
+
+/**
+ * Power of the terms that share one error and one precision.
+ * @typedef {object} PowerGroup
+ * @property {'run'|'wholePlot'} error - what the terms are tested against
+ * @property {Array<'main'|'interaction'|'quadratic'>} kinds - kinds of terms with this power
+ * @property {string[]} terms - canonical ids
+ * @property {number} [varianceRatio] - assumed variance between whole plots over the one between runs; whole plots only
+ * @property {PowerResult[]} rows - for the least precise term of a kind; the effect is twice the coefficient
+ */
+
+/** Effect sizes of the power table, in multiples of the standard deviation between runs. */
+const POWER_EFFECTS = Object.freeze([0.5, 1.0, 1.5, 2.0, 3.0]);
+
+/** Kinds of terms in the order of the power table, with the tag of `parseTermId`. */
+const POWER_KINDS = Object.freeze(/** @type {const} */ ([['main', 'main'], ['interaction', 'ix'], ['quadratic', 'quad']]));
+
+/** Relative difference below which two variances or powers count as equal. */
+const SAME = 1e-9;
+
+/**
+ * Power per error and kind of terms, from the model matrix the design really has. Runs in the middle carry nothing
+ * for a main effect, so the number of runs alone would promise too much. Terms that are constant within every whole
+ * plot are tested against the whole plot error. Kinds with equal power share a group.
+ * @param {number[][]} codedMatrix
+ * @param {string[]} terms - estimable canonical terms
+ * @param {number} alpha
+ * @param {{ wholePlotIds?: number[]|null, blockIds?: number[]|null, varianceRatio?: number }} runs
+ * @returns {PowerGroup[]} whole plots first; empty for a singular model
+ */
+function powerGroups(codedMatrix, terms, alpha, { wholePlotIds = null, blockIds = null, varianceRatio = 1 }) {
+  const n = codedMatrix.length;
+  const X = codedMatrix.map((row) => [1, ...terms.map((id) => termValue(id, row))]);
+  const df = errorDegreesOfFreedom(X, { wholePlots: wholePlotIds, blocks: blockIds });
+  const variances = coefficientVariances(X, wholePlotIds, varianceRatio, blockIds);
+  if (!variances) return [];
+  /** @type {Map<number, number>} */
+  const first = new Map();
+  wholePlotIds?.forEach((w, i) => { if (!first.has(w)) first.set(w, i); });
+  const between = terms.map((_, j) => wholePlotIds !== null
+    && X.every((row, i) => row[j + 1] === X[/** @type {number} */ (first.get(wholePlotIds[i]))][j + 1]));
+
+  /** @type {PowerGroup[]} */
+  const groups = [];
+  for (const error of /** @type {const} */ (['wholePlot', 'run'])) {
+    const dfError = error === 'run' ? df.within : df.wholePlot ?? 0;
+    for (const [kind, tag] of POWER_KINDS) {
+      const own = terms.flatMap((id, j) => (between[j] === (error === 'wholePlot') && parseTermId(id)?.kind === tag ? [j] : []));
+      if (!own.length) continue;
+      const variance = Math.max(...own.map((j) => variances[j + 1]));
+      // Two orthogonal levels: the closed form n·δ²/4, free of the rounding of the inverse.
+      const exact = Math.abs(variance * n - 1) < SAME ? {} : { variance };
+      const rows = computePowerAnalysis(n, codedMatrix[0].length, [...POWER_EFFECTS], alpha, { terms, dfError, ...exact });
+      const ids = own.map((j) => terms[j]);
+      const same = groups.find((g) => g.error === error && g.rows.every((r, i) => Math.abs((r.power ?? 0) - (rows[i].power ?? 0)) < SAME));
+      if (same) {
+        same.kinds.push(kind);
+        same.terms.push(...ids);
+      } else groups.push({ error, kinds: [kind], terms: ids, ...(error === 'wholePlot' ? { varianceRatio } : {}), rows });
+    }
+  }
+  return groups;
+}
+
+/** Two-sided significance level of the EVOP error limit, per effect. */
+const EVOP_ALPHA = 0.05;
+
+/** Block id of the phase intercepts in `estimableModel`. */
+const PHASES = 'Phases';
 
 /**
  * Splits model terms into those the design can estimate and those aliased
@@ -245,16 +285,18 @@ export function powerDisplay(power) {
  *
  * @param {number[][]} codedMatrix - n×k coded design matrix
  * @param {string[]} [terms] - Canonical term ids; default mains + all 2FI
+ * @param {number[][]} [phaseColumns] - indicator columns of the phases after the first; checked before the terms
  * @returns {{ terms: string[], aliased: Array<{ id: string, with: string[] }> }}
  */
-function estimableModel(codedMatrix, terms) {
+function estimableModel(codedMatrix, terms, phaseColumns = []) {
   const requested = [...(terms?.length ? terms : defaultActiveTerms(codedMatrix[0].length))].sort(compareTermIds);
   const blocks = [
     { id: 'Intercept', columns: [codedMatrix.map(() => 1)] },
+    ...(phaseColumns.length ? [{ id: PHASES, columns: phaseColumns }] : []),
     ...requested.map(id => ({ id, columns: [codedMatrix.map(row => termValue(id, row))] })),
   ];
   const { kept, aliased } = estimableTerms(blocks, codedMatrix.length);
-  return { terms: kept.filter(id => id !== 'Intercept'), aliased };
+  return { terms: kept.filter(id => id !== 'Intercept' && id !== PHASES), aliased };
 }
 
 /**
@@ -269,18 +311,27 @@ function estimableModel(codedMatrix, terms) {
  * @param {string[]} [opts.terms] - Canonical model terms (designModelTerms);
  *   default mains + all 2FI. Only the estimable subset (estimableTerms) enters
  *   VIF / efficiency / power; the rest is reported as `aliasedTerms`.
+ * @param {number[]|null} [opts.wholePlotIds] - whole plot of each run; the power then has two errors
+ * @param {number[]|null} [opts.blockIds] - block of each run; blocks cost degrees of freedom
+ * @param {number} [opts.varianceRatio] - assumed variance between whole plots over the one between runs, default 1
  * @returns {DesignEvaluation}
  */
 export function evaluateDesign(codedMatrix, k, p, designType, alpha = 0.05, opts = {}) {
-  const n = codedMatrix.length;
   const { terms, aliased } = estimableModel(codedMatrix, opts.terms);
 
-  const aliasStructure = computeAliasStructure(k, p, designType);
+  const aliasStructure = computeAliasStructure(k, p, designType, designType === 'frac' ? fractionGenerators(codedMatrix, p) : null);
   const vif = computeVIF(codedMatrix, { terms });
   const efficiency = computeDesignEfficiency(codedMatrix, { terms });
-  const power = computePowerAnalysis(n, k, [0.5, 1.0, 1.5, 2.0, 3.0], alpha, { terms });
+  const groups = powerGroups(codedMatrix, terms, alpha, opts);
 
-  return { aliasStructure, vif, efficiency, power, aliasedTerms: aliased };
+  return {
+    aliasStructure,
+    vif,
+    efficiency,
+    power: groups.find((g) => g.error === 'run')?.rows ?? [],
+    ...(groups.length > 1 ? { powerGroups: groups } : {}),
+    aliasedTerms: aliased,
+  };
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -460,140 +511,162 @@ export { normalOrderStatistics };
  * @property {number[][]} codedMatrix - Coded design matrix for this cycle
  * @property {number[]} y - Response values for this cycle
  * @property {string[]} factorNames - Factor names
+ * @property {string[]} [terms] - Canonical model terms of the cycle's design (modelTerms);
+ *   default mains + all 2FI
+ * @property {string} [setting] - Factors and levels of the cycle (evopSetting); cycles without one count as run at the same levels
  */
 
 /**
  * @typedef {object} EVOPEffectEntry
  * @property {string} term - Effect name (e.g. 'A', 'B', 'A×B')
  * @property {number} cumulativeEffect - Running cumulative effect estimate
- * @property {number} errorLimit - 2σ error limit (Box method)
- * @property {boolean} significant - Whether |effect| > errorLimit
+ * @property {number|null} errorLimit - t quantile (two-sided 5 %) times the standard error of the effect; null without a residual degree of freedom
+ * @property {boolean|null} significant - Whether |effect| > errorLimit; null without an error limit
  */
 
 /**
  * @typedef {object} EVOPResult
- * @property {EVOPEffectEntry[]} effects - Per-term cumulative effects
+ * @property {EVOPEffectEntry[]} effects - Cumulative effects of the estimable main effects and interactions
+ * @property {Array<{ term: string, with: string[], withPhases: boolean }>} aliasedTerms - Terms left out because
+ *   the pooled runs cannot separate them from the terms in `with` or from the differences between the phases
+ * @property {number} residualDf - Degrees of freedom left for the error; 0 gives no error limit and no verdict
  * @property {number} cycleMean - Overall mean of all cycles
  * @property {number} cycleCount - Number of cycles processed
  * @property {number} totalRuns - Total number of runs across all cycles
  * @property {string} overallRecommendation - 'repeat' | 'recenter' | 'stop'
- * @property {string} bestPointDescription - Description of the best operating point
- * @property {number[]} bestPointCoded - Coded coordinates of the best point
+ * @property {string} bestPointDescription - Description of the best operating point; empty without one
+ * @property {number[]} bestPointCoded - Coded coordinates of the best point at the levels of the setting asked for; [] without one
  */
 
 /**
+ * The factors and levels a phase was run at, as a comparable key. Coded points of two phases
+ * mean the same settings only if their keys are equal.
+ * @param {Array<{ name?: string, levels?: Array<string|number> }>} factors
+ * @returns {string}
+ */
+export function evopSetting(factors) {
+  return JSON.stringify(factors.map(f => [f.name ?? '', (f.levels ?? []).map(l => decimalOr(l, String(l)))]));
+}
+
+/**
  * Compute cumulative EVOP effect table from multiple cycles.
- * Uses Box's method: running averages and 2σ error limits.
+ * All cycles pooled. The error limit is the t quantile (two-sided 5 %, residual degrees of
+ * freedom) times the standard error of the effect. Effects and error come from one
+ * least-squares fit with an intercept per phase and the terms the pooled runs
+ * can separate, by the same rank rule as `analyzeResponse`: a level shift between
+ * the phases enters neither. Aliased terms are reported, never dropped silently.
+ *
+ * The best operating point is the highest run among the phases at one setting, the lowest one with
+ * the goal `min`, after the level of its phase is taken out. Phases at other levels do not compete: their coded points mean
+ * other settings.
  *
  * @param {EVOPCycleData[]} cycles - Array of completed cycles
+ * @param {string} [setting] - Setting of the best point (evopSetting); by default that of the last phase with a value
+ * @param {'max'|'min'} [goal] - Whether the response should be large or small; only the best point depends on it
  * @returns {EVOPResult}
  */
-export function computeEVOPEffects(cycles) {
+export function computeEVOPEffects(cycles, setting, goal = 'max') {
   if (!cycles || cycles.length === 0) {
-    return { effects: [], cycleMean: 0, cycleCount: 0, totalRuns: 0,
+    return { effects: [], aliasedTerms: [], residualDf: 0, cycleMean: 0, cycleCount: 0, totalRuns: 0,
              overallRecommendation: 'repeat', bestPointDescription: '', bestPointCoded: [] };
   }
 
   const allY = [];
   const allCoded = [];
-  for (const cycle of cycles) {
+  /** @type {number[]} index of the phase of each run */
+  const phaseOf = [];
+  for (const [phase, cycle] of cycles.entries()) {
     for (let i = 0; i < cycle.y.length; i++) {
       if (cycle.y[i] != null && !isNaN(cycle.y[i])) {
         allY.push(cycle.y[i]);
         allCoded.push(cycle.codedMatrix[i]);
+        phaseOf.push(phase);
       }
     }
   }
 
   const n = allY.length;
   if (n === 0) {
-    return { effects: [], cycleMean: 0, cycleCount: cycles.length, totalRuns: 0,
+    return { effects: [], aliasedTerms: [], residualDf: 0, cycleMean: 0, cycleCount: cycles.length, totalRuns: 0,
              overallRecommendation: 'repeat', bestPointDescription: '', bestPointCoded: [] };
   }
 
   const cycleMean = allY.reduce((s, v) => s + v, 0) / n;
   const factorNames = cycles[0].factorNames;
   const k = allCoded[0].length;
+  // A phase with fewer factors counts as run at the center of the others.
+  const runs = allCoded.map(row => Array.from({ length: k }, (_, i) => row[i] ?? 0));
 
-  // Compute main effects (average at +1 minus average at -1)
-  const rawEffects = [];
-  for (let fi = 0; fi < k; fi++) {
-    const hiVals = [];
-    const loVals = [];
-    for (let i = 0; i < n; i++) {
-      if (allCoded[i][fi] >= 0.5) hiVals.push(allY[i]);
-      else if (allCoded[i][fi] <= -0.5) loVals.push(allY[i]);
-    }
-    const hiMean = hiVals.length > 0 ? hiVals.reduce((s, v) => s + v, 0) / hiVals.length : 0;
-    const loMean = loVals.length > 0 ? loVals.reduce((s, v) => s + v, 0) / loVals.length : 0;
-    rawEffects.push({ term: factorNames[fi] || String.fromCharCode(65 + fi), effect: hiMean - loMean });
-  }
+  // One least-squares fit with an intercept per phase and the terms that the pooled runs
+  // can separate from the phases and from each other, main effects first.
+  const requested = [...new Set(cycles.flatMap(c => c.terms ?? defaultActiveTerms(k)))]
+    .filter(id => parseTermId(id)?.factors.every(f => f < k));
+  const phases = [...new Set(phaseOf)].slice(1);
+  const phaseColumns = phases.map(p => phaseOf.map(q => (q === p ? 1 : 0)));
+  const { terms, aliased } = estimableModel(runs, requested, phaseColumns);
+  const first = 1 + phases.length;
+  const residualDf = n - first - terms.length;
+  const X = buildModelMatrix(runs, { terms }).X.map((row, i) => [row[0], ...phaseColumns.map(c => c[i]), ...row.slice(1)]);
+  const ols = terms.length > 0 ? olsRegression(X, allY) : null;
+  const sigma = ols && residualDf > 0 ? Math.sqrt(ols.SSE / residualDf) : null;
+  const tQuantile = residualDf > 0 ? tInv(1 - EVOP_ALPHA / 2, residualDf) : 0;
+  // Below this an effect is rounding noise of the fit.
+  const noise = 1e-12 * allY.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+  const listed = (/** @type {string} */ id) => parseTermId(id)?.kind !== 'quad';
 
-  // Compute 2-factor interactions
-  for (let a = 0; a < k; a++) {
-    for (let b = a + 1; b < k; b++) {
-      const groups = { pp: [], pm: [], mp: [], mm: [] };
-      for (let i = 0; i < n; i++) {
-        const va = allCoded[i][a] >= 0.5 ? '+' : allCoded[i][a] <= -0.5 ? '-' : '0';
-        const vb = allCoded[i][b] >= 0.5 ? '+' : allCoded[i][b] <= -0.5 ? '-' : '0';
-        if (va === '0' || vb === '0') continue;
-        const key = (va === '+' ? 'p' : 'm') + (vb === '+' ? 'p' : 'm');
-        groups[key].push(allY[i]);
-      }
-      const avg = (arr) => arr.length > 0 ? arr.reduce((s, v) => s + v, 0) / arr.length : 0;
-      const effect = (avg(groups.pp) + avg(groups.mm)) / 2 - (avg(groups.pm) + avg(groups.mp)) / 2;
-      const nameA = factorNames[a] || String.fromCharCode(65 + a);
-      const nameB = factorNames[b] || String.fromCharCode(65 + b);
-      rawEffects.push({ term: `${nameA}\u00d7${nameB}`, effect });
-    }
-  }
-
-  // Pooled error estimate (Box method: within-cycle variance)
-  let pooledSS = 0;
-  let dfTotal = 0;
-  for (const cycle of cycles) {
-    const vals = cycle.y.filter(v => v != null && !isNaN(v));
-    if (vals.length < 2) continue;
-    const mean = vals.reduce((s, v) => s + v, 0) / vals.length;
-    pooledSS += vals.reduce((s, v) => s + (v - mean) ** 2, 0);
-    dfTotal += vals.length - 1;
-  }
-  const sigma = dfTotal > 0 ? Math.sqrt(pooledSS / dfTotal) : 0;
-
-  // Error limit: 2σ√(2/n_per_level)
-  const nPerLevel = Math.max(1, Math.floor(n / 2));
-  const errorLimit = sigma > 0 ? 2 * sigma * Math.sqrt(2 / nPerLevel) : Infinity;
-
-  const effects = rawEffects.map(e => ({
-    term: e.term,
-    cumulativeEffect: e.effect,
-    errorLimit,
-    significant: sigma > 0 && Math.abs(e.effect) > errorLimit,
+  const effects = [];
+  terms.forEach((id, j) => {
+    if (!ols || !listed(id)) return;
+    const effect = 2 * ols.beta[first + j];
+    // The standard error of the effect is twice that of its coefficient.
+    const errorLimit = sigma === null ? null : tQuantile * 2 * sigma * Math.sqrt(ols.XtXinv[first + j][first + j]);
+    effects.push({
+      term: termName(id, factorNames),
+      cumulativeEffect: effect,
+      errorLimit,
+      significant: errorLimit === null ? null : Math.abs(effect) > Math.max(errorLimit, noise),
+    });
+  });
+  const aliasedTerms = aliased.filter(a => listed(a.id)).map(a => ({
+    term: termName(a.id, factorNames),
+    with: a.with.filter(id => id !== PHASES && !(id === 'Intercept' && a.with.includes(PHASES))).map(id => termName(id, factorNames)),
+    withPhases: a.with.includes(PHASES),
   }));
 
-  // Find best operating point
-  let bestIdx = 0;
+  // Best operating point. The first of equal runs wins, rounding noise does not decide.
+  const wanted = setting ?? cycles[phaseOf[n - 1]].setting;
+  const candidates = allY.map((_v, i) => i).filter(i => cycles[phaseOf[i]].setting === wanted);
+  /** @type {(phase: number) => number} level of a phase relative to the first one */
+  const levelOf = phase => (ols && phases.includes(phase) ? ols.beta[1 + phases.indexOf(phase)] : 0);
+  // Without any term the runs of several phases cannot be told from the levels of the phases.
+  const comparable = ols !== null || new Set(candidates.map(i => phaseOf[i])).size === 1;
+  let bestIdx = -1;
   let bestVal = -Infinity;
-  for (let i = 0; i < n; i++) {
-    if (allY[i] > bestVal) { bestVal = allY[i]; bestIdx = i; }
+  const sign = goal === 'min' ? -1 : 1;
+  for (const i of comparable ? candidates : []) {
+    const value = sign * (allY[i] - levelOf(phaseOf[i]));
+    if (value > bestVal + noise) { bestVal = value; bestIdx = i; }
   }
-  const bestPointCoded = allCoded[bestIdx] ? [...allCoded[bestIdx]] : [];
+  const bestPointCoded = bestIdx < 0 ? [] : [...allCoded[bestIdx]];
   const bestParts = bestPointCoded.map((v, fi) => {
     const name = factorNames[fi] || String.fromCharCode(65 + fi);
     return `${name}=${v > 0 ? '+' : v < 0 ? '\u2212' : '0'}`;
   });
 
   // Overall recommendation
+  // Without an error limit nothing speaks for moving or stopping: repeating gives one.
   const anySignificant = effects.some(e => e.significant);
   let overallRecommendation = 'repeat';
   if (anySignificant) {
     overallRecommendation = 'recenter';
-  } else if (cycles.length >= 3 && !anySignificant) {
+  } else if (cycles.length >= 3 && residualDf > 0) {
     overallRecommendation = 'stop';
   }
 
   return {
     effects,
+    aliasedTerms,
+    residualDf,
     cycleMean,
     cycleCount: cycles.length,
     totalRuns: n,
@@ -636,6 +709,111 @@ export function recenteredFactors(currentFactors, bestPointCoded) {
 
 // ─── Dispersion Analysis (Dual Response) ────────────────────────────
 
+/** Effects on ln(s²) up to this size are rounding: every point has the same variance. */
+const NO_EFFECT = 1e-9;
+/** Largest scalar product per point of two columns that count as orthogonal. */
+const ORTHOGONAL = 1e-9;
+
+/**
+ * Fewest effects with which Lenth's method judges the whole model of ln(s²). With fewer its limit is so wide
+ * that the t-test with one error degree of freedom finds more.
+ */
+const LENTH_MODEL_EFFECTS = 7;
+
+/**
+ * The verdict by Lenth's method on a dispersion model without error degrees of freedom.
+ * @typedef {object} LenthVerdict
+ * @property {'lenthDesign'|'noNoise'|null} reason  why there is no limit: the method does not hold for these points, or
+ *   the effects show no noise
+ * @property {number|null} limit  margin of error; an effect beyond it counts as real
+ * @property {number|null} pse  pseudo standard error
+ * @property {number|null} df  a third of the number of effects
+ * @property {Array<{ id: string, term: string, effect: number, significant: boolean }>} effects  the terms judged: all from
+ *   seven effects on, with fewer only the one without a p-value
+ */
+
+/**
+ * The full model of ln(s²), judged by Lenth's method: same shape as an AnalysisResult, null where only an error
+ * estimate would give a number.
+ * @typedef {object} LenthModel
+ * @property {Array<{ term: string, SS: number, df: number, MS: number, F: null, p: null, significant: boolean }>} anova
+ * @property {{ SS: number, df: number, MS: null }} anovaError
+ * @property {{ SS: number, df: number }} anovaTotal
+ * @property {Array<{ id: string, term: string, coefficient: number, effect: number, se: null, t: null, p: null, significant: boolean }>} coefficients
+ * @property {null} rSquared
+ * @property {null} rSquaredAdj
+ * @property {null} sigma
+ * @property {null} fStatistic
+ * @property {null} fPValue
+ * @property {number[]} predicted
+ * @property {number[]} residuals
+ * @property {null} stdResiduals
+ * @property {string[]} termNames
+ * @property {Array<{ term: string, with: string[] }>} aliasedTerms
+ * @property {string[]} saturatedTerms
+ */
+
+/**
+ * All effects of the full model of ln(s²) with Lenth's limit. Valid only for points at the corners (±1) with
+ * orthogonal columns and equal numbers of replicates: then all effects have the same variance.
+ * @param {Array<{ coded: number[], n: number, variance: number }>} points - design points with a variance above 0
+ * @param {string[]} factorNames
+ * @param {number} alpha
+ * @param {string[]} [requested] - model terms, see analyzeResponse
+ * @returns {LenthVerdict}
+ */
+function lenthVerdictOf(points, factorNames, alpha, requested) {
+  /** @param {LenthVerdict['reason']} reason @returns {LenthVerdict} */
+  const without = (reason) => ({ reason, limit: null, pse: null, df: null, effects: [] });
+  const matrix = points.map(p => p.coded);
+  const { terms } = estimableModel(matrix, requested);
+  const { X } = buildModelMatrix(matrix, { terms });
+  const orthogonal = X[0].every((_a, i) => X[0].every((_b, j) => j <= i
+    || Math.abs(X.reduce((s, row) => s + row[i] * row[j], 0)) <= ORTHOGONAL * X.length));
+  if (!orthogonal || !X.every(row => row.every(v => Math.abs(v) === 1)) || points.some(p => p.n !== points[0].n)) {
+    return without('lenthDesign');
+  }
+  // Orthogonal columns at ±1: the least-squares effect is the contrast, high minus low.
+  const effects = terms.map((id, j) => ({
+    id, effect: (2 / X.length) * X.reduce((s, row, i) => s + row[j + 1] * Math.log(points[i].variance), 0),
+  }));
+  const l = effects.some(e => Math.abs(e.effect) > NO_EFFECT) ? lenth(effects.map(e => e.effect), alpha) : null;
+  if (!l) return without('noNoise');
+  return {
+    reason: null, limit: l.me, pse: l.pse, df: l.df,
+    effects: effects.map(e => ({ id: e.id, term: termName(e.id, factorNames), effect: e.effect, significant: Math.abs(e.effect) > l.me })),
+  };
+}
+
+/**
+ * The full model from its judged effects. It meets every point, so error, R² and p-values do not exist.
+ * @param {LenthVerdict} verdict - with all effects
+ * @param {number[]} y - ln(s²) per point
+ * @param {Array<{ term: string, with: string[] }>} aliasedTerms
+ * @returns {LenthModel}
+ */
+function lenthModelOf(verdict, y, aliasedTerms) {
+  const n = y.length;
+  const mean = y.reduce((s, v) => s + v, 0) / n;
+  const untested = /** @type {const} */ ({ se: null, t: null, p: null });
+  return {
+    anova: verdict.effects.map(({ term, effect, significant }) => {
+      const SS = n * (effect / 2) ** 2;
+      return { term, SS, df: 1, MS: SS, F: null, p: null, significant };
+    }),
+    anovaError: { SS: 0, df: 0, MS: null },
+    anovaTotal: { SS: y.reduce((s, v) => s + (v - mean) ** 2, 0), df: n - 1 },
+    coefficients: [
+      { id: 'Intercept', term: 'Intercept', coefficient: mean, effect: mean, ...untested, significant: false },
+      ...verdict.effects.map(({ id, term, effect, significant }) => ({ id, term, coefficient: effect / 2, effect, ...untested, significant })),
+    ],
+    rSquared: null, rSquaredAdj: null, sigma: null, fStatistic: null, fPValue: null,
+    predicted: [...y], residuals: y.map(() => 0), stdResiduals: null,
+    termNames: ['Intercept', ...verdict.effects.map(e => e.term)],
+    aliasedTerms, saturatedTerms: [],
+  };
+}
+
 /**
  * Dispersion DoE: groups replicated runs by design point, computes
  * mean (ȳ) and ln(s²) per group, then fits an OLS model on each.
@@ -644,7 +822,10 @@ export function recenteredFactors(currentFactors, bestPointCoded) {
  * of the mean — the dual-response approach (Vining & Myers 1990,
  * Bartlett & Kendall 1946 for log-variance).
  *
- * Requires at least 2 replicates per design point.
+ * Requires at least 2 replicates per design point. When the terms use up all points, the model of ln(s²)
+ * has no error of its own: from seven effects on it is judged as a whole by Lenth's method. With fewer
+ * effects, or where the method does not hold, the last term serves as the error of a t-test; that term
+ * itself is judged by Lenth's method if possible.
  *
  * @param {object} design - Design with codedMatrix and stdOrder
  * @param {number[]} y - Response values aligned with codedMatrix rows
@@ -655,11 +836,12 @@ export function recenteredFactors(currentFactors, bestPointCoded) {
  *   ok: true,
  *   groups: { point: number, n: number, mean: number, sd: number, variance: number, lnVariance: number|null }[],
  *   meanModel: ReturnType<typeof analyzeResponse>|null,
- *   dispersionModel: ReturnType<typeof analyzeResponse>|null,
+ *   dispersionModel: AnalysisResult|LenthModel|null,
+ *   lenth: LenthVerdict|null,
  *   minReplicates: number,
  *   maxReplicates: number,
  *   zeroVarPoints: number,
- *   significantDispersion: { term: string, coefficient: number, effect: number, p: number, kind: 'main'|'quad'|'ix', prefer: 'low'|'high'|'mid' }[]
+ *   significantDispersion: { term: string, coefficient: number, effect: number, p: number|null, kind: 'main'|'quad'|'ix', prefer: 'low'|'high'|'mid' }[]
  * } | { ok: false, reason: 'no-replicates'|'invalid-input'|'insufficient-data', details?: object }}
  */
 export function computeDispersionAnalysis(design, y, factorNames, alpha = 0.05, opts = {}) {
@@ -725,17 +907,32 @@ export function computeDispersionAnalysis(design, y, factorNames, alpha = 0.05, 
 
   // Fit dispersion model only on points with non-zero variance
   const usable = allGroups.filter(g => g.variance > 0);
+  /** @type {AnalysisResult|LenthModel|null} */
   let dispersionModel = null;
+  /** @type {LenthVerdict|null} */
+  let lenthVerdict = null;
   if (usable.length >= 2) {
     const dispMatrix = usable.map(g => g.coded);
     const dispY = usable.map(g => Math.log(g.variance));
-    dispersionModel = analyzeResponse(dispMatrix, dispY, factorNames, alpha, opts);
+    const tested = analyzeResponse(dispMatrix, dispY, factorNames, alpha, opts);
+    dispersionModel = tested;
+    if (tested && tested.saturatedTerms.length > 0) {
+      lenthVerdict = lenthVerdictOf(usable, factorNames, alpha, opts.terms);
+      if (lenthVerdict.effects.length >= LENTH_MODEL_EFFECTS) {
+        dispersionModel = lenthModelOf(lenthVerdict, dispY, tested.aliasedTerms);
+      } else {
+        const withP = new Set(tested.coefficients.map(c => c.id));
+        lenthVerdict.effects = lenthVerdict.effects.filter(e => !withP.has(e.id));
+      }
+    }
   }
 
   // Identify significant dispersion drivers and the preferred level
   const significantDispersion = [];
   if (dispersionModel?.coefficients) {
-    for (const c of dispersionModel.coefficients) {
+    const inModel = new Set(dispersionModel.coefficients.map(c => c.id));
+    const judged = (lenthVerdict?.effects ?? []).filter(e => !inModel.has(e.id)).map(e => ({ ...e, coefficient: e.effect / 2, p: null }));
+    for (const c of [...dispersionModel.coefficients, ...judged]) {
       const kind = parseTermId(c.id)?.kind;
       if (!c.significant || !kind) continue;
       // Negative coefficient on ln(s²) means raising that term reduces variance.
@@ -769,6 +966,7 @@ export function computeDispersionAnalysis(design, y, factorNames, alpha = 0.05, 
     })),
     meanModel,
     dispersionModel,
+    lenth: lenthVerdict,
     minReplicates: minN === Infinity ? 0 : minN,
     maxReplicates: maxN,
     zeroVarPoints: allGroups.length - usable.length,

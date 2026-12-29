@@ -5,6 +5,7 @@
  */
 import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../test-utils.js';
 import { createApiHost } from '../../js/ui/api-host.js';
+import { detachedGroupStarted, endDetachedGroup, rememberDetachedWrite } from '../../js/core/detached-history.js';
 import { createRevisionTracker } from '../../js/core/api/api-revisions.js';
 
 const DEFS = {
@@ -13,7 +14,7 @@ const DEFS = {
 };
 
 function makeHost({ notify = () => {}, i18n = null, phases, activeInstance = null, completed = false, ready = null, route = null,
-                   activeId = null, pending = [] } = {}) {
+                   activeId = null, pending = [], dialog } = {}) {
   const state = structuredClone(phases ?? {
     data: [],
     define: [{ instanceId: 'fw-1', moduleId: 'five-why', order: 0 }],
@@ -57,7 +58,7 @@ function makeHost({ notify = () => {}, i18n = null, phases, activeInstance = nul
   };
   return {
     host: createApiHost({
-      stateManager, moduleRegistry, eventBus, router, workspace, notify,
+      stateManager, moduleRegistry, eventBus, router, workspace, notify, dialog,
       i18n: i18n ?? { t: (key, params) => `${key}|${JSON.stringify(params ?? {})}` },
       nextTick: (cb) => { calls.push(['tick']); cb(); },
     }),
@@ -187,6 +188,14 @@ suite('api host — Persistenz abwarten (Lesen vor Schreiben)', () => {
     const { host, calls } = makeHost({ ready: () => ({ getState: () => ({ problem: '' }) }) });
     const r = await host.addInstance('five-why');
     assertDeepEqual(calls.filter(c => c[0] === 'persist'), [['persist', r.instanceId, { problem: '' }]]);
+  });
+
+  test('addInstance announces a silent add as silent, any other as before', async () => {
+    const { host, calls } = makeHost();
+    await host.addInstance('five-why', undefined, { silent: true });
+    await host.addInstance('five-why');
+    const added = calls.filter((c) => c[0] === 'emit' && c[1] === 'module:added').map((c) => c[2].silent);
+    assertDeepEqual(added, [true, false]);
   });
 
   test('addInstance ohne lebendes Modul legt nichts ab', async () => {
@@ -500,6 +509,17 @@ suite('api host — Verlaufsgruppen', () => {
     assertDeepEqual(got, []);
   });
 
+  test('not mounted: the writes between begin and end are one step for later', () => {
+    const { host } = makeHost();
+    try {
+      host.historyBegin('closed-1');
+      rememberDetachedWrite('closed-1', {}, {}, [{ type: 'a' }]);
+      assertTrue(detachedGroupStarted('closed-1'));
+      host.historyEnd('closed-1');
+      assertEqual(detachedGroupStarted('closed-1'), false);
+    } finally { endDetachedGroup('closed-1'); }
+  });
+
   test('ein werfender Haken hält den Lauf nicht auf', () => {
     const { host, mounted } = makeHost();
     mounted.set('ws1', { getActionData: () => ({ model: {} }),
@@ -570,5 +590,17 @@ suite('api host — Verlaufsgruppe einer erst eingehängten Instanz', () => {
     host.historyBegin(added.instanceId);
     host.historyEnd(added.instanceId);
     assertDeepEqual(got, ['begin', 'end']);
+  });
+});
+
+suite('api host — asking before deleting', () => {
+  test('asks with the delete dialog of the app; only a clear yes counts', async () => {
+    const asked = [];
+    const answering = (answer) => makeHost({ dialog: { confirm: async (o) => { asked.push(o); return answer; } } }).host;
+    assertEqual(await answering(true).confirmDelete('Delete it?'), true);
+    assertEqual(await answering(false).confirmDelete('Delete it?'), false);
+    assertEqual(await answering(undefined).confirmDelete('Delete it?'), false);
+    assertDeepEqual([asked[0].message, asked[0].danger], ['Delete it?', true]);
+    assertEqual(await makeHost().host.confirmDelete('Delete it?'), false, 'nobody to ask');
   });
 });

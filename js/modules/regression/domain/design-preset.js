@@ -14,7 +14,7 @@
  */
 import { generatePolynomialTerms, compileModelSpec, estimableTerms } from '../../../engines/regression-engine.js';
 import { defaultActiveTerms, quadTermId, parseTermId, compareTermIds } from '../../../engines/doe-terms.js';
-import { readInputs, polyData, wholePlotsOf } from './analyze.js';
+import { readInputs, inputReader, polyData, wholePlotsOf } from './analyze.js';
 import { lenthApplies } from './effects.js';
 import { noticeBasis, readCol } from './columns.js';
 
@@ -32,6 +32,7 @@ import { noticeBasis, readCol } from './columns.js';
  * @property {Array<{ instanceId: string, sheetId: string, columnId: string }>} factorRefs  Faktorspalten
  * @property {{ instanceId: string, sheetId: string, columnId: string }} yRef  Antwortspalte
  * @property {{ instanceId: string, sheetId: string, columnId: string }} [wholePlotRef]  whole plot column of a split-plot design
+ * @property {{ instanceId: string, sheetId: string, columnId: string }} [blockRef]  block column of a plan in blocks
  * @property {string[]} designTerms  geplante Terme (kanonisch)
  * @property {string} experimentId  Planer-Instanz
  * @property {string} sourceColumn  Spalten-id der Antwort
@@ -60,7 +61,7 @@ export function experimentOptions(experiments) {
         .sort(compareTermIds);
     const expLabel = exp.name || `DoE ${expId.slice(0, 6)}`;
     (exp.responseColumns || []).forEach((/** @type {any} */ resp, /** @type {number} */ i) => {
-      const base = { factorRefs, designTerms, experimentId: expId, ...(tags.wholePlot ? { wholePlotRef: at(tags.wholePlot) } : {}) };
+      const base = { factorRefs, designTerms, experimentId: expId, ...(tags.wholePlot ? { wholePlotRef: at(tags.wholePlot) } : {}), ...(tags.block ? { blockRef: at(tags.block) } : {}) };
       out.push({ ...base, key: `${expId}|raw|${i}`, label: `${expLabel} — ${resp.name}`, yRef: at(resp.columnId), sourceColumn: resp.columnId, transform: 'identity' });
       if (resp.meanColumnId) {
         out.push({ ...base, key: `${expId}|mean|${i}`, label: `${expLabel} — ${resp.name} (Mean)`, yRef: at(resp.meanColumnId), sourceColumn: resp.meanColumnId, transform: 'mean' });
@@ -97,9 +98,10 @@ const orderOf = (id) => {
  * @param {any[]} predictors  in der Folge der X
  * @param {{ columns: Record<string, any[]>, y: number[] }} data  gefilterte Zeilen
  * @param {Array<string|number|null>|null} [wholePlots]  whole plot of each row, split-plot only
+ * @param {Array<string|number|null>|null} [blocks]  block of each row, random blocks only
  * @returns {Preset}
  */
-export function designPreset(designTerms, predictors, data, wholePlots = null) {
+export function designPreset(designTerms, predictors, data, wholePlots = null, blocks = null) {
   const names = predictors.map((p) => p.id);
   /** @type {string[]} */
   const wanted = [];
@@ -114,7 +116,7 @@ export function designPreset(designTerms, predictors, data, wholePlots = null) {
   }
   const n = data.y.length;
   const planned = estimate(wanted, predictors, data);
-  const full = saturatedModel(planned, wanted, predictors, data, wholePlots);
+  const full = saturatedModel(planned, wanted, predictors, data, wholePlots, blocks);
   const { degree, generated, terms, aliased, width, used } = full ?? planned;
   const kept = [...terms];
   let columns = used;
@@ -151,7 +153,10 @@ export function designPreset(designTerms, predictors, data, wholePlots = null) {
  * @returns {Estimate}
  */
 function estimate(wanted, predictors, data) {
-  const degree = /** @type {1|2|3} */ (Math.min(3, Math.max(1, ...wanted.map(orderOf))));
+  // With several X the interactions stay in reach: a plan of main effects only
+  // opens with them left out, so that one can be added by hand.
+  const lowest = predictors.length > 1 ? 2 : 1;
+  const degree = /** @type {1|2|3} */ (Math.min(3, Math.max(lowest, ...wanted.map(orderOf))));
   const generated = generatePolynomialTerms(predictors, degree);
   const byId = new Map(generated.map((/** @type {any} */ term) => [term.id, term]));
   const terms = wanted.filter((id) => byId.has(id)).map((id) => byId.get(id));
@@ -172,19 +177,22 @@ function estimate(wanted, predictors, data) {
  * The full model of a design without error degrees of freedom, when Lenth's
  * method can judge it. Plans hold two-factor interactions at most; a single
  * degree of freedom left over is that of a three-factor interaction in an
- * unreplicated 2^3, which then completes the model.
+ * unreplicated 2^3, which then completes the model. In a design split into blocks
+ * that interaction stands for the blocks and stays out.
  * @param {Estimate} planned @param {string[]} wanted
  * @param {any[]} predictors @param {{ columns: Record<string, any[]>, y: number[] }} data
- * @param {Array<string|number|null>|null} wholePlots
+ * @param {Array<string|number|null>|null} wholePlots @param {Array<string|number|null>|null} blocks
  * @returns {Estimate|null} `null` when the planned model has to do
  */
-function saturatedModel(planned, wanted, predictors, data, wholePlots) {
+function saturatedModel(planned, wanted, predictors, data, wholePlots, blocks) {
   const n = data.y.length;
-  const judged = (/** @type {Estimate} */ e) => {
+  const judged = (/** @type {Estimate} */ e, used = n) => {
     const terms = e.generated.filter((/** @type {any} */ g) => e.terms.includes(g.id));
-    return e.used === n && lenthApplies({ predictors, terms }, e.generated, data, wholePlots);
+    return e.used === used && lenthApplies({ predictors, terms }, e.generated, data, wholePlots, blocks);
   };
   if (planned.used === n) return judged(planned) ? planned : null;
+  // Nothing is left within the blocks: the free degrees of freedom are those of the differences between them.
+  if (blocks && !wholePlots && judged(planned, planned.used)) return planned;
   if (planned.used !== n - 1) return null;
   for (const { id } of generatePolynomialTerms(predictors, 3)) {
     if (id.split('·').length !== 3 || wanted.includes(id)) continue;
@@ -200,18 +208,21 @@ function saturatedModel(planned, wanted, predictors, data, wholePlots) {
  * die Vorgabe nicht, sie blieb offen).
  * @param {string[]} designTerms
  * @param {import('../../../core/source-reader.js').Source} src
- * @param {{ colRefs: readonly any[], yRef: any, wholePlotRef?: any }} refs
+ * @param {{ colRefs: readonly any[], yRef: any, wholePlotRef?: any, blockRef?: any, includeTotals: boolean }} refs
  * @returns {Preset|null}
  */
 export function presetFromColumns(designTerms, src, refs) {
   if (!Array.isArray(designTerms) || designTerms.length === 0 || refs.colRefs.length === 0 || !refs.yRef) return null;
-  const cols = readInputs(/** @type {any} */ (refs), src);
+  const cols = readInputs(refs, src);
   if (!cols) return null;
   const { predictors, data, rows } = polyData(cols.xs, cols.y);
   if (data.y.length < 3) return null;
-  const wpCol = refs.wholePlotRef ? readCol(src, refs.wholePlotRef) : null;
+  const reader = inputReader(refs, src);
+  const wpCol = refs.wholePlotRef ? readCol(reader, refs.wholePlotRef) : null;
   if (refs.wholePlotRef && !wpCol) return null;
-  return designPreset(designTerms, predictors, data, wpCol ? wholePlotsOf(wpCol, rows) : null);
+  const blockCol = refs.blockRef ? readCol(reader, refs.blockRef) : null;
+  if (refs.blockRef && !blockCol) return null;
+  return designPreset(designTerms, predictors, data, wpCol ? wholePlotsOf(wpCol, rows) : null, blockCol ? wholePlotsOf(blockCol, rows) : null);
 }
 
 /**
@@ -224,6 +235,7 @@ export function importArgsOf(o) {
     colRefs: o.factorRefs.map((r) => ({ ...r })),
     yRef: { ...o.yRef },
     ...(o.wholePlotRef ? { wholePlotRef: { ...o.wholePlotRef } } : {}),
+    ...(o.blockRef ? { blockRef: { ...o.blockRef } } : {}),
     designTerms: [...o.designTerms],
     source: { experimentId: o.experimentId, sourceColumn: o.sourceColumn, transform: o.transform },
   };
@@ -235,14 +247,14 @@ export function importArgsOf(o) {
  * `fullModel` (gesättigt, nach Lenth beurteilt);
  * `null`, solange keine offen ist, die Form kein Polynom ist oder die Daten
  * sie nicht tragen (Spalte fehlt, unter drei Zeilen) — dann bleibt sie offen.
- * @param {{ pendingDesignTerms: readonly string[], regType: string, colRefs: readonly any[], yRef: any, wholePlotRef?: any }} model
+ * @param {{ pendingDesignTerms: readonly string[], regType: string, colRefs: readonly any[], yRef: any, wholePlotRef?: any, blockRef?: any, includeTotals: boolean }} model
  * @param {import('../../../core/source-reader.js').Source} src
  * @returns {{ fullModel: boolean, fields: { polyDegree: 1|2|3, excludedTerms: string[], designNotice: { aliased: Array<{ term: string, with: string[] }>, saturated: string[], basis: string }, pendingDesignTerms: string[] } }|null}
  */
 export function pendingPresetFields(model, src) {
   const terms = model.pendingDesignTerms;
   if (!terms || terms.length === 0 || model.regType !== 'polynomial') return null;
-  const p = presetFromColumns([...terms], src, { colRefs: model.colRefs, yRef: model.yRef, wholePlotRef: model.wholePlotRef });
+  const p = presetFromColumns([...terms], src, { colRefs: model.colRefs, yRef: model.yRef, wholePlotRef: model.wholePlotRef, blockRef: model.blockRef, includeTotals: model.includeTotals });
   if (!p) return null;
   return {
     fullModel: p.fullModel,

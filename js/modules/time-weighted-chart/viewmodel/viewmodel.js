@@ -8,9 +8,12 @@
  * und die Konfiguration des Regelkarten-Widgets je Teilkarte (`chartViews`).
  */
 import { createModule } from '../../../core/template-module.js';
+import { command, number, text, date } from '../../../core/model.js';
 import { sourceColumns, columnName } from '../../../core/source-columns.js';
+import { liveCards } from '../../../core/live-cards.js';
+import { signalNotesView, currentNote, saveNote } from '../../../core/signal-notes-view.js';
 import descriptor from '../module.js';
-import { State, CHART_TYPE_IDS, SIGMA_METHODS } from '../domain/model.js';
+import { State, NOTES, CHART_TYPE_IDS, SIGMA_METHODS } from '../domain/model.js';
 import { inputValues, inputsOf, analyze, errorOf } from '../domain/analyze.js';
 import { kpiOf, chartViewsOf } from './present.js';
 
@@ -20,12 +23,25 @@ export default createModule({
   descriptor,
   Model: State,
   history: true,
-  /** @type {import('../../../core/template-module.js').ViewFn<import('../domain/model.types.js').StateModel, {}>} */
-  view(ctx) {
+  commands: {
+    setAnnotation: command({
+      params: {
+        index: number({ integer: true, min: 0 }),
+        row: text({ optional: true }),
+        comment: text(),
+        date: date({ empty: true, optional: true }),
+        user: text({ optional: true }),
+      },
+      current({ index }) { return currentNote(this, index); },
+      run(params) { saveNote(this, NOTES, params); },
+    }),
+  },
+  view: [signalNotesView, /** @type {import('../../../core/template-module.js').ViewFn<import('../domain/model.types.js').StateModel, {}>} */ ((ctx) => {
     /** KPI-Leiste je Rechnung, λ und Sprache, einmal gebaut. */
     const kpis = new WeakMap();
     /** Teilkarten je Rechnung, Spaltenname und Sprache, einmal gebaut. */
     const views = new WeakMap();
+    const cardsOf = liveCards();
     /** Zuletzt gemeldeter Fehler des `computed` (nur einmal warnen). */
     let warned = null;
     return {
@@ -105,6 +121,8 @@ export default createModule({
         views.set(a, { lang, col, value });
         return value;
       },
+      /** The subcharts for `x-for`: lasting items, so that undo redraws the charts (core/live-cards.js). */
+      get chartCards() { return cardsOf(this.model, () => this.chartViews); },
     };
-  },
+  })],
 });

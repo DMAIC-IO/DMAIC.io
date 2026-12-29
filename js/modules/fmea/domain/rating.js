@@ -5,9 +5,11 @@
  * (AIAG-VDA) über die Tabelle in ap.js, Zielwerte über die Senkungen der
  * Maßnahmen, Prüfregeln, Kennzahlen, Sortierung und die Burndown-Reihen je
  * Methode. S/O/D sind ganze Zahlen 1–10 oder `null` (unbewertet), die
- * Senkungen ganze Zahlen 0–9. Ohne DOM, ohne i18n, ohne Kernimporte.
+ * Senkungen ganze Zahlen 0–9. FMEA-MSR bewertet S/F/M nach eigener Tabelle
+ * (ap-msr.js). Ohne DOM, ohne i18n, ohne Kernimporte.
  */
 import { actionPriority, AP_RANK, AP_CATEGORY } from './ap.js';
+import { msrActionPriority } from './ap-msr.js';
 
 /** RPN-Schwellen (untere Grenze einschließlich). */
 export const RPN_CRITICAL = 200;   // > 200
@@ -17,7 +19,7 @@ export const RPN_MEDIUM = 50;      // 50–124
 /** Bewertungsmethoden; die erste ist die Vorgabe einer neuen FMEA. */
 export const METHODS = Object.freeze(['ap', 'rpn']);
 /** Arten der FMEA; die erste ist die Vorgabe. */
-export const FMEA_TYPES = Object.freeze(['process', 'design']);
+export const FMEA_TYPES = Object.freeze(['process', 'design', 'msr']);
 /** Besondere Merkmale; '' = keines, CC = kritisch, SC = signifikant. */
 export const SPECIAL_CHARS = Object.freeze(['', 'CC', 'SC']);
 
@@ -29,6 +31,8 @@ export const SPECIAL_CHARS = Object.freeze(['', 'CC', 'SC']);
  * @property {number} deltaS
  * @property {number} deltaO
  * @property {number} deltaD
+ * @property {number} [deltaF]
+ * @property {number} [deltaM]
  */
 
 /**
@@ -36,6 +40,8 @@ export const SPECIAL_CHARS = Object.freeze(['', 'CC', 'SC']);
  * @property {number|null} sev
  * @property {number|null} occ
  * @property {number|null} det
+ * @property {number|null} [freq]
+ * @property {number|null} [mon]
  * @property {string} specialChar
  * @property {string} justification
  * @property {ReadonlyArray<ActionLike>} actions
@@ -66,7 +72,7 @@ export function rpn(r) {
   return (s && o && d) ? s * o * d : 0;
 }
 
-/** @param {RiskLike} r @param {'deltaS'|'deltaO'|'deltaD'} field @returns {number} */
+/** @param {RiskLike} r @param {'deltaS'|'deltaO'|'deltaD'|'deltaF'|'deltaM'} field @returns {number} */
 function sumDelta(r, field) {
   let sum = 0;
   for (const a of r.actions) sum += val(a[field]);
@@ -79,6 +85,11 @@ export const projS = (r) => Math.max(1, val(r.sev) - sumDelta(r, 'deltaS'));
 export const projO = (r) => Math.max(1, val(r.occ) - sumDelta(r, 'deltaO'));
 /** @param {RiskLike} r @returns {number} Ziel-D = max(1, D − ΣΔD) */
 export const projD = (r) => Math.max(1, val(r.det) - sumDelta(r, 'deltaD'));
+
+/** @param {RiskLike} r @returns {number} target F = max(1, F − ΣΔF) */
+export const projF = (r) => Math.max(1, val(r.freq) - sumDelta(r, 'deltaF'));
+/** @param {RiskLike} r @returns {number} target M = max(1, M − ΣΔM) */
+export const projM = (r) => Math.max(1, val(r.mon) - sumDelta(r, 'deltaM'));
 
 /** @param {RiskLike} r @returns {number} Ziel-RPN, 0 solange die RPN 0 ist */
 export function projRpn(r) {
@@ -93,9 +104,26 @@ export function projAp(r) {
   return ap(r) ? actionPriority(projS(r), projO(r), projD(r)) : null;
 }
 
-/** @param {RiskLike} r @returns {boolean} AP H ohne Maßnahme mit Text und ohne Begründung */
-export function needsJustification(r) {
-  return ap(r) === 'H'
+/** @param {RiskLike} r @returns {'H'|'M'|'L'|null} FMEA-MSR: action priority of S/F/M */
+export const msrAp = (r) => msrActionPriority(r.sev ?? '', r.freq ?? '', r.mon ?? '');
+
+/**
+ * FMEA-MSR: action priority after all reductions of F and M. S stays: no
+ * action lowers it here, a stored ΔS belongs to the S/O/D rating.
+ * @param {RiskLike} r @returns {'H'|'M'|'L'|null}
+ */
+export function projMsrAp(r) {
+  return msrAp(r) ? msrActionPriority(val(r.sev), projF(r), projM(r)) : null;
+}
+
+/**
+ * AP H ohne Maßnahme mit Text und ohne Begründung.
+ * @param {RiskLike} r
+ * @param {(r: RiskLike) => 'H'|'M'|'L'|null} [level] the lookup that rates the risk
+ * @returns {boolean}
+ */
+export function needsJustification(r, level = ap) {
+  return level(r) === 'H'
     && !r.actions.some((a) => a.text.trim() !== '')
     && r.justification.trim() === '';
 }
@@ -124,23 +152,38 @@ function datedActions(r) {
 }
 
 /**
+ * @typedef {object} ReplayFields
+ * @property {'occ'|'freq'} o
+ * @property {'det'|'mon'} d
+ * @property {'deltaS'|null} deltaS `null`: no action lowers S
+ * @property {'deltaO'|'deltaF'} deltaO
+ * @property {'deltaD'|'deltaM'} deltaD
+ */
+
+/** S/O/D with their reductions. @type {ReplayFields} */
+const SOD_FIELDS = { o: 'occ', d: 'det', deltaS: 'deltaS', deltaO: 'deltaO', deltaD: 'deltaD' };
+/** S/F/M of FMEA-MSR with the reductions of F and M. @type {ReplayFields} */
+const SFM_FIELDS = { o: 'freq', d: 'mon', deltaS: null, deltaO: 'deltaF', deltaD: 'deltaM' };
+
+/**
  * Spielt die datierten Maßnahmen eines Risikos zweimal ab: der Plan wendet
  * jede an, das Ist nur die erledigten — eine offene Maßnahme bläht so nie das
  * Ergebnis einer späteren erledigten auf. Ein Ereignis je Maßnahme, die eines
  * der beiden Abspiele ändert.
  * @param {RiskLike} r ein bewertetes Risiko
- * @param {(s: number, o: number, d: number) => Record<string, number>} measure Reihenwerte zu S/O/D
+ * @param {(s: number, o: number, d: number) => Record<string, number>} measure Reihenwerte zu S/O/D (FMEA-MSR: S/F/M)
+ * @param {ReplayFields} [f] the fields of the three ratings and their reductions
  * @returns {Array<{ ts: number, done: boolean, dec: Record<string, number>, actDec: Record<string, number> }>}
  */
-function replayActions(r, measure) {
+function replayActions(r, measure, f = SOD_FIELDS) {
   const events = [];
-  const plan = { s: val(r.sev), o: val(r.occ), d: val(r.det) };
+  const plan = { s: val(r.sev), o: val(r[f.o]), d: val(r[f.d]) };
   const act = { ...plan };
   /** @param {{ s: number, o: number, d: number }} run @param {ActionLike} a */
   const apply = (run, a) => {
-    run.s = Math.max(1, run.s - val(a.deltaS));
-    run.o = Math.max(1, run.o - val(a.deltaO));
-    run.d = Math.max(1, run.d - val(a.deltaD));
+    run.s = Math.max(1, run.s - (f.deltaS ? val(a[f.deltaS]) : 0));
+    run.o = Math.max(1, run.o - val(a[f.deltaO]));
+    run.d = Math.max(1, run.d - val(a[f.deltaD]));
   };
   /** @param {Record<string, number>} before @param {Record<string, number>} after */
   const diff = (before, after) => {
@@ -250,22 +293,35 @@ export const rpnRating = Object.freeze({
 /** @param {'H'|'M'|'L'|null} level @returns {{ h: number, hm: number }} */
 const counts = (level) => ({ h: level === 'H' ? 1 : 0, hm: level === 'H' || level === 'M' ? 1 : 0 });
 
-/** Aufgabenpriorität nach AIAG-VDA (Tabelle H / M / L). */
-export const apRating = Object.freeze({
+/**
+ * Rating by an action priority table (H / M / L).
+ * @param {object} table
+ * @param {(r: RiskLike) => 'H'|'M'|'L'|null} table.level priority of a risk
+ * @param {(r: RiskLike) => 'H'|'M'|'L'|null} table.target priority after all reductions
+ * @param {(s: number, o: number, d: number) => 'H'|'M'|'L'|null} table.lookup the table itself
+ * @param {ReplayFields} table.fields rating fields the table reads
+ */
+const tableRating = ({ level, target, lookup, fields }) => Object.freeze({
+  /** Priority of a risk, `null` while a rating is missing. */
+  ap: level,
+  /** Priority after all reductions of the actions. */
+  projAp: target,
+  /** @param {RiskLike} r @returns {boolean} AP H without action and justification */
+  needsJustification: (r) => needsJustification(r, level),
   /** @param {RiskLike} r */
-  category: (r) => apCategory(ap(r)),
+  category: (r) => apCategory(level(r)),
   /** @param {RiskLike} r */
-  projCategory: (r) => apCategory(projAp(r)),
+  projCategory: (r) => apCategory(target(r)),
   /**
-   * AP-Stufe, dann S, dann O, dann D — je absteigend; Unbewertete zuletzt.
+   * AP-Stufe, dann S, dann O, dann D (FMEA-MSR: S, F, M) — je absteigend; Unbewertete zuletzt.
    * @param {RiskLike} a @param {RiskLike} b
    */
   compare(a, b) {
-    const ra = ap(a), rb = ap(b);
+    const ra = level(a), rb = level(b);
     return ((rb ? AP_RANK[rb] : 0) - (ra ? AP_RANK[ra] : 0))
       || (val(b.sev) - val(a.sev))
-      || (val(b.occ) - val(a.occ))
-      || (val(b.det) - val(a.det));
+      || (val(b[fields.o]) - val(a[fields.o]))
+      || (val(b[fields.d]) - val(a[fields.d]));
   },
   /**
    * @param {ReadonlyArray<RiskLike>} risks
@@ -275,8 +331,8 @@ export const apRating = Object.freeze({
     const st = { kind: /** @type {'ap'} */ ('ap'), total: 0, rated: 0, high: 0, medium: 0, low: 0, unjustified: 0 };
     for (const r of risks) {
       st.total++;
-      if (needsJustification(r)) st.unjustified++;
-      const cat = apCategory(ap(r));
+      if (needsJustification(r, level)) st.unjustified++;
+      const cat = apCategory(level(r));
       if (cat === 'none') continue;
       st.rated++;
       st[cat]++;
@@ -293,12 +349,12 @@ export const apRating = Object.freeze({
     const events = [];
     const start = { h: 0, hm: 0 };
     for (const r of risks) {
-      const cur = ap(r);
+      const cur = level(r);
       if (!cur) continue;
       const c = counts(cur);
       start.h += c.h;
       start.hm += c.hm;
-      events.push(...replayActions(r, (sv, o, d) => counts(actionPriority(sv, o, d))));
+      events.push(...replayActions(r, (sv, o, d) => counts(lookup(sv, o, d)), fields));
     }
     if (!events.length) return null;
     const { planX, actX, plan, act } = stepSeries(events, start);
@@ -306,11 +362,26 @@ export const apRating = Object.freeze({
   },
 });
 
+/** Aufgabenpriorität nach AIAG-VDA (Tabelle H / M / L). */
+export const apRating = tableRating({ level: ap, target: projAp, lookup: actionPriority, fields: SOD_FIELDS });
+/** Action priority of FMEA-MSR, by S/F/M. */
+export const msrRating = tableRating({ level: msrAp, target: projMsrAp, lookup: msrActionPriority, fields: SFM_FIELDS });
+
 /**
- * Die Bewertung der Methode.
+ * Whether an FMEA rates S/F/M: method AP with type MSR. There is no RPN for
+ * MSR, so the method RPN rates S/O/D whatever the type.
+ * @param {{ method: string, fmeaType: string }} m
+ * @returns {boolean}
+ */
+export const isMsr = (m) => m.method === 'ap' && m.fmeaType === 'msr';
+
+/**
+ * Die Bewertung der Methode und Art.
  * @param {string} method `ap` oder `rpn`
+ * @param {string} [fmeaType] `msr` bewertet bei `ap` S/F/M
  * @returns {typeof apRating|typeof rpnRating}
  */
-export function rating(method) {
-  return method === 'ap' ? apRating : rpnRating;
+export function rating(method, fmeaType = '') {
+  if (method !== 'ap') return rpnRating;
+  return fmeaType === 'msr' ? msrRating : apRating;
 }

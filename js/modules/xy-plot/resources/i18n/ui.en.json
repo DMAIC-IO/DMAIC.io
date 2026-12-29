@@ -4,7 +4,39 @@
   "description": "Create scatter plots from worksheet columns",
   "whenToUse": "Show the relationship between two numeric columns as a scatter plot, optionally grouped or as bubbles sized by a third column.",
   "sectionData": "Data Source",
+  "sectionOptions": "Options",
+  "confLevel": "Confidence level (%)",
+  "confLevelInvalid": "No valid interval: the confidence level must be between 0 and 100%.",
+  "showStats": "Statistics table",
+  "fitLine": "Fitted line",
+  "fitTitle": "Fitted line",
+  "fitColSeries": "Series",
+  "fitColIntercept": "Intercept",
+  "fitColSlope": "Slope",
+  "fitTooFew": "No line: fewer than 3 points",
+  "fitConstantX": "No line: all x values are equal",
+  "areaTitle": "Areas",
+  "areaNumber": "Area {n}",
+  "areaTop": "top border",
+  "areaBottom": "bottom border",
+  "areaCol": {
+    "area": "Size",
+    "above": "of which above",
+    "below": "of which below",
+    "net": "Difference",
+    "xFrom": "X from",
+    "xTo": "X to"
+  },
+  "areaProblem": {
+    "missing": "No value: the data series no longer exists",
+    "hidden": "No value: the data series is hidden",
+    "order": "No value: the X values run back and forth",
+    "noOverlap": "No value: no common X range",
+    "plotEdge": "No value: the border depends on the axis range"
+  },
   "placeholderText": "Add datasets with X and Y columns to create a plot.",
   "errTooFew": "Not plotted, fewer than 2 data pairs: {names}",
-  "errNoGroupLevels": "Not plotted, the grouping column has no valid values: {names}"
+  "errNoGroupLevels": "Not plotted, the grouping column has no valid values: {names}",
+  "showTotals": "Draw the total row",
+  "totalsLeftOut": "The total row of the linked table is not drawn."
 }

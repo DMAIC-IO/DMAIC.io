@@ -75,7 +75,7 @@ suite('gage-run-chart: Migration — Altprojekt', () => {
   test('gespeichert: neue Form mit _schema, ohne columnRefs', () => {
     const json = plain(load(LEGACY).toJSON());
     assertDeepEqual(Object.keys(json).sort(), [
-      '_schema', 'connectWithin', 'exampleWorksheetId', 'gageInfo', 'measurement', 'operator',
+      '_schema', 'connectWithin', 'exampleWorksheetId', 'gageInfo', 'logY', 'measurement', 'operator',
       'part', 'partsPerRow', 'refValue', 'runStripEdits', 'showOperatorMean',
     ]);
     assertEqual(json.refValue, 10.5);

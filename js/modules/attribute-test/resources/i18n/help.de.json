@@ -12,6 +12,11 @@
           "type": "definition",
           "term": "Eingabe",
           "content": "Zusammengefasst („37 von 1200“) oder aus Spalten eines Arbeitsblatts. Bei Spalten wird die Tabelle gezählt; der Wert, der als Ereignis gilt, ist wählbar (Standard: der alphabetisch letzte). Leere Zellen werden übersprungen und gezählt."
+        },
+        {
+          "type": "definition",
+          "term": "Summenzeile einer verknüpften Tabelle",
+          "content": "Stammen die Spalten aus einer verknüpften Tabelle mit Summenzeile, rechnet eine neue Auswertung ohne die Summe: Sie ist kein Messwert. Auswertungen, die es vor dieser Einstellung schon gab, rechnen weiter mit ihr, damit ihre Ergebnisse gleich bleiben. Über dem Ergebnis steht ein Hinweis, und „Summenzeile mitrechnen“ schaltet um. Bei älteren Verknüpfungen erkennt die App die Summenzeile erst, wenn sie die Quelle gelesen hat; gibt es die Quelle nicht mehr, zählt die Summe ohne Hinweis mit."
         }
       ]
     },
@@ -125,6 +130,40 @@
         {
           "type": "paragraph",
           "content": "Visuell zeigt das Mosaikdiagramm denselben Zusammenhang."
+        }
+      ]
+    },
+    "bayes": {
+      "title": "Bayes-Ansicht",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "Der p-Wert sagt nicht, wie wahrscheinlich ein Unterschied ist. Die Bayes-Ansicht beantwortet genau diese Frage für einen und zwei Anteile und für eine und zwei Poisson-Raten: Sie verbindet eine Vorannahme (Prior) mit den Anzahlen zur Posterior-Verteilung und liest daraus ab, mit welcher Wahrscheinlichkeit p über p₀ oder p₁ über p₂ liegt, bei Raten λ über λ₀ oder λ₁ − λ₂ über Δ₀. Sie ist zunächst ausgeschaltet und ändert den Test nicht."
+        },
+        {
+          "type": "definition",
+          "term": "Das Ergebnis lesen",
+          "content": "P(p₁ > p₂) = 0,94 heißt: Unter Modell und Vorannahme liegt der erste Anteil mit 94 % Wahrscheinlichkeit über dem zweiten. Im 95 %-Glaubwürdigkeitsintervall liegt die Differenz mit 95 % Wahrscheinlichkeit."
+        },
+        {
+          "type": "definition",
+          "term": "Seltene Fehler",
+          "content": "Das Modell (Beta-Binomial) braucht keine Näherung und keine Mindestzahl an Ereignissen. Auch „0 von 30 fehlerhaft“ liefert eine Aussage: wie hoch der Fehleranteil trotzdem noch sein kann. Gerade dann zählt aber die Vorannahme mit. Für Raten gilt dasselbe mit dem Gamma-Poisson-Modell, etwa bei „0 Ausfälle in 1200 Stunden“."
+        },
+        {
+          "type": "definition",
+          "term": "Annahmen",
+          "content": "Die Versuche sind voneinander unabhängig, und die Wahrscheinlichkeit bleibt gleich. Serienfehler oder ein Prozess, der sich verschiebt, verletzen das; die Aussage klingt dann sicherer, als sie ist. Bei Raten heißt das: Die Ereignisse treten unabhängig voneinander auf, und die Rate bleibt gleich. Im Vergleich gelten außerdem beide Stichproben als unabhängig."
+        },
+        {
+          "type": "definition",
+          "term": "Die drei Vorannahmen",
+          "content": "Gleichverteilt, Beta(1; 1): Jeder Anteil gilt vorab als gleich wahrscheinlich. Jeffreys, Beta(0,5; 0,5): zählt nur halb so viel. Skeptisch: zehn gedachte Versuche um p₀, bei zwei Anteilen um den gemeinsamen Anteil beider Stichproben. Letztere nutzt die Daten doppelt und zieht beide Anteile zueinander. Bei Raten: Gleichverteilt, Gamma(1; 0), und Jeffreys, Gamma(0,5; 0), legen keine Rate nahe und hängen nicht von der Einheit des Umfangs ab. Skeptisch: ein gedachtes Ereignis mit dem Median bei λ₀, also vorab gleich wahrscheinlich darüber wie darunter; bei zwei Raten liegt der Median bei der gemeinsamen Rate, auch wenn Δ₀ nicht 0 ist. Eigene Werte sind nicht vorgesehen, und die Tabelle zeigt immer alle drei: So lässt sich kein Ergebnis über die Vorannahme schönrechnen."
+        },
+        {
+          "type": "definition",
+          "term": "Wenn die Vorannahmen sich widersprechen",
+          "content": "Dann reichen die Daten noch nicht. Mehr Einheiten prüfen, statt die passende Vorannahme zu wählen."
         }
       ]
     }

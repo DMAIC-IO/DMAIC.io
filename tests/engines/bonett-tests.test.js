@@ -3,7 +3,7 @@
  */
 
 import { suite, test, assertAlmostEqual, assertEqual } from '../test-utils.js';
-import { trimmedMean, bonettKurtosis, bonettRatioCI } from '../../js/engines/bonett-engine.js';
+import { trimmedMean, bonettKurtosis, bonettRatioCI, bonettMultipleComparisons } from '../../js/engines/bonett-engine.js';
 import { bonettVarianceTest, bonettRatioTest } from '../../js/engines/hypothesis-test-engine.js';
 
 const Z975 = 1.959963984540054;
@@ -173,5 +173,55 @@ suite('Bonett — 2 variances edge cases', () => {
     let msg = '';
     try { bonettRatioTest([1, 2, 5, 9, 3, 4, 4, 6], [1, 3, 2.5], 'two-sided', 0.001); } catch (e) { msg = e.message; }
     assertEqual(msg.includes('n > z'), true);
+  });
+});
+
+const mcData = await loadFixture('../fixtures/hypothesis/bonett-multiple-comparisons.fixtures.json');
+suite('Bonett — multiple comparisons, k variances (fixture validation)', () => {
+  for (const tc of mcData.test_cases) {
+    test(`${tc.id}: ${tc.description}`, () => {
+      const r = bonettMultipleComparisons(tc.inputs.groups, tc.inputs.alpha);
+      const { intervals, comparisons, ...scalars } = tc.expected;
+      const tol = getTol(tc, mcData.tolerances);
+      assertBonettFields(r, scalars, tol, tc.id);
+      assertEqual(r.intervals.length, intervals.length);
+      intervals.forEach((iv, i) => {
+        if (iv === null) assertEqual(r.intervals[i], null, `${tc.id}: interval ${i} should be null`);
+        else iv.forEach((v, e) => assertAlmostEqual(r.intervals[i][e], v, tol, `${tc.id}: interval ${i}.${e}`));
+      });
+      assertEqual(r.comparisons.length, comparisons.length);
+      comparisons.forEach((c, m) => {
+        assertEqual(`${r.comparisons[m].i}-${r.comparisons[m].j}`, `${c.i}-${c.j}`);
+        assertAlmostEqual(r.comparisons[m].pAdj, c.pAdj, tol, `${tc.id}: p of pair ${c.i}-${c.j}`);
+      });
+    });
+  }
+});
+
+suite('Bonett — multiple comparisons, k variances (published example and edge cases)', () => {
+  const ovens = mcData.test_cases.find((tc) => tc.id === 'mc_paper_ovens').inputs.groups;
+  const messageOf = (fn) => { try { fn(); } catch (e) { return e.message; } return ''; };
+
+  test('Banga & Fox (2013), p. 13: printed intervals and p-value', () => {
+    const r = bonettMultipleComparisons(ovens, 0.05);
+    [[0.896, 2.378], [1.072, 2.760], [4.366, 12.787]].forEach((iv, i) => iv.forEach((v, e) => {
+      assertAlmostEqual(r.intervals[i][e], v, { absolute: 0.0006 });
+    }));
+    assertEqual(r.pValue.toFixed(3), '0.001');
+  });
+  test('the order of the groups does not matter', () => {
+    const g = mcData.test_cases.find((tc) => tc.id === 'mc_unbalanced_k5').inputs.groups;
+    const a = bonettMultipleComparisons(g, 0.05), b = bonettMultipleComparisons([...g].reverse(), 0.05);
+    assertAlmostEqual(a.pValue, b.pValue, 1e-9);
+    assertAlmostEqual(a.intervals[0][0], b.intervals[4][0], 1e-9);
+  });
+  test('a common factor scales the intervals and leaves the p-value', () => {
+    const a = bonettMultipleComparisons(ovens, 0.05), b = bonettMultipleComparisons(ovens.map(g => g.map(v => v * 1000)), 0.05);
+    assertAlmostEqual(b.pValue, a.pValue, 1e-9);
+    assertAlmostEqual(b.intervals[2][1], a.intervals[2][1] * 1000, 1e-6);
+  });
+  test('refuses fewer than three groups and groups without spread', () => {
+    assertEqual(messageOf(() => bonettMultipleComparisons(ovens.slice(0, 2))).includes('3 groups'), true);
+    assertEqual(messageOf(() => bonettMultipleComparisons([...ovens.slice(0, 2), [1, 1, 1]])).includes('zero variance'), true);
   });
 });

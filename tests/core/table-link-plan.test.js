@@ -6,6 +6,9 @@ import { suite, test, assertEqual, assertDeepEqual } from '../test-utils.js';
 import { WorksheetModel } from '../../js/modules/worksheet/domain/model.js';
 import { linkMeta, readLink } from '../../js/core/table-link/link-meta.js';
 import { planLinkUpdate } from '../../js/core/table-link/link-plan.js';
+import { seriesStatsTable } from '../../js/core/table-export/stats-descriptor.js';
+import { computeSeriesStats } from '../../js/core/stats-panel.js';
+import { formatGridNumber } from '../../js/core/datagrid/datagrid-utils.js';
 
 const REF = { id: 'l1', source: 'pc1', table: 'stats', params: { group: 'a' }, lang: 'de' };
 const SHEET = 's1';
@@ -50,6 +53,10 @@ function run(model, stack) {
     if (action.id) results[action.id] = out;
   }
 }
+
+/** The first cell of every linked column as the grid shows it. */
+const shownOf = (model) => Object.fromEntries(model.sheetById(SHEET).columns.map((c, i) => (
+  [c.name, formatGridNumber(model.sheetById(SHEET).data.columns[i][0], c.format.decimals, 'en')])));
 
 const valuesOf = (model) => Object.fromEntries(read(model).map((c) => [readLink(c)?.key ?? c.id, c.values]));
 
@@ -101,6 +108,33 @@ suite('table-link: update plan', () => {
     assertDeepEqual(valuesOf(model), { a: [1, 2], b: ['x', 'y'], c: [5, 6] });
     assertEqual(read(model)[2].name, 'a (2)');
     assertEqual(read(model)[2].meta.lock, 'hard');
+  });
+
+  test('a statistics table linked before it had SE, Q1 and Q3 keeps every column in place; the three are appended', () => {
+    const now = seriesStatsTable(computeSeriesStats([{ name: 'A', values: [1, 2, 3, 4] }, { name: 'B', values: [5, 7, 9] }]), (k) => k);
+    const added = ['seMean', 'q1', 'q3'];
+    const keep = now.columns.map((c, i) => (added.includes(c.key) ? -1 : i)).filter((i) => i >= 0);
+    const before = table(keep.map((i) => now.columns[i]), now.rows.map((r) => keep.map((i) => r[i])));
+    assertEqual(before.columns.length, now.columns.length - 3);
+
+    const model = sheetWith(before);
+    const old = read(model);
+    run(model, plan(model, now));
+    const after = read(model);
+    assertDeepEqual(after.slice(0, old.length), old);
+    assertDeepEqual(after.slice(old.length).map((c) => readLink(c).key), added);
+    assertDeepEqual(after.slice(old.length).map((c) => c.values[0]), added.map((k) => now.rows[0][now.columns.findIndex((c) => c.key === k)]));
+    assertDeepEqual(plan(model, now), [], 'the second update changes nothing');
+  });
+
+  test('a new column of whole numbers shows them without decimals, any other keeps six', () => {
+    const model = sheetWith(table([col('a')], [[1], [2]]));
+    const more = [col('a'), col('whole'), col('mixed'), col('empty')];
+    run(model, plan(model, table(more, [[1, 280, 280, null], [2, null, 0.5, null]])));
+    assertDeepEqual(shownOf(model), { a: '1', whole: '280', mixed: '280.000000', empty: '' });
+    assertDeepEqual(model.sheetById(SHEET).columns.map((c) => c.format.decimals ?? null), [null, null, 6, 6]);
+    run(model, plan(model, table(more, [[1, 0.5, 3, 7], [2, 4, 4, 8]])));
+    assertDeepEqual(shownOf(model), { a: '1', whole: '0.5', mixed: '3.000000', empty: '7.000000' }, 'an update keeps every format');
   });
 
   test('a column the source no longer delivers stays and becomes empty', () => {

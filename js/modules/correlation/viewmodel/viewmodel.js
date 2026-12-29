@@ -17,7 +17,7 @@ import { State, refKey } from '../domain/model.js';
 import { analyze, errorMessage, METHODS } from '../domain/analyze.js';
 import { parseConfPercent, confInRange } from '../domain/confidence.js';
 import { UiState } from './state.js';
-import { pairView, matrixView, methodNames, scatterConfig, confPercent } from './present.js';
+import { pairView, matrixView, methodNames, scatterConfig, confPercent, lagSentence, ccfConfig } from './present.js';
 
 /** @typedef {import('../domain/analyze.js').Analysis} Analysis */
 
@@ -176,6 +176,24 @@ export default createModule({
           xLabel: a.result._nameX, yLabel: a.result._nameY, showLegend: true,
           dataName: this.t('dataPoints'), lineName: this.t('regressionLine'),
         });
+      },
+
+      // ── Time lag ────────────────────────────────────────────
+      /** The largest lag in use, shown while the field is empty. */
+      get maxLagPlaceholder() {
+        const cc = this.crossCorrelation;
+        return cc && this.model.maxLag === null ? String(cc.maxLag) : '';
+      },
+      /** What the strongest lag means; empty while switched off. */
+      get lagText() {
+        const cc = this.crossCorrelation;
+        const res = this.analysis.result;
+        return cc && res ? lagSentence(cc, { x: res._nameX, y: res._nameY }, this.t, ctx.i18n.getLanguage()) : '';
+      },
+      /** Configuration of the chart of the correlation per lag. */
+      get lagChart() {
+        const cc = this.crossCorrelation;
+        return cc ? ccfConfig(cc, this.t) : { series: [] };
       },
 
       // ── Matrix ──────────────────────────────────────────────

@@ -634,6 +634,18 @@ export function resolveError(mode, baseVal, errVal, direction) {
 // ── Hatch Patterns ──────────────────────────────────────────────────
 
 /**
+ * A resolved colour without its transparency, for hatching over a fill of the
+ * same colour. A colour without a readable alpha comes back as it is.
+ * @param {string} color
+ * @returns {string}
+ */
+export function opaqueColor(color) {
+  const c = String(color).trim();
+  if (/^#[0-9a-f]{8}$/i.test(c)) return c.slice(0, 7);
+  return /^rgba?\(\s*\d+\s*,/i.test(c) ? rgbaStr({ ...parseRGBA(c), a: 1 }) : c;
+}
+
+/**
  * Create an SVG <pattern> element for hatching.
  * @param {SVGDefsElement} defs
  * @param {string} id - Unique pattern ID
@@ -683,4 +695,22 @@ export function createPattern(defs, id, config) {
   }
 
   return pat;
+}
+
+/** Longest label of a sample on the axis, in characters. */
+const SAMPLE_LABEL_MAX = 16;
+
+/**
+ * Tick texts of an axis that counts samples but shows a label per sample:
+ * the label of the sample at each tick, shortened, `''` between samples.
+ * @param {string[]} labels one per point
+ * @param {number[]} ticks sample numbers
+ * @param {number} [offset] sample number before the first point
+ * @returns {string[]}
+ */
+export function sampleLabels(labels, ticks, offset = 0) {
+  return ticks.map((v) => {
+    const text = (Number.isInteger(v) && labels[v - offset - 1]) || '';
+    return text.length > SAMPLE_LABEL_MAX ? `${text.slice(0, SAMPLE_LABEL_MAX - 1)}…` : text;
+  });
 }

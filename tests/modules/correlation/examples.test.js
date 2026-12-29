@@ -50,14 +50,15 @@ suite('correlation: Beispiele', () => {
     test(`${id}: lädt ohne Reparatur, derived wie das read() der Altform`, async () => {
       const legacy = (await fetchJson('./legacy-read.json'))[id];
       const { sourceWorksheetFile, ...data } = await fetchJson(`${BASE}projects/${id}.json`);
-      assertEqual(data._schema?.version, '1.0', id);
+      assertEqual(data._schema?.version, '1.1', id);
+      assertEqual(data.includeTotals, false, id);
       const repaired = [];
       const raw = rewriteColumnRefs(State, data, '__source__', 'ws1');
       const m = State.fromJSON(raw, { repair: true, onRepair: (f) => repaired.push(f), context: CTX });
       assertDeepEqual(repaired, [], id);
       const src = storedSource({ ws1: await fetchJson(worksheetPath(sourceWorksheetFile)) });
       const d = plain(evaluateDerived(m, src, undefined, (k) => k));
-      assertDeepEqual([d.mode, d.activeParams, d.error], [legacy.mode, legacy.activeParams, null], id);
+      assertDeepEqual([d.mode, d.activeParams.filter((/** @type {string} */ p) => p !== 'lagAnalysis'), d.error], [legacy.mode, legacy.activeParams, null], id);
       // A9: das Lesefeld nennt den schreibbaren Pfad (Altform `['columns']`).
       assertDeepEqual([legacy.activeMultiSlots, d.activeMultiSlots], [['columns'], ['colRefs']], id);
       assertDeepEqual(plain(m.colRefs).map((r) => r.columnId), legacy.colRefs.map((r) => r.columnId), id);

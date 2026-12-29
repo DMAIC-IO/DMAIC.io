@@ -283,3 +283,79 @@ suite('Control-chart type — sample axis and hover distance', () => {
     host.remove();
   });
 });
+
+const names = (svg) => Array.from(svg.querySelectorAll('[data-part="stage-name"]'));
+const ticksOf = (svg) => Array.from(svg.querySelectorAll('.tick-label')).map((el) => el.textContent);
+const STAGED = { values: VALUES, cl: 10, ucl: 12, lcl: 8, sigma: 0.667, stageBoundaries: [3, 5] };
+
+suite('Control-chart type — stage names', () => {
+  test('one name per stage, centred above its segment', () => {
+    const { chart, svg } = mount({ ...STAGED, stageNames: ['Before', 'Pilot', 'After'] });
+    const found = names(svg);
+    assertEqual(found.map((el) => el.textContent).join('|'), 'Before|Pilot|After');
+    const pilot = Number(found[1].getAttribute('x'));
+    assertTrue(Math.abs(pilot - (chart._xScale(3.5) + chart._xScale(5.5)) / 2) < 0.01, 'centred');
+    assertTrue(found.every((el) => Number(el.getAttribute('y')) < chart._plotArea.y), 'above the plot');
+    assertTrue(found.every((el) => el.getBBox().y >= 0), 'inside the drawing');
+    chart.destroy();
+  });
+
+  test('a stage without a name draws none', () => {
+    const { chart, svg } = mount({ ...STAGED, stageNames: ['', 'Pilot', 'After'] });
+    assertEqual(names(svg).map((el) => el.textContent).join('|'), 'Pilot|After');
+    chart.destroy();
+  });
+
+  test('a long name is shortened to its segment', () => {
+    const { chart, svg } = mount({ ...STAGED, stageNames: ['A', 'A very long name of a stage that does not fit in here', 'B'] });
+    const el = names(svg)[1];
+    assertTrue(el.textContent.endsWith('…'), el.textContent);
+    assertTrue(el.getBBox().width <= chart._xScale(5.5) - chart._xScale(3.5), 'fits');
+    chart.destroy();
+  });
+
+  test('zoomed in, a name stays inside the visible part of its stage', () => {
+    const { chart, host } = mount({ ...STAGED, stageNames: ['Before', 'Pilot', 'After'] });
+    chart._viewState = { xMin: 4, xMax: 8, yMin: 8, yMax: 12 };
+    chart.render();
+    const svg = host.querySelector('svg');
+    assertEqual(names(svg).map((el) => el.textContent).join('|'), 'Pilot|After');
+    const x = Number(names(svg)[0].getAttribute('x'));
+    assertTrue(x > chart._plotArea.x, 'inside the plot');
+    chart.destroy();
+  });
+
+  test('without names nothing moves', () => {
+    const a = mount(STAGED);
+    const b = mount({ ...STAGED, stageNames: [] });
+    assertEqual(names(a.svg).length, 0);
+    assertEqual(a.chart._plotArea.y, b.chart._plotArea.y);
+    a.chart.destroy(); b.chart.destroy();
+  });
+});
+
+suite('Control-chart type — labels of the points', () => {
+  const LABELS = VALUES.map((_, i) => `L${i + 1}`);
+
+  test('the ticks show the label of their sample', () => {
+    const { chart, svg } = mount({ ...STAGED, labels: LABELS });
+    const xs = ticksOf(svg).filter((t) => t.startsWith('L'));
+    assertTrue(xs.length > 1, 'labels drawn');
+    assertEqual(chart._axisTickLabels('x', { ticks: [1, 2.5, 8, 9] }).join('|'), 'L1||L8|');
+    chart.destroy();
+  });
+
+  test('a window keeps the labels on their samples', () => {
+    const { chart } = mount({ ...STAGED, labels: LABELS, xOffset: 10 });
+    assertEqual(chart._axisTickLabels('x', { ticks: [11, 18] }).join('|'), 'L1|L8');
+    chart.destroy();
+  });
+
+  test('the tooltip names label and stage', () => {
+    const { chart } = mount({ ...STAGED, labels: LABELS, stageNames: ['Before', 'Pilot', 'After'] });
+    const [hit] = chart._findNearby(4, VALUES[3], 10);
+    assertTrue(hit.node.textContent.includes('#4 · L4'), hit.node.textContent);
+    assertTrue(hit.node.textContent.includes('Pilot'), hit.node.textContent);
+    chart.destroy();
+  });
+});

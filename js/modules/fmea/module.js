@@ -1,7 +1,7 @@
 /** @type {import('../../core/module-descriptor.js').ModuleDescriptor} */
 export default {
   id: 'fmea',
-  version: '1.3.0',
+  version: '1.6.0',
   icon: 'module.fmea',
   phase: 'analyze',
   group: 'causes',
@@ -11,5 +11,6 @@ export default {
     eightd: { phase: 'prevent', allowedPhases: ['rootcause', 'corrective', 'prevent'] },
   },
   load: () => import('./viewmodel/viewmodel.js'),
+  tables: () => import('./domain/tables.js'),
   tile: () => import('./tile/tile.js'),
 };

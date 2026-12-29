@@ -14,7 +14,7 @@ export default chartWidget({
   type: 'interval-stack',
   keys: {
     xDomain: list(number(), opt),
-    rows: list(object({ segments: list(SEGMENT, opt) }), opt),
+    rows: list(object({ label: text(opt), segments: list(SEGMENT, opt) }), opt),
     reference: object({ value: number(), label: text(opt) }, { ...opt, nullable: true }),
     band: object({ lo: number({ nullable: true }), hi: number({ nullable: true }) }, { ...opt, nullable: true }),
     legend: list(object({ kind: text(), label: text() }), opt),

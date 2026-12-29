@@ -4,6 +4,7 @@
  * Reine Funktionen; jede beschreibt einen FESTEN Formatstand und importiert
  * darum nichts aus model.js.
  */
+import { keepIncludedTotals } from '../../../core/include-totals.js';
 import { parseDecimalInput } from '../../../core/parse-decimal.js';
 
 const KINDS = ['one', 'two', 'equiv', 'mcnemar', 'rate1', 'rate2', 'assoc'];
@@ -111,6 +112,7 @@ function ref(r) {
 export function from0(json) {
   /** @type {Record<string, any>} */
   const out = {};
+  if (typeof json.includeTotals === 'boolean') out.includeTotals = json.includeTotals;
   out.testKind = KINDS.includes(json.testKind) ? json.testKind : 'two';
   out.inputMode = MODES.includes(json.inputMode) ? json.inputMode : 'summary';
   out.direction = DIRECTIONS.includes(json.direction) ? json.direction : 'two-sided';
@@ -150,3 +152,11 @@ export function from0(json) {
   out.exampleWorksheetId = typeof json.exampleWorksheetId === 'string' ? json.exampleWorksheetId : null;
   return out;
 }
+
+/**
+ * '1.0→1.1': `includeTotals` is new; an analysis with a chosen column goes on
+ * counting the total rows of linked tables, so its results stay.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export const from1_0 = (json) => keepIncludedTotals(json, Object.values(json.colRefs ?? {}));

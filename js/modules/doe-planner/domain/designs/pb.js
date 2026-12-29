@@ -2,6 +2,10 @@
  * D.Mike — DoE Planner: Plackett-Burman (designs/pb.js)
  */
 import { OK, fail, hasMultiLevel } from './check.js';
+import { PB_DESIGNS } from '../tables.js';
+
+/** The largest design: 47 factors in 48 runs. */
+const MAX_FACTORS = Math.max(...PB_DESIGNS.map((d) => d.fMax));
 
 /** @type {import('./registry.js').DesignType} */
 const pb = {
@@ -12,6 +16,7 @@ const pb = {
   /** @param {object} model @returns {{ok: boolean, reason: ?string}} */
   check(model) {
     if (hasMultiLevel(model)) return fail('twoLevelOnly');
+    if (model.factors.length > MAX_FACTORS) return fail('pbUnavailable');
     if (model.selectedPBIdx === null) return fail('noPBDesign');
     return OK;
   },

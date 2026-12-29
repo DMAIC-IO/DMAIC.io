@@ -34,5 +34,7 @@
   "limitCl": "CL",
   "limitLcl": "LCL",
   "chartI": "Individuals chart (I)",
-  "chartMr": "MR chart"
+  "chartMr": "MR chart",
+  "signalIndividuals": "Individuals chart: outside the control limits",
+  "signalMr": "MR chart: above the upper control limit"
 }

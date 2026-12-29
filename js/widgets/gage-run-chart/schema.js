@@ -18,6 +18,7 @@ export default chartWidget({
     refLabel: text(opt),
     sharedYMin: number({ ...opt, nullable: true }),
     sharedYMax: number({ ...opt, nullable: true }),
+    logY: boolean(opt),
     showOperatorMean: boolean(opt),
     connectWithin: boolean(opt),
     pointSize: number({ ...ed, min: 0 }), pointStrokeWidth: number({ ...ed, min: 0 }),

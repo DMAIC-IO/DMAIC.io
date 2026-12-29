@@ -9,12 +9,14 @@
  * Every computed series and line carries a role key (`fit`, `l:zero`, …);
  * a main-effects series is keyed by its factor's column id.
  */
+import { standardizedResiduals } from '../domain/residuals.js';
 import {
   regressionCurvePoints, confidenceBand, predictionBand, normalQuantile, normalOrderStatistics, predictMulti,
 } from '../../../engines/regression-engine.js';
 import { formatNumber } from '../../../core/number-format.js';
 import { MIN_EFFECTS } from '../../../engines/lenth-engine.js';
 import { anovaOf } from '../domain/analyze.js';
+import { lastErrorName, upperErrors } from '../domain/tables.js';
 
 /** @typedef {(key: string, params?: object) => string} T */
 
@@ -47,14 +49,16 @@ const pct = (conf, lang) => formatNumber(conf * 100, lang, { decimals: 0 });
  * a single exponential/logarithmic/power model, back-transformed).
  * With several X the interval width depends on the point's position in
  * X space (leverage), not on ŷ, so "actual vs. fitted" has no continuous band.
+ * A band assumes a single error, a model with whole plots or blocks has several.
  * @param {any} r full result
- * @returns {'multiX'|'categorical'|'saturated'|null} `null` when bands can be drawn
+ * @returns {'multiX'|'categorical'|'saturated'|'splitPlot'|null} `null` when bands can be drawn
  */
 export function bandsUnavailable(r) {
   if (!r || !r.multiX) return null;
   if (r.saturated && r.xCount === 1) return 'saturated';
   if (r.xCount > 1) return 'multiX';
   if (typeof r.reg?.predict !== 'function') return 'categorical';
+  if (r.splitPlot) return 'splitPlot';
   return null;
 }
 
@@ -120,32 +124,53 @@ export function scatterConfig(r, { showCI, showPI, t, lang }) {
  */
 const onScale = (r, t, key) => (r.yScale === 'ln' ? `${t(key)} (ln y)` : t(key));
 
+/** @typedef {'plain'|'standardized'} ResidualType */
+
+/**
+ * The residuals a chart shows, with their row numbers and axis label. Rows
+ * without a standardized residual are left out; where standardizing does not
+ * apply, the plain residuals are shown.
+ * @param {any} r @param {T} t @param {ResidualType} type
+ * @returns {{ standardized: boolean, rows: number[], values: number[], label: string }}
+ */
+function shownResiduals(r, t, type) {
+  const own = type === 'standardized' ? standardizedResiduals(r) : null;
+  const values = own ?? r.residuals;
+  const rows = values.map((/** @type {any} */ _, /** @type {number} */ i) => i).filter((/** @type {number} */ i) => values[i] !== null);
+  return {
+    standardized: own !== null, rows, values: rows.map((/** @type {number} */ i) => values[i]),
+    label: own ? t('standardizedResiduals') : onScale(r, t, 'residuals'),
+  };
+}
+
 /** Nulllinie der Residuendiagramme. */
 const ZERO_LINE = Object.freeze([{ key: 'l:zero', dir: 'h', value: 0, dash: 'dash', width: 1, color: 'var(--color-error)', label: '0' }]);
 
 /**
  * Reiter „Residuen“: Residuen gegen angepasste Werte.
- * @param {any} r @param {T} t @returns {object}
+ * @param {any} r @param {T} t @param {ResidualType} [type] @returns {object}
  */
-export function residualsConfig(r, t) {
+export function residualsConfig(r, t, type = 'plain') {
+  const shown = shownResiduals(r, t, type);
   return {
-    title: t('residualsVsFitted'), xLabel: onScale(r, t, 'fittedValues'), yLabel: onScale(r, t, 'residuals'), showLegend: false,
+    title: t('residualsVsFitted'), xLabel: onScale(r, t, 'fittedValues'), yLabel: shown.label, showLegend: false,
     moduleRefLines: ZERO_LINE.map((l) => ({ ...l })),
-    series: [{ key: 'residuals', name: t('residuals'), color: 'var(--color-chart-3)', markerSize: 4, strokeWidth: 0.75, x: [...r.yHat], y: [...r.residuals], symbol: 'circle' }],
+    series: [{ key: 'residuals', name: t('residuals'), color: 'var(--color-chart-3)', markerSize: 4, strokeWidth: 0.75, x: shown.rows.map((i) => r.yHat[i]), y: shown.values, symbol: 'circle' }],
   };
 }
 
 /**
  * Reiter „Reihenfolge“: Residuen in Beobachtungsfolge.
- * @param {any} r @param {T} t @returns {object}
+ * @param {any} r @param {T} t @param {ResidualType} [type] @returns {object}
  */
-export function orderConfig(r, t) {
+export function orderConfig(r, t, type = 'plain') {
+  const shown = shownResiduals(r, t, type);
   return {
-    title: t('residualsVsOrder'), xLabel: t('observationNr'), yLabel: onScale(r, t, 'residuals'), showLegend: false,
+    title: t('residualsVsOrder'), xLabel: t('observationNr'), yLabel: shown.label, showLegend: false,
     moduleRefLines: ZERO_LINE.map((l) => ({ ...l })),
     series: [{
       key: 'residuals', name: t('residuals'), color: 'var(--color-chart-4)', markerSize: 4, strokeWidth: 0.75,
-      x: r.residuals.map((/** @type {number} */ _, /** @type {number} */ i) => i + 1), y: [...r.residuals], symbol: 'circle',
+      x: shown.rows.map((i) => i + 1), y: shown.values, symbol: 'circle',
       connectLine: { show: true, dash: 'solid', width: 1, color: 'var(--color-chart-4)' },
     }],
   };
@@ -153,15 +178,17 @@ export function orderConfig(r, t) {
 
 /**
  * Reiter „Q-Q-Plot“: standardisierte Residuen gegen Normalquantile.
- * @param {any} r @param {T} t @returns {object}
+ * @param {any} r @param {T} t @param {ResidualType} [type] @returns {object}
  */
-export function qqConfig(r, t) {
-  const sorted = [...r.residuals].sort((a, b) => a - b);
+export function qqConfig(r, t, type = 'plain') {
+  const shown = shownResiduals(r, t, type);
+  const sorted = [...shown.values].sort((a, b) => a - b);
   const n = sorted.length;
   const mean = sorted.reduce((s, v) => s + v, 0) / n;
   const sd = Math.sqrt(sorted.reduce((s, v) => s + (v - mean) ** 2, 0) / (n - 1));
   const theoretical = sorted.map((_, i) => normalQuantile((i + 0.5) / n));
-  const standardized = sorted.map((v) => (sd > 0 ? (v - mean) / sd : 0));
+  // Plain residuals are scaled by their own standard deviation only.
+  const standardized = shown.standardized ? sorted : sorted.map((v) => (sd > 0 ? (v - mean) / sd : 0));
   const lo = Math.min(Math.min(...theoretical), Math.min(...standardized));
   const hi = Math.max(Math.max(...theoretical), Math.max(...standardized));
   return {
@@ -176,14 +203,21 @@ export function qqConfig(r, t) {
 
 /**
  * Reiter „Histogramm“ der Residuen mit Normalkurve.
- * @param {any} r @param {T} t @returns {object}
+ * @param {any} r @param {T} t @param {ResidualType} [type] @returns {object}
  */
-export function histogramConfig(r, t) {
+export function histogramConfig(r, t, type = 'plain') {
+  const shown = shownResiduals(r, t, type);
   return {
-    title: t('histTitle'), xLabel: onScale(r, t, 'residuals'), yLabel: t('frequency'), showLegend: false,
-    showNormalCurve: true, data: [...r.residuals],
+    title: t('histTitle'), xLabel: shown.label, yLabel: t('frequency'), showLegend: false,
+    showNormalCurve: true, data: shown.values,
   };
 }
+
+/** A significance level without rounding noise and trailing zeros. @param {number} alpha @param {string} lang @returns {string} */
+export const alphaText = (alpha, lang) => {
+  const rounded = Number(alpha.toPrecision(6));
+  return formatNumber(rounded, lang, { decimals: String(rounded).split('.')[1]?.length ?? 0 });
+};
 
 /** Colours of effects above and below the limit. */
 const EFFECT_COLORS = Object.freeze({ significant: 'var(--color-chart-1)', other: 'var(--color-text-tertiary)' });
@@ -192,15 +226,16 @@ const EFFECT_COLORS = Object.freeze({ significant: 'var(--color-chart-1)', other
 
 /**
  * Pareto of the effects of one error: their sizes in descending order and the
- * limit as a line.
+ * limit as a line. With `p` the scale is −log₁₀ of the p-value and the line is
+ * labelled with α, because its height means nothing by itself.
  * @param {EffectGroup} g @param {any} r @param {T} t @param {string} lang
  * @returns {object|null} `null` without effects
  */
 export function effectsParetoConfig(g, r, t, lang) {
   if (g.effects.length === 0) return null;
-  const yLabel = g.method === 't' ? '|t|' : t('effectsSizeLabel', { y: r._nameY || 'Y' });
+  const yLabel = g.method === 'p' ? t('effectsPLabel') : g.method === 't' ? '|t|' : t('effectsSizeLabel', { y: r._nameY || 'Y' });
   return {
-    title: t('effectsPareto'), yLabel, ...CELL_SIZES, showLegend: false, categoryGap: 0.35, numericCategories: false,
+    title: t(g.method === 'p' ? 'effectsParetoP' : 'effectsPareto'), yLabel, ...CELL_SIZES, showLegend: false, categoryGap: 0.35, numericCategories: false,
     categories: g.effects.map((e) => e.term),
     groups: [{
       name: yLabel, values: g.effects.map((e) => Math.abs(e.value)),
@@ -208,7 +243,8 @@ export function effectsParetoConfig(g, r, t, lang) {
     }],
     moduleRefLines: g.limit === null ? [] : [{
       key: 'l:limit', dir: 'h', value: g.limit, dash: 'dash', width: 1.5, color: 'var(--color-error)',
-      label: formatNumber(g.limit, lang, { decimals: 2 }),
+      ...(g.method === 'p' ? { showLabel: true } : {}),
+      label: g.method === 'p' ? `α = ${alphaText(10 ** -g.limit, lang)}` : formatNumber(g.limit, lang, { decimals: 2 }),
     }],
   };
 }
@@ -217,10 +253,10 @@ export function effectsParetoConfig(g, r, t, lang) {
  * Normal plot of the effects of one error: noise lies on the line through 0,
  * real effects lie beside it.
  * @param {EffectGroup} g @param {any} r @param {T} t
- * @returns {object|null} `null` with fewer than three effects
+ * @returns {object|null} `null` with fewer than three effects, and with `p`: p-values have no sign
  */
 export function effectsNormalConfig(g, r, t) {
-  if (g.effects.length < MIN_EFFECTS) return null;
+  if (g.method === 'p' || g.effects.length < MIN_EFFECTS) return null;
   const quantiles = normalOrderStatistics(g.effects.length);
   const points = [...g.effects].sort((a, b) => a.value - b.value).map((e, i) => ({ ...e, q: quantiles[i] }));
   /** @param {'significant'|'other'} key @param {string} symbol @param {typeof points} own @param {boolean} labelled */
@@ -257,21 +293,23 @@ const colored = (items) => items.map((it, i) => ({ ...it, color: `var(--color-ch
 /**
  * Die Einträge des SS-Kreises: je Term ohne Achsenabschnitt der Beitrag
  * t²·MSE, zuletzt die Residuen (Altform). A split-plot model shows the rows of
- * its ANOVA instead: the terms and both errors.
+ * its ANOVA instead: the terms and all errors. A mixed model has none.
  * @param {any} r @param {T} t
  * @returns {Array<{ label: string, ss: number, color: string }>}
  */
 export function ssItemsOf(r, t) {
   const items = [];
+  if (r.splitPlot?.mixed) return [];
   if (r.splitPlot) {
     const a = /** @type {any} */ (anovaOf(r));
-    const terms = a.wholePlotError
+    const upper = upperErrors(a);
+    const terms = upper.length > 0
       ? a.terms.map((/** @type {any} */ x) => ({ label: x.term, ss: x.ss }))
       : [{ label: t('sourceRegression'), ss: a.regression.ss }];
     return colored([
       ...terms,
-      ...(a.wholePlotError ? [{ label: t('sourceWholePlotError'), ss: a.wholePlotError.ss }] : []),
-      { label: t(a.wholePlotError ? 'sourceSubplotError' : 'sourceResiduals'), ss: a.error.ss },
+      ...upper.map((e) => ({ label: t(e.name), ss: e.row.ss })),
+      { label: t(lastErrorName(a)), ss: a.error.ss },
     ]);
   }
   if (r.saturated) {

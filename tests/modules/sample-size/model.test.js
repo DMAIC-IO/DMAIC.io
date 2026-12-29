@@ -19,6 +19,9 @@ const EMPTY = {
   proportionTwo: { p1: null, p2: null },
   rateOne: { rate0: null, rate1: null },
   rateTwo: { rate1: null, rate2: null },
+  paired: { delta: null, sigma: null },
+  anova: { groups: null, delta: null, sigma: null },
+  factorial: { factors: null, fraction: 0, terms: 'full', delta: null, sigma: null },
 };
 
 suite('sample-size: Model — Schema und Vorgaben', () => {
@@ -88,6 +91,46 @@ suite('sample-size: proportions and rates', () => {
   });
 });
 
+suite('sample-size: paired t, ANOVA and factorial designs', () => {
+  test('groups, factors and fraction are whole numbers within their range', () => {
+    const m = new State(CTX);
+    const set = (group, over) => setFields(m, { effect: { ...EMPTY, [group]: { ...EMPTY[group], ...over } } });
+    for (const v of [1, 101, 2.5]) assertThrows(() => set('anova', { groups: v }), /groups/);
+    for (const v of [1, 16, 3.5]) assertThrows(() => set('factorial', { factors: v }), /factors/);
+    for (const v of [-1, 12, 0.5, null]) assertThrows(() => set('factorial', { fraction: v }), /fraction/);
+    assertThrows(() => set('factorial', { terms: 'two-way' }), /terms/);
+    for (const g of ['paired', 'anova', 'factorial']) {
+      for (const k of ['delta', 'sigma']) for (const v of [0, -1]) assertThrows(() => set(g, { [k]: v }), new RegExp(k));
+    }
+    set('anova', { groups: 100 });
+    assertEqual(m.effect.anova.groups, 100);
+    set('factorial', { factors: 15, fraction: 11, terms: 'main' });
+    assertEqual(m.effect.factorial.fraction, 11);
+  });
+
+  test('activeParams: no test type, and no direction for F tests', () => {
+    const m = new State(CTX);
+    const active = () => evaluateDerived(m, null, ['activeParams'], T).activeParams;
+    setFields(m, { category: 'paired' });
+    assertDeepEqual(active(), ['category', 'direction', 'alpha', 'power', 'effect.paired.delta', 'effect.paired.sigma']);
+    setFields(m, { category: 'anova', testType: 'two' });
+    assertDeepEqual(active(), ['category', 'alpha', 'power', 'effect.anova.groups', 'effect.anova.delta', 'effect.anova.sigma']);
+    setFields(m, { category: 'factorial' });
+    assertDeepEqual(active(), ['category', 'alpha', 'power',
+      ...['factors', 'fraction', 'terms', 'delta', 'sigma'].map((k) => `effect.factorial.${k}`)]);
+  });
+
+  test('hasContent: preset fraction and model alone do not count, numbers do', () => {
+    const at = (group, over) => {
+      const m = new State(CTX);
+      setFields(m, { effect: { ...EMPTY, [group]: { ...EMPTY[group], ...over } } });
+      return m.hasContent();
+    };
+    assertEqual(at('factorial', { fraction: 2, terms: 'main' }), false);
+    for (const [g, k] of [['paired', 'delta'], ['anova', 'groups'], ['factorial', 'factors'], ['factorial', 'sigma']]) assertTrue(at(g, { [k]: 3 }), `${g}.${k}`);
+  });
+});
+
 suite('sample-size: Model — Ableitungen', () => {
   test('activeParams je Variante', () => {
     const m = new State(CTX);
@@ -135,5 +178,31 @@ suite('sample-size: Model — Ableitungen', () => {
       setFields(n, { effect });
       assertTrue(n.hasContent(), `${g}.${k}`);
     }
+  });
+});
+
+suite('sample-size: effect in the form of 2.11.0, as an API client writes it', () => {
+  /** The defaults of 2.11.0: three variants. */
+  const OLD = { varianceOne: { sigma0: null, sigmaAlt: null }, varianceTwo: { ratio: null }, mean: { delta: null, sigma: null } };
+
+  test('is accepted, the later variants get their defaults', () => {
+    const m = new State(CTX);
+    setFields(m, { effect: plain(OLD) });
+    assertDeepEqual(plain(m.effect), EMPTY);
+    assertEqual(m.hasContent(), false);
+  });
+  test('gives the same result as the complete form', () => {
+    const mean = { delta: 1, sigma: 2 };
+    const [old, full] = [{ ...OLD, mean }, { ...EMPTY, mean }].map((effect) => {
+      const m = new State(CTX);
+      setFields(m, { category: 'mean', effect: plain(effect) });
+      return plain(evaluateDerived(m, null, ['result'], T).result);
+    });
+    assertTrue(old.nRequired > 0);
+    assertDeepEqual(old, full);
+  });
+  test('the variants of 2.11.0 stay required', () => {
+    const { mean: _mean, ...bare } = OLD;
+    assertThrows(() => setFields(new State(CTX), { effect: plain(bare) }), /missing key "mean" of effect/);
   });
 });

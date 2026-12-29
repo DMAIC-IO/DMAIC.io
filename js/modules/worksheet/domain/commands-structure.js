@@ -48,10 +48,31 @@ import { sheetOf, columnIndex, requireUnlocked, requireFreeRows, copyHead, chang
 /** Zeilen, die `addRows` ohne `count` anfügt (wie der Knopf der Leiste). */
 export const DEFAULT_ADD_ROWS = 10;
 
+/**
+ * Most rows `addRows` fills a sheet up to. The grid draws 30 px per row, and
+ * browsers cap the height of an element: rows far beyond this limit cannot be
+ * scrolled to (Firefox ends near row 596,000). A larger sheet of an older
+ * project stays loadable and editable.
+ */
+export const MAX_ROWS = 500_000;
+
 const hidden = { apiWrite: false };
 const hiddenOptional = { apiWrite: false, optional: true };
 
 // ─── Hilfen ──────────────────────────────────────────────────────
+
+/**
+ * Refuse rows beyond `MAX_ROWS`, with the hint for the user interface.
+ * @param {number} rows of the sheet @param {number} count new rows
+ */
+function requireRowRoom(rows, count) {
+  try {
+    requireForm('count', count, rows + count <= MAX_ROWS,
+      `at most ${Math.max(0, MAX_ROWS - rows)}: a sheet holds up to ${MAX_ROWS} rows and this one has ${rows}`);
+  } catch (err) {
+    throw Object.assign(/** @type {Error} */ (err), { hintKey: 'tooManyRows' });
+  }
+}
 
 /** @param {number} i @returns {string} der Kurzname an Position `i` */
 const shortNameAt = (i) => `C${i + 1}`;
@@ -472,11 +493,12 @@ export const structureCommands = {
   /**
    * Leere Zeilen einfügen, ohne Position am Ende; ohne `count` zehn (wie
    * der Knopf der Leiste). Formeln darunter rücken mit ihrer Zeile.
+   * Beyond `MAX_ROWS` rows it refuses as a whole.
    */
   addRows: command({
     params: {
       sheetId: text(),
-      count: number({ integer: true, min: 1, optional: true }),
+      count: number({ integer: true, min: 1, max: MAX_ROWS, optional: true }),
       position: number({ optional: true }),
     },
     run({ sheetId, count, position }) {
@@ -485,6 +507,7 @@ export const structureCommands = {
       const rows = sheet.data.rowCount;
       if (position !== undefined) requireIndex('position', position, rows);
       const n = count ?? DEFAULT_ADD_ROWS;
+      requireRowRoom(rows, n);
       const at = position ?? rows;
       ensureRowIds(this, sheet);
       insertRows(sheet.data, at, n);

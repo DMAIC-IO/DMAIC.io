@@ -3,8 +3,8 @@
  * fixed filter and grouping, no result once what they refer to is gone.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
-import tables from '../../../js/modules/survey-builder/domain/tables.js';
-import { checkTableDescriptor } from '../../../js/core/table-export/descriptor.js';
+import tables, { selections } from '../../../js/modules/survey-builder/domain/tables.js';
+import { checkLinkable } from '../../helpers/row-names.js';
 import { EXAMPLE, copy, load } from './cases.js';
 
 const t = (key, params) => (params ? `${key}${JSON.stringify(params)}` : key);
@@ -18,7 +18,7 @@ function model(change = () => {}) {
 
 const build = (m, name, params) => {
   const d = tables[name]({ model: m, t, params, d: () => { throw new Error('reads no derived value'); }, src: null });
-  return d && checkTableDescriptor(d);
+  return d && checkLinkable('survey-builder', name, d);
 };
 
 const TRADE = { questionId: 'q-group', optionId: 'o-handel' };
@@ -31,7 +31,7 @@ suite('survey-builder linkable tables', () => {
   test('every table has a unique key per column', () => {
     const m = model();
     for (const [name, params] of /** @type {[string, object][]} */ ([
-      ['rateGroups', {}], ['ranking', { filter: null }], ['kanoOverview', { filter: null }],
+      ['rateGroups', {}], ['ranking', { filter: null }], ['kanoOverview', { filter: null }], ['quality', { filter: null }],
       ['comparison', { filter: null, groupBy: 'q-group', questionId: 'q-rating' }],
       ['comparison', { filter: null, groupBy: 'q-group', questionId: 'q-kano' }],
       ['comparison', { filter: null, groupBy: 'q-group', questionId: 'q-erp' }],
@@ -54,7 +54,7 @@ suite('survey-builder linkable tables', () => {
   test('a deleted filter option gives no result, never unfiltered rows', () => {
     const m = model((json) => { const q = question(json, 'q-group'); q.options = without(q.options, 'o-handel'); });
     for (const [name, params] of /** @type {[string, object][]} */ ([
-      ['rating', { ...RATING, filter: TRADE }], ['ranking', { filter: TRADE }], ['kanoOverview', { filter: TRADE }],
+      ['rating', { ...RATING, filter: TRADE }], ['ranking', { filter: TRADE }], ['kanoOverview', { filter: TRADE }], ['quality', { filter: TRADE }],
     ])) assertEqual(build(m, name, params), null, name);
   });
 
@@ -80,6 +80,22 @@ suite('survey-builder linkable tables', () => {
     assertDeepEqual(anonymous.columns.map((c) => c.key), named.columns.map((c) => c.key).filter((k) => k !== 'recipient'));
   });
 
+  test('a choice refers to those who answered; a multiple choice says so in its heading', () => {
+    const choice = (type) => build(model((json) => {
+      question(json, 'q-erp').type = type;
+      const answers = json.responses.filter((r) => r.answers['q-erp']);
+      answers.forEach((r, i) => {
+        if (i === 0) delete r.answers['q-erp'];
+        else if (type === 'multi') r.answers['q-erp'] = typeof r.answers['q-erp'] === 'string' ? { ids: [r.answers['q-erp']], other: null } : { ids: [], ...r.answers['q-erp'] };
+      });
+    }), 'choice', { filter: null, questionId: 'q-erp' });
+    for (const [type, label] of [['single', 'colShare'], ['multi', 'colShareMulti']]) {
+      const d = choice(type);
+      assertEqual(d.columns.find((c) => c.key === 'share').label, label);
+      assertEqual(d.rows.reduce((sum, r) => sum + r[2], 0), 1, `${type}: the shares of those who answered add up`);
+    }
+  });
+
   test('renaming a group or a row keeps the column keys', () => {
     const renamed = model((json) => {
       question(json, 'q-group').options[0].text = 'Neu';
@@ -89,5 +105,22 @@ suite('survey-builder linkable tables', () => {
     const keys = (d) => d.columns.map((c) => c.key);
     assertDeepEqual(keys(build(renamed, 'comparison', params)), keys(build(model(), 'comparison', params)));
     assertDeepEqual(keys(build(renamed, 'answers', {})), keys(build(model(), 'answers', {})));
+  });
+
+  test('selections: every filter, question and grouping once, each one a valid table', () => {
+    const m = model();
+    const of = (name) => selections[name]({ model: m, t, d: () => null, src: null });
+    const options = m.survey.sections.flatMap((s) => s.questions).filter((q) => ['single', 'multi'].includes(q.type)).flatMap((q) => q.options);
+    assertDeepEqual(of('ranking')[0], { params: { filter: null } });
+    assertEqual(of('ranking').length, 1 + options.length);
+    const trade = of('rating').find((s) => s.params.filter?.optionId === 'o-handel');
+    assertDeepEqual(trade.params, { filter: TRADE, questionId: 'q-rating' });
+    assertEqual(trade.suffix, options.find((o) => o.id === 'o-handel').text);
+    assertTrue(of('comparison').every((s) => s.params.groupBy !== s.params.questionId));
+    for (const name of Object.keys(selections)) {
+      const all = of(name);
+      assertEqual(new Set(all.map((s) => JSON.stringify(s.params))).size, all.length, `${name}: no selection twice`);
+      for (const { params } of all.filter((s) => s.params.filter === null)) assertTrue(build(m, name, params) !== null, `${name} ${JSON.stringify(params)}`);
+    }
   });
 });

@@ -43,7 +43,7 @@
         "help": "When to react, such as which control chart rules apply or from which value parts are blocked."
       },
       "steps": {
-        "help": "The reaction plan (OCAP): the steps to take on a signal in their order, each with what to do and who does it.",
+        "help": "The reaction plan (OCAP): the steps to take on a signal in their order, each with what to do and who does it. A step is an action or a check that is answered with yes or no.",
         "id": {
           "help": "The identifier of the step within its row."
         },
@@ -52,10 +52,16 @@
         },
         "responsible": {
           "help": "Who carries out the step, as a name or a role."
+        },
+        "kind": {
+          "help": "The type of the step: an action (action) leads to the next step of the list, a check (check) branches into yes and no."
+        },
+        "noTo": {
+          "help": "Where “no” of a check leads: to another step of the same characteristic (also back to an earlier one) or to the end. “Yes” always leads to the next step of the list. For an action the value is kept but has no effect. If the target step is deleted, “no” leads to the end."
         }
       },
       "chartInstanceId": {
-        "help": "The linked control chart (for variables or for attributes) as the identifier of its instance; empty means no chart. If the chart is deleted, the link stays until it is cleared. The row shows the chart's state: the number of open signals (points that break a rule and carry no comment yet), “no longer exists” for a deleted chart, a note for a chart without a result. The signal log lists point, rules, date, user and comment; open signals come first, then the acknowledged ones, newest first."
+        "help": "The linked control chart (for variables, attributes, rare events, short runs, EWMA/CUSUM, multivariate or transformed I-MR) as the identifier of its instance; empty means no chart. If the chart is deleted, the link stays until it is cleared. The row shows the chart's state: the number of open signals (points that signal and carry no comment yet), “no longer exists” for a deleted chart, a note for a chart without a result. The signal log lists point, rules, date, user and comment; open signals come first, then the acknowledged ones, newest first."
       },
       "fmea": {
         "help": "The linked FMEA risk: identifier of the FMEA instance and of the risk in it; empty means no risk. If the risk is deleted, the link stays.",
@@ -99,17 +105,19 @@
       }
     },
     "setStep": {
-      "help": "Changes the text and/or the responsible person of a reaction step; what is not given stays.",
+      "help": "Changes the text, the responsible person, the type and/or the target of “no” of a reaction step; what is not given stays.",
       "params": {
         "rowId": "The identifier of the characteristic. An unknown identifier is an error.",
         "stepId": "The identifier of the step in this characteristic. An unknown identifier is an error.",
         "text": "Optional: what to do in the step.",
         "responsible": "Optional: who carries out the step.",
-        "command": "The command as one object with rowId, stepId and optionally text and responsible."
+        "kind": "Optional: the type of the step, action or check.",
+        "noTo": "Optional: the identifier of the step “no” leads to, or null for the end. An unknown identifier or that of the step itself is an error.",
+        "command": "The command as one object with rowId, stepId and optionally text, responsible, kind and noTo."
       }
     },
     "removeStep": {
-      "help": "Removes a reaction step.",
+      "help": "Removes a reaction step. Checks whose “no” led to it lead to the end afterwards.",
       "params": {
         "rowId": "The identifier of the characteristic. An unknown identifier is an error.",
         "stepId": "The identifier of the step. An unknown identifier is an error.",
@@ -129,7 +137,7 @@
       "help": "Links a characteristic to a control chart or clears the link.",
       "params": {
         "rowId": "The identifier of the characteristic. An unknown identifier is an error.",
-        "instanceId": "The instance identifier of a control chart (control-chart or attribute-control-chart), or null to clear. An empty text is an error.",
+        "instanceId": "The instance identifier of a control chart (control-chart, attribute-control-chart, rare-event-chart, short-run-chart, time-weighted-chart, multivariate-control-chart or transformed-imr-chart), or null to clear. An empty text is an error.",
         "command": "The command as one object with rowId and instanceId."
       }
     },
@@ -145,7 +153,7 @@
     "importRows": {
       "help": "Appends several characteristics at once, all or nothing, and returns their new identifiers. Missing fields get the default; the module assigns the identifiers.",
       "params": {
-        "rows": "The characteristics as a list of objects with the fields of a row without id (all optional); steps as a list of { text, responsible } without id, fmea as { instanceId, riskId } or null. One invalid characteristic rejects the whole list.",
+        "rows": "The characteristics as a list of objects with the fields of a row without id (all optional); steps as a list of { text, responsible, kind, noToIndex } without id (noToIndex: position in this list, counted from 0, of the step “no” leads to, or null for the end), fmea as { instanceId, riskId } or null. One invalid characteristic rejects the whole list.",
         "command": "The command as one object with rows."
       }
     },
@@ -193,13 +201,13 @@
       "help": "The signal log of the linked control chart: one line per signalling point; open signals first, then the acknowledged ones, newest first."
     },
     "logPoint": {
-      "help": "The running number of the point in the control chart that violates a rule."
+      "help": "The running number of the signalling point in the control chart."
     },
     "logState": {
       "help": "Open as long as the point carries no comment; acknowledged once a comment is stored."
     },
     "logRules": {
-      "help": "The numbers of the rules the point violates."
+      "help": "The numbers of the rules the point violates; for charts without numbered rules (rare events, short runs, EWMA/CUSUM, multivariate, transformed I-MR) it says which check signalled."
     },
     "logDate": {
       "help": "The date of the acknowledgement; empty for open signals."
@@ -209,6 +217,9 @@
     },
     "logComment": {
       "help": "The note on the point – what was done. It lives in the control chart and is stored there when acknowledging."
+    },
+    "flowchart": {
+      "help": "The reaction plan as a flowchart, from the signal to the end. Actions are boxes, checks are hexagons: “yes” leads down to the next step, “no” runs past on the right to the chosen step. The chart is derived from the list and follows every change."
     }
   }
 }

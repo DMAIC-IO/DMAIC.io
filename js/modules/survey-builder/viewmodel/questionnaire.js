@@ -10,7 +10,7 @@
  * app's CSP blocks), in the language of the questionnaire, a short while
  * after the last edit; storage and download are switched off there.
  */
-import { documentOrder } from '../domain/conditions.js';
+import { documentOrder, neverHolds } from '../domain/conditions.js';
 import { questionLabel, sectionPlaceholder } from '../domain/labels.js';
 import { runSurvey, RUNNER_CSS } from '../io/runner.js';
 import { runnerStringsOf } from '../io/questionnaire.js';
@@ -59,6 +59,9 @@ export const questionnaireView = (ctx) => {
         if (sec.questions.length === 0) {
           out.push({ key: `s:${sec.id}`, text: this.t('warnEmptySection', { section: sec.title || sectionPlaceholder(i, this.t) }) });
         }
+        if (neverHolds(survey, sec)) {
+          out.push({ key: `c:${sec.id}`, text: this.t('warnNeverShown', { node: sec.title || sectionPlaceholder(i, this.t) }) });
+        }
       });
       for (const { question: q } of order) {
         const label = questionLabel(survey, q, this.t);
@@ -67,6 +70,7 @@ export const questionnaireView = (ctx) => {
         if (Array.isArray(items) && !items.some((x) => x.text.trim())) {
           out.push({ key: `i:${q.id}`, text: this.t('warnNoItems', { question: label }) });
         }
+        if (neverHolds(survey, q)) out.push({ key: `c:${q.id}`, text: this.t('warnNeverShown', { node: label }) });
       }
       return out;
     },

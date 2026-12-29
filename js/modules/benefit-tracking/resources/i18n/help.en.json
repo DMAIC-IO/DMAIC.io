@@ -1,0 +1,87 @@
+{
+  "$schema": "../../../../../schemas/module-help.schema.json",
+  "sections": {
+    "methodology": {
+      "title": "Method",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "Benefit tracking compares what the project was meant to save with what it has proven to save, as {{term:harter-weicher-nutzen}}. Every benefit is a quantity per year times a value per unit, so the assumptions behind an amount stay visible."
+        },
+        {
+          "type": "definition",
+          "term": "Hard benefit",
+          "content": "Savings that arrive in the accounts of the company, for example less material, less scrap or less paid overtime."
+        },
+        {
+          "type": "definition",
+          "term": "Soft benefit",
+          "content": "Improvements nobody can book as money, for example happier customers or time freed that lowers no costs. They are totalled separately."
+        },
+        {
+          "type": "definition",
+          "term": "Incomplete line",
+          "content": "A line missing the planned or the realised quantity. Missing values do not count as 0. While a line with a money value misses a quantity, the achieved share of the total stays open."
+        },
+        {
+          "type": "definition",
+          "term": "Payback",
+          "content": "The time until the hard benefit has recovered the one-off project costs. Running costs are deducted from the benefit first: 12,000 € one-off with a benefit of 17,500 € and running costs of 1,500 € per year give 9 months."
+        },
+        {
+          "type": "definition",
+          "term": "Bookings per month",
+          "content": "Instead of a quantity per year, the proven quantity can be booked month by month. The bookings then replace the yearly value, the two are never added. 300, 200 and 400 parts in three months become 900 ÷ 3 × 12 = 3,600 parts per year; from twelve months on their sum counts."
+        },
+        {
+          "type": "definition",
+          "term": "Cautious value",
+          "content": "The benefit that is left if the true value lies at the unfavourable limit of the confidence interval. If something is to go down, that is the upper limit, if it is to go up, the lower one. The share is (baseline − limit) ÷ (baseline − current value); the realised quantity is multiplied by it."
+        }
+      ]
+    },
+    "example": {
+      "title": "Procedure",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Add a line per expected benefit as early as Define; the estimate from the project charter is shown above.",
+            "Choose “hard” only if controlling can trace the amount.",
+            "Enter unit, value per unit and planned quantity per year.",
+            "In Control, add the measured quantity, projected to one year.",
+            "After that, book the quantity every month; this shows whether the benefit lasts.",
+            "Link the benefit to the goal in the project charter and read off the cautious value; if there is no confidence interval, the module says what is missing.",
+            "Have quantities and values checked and record who confirmed them.",
+            "Enter the project costs, one-off and running costs apart, and read off the payback."
+          ]
+        }
+      ]
+    },
+    "pitfalls": {
+      "title": "Limits and pitfalls",
+      "blocks": [
+        {
+          "type": "pitfall",
+          "content": "A sample result varies. State the cautious value and its assumptions next to the measured benefit. It covers only the variation of the current value; differences between days or shifts and other changes in the same period are not in it."
+        },
+        {
+          "type": "pitfall",
+          "content": "Saved working time is a hard benefit only if costs disappear with it. Otherwise it is soft."
+        },
+        {
+          "type": "pitfall",
+          "content": "The same effect may count only once. Less scrap also lowers the use of material; enter only one of the two lines."
+        },
+        {
+          "type": "pitfall",
+          "content": "Projecting from a few weeks assumes that volume and process stay the same over the year. Check for seasonal changes."
+        },
+        {
+          "type": "pitfall",
+          "content": "The totals show the benefit, not the profit. The payback ignores interest and assumes the same benefit every year; for large investments it is not enough on its own."
+        }
+      ]
+    }
+  }
+}

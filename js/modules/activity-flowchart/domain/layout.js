@@ -6,14 +6,18 @@
  * in dem die Raute steht). Das Layout vergibt jedem Schritt eine Spalte:
  * gepackt je Band, eine Raute reicht ihre Spalte an ihr Band weiter, ein
  * Rückwärtsband läuft nach links, und der Hauptpfad weicht aus, wo ein Umweg
- * Platz für seinen Ausgang braucht.
+ * Platz für seinen Ausgang braucht. Wo verschachtelte Umwege diese Packung
+ * verletzen, rechnet `solve` die Spalten aus den Abständen.
  */
 import { MAIN_BRANCH, BRANCH_PREFIX } from './branches.js';
 
 /**
  * @typedef {{ id: string, kind: string, branchId: string, decision: { label: string, noTarget: string }|null }} LayoutStep
  * @typedef {{ id: string, ownerId: string|null, label: string, depth: number }} BandRow
- * @typedef {{ colOf: Map<string, number>, count: number }} Layout
+ * @typedef {{ colOf: Map<string, number>, count: number, unreachable: Set<string> }} Layout
+ *   `unreachable`: Rauten, zu deren Ziel kein Ausgang führt — es steht im eigenen
+ *   Umweg, oder die Umwege widersprechen sich
+ * @typedef {{ from: string, to: string, gap: number }} Distance Spalte(to) ≥ Spalte(from) + gap
  */
 
 /**
@@ -48,23 +52,133 @@ export function bandRows(steps, label) {
 }
 
 /**
- * Wohin der Umweg einer Raute führt und in welche Richtung ihr Band läuft. Ein
- * Ziel weiter vorn in der Kette ist eine Nacharbeitsschleife (Band läuft nach
- * links); `'end'` oder ein unbekanntes Ziel ist eine Sackgasse.
- * @param {LayoutStep[]} steps @param {LayoutStep} decision
- * @returns {{ target: LayoutStep, backward: boolean }|null}
+ * Der Schritt und die Rauten, in deren Umwegen er steht, von innen nach außen.
+ * @param {LayoutStep[]} steps @param {LayoutStep} step @returns {LayoutStep[]}
  */
-export function bandFlow(steps, decision) {
-  const own = steps.findIndex((s) => s.id === decision?.id);
-  const id = decision?.decision?.noTarget || 'end';
-  if (id === 'end') return null;
-  const i = steps.findIndex((s) => s.id === id);
-  if (i === -1) return null;
-  return { target: steps[i], backward: i < own };
+function pathOf(steps, step) {
+  const path = [step];
+  for (let s = step; s.branchId !== MAIN_BRANCH;) {
+    const owner = steps.find((x) => BRANCH_PREFIX + x.id === s.branchId);
+    if (!owner || path.includes(owner)) break;
+    path.push(owner);
+    s = owner;
+  }
+  return path;
+}
+
+/** Läuft das Band, in dem der Schritt steht, nach links? @param {LayoutStep[]} steps @param {LayoutStep} step @returns {boolean} */
+function inBackwardBand(steps, step) {
+  const owner = pathOf(steps, step)[1];
+  return !!owner && !!bandFlow(steps, owner)?.backward;
 }
 
 /**
- * Spalte je Schritt (1-basiert) und die Zahl der Spalten.
+ * Wohin der Umweg einer Raute führt und in welche Richtung ihr Band läuft. Ein
+ * Ziel links von der Raute ist eine Nacharbeitsschleife (Band läuft nach
+ * links); `'end'` oder ein unbekanntes Ziel ist eine Sackgasse. Auf dem
+ * Hauptpfad steht links, was früher in der Kette kommt; in einem Band, das
+ * selbst nach links läuft, ist es umgekehrt. Verglichen wird im innersten Band,
+ * das Raute und Ziel (oder ihre umgebenden Rauten) gemeinsam haben.
+ * @param {LayoutStep[]} steps @param {LayoutStep} decision
+ * @returns {{ target: LayoutStep, backward: boolean, inside: boolean }|null}
+ *   `inside`: das Ziel steht im eigenen Umweg der Raute
+ */
+export function bandFlow(steps, decision) {
+  const id = decision?.decision?.noTarget || 'end';
+  const target = id === 'end' ? undefined : steps.find((s) => s.id === id);
+  if (!target) return null;
+  const targets = pathOf(steps, target);
+  if (targets.includes(decision)) return { target, backward: false, inside: true };
+  for (const step of pathOf(steps, decision)) {
+    const other = targets.find((s) => s.branchId === step.branchId);
+    if (!other) continue;
+    // Die Raute steht im Umweg ihres Ziels: zurück heißt gegen dessen Laufrichtung.
+    if (other === step) return { target, backward: !bandFlow(steps, step)?.backward, inside: false };
+    const earlier = steps.indexOf(other) < steps.indexOf(step);
+    return { target, backward: earlier !== inBackwardBand(steps, step), inside: false };
+  }
+  return { target, backward: steps.indexOf(target) < steps.indexOf(decision), inside: false };
+}
+
+/** Steht für die erste Spalte. */
+const LEFT_EDGE = '';
+
+/**
+ * Was jede Anordnung einhalten muss: ein Band beginnt unter seiner Raute, seine
+ * Schritte folgen in Laufrichtung aufeinander, und zwischen letzter Karte und
+ * Wiedereinstieg bleibt eine Spalte frei. Ohne Ausgang braucht ein Rückwärtsband
+ * links von sich Platz für den Namen des Ziels.
+ * @param {LayoutStep[]} steps @param {Set<string>} unreachable @returns {Distance[]}
+ */
+function distancesOf(steps, unreachable) {
+  /** @type {Distance[]} */
+  const out = [];
+  const apart = (/** @type {string} */ a, /** @type {string} */ b, /** @type {number} */ gap, /** @type {boolean} */ back) => (
+    out.push(back ? { from: b, to: a, gap } : { from: a, to: b, gap }));
+  const chain = (/** @type {LayoutStep[]} */ members, /** @type {boolean} */ back) => (
+    members.slice(1).forEach((s, i) => apart(members[i].id, s.id, 1, back)));
+  chain(steps.filter((s) => s.branchId === MAIN_BRANCH), false);
+  for (const d of steps) {
+    if (d.kind !== 'decision') continue;
+    const members = steps.filter((s) => s.branchId === BRANCH_PREFIX + d.id);
+    const flow = bandFlow(steps, d);
+    const back = !!flow?.backward;
+    if (members.length) out.push({ from: d.id, to: members[0].id, gap: 0 }, { from: members[0].id, to: d.id, gap: 0 });
+    chain(members, back);
+    const last = (members.at(-1) ?? d).id;
+    if (flow && !unreachable.has(d.id)) apart(last, flow.target.id, 2, back);
+    else if (back) out.push({ from: LEFT_EDGE, to: last, gap: 1 });
+  }
+  return out;
+}
+
+/**
+ * Die kleinsten Spalten, die alle Abstände einhalten.
+ * @param {LayoutStep[]} steps @param {Distance[]} distances
+ * @returns {Map<string, number>|null} `null`, wenn sie sich widersprechen
+ */
+function solve(steps, distances) {
+  const colOf = new Map([[LEFT_EDGE, 1], ...steps.map((s) => /** @type {[string, number]} */ ([s.id, 1]))]);
+  for (let round = 0; round <= steps.length; round++) {
+    let moved = false;
+    for (const { from, to, gap } of distances) {
+      const min = Number(colOf.get(from)) + gap;
+      if (Number(colOf.get(to)) >= min) continue;
+      colOf.set(to, min);
+      moved = true;
+    }
+    if (!moved) {
+      colOf.delete(LEFT_EDGE);
+      return colOf;
+    }
+  }
+  return null;
+}
+
+/**
+ * Löst die Kette; widersprechen sich die Umwege, verlieren die Rauten der Reihe
+ * nach ihren Ausgang, bis die übrigen aufgehen.
+ * @param {LayoutStep[]} steps @param {Set<string>} inside Rauten mit Ziel im eigenen Umweg
+ * @returns {{ colOf: Map<string, number>, unreachable: Set<string> }|null}
+ */
+function solveChain(steps, inside) {
+  const all = solve(steps, distancesOf(steps, inside));
+  if (all) return { colOf: all, unreachable: inside };
+  const targeted = steps.filter((s) => s.kind === 'decision' && !inside.has(s.id) && bandFlow(steps, s));
+  const unreachable = new Set([...inside, ...targeted.map((s) => s.id)]);
+  let colOf = solve(steps, distancesOf(steps, unreachable));
+  if (!colOf) return null;
+  for (const { id } of targeted) {
+    unreachable.delete(id);
+    const next = solve(steps, distancesOf(steps, unreachable));
+    if (next) colOf = next;
+    else unreachable.add(id);
+  }
+  return { colOf, unreachable };
+}
+
+/**
+ * Die Packung: Spalte je Schritt (1-basiert).
  *
  * Jedes Band packt seine Schritte in seiner Laufrichtung; eine Raute reicht ihre
  * Spalte an ihr Band weiter, so steht die erste Umwegkarte direkt unter ihr.
@@ -74,9 +188,9 @@ export function bandFlow(steps, decision) {
  * alles danach außer dem Umweg selbst, rückwärts alles hinter dem Ziel samt
  * Umweg. Wiederholt, bis nichts mehr rückt.
  * @param {LayoutStep[]} steps
- * @returns {Layout}
+ * @returns {Map<string, number>}
  */
-export function layoutOf(steps) {
+function packed(steps) {
   /** @type {Map<string, number>} */
   const colOf = new Map();
   const next = new Map([[MAIN_BRANCH, 1]]);
@@ -97,7 +211,7 @@ export function layoutOf(steps) {
     for (const d of steps) {
       if (d.kind !== 'decision') continue;
       const flow = bandFlow(steps, d);
-      if (!flow) continue;
+      if (!flow || flow.inside) continue;
       const band = BRANCH_PREFIX + d.id;
       const members = steps.filter((s) => s.branchId === band);
       const cols = [colOf.get(d.id), ...members.map((s) => colOf.get(s.id))].map(Number);
@@ -117,9 +231,22 @@ export function layoutOf(steps) {
     if (!shifted) break;
   }
 
-  let count = 0;
-  colOf.forEach((c) => { count = Math.max(count, c); });
-  return { colOf, count };
+  return colOf;
+}
+
+/**
+ * Spalte je Schritt (1-basiert), Zahl der Spalten und unerreichbare Ziele: die
+ * Packung, solange sie alle Abstände einhält, sonst die Lösung aus den Abständen.
+ * @param {LayoutStep[]} steps
+ * @returns {Layout}
+ */
+export function layoutOf(steps) {
+  const inside = new Set(steps.filter((s) => s.kind === 'decision' && bandFlow(steps, s)?.inside).map((s) => s.id));
+  const pack = packed(steps);
+  const col = (/** @type {string} */ id) => (id === LEFT_EDGE ? 1 : Number(pack.get(id)));
+  const fits = distancesOf(steps, inside).every(({ from, to, gap }) => col(to) >= col(from) + gap);
+  const { colOf, unreachable } = (fits ? null : solveChain(steps, inside)) ?? { colOf: pack, unreachable: inside };
+  return { colOf, count: Math.max(0, ...colOf.values()), unreachable };
 }
 
 /**

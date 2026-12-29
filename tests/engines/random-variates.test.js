@@ -58,3 +58,19 @@ suite('Random Variates — generateRandomVariates (fixture validation)', () => {
     }
   }
 });
+
+const reference = await loadFixture('../fixtures/distributions/random-variates-scipy.fixtures.json');
+
+suite('Random Variates — share of the values below a point against SciPy', () => {
+  for (const { id, description, inputs, expected } of reference.test_cases) {
+    test(`${id}: ${description}`, () => {
+      const { distribution, params, n, seed, x } = inputs;
+      const { values } = generateRandomVariates(distribution, params, n, seed);
+      x.forEach((point, k) => {
+        const p = expected.cdf[k];
+        const share = values.filter((v) => v <= point).length / n;
+        assertAlmostEqual(share, p, { relative: 0, absolute: 4 * Math.sqrt(p * (1 - p) / n) + 1e-12 }, `share up to ${point}`);
+      });
+    });
+  }
+});

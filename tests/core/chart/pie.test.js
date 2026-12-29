@@ -42,10 +42,10 @@ suite('Pie type — editor', () => {
 });
 
 suite('Pie type — editor reports every setting', () => {
-  test('a label mode change calls _onEditorChange', () => {
+  test('a label mode change calls config.onEditorChange', () => {
     const { host, chart } = mount();
     let calls = 0;
-    chart._onEditorChange = (c) => { calls++; assertEqual(c, chart); };
+    chart.config.onEditorChange = (c) => { calls++; assertEqual(c, chart); };
     chart._buildEditor();
     const sel = [...chart._editorInner.querySelectorAll('select')]
       .find((s) => [...s.options].some((o) => o.value === 'percent'));
@@ -56,10 +56,10 @@ suite('Pie type — editor reports every setting', () => {
     chart.destroy();
     host.remove();
   });
-  test('an inner radius slide calls _onEditorChange', () => {
+  test('an inner radius slide calls config.onEditorChange', () => {
     const { host, chart } = mount();
     let calls = 0;
-    chart._onEditorChange = () => { calls++; };
+    chart.config.onEditorChange = () => { calls++; };
     chart._buildEditor();
     const row = [...chart._editorInner.querySelectorAll('.dmike-slider-row')]
       .find((r) => r.querySelector('.dmike-slider-row__label')?.textContent === 'innerRadius');

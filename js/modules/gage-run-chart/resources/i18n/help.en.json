@@ -39,7 +39,7 @@
         },
         {
           "type": "paragraph",
-          "content": "With many parts the display wraps into several rows. All rows share one y-scale and one reference line and are therefore directly comparable. \"Parts per row\" controls the wrap."
+          "content": "With many parts the display wraps into several rows. All rows share one y-scale and one reference line and are therefore directly comparable. \"Parts per row\" controls the wrap. If the measurements span several powers of ten, “Logarithmic y axis (log₁₀)” makes the small differences visible too."
         },
         {
           "type": "paragraph",

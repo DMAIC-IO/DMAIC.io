@@ -1,0 +1,191 @@
+{
+ "appVersion": "2.14.0",
+ "state": {
+  "_schema": {
+   "version": "1.0"
+  },
+  "survey": {
+   "id": "sv-214",
+   "version": 1,
+   "lang": "de",
+   "title": "Befragung 2.14.0",
+   "intro": "",
+   "contact": "",
+   "anonymous": false,
+   "sections": [
+    {
+     "id": "61a01ead-2c36-4dc8-8255-49ec9c08296b",
+     "title": "",
+     "hint": "",
+     "when": null,
+     "questions": [
+      {
+       "id": "168aa2cd-c17c-4bd9-9129-87a46a0932ef",
+       "type": "single",
+       "text": "Kundengruppe",
+       "hint": "",
+       "required": false,
+       "when": null,
+       "options": [
+        {
+         "id": "cc348c86-fe16-4ac5-9f4c-ba5a74f1e379",
+         "text": "Handel"
+        },
+        {
+         "id": "e28c82ee-2e0f-407c-9208-c3523a85b405",
+         "text": "Industrie"
+        }
+       ],
+       "other": true
+      },
+      {
+       "id": "985bd006-7516-4e96-a275-04c7e5dfb739",
+       "type": "multi",
+       "text": "Kanäle",
+       "hint": "",
+       "required": false,
+       "when": [
+        {
+         "questionId": "168aa2cd-c17c-4bd9-9129-87a46a0932ef",
+         "optionIds": [
+          "cc348c86-fe16-4ac5-9f4c-ba5a74f1e379"
+         ]
+        }
+       ],
+       "options": [
+        {
+         "id": "c5b96ef1-d1ab-4b66-9905-2da228691b08",
+         "text": "Mail"
+        },
+        {
+         "id": "9b0491d6-e618-4f88-a3b4-8677aa81cb2d",
+         "text": "Telefon"
+        }
+       ],
+       "other": true
+      },
+      {
+       "id": "0de2b5b7-f11b-4034-8813-cc5d37ece2e4",
+       "type": "text",
+       "text": "Was wünscht sich der Handel?",
+       "hint": "",
+       "required": true,
+       "when": [
+        {
+         "questionId": "168aa2cd-c17c-4bd9-9129-87a46a0932ef",
+         "optionIds": [
+          "cc348c86-fe16-4ac5-9f4c-ba5a74f1e379"
+         ]
+        },
+        {
+         "questionId": "985bd006-7516-4e96-a275-04c7e5dfb739",
+         "optionIds": [
+          "9b0491d6-e618-4f88-a3b4-8677aa81cb2d"
+         ]
+        }
+       ],
+       "multiline": true
+      }
+     ]
+    },
+    {
+     "id": "7d99ed3d-26af-4f03-bf0a-4c268dece6bb",
+     "title": "",
+     "hint": "",
+     "when": [
+      {
+       "questionId": "168aa2cd-c17c-4bd9-9129-87a46a0932ef",
+       "optionIds": [
+        "e28c82ee-2e0f-407c-9208-c3523a85b405"
+       ]
+      },
+      {
+       "questionId": "985bd006-7516-4e96-a275-04c7e5dfb739",
+       "optionIds": [
+        "c5b96ef1-d1ab-4b66-9905-2da228691b08",
+        "9b0491d6-e618-4f88-a3b4-8677aa81cb2d"
+       ]
+      }
+     ],
+     "questions": [
+      {
+       "id": "a7bb2de5-8fca-4597-9b14-5a7b8c7f9983",
+       "type": "rating",
+       "text": "Zufriedenheit",
+       "hint": "",
+       "required": false,
+       "when": null,
+       "rows": [
+        {
+         "id": "1fe6c96c-9898-43c4-8b64-b375adeeb474",
+         "text": "Lieferzeit"
+        }
+       ],
+       "noAnswer": true
+      }
+     ]
+    }
+   ]
+  },
+  "recipients": [
+   {
+    "id": "ca2a2b2d-b49e-4650-a6ec-e01d40979112",
+    "name": "A. Muster",
+    "organisation": "",
+    "group": "",
+    "email": "",
+    "note": "",
+    "sentAt": "2026-12-25T13:52:43.605Z",
+    "sentVersion": 1
+   }
+  ],
+  "responses": [
+   {
+    "id": "resp-1",
+    "surveyVersion": 1,
+    "recipientId": "ca2a2b2d-b49e-4650-a6ec-e01d40979112",
+    "viaRecipient": true,
+    "submittedAt": "2026-12-20T10:00:00.000Z",
+    "answers": {
+     "168aa2cd-c17c-4bd9-9129-87a46a0932ef": {
+      "option": "cc348c86-fe16-4ac5-9f4c-ba5a74f1e379"
+     },
+     "985bd006-7516-4e96-a275-04c7e5dfb739": {
+      "ids": [
+       "c5b96ef1-d1ab-4b66-9905-2da228691b08"
+      ],
+      "other": null
+     },
+     "0de2b5b7-f11b-4034-8813-cc5d37ece2e4": {
+      "text": "Schneller"
+     },
+     "a7bb2de5-8fca-4597-9b14-5a7b8c7f9983": {
+      "ratings": {
+       "1fe6c96c-9898-43c4-8b64-b375adeeb474": 4
+      }
+     }
+    }
+   }
+  ],
+  "answeredRecipientIds": [
+   "ca2a2b2d-b49e-4650-a6ec-e01d40979112"
+  ],
+  "transfers": {
+   "kano": {},
+   "vocTree": {
+    "responseKeys": []
+   }
+  },
+  "ui": {
+   "filter": null,
+   "groupBy": null,
+   "reportWithNames": false
+  },
+  "dirtyStructure": false,
+  "exportedOnce": true,
+  "tab": "draft",
+  "selectedQuestionId": "a7bb2de5-8fca-4597-9b14-5a7b8c7f9983"
+ },
+ "html": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Befragung 2.14.0</title>\n<style>\n*,*::before,*::after{box-sizing:border-box}\nbody{margin:0;background:#f4f5f7;color:#1f2328;font:16px/1.5 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}\n.sv{max-width:72rem;margin:0 auto;padding:2rem 1.25rem 4rem}\n.sv-head,.sv-section{background:#fff;border:1px solid #d0d7de;border-radius:8px;padding:1.25rem 1.5rem;margin-bottom:1rem}\n.sv-title{margin:0 0 .5rem;font-size:1.6rem}\n.sv-intro,.sv-contact,.sv-anonymous{margin:.5rem 0;white-space:pre-line}\n.sv-anonymous{color:#57606a}\n.sv-progress{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:.75rem;background:#f4f5f7;padding:.5rem 0;margin-bottom:1rem}\n.sv-progress__bar{flex:1;height:.5rem;background:#d0d7de;border-radius:4px;overflow:hidden}\n.sv-progress__fill{height:100%;width:0;background:#1f6feb;transition:width .2s}\n.sv-progress__text{font-size:.875rem;color:#57606a;white-space:nowrap}\n.sv-section__title{margin:0 0 .25rem;font-size:1.25rem}\n.sv-section__hint,.sv-q__hint,.sv-legend{margin:.25rem 0 .75rem;color:#57606a;font-size:.9rem;white-space:pre-line}\n.sv-q{padding:.75rem 0;border-top:1px solid #eaeef2}\n.sv-q__head{display:flex;gap:.5rem;font-weight:600;white-space:pre-line}\n.sv-q__req{color:#cf222e}\n.sv-q--info .sv-q__head{font-weight:400}\n.sv-q--missing{background:#fff5f5;box-shadow:inset 3px 0 0 #cf222e;padding-left:.75rem}\n.sv-options{display:flex;flex-direction:column;gap:.35rem;margin-top:.5rem}\n.sv-option{display:flex;align-items:center;gap:.5rem}\n.sv-group{margin-top:.5rem;font-weight:600;font-size:.9rem;color:#57606a}\n.sv-other{flex:1;min-width:10rem}\n.sv-table{border-collapse:collapse;margin-top:.5rem;width:100%}\n.sv-table th,.sv-table td{border-bottom:1px solid #eaeef2;padding:.35rem .5rem;text-align:center;font-weight:400}\n.sv-table thead th{font-size:.85rem;color:#57606a}\n.sv-table .sv-table__row{text-align:left}\n.sv-table select{max-width:100%}\n.sv-table--kano{table-layout:fixed}\n.sv-table--kano thead .sv-table__row{width:25%}\n.sv-table--kano select{width:100%}\ninput[type=text],textarea,select{font:inherit;padding:.35rem .5rem;border:1px solid #afb8c1;border-radius:6px;background:#fff;color:inherit}\n.sv-text{width:100%;margin-top:.5rem}\n.sv-actions{display:flex;gap:.75rem;margin-top:1.5rem}\n.sv-actions button{font:inherit;padding:.6rem 1.2rem;border-radius:6px;border:1px solid #afb8c1;background:#fff;color:#1f2328;cursor:pointer}\n.sv-actions .sv-save{background:#1f6feb;border-color:#1f6feb;color:#fff}\n.sv-message{min-height:1.5rem}\n.sv-message--error{color:#cf222e}\n.sv-message--ok{color:#1a7f37}\n.sv-notice{background:#fff8c5;border:1px solid #d4a72c;border-radius:8px;padding:.75rem 1rem;margin:0 0 1rem}\n[hidden]{display:none!important}\n@media print{body{background:#fff}.sv-progress,.sv-actions,.sv-message,.sv-notice{display:none}.sv-head,.sv-section{border:0;padding:0}.sv-q{break-inside:avoid}}\n</style>\n</head>\n<body>\n<noscript>Dieser Fragebogen braucht JavaScript. Bitte öffnen Sie die Datei in einem aktuellen Browser.</noscript>\n<div id=\"survey\"></div>\n<script type=\"application/json\" id=\"survey-def\">{\"id\":\"sv-214\",\"version\":1,\"lang\":\"de\",\"title\":\"Befragung 2.14.0\",\"intro\":\"\",\"contact\":\"\",\"anonymous\":false,\"sections\":[{\"id\":\"61a01ead-2c36-4dc8-8255-49ec9c08296b\",\"title\":\"\",\"hint\":\"\",\"when\":null,\"questions\":[{\"id\":\"168aa2cd-c17c-4bd9-9129-87a46a0932ef\",\"type\":\"single\",\"text\":\"Kundengruppe\",\"hint\":\"\",\"required\":false,\"when\":null,\"options\":[{\"id\":\"cc348c86-fe16-4ac5-9f4c-ba5a74f1e379\",\"text\":\"Handel\"},{\"id\":\"e28c82ee-2e0f-407c-9208-c3523a85b405\",\"text\":\"Industrie\"}],\"other\":true},{\"id\":\"985bd006-7516-4e96-a275-04c7e5dfb739\",\"type\":\"multi\",\"text\":\"Kanäle\",\"hint\":\"\",\"required\":false,\"when\":[{\"questionId\":\"168aa2cd-c17c-4bd9-9129-87a46a0932ef\",\"optionIds\":[\"cc348c86-fe16-4ac5-9f4c-ba5a74f1e379\"]}],\"options\":[{\"id\":\"c5b96ef1-d1ab-4b66-9905-2da228691b08\",\"text\":\"Mail\"},{\"id\":\"9b0491d6-e618-4f88-a3b4-8677aa81cb2d\",\"text\":\"Telefon\"}],\"other\":true},{\"id\":\"0de2b5b7-f11b-4034-8813-cc5d37ece2e4\",\"type\":\"text\",\"text\":\"Was wünscht sich der Handel?\",\"hint\":\"\",\"required\":true,\"when\":[{\"questionId\":\"168aa2cd-c17c-4bd9-9129-87a46a0932ef\",\"optionIds\":[\"cc348c86-fe16-4ac5-9f4c-ba5a74f1e379\"]},{\"questionId\":\"985bd006-7516-4e96-a275-04c7e5dfb739\",\"optionIds\":[\"9b0491d6-e618-4f88-a3b4-8677aa81cb2d\"]}],\"multiline\":true}]},{\"id\":\"7d99ed3d-26af-4f03-bf0a-4c268dece6bb\",\"title\":\"\",\"hint\":\"\",\"when\":[{\"questionId\":\"168aa2cd-c17c-4bd9-9129-87a46a0932ef\",\"optionIds\":[\"e28c82ee-2e0f-407c-9208-c3523a85b405\"]},{\"questionId\":\"985bd006-7516-4e96-a275-04c7e5dfb739\",\"optionIds\":[\"c5b96ef1-d1ab-4b66-9905-2da228691b08\",\"9b0491d6-e618-4f88-a3b4-8677aa81cb2d\"]}],\"questions\":[{\"id\":\"a7bb2de5-8fca-4597-9b14-5a7b8c7f9983\",\"type\":\"rating\",\"text\":\"Zufriedenheit\",\"hint\":\"\",\"required\":false,\"when\":null,\"rows\":[{\"id\":\"1fe6c96c-9898-43c4-8b64-b375adeeb474\",\"text\":\"Lieferzeit\"}],\"noAnswer\":true}]}]}</script>\n<script type=\"application/json\" id=\"survey-strings\">{\"untitled\":\"Fragebogen\",\"noscript\":\"Dieser Fragebogen braucht JavaScript. Bitte öffnen Sie die Datei in einem aktuellen Browser.\",\"contact\":\"Rückfragen an: {contact}\",\"anonymousNote\":\"Ihre Antworten werden anonym ausgewertet.\",\"progress\":\"{answered} von {total} Pflichtfragen beantwortet\",\"required\":\"Pflichtfrage\",\"other\":\"Sonstiges:\",\"noAnswer\":\"k. A.\",\"ratingLegend\":\"1 = sehr gering … 5 = sehr hoch\",\"kanoItem\":\"Merkmal\",\"kanoFunctional\":\"Wenn das Merkmal vorhanden ist …\",\"kanoDysfunctional\":\"Wenn das Merkmal fehlt …\",\"kanoImportance\":\"Wie wichtig ist es Ihnen?\",\"save\":\"Antworten speichern\",\"saveCsv\":\"Als CSV speichern\",\"reset\":\"Neu beginnen\",\"resetConfirm\":\"Alle Antworten löschen und neu beginnen?\",\"draftOutdated\":\"Dieser Fragebogen wurde geändert, seit Sie mit dem Ausfüllen begonnen haben. Ihre bisherigen Antworten sind übernommen – bitte prüfen Sie sie.\",\"missingOne\":\"Bitte beantworten Sie noch 1 Pflichtfrage.\",\"missingOther\":\"Bitte beantworten Sie noch {count} Pflichtfragen.\",\"saved\":\"Die Datei „{file}“ wurde gespeichert. Bitte senden Sie sie an die Kontaktperson zurück.\",\"savedCsv\":\"Die Datei „{file}“ ist eine Kopie für Ihre Unterlagen. Zum Zurücksenden bitte „Antworten speichern“ verwenden.\",\"csvNumber\":\"Nr.\",\"csvSection\":\"Abschnitt\",\"csvQuestion\":\"Frage\",\"csvItem\":\"Merkmal\",\"csvAnswer\":\"Antwort\",\"fileSurvey\":\"Fragebogen\",\"fileAnswers\":\"Antworten\",\"kanoScale\":[\"Das würde mich sehr freuen\",\"Das setze ich voraus\",\"Das ist mir egal\",\"Das könnte ich in Kauf nehmen\",\"Das würde mich sehr stören\"],\"kanoImportanceScale\":[\"1 — völlig unwichtig\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9 — außerordentlich wichtig\"],\"kanoEmpty\":\"—\"}</script>\n<script type=\"application/json\" id=\"survey-meta\">{\"recipientId\":\"ca2a2b2d-b49e-4650-a6ec-e01d40979112\"}</script>\n<script>\n(function () {\n  var read = function (id) { return JSON.parse(document.getElementById(id).textContent); };\n  (function runSurvey(def, strings, opts) {\n  const o = opts || {};\n  const S = strings || {};\n  const sections = Array.isArray(def && def.sections) ? def.sections : [];\n  const order = [];\n  const byId = {};\n  const sectionOf = {};\n  sections.forEach((sec) => (sec.questions || []).forEach((q) => {\n    order.push(q);\n    byId[q.id] = q;\n    sectionOf[q.id] = sec;\n  }));\n\n  // ─── Logic (copy of survey-conditions.js) ──────────────────\n\n  function hasOption(answer, ids) {\n    if (answer == null) return false;\n    if (typeof answer === 'string') return ids.indexOf(answer) >= 0;\n    if (Array.isArray(answer.ids)) return answer.ids.some((id) => ids.indexOf(id) >= 0);\n    return false;\n  }\n\n  function holds(when, answers, path) {\n    if (!Array.isArray(when) || when.length === 0) return true;\n    return when.some((c) => {\n      const src = byId[c.questionId];\n      return Boolean(src) && visibleOnPath(src, answers, path) && hasOption(answers[c.questionId], c.optionIds || []);\n    });\n  }\n\n  // A node met again on its own path (hand-edited cycle) counts as hidden.\n  function visibleOnPath(node, a, path) {\n    if (!node || path.indexOf(node.id) >= 0) return false;\n    const next = path.concat(node.id);\n    if (!Array.isArray(node.questions)) {\n      const sec = sectionOf[node.id];\n      if (sec && !holds(sec.when, a, next)) return false;\n    }\n    return holds(node.when, a, next);\n  }\n\n  function isVisible(node, answers) {\n    return visibleOnPath(node, answers || {}, []);\n  }\n\n  const filled = (v) => typeof v === 'string' && v.trim() !== '';\n  const onScale = (v, max) => Number.isInteger(v) && v >= 1 && v <= max;\n\n  function isAnswered(q, a) {\n    if (a == null) return false;\n    const rows = q.rows || [];\n    if (q.type === 'single') {\n      return typeof a === 'string' ? (q.options || []).some((x) => x.id === a) : filled(a.other);\n    }\n    if (q.type === 'multi') return (Array.isArray(a.ids) && a.ids.length > 0) || filled(a.other);\n    if (q.type === 'rating') {\n      return rows.length > 0 && rows.every((r) => onScale(a[r.id], 5) || (Boolean(q.noAnswer) && a[r.id] === 'na'));\n    }\n    if (q.type === 'kano') {\n      return rows.length > 0 && rows.every((r) => {\n        const v = a[r.id];\n        return Boolean(v) && onScale(v.f, 5) && onScale(v.d, 5) && (!q.importance || onScale(v.w, 9));\n      });\n    }\n    if (q.type === 'text') return filled(a);\n    return false;\n  }\n\n  function missing(answers) {\n    const a = answers || {};\n    return order\n      .filter((q) => q.required && q.type !== 'info' && isVisible(q, a) && !isAnswered(q, a[q.id]))\n      .map((q) => q.id);\n  }\n\n  function visibleAnswers(answers) {\n    const a = answers || {};\n    const out = {};\n    order.forEach((q) => {\n      if (q.type !== 'info' && a[q.id] != null && isVisible(q, a)) out[q.id] = a[q.id];\n    });\n    return out;\n  }\n\n  // ─── CSV (format of toCsvText in core/exporter.js) ──────────\n\n  // A text that a spreadsheet would read as a formula gets a leading '.\n  function csvCell(v) {\n    if (typeof v === 'number') return String(v);\n    const s = v == null ? '' : String(v);\n    return '\"' + (/^[=+\\-@\\t\\r]/.test(s) ? \"'\" : '') + s.replace(/\"/g, '\"\"') + '\"';\n  }\n\n  // [item, answer] pairs of one question; an open one keeps its row with an empty answer.\n  function csvParts(q, a) {\n    const label = (scale, v) => (v == null ? '' : (scale || [])[v - 1] || v);\n    const other = (text) => ['', (S.other || '') + ' ' + text];\n    if (q.type === 'single' || q.type === 'multi') {\n      const ids = typeof a === 'string' ? [a] : (a && a.ids) || [];\n      const parts = (q.options || []).filter((x) => ids.indexOf(x.id) >= 0).map((x) => ['', x.text]);\n      if (a && a.other) parts.push(other(a.other));\n      return parts.length ? parts : [['', '']];\n    }\n    if (q.type === 'rating') {\n      return (q.rows || []).map((r) => {\n        const v = a ? a[r.id] : null;\n        return [r.text, v === 'na' ? S.noAnswer : v];\n      });\n    }\n    if (q.type === 'kano') {\n      const parts = [];\n      (q.rows || []).forEach((r) => {\n        const v = (a && a[r.id]) || {};\n        parts.push([r.text + ' – ' + S.kanoFunctional, label(S.kanoScale, v.f)]);\n        parts.push([r.text + ' – ' + S.kanoDysfunctional, label(S.kanoScale, v.d)]);\n        if (q.importance) parts.push([r.text + ' – ' + S.kanoImportance, label(S.kanoImportanceScale, v.w)]);\n      });\n      return parts;\n    }\n    return [['', a]];\n  }\n\n  function csv(answers) {\n    const a = answers || {};\n    const rows = [[S.csvNumber, S.csvSection, S.csvQuestion, S.csvItem, S.csvAnswer]];\n    order.filter((q) => q.type !== 'info' && isVisible(q, a)).forEach((q, i) => {\n      csvParts(q, a[q.id]).forEach((part) => rows.push([i + 1, sectionOf[q.id].title, q.text].concat(part)));\n    });\n    return 'sep=;\\n' + rows.map((row) => row.map(csvCell).join(';')).join('\\n') + '\\n';\n  }\n\n  const logic = { isVisible, isAnswered, missing, visibleAnswers, csv };\n  if (o.logicOnly) return logic;\n\n  // ─── Page ───────────────────────────────────────────────────\n\n  const doc = o.root && o.root.ownerDocument ? o.root.ownerDocument : document;\n  const root = o.root || doc.body;\n  const now = o.now || (() => new Date());\n  const ask = o.confirm || ((message) => window.confirm(message));\n  const storage = 'storage' in o ? o.storage : (() => {\n    try { return window.localStorage; } catch (_e) { return null; }\n  })();\n  const download = o.download || ((name, text, type) => {\n    const url = URL.createObjectURL(new Blob([text], { type }));\n    const a = doc.createElement('a');\n    a.href = url;\n    a.download = name;\n    doc.body.appendChild(a);\n    a.click();\n    a.remove();\n    setTimeout(() => URL.revokeObjectURL(url), 1000);\n  });\n\n  const fmt = (s, vars) => String(s || '').replace(/\\{(\\w+)\\}/g, (m, k) => (k in vars ? String(vars[k]) : m));\n  const pad = (v) => String(v).padStart(2, '0');\n\n  function el(tag, cls, text) {\n    const n = doc.createElement(tag);\n    if (cls) n.className = cls;\n    if (text != null && text !== '') n.textContent = String(text);\n    return n;\n  }\n\n  function store(fn) {\n    try { return storage ? fn(storage) : null; } catch (_e) { return null; }\n  }\n\n  // Each builder returns { node, read, write }; read() is null when nothing is entered.\n\n  function choiceField(q) {\n    const multi = q.type === 'multi';\n    const box = el('div', 'sv-options');\n    const inputs = [];\n    const name = 'q-' + q.id;\n    let group = null;\n    function option(value, labelText, extra) {\n      const label = el('label', 'sv-option');\n      const input = el('input');\n      input.type = multi ? 'checkbox' : 'radio';\n      input.name = name;\n      input.value = value;\n      label.appendChild(input);\n      label.appendChild(el('span', '', labelText));\n      if (extra) label.appendChild(extra);\n      box.appendChild(label);\n      inputs.push(input);\n      return input;\n    }\n    (q.options || []).forEach((opt) => {\n      if (multi && opt.group && opt.group !== group) box.appendChild(el('div', 'sv-group', opt.group));\n      group = opt.group || null;\n      option(opt.id, opt.text);\n    });\n    let otherText = null;\n    if (q.other) {\n      otherText = el('input', 'sv-other');\n      otherText.type = 'text';\n      otherText.setAttribute('aria-label', S.other || '');\n      const otherInput = option('__other', S.other, otherText);\n      otherText.addEventListener('input', () => { if (otherText.value.trim()) otherInput.checked = true; });\n    }\n    return {\n      node: box,\n      read() {\n        const checked = inputs.filter((i) => i.checked).map((i) => i.value);\n        const other = otherText && checked.indexOf('__other') >= 0 && otherText.value.trim()\n          ? otherText.value.trim() : null;\n        const ids = checked.filter((v) => v !== '__other');\n        if (!multi) return ids.length ? ids[0] : (other ? { other } : null);\n        return ids.length || other ? { ids, other } : null;\n      },\n      write(a) {\n        const ids = a == null ? [] : typeof a === 'string' ? [a] : Array.isArray(a.ids) ? a.ids : [];\n        const other = a && typeof a === 'object' && typeof a.other === 'string' ? a.other : '';\n        inputs.forEach((i) => { i.checked = i.value === '__other' ? Boolean(other) : ids.indexOf(i.value) >= 0; });\n        if (otherText) otherText.value = other;\n      },\n    };\n  }\n\n  function ratingField(q) {\n    const values = [1, 2, 3, 4, 5].concat(q.noAnswer ? ['na'] : []);\n    const table = el('table', 'sv-table');\n    const thead = el('thead');\n    const head = el('tr');\n    head.appendChild(el('th', 'sv-table__row'));\n    values.forEach((v) => head.appendChild(el('th', '', v === 'na' ? S.noAnswer : String(v))));\n    thead.appendChild(head);\n    table.appendChild(thead);\n    const tbody = el('tbody');\n    const cells = {};\n    (q.rows || []).forEach((row) => {\n      const tr = el('tr');\n      tr.setAttribute('data-row-id', row.id);\n      tr.appendChild(el('th', 'sv-table__row', row.text));\n      cells[row.id] = values.map((v) => {\n        const td = el('td');\n        const input = el('input');\n        input.type = 'radio';\n        input.name = 'q-' + q.id + '-' + row.id;\n        input.value = String(v);\n        input.setAttribute('aria-label', row.text + ': ' + (v === 'na' ? S.noAnswer : v));\n        td.appendChild(input);\n        tr.appendChild(td);\n        return input;\n      });\n      tbody.appendChild(tr);\n    });\n    table.appendChild(tbody);\n    const node = el('div');\n    if (S.ratingLegend) node.appendChild(el('p', 'sv-legend', S.ratingLegend));\n    node.appendChild(table);\n    return {\n      node,\n      read() {\n        const out = {};\n        let any = false;\n        Object.keys(cells).forEach((rowId) => {\n          const hit = cells[rowId].find((i) => i.checked);\n          if (hit) { out[rowId] = hit.value === 'na' ? 'na' : Number(hit.value); any = true; }\n        });\n        return any ? out : null;\n      },\n      write(a) {\n        Object.keys(cells).forEach((rowId) => {\n          const v = a && a[rowId] != null ? String(a[rowId]) : null;\n          cells[rowId].forEach((i) => { i.checked = i.value === v; });\n        });\n      },\n    };\n  }\n\n  function scaleSelect(labels, cls, aria) {\n    const s = el('select', cls);\n    s.setAttribute('aria-label', aria);\n    const empty = el('option', '', S.kanoEmpty || '-');\n    empty.value = '';\n    s.appendChild(empty);\n    labels.forEach((text, i) => {\n      const op = el('option', '', text);\n      op.value = String(i + 1);\n      s.appendChild(op);\n    });\n    return s;\n  }\n\n  function kanoField(q) {\n    const scale = Array.isArray(S.kanoScale) ? S.kanoScale : ['1', '2', '3', '4', '5'];\n    const importance = Array.isArray(S.kanoImportanceScale)\n      ? S.kanoImportanceScale : ['1', '2', '3', '4', '5', '6', '7', '8', '9'];\n    const table = el('table', 'sv-table sv-table--kano');\n    const thead = el('thead');\n    const head = el('tr');\n    [S.kanoItem, S.kanoFunctional, S.kanoDysfunctional].concat(q.importance ? [S.kanoImportance] : [])\n      .forEach((t, i) => head.appendChild(el('th', i === 0 ? 'sv-table__row' : '', t)));\n    thead.appendChild(head);\n    table.appendChild(thead);\n    const tbody = el('tbody');\n    const rows = {};\n    (q.rows || []).forEach((row) => {\n      const tr = el('tr');\n      tr.setAttribute('data-row-id', row.id);\n      tr.appendChild(el('th', 'sv-table__row', row.text));\n      const cell = {\n        f: scaleSelect(scale, 'sv-kano-f', row.text + ': ' + (S.kanoFunctional || '')),\n        d: scaleSelect(scale, 'sv-kano-d', row.text + ': ' + (S.kanoDysfunctional || '')),\n        w: q.importance ? scaleSelect(importance, 'sv-kano-w', row.text + ': ' + (S.kanoImportance || '')) : null,\n      };\n      [cell.f, cell.d, cell.w].filter(Boolean).forEach((s) => {\n        const td = el('td');\n        td.appendChild(s);\n        tr.appendChild(td);\n      });\n      rows[row.id] = cell;\n      tbody.appendChild(tr);\n    });\n    table.appendChild(tbody);\n    const num = (s) => (s && s.value ? Number(s.value) : null);\n    return {\n      node: table,\n      read() {\n        const out = {};\n        let any = false;\n        Object.keys(rows).forEach((rowId) => {\n          const c = rows[rowId];\n          const v = { f: num(c.f), d: num(c.d), w: num(c.w) };\n          if (v.f != null || v.d != null || v.w != null) { out[rowId] = v; any = true; }\n        });\n        return any ? out : null;\n      },\n      write(a) {\n        Object.keys(rows).forEach((rowId) => {\n          const v = a && a[rowId] ? a[rowId] : {};\n          ['f', 'd', 'w'].forEach((k) => { if (rows[rowId][k]) rows[rowId][k].value = v[k] != null ? String(v[k]) : ''; });\n        });\n      },\n    };\n  }\n\n  function textField(q) {\n    const input = el(q.multiline ? 'textarea' : 'input', 'sv-text');\n    if (q.multiline) input.rows = 4; else input.type = 'text';\n    input.setAttribute('aria-label', q.text || '');\n    return {\n      node: input,\n      read: () => (input.value.trim() ? input.value.trim() : null),\n      write(a) { input.value = typeof a === 'string' ? a : ''; },\n    };\n  }\n\n  root.textContent = '';\n  const page = el('main', 'sv');\n  const head = el('header', 'sv-head');\n  head.appendChild(el('h1', 'sv-title', def.title || S.untitled));\n  if (def.intro) head.appendChild(el('p', 'sv-intro', def.intro));\n  if (def.anonymous) head.appendChild(el('p', 'sv-anonymous', S.anonymousNote));\n  if (def.contact) head.appendChild(el('p', 'sv-contact', fmt(S.contact, { contact: def.contact })));\n  page.appendChild(head);\n\n  const progress = el('div', 'sv-progress');\n  const bar = el('div', 'sv-progress__bar');\n  const fill = el('div', 'sv-progress__fill');\n  const progressText = el('span', 'sv-progress__text');\n  bar.appendChild(fill);\n  progress.appendChild(bar);\n  progress.appendChild(progressText);\n  page.appendChild(progress);\n\n  // Shown when the restored draft was saved under another survey version.\n  const notice = el('p', 'sv-notice', S.draftOutdated);\n  notice.hidden = true;\n  page.appendChild(notice);\n\n  const fields = {};\n  const boxes = {};\n  const sectionNodes = [];\n  sections.forEach((sec) => {\n    const sn = el('section', 'sv-section');\n    sn.setAttribute('data-section-id', sec.id);\n    if (sec.title) sn.appendChild(el('h2', 'sv-section__title', sec.title));\n    if (sec.hint) sn.appendChild(el('p', 'sv-section__hint', sec.hint));\n    (sec.questions || []).forEach((q) => {\n      const box = el('div', 'sv-q sv-q--' + q.type);\n      box.setAttribute('data-question-id', q.id);\n      const qh = el('div', 'sv-q__head');\n      const numNode = el('span', 'sv-q__num');\n      qh.appendChild(numNode);\n      qh.appendChild(el('span', 'sv-q__text', q.text));\n      if (q.required && q.type !== 'info') {\n        const req = el('span', 'sv-q__req', '*');\n        req.title = S.required || '';\n        qh.appendChild(req);\n      }\n      box.appendChild(qh);\n      if (q.hint) box.appendChild(el('p', 'sv-q__hint', q.hint));\n      const field = q.type === 'single' || q.type === 'multi' ? choiceField(q)\n        : q.type === 'rating' ? ratingField(q)\n          : q.type === 'kano' ? kanoField(q)\n            : q.type === 'text' ? textField(q) : null;\n      if (field) {\n        box.appendChild(field.node);\n        fields[q.id] = field;\n      }\n      boxes[q.id] = { box, numNode };\n      sn.appendChild(box);\n    });\n    sectionNodes.push({ sec, node: sn });\n    page.appendChild(sn);\n  });\n\n  const actions = el('div', 'sv-actions');\n  const saveButton = el('button', 'sv-save', S.save);\n  saveButton.type = 'button';\n  const csvButton = el('button', 'sv-save-csv', S.saveCsv);\n  csvButton.type = 'button';\n  const resetButton = el('button', 'sv-reset', S.reset);\n  resetButton.type = 'button';\n  actions.appendChild(saveButton);\n  actions.appendChild(csvButton);\n  actions.appendChild(resetButton);\n  const message = el('p', 'sv-message');\n  message.setAttribute('role', 'status');\n  page.appendChild(actions);\n  page.appendChild(message);\n  root.appendChild(page);\n\n  const draftKey = 'dmike-survey:' + def.id + ':' + (o.recipientId || 'general');\n\n  function readAll() {\n    const out = {};\n    Object.keys(fields).forEach((id) => {\n      const v = fields[id].read();\n      if (v != null) out[id] = v;\n    });\n    return out;\n  }\n\n  function refresh() {\n    const answers = readAll();\n    sectionNodes.forEach((s) => { s.node.hidden = !isVisible(s.sec, answers); });\n    let n = 0;\n    let total = 0;\n    let done = 0;\n    order.forEach((q) => {\n      const visible = isVisible(q, answers);\n      const b = boxes[q.id];\n      b.box.hidden = !visible;\n      if (visible && q.type !== 'info') n += 1;\n      b.numNode.textContent = visible && q.type !== 'info' ? n + '.' : '';\n      if (visible && q.required && q.type !== 'info') {\n        total += 1;\n        if (isAnswered(q, answers[q.id])) {\n          done += 1;\n          b.box.classList.remove('sv-q--missing');\n        }\n      }\n    });\n    fill.style.width = total ? Math.round((done / total) * 100) + '%' : '100%';\n    progressText.textContent = fmt(S.progress, { answered: done, total });\n    store((s) => s.setItem(draftKey, JSON.stringify({ version: def.version, answers })));\n    return answers;\n  }\n\n  function responseId() {\n    try {\n      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();\n    } catch (_e) { /* insecure context: fall through */ }\n    let hex = '';\n    for (let i = 0; i < 16; i += 1) hex += Math.floor(Math.random() * 16).toString(16);\n    return Date.now().toString(36) + '-' + hex;\n  }\n\n  // The answers if no required one is missing; otherwise marks the open questions and returns null.\n  function checkedAnswers() {\n    const answers = refresh();\n    const miss = missing(answers);\n    order.forEach((q) => boxes[q.id].box.classList.toggle('sv-q--missing', miss.indexOf(q.id) >= 0));\n    if (miss.length) {\n      const first = boxes[miss[0]].box;\n      if (typeof first.scrollIntoView === 'function') first.scrollIntoView({ block: 'center' });\n      message.textContent = fmt(miss.length === 1 ? S.missingOne : S.missingOther, { count: miss.length });\n      message.className = 'sv-message sv-message--error';\n      return null;\n    }\n    return answers;\n  }\n\n  function saveFile(t, extension, text, type, done) {\n    const title = String(def.title || '').replace(/[^\\p{L}\\p{N}_-]+/gu, '_').replace(/^_+|_+$/g, '').slice(0, 60);\n    const stamp = '' + t.getFullYear() + pad(t.getMonth() + 1) + pad(t.getDate()) + '_' + pad(t.getHours()) + pad(t.getMinutes());\n    const name = [S.fileAnswers, title, stamp].filter(Boolean).join('_') + extension;\n    download(name, text, type);\n    message.textContent = fmt(done, { file: name });\n    message.className = 'sv-message sv-message--ok';\n  }\n\n  saveButton.addEventListener('click', () => {\n    const answers = checkedAnswers();\n    if (!answers) return;\n    const t = now();\n    const response = {\n      format: 'dmike-survey-response',\n      formatVersion: 1,\n      surveyId: def.id,\n      surveyVersion: def.version,\n      recipientId: o.recipientId || null,\n      responseId: responseId(),\n      submittedAt: t.toISOString(),\n      answers: visibleAnswers(answers),\n    };\n    saveFile(t, '.json', JSON.stringify(response, null, 2), 'application/json', S.saved);\n  });\n\n  csvButton.addEventListener('click', () => {\n    const answers = checkedAnswers();\n    if (answers) saveFile(now(), '.csv', '\\uFEFF' + csv(answers), 'text/csv;charset=utf-8', S.savedCsv);\n  });\n\n  resetButton.addEventListener('click', () => {\n    if (!ask(S.resetConfirm)) return;\n    Object.keys(fields).forEach((id) => fields[id].write(null));\n    order.forEach((q) => boxes[q.id].box.classList.remove('sv-q--missing'));\n    message.textContent = '';\n    message.className = 'sv-message';\n    notice.hidden = true;\n    refresh();\n    store((s) => s.removeItem(draftKey));\n  });\n\n  page.addEventListener('change', refresh);\n  page.addEventListener('input', refresh);\n\n  const draft = store((s) => s.getItem(draftKey));\n  if (draft) {\n    try {\n      const saved = JSON.parse(draft);\n      if (saved && saved.answers && typeof saved.answers === 'object') {\n        Object.keys(fields).forEach((id) => fields[id].write(saved.answers[id]));\n        notice.hidden = saved.version === def.version || Object.keys(saved.answers).length === 0;\n      }\n    } catch (_e) { /* broken draft: start empty */ }\n  }\n  refresh();\n  return logic;\n})(read('survey-def'), read('survey-strings'), {\n    recipientId: read('survey-meta').recipientId,\n    root: document.getElementById('survey'),\n  });\n})();\n</script>\n</body>\n</html>\n",
+ "answerFile": "{\n  \"format\": \"dmike-survey-response\",\n  \"formatVersion\": 1,\n  \"surveyId\": \"sv-214\",\n  \"surveyVersion\": 1,\n  \"recipientId\": null,\n  \"responseId\": \"resp-2\",\n  \"submittedAt\": \"2026-12-20T10:00:00.000Z\",\n  \"answers\": {\n    \"168aa2cd-c17c-4bd9-9129-87a46a0932ef\": \"e28c82ee-2e0f-407c-9208-c3523a85b405\",\n    \"a7bb2de5-8fca-4597-9b14-5a7b8c7f9983\": {\n      \"1fe6c96c-9898-43c4-8b64-b375adeeb474\": 2\n    }\n  }\n}"
+}

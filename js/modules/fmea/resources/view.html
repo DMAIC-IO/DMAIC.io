@@ -60,25 +60,49 @@
           </div>
         </template>
 
-        <h3 x-text="t('apMatrixTitle')"></h3>
-        <div x-table-export="apMatrixTableExport">
-          <table class="dmike-table dmike-table--head-mono fmea__ap-matrix" data-ref="ap-matrix">
-            <thead><tr>
-              <th><span data-help-key="modules.fmea.fields.risks.sev.help" x-text="t('abbrS')"></span></th><th><span data-help-key="modules.fmea.fields.risks.occ.help" x-text="t('abbrO')"></span></th>
-              <template x-for="d in apDHeads" :key="d.key"><th><span data-help-key="modules.fmea.fields.risks.det.help" x-text="d.text"></span></th></template>
-            </tr></thead>
-            <tbody>
-              <template x-for="row in apMatrixRows" :key="row.key">
-                <tr>
-                  <td x-text="row.s"></td>
-                  <td x-text="row.o"></td>
-                  <template x-for="cell in row.cells" :key="cell.key">
-                    <td class="fmea__ap-cell" :class="cell.cls" x-text="cell.ap"></td>
-                  </template>
-                </tr>
-              </template>
-            </tbody>
-          </table>
+        <div x-show="!isMsr">
+          <h3 x-text="t('apMatrixTitle')"></h3>
+          <div x-table-export="apMatrixTableExport">
+            <table class="dmike-table dmike-table--head-mono fmea__ap-matrix" data-ref="ap-matrix">
+              <thead><tr>
+                <th><span data-help-key="modules.fmea.fields.risks.sev.help" x-text="t('abbrS')"></span></th><th><span data-help-key="modules.fmea.fields.risks.occ.help" x-text="t('abbrO')"></span></th>
+                <template x-for="d in apDHeads" :key="d.key"><th><span data-help-key="modules.fmea.fields.risks.det.help" x-text="d.text"></span></th></template>
+              </tr></thead>
+              <tbody>
+                <template x-for="row in apMatrixRows" :key="row.key">
+                  <tr>
+                    <td x-text="row.s"></td>
+                    <td x-text="row.o"></td>
+                    <template x-for="cell in row.cells" :key="cell.key">
+                      <td class="fmea__ap-cell" :class="cell.cls" x-text="cell.ap"></td>
+                    </template>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div x-show="isMsr">
+          <h3 x-text="t('msrMatrixTitle')"></h3>
+          <div x-table-export="msrMatrixTableExport">
+            <table class="dmike-table dmike-table--head-mono fmea__ap-matrix" data-ref="msr-matrix">
+              <thead><tr>
+                <th><span data-help-key="modules.fmea.fields.risks.sev.help" x-text="t('abbrS')"></span></th><th><span data-help-key="modules.fmea.fields.risks.freq.help" x-text="t('abbrF')"></span></th>
+                <template x-for="h in msrMatrixHeads" :key="h.key"><th><span data-help-key="modules.fmea.fields.risks.mon.help" x-text="h.text"></span></th></template>
+              </tr></thead>
+              <tbody>
+                <template x-for="row in msrMatrixRows" :key="row.key">
+                  <tr>
+                    <td x-text="row.s"></td>
+                    <td x-text="row.f"></td>
+                    <template x-for="cell in row.cells" :key="cell.key">
+                      <td class="fmea__ap-cell" :class="cell.cls" x-text="cell.text"></td>
+                    </template>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
         </div>
         <p class="fmea__ap-source" data-ref="ap-source" x-text="t('apSourceNote')"></p>
       </div>
@@ -98,6 +122,7 @@
         <div class="btn-group context-help-anchor--overlay" role="radiogroup" :aria-label="t('fmeaTypeLabel')" data-help-key="modules.fmea.fields.fmeaType.help" x-set="model.fmeaType">
           <button type="button" role="radio" class="btn--segment" data-help-key="" data-fmea-type="process" value="process" :class="typeClass('process')" x-text="t('fmeaTypeProcess')"></button>
           <button type="button" role="radio" class="btn--segment" data-help-key="" data-fmea-type="design" value="design" :class="typeClass('design')" x-text="t('fmeaTypeDesign')"></button>
+          <button type="button" role="radio" class="btn--segment" data-help-key="" data-fmea-type="msr" value="msr" :class="typeClass('msr')" x-text="t('fmeaTypeMsr')"></button>
         </div>
       </div>
     </div>
@@ -146,6 +171,101 @@
       </div>
     </div>
 
+    <!-- Structure and functions (optional steps before the failure analysis) -->
+    <div class="fmea__structure" data-ref="structure" x-show="state.structureVisible">
+      <h3 data-help-key="modules.fmea.fields.structureTable.help" x-text="t('structureTitle')"></h3>
+      <p class="fmea__structure-empty" data-ref="structure-empty" x-show="!hasElements" x-text="t('structureEmpty')"></p>
+      <div x-table-export="structureTableExport" x-show="hasElements">
+        <table class="dmike-table fmea__structure-table" data-reorder-group="elements" :style="dropStyle">
+          <thead><tr>
+            <th><span data-help-key="modules.fmea.fields.elements.help" x-text="t('colElementFunction')"></span></th>
+            <th><span data-help-key="modules.fmea.fields.elements.functions.requirement.help" x-text="t('colRequirement')"></span></th>
+            <th class="fmea__col--count"><span data-help-key="modules.fmea.fields.functionCoverage.help" x-text="t('colRiskCount')"></span></th>
+            <th class="fmea__col--tools" data-help-key=""></th>
+          </tr></thead>
+          <template x-for="(row, ei) in structure" :key="row.element.id">
+            <tbody :data-element-id="row.element.id" :data-id="row.element.id" :data-reorder-index="ei" :class="dragClass(row)" :data-level="row.level" :style="levelStyle(row)">
+              <tr class="fmea__element-row">
+                <td colspan="2" class="fmea__element-cell"><div class="fmea__element-name"><button type="button" class="dmike-table__grip fmea__element-grip" data-help-key="" :title="t('moveElement')" :aria-label="t('moveElement')"></button><input class="field field--sm" name="elementName" :placeholder="t('elementPlaceholder')" :aria-label="t('element')" data-help-key="modules.fmea.fields.elements.name.help" x-model="row.element.name"></div></td>
+                <!-- Empty: a name field up to here would put its help mark below the one of the heading. -->
+                <td class="fmea__col--count"></td>
+                <td class="fmea__structure-tools">
+                  <button type="button" class="btn btn--icon-sm" data-action="add-function" data-help-key="" :title="t('addFunction')" :aria-label="t('addFunction')" x-command="addFunction" :data-arg-element-id="row.element.id"><span class="icon icon--sm" data-icon="action.add" aria-hidden="true"></span></button>
+                  <button type="button" class="btn btn--icon-sm" data-action="add-sub-element" data-help-key="" :title="t('addSubElement')" :aria-label="t('addSubElement')" x-command="addElement" :data-arg-parent-id="row.element.id"><span class="icon icon--sm" data-icon="action.branch" aria-hidden="true"></span></button>
+                  <button type="button" class="btn btn--icon-sm" data-action="move-up" data-help-key="" :title="t('moveUp')" :aria-label="t('moveUp')" :disabled="row.isFirst" x-command="moveElement" :data-arg-element-id="row.element.id" data-arg-direction="up"><span class="icon icon--sm" data-icon="nav.arrow-up" aria-hidden="true"></span></button>
+                  <button type="button" class="btn btn--icon-sm" data-action="move-down" data-help-key="" :title="t('moveDown')" :aria-label="t('moveDown')" :disabled="row.isLast" x-command="moveElement" :data-arg-element-id="row.element.id" data-arg-direction="down"><span class="icon icon--sm" data-icon="nav.arrow-down" aria-hidden="true"></span></button>
+                  <button type="button" class="btn btn--icon-sm btn--danger" data-action="del-element" data-help-key="" :title="t('common.delete')" :aria-label="t('common.delete')" x-command="removeElement" :data-arg-element-id="row.element.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
+                </td>
+              </tr>
+              <template x-for="fn in row.element.functions" :key="fn.id">
+                <tr class="fmea__function-row" :data-function-id="fn.id">
+                  <td class="fmea__function-cell"><textarea class="field field--sm" rows="1" name="functionText" :placeholder="t('functionPlaceholder')" :aria-label="t('elementFunction')" data-help-key="modules.fmea.fields.elements.functions.text.help" x-model="fn.text"></textarea></td>
+                  <td><textarea class="field field--sm" rows="1" name="functionRequirement" :placeholder="t('requirementPlaceholder')" :aria-label="t('requirement')" data-help-key="" x-model="fn.requirement"></textarea></td>
+                  <td class="fmea__col--count"><span class="fmea__risk-count" data-risk-count :class="riskCountClass(fn.id)" :title="riskCountTitle(fn.id)" x-text="riskCount(fn.id)"></span></td>
+                  <td class="fmea__structure-tools">
+                    <button type="button" class="btn btn--icon-sm" data-action="add-risk-for" data-help-key="" :title="t('addRiskForFunction')" :aria-label="t('addRiskForFunction')" @click="addRiskFor(fn.id)"><span class="icon icon--sm" data-icon="action.add" aria-hidden="true"></span></button>
+                    <button type="button" class="btn btn--icon-sm btn--danger" data-action="del-function" data-help-key="" :title="t('common.delete')" :aria-label="t('common.delete')" x-command="removeFunction" :data-arg-function-id="fn.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </template>
+        </table>
+      </div>
+      <div class="fmea__structure-add" x-async-task="importProcessSteps">
+        <button type="button" class="btn btn--secondary btn--sm fmea__add-element-btn" data-action="add-element" data-help-key="modules.fmea.actions.addElement.help" x-command="addElement">
+          <span class="icon icon--sm icon--text" data-icon="action.add" aria-hidden="true"></span>
+          <span x-text="t('addElement')"></span>
+        </button>
+        <details class="fmea__step-sources" data-ref="step-sources" @toggle="reloadStepSources()">
+          <summary class="context-help-anchor--overlay" data-help-key="modules.fmea.actions.importProcessSteps.help" x-text="t('importSteps')"></summary>
+          <ul class="fmea__step-source-list" x-show="hasStepSources">
+            <template x-for="s in stepSourceOptions" :key="s.instanceId">
+              <li><button type="button" class="btn btn--secondary btn--sm" data-action="import-steps" data-help-key="modules.fmea.actions.importProcessSteps.help" :data-source-id="s.instanceId" :data-arg-instance-id="s.instanceId" x-async-task-start x-text="s.label"></button></li>
+            </template>
+          </ul>
+          <p class="fmea__structure-empty" data-ref="no-step-sources" x-show="!hasStepSources" x-text="t('importStepsNoSource')"></p>
+        </details>
+        <button type="button" class="btn btn--secondary btn--sm" data-action="cancel-import-steps" data-help-key="modules.fmea.actions.importProcessSteps.cancel.help" x-async-task-cancel x-text="t('common.cancel')"></button>
+      </div>
+    </div>
+
+    <!-- Risk list: RPN and AP of all risks before and after the actions -->
+    <div class="fmea__risk-table-box" data-ref="risk-table" x-show="state.riskTableVisible">
+      <h3 data-help-key="modules.fmea.fields.riskTable.help" x-text="t('riskTableTitle')"></h3>
+      <p class="fmea__structure-empty" data-ref="risk-table-empty" x-show="!hasRisks" x-text="t('riskTableEmpty')"></p>
+      <div x-table-export="riskTableExport" x-show="hasRisks">
+        <table class="dmike-table fmea__risk-table">
+          <thead><tr>
+            <th><span data-help-key="modules.fmea.fields.riskTable.number.help" x-text="t('riskNumber')"></span></th>
+            <th><span data-help-key="modules.fmea.fields.risks.step.help" x-text="t('step')"></span></th>
+            <th><span data-help-key="modules.fmea.fields.risks.failureMode.help" x-text="t('failureMode')"></span></th>
+            <th><span data-help-key="modules.fmea.fields.risks.effect.help" x-text="t('effect')"></span></th>
+            <th><span data-help-key="modules.fmea.fields.risks.cause.help" x-text="t('cause')"></span></th>
+            <th class="fmea__col--rating" x-show="!isMsr"><span data-help-key="modules.fmea.fields.riskTable.rpnBefore.help" x-text="t('rpnBefore')"></span></th>
+            <th class="fmea__col--rating"><span data-help-key="modules.fmea.fields.riskTable.apBefore.help" x-text="t('apBefore')"></span></th>
+            <th class="fmea__col--rating" x-show="!isMsr"><span data-help-key="modules.fmea.fields.riskTable.rpnAfter.help" x-text="t('rpnAfter')"></span></th>
+            <th class="fmea__col--rating"><span data-help-key="modules.fmea.fields.riskTable.apAfter.help" x-text="t('apAfter')"></span></th>
+          </tr></thead>
+          <tbody>
+            <template x-for="row in riskTableRows" :key="row.id">
+              <tr :data-risk-row="row.id">
+                <td x-text="row.number"></td>
+                <td x-text="row.step"></td>
+                <td x-text="row.failureMode"></td>
+                <td x-text="row.effect"></td>
+                <td x-text="row.cause"></td>
+                <td class="fmea__col--rating" x-show="!isMsr" x-text="row.rpnBefore"></td>
+                <td class="fmea__col--rating" :class="row.apBefore.cls" x-text="row.apBefore.text"></td>
+                <td class="fmea__col--rating" x-show="!isMsr" x-text="row.rpnAfter"></td>
+                <td class="fmea__col--rating" :class="row.apAfter.cls" x-text="row.apAfter.text"></td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- Risiken -->
     <div class="fmea__risk-list" data-ref="risk-list">
       <template x-for="(risk, ri) in model.risks" :key="risk.id">
@@ -168,13 +288,23 @@
             </div>
             <div class="fmea__rpn-header-group" data-help-key="modules.fmea.fields.riskRatings.help">
               <span class="fmea__rpn-badge" :class="badgeClass(risk)" data-rpn-badge x-text="badgeText(risk)"></span>
-              <span class="fmea__secondary-rpn" data-secondary-rpn x-show="isAp" x-text="riskRpnText(risk)"></span>
+              <span class="fmea__secondary-rpn" data-secondary-rpn x-show="showSecondaryRpn" x-text="riskRpnText(risk)"></span>
               <span class="fmea__rpn-arrow-sep icon icon--sm" data-icon="nav.arrow-right" aria-hidden="true"></span>
               <span class="fmea__rpn-badge fmea__rpn-badge--sm" :class="projBadgeClass(risk)" data-proj-rpn-badge x-text="projBadgeText(risk)"></span>
             </div>
             <button type="button" class="fmea__risk-delete" data-action="del-risk" :data-risk-id="risk.id" :title="t('common.delete')" :aria-label="t('common.delete')" data-help-key="" x-command="removeRisk" :data-arg-id="risk.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
           </div>
           <div class="fmea__risk-body">
+            <div class="field-group fmea__function-link" x-show="hasFunctions">
+              <label :for="riskFieldId(risk, 'functionId')" data-help-key="modules.fmea.fields.risks.functionId.help" x-text="t('elementFunction')"></label>
+              <select class="field" name="functionId" :id="riskFieldId(risk, 'functionId')" @change="functionChosen(risk, $event)">
+                <option value="" :selected="isFunctionOf(risk, '')" x-text="t('noFunction')"></option>
+                <template x-for="o in functionOptions" :key="o.id">
+                  <option :value="o.id" :selected="isFunctionOf(risk, o.id)" x-text="o.label"></option>
+                </template>
+              </select>
+              <span class="field-hint" data-requirement x-show="requirementOf(risk)" x-text="requirementOf(risk)"></span>
+            </div>
             <div class="field-grid field-grid--3">
               <div class="field-group">
                 <label :for="riskFieldId(risk, 'failureMode')" data-help-key="modules.fmea.fields.risks.failureMode.help" x-text="t('failureMode')"></label>
@@ -183,20 +313,48 @@
               <div class="field-group">
                 <label :for="riskFieldId(risk, 'effect')" data-help-key="modules.fmea.fields.risks.effect.help" x-text="t('effect')"></label>
                 <textarea class="field" name="effect" :id="riskFieldId(risk, 'effect')" :placeholder="t('effectPlaceholder')" x-model="risk.effect"></textarea>
+                <div class="field-group fmea__net-link" x-show="hasNetOptions(risk, 'effectFunctionId')">
+                  <label :for="riskFieldId(risk, 'effectFunctionId')" data-help-key="modules.fmea.fields.risks.effectFunctionId.help" x-text="t('functionAbove')"></label>
+                  <select class="field field--sm" name="effectFunctionId" :id="riskFieldId(risk, 'effectFunctionId')" @change="netLinkChosen(risk, 'effectFunctionId', $event)">
+                    <option value="" :selected="isNetLink(risk, 'effectFunctionId', '')" x-text="t('noFunction')"></option>
+                    <template x-for="o in netOptions(risk, 'effectFunctionId')" :key="o.id">
+                      <option :value="o.id" :selected="isNetLink(risk, 'effectFunctionId', o.id)" x-text="o.label"></option>
+                    </template>
+                  </select>
+                  <span class="field-hint" data-net-misfit x-show="netMisfit(risk, 'effectFunctionId')" x-text="t('functionAboveMisfit')"></span>
+                </div>
               </div>
               <div class="field-group">
                 <label :for="riskFieldId(risk, 'cause')" data-help-key="modules.fmea.fields.risks.cause.help" x-text="t('cause')"></label>
                 <textarea class="field" name="cause" :id="riskFieldId(risk, 'cause')" :placeholder="t('causePlaceholder')" x-model="risk.cause"></textarea>
+                <div class="field-group fmea__net-link" x-show="hasNetOptions(risk, 'causeFunctionId')">
+                  <label :for="riskFieldId(risk, 'causeFunctionId')" data-help-key="modules.fmea.fields.risks.causeFunctionId.help" x-text="t('functionBelow')"></label>
+                  <select class="field field--sm" name="causeFunctionId" :id="riskFieldId(risk, 'causeFunctionId')" @change="netLinkChosen(risk, 'causeFunctionId', $event)">
+                    <option value="" :selected="isNetLink(risk, 'causeFunctionId', '')" x-text="t('noFunction')"></option>
+                    <template x-for="o in netOptions(risk, 'causeFunctionId')" :key="o.id">
+                      <option :value="o.id" :selected="isNetLink(risk, 'causeFunctionId', o.id)" x-text="o.label"></option>
+                    </template>
+                  </select>
+                  <span class="field-hint" data-net-misfit x-show="netMisfit(risk, 'causeFunctionId')" x-text="t('functionBelowMisfit')"></span>
+                </div>
               </div>
             </div>
-            <div class="field-grid field-grid--3">
+            <div class="field-grid field-grid--3" :class="controlsGridClass">
               <div class="field-group">
                 <label :for="riskFieldId(risk, 'prevention')" data-help-key="modules.fmea.fields.risks.prevention.help" x-text="t('preventionControl')"></label>
                 <textarea class="field" name="prevention" :id="riskFieldId(risk, 'prevention')" :placeholder="t('preventionPlaceholder')" x-model="risk.prevention"></textarea>
               </div>
-              <div class="field-group">
+              <div class="field-group" x-show="!isMsr">
                 <label :for="riskFieldId(risk, 'control')" data-help-key="modules.fmea.fields.risks.control.help" x-text="t('currentControls')"></label>
                 <textarea class="field" name="control" :id="riskFieldId(risk, 'control')" :placeholder="t('controlPlaceholder')" x-model="risk.control"></textarea>
+              </div>
+              <div class="field-group" x-show="isMsr">
+                <label :for="riskFieldId(risk, 'monitoring')" data-help-key="modules.fmea.fields.risks.monitoring.help" x-text="t('monitoring')"></label>
+                <textarea class="field" name="monitoring" :id="riskFieldId(risk, 'monitoring')" :placeholder="t('monitoringPlaceholder')" x-model="risk.monitoring"></textarea>
+              </div>
+              <div class="field-group" x-show="isMsr">
+                <label :for="riskFieldId(risk, 'systemResponse')" data-help-key="modules.fmea.fields.risks.systemResponse.help" x-text="t('systemResponse')"></label>
+                <textarea class="field" name="systemResponse" :id="riskFieldId(risk, 'systemResponse')" :placeholder="t('systemResponsePlaceholder')" x-model="risk.systemResponse"></textarea>
               </div>
               <div class="field-group">
                 <label class="fmea__rating-label" x-text="t('rating')"></label>
@@ -216,7 +374,7 @@
                       <option value="10" :title="sevTitle(10)">10</option>
                     </select>
                   </div>
-                  <div class="fmea__sod-group"><label :title="t('tipO')" :for="sodId(risk, 'occ')" data-help-key="modules.fmea.fields.risks.occ.help" x-text="t('abbrO')"></label>
+                  <div class="fmea__sod-group" x-show="!isMsr"><label :title="t('tipO')" :for="sodId(risk, 'occ')" data-help-key="modules.fmea.fields.risks.occ.help" x-text="t('abbrO')"></label>
                     <select class="field" name="occ" :id="sodId(risk, 'occ')" data-help-key="" x-field="risk.occ">
                       <option value="">—</option>
                       <option value="1" :title="occTitle(1)">1</option>
@@ -231,7 +389,7 @@
                       <option value="10" :title="occTitle(10)">10</option>
                     </select>
                   </div>
-                  <div class="fmea__sod-group"><label :title="t('tipD')" :for="sodId(risk, 'det')" data-help-key="modules.fmea.fields.risks.det.help" x-text="t('abbrD')"></label>
+                  <div class="fmea__sod-group" x-show="!isMsr"><label :title="t('tipD')" :for="sodId(risk, 'det')" data-help-key="modules.fmea.fields.risks.det.help" x-text="t('abbrD')"></label>
                     <select class="field" name="det" :id="sodId(risk, 'det')" data-help-key="" x-field="risk.det">
                       <option value="">—</option>
                       <option value="1" :title="detTitle(1)">1</option>
@@ -244,6 +402,36 @@
                       <option value="8" :title="detTitle(8)">8</option>
                       <option value="9" :title="detTitle(9)">9</option>
                       <option value="10" :title="detTitle(10)">10</option>
+                    </select>
+                  </div>
+                  <div class="fmea__sod-group" x-show="isMsr"><label :title="t('tipF')" :for="sodId(risk, 'freq')" data-help-key="modules.fmea.fields.risks.freq.help" x-text="t('abbrF')"></label>
+                    <select class="field" name="freq" :id="sodId(risk, 'freq')" data-help-key="" x-field="risk.freq">
+                      <option value="">—</option>
+                      <option value="1" :title="freqTitle(1)">1</option>
+                      <option value="2" :title="freqTitle(2)">2</option>
+                      <option value="3" :title="freqTitle(3)">3</option>
+                      <option value="4" :title="freqTitle(4)">4</option>
+                      <option value="5" :title="freqTitle(5)">5</option>
+                      <option value="6" :title="freqTitle(6)">6</option>
+                      <option value="7" :title="freqTitle(7)">7</option>
+                      <option value="8" :title="freqTitle(8)">8</option>
+                      <option value="9" :title="freqTitle(9)">9</option>
+                      <option value="10" :title="freqTitle(10)">10</option>
+                    </select>
+                  </div>
+                  <div class="fmea__sod-group" x-show="isMsr"><label :title="t('tipM')" :for="sodId(risk, 'mon')" data-help-key="modules.fmea.fields.risks.mon.help" x-text="t('abbrM')"></label>
+                    <select class="field" name="mon" :id="sodId(risk, 'mon')" data-help-key="" x-field="risk.mon">
+                      <option value="">—</option>
+                      <option value="1" :title="monTitle(1)">1</option>
+                      <option value="2" :title="monTitle(2)">2</option>
+                      <option value="3" :title="monTitle(3)">3</option>
+                      <option value="4" :title="monTitle(4)">4</option>
+                      <option value="5" :title="monTitle(5)">5</option>
+                      <option value="6" :title="monTitle(6)">6</option>
+                      <option value="7" :title="monTitle(7)">7</option>
+                      <option value="8" :title="monTitle(8)">8</option>
+                      <option value="9" :title="monTitle(9)">9</option>
+                      <option value="10" :title="monTitle(10)">10</option>
                     </select>
                   </div>
                 </div>
@@ -263,9 +451,11 @@
                   <th><span data-help-key="modules.fmea.fields.risks.actions.text.help" x-text="t('action')"></span></th>
                   <th class="fmea__col--resp"><span data-help-key="modules.fmea.fields.risks.actions.resp.help" x-text="t('responsible')"></span></th>
                   <th class="fmea__col--date"><span data-help-key="modules.fmea.fields.risks.actions.date.help" x-text="t('dueDate')"></span></th>
-                  <th class="fmea__delta-cell fmea__col--delta"><span data-help-key="modules.fmea.fields.risks.actions.deltaS.help" x-text="t('abbrDeltaS')"></span></th>
-                  <th class="fmea__delta-cell fmea__col--delta"><span data-help-key="modules.fmea.fields.risks.actions.deltaO.help" x-text="t('abbrDeltaO')"></span></th>
-                  <th class="fmea__delta-cell fmea__col--delta"><span data-help-key="modules.fmea.fields.risks.actions.deltaD.help" x-text="t('abbrDeltaD')"></span></th>
+                  <th class="fmea__delta-cell fmea__col--delta" x-show="!isMsr"><span data-help-key="modules.fmea.fields.risks.actions.deltaS.help" x-text="t('abbrDeltaS')"></span></th>
+                  <th class="fmea__delta-cell fmea__col--delta" x-show="!isMsr"><span data-help-key="modules.fmea.fields.risks.actions.deltaO.help" x-text="t('abbrDeltaO')"></span></th>
+                  <th class="fmea__delta-cell fmea__col--delta" x-show="!isMsr"><span data-help-key="modules.fmea.fields.risks.actions.deltaD.help" x-text="t('abbrDeltaD')"></span></th>
+                  <th class="fmea__delta-cell fmea__col--delta" x-show="isMsr"><span data-help-key="modules.fmea.fields.risks.actions.deltaF.help" x-text="t('abbrDeltaF')"></span></th>
+                  <th class="fmea__delta-cell fmea__col--delta" x-show="isMsr"><span data-help-key="modules.fmea.fields.risks.actions.deltaM.help" x-text="t('abbrDeltaM')"></span></th>
                   <th class="fmea__col--del" data-help-key=""></th>
                 </tr></thead>
                 <tbody data-action-body>
@@ -275,7 +465,7 @@
                       <td><textarea class="field field--sm" name="actionText" :placeholder="t('actionPlaceholder')" :aria-label="t('action')" x-model="act.text"></textarea></td>
                       <td><input class="field field--sm" type="text" name="actionResp" :placeholder="t('actionResp')" :aria-label="t('responsible')" x-model="act.resp"></td>
                       <td><input class="field field--sm" type="date" name="actionDate" :aria-label="t('dueDate')" x-model="act.date"></td>
-                      <td class="fmea__delta-cell"><select class="field field--sm" name="deltaS" :title="t('abbrDeltaS')" data-help-key="" x-field="act.deltaS">
+                      <td class="fmea__delta-cell" x-show="!isMsr"><select class="field field--sm" name="deltaS" :title="t('abbrDeltaS')" data-help-key="" x-field="act.deltaS">
                         <option value="0">0</option>
                         <option value="1">−1</option>
                         <option value="2">−2</option>
@@ -287,7 +477,7 @@
                         <option value="8">−8</option>
                         <option value="9">−9</option>
                       </select></td>
-                      <td class="fmea__delta-cell"><select class="field field--sm" name="deltaO" :title="t('abbrDeltaO')" data-help-key="" x-field="act.deltaO">
+                      <td class="fmea__delta-cell" x-show="!isMsr"><select class="field field--sm" name="deltaO" :title="t('abbrDeltaO')" data-help-key="" x-field="act.deltaO">
                         <option value="0">0</option>
                         <option value="1">−1</option>
                         <option value="2">−2</option>
@@ -299,7 +489,33 @@
                         <option value="8">−8</option>
                         <option value="9">−9</option>
                       </select></td>
-                      <td class="fmea__delta-cell"><select class="field field--sm" name="deltaD" :title="t('abbrDeltaD')" data-help-key="" x-field="act.deltaD">
+                      <td class="fmea__delta-cell" x-show="!isMsr"><select class="field field--sm" name="deltaD" :title="t('abbrDeltaD')" data-help-key="" x-field="act.deltaD">
+                        <option value="0">0</option>
+                        <option value="1">−1</option>
+                        <option value="2">−2</option>
+                        <option value="3">−3</option>
+                        <option value="4">−4</option>
+                        <option value="5">−5</option>
+                        <option value="6">−6</option>
+                        <option value="7">−7</option>
+                        <option value="8">−8</option>
+                        <option value="9">−9</option>
+                      </select></td>
+                      <td class="fmea__delta-cell" x-show="isMsr"><select class="field field--sm" name="deltaF" :title="t('abbrDeltaF')" data-help-key="" x-field="act.deltaF">
+                        <option value="" hidden>0</option>
+                        <option value="0">0</option>
+                        <option value="1">−1</option>
+                        <option value="2">−2</option>
+                        <option value="3">−3</option>
+                        <option value="4">−4</option>
+                        <option value="5">−5</option>
+                        <option value="6">−6</option>
+                        <option value="7">−7</option>
+                        <option value="8">−8</option>
+                        <option value="9">−9</option>
+                      </select></td>
+                      <td class="fmea__delta-cell" x-show="isMsr"><select class="field field--sm" name="deltaM" :title="t('abbrDeltaM')" data-help-key="" x-field="act.deltaM">
+                        <option value="" hidden>0</option>
                         <option value="0">0</option>
                         <option value="1">−1</option>
                         <option value="2">−2</option>
@@ -324,8 +540,10 @@
             <div class="fmea__projected-bar">
               <span class="fmea__proj-label" x-text="t('projectedLabel')"></span>
               <span class="fmea__proj-item">S: <strong data-proj-s x-text="projSDisp(risk)"></strong></span>
-              <span class="fmea__proj-item">O: <strong data-proj-o x-text="projODisp(risk)"></strong></span>
-              <span class="fmea__proj-item">D: <strong data-proj-d x-text="projDDisp(risk)"></strong></span>
+              <span class="fmea__proj-item" x-show="!isMsr">O: <strong data-proj-o x-text="projODisp(risk)"></strong></span>
+              <span class="fmea__proj-item" x-show="!isMsr">D: <strong data-proj-d x-text="projDDisp(risk)"></strong></span>
+              <span class="fmea__proj-item" x-show="isMsr">F: <strong data-proj-f x-text="projFDisp(risk)"></strong></span>
+              <span class="fmea__proj-item" x-show="isMsr">M: <strong data-proj-m x-text="projMDisp(risk)"></strong></span>
               <span class="fmea__proj-arrow icon icon--sm" data-icon="nav.arrow-right" aria-hidden="true"></span>
               <span class="fmea__rpn-badge" :class="projBadgeClass(risk)" data-proj-rpn x-text="projValueText(risk)"></span>
             </div>

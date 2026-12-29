@@ -34,7 +34,7 @@
 import ChartBase from '../chart-base.js';
 import { h } from '../../dom.js';
 import { icon } from '../../icon.js';
-import { svgEl, svgText, resolveColor, formatNum } from '../chart-core.js';
+import { svgEl, svgText, formatNum } from '../chart-core.js';
 
 const FONT_MAIN = "'Segoe UI', 'Helvetica Neue', Arial, sans-serif";
 const FONT_MONO = "'SF Mono', 'Cascadia Code', Consolas, 'Liberation Mono', monospace";
@@ -161,10 +161,10 @@ export default class TrendChart extends ChartBase {
     // ── Series: polyline + halo/coloured dots + bold value labels ───
     const hitPoints = [];
     const hidden = this._hiddenSet();
-    const halo = resolveColor('var(--color-bg-primary)');
+    const halo = this._color('var(--color-bg-primary)');
     series.forEach((s) => {
       if (hidden.has(s.sid)) return;
-      const col = resolveColor(s.color, this.container);
+      const col = this._color(s.color);
       const pts = (s.points || []).filter((p) => p && Number.isFinite(p.y));
       if (!pts.length) return;
 
@@ -256,7 +256,7 @@ export default class TrendChart extends ChartBase {
         x: 0, y: -10, width: itemW - 8, height: 16, fill: 'transparent',
       }, g);
       const dim = hidden.has(s.sid) ? 0.35 : 1;
-      svgEl('circle', { cx: 5, cy: 0, r: 5, fill: resolveColor(s.color, this.container), opacity: dim }, g);
+      svgEl('circle', { cx: 5, cy: 0, r: 5, fill: this._color(s.color), opacity: dim }, g);
       svgText(label, {
         x: 16, y: 4, 'font-size': '11', fill: textSecondary,
         'font-family': FONT_MAIN, opacity: dim,
@@ -284,7 +284,7 @@ export default class TrendChart extends ChartBase {
       index,
       getName: () => s.name,
       setName: (v) => { s.name = v; },
-      getColor: () => resolveColor(s.color, this.container),
+      getColor: () => this._color(s.color),
       setColor: (c) => { s.color = c; },
       isVisible: () => !this._hiddenSet().has(s.sid),
       setVisible: (v) => this._setSeriesVisible(s.sid, v),

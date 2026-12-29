@@ -14,12 +14,13 @@ export const XLSX_SHEET = 'Process Map';
  * @typedef {(key: string, params?: Record<string, unknown>) => string} T
  */
 
-/** @param {Step['inputs'][number]} io @returns {string} Name mit „(x)“/„(n)“ je Input-Typ */
+/** Kürzel je Input-Typ, in jeder Sprache gleich. */
+const INPUT_MARK = Object.freeze({ param: 'x', noise: 'n', material: 'M', sop: 'i' });
+
+/** @param {Step['inputs'][number]} io @returns {string} Name mit dem Kürzel des Input-Typs, z. B. „Mehl (M)“ */
 function inputText(io) {
   if (!io.name) return '';
-  if (io.inputType === 'param') return `${io.name} (x)`;
-  if (io.inputType === 'noise') return `${io.name} (n)`;
-  return io.name;
+  return io.inputType ? `${io.name} (${INPUT_MARK[io.inputType]})` : io.name;
 }
 
 /**

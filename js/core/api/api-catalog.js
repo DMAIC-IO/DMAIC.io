@@ -131,6 +131,8 @@ export function buildWorld({ moduleRegistry, stateManager, i18n, registry, compl
       // null heißt „nicht freigegeben" — der Prüfer antwortet dann mit
       // module_not_api_ready statt mit einer leeren Methodenliste.
       methods: available ? Object.keys(entry.actions) : null,
+      // Runs that write nothing: the only calls besides `read` in a completed project.
+      readOnlyMethods: available ? Object.keys(entry.actions).filter((name) => entry.actions[name].readOnly === true) : [],
       allowedPhases: allowedPhasesFor(def, cycle),
       singleton: isSingleton(def),
     });

@@ -227,7 +227,7 @@ suite('kano Model — Lesefläche und Katalog', () => {
   });
   test('Katalog: read und die Model-Kommandos; settable nur options und scatterEdits', () => {
     assertDeepEqual(Object.keys(entryOf.actions), ['read', 'setSourceTree', 'setSourceLevel', 'syncItems', 'setItems',
-      'removeItem', 'addRespondent', 'renameRespondent', 'removeRespondent', 'setAnswer']);
+      'removeItem', 'addRespondent', 'renameRespondent', 'removeRespondent', 'setAnswer', 'importAnswers']);
     assertDeepEqual(entryOf.settable, ['options', 'scatterEdits']);
     assertDeepEqual(entryOf.invariants, ['uniqueItemIds', 'uniqueRespondentIds', 'knownActive']);
   });

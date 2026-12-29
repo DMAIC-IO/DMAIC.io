@@ -9,6 +9,19 @@
   padding: var(--spacing-md);
 }
 
+/* Switch for the total rows of a linked table, above the chart */
+.pareto-module__totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs) var(--spacing-md);
+  padding: var(--spacing-xs) var(--spacing-md);
+}
+
+.pareto-module__totals .field-hint {
+  margin: 0;
+}
+
 .pareto-module__chart-area {
   display: flex;
   flex-direction: column;

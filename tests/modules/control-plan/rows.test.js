@@ -5,7 +5,7 @@
  * index descending.
  */
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
-import { rowStatus, pickSignalLog } from '../../../js/modules/control-plan/domain/rows.js';
+import { rowStatus, pickSignalLog, brokenRules } from '../../../js/modules/control-plan/domain/rows.js';
 
 /** @param {Partial<{ chartInstanceId: string|null }>} [p] */
 const row = (p = {}) => ({ id: 'r1', chartInstanceId: 'c1', ...p });
@@ -71,5 +71,15 @@ suite('control-plan pickSignalLog', () => {
     assertEqual(pickSignalLog([{ ...base, row: 'row-1' }])[0].row, 'row-1');
     assertEqual('row' in pickSignalLog([{ ...base, row: null }])[0], false);
     assertEqual('row' in pickSignalLog([{ ...base, row: 3 }])[0], false);
+  });
+
+  test('keeps the text of the check; brokenRules prefers rule numbers', () => {
+    const base = { index: 1, rules: [], comment: '', date: '', user: '', excluded: false, acknowledged: false };
+    const [e] = pickSignalLog([{ ...base, signal: 'T² above the limit' }]);
+    assertEqual(e.signal, 'T² above the limit');
+    assertEqual('signal' in pickSignalLog([{ ...base, signal: 3 }])[0], false);
+    assertEqual(brokenRules(e), 'T² above the limit');
+    assertEqual(brokenRules({ ...base, rules: [1, 5] }), '1, 5');
+    assertEqual(brokenRules(base), '');
   });
 });

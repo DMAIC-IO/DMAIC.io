@@ -1,0 +1,106 @@
+/* D.Mike — Project Closure Module */
+
+.closure__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+/* The body scrolls as a whole; a scrolling child would otherwise be squeezed. */
+.closure__body > * {
+  flex-shrink: 0;
+}
+
+.closure__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.closure__names {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: var(--spacing-md);
+}
+
+.closure__title {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.closure__note {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.closure__warning {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-warning);
+}
+
+.closure__table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.closure__col-status {
+  width: 160px;
+}
+
+.closure__col-person {
+  width: 220px;
+}
+
+.closure__col-due {
+  width: 160px;
+}
+
+.closure__col-delete {
+  width: 36px;
+}
+
+/* A fixed layout takes the 1px of the core literally; the menu would stick out.
+   As wide as its button: icon and border. */
+.closure__table.dmike-table th.dmike-table-export__cell {
+  width: calc(8px + 2 * var(--border-width));
+}
+
+.project-closure .closure__table .field {
+  width: 100%;
+}
+
+.project-closure textarea.closure__text {
+  display: block;
+  height: auto;
+  min-height: 28px;
+  max-height: 160px;
+  overflow-y: auto;
+  resize: none;
+  field-sizing: content;
+}
+
+.closure__provided {
+  display: block;
+  padding: var(--spacing-2xs) var(--spacing-xs);
+  font-size: var(--font-size-sm);
+}
+
+.closure__add,
+.closure__actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  align-items: center;
+}
+
+.closure__add .field {
+  flex: 1;
+  max-width: 480px;
+}
+
+.closure__date {
+  width: 160px;
+}

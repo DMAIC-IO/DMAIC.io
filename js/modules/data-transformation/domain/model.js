@@ -9,7 +9,7 @@
  * Yeo-Johnson), wirkende Pfade und die Ziele für das Senden. Ohne DOM, ohne
  * i18n.
  */
-import { defineModel, oneOf, columnRef, object, text } from '../../../core/model.js';
+import { defineModel, oneOf, columnRef, object, number, text } from '../../../core/model.js';
 import { columnValues, numericValues, refToKey } from '../../../core/source-columns.js';
 import { inputColumns } from '../../../core/datagrid/table/formulas.js';
 import { targetList } from '../../../core/worksheet-targets.js';
@@ -31,6 +31,21 @@ export const TARGET_FILTER = Object.freeze({});
 export function sourceValues(src, ref) {
   const raw = ref ? columnValues(src, /** @type {any} */ (ref)) : null;
   return raw ? numericValues(raw) : [];
+}
+
+/**
+ * The cells of the source column by row up to its last number; a cell without
+ * a number is `null`. Empty without a readable column.
+ * @param {import('../../../core/source-reader.js').Source} src
+ * @param {{ instanceId: string, sheetId?: string, columnId: string }|null} ref
+ * @returns {(number|null)[]}
+ */
+export function sourceCells(src, ref) {
+  const raw = ref ? columnValues(src, /** @type {any} */ (ref)) : null;
+  if (!raw) return [];
+  const cells = raw.map((v) => numericValues([v])[0] ?? null);
+  while (cells.length && cells[cells.length - 1] === null) cells.pop();
+  return cells;
 }
 
 /**
@@ -75,11 +90,13 @@ export const State = defineModel({
   migrations: { '0→1.0': from0, '1.0→1.1': from1_0 },
   fields: {
     /** die gewählte Transformation */
-    currentTF: oneOf(['boxcox', 'yeojohnson', 'johnson_su', 'johnson_sb', 'log', 'log10', 'sqrt', 'inverse', 'square'], { default: 'boxcox' }),
+    currentTF: oneOf(['boxcox', 'yeojohnson', 'johnson_su', 'johnson_sb', 'log', 'log10', 'sqrt', 'inverse', 'square', 'shift'], { default: 'boxcox' }),
     /** die Quellspalte */
     columnRef: columnRef({ types: ['numeric'], minCount: 3 }),
     /** die Parameter je Transformation mit Parametern */
     params: object(PARAMS_SHAPE),
+    /** rows of the shift, positive moves the values down; not in `params`, so that calls written before it existed stay valid */
+    shiftRows: number({ integer: true, default: 1 }),
     /** Editor-Einstellungen des Histogramms vorher */
     histOrigEdits: histogramChart.edits({ label: 'histOriginal' }),
     /** Editor-Einstellungen des Histogramms nachher */
@@ -113,6 +130,7 @@ export const State = defineModel({
      */
     activeParams(src) {
       const tf = effectiveTransform(this.currentTF, sourceValues(src, this.columnRef));
+      if (tf === 'shift') return ['shiftRows'];
       const own = /** @type {Record<string, any>} */ (this.params)[tf];
       return own ? Object.keys(own).map((k) => `params.${tf}.${k}`) : [];
     },

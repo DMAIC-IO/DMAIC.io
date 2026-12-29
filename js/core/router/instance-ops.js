@@ -55,7 +55,7 @@ export function instanceWorld(stateManager, activeCycle, completed) {
 
 /**
  * Create a new instance of moduleId in its default phase for the active cycle
- * (`defaultPhaseFor` — dieselbe Regel, die das Anlegemenü füllt), persist it,
+ * (`defaultPhaseFor`), persist it,
  * and emit `module:added`. Returns the new instanceId.
  * @param {object} stateManager
  * @param {object} moduleRegistry
@@ -78,9 +78,8 @@ export function instanceWorld(stateManager, activeCycle, completed) {
  *   (`'completed'|'wrongPhase'|'singleton'`) und ggf. `allowedPhases`.
  */
 export function createInstance(stateManager, moduleRegistry, eventBus, moduleId, def, { silent = false, preserveSelection = false, phase, callerPhase = null } = {}) {
-  // Keine eigene Ableitung mehr: die Vorgabephase ist die, die auch das
-  // Anlegemenü anbietet. Der ausdrückliche `phase`-Überschreiber bleibt —
-  // ihn braucht die API für die 26 mehrdeutigen Paare.
+  // Without `phase` the main phase applies; the phase menu and the API name
+  // one when a module is allowed in several.
   const cycle = moduleRegistry.getActiveCycle();
   const targetPhase = phase || defaultPhaseFor(def, cycle);
 
@@ -145,8 +144,8 @@ export function refusalMessage(err, moduleId, t) {
 
 /**
  * Duplicate an instance: a new instance of the same module, inserted into the
- * same phase directly after the original, with a deep copy of its state and
- * chart edits. Cross-instance references inside the state stay as they are.
+ * same phase directly after the original, with a deep copy of its state, chart
+ * edits and remembered table states. Cross-instance references inside the state stay as they are.
  * Refused in a completed project and for singleton modules; no phase check
  * (the original already sits in that phase). `unknownInstance` for an id
  * that is in no phase. The phase's `order` is renumbered to match.
@@ -189,6 +188,7 @@ export function duplicateInstance(stateManager, moduleRegistry, eventBus, instan
   items.splice(index + 1, 0, {
     instanceId: newId, moduleId: original.moduleId, order: 0, state: {},
     customName: copyName(original.customName ?? null, original.moduleId),
+    ...(original.tableSnapshots ? { tableSnapshots: structuredClone(original.tableSnapshots) } : {}),
   });
   // `instances.list()` sorts by `order`: renumber so it agrees with the tabs.
   const renumbered = items.map((record, i) => (record.order === i ? record : { ...record, order: i }));
@@ -200,11 +200,11 @@ export function duplicateInstance(stateManager, moduleRegistry, eventBus, instan
 /**
  * Die Phasen, in denen dieses Modul in diesem Zyklus angelegt werden darf.
  *
- * Die EINZIGE Quelle dieser Regel. Sie gewinnt nicht aus Geschmack, sondern
- * weil `module-registry.js:getByCycleAndPhase` so filtert: ein Modul ohne
- * Zyklus-Zuordnung erscheint im Anlegemenü unter `extras` und nirgends
- * sonst. Jede Ableitung, die daneben auf `def.phase` zurückfällt, erzeugt
- * Instanzen in Phasen, deren Menü sie nie angeboten hat.
+ * Die EINZIGE Quelle dieser Regel: `module-registry.js:getByCycleAndPhase`
+ * füllt damit das Anlegemenü. Ein Modul ohne Zyklus-Zuordnung erscheint dort
+ * unter `extras` und nirgends sonst. Jede Ableitung, die daneben auf
+ * `def.phase` zurückfällt, erzeugt Instanzen in Phasen, deren Menü sie nie
+ * angeboten hat.
  *
  * @param {{ phase?: string, cycles?: object }} def  die Moduldefinition
  * @param {string} activeCycle
@@ -221,10 +221,16 @@ export function allowedPhasesFor(def, activeCycle) {
 /**
  * Module, die ein Modul-Stapel (`ctx.instances.interact`) auch in der Phase
  * der aufrufenden Instanz anlegen darf, obwohl sie sonst nur in ihrer
- * eigenen Phase leben: ein Werkzeug legt sein Arbeitsblatt neben sich an.
+ * eigenen Phase leben: ein Werkzeug legt sein Arbeitsblatt neben sich an, the
+ * worksheet its chart suggestion, and that one the chart it suggests.
  * Ein API-Client von außen bleibt bei `allowedPhasesFor`.
  */
-export const CALLER_PHASE_MODULES = Object.freeze(['worksheet']);
+export const CALLER_PHASE_MODULES = Object.freeze([
+  'worksheet', 'chart-suggestion',
+  // Targets of chart-suggestion (domain/prefill.js, checked by its test).
+  'histogram', 'xy-plot', 'run-chart', 'control-chart', 'transformed-imr-chart', 'boxplot',
+  'individual-value-plot', 'dot-plot', 'probability-plot', 'bar', 'pareto', 'mosaic', 'heatmap',
+]);
 
 /**
  * Darf ein Modul-Stapel dieses Modul in diese Phase legen, weil sie die
@@ -241,8 +247,8 @@ export function callerPhaseAllows(moduleId, phase, callerPhase) {
 /**
  * Die Vorgabephase: erste Position aus `allowedPhasesFor`.
  *
- * In 112 der 138 Modul/Zyklus-Paare ist sie die einzige Möglichkeit und
- * niemand muss eine Phase nennen; in 26 Paaren ist die Phase eine fachliche
+ * In den meisten Modul/Zyklus-Paaren ist sie die einzige Möglichkeit und
+ * niemand muss eine Phase nennen; in den übrigen ist die Phase eine fachliche
  * Entscheidung, die ein Aufrufer treffen darf.
  *
  * @param {{ phase?: string, cycles?: object }} def

@@ -5,6 +5,19 @@
 
 /* Layout provided by .dmike-split (css/modules.css) */
 
+/* Switch for the total rows of a linked table, above the chart */
+.pie-chart__totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs) var(--spacing-md);
+  padding: var(--spacing-xs) var(--spacing-md);
+}
+
+.pie-chart__totals .field-hint {
+  margin: 0;
+}
+
 /* Chart area */
 .pie-chart__chart-area {
   display: flex;

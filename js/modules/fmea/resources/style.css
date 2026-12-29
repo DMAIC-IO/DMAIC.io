@@ -112,6 +112,151 @@
   font-weight: var(--font-weight-semibold);
 }
 
+/* ===== Structure and functions ===== */
+.fmea__structure {
+  margin-bottom: var(--spacing-md);
+}
+
+.fmea__structure-empty {
+  max-width: 80ch;
+  margin-bottom: var(--spacing-sm);
+  color: var(--color-text-secondary);
+}
+
+/* --fmea-level is set per element (levelStyle). */
+.fmea__structure-table .fmea__element-cell {
+  padding-left: calc(var(--spacing-sm) + var(--fmea-level, 0) * var(--spacing-lg));
+}
+
+/* Two steps: the grip moves the name of the element in by about one. */
+.fmea__structure-table .fmea__function-cell {
+  padding-left: calc(var(--spacing-sm) + (var(--fmea-level, 0) + 2) * var(--spacing-lg));
+}
+
+.fmea__element-name {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.fmea__element-grip {
+  flex: none;
+  touch-action: none; /* stylelint-disable-line plugin/no-unsupported-browser-features -- no-op on desktop Safari (no touch input, ADR design/desktop-only); keeps touchscreens from panning while dragging */
+}
+
+/* Line at the target of a moved element, indented to its new level. */
+.fmea__structure-table .fmea__drop-before > tr:first-child > td:first-child,
+.fmea__structure-table .fmea__drop-after > tr:last-child > td:first-child {
+  position: relative;
+}
+
+.fmea__drop-before > tr:first-child > td:first-child::before,
+.fmea__drop-after > tr:last-child > td:first-child::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--spacing-sm) + var(--fmea-drop-level, 0) * var(--spacing-lg));
+  right: 0;
+  height: 2px;
+  background: var(--color-accent);
+}
+
+.fmea__drop-before > tr:first-child > td:first-child::before {
+  top: 0;
+}
+
+.fmea__drop-after > tr:last-child > td:first-child::after {
+  bottom: 0;
+}
+
+/* One line per function; the field grows with its text (design/forms). */
+.fmea__structure-table textarea.field {
+  min-height: 0;
+}
+
+.fmea__element-row {
+  background: var(--color-bg-tertiary);
+}
+
+.fmea__element-row .field {
+  font-weight: var(--font-weight-semibold);
+}
+
+.fmea__structure-table .fmea__col--count {
+  width: 80px;
+  text-align: center;
+}
+
+.fmea__structure-table .fmea__col--tools {
+  width: 180px;
+}
+
+.fmea__structure-tools {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.fmea__risk-count {
+  font-family: var(--font-family-mono);
+}
+
+.fmea__risk-count--none {
+  color: var(--fmea-cat-high-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.fmea__structure-add {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-sm);
+}
+
+.fmea__step-sources > summary {
+  padding: var(--spacing-xs) 0;
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.fmea__step-source-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-xs);
+  margin: var(--spacing-xs) 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The help mark sits at the end of its anchor: on a full-width heading that is beyond the edge. */
+.fmea__structure > h3,
+.fmea__risk-table-box > h3 {
+  width: fit-content;
+}
+
+.fmea__risk-table-box {
+  margin-bottom: var(--spacing-md);
+}
+
+.fmea__risk-table .fmea__col--rating {
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* The number ("R-001") would break at its hyphen. */
+.fmea__risk-table td:first-child {
+  white-space: nowrap;
+}
+
+.fmea__function-link {
+  margin-bottom: var(--spacing-sm);
+}
+
+/* Function above (effect) and below (cause), under the text of the risk. */
+.fmea__net-link {
+  margin-top: var(--spacing-xs);
+}
+
 /* ===== Risk Card ===== */
 .fmea__risk-list {
   display: flex;

@@ -34,6 +34,11 @@
           "content": "Die wichtigste Begleitgrafik. Eine einzelne Zahl (r oder ρ) kann irreführen — das Diagramm zeigt nichtlineare Muster, Ausreißer und Cluster, die der Koeffizient verschweigt."
         },
         {
+          "type": "definition",
+          "term": "Summenzeile einer verknüpften Tabelle",
+          "content": "Stammen die Spalten aus einer verknüpften Tabelle mit Summenzeile, rechnet eine neue Auswertung ohne die Summe: Sie ist kein Messwert. Auswertungen, die es vor dieser Einstellung schon gab, rechnen weiter mit ihr, damit ihre Ergebnisse gleich bleiben. Über dem Ergebnis steht ein Hinweis, und „Summenzeile mitrechnen“ schaltet um. Bei älteren Verknüpfungen erkennt die App die Summenzeile erst, wenn sie die Quelle gelesen hat; gibt es die Quelle nicht mehr, zählt die Summe ohne Hinweis mit."
+        },
+        {
           "type": "paragraph",
           "content": "Zentrale Warnung: Korrelation bedeutet nicht Kausalität. Eine starke Korrelation zwischen zwei Variablen kann auf eine direkte Ursache, eine gemeinsame dritte Ursache, einen Zufall oder eine umgekehrte Wirkung hindeuten. Die Methode beantwortet die Frage „bewegen sie sich gemeinsam?\", nicht „verursacht das eine das andere?\"."
         }
@@ -106,6 +111,16 @@
           "type": "definition",
           "term": "Sub-Gruppen ignoriert",
           "content": "Ein einzelner {{term:korrelation|Korrelationskoeffizient}} kann zwei gegensätzliche Untergruppen verschmelzen (Simpson-Paradoxon). Bei strukturierten Daten gruppiert plotten und gruppiert berechnen."
+        },
+        {
+          "type": "definition",
+          "term": "Zeitversatz übersehen",
+          "content": "In Prozessdaten wirkt eine Änderung oft erst einige Zeilen später; zeilenweise gepaart ist r dann fast 0, obwohl der Zusammenhang stark ist. „Zeitversatz prüfen“ zeigt die Korrelation je Versatz. Danach die vorauslaufende Spalte in der Datentransformation verschieben und neu auswerten."
+        },
+        {
+          "type": "definition",
+          "term": "Zeitversatz falsch gelesen",
+          "content": "Die Zeilen müssen zeitlich geordnet sein. Haben beide Spalten einen Trend oder ähnelt jeder Wert seinem Vorgänger, liegen viele Versätze außerhalb der Grenzen, ohne dass ein Zusammenhang besteht. Ein gefundener Versatz muss fachlich erklärbar sein, etwa durch eine Durchlaufzeit."
         }
       ]
     }

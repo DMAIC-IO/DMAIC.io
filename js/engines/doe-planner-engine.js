@@ -16,13 +16,27 @@
  *   - G-Optimal (coordinate exchange, minimizes max leverage)
  */
 
-import { wholePlotOrder } from './split-plot-engine.js';
+import { wholePlotOrder, blockOrder } from './split-plot-engine.js';
+import { splitReplicate, splitBlockOrder } from './block-confounding-engine.js';
+import { orthogonalAlpha, centralCompositeBlocks, boxBehnkenBlocks } from './response-surface-blocks-engine.js';
 import { parseDecimalInput, decimalOr } from '../core/parse-decimal.js';
 import { GENERATORS, PB_SEEDS, BOX_BEHNKEN, TAGUCHI } from '../modules/doe-planner/domain/tables.js';
 import {
   matTranspose, matMul, matInverse, matDeterminant,
   matTrace, buildModelMatrix,
 } from './regression-engine.js';
+
+/** Design types that can have hard-to-change factors. */
+export const SPLIT_PLOT_TYPES = Object.freeze(['full', 'frac', 'ccd', 'bb']);
+
+/** Design types whose replicates can be split into blocks, with factors at two levels. */
+export const SPLIT_REPLICATE_TYPES = Object.freeze(['full', 'frac']);
+
+/** Design types whose replicates can be split into orthogonal blocks, with continuous factors. */
+export const SPLIT_SURFACE_TYPES = Object.freeze(['ccd', 'bb']);
+
+/** Center points the general option adds, per replicate or per block of a split replicate. */
+export const CENTER_POINTS = 3;
 
 // ─── Full Factorial ────────────────────────────────────────────────
 
@@ -121,41 +135,85 @@ export function fractionalFactorial(k, p) {
 // ─── Plackett-Burman ───────────────────────────────────────────────
 
 /**
- * Get the first row (seed) for a PB design of size n.
- * @param {number} n - Number of runs (must be multiple of 4)
- * @returns {number[]} Seed row of length n-1
+ * Rows of the cyclic construction: n-1 shifts of the seed, then the all-low run.
+ * @param {number[]} seed - First row, length n-1
+ * @returns {number[][]} n rows with n-1 orthogonal columns
  */
-function pbFirstRow(n) {
-  if (PB_SEEDS[n]) return PB_SEEDS[n];
-  // Fallback: alternating pattern
-  const row = [];
-  for (let i = 0; i < n - 1; i++) {
-    row.push(i % 2 === 0 ? 1 : -1);
-  }
-  return row;
+function cyclicRuns(seed) {
+  const m = seed.length;
+  const runs = Array.from({ length: m }, (_, i) => seed.map((_v, j) => seed[(i + j) % m]));
+  runs.push(Array(m).fill(-1));
+  return runs;
 }
 
 /**
- * Generate a Plackett-Burman design.
- * @param {number} k - Number of factors
- * @returns {number[][]} Array of run rows (coded -1/+1)
+ * Turn a Hadamard matrix into a two-level design: signs are flipped so that
+ * the first column is constant (and dropped) and the last run is all low.
+ * @param {number[][]} h - Hadamard matrix of order n
+ * @returns {number[][]} n rows with n-1 orthogonal columns
+ */
+function hadamardToRuns(h) {
+  const rows = h.map((r) => r.slice(1).map((v) => v * r[0]));
+  const last = rows[rows.length - 1];
+  return rows.map((r) => r.map((v, j) => (v === last[j] ? -1 : 1)));
+}
+
+/**
+ * Hadamard matrix of order 2(q+1) by Paley's second construction.
+ * @param {number} q - Prime with q % 4 === 1
+ * @returns {number[][]}
+ */
+function paleyTwo(q) {
+  const squares = new Set(Array.from({ length: q - 1 }, (_, i) => ((i + 1) ** 2) % q));
+  const chi = (/** @type {number} */ x) => (x === 0 ? 0 : squares.has(x) ? 1 : -1);
+  // Symmetric conference matrix of order q+1: zero diagonal, orthogonal rows
+  const conf = (/** @type {number} */ i, /** @type {number} */ j) => {
+    if (i === 0 || j === 0) return i === j ? 0 : 1;
+    return chi((i - j + q) % q);
+  };
+  const m = q + 1;
+  return Array.from({ length: 2 * m }, (_, r) => Array.from({ length: 2 * m }, (_c, c) => {
+    const i = r % m;
+    const j = c % m;
+    const diag = i === j ? 1 : 0;
+    if (r < m) return c < m ? conf(i, j) + diag : conf(i, j) - diag;
+    return c < m ? conf(i, j) - diag : -conf(i, j) - diag;
+  }));
+}
+
+/**
+ * Hadamard matrix of order 2n from a design with n runs (Sylvester doubling).
+ * @param {number[][]} runs - n rows with n-1 orthogonal, balanced columns
+ * @returns {number[][]}
+ */
+function doubled(runs) {
+  const h = runs.map((r) => [1, ...r]);
+  return [...h.map((r) => [...r, ...r]), ...h.map((r) => [...r, ...r.map((v) => -v)])];
+}
+
+/**
+ * The saturated Plackett-Burman design with n runs and n-1 factors.
+ * No cyclic seed is used for 28 and 40 runs; they come from other Hadamard
+ * constructions.
+ * @param {number} n - Number of runs
+ * @returns {number[][]}
+ */
+function pbRuns(n) {
+  if (PB_SEEDS[n]) return cyclicRuns(PB_SEEDS[n]);
+  if (n === 28) return hadamardToRuns(paleyTwo(13));
+  if (n === 40) return hadamardToRuns(doubled(cyclicRuns(PB_SEEDS[20])));
+  throw new RangeError(`No Plackett-Burman design with ${n} runs`);
+}
+
+/**
+ * Generate a Plackett-Burman design with the smallest multiple of 4 above k as
+ * run count. Every column is balanced and every pair of columns orthogonal.
+ * @param {number} k - Number of factors (2–47)
+ * @returns {number[][]} Array of run rows (coded -1/+1), the last one all low
  */
 export function plackettBurman(k) {
-  let n = Math.ceil((k + 1) / 4) * 4;
-  if (n <= k) n += 4;
-  const first = pbFirstRow(n);
-  const runs = [];
-
-  for (let i = 0; i < n - 1; i++) {
-    const row = [];
-    for (let j = 0; j < k; j++) {
-      row.push(first[(i + j) % (n - 1)]);
-    }
-    runs.push(row);
-  }
-  // Add the all-low row
-  runs.push(Array(k).fill(-1));
-  return runs;
+  const n = 4 * (Math.floor(k / 4) + 1);
+  return pbRuns(n).map((row) => row.slice(0, k));
 }
 
 // ─── Central Composite Design (CCD) ───────────────────────────────
@@ -180,13 +238,14 @@ export function ccdAlpha(k, type = 'rotatable') {
  * @param {number} k - Number of factors
  * @param {object} [opts]
  * @param {'rotatable'|'face-centered'|'spherical'} [opts.alphaType='rotatable']
+ * @param {number} [opts.alpha] - axial distance; wins over `alphaType`
  * @param {number} [opts.centerPoints=3] - Number of center points
  * @returns {number[][]} Array of run rows (coded)
  */
 export function centralComposite(k, opts = {}) {
   const alphaType = opts.alphaType || 'rotatable';
   const nCenter = opts.centerPoints ?? 3;
-  const alpha = ccdAlpha(k, alphaType);
+  const alpha = opts.alpha ?? ccdAlpha(k, alphaType);
 
   // Factorial part
   const fact = fullFactorial2k(k);
@@ -1194,6 +1253,7 @@ export function formatValue(value, decimals = 2) {
  * @property {string} resolution - Resolution label (e.g. 'Full', 'IV', 'III', 'CCD')
  * @property {number} p - Number of generators (for fractional)
  * @property {string} designType - Design type key
+ * @property {number[]} [blockIds] - Block of each run (1-based), only for a design in blocks
  * @property {number[]} [wholePlotIds] - Whole plot of each run (1-based, in run
  *   order); only for split-plot designs
  */
@@ -1207,12 +1267,17 @@ export function formatValue(value, decimals = 2) {
  * @param {boolean} [opts.randomize=true]
  * @param {boolean} [opts.centerPoints=false]
  * @param {number} [opts.replicates=1] - Number of full replicates (1 = no replication)
- * @param {'rotatable'|'face-centered'|'spherical'} [opts.alphaType='rotatable']
- * @param {number} [opts.ccdCenterPoints=3]
- * @param {number} [opts.bbCenterPoints=3] - Center points for Box-Behnken
+ * @param {'rotatable'|'face-centered'|'spherical'|'orthogonal'} [opts.alphaType='rotatable'] - `orthogonal` only with
+ *   `blocksPerReplicate`
+ * @param {number} [opts.ccdCenterPoints=3] - Center points; in every block with `blocksPerReplicate`
+ * @param {number} [opts.bbCenterPoints=3] - Center points for Box-Behnken; in every block with `blocksPerReplicate`
  * @param {string} [opts.taguchiArray] - Explicit Taguchi OA name (e.g. 'L8')
  * @param {number} [opts.optimalRuns] - Number of runs for optimal designs
  * @param {boolean} [opts.optimalQuadratic=false] - Include quadratic terms for optimal designs
+ * @param {boolean} [opts.blockReplicates] - Every replicate is a block: runs are shuffled within it only
+ * @param {number} [opts.blocksPerReplicate] - Splits every replicate of a two-level full or fractional
+ *   factorial into this many blocks (a power of two), or a central composite or Box-Behnken design into orthogonal
+ *   blocks; wins over `blockReplicates`
  * @param {number[]} [opts.hardToChange] - Indices of hard-to-change factors; any
  *   makes a split-plot design (full and fractional factorials without center points)
  * @param {number} [opts.seed]
@@ -1222,14 +1287,16 @@ export function generateDesign(factors, opts) {
   const k = factors.length;
   const hard = opts.hardToChange ?? [];
   if (hard.length > 0) {
-    if (!['full', 'frac'].includes(opts.designType)) {
-      throw new Error('Split-plot designs need a full or fractional factorial');
+    if (!SPLIT_PLOT_TYPES.includes(opts.designType)) {
+      throw new Error('Split-plot designs need a full or fractional factorial, a central composite or a Box-Behnken design');
     }
-    if (opts.centerPoints) throw new Error('Split-plot designs do not support center points');
   }
   let coded;
   let resLabel;
   let p = 0;
+  const blocksPerReplicate = opts.blocksPerReplicate ?? 1;
+  const surfaceSplit = blocksPerReplicate > 1 && SPLIT_SURFACE_TYPES.includes(opts.designType) ? surfaceInBlocks(factors, opts) : null;
+  if (opts.alphaType === 'orthogonal' && opts.designType === 'ccd' && !surfaceSplit) throw new Error('An orthogonal axial distance needs blocks');
 
   // Deterministic seed derived from design parameters so identical inputs
   // always produce identical outputs.  Uses a simple hash: the seed only
@@ -1271,7 +1338,9 @@ export function generateDesign(factors, opts) {
       // falls through to the original generator unchanged.
       const contFactors = factors.filter(f => f.kind !== 'categorical');
       const hasCategorical = contFactors.length !== k;
-      if (hasCategorical) {
+      if (surfaceSplit) {
+        coded = surfaceSplit.coded;
+      } else if (hasCategorical) {
         if (contFactors.length < 2) {
           throw new Error('CCD with categorical factors requires at least 2 continuous factors');
         }
@@ -1293,7 +1362,9 @@ export function generateDesign(factors, opts) {
     case 'bb': {
       const contFactors = factors.filter(f => f.kind !== 'categorical');
       const hasCategorical = contFactors.length !== k;
-      if (hasCategorical) {
+      if (surfaceSplit) {
+        coded = surfaceSplit.coded;
+      } else if (hasCategorical) {
         if (contFactors.length < 3) {
           throw new Error('Box-Behnken with categorical factors requires at least 3 continuous factors');
         }
@@ -1370,9 +1441,14 @@ export function generateDesign(factors, opts) {
       resLabel = 'Full';
   }
 
+  const blockOf = surfaceSplit?.blockOf
+    ?? (blocksPerReplicate > 1 ? blocksOfReplicate(coded, blocksPerReplicate, opts.designType, hard) : null);
+
   // Add center points (except types that already include them or don't support them)
   if (opts.centerPoints && !['ccd', 'bb', 'taguchi', 'dopt', 'aopt', 'gopt'].includes(opts.designType)) {
-    coded = addCenterPoints(coded, 3);
+    // Every block of a split replicate gets its own, so that blocks stay equal in size.
+    coded = addCenterPoints(coded, CENTER_POINTS * blocksPerReplicate);
+    blockOf?.push(...Array.from({ length: CENTER_POINTS * blocksPerReplicate }, (_, i) => i % blocksPerReplicate));
   }
 
   // Replicate the design (duplicate the entire matrix n times)
@@ -1397,15 +1473,30 @@ export function generateDesign(factors, opts) {
 
   /** @type {number[]|null} */
   let wholePlotIds = null;
+  /** @type {number[]|null} */
+  let blockIds = null;
+  const inBlocks = !blockOf && opts.blockReplicates === true && nReplicates > 1;
 
   // Randomize
-  if (hard.length > 0) {
-    const plan = wholePlotOrder(coded, hard, replicateIds, opts.randomize ? createRng(seed) : null);
+  if (blockOf) {
+    const plan = splitBlockOrder(replicateIds.map((_, i) => blockOf[i % baseRunCount]), replicateIds, blocksPerReplicate,
+      opts.randomize ? createRng(seed) : null, opts.designType === 'ccd');
+    const pick = (list) => plan.order.map((i) => list[i]);
+    coded = pick(coded);
+    stdOrder.splice(0, stdOrder.length, ...pick(stdOrder));
+    replicateIds.splice(0, replicateIds.length, ...pick(replicateIds));
+    blockIds = plan.blockIds;
+  } else if (hard.length > 0 || inBlocks) {
+    // Center runs are a whole plot of their own; axial runs of a hard factor stand alone.
+    const factorialSizes = opts.centerPoints ? 'atLeastTwo' : 'equal';
+    const sizes = ['full', 'frac'].includes(opts.designType) ? factorialSizes : 'any';
+    const plan = (inBlocks ? blockOrder : wholePlotOrder)(coded, hard, replicateIds, opts.randomize ? createRng(seed) : null, sizes);
     const pick = (list) => plan.order.map((i) => list[i]);
     coded = pick(coded);
     stdOrder.splice(0, stdOrder.length, ...pick(stdOrder));
     replicateIds.splice(0, replicateIds.length, ...pick(replicateIds));
     wholePlotIds = plan.wholePlotIds;
+    if (inBlocks) blockIds = [...replicateIds];
   } else if (opts.randomize) {
     const paired = coded.map((row, i) => ({ row, std: stdOrder[i], rep: replicateIds[i] }));
     const shuffled = randomizeDesign(
@@ -1452,7 +1543,65 @@ export function generateDesign(factors, opts) {
     p,
     designType: opts.designType,
     ...(wholePlotIds ? { wholePlotIds } : {}),
+    ...(blockIds ? { blockIds } : {}),
   };
+}
+
+/**
+ * A replicate of a central composite or Box-Behnken design in orthogonal blocks.
+ * @param {Factor[]} factors
+ * @param {object} opts - options of `generateDesign` with `blocksPerReplicate`
+ * @returns {{ coded: number[][], blockOf: number[] }} runs with the center points of every block, and the block of each
+ * @throws {Error} when the design has no such blocks, or another axial distance is asked for
+ */
+function surfaceInBlocks(factors, opts) {
+  const k = factors.length;
+  const blocks = opts.blocksPerReplicate;
+  if (opts.hardToChange?.length > 0 || factors.some((f) => f.kind === 'categorical')) {
+    throw new Error('Orthogonal blocks need continuous factors, none of them hard to change');
+  }
+  const ccd = opts.designType === 'ccd';
+  const perBlock = (ccd ? opts.ccdCenterPoints : opts.bbCenterPoints) ?? CENTER_POINTS;
+  const split = ccd ? centralCompositeBlocks(fullFactorial2k(k), blocks) : boxBehnkenBlocks(BOX_BEHNKEN[k] ?? [], k, blocks);
+  if (!split) throw new Error(`This design has no ${blocks} orthogonal blocks`);
+  const alpha = orthogonalAlpha(k, blocks, perBlock);
+  if (ccd && !isOrthogonalAlpha(k, opts.alphaType, blocks, perBlock)) throw new Error(`Orthogonal blocks need an axial distance of ${alpha}`);
+  const centerPoints = perBlock * blocks;
+  return {
+    coded: ccd ? centralComposite(k, { alpha, centerPoints }) : boxBehnken(k, { centerPoints }),
+    blockOf: [...split.blockOf, ...Array.from({ length: centerPoints }, (_, i) => i % blocks)],
+  };
+}
+
+/**
+ * Whether an axial distance fits orthogonal blocks: chosen as such, or equal to it by chance.
+ * @param {number} k - Number of factors
+ * @param {string|undefined} alphaType
+ * @param {number} blocks - blocks per replicate
+ * @param {number} centerPoints - center points in every block
+ * @returns {boolean}
+ */
+export function isOrthogonalAlpha(k, alphaType, blocks, centerPoints) {
+  if (alphaType === 'orthogonal') return true;
+  return Math.abs(ccdAlpha(k, /** @type {any} */ (alphaType ?? 'rotatable')) - orthogonalAlpha(k, blocks, centerPoints)) < 1e-9;
+}
+
+/**
+ * Block of each run of a replicate that is split into blocks.
+ * @param {number[][]} coded - one replicate without center points
+ * @param {number} blocks - blocks per replicate
+ * @param {string} designType
+ * @param {number[]} hard - indices of the hard-to-change factors
+ * @returns {number[]}
+ * @throws {Error} when the design cannot be split into that many blocks
+ */
+function blocksOfReplicate(coded, blocks, designType, hard) {
+  if (!SPLIT_REPLICATE_TYPES.includes(designType) || hard.length > 0) {
+    throw new Error('Blocks within a replicate need a full or fractional factorial without hard-to-change factors');
+  }
+  const split = splitReplicate(coded, blocks);
+  if (!split) throw new Error(`A replicate of ${coded.length} runs cannot be split into ${blocks} blocks without losing a main effect`);
+  return split.blockOf;
 }
 
 // ─── Unified Dispatcher for Algorithm Lab / Fixture Replay ────────

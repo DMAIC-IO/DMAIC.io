@@ -1,6 +1,7 @@
 /**
  * D.Mike — Korrelation: Migrationen. Rein.
  */
+import { keepIncludedTotals } from '../../../core/include-totals.js';
 
 /**
  * Ein Spaltenbezug mit drei Texten, sonst `null`.
@@ -43,6 +44,7 @@ const unitOrNull = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0
 export function from0(json) {
   /** @type {Record<string, any>} */
   const out = {};
+  if (typeof json.includeTotals === 'boolean') out.includeTotals = json.includeTotals;
   const list = Array.isArray(json.colRefs)
     ? json.colRefs.filter(Boolean)
     : (json.colRefX || json.colRefY) ? [json.colRefX, json.colRefY].filter(Boolean) : [];
@@ -57,3 +59,11 @@ export function from0(json) {
   out.exampleWorksheetId = typeof json.exampleWorksheetId === 'string' ? json.exampleWorksheetId : null;
   return out;
 }
+
+/**
+ * '1.0→1.1': `includeTotals` is new; an analysis with a chosen column goes on
+ * counting the total rows of linked tables, so its results stay.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export const from1_0 = (json) => keepIncludedTotals(json, json.colRefs ?? []);

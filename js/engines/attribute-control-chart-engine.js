@@ -40,10 +40,10 @@ import { evaluatePatternRules } from './control-chart-engine.js';
 
 /** @type {AttributeChartTypeDef[]} */
 export const ATTRIBUTE_CHART_TYPES = [
-  { id: 'p',  requiresSampleSize: true,  requiresConstantN: false, compute: (i) => computeP(i.defects, i.n, i.baselineEnd) },
-  { id: 'np', requiresSampleSize: false, requiresConstantN: true,  compute: (i) => computeNP(i.defects, i.n, i.baselineEnd) },
-  { id: 'c',  requiresSampleSize: false, requiresConstantN: false, compute: (i) => computeC(i.defects, i.baselineEnd) },
-  { id: 'u',  requiresSampleSize: true,  requiresConstantN: false, compute: (i) => computeU(i.defects, i.n, i.baselineEnd) },
+  { id: 'p',  requiresSampleSize: true,  requiresConstantN: false, compute: (i) => computeP(i.defects, i.n, i.baselineEnd, i.given) },
+  { id: 'np', requiresSampleSize: false, requiresConstantN: true,  compute: (i) => computeNP(i.defects, i.n, i.baselineEnd, i.given) },
+  { id: 'c',  requiresSampleSize: false, requiresConstantN: false, compute: (i) => computeC(i.defects, i.baselineEnd, i.given) },
+  { id: 'u',  requiresSampleSize: true,  requiresConstantN: false, compute: (i) => computeU(i.defects, i.n, i.baselineEnd, i.given) },
 ];
 
 /**
@@ -77,16 +77,17 @@ function _baselinePBar(defects, sizes, blEnd) {
  * @param {number[]} defects — count of defective units per subgroup
  * @param {number[]} sizes   — subgroup size n_i (must match defects.length)
  * @param {number} [baselineEnd] — index after last baseline subgroup (defaults to all)
+ * @param {number|null} [given] — known fraction p used instead of the estimate p̄
  * @returns {AttributeChartResult}
  */
-export function computeP(defects, sizes, baselineEnd) {
+export function computeP(defects, sizes, baselineEnd, given) {
   if (!Array.isArray(defects) || !Array.isArray(sizes) || defects.length !== sizes.length) {
     throw new Error('computeP: defects and sizes must be equal-length arrays');
   }
   const k = defects.length;
   const blEnd = baselineEnd && baselineEnd > 0 ? Math.min(baselineEnd, k) : k;
 
-  const pBar = _baselinePBar(defects, sizes, blEnd);
+  const pBar = given ?? _baselinePBar(defects, sizes, blEnd);
   const values = defects.map((d, i) => sizes[i] > 0 ? d / sizes[i] : null);
 
   // Constant-n shortcut: scalar limits + zones work
@@ -126,15 +127,16 @@ export function computeP(defects, sizes, baselineEnd) {
  * @param {number[]} defects
  * @param {number} n — constant subgroup size
  * @param {number} [baselineEnd]
+ * @param {number|null} [given] — known fraction p (not n·p) used instead of p̄
  * @returns {AttributeChartResult}
  */
-export function computeNP(defects, n, baselineEnd) {
+export function computeNP(defects, n, baselineEnd, given) {
   if (!Array.isArray(defects)) throw new Error('computeNP: defects must be an array');
   if (!Number.isFinite(n) || n <= 0) throw new Error('computeNP: n (constant subgroup size) must be > 0');
   const k = defects.length;
   const blEnd = baselineEnd && baselineEnd > 0 ? Math.min(baselineEnd, k) : k;
 
-  const pBar = sum(defects.slice(0, blEnd)) / (n * blEnd);
+  const pBar = given ?? sum(defects.slice(0, blEnd)) / (n * blEnd);
   const cl = n * pBar;
   const sigma = Math.sqrt(n * pBar * (1 - pBar));
 
@@ -154,14 +156,15 @@ export function computeNP(defects, n, baselineEnd) {
  * c-Chart (defects per unit, constant area of opportunity).
  * @param {number[]} counts — defect count per unit
  * @param {number} [baselineEnd]
+ * @param {number|null} [given] — known mean c used instead of c̄
  * @returns {AttributeChartResult}
  */
-export function computeC(counts, baselineEnd) {
+export function computeC(counts, baselineEnd, given) {
   if (!Array.isArray(counts)) throw new Error('computeC: counts must be an array');
   const k = counts.length;
   const blEnd = baselineEnd && baselineEnd > 0 ? Math.min(baselineEnd, k) : k;
 
-  const cBar = blEnd > 0 ? sum(counts.slice(0, blEnd)) / blEnd : 0;
+  const cBar = given ?? (blEnd > 0 ? sum(counts.slice(0, blEnd)) / blEnd : 0);
   const sigma = Math.sqrt(cBar);
 
   return {
@@ -180,16 +183,17 @@ export function computeC(counts, baselineEnd) {
  * @param {number[]} counts — total defect count per subgroup
  * @param {number[]} sizes  — inspection units per subgroup (may vary; constant allowed)
  * @param {number} [baselineEnd]
+ * @param {number|null} [given] — known rate u used instead of ū
  * @returns {AttributeChartResult}
  */
-export function computeU(counts, sizes, baselineEnd) {
+export function computeU(counts, sizes, baselineEnd, given) {
   if (!Array.isArray(counts) || !Array.isArray(sizes) || counts.length !== sizes.length) {
     throw new Error('computeU: counts and sizes must be equal-length arrays');
   }
   const k = counts.length;
   const blEnd = baselineEnd && baselineEnd > 0 ? Math.min(baselineEnd, k) : k;
 
-  const uBar = (() => {
+  const uBar = given ?? (() => {
     const s = sum(sizes.slice(0, blEnd));
     return s > 0 ? sum(counts.slice(0, blEnd)) / s : 0;
   })();
@@ -224,6 +228,78 @@ export function computeU(counts, sizes, baselineEnd) {
     n: sizes.slice(),
     statistic: 'rate',
   };
+}
+
+// ── Stages ──
+
+/**
+ * One stage: its points `[start, end)` and its own chart result.
+ * @typedef {{ start: number, end: number, result: AttributeChartResult }} StagePart
+ */
+
+/**
+ * Compute a chart with stages: every stage is a chart of its own, with center
+ * line and limits from its points only. A given center applies to the last
+ * stage (the running process); earlier stages keep their estimate. The baseline
+ * count applies only without stages.
+ * @param {AttributeChartTypeDef} type
+ * @param {{ defects: number[], n?: number[]|number, baselineEnd?: number|null, given?: number|null }} inputs
+ * @param {number[]} stages — last point of each stage but the last (1-based), ascending, inside the series
+ * @returns {{ result: any, last: AttributeChartResult, parts: StagePart[], segments: { start: number, end: number }[] }}
+ *   `result` covers all points (cl, ucl, lcl, sigma as lists when there are
+ *   stages), `last` is the chart of the last stage
+ */
+export function computeStaged(type, inputs, stages) {
+  const k = inputs.defects.length;
+  const bounds = [0, ...stages, k];
+  const parts = bounds.slice(0, -1).map((start, i) => {
+    const end = bounds[i + 1];
+    return {
+      start,
+      end,
+      result: type.compute({
+        defects: inputs.defects.slice(start, end),
+        n: Array.isArray(inputs.n) ? inputs.n.slice(start, end) : inputs.n,
+        baselineEnd: stages.length ? undefined : inputs.baselineEnd,
+        given: end === k ? inputs.given : null,
+      }),
+    };
+  });
+  const last = parts[parts.length - 1].result;
+  const segments = parts.map(({ start, end }) => ({ start, end }));
+  if (parts.length === 1) return { result: last, last, parts, segments };
+  /** @param {'cl'|'ucl'|'lcl'|'sigma'} key @returns {number[]} */
+  const perPoint = (key) => parts.flatMap(({ start, end, result }) => {
+    const v = result[key];
+    return Array.isArray(v) ? v : Array.from({ length: end - start }, () => v);
+  });
+  return {
+    result: {
+      ...last,
+      values: parts.flatMap((p) => p.result.values),
+      cl: perPoint('cl'),
+      ucl: perPoint('ucl'),
+      lcl: perPoint('lcl'),
+      sigma: perPoint('sigma'),
+      variableLimits: true,
+      ...(last.n ? { n: parts.flatMap((p) => p.result.n ?? []) } : {}),
+    },
+    last,
+    parts,
+    segments,
+  };
+}
+
+/**
+ * Evaluate the rules in every stage on its own: against its own limits, and no
+ * pattern runs across a boundary.
+ * @param {StagePart[]} parts
+ * @param {number[]} enabledRules
+ * @returns {{ index: number, ruleId: number }[]} indices over all points
+ */
+export function evaluateStagedRules(parts, enabledRules) {
+  return parts.flatMap(({ start, result: r }) => evaluateAttributeRules(r.values, r.cl, r.ucl, r.lcl, r.sigma, enabledRules)
+    .map((v) => ({ ...v, index: v.index + start })));
 }
 
 // ── Attribute-Chart Nelson Rules ──

@@ -28,6 +28,13 @@
   "autoDetectProportionAmbiguous": "Antwort enthält Anteile in [0, 1]. Für gruppierte Binomial-Regression brauchen Sie eine zusätzliche Spalte mit Trial-Zahlen pro Beobachtung; ohne diese ist die Likelihood schlecht definiert.",
   "autoDetectDefault": "Antwort ist nicht-negativ → Poisson-Regression als Standard verwendet.",
   "tabModel": "Modell",
+  "tabProbability": "Wahrscheinlichkeit",
+  "probabilityTitle": "Ereigniswahrscheinlichkeit je Einflussgröße",
+  "fittedProbability": "Modell",
+  "observedProportion": "Beobachteter Anteil",
+  "probabilityCi": "KI {level} %",
+  "eventRate": "Gesamtanteil",
+  "probabilityHeld": "Je Diagramm ändert sich nur eine Einflussgröße. Stetige andere stehen auf ihrem Mittelwert, über die Stufen kategorialer anderer ist gemittelt (auf der Logit-Skala).",
   "tabDiagnostics": "Diagnostik",
   "tabROC": "ROC / Klassifikation",
   "tabPrediction": "Prognose",
@@ -113,5 +120,8 @@
   "predictCi": "KI {level} %:",
   "referenceLine": "Referenz",
   "swapUnavailable": "Ohne binäre Zielgröße gibt es keine Erfolgsklasse zu tauschen.",
-  "noWorksheet": "Kein Arbeitsblatt im Projekt. Bitte zuerst ein Arbeitsblatt mit Daten anlegen."
+  "noWorksheet": "Kein Arbeitsblatt im Projekt. Bitte zuerst ein Arbeitsblatt mit Daten anlegen.",
+  "includeTotals": "Summenzeile mitrechnen",
+  "totalsIncluded": "Die Summenzeile der verknüpften Tabelle zählt hier wie ein Messwert mit. Ohne sie ändern sich die Ergebnisse.",
+  "totalsLeftOut": "Die Summenzeile der verknüpften Tabelle ist nicht mitgerechnet."
 }

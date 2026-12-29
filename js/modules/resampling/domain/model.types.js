@@ -12,6 +12,7 @@
  * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} colRef1
  * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} colRef2
  * @property {{ instanceId: string, sheetId?: string, columnId: string }[]} colRefsK
+ * @property {boolean} includeTotals
  * @property {number} B
  * @property {number} seed
  * @property {number} confidence

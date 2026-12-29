@@ -4,7 +4,7 @@
  * Kommando samt `params.command`, ohne die API-Texte der Altform.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
-import { State, STATUSES } from '../../../js/modules/todo/domain/model.js';
+import { State, STATUSES, PRIORITIES, KINDS } from '../../../js/modules/todo/domain/model.js';
 
 const MOD = '../../../js/modules/todo/';
 const LANGS = ['de', 'en'];
@@ -27,6 +27,8 @@ suite('todo Texte in ui.<lang>.json', () => {
       assertDeepEqual(Object.keys(t.invariants), ['itemIds'], lang);
       assertTrue(nonEmpty(t.invariants.itemIds), `${lang} invariants.itemIds`);
       for (const s of STATUSES) assertTrue(nonEmpty(t[`status_${s}`]), `${lang} status_${s}`);
+      for (const p of PRIORITIES) assertTrue(nonEmpty(t[`priority_${p}`]), `${lang} priority_${p}`);
+      for (const k of KINDS) assertTrue(nonEmpty(t[`kind_${k}`]), `${lang} kind_${k}`);
       assertTrue(t.counterText.includes('{shown}') && t.counterText.includes('{total}'), `${lang} counterText`);
       for (const k of ['name', 'description', 'whenToUse']) assertTrue(nonEmpty(t[k]), `${lang} ${k}`);
     }
@@ -58,7 +60,7 @@ suite('todo Kontexthilfe in context-help.<lang>.json', () => {
     for (const lang of LANGS) {
       const { fields, tile } = await ctx(lang);
       assertTrue(nonEmpty(fields.items.help), `${lang} items`);
-      for (const k of ['id', 'text', 'owner', 'due', 'status', 'cal', 'time', 'duration']) assertTrue(nonEmpty(fields.items[k]?.help), `${lang} items.${k}`);
+      for (const k of ['id', 'text', 'owner', 'due', 'status', 'cal', 'priority', 'kind', 'created', 'time', 'duration']) assertTrue(nonEmpty(fields.items[k]?.help), `${lang} items.${k}`);
       for (const k of Object.keys(State.schema.view)) assertTrue(nonEmpty(fields[k]?.help), `${lang} ${k}`);
       assertDeepEqual(Object.keys(tile.settings), ['topN', 'showDone']);
     }

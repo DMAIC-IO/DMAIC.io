@@ -12,6 +12,7 @@
   "binManual": "Manual",
   "binWidth": "Bin width",
   "binWidthAuto": "automatic",
+  "binWidthLinearOnly": "Applies on the linear axis only; on the logarithmic axis the bins are automatic.",
   "confLevel": "Confidence level (%)",
   "showStats": "Statistics table",
   "chartTitle": "Histogram",
@@ -21,5 +22,8 @@
   "yLabel": "Frequency",
   "invariants": {
     "binWidthOnlyManual": "The bin width only applies to manual binning."
-  }
+  },
+  "includeTotals": "Include the total row",
+  "totalsIncluded": "The total row of the linked table counts here like a measured value. Without it the chart and its figures change.",
+  "totalsLeftOut": "The total row of the linked table is not included."
 }

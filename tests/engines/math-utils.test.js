@@ -9,7 +9,7 @@ import { suite, test, assertAlmostEqual } from '../test-utils.js';
 import {
   erf, normalCDF, normalQuantile,
   lnGamma, chi2CDF, tCDF, fCDF, digamma,
-  noncentralFCDF, noncentralTCDF,
+  noncentralFCDF, noncentralTCDF, betaIncomplete,
 } from '../../js/engines/math-utils.js';
 
 // ─── Load fixtures ─────────────────────────────────────────────
@@ -199,4 +199,24 @@ suite('Math-Utils — noncentralTCDF (SciPy reference)', () => {
       assertAlmostEqual(noncentralTCDF(t, df, 0), tCDF(t, df), 1e-12);
     }
   });
+});
+
+// The continued fraction needs about n^(1/3) steps near the mean, so a small
+// iteration cap returned an unconverged value (above 1 for 1e9).
+const BETA_NEAR_MEAN_CASES = [
+  { x: 0.5, a: 500000, b: 500001, expected: 0.5003989421806654 },
+  { x: 0.5, a: 5000000, b: 5000001, expected: 0.5001261566229462 },
+  { x: 0.5, a: 5000100, b: 4999901, expected: 0.4749113916054693 },
+  { x: 0.5, a: 50000000, b: 50000001, expected: 0.5000398942279406 },
+  { x: 0.5, a: 500000000, b: 500000001, expected: 0.5000126156626065 },
+  { x: 0.01, a: 10000000, b: 990000001, expected: 0.5000426867005476 },
+];
+
+suite('Math-Utils — betaIncomplete with large parameters near the mean (SciPy reference)', () => {
+  for (const c of BETA_NEAR_MEAN_CASES) {
+    test(`betaIncomplete(${c.x}, ${c.a}, ${c.b})`, () => {
+      // lnGamma round-off leaves about 1.5e-6 at a + b = 1e9.
+      assertAlmostEqual(betaIncomplete(c.x, c.a, c.b), c.expected, 5e-6);
+    });
+  }
 });

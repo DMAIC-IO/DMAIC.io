@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Der zweite Ofen wird nicht rechtzeitig geliefert": "The second oven is not delivered in time",
+    "Mietofen für acht Wochen reservieren": "Reserve a rented oven for eight weeks",
+    "Die Fahrer nutzen die Routenplanung nicht": "The drivers do not use the route planning",
+    "Mit zwei Fahrern testen und ihre Vorschläge übernehmen": "Test with two drivers and adopt their suggestions",
+    "Am Freitagabend reicht auch der zweite Ofen nicht": "On Friday evenings even the second oven is not enough",
+    "Pilot an drei Freitagen messen": "Measure a pilot on three Fridays",
+    "Neue Aushilfen kennen den geänderten Ablauf nicht": "New temporary staff do not know the changed procedure",
+    "Kurzanleitung am Arbeitsplatz": "Short instructions at the workplace",
+    "Der Stromanschluss trägt keinen zweiten Ofen": "The power supply cannot carry a second oven",
+    "Anschluss vom Elektriker prüfen lassen": "Have an electrician check the supply",
+    "Filialleitung": "Store manager",
+    "Schichtleitung": "Shift manager",
+    "Projektleitung": "Project lead"
+  }
+}

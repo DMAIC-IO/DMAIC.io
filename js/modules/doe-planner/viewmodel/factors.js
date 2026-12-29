@@ -19,7 +19,7 @@ import { MIN_LEVELS, MIN_RESPONSES } from '../domain/model.js';
  */
 
 /** Reasons of an invalid plan that come from its hard-to-change factors. */
-const SPLIT_PLOT_REASONS = Object.freeze(['allFactorsHard', 'splitPlotDesignType', 'splitPlotCenterPoints', 'splitPlotSmallPlots']);
+const SPLIT_PLOT_REASONS = Object.freeze(['allFactorsHard', 'splitPlotDesignType', 'splitPlotSmallPlots']);
 
 /** @param {any} v @returns {any} a plain deep copy */
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -38,6 +38,16 @@ export const factorsView = (ctx) => ({
 
   /** @param {number} i @returns {string} A, B, … */
   factorLetter(i) { return letter(i); },
+
+  /**
+   * Accessible name of a field in the factor table: the factor and the column.
+   * @param {number} i factor index @param {string} column text key of the column
+   * @returns {string}
+   */
+  factorFieldLabel(i, column) { return `${letter(i)}: ${this.t(column)}`; },
+
+  /** Accessible name of a level input. @param {number} i factor index @param {number} li level index @returns {string} */
+  levelFieldLabel(i, li) { return `${this.factorFieldLabel(i, 'colLevels')} ${this.levelNumber(li)}`; },
 
   /** @param {Factor} f @returns {boolean} */
   isCategorical(f) { return f.kind === 'categorical'; },
@@ -114,11 +124,10 @@ export const factorsView = (ctx) => ({
   get splitPlotNotes() {
     const sp = this.splitPlot;
     if (!sp) return [];
-    const keys = ['splitPlotInfo'];
+    const keys = [sp.minRuns === sp.maxRuns ? 'splitPlotInfo' : 'splitPlotInfoSizes'];
     if (sp.errorDf < 1) keys.push('splitPlotNoError');
-    keys.push('splitPlotPower');
-    if (this.model.options.replicates > 1) keys.push('splitPlotNoDispersion');
-    return keys.map((key) => ({ key, text: this.t(key, { plots: sp.wholePlots, runs: sp.runsPerPlot }) }));
+    if (this.model.options.replicates > 1 && !this.isBlocked) keys.push('splitPlotNoDispersion');
+    return keys.map((key) => ({ key, text: this.t(key, { plots: sp.wholePlots, runs: sp.maxRuns, min: sp.minRuns }) }));
   },
 
   /**
@@ -153,6 +162,13 @@ export const factorsView = (ctx) => ({
 
   /** @param {number} i @returns {string} Y1, Y2, … */
   responseLetter(i) { return `Y${i + 1}`; },
+
+  /**
+   * Accessible name of a field in the response table: the response and the column.
+   * @param {number} i response index @param {string} column text key of the column
+   * @returns {string}
+   */
+  responseFieldLabel(i, column) { return `${this.responseLetter(i)}: ${this.t(column)}`; },
 
   /** A response may go: more than the fewest remain. @returns {boolean} */
   get canRemoveResponse() { return this.model.responses.length > MIN_RESPONSES; },

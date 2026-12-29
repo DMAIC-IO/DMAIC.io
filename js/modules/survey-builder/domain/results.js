@@ -12,6 +12,8 @@ import {
   filterResponses, questionStats, responseRate, ratingRanking, kanoOverview, freeTextSummary, groupComparison,
 } from './stats.js';
 import { legacyResponses } from './answers.js';
+import { withIntervals } from './inference.js';
+import { questionQuality, straightLining } from './quality.js';
 
 /**
  * Rücklaufquote. Sätze je Eigenschaft unter `types.ResponseRate.<name>`.
@@ -31,7 +33,8 @@ import { legacyResponses } from './answers.js';
  * @property {string} id  Id der Option
  * @property {string} text  Text der Option
  * @property {number} count  wie oft gewählt
- * @property {number|null} share  Anteil an den Antworten auf die Frage
+ * @property {number|null} share  Anteil an allen, die die Frage beantwortet haben; bei Mehrfachauswahl an denen, die etwas angekreuzt haben
+ * @property {number[]|null} [ci]  95-%-Konfidenzintervall des Anteils, unten und oben
  */
 
 /**
@@ -46,6 +49,7 @@ import { legacyResponses } from './answers.js';
  * @property {number[]} dist  Häufigkeit der Stufen 1 bis 5
  * @property {number} na  Antworten mit keine Angabe
  * @property {number|null} topShare  Anteil der Bewertungen 4 und 5
+ * @property {number[]|null} [ci]  95-%-Konfidenzintervall des Mittelwerts, unten und oben
  */
 
 /**
@@ -91,6 +95,7 @@ import { legacyResponses } from './answers.js';
  * @property {OptionStat[]} [options]  Optionen mit Häufigkeit (single, multi)
  * @property {number} [otherCount]  Antworten mit Sonstige-Text (single, multi)
  * @property {TextEntry[]} [otherTexts]  die Sonstige-Texte (single, multi)
+ * @property {number[]|null} [otherCi]  95-%-Konfidenzintervall des Anteils der Sonstige-Texte (single, multi)
  * @property {StatRow[]} [rows]  Zeilen (rating, kano)
  * @property {TextEntry[]} [answers]  die Freitexte (text)
  */
@@ -137,7 +142,30 @@ import { legacyResponses } from './answers.js';
  * @typedef {object} GroupComparison
  * @property {string} questionId  die Gruppierungsfrage
  * @property {Array<{id: string, text: string, n: number, few: boolean}>} groups  die Gruppen, few bei wenig Antworten
- * @property {object[]} questions  je verglichener Frage die Anteile, Mittelwerte oder Kategorien je Gruppe
+ * @property {object[]} questions  je verglichener Frage die Anteile, Mittelwerte oder Kategorien je Gruppe, mit Konfidenzintervall und Signifikanztest
+ */
+
+/**
+ * Antwortqualität einer Frage. Sätze unter `types.QuestionQuality.<name>`.
+ *
+ * @typedef {object} QuestionQuality
+ * @property {string} questionId  Id der Frage
+ * @property {number} n  Antworten, in denen die Frage sichtbar war
+ * @property {number} complete  davon vollständig beantwortet
+ * @property {number} partial  teilweise beantwortet (rating, kano)
+ * @property {number} empty  nicht beantwortet
+ * @property {number|null} completeness  vollständig geteilt durch n, null ohne Grundlage
+ * @property {number|null} straight  Antworten mit demselben Wert in jeder bewerteten Zeile, null außer bei Bewertungen ab drei Zeilen
+ * @property {number|null} checked  Antworten mit genug bewerteten Zeilen für diese Prüfung, null wie straight
+ */
+
+/**
+ * Eine Antwort mit gleichförmig bewerteten Matrizen. Sätze unter `types.StraightLined.<name>`.
+ *
+ * @typedef {object} StraightLined
+ * @property {string} responseId  Id der Antwort
+ * @property {number} straight  Bewertungsfragen mit demselben Wert in jeder bewerteten Zeile
+ * @property {number} checked  Bewertungsfragen, die sich prüfen ließen
  */
 
 /**
@@ -153,6 +181,8 @@ import { legacyResponses } from './answers.js';
  * @property {KanoRow[]} kanoOverview  alle Kano-Zeilen
  * @property {FreeTextSummary} freeText  Freitexte und Übernahme
  * @property {GroupComparison|null} groupComparison  Vergleich je Gruppe, null ohne Gruppierung
+ * @property {QuestionQuality[]} [quality]  Antwortqualität je Frage in Reihenfolge des Fragebogens
+ * @property {StraightLined[]} [straightLined]  Antworten mit gleichförmig bewerteten Matrizen, vom Filter unberührt
  */
 
 /** @template T @param {T} v @returns {T} schlichte Kopie */
@@ -205,7 +235,7 @@ export function resultsSnapshot(model, view = model.ui) {
   /** @type {QuestionStat[]} */
   const questions = [];
   for (const { question } of documentOrder(survey)) {
-    const stats = questionStats(survey, question, responses);
+    const stats = withIntervals(questionStats(survey, question, responses));
     if (stats) questions.push(plain(stats.type === 'kano' ? { ...stats, rows: stats.rows.map(kanoRow) } : stats));
   }
   return {
@@ -220,5 +250,8 @@ export function resultsSnapshot(model, view = model.ui) {
     kanoOverview: plain(kanoOverview(survey, responses)),
     freeText: plain(freeTextSummary(survey, responses, [...model.transfers.vocTree.responseKeys])),
     groupComparison: groupBy ? plain(groupComparison(survey, responses, groupBy)) : null,
+    quality: questionQuality(survey, responses),
+    straightLined: [...straightLining(survey, all)]
+      .filter(([, s]) => s.straight > 0).map(([responseId, s]) => ({ responseId, ...s })),
   };
 }

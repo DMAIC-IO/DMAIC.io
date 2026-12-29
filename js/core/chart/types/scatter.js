@@ -7,8 +7,8 @@
 import ChartBase from '../chart-base.js';
 import { h } from '../../dom.js';
 import {
-  svgEl, drawMarker, dashArray, resolveColor, resolveError,
-  dataExtent, formatNum, createPattern, getChartColors
+  svgEl, drawMarker, dashArray, resolveError,
+  dataExtent, formatNum, createPattern, getChartColors, opaqueColor
 } from '../chart-core.js';
 import { edCaption, edCheckboxRow, edRangeRow, edSelectRow } from '../chart-editor.js';
 import { openColorPicker } from '../../color-picker.js';
@@ -27,6 +27,9 @@ const ARROW_HEAD_LENGTH = 8;
 /** Default stroke and width of a shape stored without them. */
 const DEFAULT_SHAPE_STROKE = 'var(--color-text-secondary)';
 const DEFAULT_SHAPE_WIDTH = 1.5;
+
+/** Points a fitted line is drawn with on a log axis, where it is a curve. */
+const FIT_LINE_STEPS = 120;
 
 /** Pointer travel (px) from which a press on a marker is a drag, not a click. */
 const POINT_DRAG_THRESHOLD = 4;
@@ -211,6 +214,15 @@ export default class ScatterChart extends ChartBase {
       }
     });
 
+    series.forEach(({ fitLine: f }) => {
+      if (!f) return;
+      for (const x of [f.xMin, f.xMax]) {
+        const y = f.yMean + f.slope * (x - f.xMean);
+        yExt.min = Math.min(yExt.min, y);
+        yExt.max = Math.max(yExt.max, y);
+      }
+    });
+
     return { xMin: xExt.min, xMax: xExt.max, yMin: yExt.min, yMax: yExt.max };
   }
 
@@ -251,8 +263,19 @@ export default class ScatterChart extends ChartBase {
       .filter(({ fill }) => !fill.hidden && !this._fillProblem(fill));
   }
 
+  /**
+   * Id of the hatching of an area, unique per chart.
+   * @private
+   * @param {number} index - of the area in `config.fills`
+   * @param {boolean} [lower] - the part below of zone 'split'
+   * @returns {string}
+   */
+  _fillPatternId(index, lower = false) {
+    return `fill-pat-${this._uid}-${index}${lower ? '-below' : ''}`;
+  }
+
   /** @override Filled areas and shape rectangles, below grid, lines and markers. */
-  _renderUnderlay(group, xScale, yScale, plotArea) {
+  _renderUnderlay(group, xScale, yScale, plotArea, defs) {
     const top = plotArea.y;
     const bottom = plotArea.y + plotArea.h;
     const edge = (key) => this._lineSegments(findSeries(this.config.series, key), xScale, yScale);
@@ -269,11 +292,21 @@ export default class ScatterChart extends ChartBase {
       const areas = fillPolygons(edge(fill.series), second(fill), fillRange(fill).map(xAt));
       ['above', 'below'].forEach((zone) => {
         if (fill.zone !== zone && (fill.zone === 'above' || fill.zone === 'below')) return;
-        const color = zone === 'below' && fill.zone === 'split' ? fill.colorBelow || fill.color : fill.color;
-        areas[zone].forEach((points) => svgEl('polygon', {
-          class: 'chart-fill', 'data-fill': index, 'data-zone': zone,
-          points: points.map((p) => p.join(',')).join(' '), fill: resolveColor(color), stroke: 'none',
-        }, group));
+        const lower = zone === 'below' && fill.zone === 'split';
+        const color = this._color(lower ? fill.colorBelow || fill.color : fill.color);
+        const pattern = lower ? fill.patternBelow : fill.pattern;
+        const patternId = pattern && areas[zone].length ? this._fillPatternId(index, lower) : null;
+        // Areas of zone 'all' share one pattern for both sides.
+        if (patternId && !defs.querySelector(`#${patternId}`)) createPattern(defs, patternId, { pattern, patternColor: opaqueColor(color) });
+        areas[zone].forEach((polygon) => {
+          const points = polygon.map((p) => p.join(',')).join(' ');
+          svgEl('polygon', { class: 'chart-fill', 'data-fill': index, 'data-zone': zone, points, fill: color, stroke: 'none' }, group);
+          if (patternId) {
+            svgEl('polygon', {
+              class: 'chart-fill-pattern', 'data-fill': index, 'data-zone': zone, points, fill: `url(#${patternId})`, stroke: 'none',
+            }, group);
+          }
+        });
       });
     });
     this._renderShapes(group, ['rect'], xScale, yScale);
@@ -300,7 +333,7 @@ export default class ScatterChart extends ChartBase {
         class: 'chart-shape', 'data-shape-kind': shape.kind, 'pointer-events': 'none',
         ...(shape.key ? { 'data-shape-key': shape.key } : {}),
       };
-      const stroke = resolveColor(shape.stroke || DEFAULT_SHAPE_STROKE);
+      const stroke = this._color(shape.stroke || DEFAULT_SHAPE_STROKE);
       const strokeWidth = shape.strokeWidth ?? DEFAULT_SHAPE_WIDTH;
       const da = dashArray(shape.dash || 'solid', strokeWidth);
       const dashAttrs = da !== 'none' ? { 'stroke-dasharray': da } : {};
@@ -311,7 +344,7 @@ export default class ScatterChart extends ChartBase {
         if (draw) svgEl('rect', {
           ...common, x: Math.min(xa, xb), y: Math.min(ya, yb),
           width: Math.abs(xb - xa), height: Math.abs(yb - ya),
-          fill: shape.fill ? resolveColor(shape.fill) : 'none',
+          fill: shape.fill ? this._color(shape.fill) : 'none',
           stroke: shape.stroke ? stroke : 'none', 'stroke-width': strokeWidth, ...dashAttrs,
         }, group);
         if (shape.label) {
@@ -383,6 +416,34 @@ export default class ScatterChart extends ChartBase {
 
     // 5) Foreground connecting lines (above markers)
     this._renderConnectLines(plotGroup, series, xScale, yScale, true);
+
+    // 6) Fitted lines
+    this._renderFitLines(plotGroup, series, xScale, yScale);
+  }
+
+  /**
+   * Fitted line of each visible series over its own x range. Straight in the
+   * values, so a log axis bends it; what a log axis cannot show is left out.
+   * @private
+   */
+  _renderFitLines(plotGroup, series, xScale, yScale) {
+    const log = ['x', 'y'].some((axis) => this._axisScaleType(axis) === 'log10');
+    const steps = log ? FIT_LINE_STEPS : 1;
+    series.forEach((s) => {
+      const f = s.fitLine;
+      if (s.visible === false || !f) return;
+      const points = [];
+      for (let i = 0; i <= steps; i++) {
+        const x = f.xMin + (f.xMax - f.xMin) * (i / steps);
+        const y = f.yMean + f.slope * (x - f.xMean);
+        if (this._isDrawable(x, 'x') && this._isDrawable(y, 'y')) points.push(`${xScale(x)},${yScale(y)}`);
+      }
+      if (points.length < 2) return;
+      svgEl('polyline', {
+        class: 'chart-fit-line', points: points.join(' '), fill: 'none', stroke: this._color(s.color),
+        'stroke-width': 2, 'stroke-dasharray': dashArray('dash', 2), 'pointer-events': 'none',
+      }, plotGroup);
+    });
   }
 
   /**
@@ -416,7 +477,7 @@ export default class ScatterChart extends ChartBase {
       // Fill
       svgEl('polygon', {
         points: polyPoints,
-        fill: resolveColor(eb.bandColor || 'rgba(0,0,0,0.05)'),
+        fill: this._color(eb.bandColor || 'rgba(0,0,0,0.05)'),
         stroke: 'none'
       }, plotGroup);
 
@@ -447,7 +508,7 @@ export default class ScatterChart extends ChartBase {
       if (s.visible === false) return;
       const eb = s.errorBars;
       if (!eb || !eb.show) return;
-      const eColor = resolveColor(eb.color || s.color);
+      const eColor = this._color(eb.color || s.color);
       const eWidth = eb.width || 1.2;
       const eCap = eb.capSize !== undefined ? eb.capSize : 4;
 
@@ -515,7 +576,7 @@ export default class ScatterChart extends ChartBase {
         const lineAttrs = {
           points: pts.map((p) => p.join(',')).join(' '),
           fill: 'none',
-          stroke: resolveColor(cl.color || s.color),
+          stroke: this._color(cl.color || s.color),
           'stroke-width': cl.width || DEFAULT_CONNECT_WIDTH
         };
         if (da !== 'none') lineAttrs['stroke-dasharray'] = da;
@@ -537,7 +598,7 @@ export default class ScatterChart extends ChartBase {
       const sizes = Array.isArray(s.sizes) ? s.sizes : null;
       if (!sizes && baseR <= 0) return;
       const sym = s.symbol || 'circle';
-      const strokeC = resolveColor(s.stroke || 'var(--color-text-primary)');
+      const strokeC = this._color(s.stroke || 'var(--color-text-primary)');
       const strokeW = s.strokeWidth !== undefined ? s.strokeWidth : 1.5;
 
       for (let i = 0; i < s.x.length; i++) {
@@ -548,7 +609,7 @@ export default class ScatterChart extends ChartBase {
           ? (Number.isFinite(sizes[i]) && sizes[i] > 0 ? sizes[i] / 2 + 1 : 0)
           : baseR;
         if (r <= 0) continue;
-        const fill = resolveColor(Array.isArray(s.colors) && s.colors[i] ? s.colors[i] : s.color);
+        const fill = this._color(Array.isArray(s.colors) && s.colors[i] ? s.colors[i] : s.color);
         drawMarker(plotGroup, sym, cx, cy, r, fill, strokeC, strokeW,
           { 'data-series': si, 'data-index': i });
         const text = Array.isArray(s.labels) ? s.labels[i] : '';
@@ -574,12 +635,22 @@ export default class ScatterChart extends ChartBase {
     (this.config.series || []).forEach((s) => {
       // `name: ''` marks a helper line (diagonal, lower band edge): no entry.
       if (s.visible === false || s.name === '') return;
+      const line = s.connectLine;
+      // Drawn only as a line, without a marker colour: the legend shows the line.
+      const lineOnly = line?.show && s.markerSize === 0 && s.color === 'transparent';
       items.push({
-        type: 'marker',
-        color: s.color,
-        stroke: s.stroke || 'var(--color-text-primary)',
-        strokeWidth: s.strokeWidth !== undefined ? s.strokeWidth : 1.5,
-        symbol: s.symbol || 'circle',
+        ...(lineOnly ? {
+          type: 'line',
+          color: this._color(line.color || s.color),
+          dash: line.dash,
+          width: line.width || DEFAULT_CONNECT_WIDTH,
+        } : {
+          type: 'marker',
+          color: s.color,
+          stroke: this._color(s.stroke || 'var(--color-text-primary)'),
+          strokeWidth: s.strokeWidth !== undefined ? s.strokeWidth : 1.5,
+          symbol: s.symbol || 'circle',
+        }),
         label: s.name || 'Series',
         // A series with a module key keeps its legend place and eye across renames;
         // the keys it had before (`legacyKeys`) still find what was stored under them.
@@ -587,8 +658,11 @@ export default class ScatterChart extends ChartBase {
         ...(s.key != null && Array.isArray(s.legacyKeys) && { legacyKeys: s.legacyKeys.map((k) => `s:${k}`) }),
       });
     });
-    this._drawnFills().filter(({ fill }) => fill.label).forEach(({ fill }) => {
-      items.push({ type: 'rect', color: fill.color, label: fill.label, kind: 'f' });
+    this._drawnFills().filter(({ fill }) => fill.label).forEach(({ fill, index }) => {
+      items.push({
+        type: 'rect', color: fill.color, label: fill.label, kind: 'f',
+        ...(fill.pattern && { patternId: this._fillPatternId(index) }),
+      });
     });
     return items;
   }
@@ -633,7 +707,7 @@ export default class ScatterChart extends ChartBase {
     return results.map((pt) => {
       const s = series[pt.si];
       const children = [
-        h('b', { style: `color:${resolveColor(s.color)}` }, (Array.isArray(s.labels) && s.labels[pt.i]) || s.name || 'Series'),
+        h('b', { style: `color:${this._color(s.color)}` }, (Array.isArray(s.labels) && s.labels[pt.i]) || s.name || 'Series'),
         h('br'),
         `${xName}: ${formatNum(s.x[pt.i], null, this.locale)}`, h('br'),
         `${yName}: ${formatNum(s.y[pt.i], null, this.locale)}`,
@@ -665,7 +739,7 @@ export default class ScatterChart extends ChartBase {
         }
       }
 
-      return { node: h('div', null, ...children), px: pt.px, py: pt.py, color: resolveColor(s.color) };
+      return { node: h('div', null, ...children), px: pt.px, py: pt.py, color: this._color(s.color) };
     });
   }
 
@@ -759,6 +833,7 @@ export default class ScatterChart extends ChartBase {
       // Name and x range decide the legend entry of an area.
       onChange: () => { onChange(); this._refreshLegendSection(); },
       onOpenColorPicker: openColorPicker,
+      colorOf: (color) => this._color(color),
     }, t, (key) => this._ts(`fill.${key}`), this._numberField());
     let section = build();
     inner.appendChild(section);

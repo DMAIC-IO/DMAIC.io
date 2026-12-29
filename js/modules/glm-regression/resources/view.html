@@ -56,6 +56,15 @@
 
   <!-- ─── Ausgabe (rechts) ────────────────────────────────────── -->
   <div class="glm__output dmike-split__output">
+    <template x-if="totalRows">
+      <div class="totals-switch" data-ref="totals">
+        <label class="field-check" data-help-anchor="box" data-help-key="modules.glm-regression.fields.includeTotals.help">
+          <input type="checkbox" data-action="include-totals" x-model="model.includeTotals">
+          <span x-text="t('includeTotals')"></span>
+        </label>
+        <span class="field-hint" data-ref="totals-hint" x-text="t(model.includeTotals ? 'totalsIncluded' : 'totalsLeftOut')"></span>
+      </div>
+    </template>
     <template x-if="orphanModelText">
       <p class="glm__model-status" data-ref="saved-model-status"><span data-help-key="modules.glm-regression.fields.savedModel.help" x-text="orphanModelText"></span></p>
     </template>
@@ -215,6 +224,23 @@
                   </template>
                 </tbody>
               </table>
+              </div>
+            </div>
+          </template>
+
+          <!-- ── Reiter Wahrscheinlichkeit (nur binomial) ── -->
+          <template x-if="isTab('probability')">
+            <div class="dmike-tab-content dmike-tab-content--active" data-tab-content="probability">
+              <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span data-help-key="modules.glm-regression.fields.probabilityEdits.help" x-text="t('probabilityTitle')"></span></div>
+              <template x-for="note in probabilityNotes" :key="note">
+                <p class="glm__hint" data-ref="probability-note" x-text="note"></p>
+              </template>
+              <div class="glm__probability-grid" data-ref="chart-probability">
+                <template x-for="(cell, key) in probabilityCharts" :key="key">
+                  <div class="glm__probability-cell" :data-cell="key"
+                    x-widget="scatter-chart" x-widget-config="cell.config"
+                    x-widget-value="model.probabilityEdits[key]"></div>
+                </template>
               </div>
             </div>
           </template>

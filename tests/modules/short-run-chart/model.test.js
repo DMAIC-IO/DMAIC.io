@@ -55,15 +55,15 @@ suite('short-run-chart: Model — Schema und Vorgaben', () => {
   });
 
   test('Felder samt Editor-Einstellungen je Teilkarte; Ansicht: Beispielblatt', () => {
-    assertDeepEqual(Object.keys(State.schema.fields), ['valuesRef', 'groupsRef', 'charts']);
+    assertDeepEqual(Object.keys(State.schema.fields), ['valuesRef', 'groupsRef', 'charts', 'annotationSets']);
     assertDeepEqual(Object.keys(State.schema.view), ['exampleWorksheetId']);
     assertEqual(State.schema.fields.charts.kind, 'map');
     assertEqual(State.schema.fields.charts.value.kind, controlChart.edits().kind);
     assertEqual(State.schema.view.exampleWorksheetId.nullable, true);
   });
 
-  test('keine Kommandos; eine Invariante chartKeys über charts', () => {
-    assertDeepEqual(Object.keys(State.schema.commands), []);
+  test('nur die Kommandos für Anmerkungen; eine Invariante chartKeys über charts', () => {
+    assertDeepEqual(Object.keys(State.schema.commands), ['removeAnnotation', 'annotate']);
     assertDeepEqual(Object.keys(State.schema.invariants), ['chartKeys']);
     assertDeepEqual([...State.schema.invariants.chartKeys.fields], ['charts']);
   });
@@ -181,7 +181,7 @@ suite('short-run-chart: Model — Ableitungen', () => {
     assertDeepEqual(Object.keys(p[0]), ['z', 'mr', 'signalZ', 'signalMR']);
     assertEqual(p[0].mr, null);
     assertDeepEqual(p.flatMap((r, i) => (r.signalZ ? [i] : [])), [16]);
-    assertDeepEqual(p.flatMap((r, i) => (r.signalMR ? [i] : [])), [16, 17]);
+    assertDeepEqual(p.flatMap((r, i) => (r.signalMR ? [i] : [])), [16]);
     assertDeepEqual(derived(new State(), ['points']).points, []);
     assertDeepEqual([...State.schema.derivedBulk], ['points']);
   });
@@ -202,7 +202,7 @@ suite('short-run-chart: Model — Ableitungen', () => {
     const m = withRefs('messwert', 'setup');
     const n = engineRuns();
     const d = evaluateDerived(m, SRC, undefined, T);
-    assertDeepEqual(Object.keys(d).sort(), ['activeColumnSlots', 'points', 'result', 'warningMsg']);
+    assertDeepEqual(Object.keys(d).sort(), ['activeColumnSlots', 'points', 'result', 'signalLog', 'warningMsg']);
     assertEqual(engineRuns(), n + 1);
     evaluateDerived(m, SRC, undefined, T);
     assertEqual(engineRuns(), n + 1, 'erneutes Lesen rechnet nicht');

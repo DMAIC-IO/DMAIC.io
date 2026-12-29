@@ -111,6 +111,11 @@
       "file": "terms/median.json"
     },
     {
+      "id": "quartil",
+      "category": "descriptive",
+      "file": "terms/quartil.json"
+    },
+    {
       "id": "spannweite",
       "category": "descriptive",
       "file": "terms/spannweite.json"
@@ -229,6 +234,11 @@
       "id": "besonderes-merkmal",
       "category": "risk",
       "file": "terms/besonderes-merkmal.json"
+    },
+    {
+      "id": "risikomatrix",
+      "category": "risk",
+      "file": "terms/risikomatrix.json"
     },
     {
       "id": "doe",
@@ -861,9 +871,19 @@
       "file": "terms/morphologischer-kasten.json"
     },
     {
+      "id": "harter-weicher-nutzen",
+      "category": "methodology",
+      "file": "terms/harter-weicher-nutzen.json"
+    },
+    {
       "id": "nutzwertanalyse",
       "category": "methodology",
       "file": "terms/nutzwertanalyse.json"
+    },
+    {
+      "id": "strichliste",
+      "category": "methodology",
+      "file": "terms/strichliste.json"
     },
     {
       "id": "pugh-matrix",
@@ -981,6 +1001,11 @@
       "file": "terms/histogramm.json"
     },
     {
+      "id": "punktdiagramm",
+      "category": "visualization",
+      "file": "terms/punktdiagramm.json"
+    },
+    {
       "id": "boxplot",
       "category": "visualization",
       "file": "terms/boxplot.json"
@@ -1036,6 +1061,11 @@
       "file": "terms/swimlane.json"
     },
     {
+      "id": "prozesseigner",
+      "category": "methodology",
+      "file": "terms/prozesseigner.json"
+    },
+    {
       "id": "lessons-learned",
       "category": "methodology",
       "file": "terms/lessons-learned.json"
@@ -1074,6 +1104,16 @@
       "id": "kano-fragebogen",
       "category": "methodology",
       "file": "terms/kano-fragebogen.json"
+    },
+    {
+      "id": "affinitaetsdiagramm",
+      "category": "methodology",
+      "file": "terms/affinitaetsdiagramm.json"
+    },
+    {
+      "id": "brainwriting",
+      "category": "methodology",
+      "file": "terms/brainwriting.json"
     },
     {
       "id": "customer-survey",

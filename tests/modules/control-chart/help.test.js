@@ -5,7 +5,7 @@ import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../../tes
 import { helpDefFromFiles } from '../../../js/core/module-help-files.js';
 import { SPC_CONSTANTS } from '../../../js/engines/control-chart-engine.js';
 
-const SECTION_IDS = ['overview', 'chartTypes', 'constants', 'stages', 'phase1and2', 'methodology', 'interpretation', 'capability', 'pitfalls'];
+const SECTION_IDS = ['overview', 'chartTypes', 'constants', 'stages', 'axis', 'phase1and2', 'methodology', 'interpretation', 'capability', 'pitfalls'];
 const BASE = '../../../js/modules/control-chart/resources/i18n/';
 const CONSTANT_KEYS = ['d2', 'D3', 'D4', 'A2', 'c4', 'A3', 'B3', 'B4'];
 

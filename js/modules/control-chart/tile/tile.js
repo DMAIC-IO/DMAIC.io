@@ -16,12 +16,13 @@
  */
 import { createTile } from '../../../core/template-tile.js';
 import { sourceColumns } from '../../../core/source-columns.js';
+import { pointLabels } from '../../../core/point-labels.js';
 import { formatNumber } from '../../../core/number-format.js';
 import { windowed } from '../../../ui/tile-chart-window.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { analyze, inputsOf, specCheckOf } from '../domain/analyze.js';
-import { chartConfig } from '../viewmodel/present.js';
+import { chartConfig, lastStageName } from '../viewmodel/present.js';
 import { Settings } from './settings.js';
 
 /**
@@ -101,8 +102,11 @@ export default createTile({
       },
       /** With several stages: which one the figures describe; empty otherwise. */
       get stageNote() {
-        const n = okOf(this)?.fit.segments?.length ?? 0;
-        return n > 1 ? this.t('tile.stageNote', { n }) : '';
+        const a = okOf(this);
+        const n = a?.fit.segments?.length ?? 0;
+        if (n <= 1) return '';
+        const name = lastStageName(a, lang());
+        return name ? this.t('tile.stageNoteNamed', { name }) : this.t('tile.stageNote', { n });
       },
       get colName() {
         const ref = this.model.columnRef;
@@ -160,15 +164,20 @@ export default createTile({
       get chart() {
         const a = okOf(this);
         if (!a || !this.settings.showChart) return null;
-        const config = /** @type {any} */ (chartConfig(a, 0, this.model, this.t, lang()));
+        const config = /** @type {any} */ (chartConfig(a, 0, this.model, this.t, lang(),
+          pointLabels(ctx.source, this.model.columnRef, this.model.labelRef, lang())));
         const win = windowed(a.fit.subcharts[a.ct.subcharts[0].id], new Set(config.violationIndices), config.baselineEnd, this.settings.lastN);
+        const stageBoundaries = shifted(config.stageBoundaries, win.xOffset, 1);
         return {
           ...config,
           ...win,
           cl: asList(win.cl), ucl: asList(win.ucl), lcl: asList(win.lcl), sigma: asList(win.sigma),
           violationIndices: [...win.violationIndices],
           excludedIndices: shifted(config.excludedIndices, win.xOffset, 0),
-          ...(config.stageBoundaries ? { stageBoundaries: shifted(config.stageBoundaries, win.xOffset, 1) } : {}),
+          stageBoundaries,
+          // The window cuts off stages in front: the names of the last ones stay.
+          stageNames: config.stageNames.slice(-(stageBoundaries.length + 1)),
+          labels: config.labels.slice(win.xOffset),
           showZones: true,
           showTitle: false, showXLabel: false, showYLabel: false,
           showXTicks: false, showYTicks: false, showLegend: false,

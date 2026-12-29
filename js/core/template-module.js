@@ -5,6 +5,7 @@ import { getModuleHelp, hasModuleHelp } from './help-registry.js';
 import { getModuleReferences, hasModuleReferences } from './references-registry.js';
 import { initialModel, loadModel } from './initial-model.js';
 import { stateWithRowIds } from './dataset-ids.js';
+import { detachedGroupStarted, startsFrom, takeDetachedSteps } from './detached-history.js';
 import { ModuleHistory } from './module-history.js';
 import { trackFieldSteps } from './history-fields.js';
 import { schemaOf, checkParams, setModelName, setCommandObserver, replaceFields, runCommand, cloneJSON, setModelContext, activeContext, setHistoryMode, collectInverses, jsonWithoutTables, schemaHasTable, tableCellCount, reservedCommandParams, reservedParamText, asAutoWrite } from './model.js';
@@ -19,7 +20,6 @@ import { defineComputedSlots, bindComputed } from './computed.js';
 import { derivedAccessor, evaluateDerived } from './derived.js';
 import { checkAsyncTasks, defineAsyncTaskSlots, createAsyncTasks } from './async-task.js';
 import { deferredSource } from './source-reader.js';
-import { withoutStoredEdits } from './chart/instance-chart-manager.js';
 import { createFieldErrors } from './field-errors.js';
 import { formatNumber } from './number-format.js';
 import { setWriteGuard } from './write-guard.js';
@@ -654,14 +654,16 @@ export function createModule(base) {
      * (`createDefault`), im Kontext des Projekts. Kommandos melden
      * `command:executed` mit `instanceId` wie im Mount.
      * @param {object|null|undefined} json gespeicherter Zustand
-     * @param {{ instanceId: string, eventBus?: any, stateManager?: any }} services
+     * @param {{ instanceId: string, eventBus?: any, stateManager?: any, onInverses?: (inverses: object[], writes: number) => void }} services
+     *   `onInverses` gets the inverse commands of each command (`recordInverse`) and how often it wrote content
      * @returns {object} das Model
      */
-    loadDetached(json, { instanceId, eventBus, stateManager } = /** @type {any} */ ({})) {
+    loadDetached(json, { instanceId, eventBus, stateManager, onInverses } = /** @type {any} */ ({})) {
       const model = initialModel(Model, json, createDefault, { instanceId, eventBus, stateManager });
       if (schema) {
         setModelContext(model, activeContext(stateManager));
-        setCommandObserver(model, (command, args, result) => {
+        setCommandObserver(model, (command, args, result, inverses, writes = 0) => {
+          if (inverses) onInverses?.(inverses, writes);
           eventBus?.emit?.('command:executed', { instanceId, command, args, result });
           onCommand?.(command, { instanceId, eventBus });
         });
@@ -716,6 +718,12 @@ export function createModule(base) {
     _fieldSteps: null,
     /** Ob `historyBegin` den offenen Schritt geöffnet hat. */
     _historyGroup: false,
+    /** @type {import('./detached-history.js').Chain|null} Undo steps written while the instance was closed. */
+    _detachedSteps: null,
+    /** @type {{ state: object, steps: import('./detached-history.js').Chain }|null} The steps taken over by `init`, until `setState`. */
+    _openedWith: null,
+    /** The last of them belongs to a run that is still going on. */
+    _joinDetached: false,
     /** An automatic change is running (`_asFollowUp`). */
     _followUp: false,
 
@@ -819,8 +827,10 @@ export function createModule(base) {
         // Nach `setState` steht das eben geladene Model bereit: nicht erneut laden.
         const preloaded = module._preloadedModel;
         module._preloadedModel = null;
-        const freshState = preloaded ?? initialModel(Model,
-          context.stateManager.getModuleState(context.instanceId), createDefault, context);
+        const savedState = context.stateManager.getModuleState(context.instanceId);
+        const freshState = preloaded ?? initialModel(Model, savedState, createDefault, context);
+        module._detachedSteps = inverseHistory && !preloaded ? takeDetachedSteps(savedState) : null;
+        if (module._detachedSteps) module._openedWith = { state: savedState, steps: module._detachedSteps };
 
         let offCycle = null;
         let releaseComputed = null;
@@ -878,7 +888,15 @@ export function createModule(base) {
           // exports/component, von runExport (core/exporter.js). Nicht
           // aufzählbar; `this` ist Alpines Proxy, `this.model` also reaktiv.
           // Den Dialog-Dienst gibt es erst nach Alpine.start() — beim Lesen holen.
-          const storedEditsOff = withoutStoredEdits(context.chartManager ?? null);
+          // A stack may open another phase and so unmount this component: its run
+          // must know that it has written (core/async-task.js, `noteWrite`).
+          const taskInstances = taskNames.length > 0 && context.instances ? Object.freeze({
+            ...context.instances,
+            interact: (/** @type {any[]} */ ...args) => {
+              taskHost?.noteWrite();
+              return context.instances.interact(...args);
+            },
+          }) : context.instances;
           Object.defineProperty(comp, '_ui', {
             enumerable: false,
             configurable: true,
@@ -895,7 +913,7 @@ export function createModule(base) {
                 // write queue as proxies and IndexedDB refused them (DataCloneError).
                 services: Object.freeze({
                   eventBus: context.eventBus, stateManager: context.stateManager, i18n: context.i18n,
-                  chartManager: storedEditsOff, instances: context.instances,
+                  chartManager: context.chartManager ?? null, instances: taskInstances,
                   instanceId: context.instanceId, moduleId: id,
                   dialog: context.dialog, notify: (...args) => context.notify?.(...args),
                   coreTasks: context.coreTasks ?? null,
@@ -960,6 +978,9 @@ export function createModule(base) {
             }
             dataInit?.call(this);
             module._resumeHistory(this.model);
+            // Effects of bindEffect still watch the component before this one.
+            module._mountCount = (module._mountCount ?? 0) + 1;
+            if (module._mounts) module._mounts.n = module._mountCount;
             // Automatic persist-$watch: persists on every model mutation by
             // deep-cloning model.toJSON() through Alpine's reactivity proxy.
             //
@@ -1100,13 +1121,24 @@ export function createModule(base) {
       return root ? alpine().$data(root) : null;
     },
 
+    /**
+     * Run `fn` now and again whenever something reactive it read changes, or
+     * when the component is built anew (setState, language change): the new
+     * one has a state of its own, which `fn` has not read yet.
+     * @param {() => void} fn
+     * @returns {() => void} releases the effect
+     */
     bindEffect(fn) {
-      const handle = alpine().effect(fn);
+      this._mounts ??= alpine().reactive({ n: 0 });
+      const mounts = this._mounts;
+      const handle = alpine().effect(() => { void mounts.n; fn(); });
       return () => alpine().release(handle);
     },
 
     setState(state) {
       if (this._isReadOnly()) return;
+      const opened = this._openedWith;
+      this._openedWith = null;
       const model = loadModel(Model, state, schema ? activeContext(this._context?.stateManager) : undefined);
       this._persist(model);
       this._resetHistory(model);
@@ -1145,6 +1177,11 @@ export function createModule(base) {
         this._tmpl._state = model;
       }
       this._resetHistory(this._tmpl._state);
+      // The workspace restores the state the instance was just opened from: its steps still fit.
+      if (opened && opened.state === state) {
+        this._detachedSteps = opened.steps;
+        this._adoptDetachedSteps();
+      }
     },
 
     applyRemoteState(state) {
@@ -1246,6 +1283,8 @@ export function createModule(base) {
       if (live) this._recordHistory(live);
       h.end();
       h.begin();
+      if (this._joinDetached && detachedGroupStarted(this._context.instanceId)) h.joinLast();
+      this._joinDetached = false;
       this._historyGroup = true;
     } : undefined,
 
@@ -1270,7 +1309,9 @@ export function createModule(base) {
      * Führt `fn` aus; was es am Model ändert, gehört zum vorigen Schritt (eine
      * Folgeänderung wie ein automatisch erzeugter Plan), statt ein eigener zu
      * werden. Eine noch nicht aufgezeichnete Änderung wird zuerst ihr eigener
-     * Schritt. Nur im Abzugsmodus; sonst läuft `fn` einfach.
+     * Schritt. Schritte, die nur Ansichtsfelder ändern (ein Tab-Wechsel),
+     * zählen dabei nicht als voriger Schritt.
+     * Nur im Abzugsmodus; sonst läuft `fn` einfach.
      * @param {() => void} change
      * @param {{ everyStep?: boolean }} [opts] `everyStep`: the change also goes into all recorded states (undo keeps it)
      */
@@ -1286,7 +1327,7 @@ export function createModule(base) {
       } finally {
         this._amendingHistory = false;
         if (before) this._history?.carry(before, live.toJSON());
-        this._history?.amend(JSON.stringify(live.toJSON()));
+        this._history?.amend(JSON.stringify(live.toJSON()), everyStep ? [] : Object.keys(schema?.view ?? {}));
       }
     },
 
@@ -1317,7 +1358,8 @@ export function createModule(base) {
     /**
      * The component is built anew (phase change) and may find another saved
      * state than it left: a write by another module is a step of its own; a
-     * remote state, or any change under inverse commands, restarts the history.
+     * remote state, or under inverse commands a change without its inverse,
+     * restarts the history.
      * @param {object} model
      */
     _resumeHistory(model) {
@@ -1328,8 +1370,22 @@ export function createModule(base) {
       if (!this._history || !left) return;
       const saved = this._context.stateManager.getModuleState(this._context.instanceId);
       if (saved === left.state || JSON.stringify(saved) === JSON.stringify(left.state)) return;
-      if (remote || inverseHistory) this._resetHistory(model);
+      if (inverseHistory) {
+        if (remote || !startsFrom(this._detachedSteps, left.state)) this._resetHistory(model);
+        this._adoptDetachedSteps();
+        this._openedWith = null;
+      } else if (remote) this._resetHistory(model);
       else this._recordHistory(model);
+    },
+
+    /** Take over the steps written while the instance was closed (`core/detached-history.js`). */
+    _adoptDetachedSteps() {
+      const steps = this._detachedSteps;
+      this._detachedSteps = null;
+      if (!this._history || !steps) return;
+      for (const undo of steps.undo) this._history.recordInverse(undo, []);
+      this._joinDetached = steps.undo.length > 0 && detachedGroupStarted(this._context.instanceId);
+      this._syncHistoryFlags();
     },
 
     /**
@@ -1340,6 +1396,7 @@ export function createModule(base) {
     _recordInverse(command, args, inverses) {
       if (!this._history || inverses.length === 0) return;
       this._fieldSteps?.split();
+      this._joinDetached = false;
       // Wiederholen steht erst nach Rückgängig fest: `replaceInverse` setzt es dann.
       this._history.recordInverse([...inverses].reverse(), []);
       this._syncHistoryFlags();
@@ -1371,6 +1428,7 @@ export function createModule(base) {
       if (!this._history) return;
       this._fieldSteps?.detach();
       this._resetHistory(this.getActionData()?.model ?? this._tmpl?._state);
+      this._adoptDetachedSteps();
       this._fieldSteps = trackFieldSteps(this._container, {
         history: this._history,
         settle: () => {

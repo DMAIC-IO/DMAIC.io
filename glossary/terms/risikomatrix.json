@@ -1,0 +1,59 @@
+{
+  "id": "risikomatrix",
+  "category": "risk",
+  "title": {
+    "de": "Risikomatrix",
+    "en": "Risk matrix"
+  },
+  "short": {
+    "de": "Raster aus Wahrscheinlichkeit und Auswirkung, das Risiken grob in Stufen einteilt.",
+    "en": "Grid of probability and impact that sorts risks roughly into levels."
+  },
+  "definition": {
+    "de": [
+      {
+        "type": "paragraph",
+        "text": "Eine **Risikomatrix** ordnet jedes Risiko nach seiner geschätzten Wahrscheinlichkeit und seiner Auswirkung einem Feld zu. Das Feld bestimmt die Stufe, etwa gering, mittel, hoch oder Show-Stopper."
+      },
+      {
+        "type": "note",
+        "text": "Die Matrix dient der Vorauswahl. Sehr verschiedene Risiken können im selben Feld liegen; für eine genaue Bewertung von Fehlern an Produkt oder Prozess ist die {{term:fmea|FMEA}} da."
+      }
+    ],
+    "en": [
+      {
+        "type": "paragraph",
+        "text": "A **risk matrix** assigns every risk to a cell by its estimated probability and its impact. The cell sets the level, for example low, medium, high or show-stopper."
+      },
+      {
+        "type": "note",
+        "text": "The matrix is for screening. Very different risks can share a cell; for a detailed rating of failures in a product or process, use the {{term:fmea|FMEA}}."
+      }
+    ]
+  },
+  "aliases": {
+    "de": [
+      "Risiko-Matrix"
+    ],
+    "en": [
+      "probability-impact matrix"
+    ]
+  },
+  "seeAlso": [
+    "fmea"
+  ],
+  "modules": [
+    "risk-register"
+  ],
+  "algoLab": [],
+  "sources": [
+    {
+      "label": "Melzer, A. — Six Sigma – kompakt und praxisnah, Springer Gabler, 2019, Kap. 10.3",
+      "url": null
+    },
+    {
+      "label": "Cox, L. A. — What's Wrong with Risk Matrices?, Risk Analysis 28(2), 2008",
+      "url": null
+    }
+  ]
+}

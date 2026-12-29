@@ -134,7 +134,10 @@ function type(el, value) {
   el.dispatchEvent(new Event('change', { bubbles: true }));
 }
 const EMPTY = { varianceOne: { sigma0: null, sigmaAlt: null }, varianceTwo: { ratio: null }, mean: { delta: null, sigma: null },
-  proportionOne: { p0: null, p1: null }, proportionTwo: { p1: null, p2: null }, rateOne: { rate0: null, rate1: null }, rateTwo: { rate1: null, rate2: null } };
+  proportionOne: { p0: null, p1: null }, proportionTwo: { p1: null, p2: null }, rateOne: { rate0: null, rate1: null }, rateTwo: { rate1: null, rate2: null },
+  paired: { delta: null, sigma: null },
+  anova: { groups: null, delta: null, sigma: null },
+  factorial: { factors: null, fraction: 0, terms: 'full', delta: null, sigma: null }, };
 /** Gespeicherter Stand der neuen Form. */
 const stored = (over = {}) => ({ ...new State({ cycle: 'dmaic', confidenceLevel: 95, power: 80 }).toJSON(), ...over });
 /** Die Altform der Fixture `legacy-project.json`, Instanz (a). */
@@ -248,6 +251,59 @@ suite('sample-size: Viewmodel im Browser', () => {
     await until(() => h.q('[data-ref="few-events"]') !== null);
     assertEqual(text(h.q('[data-ref="few-events"]')), tr('fewEvents'));
     assertEqual(vm.algoId, 'poisson-rate-two');
+  });
+
+  test('paired: no test type, direction stays, n counts pairs', async () => {
+    const h = await mount(null);
+    const vm = h.vm();
+    h.q('[data-cat="paired"]').click();
+    await until(() => h.q('[data-type="one"]') === null && h.q('[data-ref="delta"]') !== null);
+    assertEqual(h.q('[data-type="one"]'), null);
+    assertTrue(h.q('[data-ref="direction"]') !== null, 'direction missing');
+    type(h.q('[data-ref="delta"]'), '0,5');
+    type(h.q('[data-ref="sigma"]'), '0,8');
+    await until(() => vm.kpi?.n === '23' && h.qa('.dmike-kpi-value').length === 4);
+    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['23', '80%', '0,05', '0,625']);
+    assertEqual(text(h.q('.smpsize__summary strong')), `${tr('requiredN')} (${tr('pairs')}): 23`);
+    assertDeepEqual(plain(vm.model.effect.mean), { delta: null, sigma: null });
+  });
+
+  test('ANOVA: groups are a whole number, no direction, total over the groups', async () => {
+    const h = await mount(stored({ category: 'anova', effect: { ...EMPTY, anova: { groups: 4, delta: 4, sigma: 3 } } }));
+    const vm = h.vm();
+    await until(() => h.live().length === 1);
+    assertEqual(h.q('[data-ref="direction"]'), null);
+    assertEqual(h.q('[data-type="one"]'), null);
+    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['14', '80%', '0,05', '0,471', '56']);
+    for (const raw of ['1', '2,5', '101']) {
+      type(h.q('[data-ref="groups"]'), raw);
+      await settle();
+      assertEqual(vm.model.effect.anova.groups, 4, `groups ${raw} accepted`);
+    }
+  });
+
+  test('factorial: usable fractions with their runs, unusable one as a sentence', async () => {
+    const h = await mount(null);
+    const vm = h.vm();
+    h.q('[data-cat="factorial"]').click();
+    await until(() => h.q('[data-ref="factors"]') !== null);
+    const options = () => h.qa('[data-ref="fraction"] option').map(text);
+    assertDeepEqual(options(), [tr('fullDesign')]);
+    type(h.q('[data-ref="factors"]'), '5');
+    type(h.q('[data-ref="delta"]'), '1');
+    type(h.q('[data-ref="sigma"]'), '1');
+    await until(() => options().length === 3);
+    assertDeepEqual(options(), ['voll (32 Versuche)', '1/2 (16 Versuche)', '1/4 (8 Versuche)']);
+    type(h.q('[data-ref="fraction"]'), '2');
+    type(h.q('[data-ref="terms"]'), 'main');
+    await settle();
+    assertDeepEqual(plain(vm.model.effect.factorial), { factors: 5, fraction: 2, terms: 'main', delta: 1, sigma: 1 });
+    assertEqual(vm.analysis.perN, 8);
+    // Three factors leave two runs in the quarter: a sentence, the choice stays visible.
+    type(h.q('[data-ref="factors"]'), '3');
+    await until(() => vm.kpi?.n === '—' && text(h.q('.smpsize__summary p')) === tr('tooFewRuns'));
+    assertEqual(text(h.q('.smpsize__summary p')), tr('tooFewRuns'));
+    assertEqual(h.q('[data-ref="fraction"]').value, '2');
   });
 
   test('Ablehnung: 0, Negatives und Unlesbares in Effektfeldern, α/Power außerhalb des Bereichs', async () => {
@@ -384,8 +440,8 @@ suite('sample-size: Viewmodel im Browser', () => {
     assertEqual(a.vm().model.effect.mean.delta, null);
     assertEqual(b.vm().model.effect.mean.delta, 1);
     const radios = (h) => h.qa('[data-cat]').map((el) => el.getAttribute('aria-checked'));
-    assertDeepEqual(radios(a), ['true', 'false', 'false', 'false']);
-    assertDeepEqual(radios(b), ['false', 'true', 'false', 'false']);
+    assertDeepEqual(radios(a), ['true', ...Array(6).fill('false')]);
+    assertDeepEqual(radios(b), ['false', 'true', ...Array(5).fill('false')]);
     unmountAll();
   });
 });

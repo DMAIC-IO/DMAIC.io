@@ -1,0 +1,211 @@
+{
+  "$schema": "../../../../../schemas/module-context-help.schema.json",
+  "fields": {
+    "question": {
+      "help": "The question all ideas answer. Phrase it as an open question that does not anticipate a solution."
+    },
+    "participants": {
+      "help": "The people in the order in which the sheets travel, 2 to 8. Everyone starts one sheet, and there are as many rounds as people. Names may stay empty.",
+      "id": {
+        "help": "The id of the person; also the id of the sheet this person starts."
+      },
+      "name": {
+        "help": "The name of the person; may be empty."
+      }
+    },
+    "ideas": {
+      "help": "All ideas in the order of entry, at most 3 per sheet and round.",
+      "id": {
+        "help": "The id of the idea; value for ideaId."
+      },
+      "sheetId": {
+        "help": "The sheet the idea is on, named after the person who started it."
+      },
+      "round": {
+        "help": "The round in which the idea was written."
+      },
+      "text": {
+        "help": "The idea in keywords or one sentence. An emptied idea does not count."
+      },
+      "selected": {
+        "help": "Marks the ideas the team wants to pursue."
+      },
+      "writerId": {
+        "help": "The person who wrote the idea. It stays even if the group changes later. If it is missing, it follows from the sheet, the round and the order of the participants."
+      },
+      "points": {
+        "help": "The points per person, as id of the person and number. Several points for one idea are allowed. Points do not replace the selection: the team marks what is pursued."
+      },
+      "groupId": {
+        "help": "The group of similar ideas the idea belongs to; without it, to none."
+      }
+    },
+    "tab": {
+      "help": "Nothing is judged while collecting. The team selects the best ideas afterwards."
+    },
+    "activeRound": {
+      "help": "The shown round. There are as many rounds as people, so that every sheet has been with everyone once. Incomplete rounds are allowed."
+    },
+    "board": {
+      "help": "Who writes on which sheet in which round, and how many ideas there are."
+    },
+    "pointsPerPerson": {
+      "help": "Everybody spreads this many points over the ideas, 1 to 20. The value cannot go below what somebody has already given."
+    },
+    "groups": {
+      "help": "Groups of similar ideas, at most 30. An idea belongs to one group at most; its points count for the group as well.",
+      "id": {
+        "help": "The id of the group; value for groupId."
+      },
+      "name": {
+        "help": "The name of the group; it may be empty."
+      }
+    },
+    "voterId": {
+      "help": "The person whose points you are entering."
+    },
+    "sort": {
+      "help": "Shows the ideas in the order of entry or by points. Ideas with equal points keep the order of entry."
+    },
+    "votes": {
+      "help": "The points per person, per idea and per group."
+    }
+  },
+  "actions": {
+    "read": {
+      "help": "Returns question, people, ideas, the distribution of the sheets, points and groups."
+    },
+    "addIdea": {
+      "help": "Writes an idea on a sheet and returns its id. At most 3 per sheet and round.",
+      "params": {
+        "sheetId": "The id of the person who started the sheet.",
+        "round": "The round from 1; at most as many as there are people.",
+        "text": "The idea; may be empty, but then it does not count.",
+        "command": "The command as one object with sheetId, round and text."
+      }
+    },
+    "removeIdea": {
+      "help": "Removes an idea.",
+      "params": {
+        "ideaId": "The id of the idea. An unknown id is an error.",
+        "command": "The command as one object with ideaId."
+      }
+    },
+    "addParticipant": {
+      "help": "Adds a person with a sheet of their own at the end, at most 8. Only possible while there are no ideas.",
+      "params": {
+        "command": "An empty object; the command takes no input."
+      }
+    },
+    "removeParticipant": {
+      "help": "Removes a person and their sheet, at least 2 remain. Only possible while there are no ideas.",
+      "params": {
+        "participantId": "The id of the person. An unknown id is an error.",
+        "command": "The command as one object with participantId."
+      }
+    },
+    "toSolutionSelection": {
+      "params": {
+        "command": "An empty object; the run takes no input."
+      }
+    },
+    "toMorphologicalBox": {
+      "params": {
+        "command": "An empty object; the run takes no input."
+      }
+    },
+    "setPoints": {
+      "help": "Sets the points a person gives to an idea. Together at most as many as allowed per person.",
+      "params": {
+        "ideaId": "The id of the idea. An unknown id is an error.",
+        "participantId": "The id of the person. An unknown id is an error.",
+        "points": "The new number of points of this person for this idea; 0 takes them back.",
+        "command": "The command as one object with ideaId, participantId and points."
+      }
+    },
+    "addGroup": {
+      "help": "Adds a group for similar ideas and returns its id, at most 30.",
+      "params": {
+        "command": "An empty object; the command takes no arguments."
+      }
+    },
+    "removeGroup": {
+      "help": "Removes a group. Its ideas stay and belong to no group afterwards.",
+      "params": {
+        "groupId": "The id of the group. An unknown id is an error.",
+        "command": "The command as one object with groupId."
+      }
+    },
+    "setGroup": {
+      "help": "Puts an idea into a group or takes it out.",
+      "params": {
+        "ideaId": "The id of the idea. An unknown id is an error.",
+        "groupId": "The id of the group; null for none.",
+        "command": "The command as one object with ideaId and groupId."
+      }
+    }
+  },
+  "asyncTasks": {
+    "toSolutionSelection": {
+      "help": "Copies the selected ideas as solutions into the first solution selection of the project and opens it; without one, it is created. The first line of an idea becomes the name, further lines the note. Ideas handed over before are not added twice, later changes here do not reach the copy. If the new ideas do not all fit (at most 12 solutions), nothing is handed over.",
+      "cancel": {
+        "help": "No longer waits for the hand-over and does not open the solution selection. This does not stop the hand-over itself: the solutions may still be added, then all of them together. Handing over again does not add them twice."
+      }
+    },
+    "toMorphologicalBox": {
+      "help": "Copies the selected ideas into the first morphological box of the project and opens it; without one, it is created. All ideas become options of one parameter named after the question. Ideas handed over before are not added twice, later changes here do not reach the copy.",
+      "cancel": {
+        "help": "No longer waits for the hand-over and does not open the morphological box. This does not stop the hand-over itself: the options may still be added, then all of them together. Handing over again does not add them twice."
+      }
+    }
+  },
+  "types": {
+    "Board": {
+      "ideas": "The number of ideas and how many fit on all sheets: people times rounds times 3. That is the space, not a target.",
+      "selected": "The number of selected ideas.",
+      "capacity": "This many ideas fit on all sheets: people times rounds times 3.",
+      "rounds": "One entry per round."
+    },
+    "Round": {
+      "round": "The number of the round, from 1.",
+      "count": "The number of ideas in this round.",
+      "sheets": "The sheets in the order of the people."
+    },
+    "SheetTurn": {
+      "sheetId": "The id of the person who started the sheet.",
+      "writerId": "The person who has the sheet in this round: whoever wrote on it, otherwise whoever's turn it is by the order of the participants.",
+      "count": "The number of ideas on this sheet in this round."
+    },
+    "Votes": {
+      "voters": "One entry per person.",
+      "ideas": "One entry per idea with a text, in the order of entry.",
+      "groups": "One entry per group."
+    },
+    "VoterPoints": {
+      "participantId": "The id of the person.",
+      "given": "The person has given this many points.",
+      "left": "The person can still give this many points."
+    },
+    "IdeaPoints": {
+      "ideaId": "The id of the idea.",
+      "points": "The points of all people for this idea, also of people who are no longer in the group."
+    },
+    "GroupPoints": {
+      "groupId": "The id of the group.",
+      "ideas": "The number of ideas in the group.",
+      "points": "The points of all ideas in the group."
+    }
+  },
+  "state": {
+    "timerLeft": {
+      "help": "Five minutes for the round. The timer keeps running in other tabs and phases and reports the end only while this module is open. You move on to the next round yourself. Reloading the page starts it over; it is not stored in the project."
+    }
+  },
+  "tile": {
+    "settings": {
+      "topN": {
+        "help": "The tile shows at most this many ideas: the best ones by points or, as long as there are no points, the selected ones."
+      }
+    }
+  }
+}

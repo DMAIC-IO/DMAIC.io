@@ -101,6 +101,31 @@
         </template>
       </div>
 
+      <!-- Outside the result: it stays while a choice is read in, so the checkbox keeps the focus. -->
+      <template x-if="hasLoss">
+        <section class="data-import__loss" data-ref="loss" :aria-label="t('lossTitle')">
+          <div class="data-import__loss-title" x-text="t('lossTitle')"></div>
+          <div class="data-import__loss-hint" x-text="t('lossHint')"></div>
+          <ul class="data-import__loss-list">
+            <template x-for="row in lossRows" :key="row.column">
+              <li class="data-import__loss-row" :data-column="row.column">
+                <div class="data-import__loss-head">
+                  <span class="data-import__loss-name" x-text="row.name"></span>
+                  <span class="data-import__loss-type" x-text="row.typeLabel"></span>
+                  <label class="field-check data-import__loss-choice">
+                    <input type="checkbox" :checked="row.asText" :aria-label="asTextLabel(row)" @change="asTextChanged(row, $event)">
+                    <span data-help-key="modules.data-import.actions.takeAsText.help" x-text="t('lossAsText')"></span>
+                  </label>
+                </div>
+                <div class="data-import__loss-texts" x-show="!row.asText && row.lost" x-text="row.lost"></div>
+                <div class="data-import__loss-texts" x-show="!row.asText && row.changed" x-text="row.changed"></div>
+                <div class="data-import__loss-texts" x-show="row.asText" x-text="t('lossKept')"></div>
+              </li>
+            </template>
+          </ul>
+        </section>
+      </template>
+
       <!-- Ergebnis: Lauf / Fehler / keine Datei / Vorschau -->
       <div class="data-import__result" x-async-task="parse">
         <template x-if="asyncTasks.parse.running">

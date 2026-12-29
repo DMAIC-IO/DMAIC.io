@@ -94,7 +94,12 @@ export class State extends defineModel({
     parameters: list(object({
       id: text(),
       name: text(),
-      options: list(object({ id: text(), label: text() })),
+      /** `origin` names the brainwriting idea an option was taken from */
+      options: list(object({
+        id: text(),
+        label: text(),
+        origin: object({ instanceId: text(), ideaId: text() }, { optional: true }),
+      })),
     })),
     conflicts: list(list(text())),
     concepts: list(object({
@@ -138,6 +143,30 @@ export class State extends defineModel({
       run({ parameterId }) {
         const id = uid();
         this.findParameter(parameterId).options.push({ id, label: '' });
+        return id;
+      },
+    }),
+    importOptions: command({
+      params: {
+        parameterId: idOf('parameters', { nullable: true }),
+        name: text(),
+        options: list(object({
+          label: text(),
+          origin: object({ instanceId: text({ nonEmpty: true }), ideaId: text({ nonEmpty: true }) }),
+        }), { minCount: 1 }),
+      },
+      returns: text(),
+      run({ parameterId, name, options }) {
+        const origins = [...this.parameters.flatMap(p => p.options), ...options]
+          .flatMap(o => (o.origin ? [JSON.stringify([o.origin.instanceId, o.origin.ideaId])] : []));
+        requireForm('options', options, new Set(origins).size === origins.length, 'ideas not taken over yet, each once');
+        const added = options.map(o => ({ id: uid(), label: o.label, origin: { ...o.origin } }));
+        if (parameterId !== null) {
+          this.findParameter(parameterId).options.push(...added);
+          return parameterId;
+        }
+        const id = uid();
+        this.parameters.push({ id, name, options: added });
         return id;
       },
     }),

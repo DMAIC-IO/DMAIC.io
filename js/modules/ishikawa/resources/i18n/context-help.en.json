@@ -143,7 +143,7 @@
       }
     },
     "paretoChart": {
-      "help": "The Pareto chart of the rated causes, current or from a snapshot: one bar per cause in descending order of score, coloured by its category, plus the cumulative sum in percent of all means. It is not the share of the problem."
+      "help": "The Pareto chart of the rated causes, current or from a snapshot: one bar per cause in descending order of score, coloured by its category. There is no cumulative line: means are judgements, not shares of the problem."
     },
     "diff": {
       "help": "The comparison of the current state with the chosen snapshot: new and removed causes and every cause whose score changed; “not rated” is not 0. Empty without a comparison."

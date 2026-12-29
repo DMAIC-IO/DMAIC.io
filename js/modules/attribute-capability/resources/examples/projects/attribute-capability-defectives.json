@@ -1,4 +1,8 @@
 {
+  "_schema": {
+    "version": "1.1"
+  },
+  "includeTotals": false,
   "kind": "defectives",
   "source": "columns",
   "name": "Endprüfung Gehäuse",

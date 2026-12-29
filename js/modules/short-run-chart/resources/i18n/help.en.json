@@ -16,7 +16,7 @@
         {
           "type": "definition",
           "term": "Control limits",
-          "content": "Z chart: CL = 0, UCL = +3, LCL = −3. MR chart of the z values, with MR_i = |z_i − z_(i−1)|: CL = MR̄_z, UCL = D₄·MR̄_z = 3.267·MR̄_z, LCL = 0. A point strictly outside the {{term:regelgrenze|limits}} is a signal; the Signals tile counts the signals of both charts together. The module does not check run or trend rules."
+          "content": "Z chart: CL = 0, UCL = +3, LCL = −3. MR chart of the z values, with MR_i = |z_i − z_(i−1)|: CL = 1.128, UCL = 3.686, LCL = 0. These values are fixed, as in Minitab, because z has a spread of 1. A point strictly outside the {{term:regelgrenze|limits}} is a signal; the Signals tile counts the signals of both charts together. The module does not check run or trend rules."
         },
         {
           "type": "paragraph",
@@ -35,7 +35,7 @@
         {
           "type": "definition",
           "term": "Parts without spread in the MR chart",
-          "content": "Without spread there is no z value and therefore no moving range. The MR chart treats these values as missing: they and the value directly after them have no point there, and MR̄_z and the limits come from the remaining values only."
+          "content": "Without spread there is no z value and therefore no moving range. The MR chart treats these values as missing: they and the value directly after them have no point there, and MR̄_z comes from the remaining values only."
         },
         {
           "type": "definition",

@@ -17,26 +17,17 @@ import { asyncTask } from '../../../core/async-task.js';
 import { setFields } from '../../../core/model.js';
 import { markRejection, clearRejection } from '../../../core/param-input.js';
 import { formatNumber, parseNumber } from '../../../core/number-format.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { readOwners, selectedIdsOf, OWNER_MODULES } from '../domain/models.js';
 import { diagnose, reasonText } from '../domain/diagnose.js';
 import { optimize, contourOf } from '../domain/optimize.js';
+import { optimumTable, predictionTable, staleText } from '../domain/tables.js';
 import { exampleParts } from '../domain/example.js';
 import { provisionInstance } from '../../../core/examples-registry.js';
 import { UiState } from './state.js';
 import { modelRows, dClass, optimumRows, predictionRows, contourChartConfig, contourLegend, fixed } from './present.js';
-
-/**
- * A finite number stays, anything else becomes `null`.
- * @param {unknown} v @returns {number|null}
- */
-const finiteOrNull = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
-/**
- * Raw cell of a factor setting: numbers via finiteOrNull, a level as text, missing as `null`.
- * @param {unknown} v @returns {number|string|null}
- */
-const rawCell = (v) => (typeof v === 'number' ? finiteOrNull(v) : v == null ? null : String(v));
 
 /** @typedef {import('../domain/model.js').ModelRef} ModelRef */
 /** @typedef {import('../domain/model.js').Spec} Spec */
@@ -51,9 +42,6 @@ const listOr = (v) => (Array.isArray(v) ? v : []);
 
 /** Die Wunschfunktionen und ihre Texte. */
 const KIND_LABELS = Object.freeze({ max: 'goalMax', min: 'goalMin', target: 'goalTarget' });
-
-/** Texts for the reasons of an outdated optimum. */
-const STALE_TEXTS = Object.freeze({ modelMissing: 'resultStale', modelsChanged: 'resultStaleModels', specsChanged: 'resultStaleSpecs' });
 
 export default createModule({
   descriptor,
@@ -264,15 +252,18 @@ export default createModule({
       /** Es gibt ein Optimum. */
       get hasResult() { return this.resultValue !== null; },
       /** Why the optimum is outdated, as a text; empty when it is current. */
-      get staleText() {
-        const key = STALE_TEXTS[/** @type {keyof typeof STALE_TEXTS} */ (this.resultStaleReason)];
-        return key ? this.t(key) : '';
-      },
+      get staleText() { return staleText(this.resultStaleReason, this.t); },
       /**
-       * Title of an exported result table; names an outdated result as such.
-       * @param {string} title @returns {string}
+       * A result table for the table menu: linkable, its title names an outdated result.
+       * The sheet of a link keeps its name, so the link itself has the plain title.
+       * @param {import('../../../core/table-export/descriptor.js').TableDescriptor|null} d @param {string} table
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
        */
-      exportTitle(title) { return this.staleText ? this.t('outdatedTitle', { title }) : title; },
+      resultExport(d, table) {
+        if (!d) return null;
+        const title = this.staleText ? this.t('outdatedTitle', { title: d.title }) : d.title;
+        return linkable({ ...d, title }, { table, params: {} });
+      },
       /** Klasse der Kennzahl D. */
       get dClassName() { return dClass(this.resultValue?.D); },
       /** D mit drei Stellen. */
@@ -282,40 +273,15 @@ export default createModule({
       /** Tabelle der Vorhersagen. */
       get predictionTable() { return this.resultValue ? predictionRows(this.resultValue, lang()) : []; },
       /**
-       * Export descriptor of the optimum table: factor and raw setting. The
-       * value column is numeric unless a categorical level appears. `null`
-       * without an optimum.
+       * The optimum for the table menu; `null` without one.
        * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
        */
-      optimumTableExport() {
-        const r = this.resultValue;
-        if (!r) return null;
-        const rows = (r.factorNames ?? []).map((name, i) => [name, rawCell(r.xOpt[i])]);
-        const numeric = rows.every(([, v]) => v === null || typeof v === 'number');
-        return {
-          title: this.exportTitle(this.t('optimumPoint')),
-          columns: [{ label: this.t('factor'), type: 'text' }, { label: this.t('value'), type: numeric ? 'numeric' : 'text' }],
-          rows,
-        };
-      },
+      optimumTableExport() { return this.resultExport(optimumTable(this.resultValue, this.resultStaleReason, this.t), 'optimum'); },
       /**
-       * Export descriptor of the prediction table with raw predictions and
-       * individual desirabilities; `null` without an optimum.
+       * The predictions for the table menu; `null` without an optimum.
        * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
        */
-      predictionTableExport() {
-        const r = this.resultValue;
-        if (!r) return null;
-        return {
-          title: this.exportTitle(this.t('predictions')),
-          columns: [
-            { label: this.t('model'), type: 'text' },
-            { label: this.t('prediction'), type: 'numeric' },
-            { label: this.t('individualD'), type: 'numeric' },
-          ],
-          rows: (r.modelNames ?? []).map((model, i) => [model, finiteOrNull(r.yPredictions?.[i]), finiteOrNull(r.dPerResponse?.[i])]),
-        };
-      },
+      predictionTableExport() { return this.resultExport(predictionTable(this.resultValue, this.resultStaleReason, this.t), 'predictions'); },
 
       // ── Wirkungsfläche ──────────────────────────────────────
       /** Es gibt eine Wirkungsfläche. */

@@ -6,10 +6,11 @@
  * Zahlen kommen aus dem vollen Ergebnis der Rechnung (`analyze.js`); hier
  * wird nur formatiert, sortiert und mit Klassen versehen. Kein DOM.
  */
+import { alphaText } from './charts.js';
 import { formatNumber, formatPercent, roundTo, decimalSeparator } from '../../../core/number-format.js';
 import { anovaOf } from '../domain/analyze.js';
 import { dependsOnCenter } from '../domain/centering.js';
-import { coefficientRows, ERROR_NAMES } from '../domain/tables.js';
+import { coefficientRows, ERROR_NAMES, lastErrorName, upperErrors } from '../domain/tables.js';
 
 /** @typedef {(key: string, params?: object) => string} T */
 
@@ -99,7 +100,8 @@ export function tabsOf(r, t) {
       { id: 'qq', label: t('tabQQ') },
       { id: 'histogram', label: t('tabHistogram') },
     ]),
-    { id: 'ss-pie', label: t('tabSSPie') },
+    // A mixed model has no sums of squares per term.
+    ...(r.splitPlot?.mixed ? [] : [{ id: 'ss-pie', label: t('tabSSPie') }]),
   ];
   if (multi) tabs.push({ id: 'main-effects', label: t('tabMainEffects') }, { id: 'interaction', label: t('tabInteraction') });
   return tabs;
@@ -124,11 +126,14 @@ export function anovaView(r, alpha, lang, t) {
   if (!a) return null;
   const reg = sigClasses(a.regression.p, alpha);
   const int = (/** @type {number|null|undefined} */ v) => (v == null ? '' : formatNumber(v, lang));
-  const wp = a.wholePlotError;
+  const upper = upperErrors(a);
   return {
-    splitPlot: Boolean(wp),
-    errorLabel: t(wp ? 'sourceSubplotError' : 'sourceResiduals'),
-    ssWp: wp ? fmt(wp.ss, lang) : '', dfWp: wp ? int(wp.df) : '', msWp: wp ? fmt(wp.ms, lang) : '',
+    splitPlot: upper.length > 0, mixed: Boolean(r.splitPlot?.mixed),
+    varSp: fmt(a.error.variance, lang), errorLabel: t(lastErrorName(a)),
+    upperErrors: upper.map(({ key, name, row }) => ({
+      key, ref: key === 'blockError' ? 'block-error' : 'whole-plot-error', label: t(name),
+      ss: fmt(row.ss, lang), df: int(row.df), ms: fmt(row.ms, lang), variance: fmt(row.variance, lang),
+    })),
     regRowClass: reg.trClass, pSig: reg.pSig,
     ssr: fmt(a.regression.ss, lang), dfReg: int(a.regression.df), msr: fmt(a.regression.ms, lang),
     fstat: fmt(a.regression.f, lang), fp: fmtP(a.regression.p, lang),
@@ -141,6 +146,7 @@ export function anovaView(r, alpha, lang, t) {
         ss: fmt(row.ss, lang), df: int(row.df), ms: fmt(row.ms, lang), f: fmt(row.f, lang),
         p: Number.isFinite(row.p) ? fmtP(row.p, lang) : EN_DASH,
         pSig: c.pSig, trClass: `${c.trClass} reg__tr--term`.trim(),
+        dfError: fmt(row.dfError, lang, 2),
         testedAgainst: row.testedAgainst ? t(ERROR_NAMES[row.testedAgainst]) : '',
       };
     }),
@@ -239,14 +245,32 @@ export function designNoticeLines(n, t) {
 export function splitPlotLines(r, t) {
   const sp = r?.splitPlot;
   if (!sp) return [];
-  if (sp.reason) return [t(`splitPlotReason_${sp.reason}`, { terms: sp.missing.join(', ') })];
-  const lines = [t('splitPlotInfo')];
-  if (sp.anova.wholePlotError.df < 1) lines.push(t('splitPlotNoWholePlotError'));
+  if (sp.reason) return [t(`${sp.blocks ? 'blockReason' : 'splitPlotReason'}_${sp.reason}`, { terms: sp.missing.join(', ') })];
+  if (sp.blocks) return blockLines(sp, t);
+  const lines = [t(sp.mixed ? 'splitPlotInfoReml' : 'splitPlotInfo')];
+  if ((sp.mixed ? sp.mixed.wholePlotErrorDf : sp.anova.wholePlotError.df) < 1) lines.push(t('splitPlotNoWholePlotError'));
+  if (sp.mixed?.variances.wholePlot < 0) lines.push(t('splitPlotNegativeVariance'));
   return lines;
 }
 
 /**
- * What the tests of a planned design hold for, or why they are not centered.
+ * What to know about the tests of a model with random blocks.
+ * @param {any} sp its split-plot analysis @param {T} t
+ * @returns {string[]}
+ */
+function blockLines(sp, t) {
+  if (sp.blocks === 'nested') {
+    const { block, wholePlot } = sp.mixed.variances;
+    return [t('blocksInfoWholePlots'), ...(block < 0 ? [t('blocksNegativeVariance')] : []), ...(wholePlot < 0 ? [t('splitPlotNegativeVariance')] : [])];
+  }
+  const lines = [t(sp.mixed ? 'blocksInfoReml' : 'blocksInfo')];
+  if ((sp.mixed ? sp.mixed.wholePlotErrorDf : sp.anova.wholePlotError.df) < 1) lines.push(t('blocksNoBlockError'));
+  if (sp.mixed?.variances.wholePlot < 0) lines.push(t('blocksNegativeVariance'));
+  return lines;
+}
+
+/**
+ * What centered tests hold for, or why they are not centered.
  * Without tests only the coefficients are meant. A split-plot model names
  * missing terms among its own notices.
  * @param {any} r full result @param {T} t
@@ -255,12 +279,29 @@ export function splitPlotLines(r, t) {
 export function centeringLines(r, t) {
   const c = r?.centering;
   if (!c) return [];
-  if (c.points.length > 0) return [t(r.saturated || r.splitPlot?.reason ? 'centeredInfoCoefficients' : 'centeredInfo')];
-  return r.splitPlot ? [] : [t('centeredHierarchy', { terms: c.missing.join(', ') })];
+  const mean = c.reference === 'mean';
+  if (c.points.length === 0) {
+    return r.splitPlot ? [] : [t(mean ? 'centeredHierarchyMean' : 'centeredHierarchy', { terms: c.missing.join(', ') })];
+  }
+  if (!dependsOnCenter(r.spec)) return [t('centeredInterceptOnly')];
+  if (r.saturated || r.splitPlot?.reason) return [t(mean ? 'centeredInfoCoefficientsMean' : 'centeredInfoCoefficients')];
+  return [t(mean ? 'centeredInfoMean' : 'centeredInfo')];
+}
+
+/**
+ * Lower-order terms a model lacks. Centered and split-plot models name them
+ * in their own notices.
+ * @param {any} r full result @param {T} t
+ * @returns {string[]}
+ */
+export function hierarchyLines(r, t) {
+  const missing = r?.missingLowerTerms ?? [];
+  if (missing.length === 0 || r.centering || r.splitPlot) return [];
+  return [t('hierarchyMissing', { terms: missing.join(', ') })];
 }
 
 /** Reasons of the effects with a text of their own; the others are those of the split-plot analysis. */
-const EFFECTS_REASONS = ['hierarchy'];
+const EFFECTS_REASONS = ['hierarchy', 'unbalanced'];
 /** Error degrees of freedom up to which the t limit is too high to be of much use. */
 const FEW_DF = 2;
 
@@ -273,9 +314,13 @@ const FEW_DF = 2;
  */
 export function effectsLines(e, t, r) {
   if (!e) return [];
-  if (e.reason) return [t(`${EFFECTS_REASONS.includes(e.reason) ? 'effectsReason' : 'splitPlotReason'}_${e.reason}`, { terms: e.missing.join(', ') })];
+  const other = r?.splitPlot?.blocks ? 'blockReason' : 'splitPlotReason';
+  if (e.reason) return [t(`${EFFECTS_REASONS.includes(e.reason) ? 'effectsReason' : other}_${e.reason}`, { terms: e.missing.join(', ') })];
   const same = Boolean(r && (r.centering?.points.length > 0 || !dependsOnCenter(r.spec)));
-  return [...(e.omitted.length > 0 ? [t('effectsOmitted', { terms: e.omitted.join(', ') })] : []), t(same ? 'effectsCentered' : 'effectsCenteredOnly')];
+  // Terms of several columns are shown there, and no term is left out for mixing errors.
+  const omitted = e.groups[0]?.method === 'p' ? 'effectsOmittedP' : 'effectsOmitted';
+  const centered = r?.centering?.reference === 'mean' ? 'effectsCenteredMean' : 'effectsCentered';
+  return [...(e.omitted.length > 0 ? [t(omitted, { terms: e.omitted.join(', ') })] : []), t(same ? centered : 'effectsCenteredOnly')];
 }
 
 /**
@@ -285,6 +330,7 @@ export function effectsLines(e, t, r) {
  */
 export function effectGroupLines(g, alpha, t, lang) {
   if (g.reason) return [t(`effectsReason_${g.reason}`)];
+  if (g.method === 'p') return [t('effectsLimitP', { alpha: alphaText(alpha, lang) }), t('effectsScaleP')];
   const limit = fmt(g.limit, lang);
   const decimals = String(roundTo(alpha * 100, 2)).split('.')[1]?.length ?? 0;
   const level = formatPercent(alpha, lang, decimals);

@@ -34,8 +34,8 @@
         },
         {
           "type": "definition",
-          "term": "Input type: Process Parameter (x) vs. Noise Factor (n)",
-          "content": "Each input can be classified as a process parameter (x) or noise factor (n). Process parameters are controllable inputs — machine settings, recipes, set points. Noise factors are uncontrollable or hard-to-control inputs — ambient temperature, batch variation, operator variability. The distinction helps with downstream DOE planning and root cause analysis."
+          "term": "Input type: Process Parameter (x), Noise Factor (n), Material (M), Work Instruction (i)",
+          "content": "Each input can be classified as a process parameter (x), noise factor (n), material (M) or work instruction (i). Process parameters are controllable inputs — machine settings, recipes, set points. Noise factors are uncontrollable or hard-to-control inputs — ambient temperature, batch variation, operator variability. Materials are processed or consumed in the step — raw materials, purchased parts, consumables. Work instructions define how the work is done — recipes, inspection plans, standards. The distinction helps with downstream DOE planning and root cause analysis."
         },
         {
           "type": "definition",

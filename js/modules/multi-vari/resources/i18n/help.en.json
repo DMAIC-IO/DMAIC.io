@@ -15,12 +15,17 @@
         {
           "type": "definition",
           "term": "Factor order",
-          "content": "Position 1 sits on the x axis and is also the outermost nesting level, position 2 becomes the series (colour and symbol), position 3 the panel column, position 4 the panel row. Layout and model follow the same order, so the picture and the numbers cannot drift apart."
+          "content": "Position 1 sits on the x axis and is also the outermost nesting level, position 2 becomes the series (colour and symbol), position 3 the panel column, position 4 the panel row. Layout and model follow the same order, so the picture and the numbers cannot drift apart. If the measurements span several powers of ten, “Logarithmic y axis (log₁₀)” makes the small differences visible too."
         },
         {
           "type": "definition",
           "term": "Nested or crossed",
           "content": "Nested: the levels of the second factor exist only inside one level of the first (part 1 from cavity 1 has nothing to do with part 1 from cavity 2). Crossed: every level occurs with every other (machine 1 runs on both the early and the late shift)."
+        },
+        {
+          "type": "definition",
+          "term": "Total row of a linked table",
+          "content": "If the columns come from a linked table with a total row, a new analysis calculates without the total: it is no measured value. Analyses made before this setting existed go on including it, so that their results stay the same. A hint above the result says so, and “Include the total row” switches it. With older links the app recognises the total row only after it has read the source; if the source is gone, the total counts without a hint."
         }
       ]
     },

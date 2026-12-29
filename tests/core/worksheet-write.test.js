@@ -4,7 +4,7 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, assert } from '../test-utils.js';
 import { useStoredWorksheetReader } from '../helpers/worksheet-reader.js';
-import { registerWorksheetReader } from '../../js/core/worksheet-columns.js';
+import { registerReader } from '../../js/core/source-reader.js';
 import { readWorksheetState } from '../helpers/legacy-worksheet-read.js';
 import {
   worksheetWrite, commitWorksheetWrite, completeStack, WriteError,
@@ -256,7 +256,7 @@ suite('core/worksheet-write — commitWorksheetWrite', () => {
     const sm = ctx.stateManager;
     let loaded = false;
     // Wie readSync: bis zum Laden not_loaded.
-    registerWorksheetReader(sm, (id, o) => {
+    registerReader(sm, (id, o) => {
       if (!loaded) throw Object.assign(new Error('not_loaded'), { code: 'not_loaded' });
       return readWorksheetState(sm.getModuleState(id), o);
     });
@@ -276,7 +276,7 @@ suite('core/worksheet-write — commitWorksheetWrite', () => {
     ] });
     const sm = ctx.stateManager;
     let loaded = false;
-    registerWorksheetReader(sm, (id, o) => {
+    registerReader(sm, (id, o) => {
       if (!loaded) throw Object.assign(new Error('not_loaded'), { code: 'not_loaded' });
       return readWorksheetState(sm.getModuleState(id), o);
     });

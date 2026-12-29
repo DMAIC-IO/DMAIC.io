@@ -2,7 +2,7 @@
  * Process Capability: Zahlformat der Anzeige (domain/format.js). Rein, läuft in Node.
  */
 import { suite, test, assertEqual } from '../../test-utils.js';
-import { fmt, fmtZ, fmtFraction, fmtDec } from '../../../js/modules/process-capability/domain/format.js';
+import { fmt, fmtZ, fmtFraction, fmtDec, fmtLambda } from '../../../js/modules/process-capability/domain/format.js';
 
 suite('process-capability: Zahlformat', () => {
   test('fmt: feste Stellen in der App-Sprache, Strich ohne Wert', () => {
@@ -15,6 +15,13 @@ suite('process-capability: Zahlformat', () => {
   });
   test('fmt: vier Stellen als Vorgabe', () => {
     assertEqual(fmt(1, undefined, 'de'), '1,0000');
+  });
+  test('fmtLambda: ohne Rundung und ohne Rechenreste', () => {
+    assertEqual(fmtLambda(0.125, 'de'), '0,125');
+    assertEqual(fmtLambda(0.001, 'en'), '0.001');
+    assertEqual(fmtLambda(-0.45, 'de'), '-0,45');
+    assertEqual(fmtLambda(0.1 + 0.2, 'de'), '0,3');
+    assertEqual(fmtLambda(2, 'de'), '2');
   });
   test('fmtZ: Unendlich als Zeichen, sonst wie fmt', () => {
     assertEqual(fmtZ(Infinity, 4, 'de'), '∞');

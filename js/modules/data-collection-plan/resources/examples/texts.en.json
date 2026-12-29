@@ -1,0 +1,33 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Lieferzeit": "Delivery time",
+    "Vom Eingang der Bestellung bis zum Klingeln, in Minuten.": "From receipt of the order to the doorbell, in minutes.",
+    "Bestellsystem und App der Fahrer": "Ordering system and driver app",
+    "Jede Lieferung": "Every delivery",
+    "Schichtleitung": "Shift lead",
+    "Zwei Wochen": "Two weeks",
+    "Gewicht des Belags": "Topping weight",
+    "Belag vor dem Backen auf der Küchenwaage, in Gramm.": "Topping before baking on the kitchen scale, in grams.",
+    "Eigene Messung": "Own measurement",
+    "5 Pizzen je Schicht": "5 pizzas per shift",
+    "Küche": "Kitchen",
+    "Grund der Reklamation": "Reason for complaint",
+    "Genau ein Grund je Reklamation; bei mehreren zählt der zuerst genannte.": "Exactly one reason per complaint; with several, the first one named counts.",
+    "Telefon und E-Mail": "Phone and e-mail",
+    "Jede Reklamation": "Every complaint",
+    "Bestellannahme": "Order desk",
+    "Montag bis Freitag": "Monday to Friday",
+    "Zu spät geliefert": "Delivered too late",
+    "Pizza kalt": "Pizza cold",
+    "Falsche Pizza": "Wrong pizza",
+    "Etwas fehlt": "Something missing",
+    "Sonstiges": "Other",
+    "Montag": "Monday",
+    "Dienstag": "Tuesday",
+    "Mittwoch": "Wednesday",
+    "Donnerstag": "Thursday",
+    "Freitag": "Friday",
+    "Reklamationen der Woche": "Complaints of the week"
+  }
+}

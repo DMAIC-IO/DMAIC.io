@@ -1,0 +1,636 @@
+{
+  "algorithm_id": "block-confounding",
+  "generated_with": {
+    "R": "4.6.2",
+    "conf.design": "2.0.0",
+    "FrF2": "2.3.5",
+    "method": "conf.design::conf.set over all generators; FrF2::FrF2(blocks, alias.block.2fis); stats::aov with Error(block)"
+  },
+  "generator_script": "tools/fixture-generator/block_confounding_reference.R",
+  "generator_version": "1.0.0",
+  "tolerances": {
+    "default": {
+      "relative": 1e-09,
+      "absolute": 1e-09
+    },
+    "overrides": {}
+  },
+  "test_cases": [
+    {
+      "id": "split-2-0-in-2",
+      "evidence": { "kind": "r", "source": "R packages conf.design 2.0.0 and FrF2 2.3-5, stats::aov for Montgomery Example 7.2 (tools/fixture-generator/block_confounding_reference.R): lost interactions, ANOVA", "retrieved_at": "2026-12-25" },
+      "tier": "standard",
+      "description": "2^(2-0) in 2 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 2,
+        "p": 0,
+        "blocks": 2
+      },
+      "expected": {
+        "possible": true,
+        "twoFactor": 1,
+        "threeFactor": 0
+      }
+    },
+    {
+      "id": "split-3-0-in-2",
+      "evidence": { "kind": "r", "source": "R packages conf.design 2.0.0 and FrF2 2.3-5, stats::aov for Montgomery Example 7.2 (tools/fixture-generator/block_confounding_reference.R): lost interactions, ANOVA", "retrieved_at": "2026-12-25" },
+      "tier": "standard",
+      "description": "2^(3-0) in 2 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 3,
+        "p": 0,
+        "blocks": 2
+      },
+      "expected": {
+        "possible": true,
+        "twoFactor": 0,
+        "threeFactor": 1
+      }
+    },
+    {
+      "id": "split-3-0-in-4",
+      "evidence": { "kind": "r", "source": "R packages conf.design 2.0.0 and FrF2 2.3-5, stats::aov for Montgomery Example 7.2 (tools/fixture-generator/block_confounding_reference.R): lost interactions, ANOVA", "retrieved_at": "2026-12-25" },
+      "tier": "standard",
+      "description": "2^(3-0) in 4 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 3,
+        "p": 0,
+        "blocks": 4
+      },
+      "expected": {
+        "possible": true,
+        "twoFactor": 3,
+        "threeFactor": 0
+      }
+    },
+    {
+      "id": "split-4-0-in-2",
+      "tier": "standard",
+      "description": "2^(4-0) in 2 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 4,
+        "p": 0,
+        "blocks": 2
+      },
+      "expected": {
+        "possible": true,
+        "twoFactor": 0,
+        "threeFactor": 0
+      }
+    },
+    {
+      "id": "split-4-0-in-4",
+      "tier": "standard",
+      "description": "2^(4-0) in 4 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 4,
+        "p": 0,
+        "blocks": 4
+      },
+      "expected": {
+        "possible": true,
+        "twoFactor": 1,
+        "threeFactor": 2
+      }
+    },
+    {
+      "id": "split-4-0-in-8",
+      "tier": "standard",
+      "description": "2^(4-0) in 8 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 4,
+        "p": 0,
+        "blocks": 8
+      },
+      "expected": {
+        "possible": true,
+        "twoFactor": 6,
+        "threeFactor": 0
+      }
+    },
+    {
+      "id": "split-5-0-in-2",
+      "tier": "standard",
+      "description": "2^(5-0) in 2 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 5,
+        "p": 0,
+        "blocks": 2
+      },
+      "expected": {
+        "possible": true,
+        "twoFactor": 0,
+        "threeFactor": 0
+      }
+    },
+    {
+      "id": "split-5-0-in-4",
+      "tier": "standard",
+      "description": "2^(5-0) in 4 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 5,
+        "p": 0,
+        "blocks": 4
+      },
+      "expected": {
+        "possible": true,
+        "twoFactor": 0,
+        "threeFactor": 2
+      }
+    },
+    {
+      "id": "split-5-0-in-8",
+      "tier": "standard",
+      "description": "2^(5-0) in 8 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 5,
+        "p": 0,
+        "blocks": 8
+      },
+      "expected": {
+        "possible": true,
+        "twoFactor": 2,
+        "threeFactor": 4
+      }
+    },
+    {
+      "id": "split-6-0-in-2",
+      "tier": "standard",
+      "description": "2^(6-0) in 2 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 6,
+        "p": 0,
+        "blocks": 2
+      },
+      "expected": {
+        "possible": true,
+        "twoFactor": 0,
+        "threeFactor": 0
+      }
+    },
+    {
+      "id": "split-6-0-in-4",
+      "tier": "standard",
+      "description": "2^(6-0) in 4 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 6,
+        "p": 0,
+        "blocks": 4
+      },
+      "expected": {
+        "possible": true,
+        "twoFactor": 0,
+        "threeFactor": 0
+      }
+    },
+    {
+      "id": "split-7-0-in-2",
+      "tier": "standard",
+      "description": "2^(7-0) in 2 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 7,
+        "p": 0,
+        "blocks": 2
+      },
+      "expected": {
+        "possible": true,
+        "twoFactor": 0,
+        "threeFactor": 0
+      }
+    },
+    {
+      "id": "split-7-0-in-4",
+      "tier": "standard",
+      "description": "2^(7-0) in 4 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 7,
+        "p": 0,
+        "blocks": 4
+      },
+      "expected": {
+        "possible": true,
+        "twoFactor": 0,
+        "threeFactor": 0
+      }
+    },
+    {
+      "id": "split-4-1-in-2",
+      "tier": "standard",
+      "description": "2^(4-1) in 2 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 4,
+        "p": 1,
+        "blocks": 2
+      },
+      "expected": {
+        "possible": true,
+        "twoFactor": 2,
+        "threeFactor": 0
+      }
+    },
+    {
+      "id": "split-4-1-in-4",
+      "tier": "standard",
+      "description": "2^(4-1) in 4 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 4,
+        "p": 1,
+        "blocks": 4
+      },
+      "expected": {
+        "possible": true,
+        "twoFactor": 6,
+        "threeFactor": 0
+      }
+    },
+    {
+      "id": "split-5-1-in-2",
+      "tier": "standard",
+      "description": "2^(5-1) in 2 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 5,
+        "p": 1,
+        "blocks": 2
+      },
+      "expected": {
+        "possible": true,
+        "twoFactor": 1,
+        "threeFactor": 1
+      }
+    },
+    {
+      "id": "split-5-1-in-4",
+      "tier": "standard",
+      "description": "2^(5-1) in 4 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 5,
+        "p": 1,
+        "blocks": 4
+      },
+      "expected": {
+        "possible": true,
+        "twoFactor": 3,
+        "threeFactor": 3
+      }
+    },
+    {
+      "id": "split-5-1-in-8",
+      "tier": "standard",
+      "description": "2^(5-1) in 8 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 5,
+        "p": 1,
+        "blocks": 8
+      },
+      "expected": {
+        "possible": false
+      }
+    },
+    {
+      "id": "split-5-2-in-2",
+      "tier": "standard",
+      "description": "2^(5-2) in 2 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 5,
+        "p": 2,
+        "blocks": 2
+      },
+      "expected": {
+        "possible": true,
+        "twoFactor": 2,
+        "threeFactor": 2
+      }
+    },
+    {
+      "id": "split-5-2-in-4",
+      "tier": "standard",
+      "description": "2^(5-2) in 4 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 5,
+        "p": 2,
+        "blocks": 4
+      },
+      "expected": {
+        "possible": false
+      }
+    },
+    {
+      "id": "split-6-2-in-2",
+      "tier": "standard",
+      "description": "2^(6-2) in 2 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 6,
+        "p": 2,
+        "blocks": 2
+      },
+      "expected": {
+        "possible": true,
+        "twoFactor": 0,
+        "threeFactor": 4
+      }
+    },
+    {
+      "id": "split-6-2-in-4",
+      "tier": "standard",
+      "description": "2^(6-2) in 4 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 6,
+        "p": 2,
+        "blocks": 4
+      },
+      "expected": {
+        "possible": true,
+        "twoFactor": 3,
+        "threeFactor": 8
+      }
+    },
+    {
+      "id": "split-6-2-in-8",
+      "tier": "standard",
+      "description": "2^(6-2) in 8 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 6,
+        "p": 2,
+        "blocks": 8
+      },
+      "expected": {
+        "possible": true,
+        "twoFactor": 15,
+        "threeFactor": 0
+      }
+    },
+    {
+      "id": "split-6-1-in-2",
+      "tier": "standard",
+      "description": "2^(6-1) in 2 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 6,
+        "p": 1,
+        "blocks": 2
+      },
+      "expected": {
+        "possible": true,
+        "twoFactor": 0,
+        "threeFactor": 2
+      }
+    },
+    {
+      "id": "split-6-1-in-4",
+      "tier": "standard",
+      "description": "2^(6-1) in 4 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 6,
+        "p": 1,
+        "blocks": 4
+      },
+      "expected": {
+        "possible": true,
+        "twoFactor": 1,
+        "threeFactor": 4
+      }
+    },
+    {
+      "id": "split-7-3-in-2",
+      "tier": "standard",
+      "description": "2^(7-3) in 2 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 7,
+        "p": 3,
+        "blocks": 2
+      },
+      "expected": {
+        "possible": true,
+        "twoFactor": 0,
+        "threeFactor": 7
+      }
+    },
+    {
+      "id": "split-7-3-in-4",
+      "tier": "standard",
+      "description": "2^(7-3) in 4 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 7,
+        "p": 3,
+        "blocks": 4
+      },
+      "expected": {
+        "possible": true,
+        "twoFactor": 9,
+        "threeFactor": 0
+      }
+    },
+    {
+      "id": "split-7-2-in-2",
+      "tier": "standard",
+      "description": "2^(7-2) in 2 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 7,
+        "p": 2,
+        "blocks": 2
+      },
+      "expected": {
+        "possible": true,
+        "twoFactor": 0,
+        "threeFactor": 2
+      }
+    },
+    {
+      "id": "split-7-2-in-4",
+      "tier": "standard",
+      "description": "2^(7-2) in 4 blocks: fewest lost interactions over all generators",
+      "inputs": {
+        "k": 7,
+        "p": 2,
+        "blocks": 4
+      },
+      "expected": {
+        "possible": true,
+        "twoFactor": 1,
+        "threeFactor": 6
+      }
+    },
+    {
+      "id": "frf2-3-in-2",
+      "tier": "standard",
+      "description": "2^3 in 2 blocks: two-factor interactions lost by the choice of FrF2",
+      "inputs": {
+        "k": 3,
+        "p": 0,
+        "blocks": 2
+      },
+      "expected": {
+        "twoFactorAtMost": 0
+      }
+    },
+    {
+      "id": "frf2-3-in-4",
+      "tier": "standard",
+      "description": "2^3 in 4 blocks: two-factor interactions lost by the choice of FrF2",
+      "inputs": {
+        "k": 3,
+        "p": 0,
+        "blocks": 4
+      },
+      "expected": {
+        "twoFactorAtMost": 3
+      }
+    },
+    {
+      "id": "frf2-4-in-4",
+      "tier": "standard",
+      "description": "2^4 in 4 blocks: two-factor interactions lost by the choice of FrF2",
+      "inputs": {
+        "k": 4,
+        "p": 0,
+        "blocks": 4
+      },
+      "expected": {
+        "twoFactorAtMost": 1
+      }
+    },
+    {
+      "id": "frf2-4-in-8",
+      "tier": "standard",
+      "description": "2^4 in 8 blocks: two-factor interactions lost by the choice of FrF2",
+      "inputs": {
+        "k": 4,
+        "p": 0,
+        "blocks": 8
+      },
+      "expected": {
+        "twoFactorAtMost": 6
+      }
+    },
+    {
+      "id": "frf2-5-in-4",
+      "tier": "standard",
+      "description": "2^5 in 4 blocks: two-factor interactions lost by the choice of FrF2",
+      "inputs": {
+        "k": 5,
+        "p": 0,
+        "blocks": 4
+      },
+      "expected": {
+        "twoFactorAtMost": 0
+      }
+    },
+    {
+      "id": "frf2-5-in-8",
+      "tier": "standard",
+      "description": "2^5 in 8 blocks: two-factor interactions lost by the choice of FrF2",
+      "inputs": {
+        "k": 5,
+        "p": 0,
+        "blocks": 8
+      },
+      "expected": {
+        "twoFactorAtMost": 2
+      }
+    },
+    {
+      "id": "frf2-6-in-8",
+      "tier": "standard",
+      "description": "2^6 in 8 blocks: two-factor interactions lost by the choice of FrF2",
+      "inputs": {
+        "k": 6,
+        "p": 0,
+        "blocks": 8
+      },
+      "expected": {
+        "twoFactorAtMost": 0
+      }
+    },
+    {
+      "id": "frf2-6-in-16",
+      "tier": "standard",
+      "description": "2^6 in 16 blocks: two-factor interactions lost by the choice of FrF2",
+      "inputs": {
+        "k": 6,
+        "p": 0,
+        "blocks": 16
+      },
+      "expected": {
+        "twoFactorAtMost": 3
+      }
+    },
+    {
+      "id": "frf2-7-in-16",
+      "tier": "standard",
+      "description": "2^7 in 16 blocks: two-factor interactions lost by the choice of FrF2",
+      "inputs": {
+        "k": 7,
+        "p": 0,
+        "blocks": 16
+      },
+      "expected": {
+        "twoFactorAtMost": 0
+      }
+    },
+    {
+      "id": "montgomery-7-2",
+      "tier": "standard",
+      "description": "Montgomery, Example 7.2: filtration rate, 2^4 in two blocks with ABCD confounded",
+      "inputs": {
+        "factors": [
+          [-1, -1, -1, -1],
+          [1, -1, -1, -1],
+          [-1, 1, -1, -1],
+          [1, 1, -1, -1],
+          [-1, -1, 1, -1],
+          [1, -1, 1, -1],
+          [-1, 1, 1, -1],
+          [1, 1, 1, -1],
+          [-1, -1, -1, 1],
+          [1, -1, -1, 1],
+          [-1, 1, -1, 1],
+          [1, 1, -1, 1],
+          [-1, -1, 1, 1],
+          [1, -1, 1, 1],
+          [-1, 1, 1, 1],
+          [1, 1, 1, 1]
+        ],
+        "blocks": [1, 2, 2, 1, 2, 1, 1, 2, 2, 1, 1, 2, 1, 2, 2, 1],
+        "y": [25, 71, 48, 45, 68, 40, 60, 65, 43, 80, 25, 104, 55, 86, 70, 76]
+      },
+      "expected": {
+        "blockSs": 1387.5625,
+        "blockDf": 1,
+        "errorSs": 187.5625,
+        "errorDf": 9,
+        "terms": [
+          {
+            "id": "A",
+            "ss": 1870.5625,
+            "f": 89.7570809730091,
+            "p": 5.59984481177676e-06
+          },
+          {
+            "id": "C",
+            "ss": 390.0625,
+            "f": 18.7167610796401,
+            "p": 0.00191547401346009
+          },
+          {
+            "id": "D",
+            "ss": 855.562500000001,
+            "f": 41.0533155614796,
+            "p": 0.000124205015166246
+          },
+          {
+            "id": "AC",
+            "ss": 1314.0625,
+            "f": 63.053982005998,
+            "p": 2.34903752567504e-05
+          },
+          {
+            "id": "AD",
+            "ss": 1105.5625,
+            "f": 53.0493168943686,
+            "p": 4.64605949856134e-05
+          }
+        ]
+      }
+    }
+  ]
+}

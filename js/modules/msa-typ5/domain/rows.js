@@ -3,7 +3,7 @@
  */
 import { stackWide } from '../../../engines/msa-typ5-engine.js';
 import { blank } from './levels.js';
-import { refToKey } from '../../../core/worksheet-columns.js';
+import { refToKey } from '../../../core/source-columns.js';
 
 /**
  * Eine Zeile der Analyse.

@@ -38,5 +38,6 @@
   "lineBaselineUcl": "UCL Baseline {ucl}",
   "invariants": {
     "uniqueColumnRefs": "Jede Spalte darf nur einmal gewählt sein."
-  }
+  },
+  "signalT2": "T² über der oberen Eingriffsgrenze"
 }

@@ -6,6 +6,8 @@
  * E2E `worksheet.spec.js`), wörtlich.
  */
 import { suite, test, assert, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
+import { assertRelativeTime } from '../../helpers/time-budget.js';
+import { MAX_ROWS } from '../../../js/modules/worksheet/domain/commands-structure.js';
 import { WorksheetModel } from '../../../js/modules/worksheet/domain/model.js';
 import { setCommandObserver, setHistoryMode, collectInverses } from '../../../js/core/model.js';
 import { recalcFormulas } from '../../../js/core/datagrid/table/formulas.js';
@@ -413,9 +415,56 @@ suite('worksheet: addRows', () => {
 
   test('Ablehnungen: count und position', () => {
     const w = filled();
-    rejects(w, () => w.m.addRows({ sheetId: 's1', count: -1 }), 'allowed: a whole number of at least 1');
-    rejects(w, () => w.m.addRows({ sheetId: 's1', count: 2.5 }), 'allowed: a whole number of at least 1');
+    rejects(w, () => w.m.addRows({ sheetId: 's1', count: -1 }), 'allowed: a whole number from 1 to 500000');
+    rejects(w, () => w.m.addRows({ sheetId: 's1', count: 2.5 }), 'allowed: a whole number from 1 to 500000');
     rejects(w, () => w.m.addRows({ sheetId: 's1', count: 1, position: 99 }), 'invalid position 99; allowed: 0..3');
+  });
+
+  /** One column, so that a sheet at the limit stays quick. */
+  const tall = (rowCount) => setup({ heads: [col('a', { shortName: 'C1' })], rowCount });
+
+  test('up to 500,000 rows are allowed, one more adds nothing', () => {
+    assertEqual(MAX_ROWS, 500000);
+    const w = tall(MAX_ROWS - 10);
+    w.m.addRows({ sheetId: 's1' });
+    assertEqual(sheet(w).data.rowCount, MAX_ROWS);
+
+    const over = tall(MAX_ROWS - 9);
+    const rowIds = sheet(over).data.rowIds;
+    let err = null;
+    try { over.m.addRows({ sheetId: 's1', position: 0 }); } catch (e) { err = e; }
+    assertEqual(err?.hintKey, 'tooManyRows');
+    assertEqual(err?.param, 'count');
+    assertTrue(err.message.includes('at most 9: a sheet holds up to 500000 rows and this one has 499991'), err.message);
+    assertEqual(sheet(over).data.rowCount, MAX_ROWS - 9);
+    assertEqual(sheet(over).data.rowIds, rowIds, 'no row ids either');
+    assertEqual(over.seen.inverses, null, 'no undo step');
+  });
+
+  test('a count beyond the limit is refused in every sheet', () => {
+    const w = filled();
+    rejects(w, () => w.m.addRows({ sheetId: 's1', count: MAX_ROWS + 1 }), '500000');
+  });
+
+  test('a larger sheet from an older project loads, takes edits and gives rows back; only addRows is refused', () => {
+    const w = tall(MAX_ROWS + 5);
+    assertEqual(sheet(w).data.rowCount, MAX_ROWS + 5);
+    w.m.setCells({ sheetId: 's1', columnId: 'a', startRow: MAX_ROWS + 4, values: [7] });
+    assertEqual(sheet(w).data.columns[0][MAX_ROWS + 4], 7);
+    let err = null;
+    try { w.m.addRows({ sheetId: 's1', count: 1 }); } catch (e) { err = e; }
+    assertTrue(Boolean(err?.message.includes('at most 0')), err?.message);
+    roundTrip(w, { type: 'removeRows', sheetId: 's1', startRow: 0, count: 2 });
+    assertEqual(sheet(w).data.rowCount, MAX_ROWS + 3);
+  });
+
+  test('both languages name the limit in the message and in the help', async () => {
+    for (const [lang, shown] of [['de', '500.000'], ['en', '500,000']]) {
+      const read = async (file) => (await fetch(new URL(`../../../js/modules/worksheet/resources/i18n/${file}.${lang}.json`, import.meta.url))).json();
+      assertEqual(shown, MAX_ROWS.toLocaleString(lang));
+      assertTrue(Boolean((await read('ui')).tooManyRows?.includes(shown)), `ui.${lang}`);
+      assertTrue((await read('context-help')).actions.addRows.help.includes(shown), `context-help.${lang}`);
+    }
   });
 });
 
@@ -494,33 +543,27 @@ suite('worksheet: sortRows', () => {
     return setup({ heads: [col('a', { shortName: 'C1' }), col('b', { shortName: 'C2' })], cells: [a, b], ...(rowIds ? { rowIds } : {}) });
   }
 
-  // Budgets are for the slowest runner, the headless CI gate (`npm run test:browser`):
-  // there the id-less sort measured 253 ms (nightly) and 445 ms (release) where
-  // local headless Chromium took ~120 ms, a CI factor of 2.1–3.7×. Local Chromium
-  // medians after the bulk ids (`uids`): sort with ids ~28 ms (× 3.7 ≈ 100 ms →
-  // 200 ms is 2× headroom), first write ~43 ms (× 3.7 ≈ 160 ms → 350 ms ≈ 2.2×).
-  test('sorts 100 000 rows of a sheet that already has row ids in under 200 ms', () => {
-    const w = bigSheet({ rowIds: uids(100000) });
-    const ids = sheet(w).data.rowIds;
-    const firstId = ids[7];
-    const t0 = performance.now();
-    assertEqual(w.m.sortRows({ sheetId: 's1', columnId: 'a', direction: 'asc' }), true);
-    const ms = performance.now() - t0;
-    assertTrue(ms < 200, `sortRows took ${ms.toFixed(1)} ms`);
+  const sortByA = (w) => assertEqual(w.m.sortRows({ sheetId: 's1', columnId: 'a', direction: 'asc' }), true);
+
+  test('sorts 100 000 rows of a sheet that already has row ids within the time budget', () => {
+    const rowIds = uids(100000);
+    const w = bigSheet({ rowIds: [...rowIds] });
+    sortByA(w);
     assertEqual(sheet(w).data.columns[0][0], 0);
     // a[7] = 7 * 7919 % 100000 / 10 = 5543.3 → after the sort at row 55433, its id with it.
-    assertEqual(sheet(w).data.rowIds[55433], firstId);
+    assertEqual(sheet(w).data.rowIds[55433], rowIds[7]);
+    // Measured: 7 to 9 × the reference work, at most 18 on a fully loaded machine.
+    assertRelativeTime('sortRows', 24, sortByA, { prepare: () => bigSheet({ rowIds: [...rowIds] }) });
   });
 
-  test('first row write on an id-less 100 000-row sheet (id assignment + sort) in under 350 ms', () => {
+  test('first row write on an id-less 100 000-row sheet (id assignment + sort) stays within the time budget', () => {
     const w = bigSheet();
     assertTrue(!sheet(w).data.rowIds, 'sheet starts without row ids');
-    const t0 = performance.now();
-    assertEqual(w.m.sortRows({ sheetId: 's1', columnId: 'a', direction: 'asc' }), true);
-    const ms = performance.now() - t0;
-    assertTrue(ms < 350, `first sortRows took ${ms.toFixed(1)} ms`);
+    sortByA(w);
     assertEqual(sheet(w).data.columns[0][0], 0);
     assertEqual(new Set(sheet(w).data.rowIds).size, 100000);
+    // Measured: 11 to 18 × the reference work, at most 25 on a fully loaded machine.
+    assertRelativeTime('first sortRows', 45, sortByA, { prepare: () => bigSheet() });
   });
 });
 

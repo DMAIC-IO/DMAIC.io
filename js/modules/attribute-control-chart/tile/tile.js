@@ -8,10 +8,10 @@
  */
 import { createTile } from '../../../core/template-tile.js';
 import { windowed } from '../../../ui/tile-chart-window.js';
+import { pointLabels } from '../../../core/point-labels.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { baselineEndOf } from '../domain/analyze.js';
-import { meanOf } from '../viewmodel/present.js';
+import { meanOf, controlChartOf, lastStageName } from '../viewmodel/present.js';
 import { asList } from '../domain/limits.js';
 import { Settings } from './settings.js';
 import { formatNumber } from '../../../core/number-format.js';
@@ -42,7 +42,7 @@ export default createTile({
       /** Die verletzenden Punkte (Indizes, ohne Doppelte): `signals` of the derived `result`. */
       get signals() { const r = this.result; return r && !r.error ? r.signals : []; },
       get stable() { return (analysisOf(this)?.violations.length ?? 0) === 0; },
-      get variable() { return Boolean(analysisOf(this)?.result.variableLimits); },
+      get variable() { return Boolean(analysisOf(this)?.last.variableLimits); },
       get type() { return analysisOf(this)?.ct.id ?? ''; },
       get badgeModifier() { return `dashboard-attr-spc__badge--${this.stable ? 'ok' : 'bad'}`; },
       // `badge` urteilt über rohe Regelverletzungen, `metric` zählt Signalpunkte — ein Punkt kann mehrere Regeln verletzen.
@@ -55,26 +55,38 @@ export default createTile({
           sub: ctx.i18n.t('dashboard.spcOf', { total: analysisOf(this)?.valid ?? 0 }),
         };
       },
-      get clText() { return fmt(meanOf(analysisOf(this)?.result.cl), ctx.i18n.getLanguage()); },
+      /** With stages: which one the figures describe; empty otherwise. */
+      get stageNote() {
+        const a = analysisOf(this);
+        const n = a?.stages.length ?? 0;
+        if (!n) return '';
+        const name = lastStageName(a, ctx.i18n.getLanguage());
+        return name ? this.t('stageNoteNamed', { name }) : this.t('stageNote', { n: n + 1 });
+      },
+      get clText() { return fmt(meanOf(analysisOf(this)?.last.cl), ctx.i18n.getLanguage()); },
       get uclLabel() { return this.variable ? 'UCL̄' : 'UCL'; },
-      get uclText() { return fmt(meanOf(analysisOf(this)?.result.ucl), ctx.i18n.getLanguage()); },
+      get uclText() { return fmt(meanOf(analysisOf(this)?.last.ucl), ctx.i18n.getLanguage()); },
       get lclLabel() { return this.variable ? 'LCL̄' : 'LCL'; },
-      get lclText() { return fmt(meanOf(analysisOf(this)?.result.lcl), ctx.i18n.getLanguage()); },
+      get lclText() { return fmt(meanOf(analysisOf(this)?.last.lcl), ctx.i18n.getLanguage()); },
       /** Die Regelkarte der letzten `lastN` Punkte; null ohne Daten oder ausgeblendet. */
       get chart() {
         const a = analysisOf(this);
         if (!a || !this.settings.showChart) return null;
-        const r = a.result;
-        const win = windowed(r, new Set(this.signals), baselineEndOf(this.model.baselineCount, r.values.length), this.settings.lastN);
+        const lang = ctx.i18n.getLanguage();
+        const config = /** @type {any} */ (controlChartOf(a, this.model, this.t, lang,
+          pointLabels(ctx.source, this.model.defectsRef, this.model.labelRef, lang, a.positions)));
+        const win = windowed(a.result, new Set(this.signals), config.baselineEnd, this.settings.lastN);
+        const stageBoundaries = config.stageBoundaries.map((/** @type {number} */ b) => b - win.xOffset).filter((/** @type {number} */ b) => b >= 1);
         return {
+          ...config,
           ...win,
           cl: asList(win.cl), ucl: asList(win.ucl), lcl: asList(win.lcl),
           ...(win.sigma == null ? {} : { sigma: asList(win.sigma) }),
           violationIndices: [...win.violationIndices],
-          usl: null, lsl: null,
-          showZones: !this.variable,
-          xLabel: this.t('xLabelSample'),
-          yLabel: this.t(`yLabel_${this.model.chartTypeId}`),
+          stageBoundaries,
+          // The window cuts off stages in front: the names of the last ones stay.
+          stageNames: config.stageNames.slice(-(stageBoundaries.length + 1)),
+          labels: config.labels.slice(win.xOffset),
           showTitle: false, showXLabel: false, showYLabel: false,
           showXTicks: false, showYTicks: false, showLegend: false,
         };

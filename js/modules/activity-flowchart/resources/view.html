@@ -166,8 +166,9 @@
       </template>
 
       <!-- Each detour's tail, directly after its own last card: add an
-           activity or a decision to the band, and — while no re-entry is
-           chosen — the invitation to pick one on the chart. -->
+           activity or a decision to the band, and — unless a marker shows the
+           re-entry — the invitation to pick one on the chart, or the name of a
+           target that no exit can reach. -->
       <template x-for="band in bands" :key="'tail-' + band.id">
         <template x-if="!isMainBand(band)">
           <div class="af__tail" :class="tailClass(band)" :data-band-id="band.id" :style="tailStyle(band)">
@@ -186,9 +187,9 @@
                 <span x-text="t('addDecision')"></span>
               </button>
             </div>
-            <template x-if="!hasRejoin(band)">
+            <template x-if="!hasMarker(band)">
               <div class="af__band-exit-group" :data-band-id="band.id">
-                <button type="button" class="af__band-exit context-help-anchor--overlay" data-exit="pick"
+                <button type="button" class="af__band-exit context-help-anchor--overlay" :class="tailExitClass(band)" data-exit="pick"
                         data-help-key="modules.activity-flowchart.actions.setDecisionTarget.help"
                         :data-band-id="band.id"
                         @click.stop="togglePick(band.id)"
@@ -196,6 +197,14 @@
                   <span class="af__band-exit-arrow">&#9673;</span>
                   <span class="af__band-exit-target" x-text="exitPickLabel(band)"></span>
                 </button>
+                <template x-if="hasRejoin(band)">
+                  <button type="button" class="af__band-exit-clear" data-help-key=""
+                          x-command="setDecisionTarget" :data-arg-step-id="band.ownerId" data-arg-target="end"
+                          @click.stop="cancelPick()"
+                          :title="t('clearRejoin')" :aria-label="t('clearRejoin')">
+                    <span class="icon icon--sm" data-icon="action.close" aria-hidden="true"></span>
+                  </button>
+                </template>
               </div>
             </template>
           </div>

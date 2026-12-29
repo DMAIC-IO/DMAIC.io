@@ -193,7 +193,7 @@ suite('Multi-Vari type — geometry', () => {
 });
 
 suite('Multi-Vari type — text on an own background', () => {
-  test('dark theme, light background: labels are dark', () => {
+  test('dark theme, light background: labels have the colour of the light theme', () => {
     const root = document.documentElement;
     const before = root.dataset.theme;
     root.dataset.theme = 'dark';
@@ -202,6 +202,6 @@ suite('Multi-Vari type — text on an own background', () => {
     const fills = ['N1', 'C1', 'Gesamtmittel'].map((k) => getComputedStyle(texts.find((t) => t.textContent === k)).fill);
     host.remove();
     if (before === undefined) delete root.dataset.theme; else root.dataset.theme = before;
-    for (const fill of fills) assertEqual(fill, 'rgb(29, 29, 31)');
+    for (const fill of fills) assertEqual(fill, 'rgb(81, 81, 84)');
   });
 });

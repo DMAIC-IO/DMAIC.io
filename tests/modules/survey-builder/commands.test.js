@@ -8,6 +8,7 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, assertThrows } from '../../test-utils.js';
 import { confirmOf } from '../../../js/core/model.js';
+import { SurveyModel } from '../../../js/modules/survey-builder/domain/model.js';
 import { MIXED, EXAMPLE, copy, load, expected, both, swapId, canon, frozen } from './cases.js';
 
 /** @param {() => void} fn @returns {any} the thrown error */
@@ -304,6 +305,40 @@ suite('survey-builder commands — conditions', () => {
     assertDeepEqual(r.got, r.want);
     assertEqual(r.m.survey.sections[1].when, null);
   });
+
+  test('mode and not are stored only when they differ from the default; without mode the conditions combine as any', () => {
+    const m = load(MIXED);
+    const c1 = { questionId: 'q1', optionIds: ['o1'] };
+    const c2 = { questionId: 'q2', optionIds: ['m1'] };
+    assertEqual(m.setConditions({ nodeId: 'q3', conditions: [c1, { ...c2, not: true }], mode: 'all' }), 2);
+    assertDeepEqual(copy(m.question('q3').when), [c1, { ...c2, not: true }]);
+    assertEqual(m.question('q3').whenMode, 'all');
+    const json = m.toJSON();
+    assertDeepEqual(SurveyModel.fromJSON(copy(json)).toJSON(), json);
+    m.setConditions({ nodeId: 'q3', conditions: [c1, { ...c2, not: false }] });
+    assertDeepEqual(copy(m.question('q3').when), [c1, c2]);
+    assertEqual('whenMode' in m.question('q3'), false);
+    m.setConditions({ nodeId: 's2', conditions: [c1], mode: 'all' });
+    assertEqual(m.section('s2').whenMode, 'all');
+    m.setConditions({ nodeId: 's2', conditions: [], mode: 'all' });
+    assertEqual('whenMode' in m.section('s2'), false);
+  });
+
+  test('an unknown mode is rejected', () => {
+    const m = load(MIXED);
+    assertEqual(thrown(() => m.setConditions({ nodeId: 'q3', conditions: [], mode: 'none' }))?.param, 'mode');
+  });
+
+  test('changing the type keeps the mode; the mode goes with the last condition', () => {
+    const m = load(MIXED);
+    m.setConditions({ nodeId: 'q3', conditions: [{ questionId: 'q1', optionIds: ['o1'], not: true }, { questionId: 'q2', optionIds: ['m1'] }], mode: 'all' });
+    m.changeQuestionType({ questionId: 'q3', type: 'text' });
+    assertEqual(m.question('q3').whenMode, 'all');
+    m.removeQuestion({ questionId: 'q1' });
+    assertEqual(m.question('q3').whenMode, 'all');
+    m.removeQuestion({ questionId: 'q2' });
+    assertDeepEqual([m.question('q3').when, 'whenMode' in m.question('q3')], [null, false]);
+  });
 });
 
 suite('survey-builder commands — export version', () => {
@@ -361,6 +396,43 @@ suite('survey-builder commands — recipients', () => {
       return l.toJSON();
     });
     assertDeepEqual(swapId(canon(m.toJSON()), r.sentAt, '2026-11-15T12:00:00.000Z'), expected(o));
+  });
+});
+
+suite('survey-builder commands — importRecipients', () => {
+  const row = (name, over = {}) => ({ name, organisation: '', group: 'Kunde', email: '', note: 'Einkauf', ...over });
+
+  test('appends the recipients as not sent, each with an id of its own, and returns their number', () => {
+    const m = load(MIXED);
+    const before = copy(m.toJSON().recipients);
+    assertEqual(m.importRecipients({ recipients: [row(' Anna '), row('Bernd')] }), 2);
+    const all = m.toJSON().recipients;
+    assertDeepEqual(all.slice(0, before.length), before);
+    const added = all.slice(before.length);
+    assertDeepEqual(added.map(({ id: _id, ...r }) => r), [
+      { name: 'Anna', organisation: '', group: 'Kunde', email: '', note: 'Einkauf', sentAt: null, sentVersion: null },
+      { name: 'Bernd', organisation: '', group: 'Kunde', email: '', note: 'Einkauf', sentAt: null, sentVersion: null },
+    ]);
+    assertEqual(new Set(all.map((r) => r.id)).size, all.length);
+  });
+
+  test('a recipient without a name is refused and nothing is added', () => {
+    const m = load(MIXED);
+    const n = m.recipients.length;
+    assertThrows(() => m.importRecipients({ recipients: [row('Anna'), row('  ')] }));
+    assertEqual(m.recipients.length, n);
+  });
+});
+
+suite('survey-builder commands — markAllSent', () => {
+  test('stamps every recipient with the same time and the current version, and keeps who has answered', () => {
+    const m = load(MIXED);
+    const answered = [...m.answeredRecipientIds];
+    assertEqual(m.markAllSent({}), m.recipients.length);
+    assertEqual(new Set(m.recipients.map((r) => r.sentAt)).size, 1);
+    assertEqual(typeof m.recipients[0].sentAt, 'string');
+    assertEqual(m.recipients.every((r) => r.sentVersion === m.survey.version), true);
+    assertDeepEqual([...m.answeredRecipientIds], answered);
   });
 });
 

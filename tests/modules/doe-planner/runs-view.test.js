@@ -13,8 +13,11 @@ import { TableData } from '../../../js/core/table-data.js';
 import { State } from '../../../js/modules/doe-planner/domain/model.js';
 import { previewOrEmpty } from '../../../js/modules/doe-planner/viewmodel/runs.js';
 import {
-  mount, ready, bound, plan, threeFactors, designed, settle, typeIn, outputBadges, de, DATASHEET,
+  mount, ready, bound, plan as basePlan, threeFactors, designed, settle, typeIn, outputBadges, de, DATASHEET,
 } from './view-harness.js';
+
+/** The plan with the runs tab open: a grid on a hidden tab takes no focus and draws no rows. */
+const plan = (over = {}) => basePlan({ tab: 'runs', ...over });
 
 const grid = (root) => root.querySelector('.doe__preview-grid');
 const td = (root, r, c) => root.querySelector(`.doe__preview-grid td[data-row-idx="${r}"][data-col-idx="${c}"]`);
@@ -465,6 +468,28 @@ suite('doe-planner runs: bound datasheet', () => {
     assertEqual(vm.model.worksheetRef.snapshot.responses[0].name, 'Ausbeute');
     assertEqual(stacks.length, 1, 'redo writes nothing either');
     assertEqual(h.module.historyCan('redo'), false);
+  });
+
+  test('a tab opened before the carry-over: undoing the tab writes nothing into the sheet again', async () => {
+    const b = bound(plan());
+    const h = await mount(b.model, b.worksheets);
+    await h.done();
+    const vm = h.vm();
+    const stacks = [];
+    h.context.instances.interact = async (stack) => { stacks.push(stack); return { ok: true, results: stack.map(() => ({})) }; };
+    setFields(vm.model, { responses: [{ name: 'Ausbeute', unit: '%' }] });
+    await settle();
+    h.$('[role="tab"][data-tab="design"]').click();
+    await h.done();
+    assertEqual(stacks.length, 1);
+    assertEqual(h.module.historyStep('undo'), true);
+    // Past the pause before syncResponses (600 ms).
+    await new Promise((r) => setTimeout(r, 800));
+    await h.done();
+    assertEqual(vm.model.tab, 'runs');
+    assertEqual(vm.model.responses[0].name, 'Ausbeute');
+    assertEqual(vm.model.worksheetRef.snapshot.responses[0].name, 'Ausbeute', 'the binding stays carried over');
+    assertEqual(stacks.length, 1, 'no second carry-over');
   });
 
   test('extend an optimal design: runs from the UI state', async () => {

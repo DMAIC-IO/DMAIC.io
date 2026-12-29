@@ -49,7 +49,8 @@ const FIXTURES = {
     config: {
       series: [{ name: 'S', x: [1, 2, 3], y: [3, 4, 6] }, { name: 'T', x: [1, 2, 3], y: [1, 5, 2] }],
       editFills: true,
-      fills: [{ series: 'S', to: 'value', value: 4, zone: 'all', color: 'rgba(0,0,0,0.2)' }],
+      fills: [{ series: 'S', to: 'value', value: 4, zone: 'all', color: 'rgba(0,0,0,0.2)' },
+        { series: 'S', to: 'value', value: 4, zone: 'split', color: 'rgba(0,0,0,0.2)', colorBelow: 'rgba(0,0,0,0.3)' }],
       editConnectLine: true,
       // Gradient fill shows every row of the plot area block (anchor area: with angle).
       plotFill: { mode: 'gradient', color: 'rgba(0,0,0,1)', anchor: 'area', angle: 90, stops: [{ pos: 0, color: 'rgba(0,0,0,1)' }, { pos: 1, color: 'rgba(0,0,0,0)' }] },
@@ -64,13 +65,17 @@ const FIXTURES = {
     load: () => import('../../../js/core/chart/types/histogram.js'),
     config: { series: [{ name: 'A', values: vals }, { name: 'B', values: vals.map(v => v + 0.5) }] },
   },
+  'dot-plot': {
+    load: () => import('../../../js/core/chart/types/dot-plot.js'),
+    config: { groups: [{ name: 'A', values: vals }] },
+  },
   boxplot: {
     load: () => import('../../../js/core/chart/types/boxplot.js'),
     config: { groups: [{ name: 'A', values: vals }] },
   },
   'individual-value-plot': {
     load: () => import('../../../js/core/chart/types/individual-value-plot.js'),
-    config: { groups: [{ name: 'A', values: vals }, { name: 'B', values: vals.map(v => v + 1) }] },
+    config: { groups: [{ name: 'A', values: vals, meanCI: [1, 2] }, { name: 'B', values: vals.map(v => v + 1) }] },
   },
   pareto: {
     load: () => import('../../../js/core/chart/types/pareto.js'),

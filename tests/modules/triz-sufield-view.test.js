@@ -8,7 +8,7 @@
  * Standardlösung auf einen fehlenden Schlüssel, Vormerkung über das
  * Kästchen, ids je Instanz und das Altprojekt ohne Verlaufsschritt.
  */
-import { suite, test, assertEqual, assertTrue, assertDeepEqual, fakeChartManager } from '../test-utils.js';
+import { suite, test, assertEqual, assertTrue, assertDeepEqual, fakeChartManager, settle, toggled } from '../test-utils.js';
 import Alpine from '../../vendor/alpinejs/csp.js';
 import { registerCommandDirectives } from '../../js/core/command-directives.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
@@ -20,8 +20,6 @@ import { setFields } from '../../js/core/model.js';
 
 const ID = 'triz-sufield';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
-const flush = () => new Promise((r) => setTimeout(r, 0));
-const settle = async () => { for (let i = 0; i < 6; i++) await flush(); };
 /** @type {HTMLElement[]} */
 const mounted = [];
 let prepared = false;
@@ -169,9 +167,12 @@ async function mount(instanceId, model, { keep = false, bus = makeBus() } = {}) 
       await settle();
     },
     /** Klick auf den Kopf einer Klasse (klappt sie im Browser auf oder zu). */
-    toggleClass: async (c) => { klass(c).querySelector('summary').click(); await settle(); },
+    toggleClass: (c) => toggled(klass(c), () => klass(c).querySelector('summary').click()),
     /** Eine Standardlösung öffnen (reiner DOM-Zustand). */
-    openStd: async (id) => { std(id).querySelector('details').open = true; await settle(); },
+    openStd: async (id) => {
+      const details = std(id).querySelector('details');
+      if (!details.open) await toggled(details, () => { details.open = true; });
+    },
     click: async (el) => { el.click(); await settle(); },
   };
 }

@@ -24,6 +24,7 @@
   "test_cases": [
     {
       "id": "vif_2k_full_2factors",
+      "evidence": { "kind": "scipy", "source": "statsmodels variance_inflation_factor; statsmodels 0.14.6", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "2² full factorial — orthogonal, all VIFs = 1",
       "reference": "statsmodels variance_inflation_factor (Minitab: 1/(1 − R²) with intercept)",
@@ -64,6 +65,7 @@
     },
     {
       "id": "vif_2k_full_3factors",
+      "evidence": { "kind": "scipy", "source": "statsmodels variance_inflation_factor; statsmodels 0.14.6", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "2³ full factorial — 8 runs, orthogonal, all VIFs = 1",
       "reference": "statsmodels variance_inflation_factor (Minitab: 1/(1 − R²) with intercept)",
@@ -140,6 +142,7 @@
     },
     {
       "id": "vif_2k_full_4factors",
+      "evidence": { "kind": "scipy", "source": "statsmodels variance_inflation_factor; statsmodels 0.14.6", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "2⁴ full factorial — 16 runs, orthogonal, all VIFs = 1",
       "reference": "statsmodels variance_inflation_factor (Minitab: 1/(1 − R²) with intercept)",

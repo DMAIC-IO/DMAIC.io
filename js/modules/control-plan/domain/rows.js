@@ -2,8 +2,7 @@
  * D.Mike — Control plan: the live state of a row.
  *
  * `rowStatus` combines a row with the read of its linked chart (the
- * `signalLog` and `result` keys of `control-chart` and
- * `attribute-control-chart`) and the chart's entry in `ctx.instances.list()`.
+ * `signalLog` and `result` keys, see domain/charts.js) and the chart's entry in `ctx.instances.list()`.
  * Pure: no DOM, no i18n, no services.
  */
 
@@ -17,6 +16,7 @@
  * @property {string} user  who annotated, or ''
  * @property {boolean} excluded  point excluded from the limits
  * @property {boolean} acknowledged  annotation with a non-blank comment
+ * @property {string} [signal]  which check signalled, as text; only charts without numbered rules
  * @property {string} [row]  the worksheet row of the point (control-chart), passed back when annotating
  */
 
@@ -74,6 +74,16 @@ export function pickSignalLog(log) {
       user: typeof e.user === 'string' ? e.user : '',
       excluded: e.excluded === true,
       acknowledged: e.acknowledged === true,
+      ...(typeof e.signal === 'string' && e.signal !== '' ? { signal: e.signal } : {}),
       ...(typeof e.row === 'string' && e.row !== '' ? { row: e.row } : {}),
     }));
+}
+
+/**
+ * What a point breaks, for the column "rules": the rule numbers, or the text of
+ * the check when the chart has no numbered rules.
+ * @param {SignalLogEntry} entry @returns {string}
+ */
+export function brokenRules(entry) {
+  return entry.rules.length > 0 ? entry.rules.join(', ') : entry.signal ?? '';
 }

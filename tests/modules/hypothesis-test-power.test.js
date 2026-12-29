@@ -1,9 +1,13 @@
 import { suite, test, assertEqual, assertClose, assertAlmostEqual, assertTrue } from '../test-utils.js';
 import { computePower } from '../../js/modules/hypothesis-test/domain/power.js';
-import { powerTwoSampleT, powerChiSquare, powerFTest, powerOneSampleT, findRequiredN } from '../../js/engines/hypothesis-test-engine.js';
+import {
+  powerTwoSampleT, powerChiSquare, powerFTest, powerOneSampleT, findRequiredN, powerBonett, bonettPooledKurtosis,
+} from '../../js/engines/hypothesis-test-engine.js';
 import { descriptiveStats } from '../../js/engines/normality-test-engine.js';
 
 const fixture = await (await fetch(new URL('../fixtures/hypothesis/test-power.fixtures.json', import.meta.url))).json();
+
+const bonettPower = await (await fetch(new URL('../fixtures/hypothesis/bonett-power.fixtures.json', import.meta.url))).json();
 
 const a = [10.1, 10.4, 9.8, 10.2, 10.0];
 const b = [10.9, 11.2, 10.7, 11.0, 10.8];
@@ -53,6 +57,32 @@ suite('computePower: power and required n follow the sign of the effect', () => 
       assertEqual(r.requiredN, expected.requiredN);
     });
   }
+});
+
+// Printed values of two Minitab white papers, and samples recomputed with SciPy.
+suite('power of the Bonett tests', () => {
+  const tol = bonettPower.tolerances.default;
+  for (const { id, inputs, expected } of bonettPower.test_cases) {
+    test(id, () => {
+      if (inputs.sizes) {
+        inputs.sizes.forEach((n, i) => {
+          assertAlmostEqual(powerBonett(n, inputs.ratio, inputs.kurtosis, inputs.alpha, inputs.direction), expected.power[i], tol);
+        });
+        return;
+      }
+      const testType = inputs.d2 ? 'two' : 'one';
+      const r = computePower({ ...inputs, category: 'variance', testType, bonett: true });
+      assertAlmostEqual(bonettPooledKurtosis(inputs.d2 ? [inputs.d1, inputs.d2] : [inputs.d1]), expected.kurtosis, tol);
+      assertAlmostEqual(r.power, expected.power, tol);
+      assertEqual(r.requiredN, expected.requiredN);
+      assertEqual(r.effectKind, 'varianceRatio');
+    });
+  }
+
+  test('the kurtosis does not depend on the spread of the samples', () => {
+    const wide = b.map((v) => v * 50);
+    assertClose(bonettPooledKurtosis([a, wide]), bonettPooledKurtosis([a, b]), 1e-9);
+  });
 });
 
 suite('computePower — Referenzwerte', () => {

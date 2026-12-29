@@ -107,7 +107,7 @@ suite('distribution-fit: Migration — Fälle des alten fromJSON', () => {
     const back = State.fromJSON(plain(m.toJSON()));
     assertDeepEqual(plain(back.columnRef), LEGACY.columnRef);
     assertEqual(back.dataType, 'discrete');
-    assertEqual(plain(m.toJSON())._schema.version, '1.0');
+    assertEqual(plain(m.toJSON())._schema.version, '1.1');
   });
 });
 

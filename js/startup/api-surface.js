@@ -34,7 +34,7 @@ import { VERSION } from '../core/version.js';
 export default createStartup({
   id: 'api-surface',
 
-  run({ stateManager, moduleRegistry, eventBus, i18n, dialog, notify, workspace, router, instances, bindLocalApiClient }) {
+  run({ stateManager, moduleRegistry, eventBus, i18n, dialog, notify, workspace, router, instances, moduleResources, bindLocalApiClient }) {
     const consentDialog = buildApiConsentDialog({ i18n, eventBus });
 
     const consent = createConsentGate({
@@ -54,7 +54,7 @@ export default createStartup({
     });
 
     const host = createApiHost({
-      stateManager, moduleRegistry, eventBus, router, workspace, notify, i18n,
+      stateManager, moduleRegistry, eventBus, router, workspace, notify, i18n, dialog,
       nextTick: (cb) => Alpine.nextTick(cb),
     });
 
@@ -68,6 +68,7 @@ export default createStartup({
       host,
       // Lesen und Schreiben ohne Ansichtswechsel (core/instances.js).
       instances,
+      moduleResources,
       appVersion: VERSION,
     });
 

@@ -2,7 +2,7 @@
   "$schema": "../../../../../schemas/module-context-help.schema.json",
   "fields": {
     "items": {
-      "help": "Die Aufgaben in gespeicherter Reihenfolge, jede mit Kennung, Text, Verantwortlichem, Zieldatum, Status und der Marke für den Kalender. Die Kennung bleibt beim Bearbeiten und Verschieben gleich; über sie sprechen die Kommandos eine Aufgabe an.",
+      "help": "Die Aufgaben in gespeicherter Reihenfolge, jede mit Kennung, Text, Verantwortlichem, Priorität, Art, Anlagedatum, Zieldatum, Status und der Marke für den Kalender. Die Kennung bleibt beim Bearbeiten und Verschieben gleich; über sie sprechen die Kommandos eine Aufgabe an.",
       "id": {
         "help": "Die Kennung der Aufgabe; Wert für itemId."
       },
@@ -20,6 +20,15 @@
       },
       "cal": {
         "help": "Ob die Aufgabe im Projektkalender erscheint. Sie steht dort am Zieldatum, sobald sie einen Text und ein Datum hat, auch nach dem Erledigen; die Spalte gibt es nur, wenn das Projekt einen Kalender hat."
+      },
+      "priority": {
+        "help": "Wie wichtig und dringend die Aufgabe ist: A ist wichtig und dringend und wird sofort erledigt, B ist wichtig und wird eingeplant, C ist nur dringend und lässt sich oft abgeben. Leer heißt ohne Priorität. Ein Klick auf den Spaltenkopf sortiert die Liste danach, ein zweiter Klick dreht die Richtung."
+      },
+      "kind": {
+        "help": "Was der Eintrag ist: eine Aufgabe, die jemand erledigt, eine Entscheidung, die getroffen wurde oder ansteht, oder eine Information zum Festhalten. Leer heißt ohne Art. Ein Klick auf den Spaltenkopf sortiert die Liste danach, ein zweiter Klick dreht die Richtung."
+      },
+      "created": {
+        "help": "Der Tag, an dem die Aufgabe angelegt wurde. Die Liste setzt ihn beim Anlegen, er lässt sich dort nicht ändern; bei Aufgaben aus älteren Projekten ist er unbekannt und bleibt leer. Ein Klick auf den Spaltenkopf sortiert die Liste danach, ein zweiter Klick dreht die Richtung."
       },
       "time": {
         "help": "Beginn des Aufgabentermins im Kalender als Uhrzeit im Fünf-Minuten-Raster; ohne Angabe steht er um 09:00. Die Oberfläche setzt ihn im Kalender; über die API setzt updateTodo den Beginn."
@@ -49,7 +58,7 @@
   },
   "actions": {
     "addTodo": {
-      "help": "Legt eine leere Aufgabe am Ende der Liste an und liefert ihre Kennung zurück.",
+      "help": "Legt eine leere Aufgabe mit dem heutigen Anlagedatum am Ende der Liste an und liefert ihre Kennung zurück.",
       "params": {
         "command": "Das Kommando als ein leeres Objekt; es nimmt keine Angaben."
       }
@@ -94,6 +103,22 @@
         "command": "Das Kommando als ein Objekt mit itemId und inCalendar."
       }
     },
+    "setTodoPriority": {
+      "help": "Setzt die Priorität einer Aufgabe: A, B oder C; leer heißt ohne Priorität.",
+      "params": {
+        "itemId": "Die Kennung der Aufgabe. Eine unbekannte Kennung ist ein Fehler.",
+        "priority": "Einer der Werte A (wichtig und dringend), B (wichtig) oder C (dringend); eine leere Zeichenkette löscht die Priorität. Ein Wert daneben ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit itemId und priority."
+      }
+    },
+    "setTodoKind": {
+      "help": "Setzt die Art eines Eintrags: Aufgabe, Entscheidung oder Information; leer heißt ohne Art.",
+      "params": {
+        "itemId": "Die Kennung der Aufgabe. Eine unbekannte Kennung ist ein Fehler.",
+        "kind": "Einer der Werte task (Aufgabe), decision (Entscheidung) oder info (Information); eine leere Zeichenkette löscht die Art. Ein Wert daneben ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit itemId und kind."
+      }
+    },
     "removeTodo": {
       "help": "Entfernt eine Aufgabe aus der Liste; im Kalender verschwindet ihr Termin mit.",
       "params": {
@@ -124,7 +149,7 @@
     "sortBy": {
       "help": "Sortiert die Liste nach einer Spalte, wie ein Klick auf den Spaltenkopf: eine neue Spalte aufsteigend, dieselbe Spalte noch einmal absteigend. Ändert keine Aufgabe.",
       "params": {
-        "column": "Die Spalte: text (Aufgabe), owner (Verantwortlicher), due (Zieldatum) oder status.",
+        "column": "Die Spalte: text (Aufgabe), owner (Verantwortlicher), priority (Priorität), kind (Art), created (Anlagedatum), due (Zieldatum) oder status.",
         "command": "Das Kommando als ein Objekt mit column."
       }
     }

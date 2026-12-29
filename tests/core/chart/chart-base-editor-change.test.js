@@ -110,11 +110,11 @@ function slider(inner, label) {
   return row.querySelector('input[type="range"]');
 }
 
-suite('ChartBase — editor changes reach _onEditorChange', () => {
-  test('a title font size edit in the swatch picker reports via _onEditorChange', () => {
+suite('ChartBase — editor changes reach config.onEditorChange', () => {
+  test('a title font size edit in the swatch picker reports via config.onEditorChange', () => {
     const m = mount({ s: { name: 'A', visible: true } });
     let calls = 0;
-    m.chart._onEditorChange = (c) => { calls++; assertEqual(c, m.chart); };
+    m.chart.config.onEditorChange = (c) => { calls++; assertEqual(c, m.chart); };
     m.inner.querySelector('[data-key="titleStyle"]').click();
     const inp = document.querySelector('.dmike-chart-ed-cp-popup [data-cp-slider] input[type="range"]');
     inp.value = '22';
@@ -124,10 +124,10 @@ suite('ChartBase — editor changes reach _onEditorChange', () => {
     assertTrue(calls >= 1, 'reported');
     m.chart.destroy(); m.host.remove();
   });
-  test('a background colour edit reports via _onEditorChange', () => {
+  test('a background colour edit reports via config.onEditorChange', () => {
     const m = mount({ s: { name: 'A', visible: true } });
     let calls = 0;
-    m.chart._onEditorChange = () => { calls++; };
+    m.chart.config.onEditorChange = () => { calls++; };
     const pairs = [...m.inner.querySelectorAll('.dmike-chart-ed-color-pair')]
       .filter((r) => r.querySelector('label')?.textContent === 'bgColorLabel');
     pairs[0].querySelector('.dmike-chart-ed-color-swatch').click();

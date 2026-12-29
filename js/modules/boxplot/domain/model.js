@@ -9,10 +9,11 @@
 import { defineModel, text, number, boolean, columnRef, datasets } from '../../../core/model.js';
 import { CHART_COLORS } from '../../../core/chart/chart-colors.js';
 import { computeSeriesStats } from '../../../core/stats-panel.js';
-import { sourceColumns } from '../../../core/source-columns.js';
+import { rowReader } from '../../../core/value-groups.js';
+import { totalRowCount } from '../../../core/include-totals.js';
 import boxplotChart from '../../../widgets/boxplot-chart/schema.js';
 import { buildGroups, drawn } from './groups.js';
-import { from0, rowIdsOptional } from './migrations.js';
+import { from0, rowIdsOptional, from1_1 } from './migrations.js';
 
 /**
  * Kennzahlen einer gezeichneten Box (`computeSeriesStats`). Sätze
@@ -61,13 +62,15 @@ function finiteOrNull(v) {
 }
 
 export const State = defineModel({
-  version: '1.1',
-  migrations: { '0→1.0': from0, '1.0→1.1': rowIdsOptional },
+  version: '1.2',
+  migrations: { '0→1.0': from0, '1.0→1.1': rowIdsOptional, '1.1→1.2': from1_1 },
   fields: {
     datasets: datasets({
       value: columnRef({ types: ['numeric'], minCount: 1, required: true }),
       group: columnRef({ group: true }),
     }, { multi: true, colors: CHART_COLORS }),
+    /** Total rows of a linked table count as well; off for a new chart, on for one stored before the field existed. */
+    includeTotals: boolean({ default: false }),
     chart: boxplotChart.edits(),
   },
   view: {
@@ -77,6 +80,15 @@ export const State = defineModel({
   },
   derived: {
     /**
+     * How many total rows of linked tables the drawn columns hold; the chart
+     * leaves them out unless `includeTotals` is set.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src
+     * @this {import('./model.types.js').StateModel}
+     * @returns {number}
+     */
+    totalRows(src) { return totalRowCount(src, this.datasets.filter((d) => d.value).flatMap((d) => [d.value, d.group])); },
+    /**
      * Kennzahlen je gezeichneter Box (Konfidenzniveau in Prozent).
      * `null`, solange nichts rechenbar ist.
      *
@@ -85,7 +97,7 @@ export const State = defineModel({
      * @returns {SeriesStats[]|null}
      */
     stats(src) {
-      const boxes = drawn(buildGroups(this.datasets, sourceColumns(src)).groups);
+      const boxes = drawn(buildGroups(this.datasets, rowReader(this, src)).groups);
       if (boxes.length === 0) return null;
       return computeSeriesStats(boxes.map((g, i) => ({ name: g.name, values: g.values, color: CHART_COLORS[i % CHART_COLORS.length] })), this.confLevel / 100)
         .map(({ name, stats, ci }) => finiteOrNull({ name, stats, ci }));
@@ -98,7 +110,7 @@ export const State = defineModel({
      * @this {import('./model.types.js').StateModel}
      * @returns {string[]}
      */
-    omitted(src) { return buildGroups(this.datasets, sourceColumns(src)).omitted; },
+    omitted(src) { return buildGroups(this.datasets, rowReader(this, src)).omitted; },
     /**
      * Die Slots einer Zeile der Datensätze.
      * @returns {string[]}

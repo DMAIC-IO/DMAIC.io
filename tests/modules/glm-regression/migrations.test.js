@@ -129,7 +129,7 @@ suite('glm-regression: Altinstanzen aus Task 0 gegen das read() der Altform', ()
     const { states } = await load();
     for (const id of [A, B]) {
       const m = State.fromJSON(plain(states[id]), { context: CTX });
-      assertEqual(m.toJSON()._schema.version, '1.0', id);
+      assertEqual(m.toJSON()._schema.version, '1.1', id);
     }
   });
 

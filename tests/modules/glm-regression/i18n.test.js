@@ -46,7 +46,7 @@ suite('glm-regression Texte in ui.<lang>.json', () => {
 
 suite('glm-regression Kontexthilfe in context-help.<lang>.json', () => {
   test('jedes Feld, jede Ableitung und jedes computed der Ansicht hat einen Hilfetext', async () => {
-    const top = [...fieldsWithOwnHelp(State), ...Object.keys(State.schema.view), ...Object.keys(State.schema.derived), ...VIEW_COMPUTED];
+    const top = [...fieldsWithOwnHelp(State), ...Object.keys(State.schema.view), ...Object.keys(State.schema.derived), ...VIEW_COMPUTED, 'probabilityEdits'];
     for (const lang of LANGS) {
       const { fields } = await contextHelp(lang);
       assertDeepEqual(Object.keys(fields).sort(), [...top].sort(), lang);

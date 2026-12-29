@@ -27,7 +27,7 @@ export const HEAT_STOPS = Object.freeze([0, 0.35, 0.55, 0.75, 1]);
 
 /**
  * @typedef {object} MatrixLike
- * @property {ReadonlyArray<{ id: string, name: string }>} inputs
+ * @property {ReadonlyArray<{ id: string, name: string, step?: string }>} inputs
  * @property {ReadonlyArray<{ id: string, name: string, weight: number }>} outputs
  * @property {Readonly<Record<string, number>>} scores
  * @property {string} scale
@@ -109,13 +109,40 @@ export function offScaleCount(m) {
 }
 
 /**
- * Die Einträge des Pareto-Diagramms: je Eingangsgröße ihr Name (leer →
- * `Input <Position>`) und die Zeilensumme, nie unter 0.
+ * Der Prozessschritt in Kurzform: seine führende Nummer („01 Teig kneten“ →
+ * „01“), ohne Nummer der ganze Text.
+ * @param {string|undefined} step @returns {string}
+ */
+export function shortStep(step) {
+  const s = (step ?? '').trim();
+  return /^\d+/.exec(s)?.[0] ?? s;
+}
+
+/**
+ * Nennt mindestens eine Eingangsgröße ihren Prozessschritt?
+ * @param {MatrixLike} m @returns {boolean}
+ */
+export function hasSteps(m) {
+  return m.inputs.some((i) => (i.step ?? '').trim() !== '');
+}
+
+/**
+ * Der Name einer Eingangsgröße mit der Kurzform ihres Schritts davor.
+ * @param {{ name: string, step?: string }} input @param {string} [name] angezeigter Name
+ * @returns {string}
+ */
+export function labelWithStep(input, name = input.name) {
+  return [shortStep(input.step), name].filter(Boolean).join(' ');
+}
+
+/**
+ * Die Einträge des Pareto-Diagramms: je Eingangsgröße Schrittnummer und Name
+ * (leer → `Input <Position>`) und die Zeilensumme, nie unter 0.
  * @param {MatrixLike} m @returns {{ name: string, value: number }[]}
  */
 export function paretoItems(m) {
   return m.inputs.map((inp, r) => ({
-    name: (inp.name && String(inp.name).trim()) || `Input ${r + 1}`,
+    name: labelWithStep(inp, (inp.name && String(inp.name).trim()) || `Input ${r + 1}`),
     value: Math.max(0, rowSum(m, inp.id) || 0),
   }));
 }

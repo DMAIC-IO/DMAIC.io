@@ -9,6 +9,7 @@
  * Ansicht die Engine einmal je Änderung rufen. Das volle Ergebnis (mit den
  * Vorhersagefunktionen der Engine) bleibt im Merker und geht nie ins Model.
  */
+import { rowsReader } from '../../../core/include-totals.js';
 import {
   runRegression, computeVIF, generatePolynomialTerms, fitFromSpec,
   compileModelSpec, ModelDataError, estimableTerms, predictMulti, predictValue,
@@ -16,8 +17,8 @@ import {
 import { tInv } from '../../../engines/math-utils.js';
 import { parseDecimalInput } from '../../../core/parse-decimal.js';
 import { splitPlotOf, withSplitPlot } from './split-plot.js';
-import { centeredColumns, centeringOf } from './centering.js';
-import { readCol, descriptorOf, numericOf, pairedOf, refKey, isCategoricalColumn } from './columns.js';
+import { centeredColumns, centeringOf, missingLowerTerms } from './centering.js';
+import { readCol, rowRefsOf, descriptorOf, numericOf, pairedOf, refKey, isCategoricalColumn } from './columns.js';
 
 /** @typedef {import('../../../core/source-reader.js').Source} Source */
 /** @typedef {import('./columns.js').ColumnRef} ColumnRef */
@@ -34,13 +35,27 @@ export const DEGREES = Object.freeze(/** @type {const} */ ([1, 2, 3]));
  * @property {readonly ColumnRef[]} colRefs
  * @property {ColumnRef|null} yRef
  * @property {ColumnRef|null} [wholePlotRef]  whole plot of each run, polynomial only
+ * @property {ColumnRef|null} [blockRef]  block of each run, a random factor, polynomial only
  * @property {object|null} [activeImportSource]  taken over from a planner: tests in centered units, polynomial only
+ * @property {'none'|'mean'|'middle'} [centerPredictors]  reference point of the tests of a free polynomial
  * @property {string} regType
  * @property {number} polyDegree
  * @property {number} confLevel
  * @property {readonly string[]} excludedTerms
+ * @property {boolean} includeTotals  total rows of a linked table count as well
  * @property {string|null} [activeXKey]
  */
+
+/**
+ * Whether the user can choose the reference point of the tests. Models of a
+ * planner, split-plot models and models with blocks always use the middle of the range.
+ * @param {Pick<Inputs, 'regType'|'activeImportSource'|'wholePlotRef'|'blockRef'>} m
+ * @returns {boolean}
+ */
+export const canCenter = (m) => m.regType === 'polynomial' && !m.activeImportSource && !m.wholePlotRef && !m.blockRef;
+
+/** @param {Inputs} m @returns {'mean'|'middle'|null} the reference point chosen by the user, where it counts */
+const centerChoiceOf = (m) => (canCenter(m) && m.centerPredictors && m.centerPredictors !== 'none' ? m.centerPredictors : null);
 
 /**
  * Ein Grund ohne (volles) Ergebnis.
@@ -85,11 +100,20 @@ export function polyTermCount(k, degree) {
 }
 
 /**
+ * The reader for the columns of a state: without the total rows of a linked
+ * table, unless they count.
+ * @param {Parameters<typeof rowRefsOf>[0] & { includeTotals: boolean }} m @param {Source} src
+ * @returns {Source}
+ */
+export const inputReader = (m, src) => rowsReader(src, rowRefsOf(m), m.includeTotals);
+
+/**
  * Die Spalten des Stands; `null`, wenn ein Bezug nicht lesbar ist.
- * @param {Inputs} m @param {Source} src
+ * @param {Parameters<typeof inputReader>[0]} m @param {Source} source
  * @returns {{ xs: Column[], y: Column }|null}
  */
-export function readInputs(m, src) {
+export function readInputs(m, source) {
+  const src = inputReader(m, source);
   /** @type {Column[]} */
   const xs = [];
   for (const r of m.colRefs) {
@@ -163,7 +187,7 @@ function aliasedTermsError(spec, data) {
 }
 
 /**
- * The whole plot of each used row; `null` where the column has no value.
+ * The whole plot or block of each used row; `null` where the column has no value.
  * @param {Column} wpCol @param {number[]} rows sheet rows used
  * @returns {Array<string|number|null>}
  */
@@ -211,9 +235,10 @@ function coefDetailsOf(fit, confLevel) {
  * `adaptFitToLegacyResult`).
  * @param {Inputs} m @param {Column[]} xCols @param {Column} yCol
  * @param {Column|null} wpCol  whole plots of a split-plot design
+ * @param {Column|null} blockCol  random blocks
  * @returns {Analysis}
  */
-function polynomial(m, xCols, yCol, wpCol) {
+function polynomial(m, xCols, yCol, wpCol, blockCol) {
   // Ein kategorialer Faktor mit weniger als zwei Stufen trägt kein Modell.
   const flat = xCols.find((c) => isCategoricalColumn(c) && descriptorOf(c).kind !== 'categorical');
   if (flat) return fail('errCategoricalLevels', { name: flat.name });
@@ -269,9 +294,12 @@ function polynomial(m, xCols, yCol, wpCol) {
   const ols = fit.ols;
   // Only the tests are centered; the equation, the prediction and the saved
   // model come from the fit in original units.
-  const centering = m.activeImportSource || wpCol ? centeringOf(spec, allTerms, data.columns) : null;
+  const chosen = centerChoiceOf(m);
+  let centering = null;
+  if (m.activeImportSource || wpCol || blockCol) centering = centeringOf(spec, allTerms, data.columns);
+  else if (chosen) centering = centeringOf(spec, allTerms, data.columns, { reference: chosen, interceptOnly: true });
   const tested = centering && centering.points.length > 0
-    ? fitFromSpec(spec, { columns: centeredColumns(predictors, data.columns), y: data.y }, { confLevel: m.confLevel })
+    ? fitFromSpec(spec, { columns: centeredColumns(predictors, data.columns, centering.reference), y: data.y }, { confLevel: m.confLevel })
     : fit;
   const coefDetails = coefDetailsOf(tested, m.confLevel);
   const hasCategorical = predictors.some((p) => p.kind === 'categorical');
@@ -285,6 +313,7 @@ function polynomial(m, xCols, yCol, wpCol) {
   const saturated = yFiltered.length === columnCount;
   const fitted = {
     saturated, data, generatedTerms: allTerms, spec, blockMap: fit.blockMap, blocks: tested.blocks, fit, hasCategorical, centering,
+    missingLowerTerms: missingLowerTerms(activeTerms, allTerms, predictors),
     type: 'polynomial', degree: m.polyDegree, multiX: true,
     xCount: predictors.length, xNames, _xNames: [...xNames], _xIds: m.colRefs.map((ref) => ref.columnId), _nameY: yName,
     _termNames: ['Intercept', ...spec.terms.map((/** @type {any} */ t) => t.id)],
@@ -309,8 +338,9 @@ function polynomial(m, xCols, yCol, wpCol) {
     equation: fit.equation,
   };
   const poly = saturated ? withoutError(fitted) : fitted;
-  if (!wpCol) return { ...NONE, kind: 'poly', poly };
-  return { ...NONE, kind: 'poly', poly: withSplitPlot(poly, splitPlotOf(spec, allTerms, data, wholePlotsOf(wpCol, rows))) };
+  if (!wpCol && !blockCol) return { ...NONE, kind: 'poly', poly };
+  const groups = (/** @type {Column|null} */ col) => (col ? wholePlotsOf(col, rows) : null);
+  return { ...NONE, kind: 'poly', poly: withSplitPlot(poly, splitPlotOf(spec, allTerms, data, groups(wpCol), groups(blockCol))) };
 }
 
 /**
@@ -365,15 +395,30 @@ export function analyze(m, src) {
   const cols = readInputs(m, src);
   if (!cols) return fail('errColumnMissing');
   const wpRef = m.regType === 'polynomial' ? m.wholePlotRef : null;
-  const wpCol = wpRef ? readCol(src, wpRef) : null;
+  const rows = inputReader(m, src);
+  const wpCol = wpRef ? readCol(rows, wpRef) : null;
   if (wpRef && !wpCol) return fail('errColumnMissing');
-  const key = JSON.stringify([m.regType, m.polyDegree, m.confLevel, m.excludedTerms, m.colRefs, cols, wpCol, Boolean(m.activeImportSource)]);
+  const blockRef = m.regType === 'polynomial' ? m.blockRef : null;
+  const blockCol = blockRef ? readCol(rows, blockRef) : null;
+  if (blockRef && !blockCol) return fail('errColumnMissing');
+  const key = JSON.stringify([m.regType, m.polyDegree, m.confLevel, m.excludedTerms, m.colRefs, cols, wpCol, blockCol, Boolean(m.activeImportSource), m.centerPredictors]);
   const memo = memos.get(m);
   if (memo && memo.key === key) return memo.value;
   runs++;
-  const value = m.regType === 'polynomial' ? polynomial(m, cols.xs, cols.y, wpCol) : singleX(m, cols.xs, cols.y);
+  const value = m.regType === 'polynomial' ? polynomial(m, cols.xs, cols.y, wpCol, blockCol) : singleX(m, cols.xs, cols.y);
   memos.set(m, { key, value });
   return value;
+}
+
+/**
+ * Whether the polynomial can still be fitted with more of its terms.
+ * @param {Inputs} m @param {Source} src @param {readonly string[]} terms excluded terms to take in
+ * @returns {boolean}
+ */
+export function fitsWith(m, src, terms) {
+  const { colRefs, yRef, wholePlotRef, blockRef, activeImportSource, centerPredictors, regType, polyDegree, confLevel, includeTotals } = m;
+  const excludedTerms = m.excludedTerms.filter((term) => !terms.includes(term));
+  return analyze({ colRefs, yRef, wholePlotRef, blockRef, activeImportSource, centerPredictors, regType, polyDegree, confLevel, includeTotals, excludedTerms }, src).kind === 'poly';
 }
 
 /**
@@ -400,23 +445,45 @@ export function activeResultOf(a, stored) {
 }
 
 /**
- * The ANOVA of a split-plot model: two error rows and the error of each term.
+ * The tests of a mixed model: no sums of squares, but the degrees of freedom of
+ * the error of each term and the variances.
+ * @param {any} r
+ * @returns {{ regression: any, terms: any[], blockError?: any, wholePlotError?: any, error: any, total: any }}
+ */
+function mixedAnova(r) {
+  const { terms, variances } = r.splitPlot.mixed;
+  const empty = { ss: null, df: null, ms: null };
+  const { blocks } = r.splitPlot;
+  return {
+    regression: { ss: null, df: r.dfReg, ms: null, f: null, p: null },
+    terms: terms.map((/** @type {any} */ t) => ({ term: t.id, ss: null, df: t.df, ms: null, f: t.f, p: t.p, dfError: t.dfError })),
+    ...(blocks ? { blockError: { ...empty, variance: blocks === 'only' ? variances.wholePlot : variances.block } } : {}),
+    ...(blocks === 'only' ? {} : { wholePlotError: { ...empty, variance: variances.wholePlot } }),
+    error: { ...empty, variance: variances.subplot },
+    total: { ss: r.SST, df: r.dfTot },
+  };
+}
+
+/**
+ * The ANOVA of a split-plot model: its error rows and the error of each term.
  * Without an analysis only the sums of squares of the fit, no tests.
  * @param {any} r
- * @returns {{ regression: any, terms: any[], wholePlotError?: any, error: any, total: any }}
+ * @returns {{ regression: any, terms: any[], blockError?: any, wholePlotError?: any, error: any, total: any }}
  */
 function splitPlotAnova(r) {
+  if (r.splitPlot.mixed) return mixedAnova(r);
   const own = r.splitPlot.anova;
   const regression = { ss: r.SSR, df: r.dfReg, ms: r.MSR, f: null, p: null };
   const total = { ss: r.SST, df: r.dfTot };
   if (!own) return { regression, terms: [], error: { ss: r.SSE, df: r.dfRes, ms: r.MSE }, total };
+  const names = r.splitPlot.blocks ? { wp: 'block', sp: 'residual', mixed: 'both' } : { wp: 'wholePlot', sp: 'subplot', mixed: 'both' };
   return {
     regression,
     terms: own.terms.map((/** @type {any} */ t) => ({
       term: t.id, ss: t.ss, df: t.df, ms: t.ms, f: t.f, p: t.p,
-      testedAgainst: { wp: 'wholePlot', sp: 'subplot', mixed: 'both' }[/** @type {'wp'|'sp'|'mixed'} */ (t.stratum)],
+      testedAgainst: names[/** @type {'wp'|'sp'|'mixed'} */ (t.stratum)],
     })),
-    wholePlotError: { ...own.wholePlotError },
+    [r.splitPlot.blocks ? 'blockError' : 'wholePlotError']: { ...own.wholePlotError },
     error: { ...own.subplotError },
     total,
   };
@@ -425,7 +492,7 @@ function splitPlotAnova(r) {
 /**
  * Die ANOVA-Zerlegung eines Ergebnisses als Rohzahlen.
  * @param {any} r
- * @returns {{ regression: any, terms: any[], wholePlotError?: any, error: any, total: any }|null}
+ * @returns {{ regression: any, terms: any[], blockError?: any, wholePlotError?: any, error: any, total: any }|null}
  */
 export function anovaOf(r) {
   if (!r || typeof r.SSR !== 'number') return null;
@@ -487,9 +554,10 @@ export function apiResult(r, regType) {
     }),
     excludedTerms: [...(r.excludeTerms ?? [])],
     ...(r.saturated ? { saturated: true } : {}),
-    ...(r.centering ? { centering: { points: r.centering.points.map((/** @type {any} */ p) => ({ ...p })), missing: [...r.centering.missing] } } : {}),
-    ...(r.splitPlot ? { splitPlot: { reason: r.splitPlot.reason, missing: [...r.splitPlot.missing] } } : {}),
-    anova: a ? /** @type {any} */ ({ regression: finRow(a.regression), terms: a.terms.map(finRow), ...(a.wholePlotError ? { wholePlotError: finRow(a.wholePlotError) } : {}), error: finRow(a.error), total: finRow(a.total) }) : null,
+    ...(r.missingLowerTerms?.length > 0 ? { missingLowerTerms: [...r.missingLowerTerms] } : {}),
+    ...(r.centering ? { centering: { reference: r.centering.reference, points: r.centering.points.map((/** @type {any} */ p) => ({ ...p })), missing: [...r.centering.missing] } } : {}),
+    ...(r.splitPlot ? { splitPlot: { reason: r.splitPlot.reason, missing: [...r.splitPlot.missing], ...(r.splitPlot.mixed ? { method: /** @type {const} */ ('reml') } : {}) } } : {}),
+    anova: a ? /** @type {any} */ ({ regression: finRow(a.regression), terms: a.terms.map(finRow), ...(a.blockError ? { blockError: finRow(a.blockError) } : {}), ...(a.wholePlotError ? { wholePlotError: finRow(a.wholePlotError) } : {}), error: finRow(a.error), total: finRow(a.total) }) : null,
   };
 }
 

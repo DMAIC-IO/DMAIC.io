@@ -3,7 +3,7 @@
  * echten Modul, der echten Vorlage, einem Arbeitsblatt im Fake-stateManager
  * und einem Fake-chartManager. Prüft die Spaltenwähler (Y schließt die X aus,
  * die Versuchszahl X und Y; Y auf die Versuchszahl leert diese im selben
- * Schritt), Verfahren als Knopfgruppe, automatische Wahl, gekoppelte
+ * Schritt), Verfahren als Knopfgruppe, automatische Wahl, getrennte
  * Prozentfelder samt Ablehnung, Reiter samt wirksamem Reiter, Diagramme,
  * Schwelle am Schieber, `swapSuccess` mit Ablehnung, Prognose samt
  * Viewmodel-Kommando `predict`, den Lauf `saveAsModel`, das Altprojekt ohne
@@ -18,7 +18,7 @@ import { registerWidgetDirective } from '../../js/core/widget-directive.js';
 import { registerAsyncTaskDirectives } from '../../js/core/async-task-directives.js';
 import { WIDGETS } from '../../js/widgets/registry.js';
 import { WIDGET_I18N } from '../widget-i18n.js';
-import { installWorksheetRevisions } from '../../js/core/worksheet-data.js';
+import { installWorksheetRevisions } from '../../js/core/source.js';
 import { setFields } from '../../js/core/model.js';
 import { adoptProjectModels } from '../../js/core/project-models.js';
 import { withStoredWorksheetReader } from '../helpers/worksheet-reader.js';
@@ -268,29 +268,29 @@ suite('glm-regression: Viewmodel im Browser', () => {
     assertEqual(h.q('[data-ref="results"]').style.display, 'none');
   });
 
-  test('Prozentfelder gekoppelt: Konfidenz führt α mit, Ablehnung mit Rücksprung', async () => {
+  test('Prozentfelder getrennt: jedes ändert nur seinen Wert, Ablehnung mit Rücksprung', async () => {
     const h = await mount(BINOMIAL);
     const vm = h.vm();
     await until(() => h.q('[data-ref="kpis"]') !== null);
     const conf = h.q('[data-ref="conf-level"]');
     type(conf, '90');
     await settle();
-    assertDeepEqual([vm.model.confLevel, vm.model.alpha], [0.9, 0.1]);
-    assertEqual(h.q('[data-ref="alpha-level"]').value, '10');
+    assertDeepEqual([vm.model.confLevel, vm.model.alpha], [0.9, 0.05]);
+    assertEqual(h.q('[data-ref="alpha-level"]').value, '5');
     type(h.q('[data-ref="alpha-level"]'), '2,5');
     await settle();
-    assertDeepEqual([vm.model.confLevel, vm.model.alpha], [0.975, 0.025]);
-    assertEqual(conf.value, '97,5');
+    assertDeepEqual([vm.model.confLevel, vm.model.alpha], [0.9, 0.025]);
+    assertEqual(conf.value, '90');
     for (const bad of ['0', '100', 'abc']) {
       type(conf, bad);
       await settle();
-      assertEqual(vm.model.confLevel, 0.975, bad);
-      assertEqual(conf.value, '97,5', bad);
+      assertEqual(vm.model.confLevel, 0.9, bad);
+      assertEqual(conf.value, '90', bad);
       assertTrue(conf.classList.contains('field--error'), bad);
     }
     assertTrue(mod.historyStep('undo'));
-    await until(() => vm.model.confLevel === 0.9);
-    assertEqual(vm.model.alpha, 0.1);
+    await until(() => vm.model.alpha === 0.05);
+    assertEqual(vm.model.confLevel, 0.9);
   });
 
   test('Reiter und Diagramme: ROC nur binomial, wirksamer Reiter beim Lesen, Route', async () => {
@@ -305,7 +305,7 @@ suite('glm-regression: Viewmodel im Browser', () => {
     assertDeepEqual(h.charts.map((c) => c.config.title).sort(), [tr('cooksTitle'), tr('qqTitle'), tr('residualsVsFitted')].sort());
     assertTrue(h.q('[data-ref="overdispersion"]') !== null);
     setFields(vm.model, { yRef: ref('bin'), method: 'binomial' });
-    await until(() => h.qa('[data-ref="tabs"] [role="tab"]').length === 4);
+    await until(() => h.qa('[data-ref="tabs"] [role="tab"]').length === 5);
     vm.onRouteChanged(['roc']);
     await until(() => vm.model.activeTab === 'roc');
     await until(() => h.charts.some((c) => String(c.config.title).startsWith(tr('rocCurve'))));
@@ -313,6 +313,22 @@ suite('glm-regression: Viewmodel im Browser', () => {
     vm.onRouteChanged(['bogus']);
     await settle();
     assertEqual(vm.model.activeTab, 'roc');
+  });
+
+  test('tab probability: a chart per X, settings stay with their column', async () => {
+    const h = await mount(saved({ colRefs: [ref('x'), ref('cnt')], yRef: ref('bin'), method: 'binomial', activeTab: 'probability' }));
+    const vm = h.vm();
+    const cells = () => h.qa('[data-ref="chart-probability"] [data-cell]').map((c) => c.getAttribute('data-cell'));
+    await until(() => cells().length === 2);
+    const keys = vm.model.colRefs.map((r) => `${r.instanceId}|${r.sheetId}|${r.columnId}`);
+    assertDeepEqual(cells(), keys);
+    assertDeepEqual(h.qa('[data-ref="probability-note"]').map(text), [tr('probabilityHeld')]);
+    setFields(vm.model, { probabilityEdits: { [keys[1]]: { title: 'Mein Titel' } } });
+    setFields(vm.model, { colRefs: [ref('cnt')] });
+    await until(() => cells().length === 1);
+    assertDeepEqual(cells(), [keys[1]]);
+    assertEqual(vm.model.probabilityEdits[keys[1]].title, 'Mein Titel');
+    assertEqual(h.qa('[data-ref="probability-note"]').length, 0);
   });
 
   test('Tabellen-Export: Koeffizienten mit KI und Odds Ratio als Rohwerte, VIF; ohne Ergebnis null', async () => {
@@ -325,17 +341,18 @@ suite('glm-regression: Viewmodel im Browser', () => {
     const hi = tr('common.tableExport.ciHigh');
     const coef = plain(vm.coefTableExport());
     assertEqual(coef.title, tr('coefTable'));
+    assertDeepEqual(coef.link, { table: 'coefficients', params: {} });
     assertDeepEqual(coef.columns, [
-      { label: tr('term'), type: 'text' },
-      { label: tr('coefficient'), type: 'numeric' },
-      { label: `${tr('coefficient')} – ${lo}`, type: 'numeric' },
-      { label: `${tr('coefficient')} – ${hi}`, type: 'numeric' },
-      { label: tr('common.sym.se'), type: 'numeric' },
-      { label: tr('common.sym.z'), type: 'numeric' },
-      { label: tr('pValue'), type: 'numeric' },
-      { label: tr('oddsRatioShort'), type: 'numeric' },
-      { label: `${tr('oddsRatioShort')} – ${lo}`, type: 'numeric' },
-      { label: `${tr('oddsRatioShort')} – ${hi}`, type: 'numeric' },
+      { key: 'term', label: tr('term'), type: 'text' },
+      { key: 'coefficient', label: tr('coefficient'), type: 'numeric' },
+      { key: 'ciLow', label: `${tr('coefficient')} – ${lo}`, type: 'numeric' },
+      { key: 'ciHigh', label: `${tr('coefficient')} – ${hi}`, type: 'numeric' },
+      { key: 'se', label: tr('common.sym.se'), type: 'numeric' },
+      { key: 'z', label: tr('common.sym.z'), type: 'numeric' },
+      { key: 'p', label: tr('pValue'), type: 'numeric' },
+      { key: 'oddsRatio', label: tr('oddsRatioShort'), type: 'numeric' },
+      { key: 'oddsRatioCiLow', label: `${tr('oddsRatioShort')} – ${lo}`, type: 'numeric' },
+      { key: 'oddsRatioCiHigh', label: `${tr('oddsRatioShort')} – ${hi}`, type: 'numeric' },
     ]);
     assertEqual(coef.rows.length, 3);
     assertDeepEqual(coef.rows[0], [r.terms[0], r.coefficients[0], r.ciLower[0], r.ciUpper[0], r.stdErrors[0], r.zValues[0], r.pValues[0], null, null, null]);
@@ -355,7 +372,8 @@ suite('glm-regression: Viewmodel im Browser', () => {
     assertTrue(h.q('[x-table-export="vifTableExport"] [data-ref="vif-table"]') !== null, 'VIF-Tabelle ohne x-table-export');
     const vif = plain(vm.vifTableExport());
     assertEqual(vif.title, tr('common.sym.vif'));
-    assertDeepEqual(vif.columns, [{ label: tr('term'), type: 'text' }, { label: tr('common.sym.vif'), type: 'numeric' }]);
+    assertDeepEqual(vif.link, { table: 'vif', params: {} });
+    assertDeepEqual(vif.columns, [{ key: 'term', label: tr('term'), type: 'text' }, { key: 'vif', label: tr('common.sym.vif'), type: 'numeric' }]);
     assertDeepEqual(vif.rows, vm.fit._vifs.map((v, j) => [vm.fit.terms[j + 1], v]));
     // Ein Prädiktor: keine VIF-Tabelle.
     setFields(vm.model, { colRefs: [ref('x')] });

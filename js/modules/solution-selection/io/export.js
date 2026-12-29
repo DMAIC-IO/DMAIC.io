@@ -1,20 +1,19 @@
 /**
  * D.Mike — Solution selection: exports.
  *
- * The matrix of the active method and the weight sensitivity as tables, the
- * content with its results as a tree. Numbers stay numbers, an open rating is
+ * The matrix of the active method as a table, the content with its results as a
+ * tree. The matrix is not linkable: it is mostly input, and its headings change
+ * with the reference; the weight sensitivity is in domain/tables.js. Numbers stay numbers, an open rating is
  * empty; the rank row says why a solution has no rank. Pure; `t` is the translator of the module.
  */
 import { cellKey, pughKey } from '../domain/keys.js';
-import { displayName } from '../domain/names.js';
+import { namesOf } from '../domain/names.js';
 import { evaluate } from '../domain/results.js';
 import { sensitivity } from '../domain/sensitivity.js';
 
 /**
  * @typedef {import('../domain/model.types.js').StateModel} Model
  * @typedef {import('../domain/results.js').Entry} Entry
- * @typedef {import('../domain/sensitivity.js').Flip} Flip
- * @typedef {import('../domain/sensitivity.js').SensitivityRow} SensitivityRow
  * @typedef {import('../../../core/table-export/descriptor.js').TableDescriptor} TableDescriptor
  * @typedef {(key: string, params?: Record<string, any>) => string} Translate
  */
@@ -41,14 +40,6 @@ const COUNT_ROWS = Object.freeze(['exportPlus', 'exportSame', 'exportMinus']);
 function rankCell(e, t) {
   if (e.state === 'excluded') return t('excluded');
   return e.state === 'incomplete' ? t('missingRatings', { n: e.missing }) : e.rank;
-}
-
-/** @param {Model} m @param {Translate} t */
-function namesOf(m, t) {
-  return {
-    alternative: (/** @type {string} */ id) => displayName(m.alternatives, id, (n) => t('unnamedAlternative', { n })),
-    criterion: (/** @type {string} */ id) => displayName(m.criteria, id, (n) => t('unnamedCriterion', { n })),
-  };
 }
 
 /**
@@ -104,30 +95,6 @@ export function matrixTable(m, t) {
 export function toRows(m, t) {
   const table = matrixTable(m, t);
   return table && [table.columns.map((c) => c.label), .../** @type {(string|number|null)[][]} */ (table.rows)];
-}
-
-/**
- * The weight sensitivity; null when there is none.
- * @param {Model} m @param {Translate} t @returns {TableDescriptor|null}
- */
-export function sensitivityTable(m, t) {
-  const rows = sensitivity(m);
-  if (!rows) return null;
-  const names = namesOf(m, t);
-  /** @param {Flip|null} flip @returns {[number|null, string|null]} */
-  const cells = (flip) => (flip ? [flip.weight, flip.leaderIds.map(names.alternative).join(', ')] : [null, null]);
-  return {
-    title: t('sensitivityTitle'),
-    columns: [
-      { label: t('criterion'), type: 'text' },
-      { label: t('weight'), type: 'numeric' },
-      { label: t('flipLower'), type: 'numeric' },
-      { label: t('exportLowerLeaders'), type: 'text' },
-      { label: t('flipHigher'), type: 'numeric' },
-      { label: t('exportHigherLeaders'), type: 'text' },
-    ],
-    rows: rows.map((/** @type {SensitivityRow} */ r) => [names.criterion(r.criterionId), r.weight, ...cells(r.lower), ...cells(r.higher)]),
-  };
 }
 
 /**

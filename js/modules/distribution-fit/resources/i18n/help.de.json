@@ -6,7 +6,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "content": "Die Verteilungstests (Distribution Fitting) prüfen, welche statistische Verteilung am besten zu einem gegebenen Datensatz passt. Das Modul testet 7 Verteilungen: Normal, Log-Normal, Weibull, Exponential und Gamma (stetig) sowie Poisson und Binomial (diskret)."
+          "content": "Die Verteilungstests (Distribution Fitting) prüfen, welche statistische Verteilung am besten zu einem gegebenen Datensatz passt. Das Modul testet 7 Verteilungen: Normal, Log-Normal, Weibull, Exponential und Gamma (stetig) sowie Poisson und Binomial (diskret). Reichen die Werte über mehrere Zehnerpotenzen, hilft die logarithmische X-Achse im Diagramm-Editor des Histogramms: Balken und Kurve zeigen dann die Dichte je Zehnerpotenz, die Tests bleiben gleich."
         },
         {
           "type": "heading",
@@ -18,7 +18,7 @@
             "Datentyp erkennen: Auto-Erkennung (ganzzahlig → diskret, sonst stetig) oder manuelle Wahl",
             "Parameterschätzung: Maximum-Likelihood / Momentenmethode für jede Verteilung",
             "Goodness-of-Fit: Kolmogorov-Smirnov (stetige) bzw. Chi²-Anpassungstest (diskrete)",
-            "Ranking nach p-Wert: höchster p-Wert = beste Anpassung, sofern p ≥ 0.05",
+            "Ranking nach p-Wert: höchster p-Wert = beste Anpassung, sofern p ≥ 0.05; Ausnahme: Binomialverteilung mit geschätztem n bei Auto (siehe Häufige Fehler)",
             "Normalitäts-Tiefenanalyse: Shapiro-Wilk, Anderson-Darling, Jarque-Bera, D'Agostino-Pearson"
           ]
         },
@@ -147,6 +147,11 @@
         {
           "type": "paragraph",
           "content": "Das Modul führt vier spezialisierte Normalitätstests durch und bildet ein Konsens-Urteil. Shapiro-Wilk ist der Goldstandard für kleine Stichproben, Anderson-Darling ist besonders empfindlich in den Verteilungsrändern, Jarque-Bera ist ein asymptotischer Test basierend auf {{term:schiefe|Schiefe}} und {{term:kurtosis|Kurtosis}} (ideal für n > 30), und D'Agostino-Pearson zeigt, warum Normalität scheitert (Schiefe vs. Kurtosis)."
+        },
+        {
+          "type": "definition",
+          "term": "Summenzeile einer verknüpften Tabelle",
+          "content": "Stammen die Spalten aus einer verknüpften Tabelle mit Summenzeile, rechnet eine neue Auswertung ohne die Summe: Sie ist kein Messwert. Auswertungen, die es vor dieser Einstellung schon gab, rechnen weiter mit ihr, damit ihre Ergebnisse gleich bleiben. Über dem Ergebnis steht ein Hinweis, und „Summenzeile mitrechnen“ schaltet um. Bei älteren Verknüpfungen erkennt die App die Summenzeile erst, wenn sie die Quelle gelesen hat; gibt es die Quelle nicht mehr, zählt die Summe ohne Hinweis mit."
         }
       ]
     },
@@ -159,7 +164,7 @@
             "Zu kleine Stichprobe: GOF-Tests haben geringe Power bei n < 30. Ein nicht-signifikantes Ergebnis bedeutet nicht, dass die Verteilung passt.",
             "Mehrfachtests: 7 Verteilungen werden parallel getestet — der Best Fit kann zufällig gut aussehen. Immer die fachliche Plausibilität prüfen.",
             "Datentyp ignorieren: Poisson/Binomial nur für ganzzahlige Zähldaten sinnvoll. Stetige Daten nicht als diskret testen.",
-            "Bekanntes n nicht eintragen: Bei fehlerhaften Teilen je Stichprobe ist n bekannt. Ohne Eintrag schätzt das Modul n, und die Binomialverteilung kann auch bei gerundeten Messwerten vorn stehen.",
+            "Bekanntes n nicht eintragen: Bei fehlerhaften Teilen je Stichprobe ist n bekannt. Ohne Eintrag schätzt das Modul n, und die Binomialverteilung passt dann auch zu gerundeten Messwerten. Bei Auto steht sie deshalb hinter jeder stetigen Verteilung mit p ≥ 0,05, auch wenn ihr p-Wert größer ist.",
             "p > 0.05 ≠ Beweis: Ein hoher p-Wert beweist nicht, dass die Verteilung korrekt ist — er sagt nur, dass die Daten nicht dagegen sprechen.",
             "Ausreißer: Einzelne Extremwerte können die Parameterschätzung stark verzerren. Daten vorher auf Ausreißer prüfen."
           ]

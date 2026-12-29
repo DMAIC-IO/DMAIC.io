@@ -3,16 +3,20 @@
  *
  * Gespeichert werden die Eingaben (Merkmal, Grenzen, Konfidenz, Untergruppen und
  * Schätzer), der Bezug auf Mess- und ID-Spalte und eingebettete Beispieldaten.
- * Inhalt sind auch die Editor-Einstellungen des Histogramms. Das Ergebnis und
- * die davon abhängigen Mengen liefern die Ableitungen aus Model und
+ * Inhalt sind auch die Editor-Einstellungen der vier Diagramme. Das Ergebnis
+ * und die davon abhängigen Mengen liefern die Ableitungen aus Model und
  * Arbeitsblatt.
  */
 import { defineModel, command, object, text, number, boolean, oneOf, list, columnRef } from '../../../core/model.js';
-import { listColumns, columnOption, sourceColumns } from '../../../core/source-columns.js';
+import { listColumns, columnOption } from '../../../core/source-columns.js';
+import { totalRowCount } from '../../../core/include-totals.js';
 import histogramChart from '../../../widgets/histogram-chart/schema.js';
-import { analyze, formatHint } from './analyze.js';
+import probabilityPlotChart from '../../../widgets/probability-plot-chart/schema.js';
+import controlChart from '../../../widgets/control-chart/schema.js';
+import { analyze, columnsOf, readerOf, formatHint, formatWarning } from './analyze.js';
+import { isDistribution } from './evaluate.js';
 import { subgroupAllowed } from './columns.js';
-import { from0 } from './migrations.js';
+import { from0, from10, from11 } from './migrations.js';
 
 /**
  * Die Schlüsselfläche von `instance.set` auf `params`, zugleich die Form von `read().params`
@@ -31,6 +35,8 @@ import { from0 } from './migrations.js';
  * @property {''|'pooled'|'rbar'|'sbar'|'averageMR'|'medianMR'|'sqrtMSSD'} withinMethod  Schätzer der Streuung innerhalb
  * @property {number} mrSpan  Spannweite der gleitenden Spannweiten
  * @property {boolean} unbiased  Korrekturfaktor anwenden
+ * @property {'normal'|'lognormal'|'weibull'|'exponential'|'gamma'|'boxcox'} evaluation  Auswertung: Verteilung oder Transformation
+ * @property {number|null} boxcoxLambda  λ der Box-Cox-Transformation, leer = geschätzt
  */
 
 /**
@@ -43,15 +49,15 @@ import { from0 } from './migrations.js';
  * @property {number} s  Gesamt-Standardabweichung (n − 1)
  * @property {number|null} sigmaWithin  Streuung innerhalb (Schätzer)
  * @property {number|null} sigmaOverall  Gesamtstreuung, gleich s
- * @property {string} withinMethod  verwendeter Schätzer
- * @property {number} withinDf  Freiheitsgrade des Schätzers
+ * @property {string|null} withinMethod  verwendeter Schätzer
+ * @property {number|null} withinDf  Freiheitsgrade des Schätzers
  * @property {number|null} subgroupSize  feste Untergruppengröße, `null` im Modus Spalte
  * @property {number} xmin  kleinster Wert
  * @property {number} xmax  größter Wert
- * @property {number} subgroupCount  Zahl der Untergruppen bzw. Werte
- * @property {number} nBar  mittlere Untergruppengröße
- * @property {boolean} unbiased  Korrekturfaktor angewandt
- * @property {number} mrSpan  Spannweite der gleitenden Spannweiten
+ * @property {number|null} subgroupCount  Zahl der Untergruppen bzw. Werte
+ * @property {number|null} nBar  mittlere Untergruppengröße
+ * @property {boolean|null} unbiased  Korrekturfaktor angewandt
+ * @property {number|null} mrSpan  Spannweite der gleitenden Spannweiten
  * @property {number|null} T  Toleranz OSG − USG
  * @property {number|null} mid  Toleranzmitte
  * @property {number|null} targetVal  Sollwert oder Toleranzmitte
@@ -86,9 +92,56 @@ import { from0 } from './migrations.js';
  * @property {number|null} zBenchOverall  Z.bench gesamt
  * @property {number|null} sigmaLevel  Sigma-Niveau
  * @property {number|null} sigmaLevelShifted  Sigma-Niveau mit 1,5-Verschiebung
- * @property {'pass'|'warn'|'fail'} cpkStatus  Urteil zu Cpk
+ * @property {'pass'|'warn'|'fail'|null} cpkStatus  Urteil zu Cpk
  * @property {'pass'|'warn'|'fail'|null} cpStatus  Urteil zu Cp
  * @property {'pass'|'warn'|'fail'} overall  Gesamturteil
+ * @property {'normal'|'lognormal'|'weibull'|'exponential'|'gamma'|'boxcox'} evaluation  verwendete Auswertung
+ * @property {'cpk'|'ppk'} basis  Kennzahl hinter dem Gesamturteil
+ * @property {boolean} lslNatural  untere Grenze ist natürlich und wird nicht bewertet
+ * @property {Quantiles|null} quantiles  Quantile der Verteilung
+ * @property {Object<string, number>|null} fitParams  geschätzte Parameter der Verteilung
+ * @property {Transformed|null} transformed  Werte der Box-Cox-Skala
+ */
+
+/**
+ * Quantile der angepassten Verteilung.
+ *
+ * @typedef {object} Quantiles
+ * @property {number} low  0,135-%-Quantil
+ * @property {number} median  Median
+ * @property {number} high  99,865-%-Quantil
+ */
+
+/**
+ * Lage, Streuung und Grenzen auf der Box-Cox-Skala, ohne Einheit.
+ *
+ * @typedef {object} Transformed
+ * @property {number} lambda  verwendetes λ
+ * @property {number} xbar  Mittelwert
+ * @property {number} s  Gesamt-Standardabweichung
+ * @property {number} sigmaWithin  Streuung innerhalb
+ * @property {number|null} lsl  untere Grenze
+ * @property {number|null} usl  obere Grenze
+ */
+
+/**
+ * Die Prüfung der Verteilungsannahme.
+ *
+ * @typedef {object} Check
+ * @property {'anderson-darling'|'kolmogorov-smirnov'} test  Test
+ * @property {number|null} statistic  Teststatistik
+ * @property {number|null} p  p-Wert
+ * @property {'ok'|'violated'|'notTestable'} status  Urteil
+ */
+
+/**
+ * Punkte außerhalb der Eingriffsgrenzen auf den Regelkarten mit dem σ innerhalb von Cpk.
+ *
+ * @typedef {object} Stability
+ * @property {'stable'|'signals'|'notTestable'} status  Urteil
+ * @property {'i-mr'|'xbar-r'|'xbar-s'|null} chartType  Kartentyp, `null` über 25 Werten je Untergruppe
+ * @property {number[]} signals  Punkte der oberen Karte außerhalb, ab 0
+ * @property {number[]} signalsDispersion  Punkte der unteren Karte außerhalb, ab 0
  */
 
 /**
@@ -99,6 +152,11 @@ import { from0 } from './migrations.js';
  * @property {string[]} methods  die für die Daten wählbaren Schätzer
  * @property {string} method  der verwendete Schätzer
  * @property {string|null} hint  Grund für ein fehlendes Ergebnis oder Hinweis zu Schätzer und Konfidenz als Text in der aktiven Sprache, `null` ohne
+ * @property {string|null} warning  Warnung, dass die Annahme der Auswertung nicht passt, mit Vorschlag, `null` ohne
+ * @property {Check|null} check  Prüfung der Verteilungsannahme, `null` ohne Ergebnis
+ * @property {Stability|null} stability  Stabilität nach den Regelkarten, `null` ohne Ergebnis
+ * @property {'lognormal'|'weibull'|'exponential'|'gamma'|'boxcox'|'tryBoxcox'|'notPositive'|'limits'|'none'|null} suggestion  Vorschlag bei nicht normalverteilten Daten
+ * @property {number|null} lambda  verwendetes λ, nur Box-Cox
  * @property {boolean} empty  weder Messspalte noch Beispieldaten gesetzt
  */
 
@@ -110,9 +168,12 @@ import { from0 } from './migrations.js';
  * @property {{ key: string, name: string }[]} subgroup  ID-Spalten: Blatt der Messspalte ohne diese
  */
 
-/** Die elf Parameter in der Reihenfolge der Oberfläche. @type {(keyof Params)[]} */
-const PARAM_KEYS = ['name', 'lsl', 'target', 'usl', 'unit', 'confidence',
+/** Die Parameter in der Reihenfolge der Oberfläche. @type {(keyof Params)[]} */
+const PARAM_KEYS = ['name', 'lsl', 'target', 'usl', 'unit', 'evaluation', 'boxcoxLambda', 'confidence',
   'subgroupMode', 'subgroupSize', 'withinMethod', 'mrSpan', 'unbiased'];
+
+/** Diese Parameter wirken mit einer anderen Verteilung nicht. @type {(keyof Params)[]} */
+const NORMAL_THEORY_KEYS = ['confidence', 'subgroupMode', 'subgroupSize', 'withinMethod', 'mrSpan', 'unbiased'];
 
 /** Die Untergruppen-Arten. */
 const SUBGROUP_MODES = ['size', 'column'];
@@ -121,8 +182,8 @@ const SUBGROUP_MODES = ['size', 'column'];
 const UNBIASED_METHODS = ['pooled', 'sbar', 'sqrtMSSD'];
 
 export const State = defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.2',
+  migrations: { '0→1.0': from0, '1.0→1.1': from10, '1.1→1.2': from11 },
   fields: {
     params: object({
       name: text(),
@@ -136,12 +197,20 @@ export const State = defineModel({
       withinMethod: oneOf(['', 'pooled', 'rbar', 'sbar', 'averageMR', 'medianMR', 'sqrtMSSD'], { default: '' }),
       unbiased: boolean({ default: true }),
       mrSpan: number({ integer: true, min: 2, max: 100, default: 2 }),
+      // Added in 2.12.0: `fill` keeps API calls valid that write `params` without them.
+      evaluation: oneOf(['normal', 'lognormal', 'weibull', 'exponential', 'gamma', 'boxcox'], { default: 'normal', fill: true }),
+      boxcoxLambda: number({ nullable: true, default: null, min: -5, max: 5, fill: true }),
     }, { keysOf: 'Params' }),
     columnRef: columnRef({ types: ['numeric'] }),
     subgroupColumnRef: columnRef(),
+    /** Total rows of a linked table count as well; off for a new analysis, on for one stored before the field existed. */
+    includeTotals: boolean({ default: false }),
     embeddedValues: list(number(), { nullable: true }),
     embeddedLabel: text(),
-    histogramChart: histogramChart.edits(),
+    histogramChart: histogramChart.edits({ label: 'histogramName' }),
+    probabilityPlot: probabilityPlotChart.edits({ label: 'probTitle' }),
+    locationChart: controlChart.edits({ label: 'locationName' }),
+    dispersionChart: controlChart.edits({ label: 'dispersionName' }),
   },
   invariants: {
     embeddedOrColumn: {
@@ -150,6 +219,15 @@ export const State = defineModel({
     },
   },
   derived: {
+    /**
+     * How many total rows of linked tables the chosen columns hold; the
+     * analysis leaves them out unless `includeTotals` is set.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src
+     * @this {import('./model.types.js').StateModel}
+     * @returns {number}
+     */
+    totalRows(src) { return totalRowCount(src, columnsOf(this)); },
     /**
      * Die Fähigkeitsanalyse: Ergebnis, wählbare Schätzer, Hinweis.
      *
@@ -160,8 +238,8 @@ export const State = defineModel({
      * @returns {Analysis}
      */
     analysis(src, _d, t) {
-      const a = analyze(this, sourceColumns(src));
-      return { ...a, hint: formatHint(a.hint, t) || null };
+      const a = analyze(this, readerOf(this, src));
+      return { ...a, hint: formatHint(a.hint, t) || null, warning: formatWarning(a, this.params.evaluation, t) };
     },
     /**
      * Die Schlüssel, die `instance.set` auf `params` im aktuellen Stand annimmt.
@@ -174,7 +252,10 @@ export const State = defineModel({
     activeParams(_src, d) {
       const method = d.analysis.method;
       const sizeMode = this.embeddedValues || this.params.subgroupMode === 'size';
+      const distribution = isDistribution(this.params.evaluation);
       return PARAM_KEYS.filter((key) => {
+        if (distribution && NORMAL_THEORY_KEYS.includes(key)) return false;
+        if (key === 'boxcoxLambda') return this.params.evaluation === 'boxcox';
         if (key === 'subgroupSize') return sizeMode;
         if (key === 'mrSpan') return method === 'averageMR' || method === 'medianMR';
         if (key === 'unbiased') return UNBIASED_METHODS.includes(method);
@@ -207,7 +288,8 @@ export const State = defineModel({
      * @returns {('value'|'subgroup')[]}
      */
     activeColumnSlots() {
-      const columnMode = !this.embeddedValues && this.params.subgroupMode === 'column';
+      const columnMode = !this.embeddedValues && this.params.subgroupMode === 'column'
+        && !isDistribution(this.params.evaluation);
       return columnMode ? ['value', 'subgroup'] : ['value'];
     },
     /**

@@ -24,6 +24,7 @@
   "test_cases": [
     {
       "id": "hl_anchor_r_uva",
+      "evidence": { "kind": "r", "source": "R wilcox.test(conf.int=TRUE), https://library.virginia.edu/data/articles/the-wilcoxon-rank-sum-test: estimate, lower, upper", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "External anchor: R wilcox.test(conf.int=TRUE) output published by UVA Library (W = 13, p = 0.04988, CI -8.5..-0.1, estimate -4.65)",
       "reference": "R wilcox.test, https://library.virginia.edu/data/articles/the-wilcoxon-rank-sum-test",

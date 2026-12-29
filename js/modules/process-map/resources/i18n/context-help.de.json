@@ -27,12 +27,18 @@
           "help": "Die Bezeichnung des Inputs."
         },
         "inputType": {
-          "help": "Der Input-Typ: Prozessparameter (x) oder Störgröße (n); ohne Angabe ist der Input nicht klassifiziert.",
+          "help": "Der Input-Typ: Prozessparameter (x), Störgröße (n), Material (M) oder Arbeitsanweisung (i); ohne Angabe ist der Input nicht klassifiziert.",
           "param": {
             "help": "Prozessparameter (x): eine steuerbare Eingangsgröße, etwa eine Maschineneinstellung."
           },
           "noise": {
             "help": "Störgröße (n): eine nicht oder schwer kontrollierbare Eingangsgröße, etwa die Umgebungstemperatur."
+          },
+          "material": {
+            "help": "Material (M): was im Schritt verarbeitet oder verbraucht wird, etwa Mehl oder ein Zukaufteil."
+          },
+          "sop": {
+            "help": "Arbeitsanweisung (i): eine Vorgabe, nach der gearbeitet wird, etwa ein Rezept oder ein Prüfplan."
           }
         }
       },
@@ -133,7 +139,7 @@
       }
     },
     "cycleInputType": {
-      "help": "Schaltet den Input-Typ eines Inputs weiter: kein Typ → Prozessparameter (x) → Störgröße (n) → kein Typ.",
+      "help": "Schaltet den Input-Typ eines Inputs weiter: kein Typ → Prozessparameter (x) → Störgröße (n) → Material (M) → Arbeitsanweisung (i) → kein Typ.",
       "params": {
         "command": "Das Kommando als ein Objekt mit stepId und ioId.",
         "stepId": "Die id des Schritts. Eine unbekannte id ist ein Fehler.",

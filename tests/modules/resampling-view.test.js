@@ -7,13 +7,15 @@
 import { suite, test, assertEqual, assertTrue, assertDeepEqual, fakeChartManager } from '../test-utils.js';
 import Alpine from '../../vendor/alpinejs/csp.js';
 import mod from '../../js/modules/resampling/viewmodel/viewmodel.js';
-import { installWorksheetRevisions } from '../../js/core/worksheet-data.js';
+import { installWorksheetRevisions } from '../../js/core/source.js';
 import { registerAsyncTaskDirectives } from '../../js/core/async-task-directives.js';
+import { registerFieldDirective } from '../../js/core/field-directive.js';
 import { withStoredWorksheetReader } from '../helpers/worksheet-reader.js';
 import { createApiRuntime } from '../../js/core/api/api-runtime.js';
 import { API_REGISTRY } from '../../js/core/api/api-registry.generated.js';
 import { createInlineRunner } from '../../js/engines/resampling-runner.js';
 import descriptor from '../../js/modules/resampling/module.js';
+import { liveInstances } from '../helpers/live-instances.js';
 
 const ID = 'resampling';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
@@ -57,6 +59,7 @@ mod.runnerFactory = () => ({
 });
 
 function ensureTemplate() {
+  registerFieldDirective(Alpine, { i18n: I18N });
   if (!Alpine.version) { registerAsyncTaskDirectives(Alpine, { i18n: I18N }); Alpine.start(); }
   else registerAsyncTaskDirectives(Alpine, { i18n: I18N });
   if (document.querySelector(`template[data-tpl="${TPL_KEY}"]`)) return;
@@ -140,6 +143,7 @@ function scopedResamplingClient({ stateManager, vm }, scope) {
     registry: API_REGISTRY,
     moduleRegistry: { get: () => descriptor, getAll: () => [descriptor], getActiveCycle: () => 'dmaic', loadModule: async () => mod },
     i18n: { ...I18N, exists: () => false, t: (key, values) => values ? `${key}: ${JSON.stringify(values)}` : key },
+    instances: liveInstances(() => vm()),
     host: {
       isCompleted: () => false,
       isMounted: () => true,
@@ -272,13 +276,14 @@ suite('resampling: Viewmodel im Browser', () => {
     const two = JSON.parse(JSON.stringify(vm().resultTableExport()));
     assertEqual(two.title, t('sectionResult'));
     assertDeepEqual(two.columns, [
-      { label: t('estimate'), type: 'numeric' }, { label: t('se'), type: 'numeric' }, { label: t('bias'), type: 'numeric' },
-      { label: lo, type: 'numeric' }, { label: hi, type: 'numeric' },
-      { label: t('observedT'), type: 'numeric' }, { label: t('pValue'), type: 'numeric' },
-      { label: t('pMethod'), type: 'text' }, { label: t('permutations'), type: 'numeric' },
+      { key: 'estimate', label: t('estimate'), type: 'numeric' }, { key: 'se', label: t('se'), type: 'numeric' }, { key: 'bias', label: t('bias'), type: 'numeric' },
+      { key: 'bcaCiLow', label: lo, type: 'numeric' }, { key: 'bcaCiHigh', label: hi, type: 'numeric' },
+      { key: 'observed', label: t('observedT'), type: 'numeric' }, { key: 'p', label: t('pValue'), type: 'numeric' },
+      { key: 'method', label: t('pMethod'), type: 'text' }, { key: 'permutations', label: t('permutations'), type: 'numeric' },
+      { key: 'note', label: t('common.tableExport.note'), type: 'text' },
     ]);
     const boot = vm().model.result.boot;
-    assertDeepEqual(two.rows, [[boot.estimate, boot.se, boot.bias, boot.ci.bca[0], boot.ci.bca[1], 2.8, 0.002, t('monteCarlo'), 10000]]);
+    assertDeepEqual(two.rows, [[boot.estimate, boot.se, boot.bias, boot.ci.bca[0], boot.ci.bca[1], 2.8, 0.002, t('monteCarlo'), 10000, null]]);
 
     const one = await mount({ mode: 'one', statisticId: 'mean', colRef1: ref(0), target: '1' }, { ws1: sheetWith(A) });
     const done = one.vm()._asyncTaskHost.start('compute');
@@ -286,7 +291,7 @@ suite('resampling: Viewmodel im Browser', () => {
     calls.shift().resolve(); await flush();
     await done;
     const single = JSON.parse(JSON.stringify(one.vm().resultTableExport()));
-    assertDeepEqual(single.columns.map((c) => c.label), [t('estimate'), t('se'), t('bias'), lo, hi, t('decision')]);
+    assertDeepEqual(single.columns.map((c) => c.label), [t('estimate'), t('se'), t('bias'), lo, hi, t('decision'), t('common.tableExport.note')]);
     assertEqual(single.rows[0][5], t('decisionReject'));
     assertEqual(typeof single.rows[0][0], 'number');
 

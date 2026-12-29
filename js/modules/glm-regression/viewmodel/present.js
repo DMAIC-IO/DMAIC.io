@@ -38,18 +38,18 @@ export function fmtP(p, lang) {
 }
 
 /**
- * Klasse der Signifikanz (Altform `sigClass`).
- * @param {number} p @returns {string}
+ * Klasse der Signifikanz: hervorgehoben nur unter α, stärker unter 0,01 und 0,001.
+ * @param {number} p @param {number} alpha @returns {string}
  */
-export function sigClass(p) {
+export function sigClass(p, alpha) {
+  if (!(p < alpha)) return 'glm__sig--none';
   if (p < 0.001) return 'glm__sig--high';
   if (p < 0.01) return 'glm__sig--med';
-  if (p < 0.05) return 'glm__sig--low';
-  return 'glm__sig--none';
+  return 'glm__sig--low';
 }
 
 /**
- * Sterne der Signifikanz (Altform `sigStars`).
+ * Sterne der Signifikanz (Altform `sigStars`), mit festen Grenzen unabhängig von α.
  * @param {number} p @returns {string}
  */
 export function sigStars(p) {
@@ -119,11 +119,11 @@ export function qualityOf(r, t, lang) {
 
 /**
  * Die Koeffiziententabelle (Altform `coefRows`); Verhältnis nur binomial bzw. bei Zähldaten.
- * @param {any} r @param {T} t @param {string} lang
+ * @param {any} r @param {number} alpha @param {T} t @param {string} lang
  * @returns {{ ratioHeader: string, rows: Array<{ term: string, coef: string, se: string, z: string, p: string,
  *   pClass: string, ratio: string, stars: string }> }}
  */
-export function coefView(r, t, lang) {
+export function coefView(r, alpha, t, lang) {
   const isBinomial = r.family.name === 'binomial';
   const isCount = r.family.name === 'poisson' || r.family.name === 'negbin';
   const ratioHeader = isBinomial ? t('oddsRatioShort') : (isCount ? t('rateRatioShort') : '');
@@ -137,7 +137,7 @@ export function coefView(r, t, lang) {
       se: fmt(r.stdErrors[j], lang),
       z: fmt(r.zValues[j], lang),
       p: fmtP(r.pValues[j], lang),
-      pClass: sigClass(r.pValues[j]),
+      pClass: sigClass(r.pValues[j], alpha),
       ratio,
       stars: sigStars(r.pValues[j]),
     };

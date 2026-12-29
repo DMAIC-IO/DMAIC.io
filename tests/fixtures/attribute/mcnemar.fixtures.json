@@ -24,6 +24,7 @@
   "test_cases": [
     {
       "id": "mn_standard_12_4",
+      "evidence": { "kind": "scipy", "source": "statsmodels mcnemar; statsmodels 0.14.6: pExact, chi2, pChi2, chi2Cc, pChi2Cc", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "12 events lost vs 4 gained, two-sided; statsmodels.stats.contingency_tables.mcnemar(table, exact=True) for pExact (central two-sided), correction=False/True for the chi-square values; Wald CI of the paired difference computed by hand",
       "reference": "statsmodels 0.14.6 / SciPy 1.18",
@@ -176,6 +177,7 @@
     },
     {
       "id": "mn_edge_one_discordant",
+      "evidence": { "kind": "scipy", "source": "statsmodels mcnemar; statsmodels 0.14.6: pExact, chi2, pChi2, chi2Cc, pChi2Cc", "retrieved_at": "2026-12-23" },
       "tier": "edge",
       "description": "A single discordant pair: testable but smallDiscordant; exact p is 1 (central convention, capped)",
       "reference": "statsmodels 0.14.6 / SciPy 1.18",
@@ -214,6 +216,7 @@
     },
     {
       "id": "mn_stress_large",
+      "evidence": { "kind": "scipy", "source": "statsmodels mcnemar; statsmodels 0.14.6: pExact, chi2, pChi2, chi2Cc, pChi2Cc", "retrieved_at": "2026-12-23" },
       "tier": "stress",
       "tolerance_override": "stress_large_counts",
       "description": "Large counts (b = 5200, c = 4800)",

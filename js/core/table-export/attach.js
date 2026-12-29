@@ -2,8 +2,9 @@
  * D.Mike — Menu of a result table (core/table-export/attach.js)
  *
  * One button in a narrow last header cell of the table opens a menu: copy, to
- * a worksheet as a snapshot or linked (core tasks), or as an xlsx, csv or json
- * file (runExport). The table itself is read from `read()` at click time,
+ * a worksheet as a snapshot or linked, also with a chart (core tasks), to the
+ * dashboard, remember its state and compare with earlier ones, or as an xlsx, csv
+ * or json file (runExport). The table itself is read from `read()` at click time,
  * never cached.
  *
  * The menu is a manual popover: hosts are often horizontally scrolling panels,
@@ -19,7 +20,10 @@ import { checkTableDescriptor, hasRows, descriptorExports, exportFileName } from
 import { chooseWorksheetTarget } from './target-dialog.js';
 import { copyTable } from './clipboard.js';
 import { tableToWorksheet, worksheetBlocked } from './worksheet-flow.js';
-import { linkTable, TABLE_TASKS } from '../table-link/link-flow.js';
+import { chartFromTable, linkTable, TABLE_TASKS } from '../table-link/link-flow.js';
+import { chartChoices } from '../table-link/chart-stack.js';
+import { pinTable } from '../table-pin/pin-flow.js';
+import { compareItem, compareTable, rememberTable } from '../table-snapshot/snapshot-flow.js';
 
 /** Inlined template key of the menu. */
 export const MENU_TEMPLATE = 'js/core/table-export/menu.html';
@@ -30,11 +34,12 @@ const FILE_FORMATS = new Set(['xlsx', 'csv', 'json']);
  * Attach the export button and its menu to `host` (the table's container).
  *
  * @param {HTMLElement} host
- * @param {{ read: () => any, ui: any, effect: (fn: () => void) => any,
+ * @param {{ read: () => any, ui: any, effect: (fn: () => void) => any, onWorksheet?: () => void,
  *   io?: { runExport: Function, chooseWorksheetTarget: (opts: any) => Promise<object|null>, copyTable: Function } }} opts
+ *   `onWorksheet` runs once "To worksheet …" has written the table
  * @returns {{ destroy(): void }}
  */
-export function attachTableExport(host, { read, ui, effect, io = { runExport, chooseWorksheetTarget, copyTable } }) {
+export function attachTableExport(host, { read, ui, effect, onWorksheet, io = { runExport, chooseWorksheetTarget, copyTable } }) {
   const t = (key, params) => ui.i18n.t(key, params);
   let destroyed = false;
 
@@ -52,8 +57,16 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
   /** @type {HTMLButtonElement[]} */
   const items = [...menu.querySelectorAll('[role="menuitem"]')];
   const item = (fmt) => items.find((b) => b.getAttribute('data-export') === fmt);
-  const linkRow = /** @type {HTMLElement} */ (item('link').parentElement);
-  for (const b of items) b.textContent = t(b.getAttribute('data-table-export-label'));
+  /** Rows that not every table has. */
+  const rowOf = (fmt) => /** @type {HTMLElement} */ (item(fmt).parentElement);
+  const linkRow = rowOf('link');
+  const chartRow = rowOf('chart');
+  const pinRow = rowOf('pin');
+  const snapshotRow = rowOf('snapshot');
+  const compareRow = rowOf('compare');
+  // Beside the text: a help mark may be added to the item.
+  const compareText = /** @type {HTMLElement} */ (compareRow.querySelector('[data-ref="compare-text"]'));
+  for (const el of menu.querySelectorAll('[data-table-export-label]')) el.textContent = t(el.getAttribute('data-table-export-label'));
 
   // The button lives in a narrow last header cell of the host's table, so it
   // never covers a column heading. Tables render late (x-if, x-for, widgets
@@ -99,16 +112,34 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
     const empty = !hasRows(d);
     button.disabled = empty;
     setTitle(button, empty ? t('common.tableExport.empty') : null);
-    // Only in the document while the table can be linked: its help mark would
-    // otherwise show up at every result table.
+    // Only in the document while the table can be linked, charted or pinned: their help
+    // marks would otherwise show up at every result table.
     if (!d?.link) linkRow.remove();
-    else if (!menu.contains(linkRow)) /** @type {HTMLElement} */ (item('worksheet').parentElement).after(linkRow);
+    else if (!menu.contains(linkRow)) rowOf('worksheet').after(linkRow);
+    if (!d?.link || chartChoices(d.linked ?? d).length === 0) chartRow.remove();
+    else if (!menu.contains(chartRow)) linkRow.after(chartRow);
+    if (!d?.link) pinRow.remove();
+    else if (!menu.contains(pinRow)) rowOf('xlsx').before(pinRow);
+    if (!d?.link) snapshotRow.remove();
+    else if (!menu.contains(snapshotRow)) pinRow.after(snapshotRow);
+    const compare = d?.link ? compareItem(ui, d.link) : null;
+    if (compare === null) compareRow.remove();
+    else {
+      compareText.textContent = compare;
+      if (!menu.contains(compareRow)) snapshotRow.after(compareRow);
+    }
   };
-  const refreshWorksheet = () => {
+  const refreshWrites = () => {
     const reason = worksheetBlocked({ ui, readOnly: isReadOnly(host), tasks: TABLE_TASKS });
-    for (const b of [item('worksheet'), item('link')]) {
+    for (const b of [item('worksheet'), item('link'), item('chart')]) {
       b.disabled = reason !== null;
       setTitle(b, reason);
+    }
+    // These write no worksheet, so only a completed project blocks them.
+    const locked = isReadOnly(host);
+    for (const b of [item('pin'), item('snapshot')]) {
+      b.disabled = locked;
+      setTitle(b, locked ? t('common.tableExport.readOnly') : null);
     }
   };
   /** Items the keyboard can reach. */
@@ -117,7 +148,7 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
   effect(() => {
     if (destroyed) return;
     refreshButton();
-    refreshWorksheet();
+    refreshWrites();
   });
 
   const isOpen = () => !menu.hidden;
@@ -135,8 +166,11 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
   };
   const onViewportChange = () => close();
   const open = () => {
-    refreshWorksheet();
+    refreshButton();
+    refreshWrites();
     menu.hidden = false;
+    // Inside a dialog Escape closes the menu first (ui/dialog/dialog.js).
+    menu.setAttribute('data-dialog-owns-escape', '');
     if (canPopover) menu.showPopover();
     place();
     window.addEventListener('scroll', onViewportChange, true);
@@ -150,6 +184,7 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
     window.removeEventListener('resize', onViewportChange);
     if (canPopover && menu.matches(':popover-open')) menu.hidePopover();
     menu.hidden = true;
+    menu.removeAttribute('data-dialog-owns-escape');
     button.setAttribute('aria-expanded', 'false');
     if (refocus) button.focus();
   }
@@ -162,11 +197,12 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
   const yesNo = () => /** @type {[string, string]} */ ([t('common.tableExport.yes'), t('common.tableExport.no')]);
   const emptyLabel = (n) => t('common.tableExport.emptyLabel', { n });
 
-  /** The descriptor at this moment with its link, or null after notifying an invalid one. */
+  /** The descriptor at this moment with its link and the form the link writes, or null after notifying an invalid one. */
   const current = () => {
     try {
       const d = read();
-      return { descriptor: checkTableDescriptor(d), link: d.link };
+      const descriptor = checkTableDescriptor(d);
+      return { descriptor, link: d.link, linked: d.linked ? checkTableDescriptor(d.linked) : descriptor };
     } catch (err) {
       console.error('table export: invalid table descriptor', err);
       ui.notify(t('common.tableExport.invalid'), 'error');
@@ -199,16 +235,26 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
     const choice = /** @type {HTMLButtonElement|null} */ (target.closest?.('[role="menuitem"]'));
     if (!choice || choice.disabled) return;
     const fmt = choice.getAttribute('data-export');
-    if (fmt === 'worksheet' || fmt === 'link') refreshWorksheet();
+    if (['worksheet', 'link', 'chart', 'pin', 'snapshot'].includes(String(fmt))) refreshWrites();
     if (choice.disabled) return;
     close();
     const now = current();
     if (!now) { button.focus(); return; }
-    const { descriptor, link } = now;
+    const { descriptor, link, linked } = now;
     if (fmt === 'worksheet') {
-      void tableToWorksheet({ ...flow, task: 'tableToWorksheet', title: descriptor.title, args: { descriptor, yesNo: yesNo() } });
+      void tableToWorksheet({ ...flow, task: 'tableToWorksheet', title: descriptor.title, args: { descriptor, yesNo: yesNo() }, onDone: onWorksheet });
     } else if (fmt === 'link') void linkTable({ ...flow, title: descriptor.title, link });
-    else if (fmt === 'copy') void copy(descriptor).finally(refocus);
+    else if (fmt === 'chart') void chartFromTable({ ...flow, descriptor: linked, link });
+    else if (fmt === 'pin') void pinTable({ ui, descriptor: linked, link, refocus, isGone: () => destroyed });
+    else if (fmt === 'snapshot' || fmt === 'compare') {
+      const args = {
+        ui, title: linked.title, link, readOnly: () => isReadOnly(host), refocus, isGone: () => destroyed,
+        // The comparison is a table too and gets this menu, without the items for linkable tables.
+        attachMenu: (/** @type {HTMLElement} */ el, /** @type {() => any} */ readTable, /** @type {() => void} */ onDone) => (
+          attachTableExport(el, { read: readTable, ui, effect: (fn) => fn(), onWorksheet: onDone, io })),
+      };
+      void (fmt === 'snapshot' ? rememberTable(args) : compareTable(args));
+    } else if (fmt === 'copy') void copy(descriptor).finally(refocus);
     else if (FILE_FORMATS.has(fmt)) void exportFile(fmt, descriptor).finally(refocus);
   };
   /** @param {KeyboardEvent} e */
@@ -225,6 +271,11 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
       close(true);
     }
   };
+  /** Tab leaves the menu: it closes, else Escape would have no effect. @param {FocusEvent} e */
+  const onFocusOut = (e) => {
+    const to = /** @type {Node|null} */ (e.relatedTarget);
+    if (to && !menu.contains(to) && !button.contains(to)) close();
+  };
   /** @param {MouseEvent} e */
   const onDocClick = (e) => {
     const target = /** @type {Node} */ (e.target);
@@ -234,6 +285,7 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
   button.addEventListener('click', onButtonClick);
   menu.addEventListener('click', onMenuClick);
   menu.addEventListener('keydown', onMenuKey);
+  menu.addEventListener('focusout', onFocusOut);
   document.addEventListener('click', onDocClick);
 
   return {
@@ -245,6 +297,7 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
       button.removeEventListener('click', onButtonClick);
       menu.removeEventListener('click', onMenuClick);
       menu.removeEventListener('keydown', onMenuKey);
+      menu.removeEventListener('focusout', onFocusOut);
       document.removeEventListener('click', onDocClick);
       button.remove();
       cell.remove();

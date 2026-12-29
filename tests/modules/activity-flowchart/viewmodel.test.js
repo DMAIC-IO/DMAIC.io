@@ -414,6 +414,22 @@ suite('activity-flowchart: Viewmodel im Browser', () => {
     unmountAll();
   });
 
+  test('Ziel im eigenen Umweg: Name und ✕ am Band-Ende statt einer Marke auf der Karte', async () => {
+    const model = plain(small());
+    model.steps.find((s) => s.id === 'd1').decision.noTarget = 's2';
+    const h = await mount('af-1', model);
+    const tail = '.af__tail[data-band-id="no:d1"]';
+    assertEqual(h.qa('.af__rejoin').length, 0, 'Marke auf der Karte');
+    assertEqual(h.q(`${tail} .af__band-exit--active .af__band-exit-target`).textContent, h.vm().markerLabel('no:d1'));
+    await h.click(h.q(`${tail} .af__band-exit-clear`));
+    await until(() => h.steps()[1].decision.noTarget === 'end');
+    assertEqual(h.q(`${tail} .af__band-exit--active`), null, 'Ziel noch hervorgehoben');
+    assertEqual(h.q(`${tail} .af__band-exit-clear`), null, '✕ ohne Ziel');
+    assertEqual(h.q(`${tail} .af__band-exit-target`).textContent, tr('pickEntry'));
+    assertValid(h.saved());
+    unmountAll();
+  });
+
   test('Frage der Raute über x-field: Tippen schreibt das Model und den Bandnamen; Rückgängig', async () => {
     const h = await mount('af-1', plain(small()));
     const label = /** @type {HTMLTextAreaElement} */ (h.card('d1').querySelector('.af__decision-label'));
@@ -587,6 +603,28 @@ suite('activity-flowchart: Viewmodel im Browser', () => {
     unmountAll();
   });
 
+  test('exports.image() is well-formed SVG, also with markup and control characters in a title', async () => {
+    await prepare();
+    const h = await mount('af-1', plain(FIXTURE.moduleStates[INSTANCE_A]));
+    const title = 'A & B "<script>alert(1)</script>"';
+    h.vm().model.steps[0].title = `${title}\u0001`;
+    const ui = h.vm()._ui;
+    const doc = new DOMParser().parseFromString(ui.exports.image.call(ui.component), 'image/svg+xml');
+    assertEqual(doc.querySelector('parsererror'), null);
+    assertEqual(doc.querySelector('script'), null);
+    const text = [...doc.querySelectorAll('text')].map((el) => el.textContent).join('').replace(/\s/g, '');
+    assertTrue(text.includes(title.replace(/\s/g, '')), text);
+    unmountAll();
+  });
+
+  test('exports.image() without steps is null and shows a hint', async () => {
+    const h = await mount('af-1', null);
+    const ui = h.vm()._ui;
+    assertEqual(ui.exports.image.call(ui.component), null);
+    assertDeepEqual(h.notes, [[tr('exportEmpty'), 'info']]);
+    unmountAll();
+  });
+
   test('Textfelder wie die Altform: zwei Zeilen Grundhöhe, ein langer Titel, eine lange Beschreibung und eine lange Frage wachsen in die Höhe, nicht in die Breite (field-sizing)', async () => {
     for (const [key, path] of [['flowchart', 'js/core/flowchart/flowchart.css'], [ID, `js/modules/${ID}/resources/style.css`]]) {
       if (document.querySelector(`style[data-test-css="${key}"]`)) continue;
@@ -625,7 +663,8 @@ suite('activity-flowchart: Viewmodel im Browser', () => {
       assertTrue(short >= 2 * line - 1, `${sel}: ${short}px, erwartet ≥ ${2 * line}px`);
       const box = /** @type {HTMLElement} */ (el.closest('.af__card, .af__diamond'));
       const boxWidth = box.getBoundingClientRect().width;
-      el.value = 'Ein recht langer Text, der sicher über mehrere Zeilen des schmalen Feldes umbricht und weiter';
+      // Long enough for more than two lines in the wide description field, with narrow fonts too.
+      el.value = 'Ein recht langer Text, der sicher über mehrere Zeilen des schmalen Feldes umbricht und weiter '.repeat(3).trim();
       await settle();
       assertTrue(el.getBoundingClientRect().height > short + line / 2, `${sel} wächst nicht`);
       // Die Beschreibung füllt die Karte; für sie gilt nur die Kartenbreite unten.

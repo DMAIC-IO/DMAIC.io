@@ -11,7 +11,7 @@ import histogramChart from '../../../widgets/histogram-chart/schema.js';
 import descriptor from '../module.js';
 import { State, BIN_MODES } from '../domain/model.js';
 import { buildSeries } from '../domain/analyze.js';
-import { sourceColumns } from '../../../core/source-columns.js';
+import { rowReader } from '../../../core/value-groups.js';
 import { nameList } from '../../../core/name-list.js';
 import { fromExample } from '../io/example.js';
 
@@ -47,7 +47,7 @@ export default createModule({
       computed: {
         /** Reihen mit Darstellung, dazu die Namen der nicht gezeichneten. */
         series() {
-          return buildSeries(this.model, sourceColumns(ctx.source));
+          return buildSeries(this.model, rowReader(this.model, ctx.source));
         },
         /** Reihen nach den Editor-Einstellungen; leer, solange es keine gibt. */
         shown() {
@@ -67,6 +67,11 @@ export default createModule({
           .join(' ');
       },
       get isManual() { return this.model.binMode === 'manual'; },
+      /** A set bin width waits for the linear axis: classes of the log axis are automatic. */
+      get binWidthUnused() {
+        return this.model.binWidth !== null && this.model.histogramChart?.axisFormat?.xScale === 'log10'
+          && this.shown.some((/** @type {any} */ s) => s.visible !== false && s.values.some((/** @type {number} */ v) => v > 0));
+      },
       get binModeOptions() {
         return BIN_MODES.map((value) => ({ value, label: this.t(value === 'auto' ? 'binAuto' : 'binManual'), selected: value === this.model.binMode }));
       },

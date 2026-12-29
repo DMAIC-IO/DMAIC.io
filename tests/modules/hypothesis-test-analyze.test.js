@@ -2,6 +2,7 @@ import { suite, test, assertEqual, assertClose, assertTrue, assertDeepEqual } fr
 import { analyze, algoIdOf } from '../../js/modules/hypothesis-test/domain/analyze.js';
 import {
   chiSquareVarianceTest, fTest, bonettVarianceTest, bonettRatioTest, leveneTest, bartlettTest, leveneTestK,
+  bonettMultipleComparisons, bonettPooledKurtosis, powerBonett,
 } from '../../js/engines/hypothesis-test-engine.js';
 import { NORMAL_GROUPS, SKEWED_GROUPS, bookGroups, BONETT_SPLIT_LARGE, BONETT_SPLIT_SMALL } from './hypothesis-test-groups.js';
 
@@ -226,6 +227,8 @@ suite('analyze — Varianzwege', () => {
     assertTrue(Array.isArray(r.numeric.ci), 'Intervall');
     assertEqual(r.numeric.powerApprox, true);
     assertEqual(r.power.approx, true);
+    const kurtosis = bonettPooledKurtosis([SKEW]);
+    assertClose(r.power.power, powerBonett([SKEW.length], r.power.effect, kurtosis, 0.05, 'two-sided'), 1e-12);
   });
 
   test('zwei Stichproben, normal: F-Test mit Verhältnis, df1 und df2', () => {
@@ -275,14 +278,42 @@ suite('analyze — Varianzwege', () => {
     assertEqual(r.anova.rows, null);
   });
 
-  test('k Gruppen, nicht normal: Levene (Brown-Forsythe) mit Levene-Paarvergleichen', () => {
+  test('k Gruppen, nicht normal: Levene (Brown-Forsythe) mit Paarvergleichen nach Banga & Fox', () => {
     const r = analyze({ ...VAR, testType: 'k', samples: smp(...SKEWED_GROUPS) });
     const e = leveneTestK(SKEWED_GROUPS, 0.05);
     assertEqual(r.route.name, 'Levene Test (Brown-Forsythe)');
     assertClose(r.main.p, e.pValue, 1e-12);
-    assertEqual(r.pairwise.methodName, 'Levene Test (Brown-Forsythe)');
+    const mc = bonettMultipleComparisons(SKEWED_GROUPS, 0.05);
+    assertEqual(r.pairwise.methodName, 'Bonett Multiple Comparisons');
+    assertEqual(r.pairwise.algoId, 'bonett-multiple-comparisons');
+    assertDeepEqual(r.pairwise.comparisons.map((c) => c.pAdj), mc.comparisons.map((c) => c.pAdj));
+    assertEqual(r.pairwise.comparisons.every((c) => c.p === null && c.equal === (c.pAdj >= 0.05)), true);
     assertEqual(r.pairwise.isRank, false);
     assertEqual(r.pairwise.comparisons.every((c) => c.ci === null), true);
+  });
+
+  test('k variances, not normal: Banga & Fox next to Levene, one interval for σ per group', () => {
+    const r = analyze({ ...VAR, testType: 'k', samples: smp(...SKEWED_GROUPS) });
+    const e = bonettMultipleComparisons(SKEWED_GROUPS, 0.05);
+    assertEqual(r.main.name, 'Levene Test (Brown-Forsythe)', 'Levene still decides');
+    assertEqual(r.secondary.test.name, 'Bonett Multiple Comparisons');
+    assertEqual(r.secondary.test.algoId, 'bonett-multiple-comparisons');
+    assertClose(r.secondary.test.p, e.pValue, 1e-12);
+    assertEqual(r.secondary.noteKey, 'secondaryNoteSpread');
+    assertDeepEqual(r.anova.groups.map((g) => g.sdInterval), e.intervals);
+  });
+
+  test('no multiple comparisons of variances with normal groups, two groups or means', () => {
+    const none = [
+      analyze({ ...VAR, testType: 'k', samples: smp(...NORMAL_GROUPS) }),
+      analyze({ ...VAR, testType: 'k', samples: smp(...SKEWED_GROUPS.slice(0, 2)) }),
+      analyze({ ...VAR, category: 'mean', testType: 'k', samples: smp(...SKEWED_GROUPS) }),
+    ];
+    for (const r of none) {
+      assertEqual(r.status, 'ok');
+      assertTrue(r.secondary?.test.name !== 'Bonett Multiple Comparisons');
+      assertTrue(r.anova.groups.every((g) => !('sdInterval' in g)));
+    }
   });
 
   test('Bonett mit zerfallendem Konfidenzgebiet: ciUndefined, Hinweiscode, p-Wert gültig', () => {

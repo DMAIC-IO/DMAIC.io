@@ -24,6 +24,7 @@
   "test_cases": [
     {
       "id": "ost_standard_equal",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.ttest_1samp; scipy 1.18.0: statistic, pValue, ci", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Sample mean close to μ₀ — should not reject",
       "reference": "SciPy scipy.stats.t",
@@ -60,6 +61,7 @@
     },
     {
       "id": "ost_standard_greater_reject",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.ttest_1samp; scipy 1.18.0: statistic, pValue, ci", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Sample mean clearly greater than μ₀ — should reject",
       "reference": "SciPy scipy.stats.t",
@@ -96,6 +98,7 @@
     },
     {
       "id": "ost_standard_less_reject",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.ttest_1samp; scipy 1.18.0: statistic, pValue, ci", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Sample mean clearly less than μ₀ — should reject",
       "reference": "SciPy scipy.stats.t",

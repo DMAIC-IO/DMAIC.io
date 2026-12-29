@@ -7,7 +7,8 @@
  * Zahlen („–“ für leer) und Darstellungsklassen. Rechnet nichts.
  */
 import { formatNumber } from '../../../core/number-format.js';
-import { ALL_METHODS, METRIC_KEYS, methodMetrics, flaggedOf } from '../domain/analyze.js';
+import { ALL_METHODS, METRIC_KEYS, methodMetrics, flaggedOf, flagsByIndex } from '../domain/analyze.js';
+import { methodLabel, shortLabel } from '../domain/labels.js';
 
 /** @typedef {import('../domain/analyze.js').Analysis} Analysis */
 /** @typedef {(key: string, params?: Record<string, unknown>) => string} Translate */
@@ -21,28 +22,6 @@ export const ALGO_LAB_IDS = Object.freeze({
   'hampel': 'hampel-identifier',
   'z-score': 'z-score-outlier',
   'modified-z': 'modified-z-score',
-});
-
-/** Verfahren → Textschlüssel seines Namens. */
-const LABEL_KEYS = Object.freeze({
-  'grubbs': 'mGrubbs',
-  'dixon-q': 'mDixon',
-  'generalized-esd': 'mESD',
-  'tukey-iqr': 'mTukey',
-  'hampel': 'mHampel',
-  'z-score': 'mZScore',
-  'modified-z': 'mModZ',
-});
-
-/** Verfahren → Kurzname im Kopf der Tabelle. */
-const SHORT_LABELS = Object.freeze({
-  'grubbs': 'G',
-  'dixon-q': 'Q',
-  'generalized-esd': 'ESD',
-  'tukey-iqr': 'IQR',
-  'hampel': 'Ham',
-  'z-score': 'Z',
-  'modified-z': 'M-Z',
 });
 
 /** Seite → Textschlüssel. */
@@ -64,37 +43,12 @@ export function num(v, lang, d = 4) {
 }
 
 /**
- * Name eines Verfahrens in der Sprache der Oberfläche.
- * @param {string} id @param {Translate} t @returns {string}
- */
-export function methodLabel(id, t) {
-  const key = /** @type {Record<string, string>} */ (LABEL_KEYS)[id];
-  return key ? t(key) : id;
-}
-
-/**
  * Die Verfahren, die gerechnet wurden (mit Ergebnis oder Fehler), in fester
  * Reihenfolge.
  * @param {Analysis} analysis @returns {string[]}
  */
 function ranMethods(analysis) {
   return ALL_METHODS.filter((id) => analysis.results[id] || analysis.errs[id]);
-}
-
-/**
- * Je markiertem Punkt die Verfahren, die ihn markiert haben.
- * @param {Analysis} analysis @returns {Map<number, Set<string>>}
- */
-function flagsByIndex(analysis) {
-  /** @type {Map<number, Set<string>>} */
-  const map = new Map();
-  for (const id of ALL_METHODS) {
-    for (const i of analysis.results[id] ? flaggedOf(analysis, id) : []) {
-      if (!map.has(i)) map.set(i, new Set());
-      /** @type {Set<string>} */ (map.get(i)).add(id);
-    }
-  }
-  return map;
 }
 
 /**
@@ -291,7 +245,7 @@ export function flaggedTable(values, analysis, t, lang) {
   const idxs = [...flags.keys()].sort((a, b) => a - b);
   return {
     show: idxs.length > 0,
-    headers: cols.map((id) => ({ short: /** @type {Record<string, string>} */ (SHORT_LABELS)[id] || id, title: methodLabel(id, t) })),
+    headers: cols.map((id) => ({ short: shortLabel(id), title: methodLabel(id, t) })),
     rows: idxs.map((idx) => {
       const set = /** @type {Set<string>} */ (flags.get(idx));
       return {
@@ -303,64 +257,6 @@ export function flaggedTable(values, analysis, t, lang) {
           : { flagged: false, cls: 'outliertest__no-flag' })),
       };
     }),
-  };
-}
-
-/** A finite number stays, anything else becomes null. @param {unknown} v @returns {number|null} */
-const finiteOrNull = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
-
-/**
- * Export descriptor of the flagged-points table: point number (from 1), raw
- * value, one yes/no column per method that ran, and the count; null when no
- * point is flagged.
- * @param {number[]} values @param {Analysis} analysis @param {Translate} t
- * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
- */
-export function flaggedTableDescriptor(values, analysis, t) {
-  const flags = flagsByIndex(analysis);
-  if (flags.size === 0) return null;
-  const cols = ALL_METHODS.filter((id) => analysis.results[id]);
-  const idxs = [...flags.keys()].sort((a, b) => a - b);
-  return {
-    title: t('sectionFlagged'),
-    columns: [
-      { label: '#', type: 'numeric' },
-      { label: t('value'), type: 'numeric' },
-      ...cols.map((id) => ({
-        label: /** @type {Record<string, string>} */ (SHORT_LABELS)[id] || id,
-        type: /** @type {'text'} */ ('text'),
-      })),
-      { label: 'Σ', type: 'numeric' },
-    ],
-    rows: idxs.map((idx) => {
-      const set = /** @type {Set<string>} */ (flags.get(idx));
-      return [idx + 1, finiteOrNull(values[idx]), ...cols.map((id) => set.has(id)), set.size];
-    }),
-  };
-}
-
-/**
- * Export descriptor of the generalized-ESD step table: step, value, R, λ and
- * whether the step rejects (R > λ), raw values; null when ESD did not run or
- * has no steps.
- * @param {Analysis} analysis @param {Translate} t
- * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
- */
-export function esdStepsTableDescriptor(analysis, t) {
-  const r = /** @type {any} */ (analysis.results['generalized-esd']);
-  if (!r || !Array.isArray(r.steps) || r.steps.length === 0) return null;
-  return {
-    title: methodLabel('generalized-esd', t),
-    columns: [
-      { label: t('symStep'), type: 'numeric' },
-      { label: t('value'), type: 'numeric' },
-      { label: t('symR'), type: 'numeric' },
-      { label: t('symLambda'), type: 'numeric' },
-      { label: t('stepsReject'), type: 'text' },
-    ],
-    rows: r.steps.map((/** @type {any} */ s) => [
-      finiteOrNull(s.i), finiteOrNull(s.value), finiteOrNull(s.R), finiteOrNull(s.lambda), s.R > s.lambda,
-    ]),
   };
 }
 

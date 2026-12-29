@@ -13,9 +13,9 @@ import { asyncTask, createAsyncTasks, defineAsyncTaskSlots } from '../../../js/c
 import { storedSource } from '../../helpers/stored-source.js';
 import { spySource } from '../../helpers/sheet-source.js';
 import { State } from '../../../js/modules/multi-vari/domain/model.js';
+import { readInputs, readSourceColumn } from '../../../js/modules/multi-vari/domain/inputs.js';
 import {
-  analysisRun, readSourceColumn, buildStrips, errorTextOf, fmt, pct, vcView, readInputs, warningText, RERUN_DELAY,
-  vcTableDescriptor, factorTableDescriptor,
+  analysisRun, buildStrips, errorTextOf, fmt, pct, vcView, warningCodes, warningText, RERUN_DELAY, factorTableDescriptor,
 } from '../../../js/modules/multi-vari/viewmodel/present.js';
 
 /** Leser über ein reaktives Blatt `cols` (Spalten-Id → Werte); read hängt an jeder Spalte. */
@@ -131,7 +131,7 @@ function resultWith(count, extra = {}) {
 }
 
 const display = (over = {}) => ({
-  showPoints: true, connectMeans: true, showGroupMean: true, showRefLine: true,
+  showPoints: true, connectMeans: true, showGroupMean: true, showRefLine: true, logY: false,
   yLabel: 'Messwert', refLabel: 'Gesamtmittel', ...over,
 });
 
@@ -183,6 +183,30 @@ suite('Multi-Vari Viewmodel — Streifen', () => {
     assertEqual(s.config.showPoints, false);
     assertEqual(s.config.showLegend, true);
     assertTrue(typeof s.key === 'string');
+  });
+
+  /** Two strips; the second one holds the values ≤ 0. */
+  const withValues = (a, b) => {
+    const strip = (idx, values) => ({ idx, rowLevel: `R${idx}`, panels: [{ panelLevel: 'P', groups: [{ level: 'L', mean: 1, series: [{ level: 's1', values, mean: 1 }] }] }] });
+    return resultWith(2, { strips: [strip(0, a), strip(1, b)] });
+  };
+
+  test('log axis: all strips share the positive range of all values', () => {
+    const range = (r, over) => buildStrips(r, display(over)).map((s) => [s.config.logY, s.config.sharedYMin, s.config.sharedYMax]);
+    const r = withValues([2, 700], [-4, 0.5]);
+    assertDeepEqual(range(r, { logY: true }), [[true, 0.5, 700], [true, 0.5, 700]]);
+    assertDeepEqual(range(r), [[false, 1, 9], [false, 1, 9]]);
+    assertDeepEqual(range(withValues([-2], [0]), { logY: true }), [[false, 1, 9], [false, 1, 9]]);
+  });
+
+  test('log axis: the hints name what is not drawn', () => {
+    const r = withValues([2, 700], [-4, 0]);
+    assertDeepEqual(warningCodes(r, true), ['logSkipped']);
+    assertDeepEqual(warningCodes(r), []);
+    assertEqual(warningText(r, 'logSkipped', t), 'warn_logSkipped{"count":2}');
+    assertDeepEqual(warningCodes(withValues([-2], [0]), true), ['logNoPositive']);
+    assertDeepEqual(warningCodes(withValues([2], [3]), true), []);
+    assertDeepEqual(warningCodes({ ...r, renderable: false }, true), []);
   });
 
   test('mit showRefLine: false ist refValue null', () => {
@@ -262,43 +286,6 @@ suite('multi-vari: Zahlen nach App-Sprache', () => {
 });
 
 suite('multi-vari: Tabellen-Export (Deskriptoren)', () => {
-  const result = {
-    vc: {
-      totalVariance: 4,
-      terms: [
-        { id: 'A', label: 'Schicht', df: 1, ss: 2.5, ms: 2.5, variance: 0.5, sd: Math.sqrt(0.5), percent: 12.5 },
-        { id: 'B', label: 'Nest', df: null, ss: NaN, ms: undefined, variance: 0, sd: 0, percent: 0 },
-        { id: 'Error', label: 'Error', df: 6, ss: 21, ms: 3.5, variance: 3.5, sd: Math.sqrt(3.5), percent: 87.5 },
-      ],
-    },
-  };
-
-  test('vcTableDescriptor: Rohwerte, Rest übersetzt, nicht endliche Werte null, Summenzeile', () => {
-    const d = vcTableDescriptor(result, t);
-    assertEqual(d.title, 'vcTitle');
-    assertDeepEqual(d.columns, [
-      { label: 'tableTerm', type: 'text' },
-      { label: 'tableDf', type: 'numeric' },
-      { label: 'tableSs', type: 'numeric' },
-      { label: 'tableMs', type: 'numeric' },
-      { label: 'tableVariance', type: 'numeric' },
-      { label: 'tableSd', type: 'numeric' },
-      { label: 'tablePercent', type: 'numeric' },
-    ]);
-    assertDeepEqual(d.rows, [
-      ['Schicht', 1, 2.5, 2.5, 0.5, Math.sqrt(0.5), 12.5],
-      ['Nest', null, null, null, 0, 0, 0],
-      ['termError', 6, 21, 3.5, 3.5, Math.sqrt(3.5), 87.5],
-      ['tableTotal', null, null, null, 4, 2, 100],
-    ]);
-  });
-
-  test('vcTableDescriptor: ohne Ergebnis oder ohne Zerlegung null', () => {
-    assertEqual(vcTableDescriptor(null, t), null);
-    assertEqual(vcTableDescriptor({ vc: null }, t), null);
-    assertEqual(vcTableDescriptor({ vc: { totalVariance: 0, terms: [] } }, t), null);
-  });
-
   test('factorTableDescriptor: Rolle und Spaltenname je Zeile, ohne Bezug null', () => {
     const factors = [{ id: 'f1', ref: ref('a') }, { id: 'f2', ref: null }];
     const nameOf = (r) => (r ? `Spalte ${r.columnId}` : null);

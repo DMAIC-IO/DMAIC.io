@@ -4,7 +4,7 @@
  * Pure display helpers shared by the module view and the tile; kept apart so they can be
  * unit-tested without the template engine. The language comes from the caller.
  */
-import { formatNumber, decimalSeparator } from '../../../core/number-format.js';
+import { formatNumber, decimalSeparator, roundTo } from '../../../core/number-format.js';
 
 /**
  * Fixed-decimal number in the app language; "–" for missing or NaN.
@@ -27,6 +27,15 @@ export function fmtZ(v, d, lang) {
   if (v === Infinity) return '∞';
   if (v === -Infinity) return '−∞';
   return fmt(v, d, lang);
+}
+
+/**
+ * λ of Box-Cox as it was entered or estimated: rounded, 0.001 would read as 0, which is another formula.
+ * @param {number} v @param {string} lang app language
+ * @returns {string}
+ */
+export function fmtLambda(v, lang) {
+  return formatNumber(roundTo(v, 10), lang);
 }
 
 /**

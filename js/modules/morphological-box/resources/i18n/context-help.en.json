@@ -16,6 +16,15 @@
         },
         "label": {
           "help": "The label of the option; empty is allowed."
+        },
+        "origin": {
+          "help": "The idea of a brainwriting the option was taken from; missing for options added by hand.",
+          "instanceId": {
+            "help": "The brainwriting the idea comes from."
+          },
+          "ideaId": {
+            "help": "The id of the idea."
+          }
         }
       }
     },
@@ -86,6 +95,15 @@
       "params": {
         "parameterId": "The id of the parameter. An unknown id is an error.",
         "command": "The command as one object with parameterId."
+      }
+    },
+    "importOptions": {
+      "help": "Takes over ideas from a brainwriting as options of one parameter and returns its id. It is a copy; ideas taken over before are an error.",
+      "params": {
+        "parameterId": "The id of the parameter that gets the options, or null for a new one. An unknown id is an error.",
+        "name": "The name of the new parameter; without effect if parameterId names an existing one.",
+        "options": "The options with label and origin { instanceId, ideaId }, at least one. A known or repeated origin is an error; nothing is taken over then.",
+        "command": "The command as one object with parameterId, name and options."
       }
     },
     "setOptionLabel": {

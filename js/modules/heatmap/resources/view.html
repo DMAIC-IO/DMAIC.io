@@ -19,6 +19,15 @@
   </div>
 
   <div class="heatmap-module__output dmike-split__output">
+    <template x-if="totalRows">
+      <div class="heatmap-module__totals" data-ref="totals">
+        <label class="field-check" data-help-anchor="box" data-help-key="modules.heatmap.fields.showTotals.help">
+          <input type="checkbox" data-action="show-totals" x-model="model.showTotals">
+          <span x-text="t('showTotals')"></span>
+        </label>
+        <span class="field-hint" data-ref="totals-hint" x-show="!model.showTotals" x-text="t('totalsLeftOut')"></span>
+      </div>
+    </template>
     <div data-ref="placeholder" class="heatmap-module__placeholder" x-show="!hasData" x-text="t('placeholderPickBoth')"></div>
     <template x-if="hasData">
       <div class="heatmap-module__chart-area" data-ref="chart-area">
@@ -32,7 +41,7 @@
                 <template x-for="(h, hi) in statsHeaders" :key="hi">
                   <th x-text="h"></th>
                 </template>
-                <template x-if="showTotals">
+                <template x-if="hasSums">
                   <th><span data-help-key="modules.heatmap.types.HeatmapStats.total" x-text="t('statTotal')"></span></th>
                 </template>
               </tr></thead>
@@ -43,12 +52,12 @@
                     <template x-for="(c, ci) in r.cells" :key="ci">
                       <td x-text="c"></td>
                     </template>
-                    <template x-if="showTotals">
+                    <template x-if="hasSums">
                       <td x-text="r.total"></td>
                     </template>
                   </tr>
                 </template>
-                <template x-if="showTotals">
+                <template x-if="hasSums">
                   <tr class="heatmap-module__stats-total">
                     <td x-text="t('statTotal')"></td>
                     <template x-for="(c, ci) in statsColTotals" :key="ci">

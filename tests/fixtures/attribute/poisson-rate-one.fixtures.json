@@ -24,6 +24,7 @@
   "test_cases": [
     {
       "id": "pr1_standard_37_120",
+      "evidence": { "kind": "scipy", "source": "statsmodels test_poisson, confint_poisson(method=\"exact-c\"); statsmodels 0.14.6: pExact, z, pNormal, ciLower, ciUpper", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "37 events in 120 units, two-sided; statsmodels.stats.rates.test_poisson(37, 120, 0.25, method='exact-c') and confint_poisson(37, 120, method='exact-c')",
       "reference": "statsmodels 0.14.6 / SciPy 1.18",
@@ -115,6 +116,7 @@
     },
     {
       "id": "pr1_edge_small_mu",
+      "evidence": { "kind": "scipy", "source": "statsmodels test_poisson, confint_poisson(method=\"exact-c\"); statsmodels 0.14.6: pExact, z, pNormal, ciLower, ciUpper", "retrieved_at": "2026-12-23" },
       "tier": "edge",
       "description": "Very small exposure, expected count 1.5",
       "reference": "statsmodels 0.14.6 / SciPy 1.18",
@@ -138,6 +140,7 @@
     },
     {
       "id": "pr1_stress_large",
+      "evidence": { "kind": "scipy", "source": "statsmodels test_poisson, confint_poisson(method=\"exact-c\"); statsmodels 0.14.6: pExact, z, pNormal, ciLower, ciUpper", "retrieved_at": "2026-12-23" },
       "tier": "stress",
       "tolerance_override": "stress_large_counts",
       "description": "120000 events, expected count 119500",

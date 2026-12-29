@@ -25,6 +25,11 @@
       <label data-help-key="modules.control-chart.fields.columnRef.help" x-text="t('dataColumn')"></label>
       <div data-ref="col-picker-wrap" data-help-key="" x-field="model.columnRef"></div>
     </div>
+    <div class="field-group">
+      <label data-help-key="modules.control-chart.fields.labelRef.help" x-text="t('labelColumn')"></label>
+      <div data-ref="label-picker-wrap" data-help-key="" x-field="model.labelRef"></div>
+      <span class="field-hint field-hint--warn" data-ref="label-note" x-show="labelColumnNote" x-text="labelColumnNote"></span>
+    </div>
 
     <div class="field-group">
       <label data-help-key="modules.control-chart.fields.baselineCount.help" x-text="t('baselineCount')"></label>
@@ -34,11 +39,31 @@
 
     <div class="dmike-split__section-title" x-text="t('sectionStages')"></div>
     <div class="field-group">
+      <label data-help-key="modules.control-chart.fields.stageRef.help" x-text="t('stageColumn')"></label>
+      <div data-ref="stage-picker-wrap" data-help-key="" x-field="model.stageRef"></div>
+      <span class="field-hint" x-text="t('stageColumnHint')"></span>
+      <span class="field-hint field-hint--warn" data-ref="stage-column-note" x-show="stageColumnNote" x-text="stageColumnNote"></span>
+    </div>
+    <div class="field-group">
       <label data-help-key="modules.control-chart.fields.stagesText.help" x-text="t('stagesLabel')"></label>
       <input type="text" class="field" data-ref="stages" :placeholder="t('stagesPlaceholder')" x-model.lazy="model.stagesText">
       <span class="field-hint" x-text="t('stagesHint')"></span>
       <span class="field-hint field-hint--warn" data-ref="stages-warning" x-show="stagesWarning" x-text="stagesWarning"></span>
     </div>
+
+    <div class="dmike-split__section-title" x-text="t('sectionHistorical')"></div>
+    <div class="field-grid field-grid--2">
+      <div class="field-group">
+        <label data-help-key="modules.control-chart.fields.historicalMean.help" x-text="t('historicalMean')"></label>
+        <input class="field field--num" data-ref="historical-mean" placeholder="—" x-field="model.historicalMean">
+      </div>
+      <div class="field-group">
+        <label data-help-key="modules.control-chart.fields.historicalSigma.help" x-text="t('historicalSigma')"></label>
+        <input class="field field--num" data-ref="historical-sigma" placeholder="—" x-field="model.historicalSigma">
+      </div>
+    </div>
+    <span class="field-hint field-hint--warn" data-ref="historical-inactive" x-show="historicalInactive" x-text="historicalInactive"></span>
+    <span class="field-hint" x-text="t('historicalHint')"></span>
 
     <div class="dmike-split__section-title" x-text="t('sectionPhase2')"></div>
     <div class="control-chart__phase2">
@@ -122,7 +147,7 @@
       </template>
     </div>
     <div data-ref="charts-wrap">
-      <template x-for="(cv, key) in chartViews" :key="key">
+      <template x-for="(cv, key) in chartCards" :key="key">
         <div class="control-chart__chart-section">
           <div class="control-chart__chart-header">
             <span class="control-chart__chart-title" x-text="cv.title"></span>

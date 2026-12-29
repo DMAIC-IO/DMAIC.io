@@ -15,6 +15,8 @@ export const UiState = defineState({
   /** Whether the project has a source for each import. */
   hasBox: boolean(),
   hasComparison: boolean(),
+  /** The import form the dialog holds. */
+  openForm: oneOf(['conceptForm', 'criteriaForm'], { nullable: true }),
   /** Concepts on offer, read when the dialog opens. */
   concepts: list(unchecked()),
   /** Keys of the checked concepts. */

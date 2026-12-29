@@ -17,10 +17,10 @@
       "help": "Das Verfahren, Abschnitt Verfahren: Auto-Erkennung, binär logistisch, Poisson oder Negativ-Binomial. Die Auto-Erkennung wählt binomial bei genau zwei Ausprägungen der Zielgröße, bei ganzzahligen, nicht negativen Werten negativ-binomial, wenn Varianz/Mittelwert über 2 liegt, sonst Poisson; Anteile zwischen 0 und 1 rechnet sie binomial und braucht dafür eine Spalte mit der Zahl der Versuche."
     },
     "confLevel": {
-      "help": "Das Konfidenzniveau als Anteil zwischen 0 und 1; das Eingabefeld zeigt es in Prozent. Es bestimmt die Konfidenzgrenzen der Koeffizienten, der Verhältnisse und der Vorhersage. α folgt mit: es ist immer 1 minus diesem Wert. Eine Änderung rechnet neu."
+      "help": "Das Konfidenzniveau als Anteil zwischen 0 und 1; das Eingabefeld zeigt es in Prozent. Es bestimmt die Konfidenzgrenzen der Koeffizienten, der Verhältnisse und der Vorhersage. Voreingestellt ist das Konfidenzniveau des Projekts; es ist unabhängig vom Signifikanzniveau, beide werden getrennt gesetzt. Eine Änderung rechnet neu."
     },
     "alpha": {
-      "help": "Das Signifikanzniveau α als Anteil zwischen 0 und 1; das Eingabefeld zeigt es in Prozent. Das Konfidenzniveau folgt mit: es ist immer 1 minus diesem Wert. Eine Änderung rechnet neu."
+      "help": "Das Signifikanzniveau α als Anteil zwischen 0 und 1; das Eingabefeld zeigt es in Prozent. Es ändert keine Zahl, nur die Hervorhebung: In der Koeffiziententabelle sind p-Werte unter α farbig. Die Sterne haben feste Grenzen (0,05, 0,01 und 0,001). Voreingestellt ist 1 − Konfidenzniveau des Projekts; danach ist es unabhängig vom Konfidenzniveau, beide werden getrennt gesetzt."
     },
     "cutoff": {
       "help": "Die Klassifikationsschwelle zwischen 0 und 1, voreingestellt 0,5, im Reiter ROC / Klassifikation am Schieberegler: Eine Beobachtung gilt als vorhergesagt 1, wenn ihre geschätzte Wahrscheinlichkeit mindestens die Schwelle erreicht. Ein neuer Wert zählt nur die Konfusionstafel neu; das Modell wird nicht neu angepasst. Wirkt nur bei binomialem Ergebnis."
@@ -34,8 +34,11 @@
     "modelRecord": {
       "help": "Die Momentaufnahme des gespeicherten Modells: Familie, Terme, Koeffizienten, Faktorbereiche, Modellspezifikation und Trainingsdaten. Sie bleibt, wenn sich die Daten danach ändern, bis das Modell erneut gespeichert wird."
     },
+    "probabilityEdits": {
+      "help": "Die Wahrscheinlichkeit des Ereignisses je X-Spalte, Reiter Wahrscheinlichkeit, mit den Einstellungen aus dem Diagramm-Editor je Spalte. Ein stetiges X zeigt die Wahrscheinlichkeit als Kurve mit Vertrauensgrenzen, ein kategoriales je Stufe einen Punkt mit Vertrauensbereich. Ein Diagramm ohne Änderung hat keinen Eintrag."
+    },
     "activeTab": {
-      "help": "Der gezeigte Reiter: Modell, Diagnostik, ROC / Klassifikation oder Prognose. ROC gibt es nur bei binomialem Ergebnis; fehlt er, gilt Modell."
+      "help": "Der gezeigte Reiter: Modell, Wahrscheinlichkeit, Diagnostik, ROC / Klassifikation oder Prognose. Wahrscheinlichkeit und ROC gibt es nur bei binomialem Ergebnis; fehlen sie, gilt Modell."
     },
     "exampleWorksheetId": {
       "help": "Die Kennung des Beispielblatts, aus dem dieses Modul geladen wurde; leer, wenn es nicht aus einem Beispiel stammt."
@@ -59,7 +62,7 @@
       "help": "Die Terme, die eine Vorhersage nimmt, in Modellreihenfolge, Dummy-Terme kategorialer Prädiktoren eingeschlossen. Leer ohne Ergebnis."
     },
     "effectiveTab": {
-      "help": "Der Reiter, der gezeigt wird: der gewählte, aber Modell statt ROC, wenn das Ergebnis nicht binomial ist."
+      "help": "Der Reiter, der gezeigt wird: der gewählte, aber Modell statt Wahrscheinlichkeit oder ROC, wenn das Ergebnis nicht binomial ist."
     },
     "activeParams": {
       "help": "Die Einstellungen, die im Stand wirken; die Schwelle nur bei binomialem Ergebnis."
@@ -69,18 +72,24 @@
     },
     "savedModel": {
       "help": "Das gespeicherte Modell mit Kennung und Namen, wie die Zielgrößenoptimierung es liest: Familie, Terme, Koeffizienten, Faktorbereiche, Modellspezifikation und Trainingsdaten. Leer, solange kein Modell gespeichert ist."
+    },
+    "includeTotals": {
+      "help": "Ob Summenzeilen einer verknüpften Tabelle mitgerechnet werden. In neuen Auswertungen aus: Eine Summe ist kein Messwert und verfälscht das Ergebnis. In Auswertungen aus der Zeit vor dieser Einstellung an, damit ihre Ergebnisse gleich bleiben, auch nach der Wahl einer anderen Spalte. Wirkt nur, wenn die gewählten Spalten aus einer verknüpften Tabelle mit Summenzeile stammen."
+    },
+    "totalRows": {
+      "help": "Anzahl der Summenzeilen verknüpfter Tabellen in den gewählten Spalten; 0, wenn es keine gibt. Sie fehlen in der Rechnung, solange includeTotals aus ist."
     }
   },
   "actions": {
     "setConfLevel": {
-      "help": "Setzt das Konfidenzniveau als Anteil; α wird 1 minus diesem Wert. Danach wird neu gerechnet.",
+      "help": "Setzt das Konfidenzniveau als Anteil; α bleibt, wie es ist. Danach wird neu gerechnet.",
       "params": {
         "value": "Das Konfidenzniveau als Anteil strikt zwischen 0 und 1, also 0,95 statt 95.",
         "command": "Das Kommando als ein Objekt mit value."
       }
     },
     "setAlpha": {
-      "help": "Setzt das Signifikanzniveau α als Anteil; das Konfidenzniveau wird 1 minus diesem Wert. Danach wird neu gerechnet.",
+      "help": "Setzt das Signifikanzniveau α als Anteil; das Konfidenzniveau bleibt, wie es ist. Es ändert nur, welche p-Werte hervorgehoben sind.",
       "params": {
         "value": "α als Anteil strikt zwischen 0 und 1, also 0,05 statt 5.",
         "command": "Das Kommando als ein Objekt mit value."

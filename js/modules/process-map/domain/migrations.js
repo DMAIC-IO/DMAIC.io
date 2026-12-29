@@ -102,3 +102,11 @@ export function from0(json) {
   });
   return { steps, expanded };
 }
+
+/**
+ * '1.0→1.1': ein Input darf auch Material (`material`) oder Arbeitsanweisung
+ * (`sop`) sein. Ein Stand der Version 1.0 kennt beide nicht und bleibt, wie er ist.
+ * @param {any} old gespeicherter Zustand der Version 1.0
+ * @returns {any}
+ */
+export function from1_0(old) { return old; }

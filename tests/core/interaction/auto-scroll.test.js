@@ -45,10 +45,9 @@ function pointer(el, type, x, y) {
 }
 const frame = () => new Promise((r) => { requestAnimationFrame(() => r()); });
 const frames = async (n) => { for (let i = 0; i < n; i++) await frame(); };
-/** Wait until `cond` holds, at most two seconds. */
+/** Wait until `cond` holds. The list scrolls once per frame, so the limit counts frames, not time. */
 async function until(cond) {
-  const end = performance.now() + 2000;
-  while (!cond() && performance.now() < end) await frame();
+  for (let i = 0; i < 120 && !cond(); i++) await frame();
   assertTrue(cond(), String(cond));
 }
 

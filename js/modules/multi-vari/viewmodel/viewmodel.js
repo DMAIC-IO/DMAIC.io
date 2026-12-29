@@ -8,16 +8,19 @@
  */
 import { createModule } from '../../../core/template-module.js';
 import { asyncTask } from '../../../core/async-task.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State, MIN_ROWS, MAX_ROWS } from '../domain/model.js';
+import { inputColumns, readSourceColumn } from '../domain/inputs.js';
+import { termLabel, varianceTable } from '../domain/tables.js';
 import { reorder } from '../interaction/reorder.js';
 import { vcTable } from '../io/export.js';
 import { fromExample } from '../io/example.js';
 import { UiState } from './state.js';
 import {
-  analysisRun, buildStrips, errorTextOf, fmt, pct, intOrDash, termLabel,
+  analysisRun, buildStrips, errorTextOf, fmt, pct, intOrDash,
   warningCodes, warningText, vcView,
-  readSourceColumn, vcTableDescriptor, factorTableDescriptor,
+  factorTableDescriptor,
 } from './present.js';
 
 /** Spaltenköpfe der Varianztabelle (Textschlüssel). */
@@ -44,7 +47,7 @@ export default createModule({
        * @param {object} ref Spaltenbezug
        * @returns {{ values: any[]|null, name: string|null }}
        */
-      column(ref) { return readSourceColumn(ctx.source, ref); },
+      column(ref) { return inputColumns(this.model, ctx.source)(ref); },
 
       /** Das Ergebnis des letzten Laufs, oder null. */
       get result() { return this.analysis?.result ?? null; },
@@ -62,7 +65,7 @@ export default createModule({
         const m = this.model;
         return buildStrips(this.result, {
           showPoints: m.showPoints, connectMeans: m.connectMeans, showGroupMean: m.showGroupMean,
-          showRefLine: m.showRefLine, yLabel: this.measurementName, refLabel: this.t('refMean'),
+          showRefLine: m.showRefLine, logY: m.logY, yLabel: this.measurementName, refLabel: this.t('refMean'),
         });
       },
       /** Das Diagramm wird gezeichnet (keine Größengrenze überschritten). */
@@ -85,10 +88,10 @@ export default createModule({
         return factorTableDescriptor(this.model.factors, (ref) => (ref ? readSourceColumn(ctx.source, ref).name : null), this.t);
       },
       /**
-       * Export descriptor of the variance-components table, raw values.
+       * The variance components for the table menu; `null` without a decomposition.
        * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
        */
-      vcTableExport() { return vcTableDescriptor(this.result, this.t); },
+      vcTableExport() { return linkable(varianceTable(this.result, this.t), { table: 'varianceComponents', params: {} }); },
       /**
        * Klasse der Einfügemarke der Geste.
        * @param {number} idx @returns {string}
@@ -109,7 +112,7 @@ export default createModule({
       },
 
       /** Warnkennungen samt übersprungener Zeilen. */
-      get warningCodes() { return warningCodes(this.result); },
+      get warningCodes() { return warningCodes(this.result, this.model.logY); },
       /** Es gibt Warnungen. */
       get hasWarnings() { return this.warningCodes.length > 0; },
       /**

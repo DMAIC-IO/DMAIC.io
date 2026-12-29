@@ -31,7 +31,7 @@ suite('project-charter Kommandos — Ziele', () => {
     const m = new State();
     const id = m.addGoal();
     assertEqual(typeof id, 'string');
-    assertDeepEqual(m.goals, [{ id, description: '', targetDate: '', metric: '', targetValue: '', achievementLevel: 0 }]);
+    assertDeepEqual(m.goals, [{ id, description: '', targetDate: '', metric: '', baseline: '', currentValue: '', confidenceInterval: '', targetValue: '', achievementLevel: 0 }]);
     assertEqual(m.addGoal() !== id, true);
   });
 
@@ -232,5 +232,23 @@ suite('project-charter Kommandos — moveOrgNode', () => {
     m.moveOrgNode({ id: 'b', parentId: 'z', index: 0 });
     assertEqual(m.orgChart.find((n) => n.id === 'b').pid, 'z');
     assertEqual(m.orgChart.length, 6);
+  });
+});
+
+suite('project-charter commands — sign-off', () => {
+  test('addApproval appends an empty line and returns its id', () => {
+    const s = new State();
+    const id = s.addApproval({});
+    assertDeepEqual(s.toJSON().approvals, [{ id, role: '', name: '', date: '' }]);
+  });
+  test('removeApproval removes the line; an unknown id is refused', () => {
+    const s = new State();
+    const a = s.addApproval({});
+    const b = s.addApproval({});
+    s.removeApproval({ id: a });
+    assertDeepEqual(s.approvals.map((x) => x.id), [b]);
+    let error = null;
+    try { s.removeApproval({ id: 'nope' }); } catch (e) { error = e; }
+    assertEqual(error?.param, 'id');
   });
 });

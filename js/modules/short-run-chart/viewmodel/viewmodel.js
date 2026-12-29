@@ -9,10 +9,15 @@
  * des Regelkarten-Widgets je Teilkarte (`chartViews`).
  */
 import { createModule } from '../../../core/template-module.js';
+import { command, number, text, date } from '../../../core/model.js';
 import { sourceColumns, columnName } from '../../../core/source-columns.js';
+import { liveCards } from '../../../core/live-cards.js';
+import { signalNotesView, currentNote, saveNote } from '../../../core/signal-notes-view.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
-import { State } from '../domain/model.js';
+import { State, NOTES } from '../domain/model.js';
 import { inputPairs, inputsOf, analyze, errorOf, skippedOf } from '../domain/analyze.js';
+import { groupsTable } from '../domain/tables.js';
 import { kpiOf, groupRowsOf, chartViewsOf } from './present.js';
 
 /** @typedef {import('../domain/analyze.js').Analysis} Analysis */
@@ -21,12 +26,25 @@ export default createModule({
   descriptor,
   Model: State,
   history: true,
-  /** @type {import('../../../core/template-module.js').ViewFn<import('../domain/model.types.js').StateModel, {}>} */
-  view(ctx) {
+  commands: {
+    setAnnotation: command({
+      params: {
+        index: number({ integer: true, min: 0 }),
+        row: text({ optional: true }),
+        comment: text(),
+        date: date({ empty: true, optional: true }),
+        user: text({ optional: true }),
+      },
+      current({ index }) { return currentNote(this, index); },
+      run(params) { saveNote(this, NOTES, params); },
+    }),
+  },
+  view: [signalNotesView, /** @type {import('../../../core/template-module.js').ViewFn<import('../domain/model.types.js').StateModel, {}>} */ ((ctx) => {
     /** KPI-Leiste und Teiletabelle je Rechnung und Sprache, einmal gebaut. */
     const shown = new WeakMap();
     /** Teilkarten je Rechnung, Spaltenname und Sprache, einmal gebaut. */
     const views = new WeakMap();
+    const cardsOf = liveCards();
     /** Zuletzt gemeldeter Fehler des `computed` (nur einmal warnen). */
     let warned = null;
     /**
@@ -79,26 +97,8 @@ export default createModule({
       get kpi() { return display(this)?.kpi ?? null; },
       /** Die Zeilen der Teiletabelle; leer ohne Ergebnis. */
       get groupRows() { return display(this)?.groupRows ?? []; },
-      /**
-       * Export descriptor of the parts table with raw statistics per part;
-       * `null` without a result. The table has no heading: the title is the
-       * parts label of the KPI strip.
-       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
-       */
-      groupsTableExport() {
-        if (!this.hasResult) return null;
-        const a = /** @type {any} */ (this.analysis);
-        const num = (/** @type {unknown} */ v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
-        return {
-          title: this.t('statGroups'),
-          columns: [
-            { label: this.t('thGroup'), type: 'text' }, { label: this.t('thCount'), type: 'numeric' },
-            { label: this.t('thMean'), type: 'numeric' }, { label: this.t('thSigma'), type: 'numeric' },
-            { label: this.t('thMrBar'), type: 'numeric' },
-          ],
-          rows: a.fit.groups.map((/** @type {any} */ g) => [String(g.group), num(g.count), num(g.mean), num(g.sigma), num(g.mrBar)]),
-        };
-      },
+      /** The table for the table menu and for linked tables; null without a result. */
+      groupsTableExport() { return linkable(groupsTable(this.result, this.t), { table: 'groups', params: {} }); },
       /**
        * Je Teilkarte Kopfzeile, Abzeichen, Konfiguration und Altschlüssel, als
        * Objekt in Zeichenreihenfolge `{ z, mr }`; leer ohne Ergebnis.
@@ -115,6 +115,8 @@ export default createModule({
         views.set(a, { lang, col, value });
         return value;
       },
+      /** The subcharts for `x-for`: lasting items, so that undo redraws the charts (core/live-cards.js). */
+      get chartCards() { return cardsOf(this.model, () => this.chartViews); },
     };
-  },
+  })],
 });

@@ -161,6 +161,20 @@ suite('tiles read derived: attribute-control-chart', () => {
     assertDeepEqual(vm.signals, [9]);
     assertEqual(vm.metric.value, '1');
   });
+
+  test('stage names and labels follow the window of the last points', () => {
+    const cols = { d: [8, 12, 10, 3, 5, 4], s: ['a', 'b', 'b', 'c', 'c', 'c'] };
+    const sheet = withStoredWorksheetReader({
+      getModuleState: (id) => (id === 'w' ? { sheets: [{ id: 's', name: 'S', state: { rowCount: 6, columns:
+        Object.entries(cols).map(([id2, values]) => ({ id: id2, name: id2, type: id2 === 'd' ? 'numeric' : 'text', values })) } }] } : null),
+      get: (p) => (p === 'phases' ? { control: [{ instanceId: 'w', moduleId: 'worksheet' }] } : null),
+    });
+    const at = (columnId) => ({ ...REF, columnId });
+    const vm = vmOf(attrTile, { _schema: { version: '1.4' }, chartTypeId: 'c', defectsRef: REF, stageRef: at('s'), labelRef: at('s') },
+      { stateManager: sheet, settings: { ...resolveSettings(validateSchema(attrTile.settings), {}), lastN: 4 } });
+    assertDeepEqual([vm.chart.stageBoundaries, vm.chart.stageNames, vm.chart.labels], [[1], ['b', 'c'], ['b', 'c', 'c', 'c']]);
+    assertEqual(vm.stageNote, 'modules.attribute-control-chart.stageNoteNamed');
+  });
 });
 
 suite('tiles read derived: stakeholder-analysis', () => {

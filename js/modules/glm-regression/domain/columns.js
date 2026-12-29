@@ -7,6 +7,7 @@
  * Y eine Zahl ist, jedes X einen Wert hat und — mit Versuchszahl — deren
  * Wert größer als 0 ist.
  */
+import { rowsReader } from '../../../core/include-totals.js';
 import { readColumn, columnLabel } from '../../../core/source-columns.js';
 
 /** @typedef {import('../../../core/source-reader.js').Source} Source */
@@ -43,6 +44,13 @@ export function toNumber(val) {
  */
 
 /**
+ * The chosen columns whose rows belong together.
+ * @param {{ colRefs: readonly ColumnRef[], yRef: ColumnRef|null, trialsRef: ColumnRef|null }} m
+ * @returns {(ColumnRef|null|undefined)[]}
+ */
+export const rowRefsOf = (m) => [...m.colRefs, m.yRef, m.trialsRef];
+
+/**
  * Die Spalte zum Bezug; `null`, wenn sie nicht lesbar ist (gelöscht).
  * @param {Source} src
  * @param {ColumnRef|null} ref
@@ -68,11 +76,12 @@ export function readCol(src, ref) {
 
 /**
  * Die gelesenen Spalten des Stands; `null`, wenn ein Bezug nicht lesbar ist.
- * @param {{ colRefs: readonly ColumnRef[], yRef: ColumnRef|null, trialsRef: ColumnRef|null }} m
- * @param {Source} src
+ * @param {{ colRefs: readonly ColumnRef[], yRef: ColumnRef|null, trialsRef: ColumnRef|null, includeTotals: boolean }} m
+ * @param {Source} source
  * @returns {{ xs: Column[], y: Column, trials: Column|null }|null}
  */
-export function readInputs(m, src) {
+export function readInputs(m, source) {
+  const src = rowsReader(source, rowRefsOf(m), m.includeTotals);
   /** @type {Column[]} */
   const xs = [];
   for (const r of m.colRefs) {

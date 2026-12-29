@@ -11,7 +11,7 @@
  * der angezeigten Instanz im Schritt des Imports, ohne Daten offen).
  */
 import { twoCubed, excludedExcept } from '../helpers/two-cubed.js';
-import { suite, test, assertEqual, assertTrue, assertDeepEqual, assertAlmostEqual } from '../test-utils.js';
+import { suite, test, assertEqual, assertTrue, assertDeepEqual, assertAlmostEqual, settle } from '../test-utils.js';
 import Alpine from '../../vendor/alpinejs/csp.js';
 import { registerCommandDirectives } from '../../js/core/command-directives.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
@@ -19,7 +19,7 @@ import { registerWidgetDirective } from '../../js/core/widget-directive.js';
 import { registerAsyncTaskDirectives } from '../../js/core/async-task-directives.js';
 import { WIDGETS } from '../../js/widgets/registry.js';
 import { WIDGET_I18N } from '../widget-i18n.js';
-import { installWorksheetRevisions } from '../../js/core/worksheet-data.js';
+import { installWorksheetRevisions } from '../../js/core/source.js';
 import { setFields } from '../../js/core/model.js';
 import { adoptProjectModels } from '../../js/core/project-models.js';
 import { withStoredWorksheetReader } from '../helpers/worksheet-reader.js';
@@ -30,8 +30,6 @@ const ID = 'regression';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
 const WS = 'ws1';
 const INST = 'reg-1';
-const flush = () => new Promise((r) => setTimeout(r, 0));
-const settle = async () => { for (let i = 0; i < 6; i++) await flush(); };
 /** Wartet, bis `ok()` gilt; höchstens zwei Sekunden. @param {() => boolean} ok */
 async function until(ok) {
   for (let i = 0; i < 200 && !ok(); i++) await new Promise((r) => setTimeout(r, 10));
@@ -223,6 +221,27 @@ suite('regression: Viewmodel im Browser', () => {
     assertDeepEqual(plain(vm.model.yRef), ref('y'));
   });
 
+  test('centering: selection only for a free polynomial, reference points above the table', async () => {
+    const h = await mount(POLY, { sheets: { [WS]: sheet() } });
+    const vm = h.vm();
+    await until(() => h.q('[data-ref="kpis"]') !== null);
+    const field = h.q('[data-ref="center-field"]');
+    const select = h.q('[data-ref="center-predictors"]');
+    const line = h.q('[data-ref="centering-points"]');
+    const shown = (/** @type {any} */ el) => el.style.display !== 'none';
+    assertEqual(select.value, 'none');
+    assertTrue(shown(field) && !shown(line), 'off');
+    select.value = 'mean';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    await settle();
+    assertEqual(vm.model.centerPredictors, 'mean');
+    assertTrue(shown(line) && text(line).includes('='), 'reference points');
+    assertEqual(text(h.q('[data-ref="centering-notice"] p')), tr('centeredInfoMean'));
+    vm.model.regType = 'exponential';
+    await settle();
+    assertTrue(!shown(field), 'other type');
+  });
+
   test('Typ, Grad und Prozentfelder: gesperrter Grad, Ablehnung mit Rücksprung', async () => {
     // Nine rows: degree 3 needs ten; with ten rows it would be a saturated model.
     const ws = sheet();
@@ -330,6 +349,7 @@ suite('regression: Viewmodel im Browser', () => {
     // Kollineare X: Grund und Knopf „Term ausschließen“.
     setFields(vm.model, { colRefs: [ref('a'), ref('a2')], polyDegree: 1 });
     await until(() => h.q('[data-action="exclude-aliased"]') !== null);
+    await settle();
     assertTrue(text(h.q('[data-ref="error-box"]')) !== '');
     assertEqual(h.q('[data-ref="results"]').style.display, 'none');
     const term = h.q('[data-action="exclude-aliased"]').getAttribute('data-arg-term');
@@ -495,6 +515,7 @@ suite('regression: Viewmodel im Browser', () => {
     });
     await until(() => vm.model.activeTab === 'effects' && groupsIn(h).length === 1);
     await until(() => ['effectsPareto', 'effectsNormal'].every((k) => h.charts.some((c) => c.config.title === tr(k))));
+    await settle();
     assertEqual(h.qa('[data-tab-content="effects"] .widget-root--error').length, 0);
     assertEqual(vm.model.polyDegree, 3);
     assertTrue(text(groupsIn(h)[0]).includes('3,67'));
@@ -524,6 +545,33 @@ suite('regression: Viewmodel im Browser', () => {
     assertTrue(sp.includes(tr('sourceSubplotError')) && sp.includes('4,195'));
   });
 
+  test('mixed model: one chart by p-value with α at the line, no normal plot', async () => {
+    const sheet = cubeSheet();
+    const { columns } = sheet.sheets[0].state;
+    const wp = columns.find((c) => c.id === 'wp');
+    const y = columns.find((c) => c.id === 'y');
+    wp.values = [1, 1, 2, 2, 3, 3, 4, 4];
+    y.values = y.values.map((v, i) => (i === 7 ? null : v));
+    const h = await mount(saved({ ...CUBE, colRefs: ['A', 'C'].map(ref), wholePlotRef: ref('wp'), excludedTerms: excludedExcept(['A', 'C']), activeTab: 'effects' }), { sheets: { [WS]: sheet } });
+    await until(() => groupsIn(h).length === 1);
+    assertTrue(text(groupsIn(h)[0]).includes(tr('effectsScaleP')));
+    const byP = () => h.charts.find((c) => c.config.title === tr('effectsParetoP'));
+    await until(() => byP());
+    const chart = byP();
+    assertEqual(chart.config.yLabel, tr('effectsPLabel'));
+    assertEqual(chart.config.moduleRefLines[0].label, 'α = 0,05');
+    assertTrue(!h.charts.some((c) => c.config.title === tr('effectsNormal')));
+  });
+
+  test('blocks: own field, a row in the ANOVA and a notice', async () => {
+    const h = await mount(saved({ ...CUBE, excludedTerms: excludedExcept(['A', 'B', 'C']), blockRef: ref('wp'), colRefs: ['B', 'C'].map(ref) }), { sheets: { [WS]: cubeSheet() } });
+    await until(() => h.q('[data-ref="block-error"]'));
+    assertTrue(h.q('[data-ref="block-field"]').style.display !== 'none');
+    assertTrue(text(h.q('[data-ref="block-error"]')).startsWith(tr('sourceBlocks')));
+    assertEqual(h.q('[data-ref="whole-plot-error"]'), null);
+    assertTrue(text(h.q('[data-ref="split-plot-notice"]')).includes(tr('blocksInfo')));
+  });
+
   test('a model without its lower-order terms: the reason, no chart', async () => {
     const h = await mount(saved({ ...CUBE, excludedTerms: excludedExcept(['A', 'A·B']), activeTab: 'effects' }), { sheets: { [WS]: cubeSheet() } });
     await until(() => h.q('[data-ref="effects-notice"]'));
@@ -544,6 +592,61 @@ suite('regression: Viewmodel im Browser', () => {
     assertEqual(mod.historyCan('undo'), false);
     await until(() => h.states[INST]?.pendingDesignTerms?.length === 0);
     assertEqual(h.states[INST].polyDegree, 2);
+  });
+
+  test('missing lower-order terms: notice with a button that takes them in, one undo step', async () => {
+    const h = await mount({ ...POLY, excludedTerms: ['A'] }, { sheets: { [WS]: sheet() } });
+    const vm = h.vm();
+    await until(() => vm.hasFit);
+    const box = h.q('[data-ref="hierarchy-notice"]');
+    const button = h.q('[data-action="complete-terms"]');
+    assertTrue(box.style.display !== 'none' && button.style.display !== 'none');
+    assertEqual(text(box.querySelector('p')), tr('hierarchyMissing', { terms: 'A' }));
+    button.click();
+    await until(() => vm.model.excludedTerms.length === 0);
+    await settle();
+    assertEqual(box.style.display, 'none');
+    assertTrue(mod.historyStep('undo'));
+    await until(() => vm.model.excludedTerms.length === 1);
+  });
+
+  test('residual type: only in the residual tabs, changes the chart', async () => {
+    const h = await mount({ ...POLY, activeTab: 'residuals' }, { sheets: { [WS]: sheet() } });
+    const vm = h.vm();
+    await until(() => h.q('[data-ref="residual-type"]') !== null);
+    const before = [...vm.residualsChart.series[0].y];
+    const select = h.q('[data-ref="residual-type"]');
+    assertEqual(select.value, 'plain');
+    select.value = 'standardized';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    await until(() => vm.model.residualType === 'standardized');
+    assertEqual(vm.residualsChart.yLabel, tr('standardizedResiduals'));
+    assertTrue(vm.residualsChart.series[0].y.some((v, i) => Math.abs(v - before[i]) > 1e-9));
+    vm.model.activeTab = 'scatter';
+    await until(() => h.q('[data-ref="residual-type"]') === null);
+  });
+
+  test('a takeover is shown and released with one click, one undo brings it back', async () => {
+    const h = await mount(saved({
+      colRefs: [ref('a'), ref('b')], yRef: ref('y'), polyDegree: 2, excludedTerms: ['A²', 'B²'],
+      activeImportSource: { experimentId: 'p1', sourceColumn: 'y', transform: 'identity' },
+    }));
+    const vm = h.vm();
+    const line = () => h.q('[data-ref="import-source"]');
+    await until(() => line() !== null && vm.hasFit);
+    assertEqual(vm.canCenter, false, 'planner rule');
+    assertEqual(vm.hasCenteringText, true);
+    line().querySelector('[data-action="release-import"]').click();
+    await until(() => vm.model.activeImportSource === null);
+    await settle();
+    assertEqual(line(), null);
+    assertEqual(vm.hasCenteringText, false, 'tests in original units');
+    assertEqual(vm.canCenter, true, 'the option is offered now');
+    assertDeepEqual(plain(vm.model.colRefs), [ref('a'), ref('b')]);
+    assertDeepEqual(plain(vm.model.excludedTerms), ['A²', 'B²']);
+    assertTrue(mod.historyStep('undo'));
+    await until(() => line() !== null);
+    assertEqual(vm.hasCenteringText, true);
   });
 
   test('importExperiment an der angezeigten Instanz: Vorgabe im selben Schritt, ein Rückgängig nimmt beides', async () => {
@@ -585,7 +688,9 @@ suite('regression: Viewmodel im Browser', () => {
     // Wird Y lesbar, geht die Vorgabe auf.
     setFields(vm.model, { yRef: ref('y'), activeImportSource: { experimentId: 'p1', sourceColumn: 'y', transform: 'identity' } });
     await until(() => vm.model.pendingDesignTerms.length === 0);
-    assertEqual(vm.model.polyDegree, 1);
+    // Main effects only: degree 2 with everything else left out, so an interaction can be added.
+    assertEqual(vm.model.polyDegree, 2);
+    assertEqual(vm.model.excludedTerms.length, 3);
   });
 
   test('offene Vorgabe entfällt, wenn X, Y oder Grad sich ändern, bevor sie aufgeht', async () => {

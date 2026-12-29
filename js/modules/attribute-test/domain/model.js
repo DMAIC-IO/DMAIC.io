@@ -11,14 +11,17 @@
  * Arbeitsblatt.
  */
 import {
-  defineModel, command, text, number, boolean, oneOf, object, list, columnRef, index,
+  defineModel, command, text, number, boolean, oneOf, object, list, columnRef, index, hasChartSettings,
 } from '../../../core/model.js';
+import { totalRowCount } from '../../../core/include-totals.js';
 import { roundTo } from '../../../core/number-format.js';
 import { requireForm } from '../../../core/validate.js';
-import { from0 } from './migrations.js';
-import { analyze, eventOptionsOf } from './analyze.js';
+import { from0, from1_0 } from './migrations.js';
+import { analyze, columnSlotsOf, eventOptionsOf, isKind, oneSample, twoSample } from './analyze.js';
 import { toReadResult } from './format.js';
 import { effectiveEvent } from './event.js';
+import { analyzeBayes, BAYES_KINDS } from './bayes.js';
+import scatterChart from '../../../widgets/scatter-chart/schema.js';
 
 /** @typedef {import('./report.js').Result} Result */
 
@@ -47,17 +50,11 @@ function tableShapeOk(t) {
  */
 const pairsShapeOk = (c) => c.length === 2 && c.every((row) => row.length === 2);
 
-/** @param {any} m @param {string} k */
-const isKind = (m, k) => m.testKind === k;
-/** Testarten mit den Eingaben eines Anteils (Äquivalenz folgt der Stichprobenzahl). @param {any} m */
-const oneSample = (m) => isKind(m, 'one') || (isKind(m, 'equiv') && m.equiv.samples === 1);
-/** Testarten mit den Eingaben zweier Anteile. @param {any} m */
-const twoSample = (m) => isKind(m, 'two') || (isKind(m, 'equiv') && m.equiv.samples === 2);
 
 /** Persisted state of the attribute test: test type, input mode, direction, α, the type options, the summary and the column bindings. */
 export class State extends defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': from1_0 },
   fields: {
     testKind: oneOf(['one', 'two', 'equiv', 'mcnemar', 'rate1', 'rate2', 'assoc'], { default: 'two' }),
     inputMode: oneOf(['summary', 'columns'], { default: 'summary' }),
@@ -113,12 +110,26 @@ export class State extends defineModel({
       before: columnRef({ minCount: 2 }),
       after: columnRef({ minCount: 2 }),
     }),
+    /** Total rows of a linked table count as well; off for a new analysis, on for one stored before the field existed. */
+    includeTotals: boolean({ default: false }),
     eventValue: text({ nullable: true }),
+    bayesView: boolean(),
+    bayesPrior: oneOf(['uniform', 'jeffreys', 'sceptical'], { default: 'uniform' }),
+    bayesChart: scatterChart.edits({ label: 'bayesChartTitle' }),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),
   },
   derived: {
+    /**
+     * How many total rows of linked tables the chosen columns hold; the
+     * analysis leaves them out unless `includeTotals` is set.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
+     * @this {any}
+     * @returns {number}
+     */
+    totalRows(src) { return totalRowCount(src, columnSlotsOf(this).map((slot) => this.colRefs[slot])); },
     /**
      * Die Felder, die im aktuellen Stand wirken (Pfade wie `summary.x`).
      * Die Richtung wirkt beim Zusammenhangstest nur bei einer 2×2-Tabelle.
@@ -149,6 +160,7 @@ export class State extends defineModel({
       }
       if (showsDirection(m, src)) params.push('direction');
       if (isKind(m, 'two')) params.push('pooled');
+      if (m.bayesView && BAYES_KINDS.includes(m.testKind)) params.push('bayesView', 'bayesPrior');
       return params;
     },
     /**
@@ -159,15 +171,7 @@ export class State extends defineModel({
      * @returns {string[]}
      */
     activeColumnSlots() {
-      const m = this;
-      if (m.inputMode !== 'columns') return [];
-      const slots = [];
-      if (oneSample(m) || twoSample(m)) slots.push('response');
-      if (isKind(m, 'rate1') || isKind(m, 'rate2')) slots.push('counts');
-      if (isKind(m, 'mcnemar')) slots.push('before', 'after');
-      if (twoSample(m) || isKind(m, 'rate2')) slots.push('group');
-      if (isKind(m, 'assoc')) slots.push('rowVar', 'colVar');
-      return slots;
+      return columnSlotsOf(this);
     },
     /**
      * Die Werte, die als Ereigniswert in Frage kommen: im Spaltenmodus die
@@ -207,6 +211,17 @@ export class State extends defineModel({
       const a = analyze(this, src);
       if (a.status === 'ok') return toReadResult(a.report);
       return { status: 'insufficient', reason: a.reason, hint: a.hint, message: t(a.reason) };
+    },
+    /**
+     * The Bayes view of the tests on one and two proportions or Poisson rates:
+     * posterior, credible interval and probabilities, under every prior.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
+     * @this {import('./model.types.js').StateModel}
+     * @returns {import('./bayes.js').BayesResult}
+     */
+    bayes(src) {
+      return analyzeBayes(this, this.bayesView ? analyze(this, src) : null);
     },
   },
   invariants: {
@@ -317,7 +332,8 @@ export class State extends defineModel({
       || (filled(s.diff0) && s.diff0 !== 0)
       || s.table.counts.some((row) => row.some(filled))
       || s.pairs.counts.some((row) => row.some(filled))
-      || Object.values(this.colRefs).some(Boolean);
+      || Object.values(this.colRefs).some(Boolean)
+      || hasChartSettings(this);
   }
 }
 

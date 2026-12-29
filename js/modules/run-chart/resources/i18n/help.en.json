@@ -61,6 +61,21 @@
         }
       ]
     },
+    "axis": {
+      "title": "Axis and reference lines",
+      "blocks": [
+        {
+          "type": "definition",
+          "term": "Date or shift on the axis",
+          "content": "Choose a column with a date, shift or text under “Label column”. The x-axis shows it instead of the running number. The points keep equal distances even if the time between the measurements differs."
+        },
+        {
+          "type": "definition",
+          "term": "Target as a reference line",
+          "content": "To draw a target, e.g. from the project charter, as a line: open the chart editor, add a line under “Reference Lines”, choose the direction “Y (Horizontal)” and enter the value, plus a label such as “Target”. The line is for comparison only; it does not affect the median or the run tests."
+        }
+      ]
+    },
     "pitfalls": {
       "title": "Pitfalls",
       "blocks": [

@@ -43,14 +43,14 @@ export const tableExportsView = () => ({
     };
   },
 
-  /** @returns {TableDescriptor|null} the imported responses: arrival and respondent */
+  /** @returns {TableDescriptor|null} the imported responses: arrival, respondent and the mark of uniform ratings */
   responsesTableExport() {
     const list = this.model.responses;
     if (!list.length) return null;
     return {
       title: this.t('responsesTitle'),
-      columns: [text(this.t('colDate')), text(this.t('colRespondent'))],
-      rows: list.map((r) => [r.submittedAt || null, this.respondent(r)]),
+      columns: [text(this.t('colDate')), text(this.t('colRespondent')), text(this.t('report.colStraight'))],
+      rows: list.map((r) => [r.submittedAt || null, this.respondent(r), this.straightNote(r.id) || null]),
     };
   },
 
@@ -83,6 +83,9 @@ export const tableExportsView = () => ({
 
   /** @returns {TableDescriptor|null} the Kano overview */
   kanoOverviewTableExport() { return this.evaluationTable('kanoOverview'); },
+
+  /** @returns {TableDescriptor|null} the answer quality per question */
+  qualityTableExport() { return this.evaluationTable('quality'); },
 
   /**
    * @param {{ questionId: string }} part entry of `comparisonParts`

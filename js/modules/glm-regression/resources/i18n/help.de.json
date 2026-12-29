@@ -27,6 +27,11 @@
           "type": "definition",
           "term": "IRLS",
           "content": "Iteratively Reweighted Least Squares — der universelle Algorithmus hinter allen GLM. Reduziert das Problem in jedem Schritt auf gewichtetes OLS, bis die Koeffizienten konvergieren."
+        },
+        {
+          "type": "definition",
+          "term": "Summenzeile einer verknüpften Tabelle",
+          "content": "Stammen die Spalten aus einer verknüpften Tabelle mit Summenzeile, rechnet eine neue Auswertung ohne die Summe: Sie ist kein Messwert. Auswertungen, die es vor dieser Einstellung schon gab, rechnen weiter mit ihr, damit ihre Ergebnisse gleich bleiben. Über dem Ergebnis steht ein Hinweis, und „Summenzeile mitrechnen“ schaltet um. Bei älteren Verknüpfungen erkennt die App die Summenzeile erst, wenn sie die Quelle gelesen hat; gibt es die Quelle nicht mehr, zählt die Summe ohne Hinweis mit."
         }
       ]
     },
@@ -51,6 +56,11 @@
           "type": "definition",
           "term": "Pseudo-R²",
           "content": "{{term:pseudo-r-quadrat|Pseudo-R²}}: GLM haben kein echtes {{term:r-quadrat|R²}}. Stattdessen gibt es Pseudo-R²-Maße (McFadden, Cox-Snell, Nagelkerke), die die Modellverbesserung gegenüber dem Nullmodell quantifizieren. Werte > 0,2 (McFadden) gelten bereits als gute Anpassung."
+        },
+        {
+          "type": "definition",
+          "term": "Ereigniswahrscheinlichkeit",
+          "content": "Der Reiter Wahrscheinlichkeit zeigt bei logistischer Regression, wie wahrscheinlich das Ereignis je Einflussgröße ist. Ein stetiges X ergibt eine S-förmige Kurve mit Vertrauensgrenzen; ist es das einzige X, stehen die beobachteten Anteile als Punkte dabei. Liegen sie weit neben der Kurve, passt das Modell dort nicht. Ein kategoriales X ergibt je Stufe einen Punkt mit Vertrauensbereich."
         },
         {
           "type": "definition",

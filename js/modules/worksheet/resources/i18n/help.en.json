@@ -60,7 +60,7 @@
           "type": "list",
           "items": [
             "CSV or TSV files can be loaded via drag & drop or the import button.",
-            "Column types are detected automatically on import; correct them manually if needed.",
+            "On import and on paste the column type is detected automatically. If texts do not fit it (such as \"n/a\" or \"<0.5\" in a number column), a question names them per column; \"Take as text\" keeps the column as it is.",
             "Export to CSV or XLSX via the export bar — the entire active sheet is written out."
           ]
         },

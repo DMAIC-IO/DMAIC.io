@@ -15,6 +15,7 @@
  */
 import { createModule } from '../../../core/template-module.js';
 import { substepsView } from '../../../core/flowchart/substeps-view.js';
+import { imageView } from '../../../core/flowchart/image-view.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { MAIN_BRANCH, branchOwnerId, indexToGap } from '../domain/branches.js';
@@ -22,6 +23,7 @@ import { bandFlow, layoutFor } from '../domain/layout.js';
 import { IMPORT_SOURCES, seedsFromRead } from '../domain/import.js';
 import { flow, substeps } from '../interaction/gestures.js';
 import { toJsonTree } from '../io/export.js';
+import { buildActivityScene, SCENE_VARS } from '../io/scene.js';
 import { UiState } from './state.js';
 
 /** Platz neben einer neuen Karte beim Hineinscrollen (Verbinder davor, Lücke danach). */
@@ -78,7 +80,7 @@ export default createModule({
       { icon: 'action.upload', title: 'importFrom', onClick: (d) => d.openImport() },
     ],
   },
-  view: [substepsView, /** @type {import('./state.types.js').ActivityFlowchartViewFn} */ ((ctx) => ({
+  view: [substepsView, imageView, /** @type {import('./state.types.js').ActivityFlowchartViewFn} */ ((ctx) => ({
     init() {
       // Eine neue Karte (Werkzeugleiste, Verbinder, Band-Ende, API-Client, Wiederholen) ins Bild holen.
       let known = new Set(this.model.steps.map((s) => s.id));
@@ -183,6 +185,19 @@ export default createModule({
     ownerOf(band) { return this.model.steps.find((s) => s.id === band?.ownerId) ?? null; },
     /** @param {ViewBand} band @returns {boolean} das Band hat einen Wiedereinstieg in eine Karte */
     hasRejoin(band) { return (this.ownerOf(band)?.decision?.noTarget || 'end') !== 'end'; },
+    /**
+     * Steht das Ziel des Bands als Marke unter seiner Karte? Führt kein Ausgang
+     * dorthin (etwa weil es im eigenen Umweg steht), läge sie auf einer Karte;
+     * dann nennt das Band-Ende das Ziel.
+     * @param {ViewBand} band @returns {boolean}
+     */
+    hasMarker(band) {
+      const target = this.ownerOf(band)?.decision?.noTarget ?? 'end';
+      const { colOf, unreachable } = layoutFor(this.model);
+      return colOf.has(target) && !unreachable.has(String(band.ownerId));
+    },
+    /** @param {ViewBand} band @returns {string} Klasse der Wahl am Band-Ende, hervorgehoben mit Ziel */
+    tailExitClass(band) { return this.hasRejoin(band) ? 'af__band-exit--active' : ''; },
     /** Beschriftung der Einladung bzw. Marke: Zielname oder „Wiedereinstieg wählen“. @param {ViewBand} band @returns {string} */
     exitPickLabel(band) {
       const owner = this.ownerOf(band);
@@ -210,7 +225,7 @@ export default createModule({
     },
     /**
      * Wiedereinstiegsmarken: je Band mit Ziel eine Marke in seiner Zeile unter
-     * der Zielkarte.
+     * der Zielkarte, soweit ein Ausgang dorthin führt (`hasMarker`).
      * @returns {Array<{ id: string, ownerId: string, style: string }>}
      */
     rejoinMarkers() {
@@ -218,9 +233,9 @@ export default createModule({
       const off = this.gridOffset();
       return this.bands.flatMap((band, i) => {
         const owner = this.ownerOf(band);
-        const target = owner?.decision?.noTarget;
-        if (!owner || !target || target === 'end' || !colOf.has(target)) return [];
-        return [{ id: band.id, ownerId: owner.id, style: `grid-row: ${i + 1}; grid-column: ${Number(colOf.get(target)) + off}` }];
+        if (!owner?.decision || !this.hasMarker(band)) return [];
+        const col = Number(colOf.get(owner.decision.noTarget)) + off;
+        return [{ id: band.id, ownerId: owner.id, style: `grid-row: ${i + 1}; grid-column: ${col}` }];
       });
     },
     /** @param {string} bandId @returns {ViewBand|undefined} */
@@ -395,5 +410,8 @@ export default createModule({
   exports: {
     fileName: 'activity-flowchart',
     tree() { return toJsonTree(this.model); },
+    image() {
+      return this.flowchartImage(SCENE_VARS, (opts) => buildActivityScene({ steps: this.model.steps, bands: this.bands }, opts));
+    },
   },
 });

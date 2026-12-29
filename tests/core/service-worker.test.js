@@ -1,5 +1,6 @@
 import { suite, test, assert, assertEqual, assertDeepEqual } from '../test-utils.js';
-import { registerServiceWorker, waitForOfflineWorker } from '../../js/core/service-worker.js';
+import { registerServiceWorker, waitForOfflineWorker, scriptUrl, RESAMPLING_WORKER_URL } from '../../js/core/service-worker.js';
+import { openResamplingWorker } from '../../js/core/resampling-worker.js';
 
 /** Run `fn` with console.warn captured; returns the warnings. */
 async function captureWarnings(fn) {
@@ -88,4 +89,41 @@ suite('waitForOfflineWorker', () => {
       assertEqual(await ready, expected);
     });
   }
+});
+
+suite('the resampling worker behind the dmaic-sw policy', () => {
+  const WORKER = 'js/chunks/resampling-worker-ABCD1234.min.js';
+  /** The module as the build delivers it, with the name of the worker bundle. */
+  const bundled = async () => {
+    globalThis.BUILD_RESAMPLING_WORKER_URL = WORKER;
+    try { return await import('../../js/core/service-worker.js?bundled'); } finally { delete globalThis.BUILD_RESAMPLING_WORKER_URL; }
+  };
+  const factory = () => ({ createPolicy: (name, rules) => ({ createScriptURL: (url) => ({ trusted: rules.createScriptURL(url) }) }) });
+  const refused = (fn) => { try { fn(); } catch (err) { return err instanceof TypeError; } return false; };
+
+  test('the policy lets exactly the built worker and sw.js through', async () => {
+    const m = await bundled();
+    const tt = factory();
+    assertEqual(m.RESAMPLING_WORKER_URL, WORKER);
+    assertDeepEqual(m.scriptUrl(WORKER, tt), { trusted: WORKER });
+    assertDeepEqual(m.scriptUrl('sw.js', tt), { trusted: 'sw.js' });
+    for (const url of ['', 'evil.js', `/${WORKER}`, `${WORKER}?x`, `https://evil.example/${WORKER}`, 'blob:x', 'data:text/javascript,1',
+      'js/chunks/resampling-worker-FFFFFFFF.min.js', 'js/app.min.js']) {
+      assert(refused(() => m.scriptUrl(url, tt)), `refuses ${url}`);
+    }
+  });
+
+  test('unbundled sources have no worker, and the policy still refuses an empty URL', () => {
+    assertEqual(RESAMPLING_WORKER_URL, '');
+    assertEqual(openResamplingWorker({ WorkerClass: class {} }), null);
+    assert(refused(() => scriptUrl('', factory())));
+  });
+
+  test('the worker is opened with the trusted URL; without Worker there is none', () => {
+    const urls = [];
+    class W { constructor(url) { urls.push(url); } }
+    openResamplingWorker({ WorkerClass: W, tt: null, url: WORKER });
+    assertDeepEqual(urls, [WORKER]);
+    assertEqual(openResamplingWorker({ WorkerClass: null, tt: null, url: WORKER }), null);
+  });
 });

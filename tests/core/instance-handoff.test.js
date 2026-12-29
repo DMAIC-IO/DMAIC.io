@@ -1,48 +1,66 @@
 /**
- * Tests for core/instance-handoff.js — eine Instanz eines anderen Moduls in
- * der Phase der aufrufenden Instanz anlegen.
+ * Tests for core/instance-handoff.js — filling an instance of another module,
+ * or adding one in the phase of the calling instance.
  */
 import { suite, test, assertEqual, assertDeepEqual } from '../test-utils.js';
-import { openInstance, findOwnPhase } from '../../js/core/instance-handoff.js';
+import { fillInstance, findInOwnPhase, findOwnPhase } from '../../js/core/instance-handoff.js';
 
-/** StateManager- und EventBus-Attrappe, die Schreibzugriffe mitschreibt. */
-function fakes(initial) {
-  const phases = structuredClone(initial.phases);
-  const log = { moduleState: [], emits: [] };
-  const sm = {
-    get(path) {
-      if (path === 'phases') return phases;
-      if (path.startsWith('phases.')) return phases[path.slice(7)];
-      return undefined;
-    },
-    set(path, value) { phases[path.slice(7)] = value; },
-    setModuleState(id, s) { log.moduleState.push([id, s]); },
+const TEXTS = { failed: 'nothing written', notSaved: 'not saved' };
+
+/** Services of an instance `me` in the phase `analyze`; `answer` is what the stack returns. */
+function services(answer, phases = { analyze: [{ instanceId: 'me', moduleId: 'chart-suggestion' }] }) {
+  const sent = [];
+  return {
+    sent,
+    instanceId: 'me',
+    stateManager: { get: (path) => (path === 'phases' ? phases : phases[path.slice(7)]) },
+    instances: { interact: async (...args) => { sent.push(args); return answer(); } },
   };
-  const bus = { emit(evt, payload) { log.emits.push([evt, payload]); } };
-  return { sm, bus, log };
+}
+
+async function failure(run) {
+  const { warn } = console;
+  console.warn = () => {};
+  try { await run(); return null; } catch (err) { return err.message; } finally { console.warn = warn; }
 }
 
 suite('instance-handoff', () => {
-  test('legt in der eigenen Phase an, schreibt Zustand, meldet module:added ohne silent', () => {
-    const { sm, bus, log } = fakes({ phases: { analyze: [{ instanceId: 'me', moduleId: 'chart-suggestion' }] } });
-    const out = openInstance({ stateManager: sm, eventBus: bus, instanceId: 'me' },
-      { moduleId: 'histogram', state: { datasets: [] } });
-    assertEqual(out.moduleId, 'histogram');
-    assertDeepEqual(sm.get('phases.analyze')[1], { instanceId: out.instanceId, moduleId: 'histogram', order: 1, state: {} });
-    assertDeepEqual(log.moduleState, [[out.instanceId, { datasets: [] }]]);
-    assertDeepEqual(log.emits, [
-      ['module:added', { moduleId: 'histogram', phase: 'analyze', instanceId: out.instanceId }],
-      ['module:activated', { instanceId: out.instanceId }],
-    ]);
+  test('without an instance: one quiet stack adds it in the own phase and sets the values', async () => {
+    const s = services(() => ({ ok: true, results: [{ ok: true, result: { instanceId: 'new' } }, { ok: true }] }));
+    const out = await fillInstance(s, { moduleId: 'histogram', values: { datasets: [] } }, TEXTS);
+    assertDeepEqual(out, { instanceId: 'new', moduleId: 'histogram' });
+    assertDeepEqual(s.sent, [[[
+      { op: 'module.add', id: 'target', module: 'histogram', phase: 'analyze' },
+      { op: 'instance.set', module: 'histogram', instance: { $from: 'target', path: 'instanceId' }, values: { datasets: [] } },
+    ], { quiet: true }]]);
   });
 
-  test('aufrufende Instanz in keiner Phase → data', () => {
-    const { sm, bus, log } = fakes({ phases: { analyze: [{ instanceId: 'other', moduleId: 'x' }] } });
-    assertEqual(findOwnPhase(sm, 'me'), 'data');
-    const out = openInstance({ stateManager: sm, eventBus: bus, instanceId: 'me' },
-      { moduleId: 'histogram', state: {} });
-    assertEqual(log.emits[0][1].phase, 'data');
-    assertEqual(sm.get('phases.data')[0].instanceId, out.instanceId);
-    assertEqual(sm.get('phases.data')[0].order, 0);
+  test('with an instance: only its values are set', async () => {
+    const s = services(() => ({ ok: true, results: [{ ok: true, result: {} }] }));
+    const out = await fillInstance(s, { moduleId: 'chart-suggestion', instanceId: 'cs-1', values: { columns: [] } }, TEXTS);
+    assertDeepEqual(out, { instanceId: 'cs-1', moduleId: 'chart-suggestion' });
+    assertDeepEqual(s.sent[0][0], [{ op: 'instance.set', module: 'chart-suggestion', instance: 'cs-1', values: { columns: [] } }]);
+  });
+
+  test('a refused stack, a thrown error and a project that cannot be saved say what happened', async () => {
+    const run = (answer) => failure(() => fillInstance(services(answer), { moduleId: 'histogram', values: {} }, TEXTS));
+    assertEqual(await run(() => ({ ok: false, results: [{ ok: true, result: { instanceId: 'new' } }, { ok: false }], rolledBack: true })), 'nothing written');
+    assertEqual(await run(() => { throw new Error('gone'); }), 'nothing written');
+    assertEqual(await run(() => ({ ok: false, error: 'flush_failed', results: [{ ok: true, result: { instanceId: 'new' } }] })), 'not saved');
+  });
+
+  test('an instance of a module is found in the own phase only', () => {
+    const s = services(() => null);
+    s.instances.list = ({ modules }) => [
+      { instanceId: 'far', moduleId: 'histogram', phase: 'measure' },
+      { instanceId: 'near', moduleId: 'histogram', phase: 'analyze' },
+      { instanceId: 'other', moduleId: 'pareto', phase: 'measure' },
+    ].filter((i) => modules.includes(i.moduleId));
+    assertEqual(findInOwnPhase(s, 'histogram'), 'near');
+    assertEqual(findInOwnPhase(s, 'pareto'), null);
+  });
+
+  test('a caller that is in no phase belongs to data', () => {
+    assertEqual(findOwnPhase(services(() => null).stateManager, 'other'), 'data');
   });
 });

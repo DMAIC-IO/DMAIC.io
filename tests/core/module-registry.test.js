@@ -102,6 +102,23 @@ suite('ModuleRegistry', () => {
     assertEqual(reg.getByCycleAndPhase('dmadv', 'improve').length, 0);
   });
 
+  test('getByCycleAndPhase: offers a module in its additional phases too, per cycle', () => {
+    const reg = new ModuleRegistry();
+    reg.register({
+      id: 'chart',
+      load: noopLoad,
+      cycles: { dmaic: { phase: 'control', allowedPhases: ['control', 'improve'] }, dmadv: { phase: 'verify' } },
+    });
+    const ids = (cycle, phase) => reg.getByCycleAndPhase(cycle, phase).map((m) => m.id);
+    assertEqual(ids('dmaic', 'control').join(), 'chart', 'listed once');
+    assertEqual(ids('dmaic', 'improve').join(), 'chart');
+    assertEqual(ids('dmaic', 'define').join(), '');
+    assertEqual(ids('dmadv', 'verify').join(), 'chart');
+    assertEqual(ids('dmadv', 'design').join(), '');
+    assertEqual(ids('dmaic', 'extras').join(), '');
+    assertEqual(ids('eightd', 'extras').join(), 'chart');
+  });
+
   test('getByCycleAndPhase("data"): returns all data modules in any cycle', () => {
     const reg = new ModuleRegistry();
     reg.register({ id: 'wks', phase: 'data', load: noopLoad });

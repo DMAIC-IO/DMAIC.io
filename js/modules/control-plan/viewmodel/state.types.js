@@ -8,7 +8,7 @@
  * @property {boolean} fmeaLoaded
  * @property {{ instanceId: string, title: string }[]} fmeas
  * @property {{ instanceId: string, ok: boolean, risks: { id: string, step: string, failureMode: string, cause: string }[] }[]} fmeaReads
- * @property {{ instanceId: string, ok: boolean, signalLog: { index: number, rules: number[], comment: string, date: string, user: string, excluded: boolean, acknowledged: boolean }[] }[]} chartReads
+ * @property {{ instanceId: string, ok: boolean, signalLog: { index: number, rules: number[], signal?: string, comment: string, date: string, user: string, excluded: boolean, acknowledged: boolean }[] }[]} chartReads
  */
 
 /**

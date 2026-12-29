@@ -11,6 +11,7 @@ export default {
     dmadv: { phase: 'define', allowedPhases: ['define'] },
   },
   load: () => import('./viewmodel/viewmodel.js'),
+  tables: () => import('./domain/tables.js'),
   uses: ['voc-ctx-tree'],
   tile: () => import('./tile/tile.js'),
 };

@@ -58,3 +58,9 @@
 .smpsize__toggle-btn {
   white-space: pre-line;
 }
+
+/* Seven categories do not fit in one row. */
+.smpsize__toggle-row--grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}

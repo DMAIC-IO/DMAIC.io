@@ -4,6 +4,7 @@
  */
 import { suite, test, assertEqual } from '../../test-utils.js';
 import { zegLevel, isDateInPast } from '../../../js/modules/project-charter/domain/goals.js';
+import { endsBeforeStart } from '../../../js/modules/project-charter/domain/header.js';
 
 suite('project-charter goals — zegLevel', () => {
   test('100 done, 75 high, 74 mid, 25 mid, 24 low', () => {
@@ -30,6 +31,14 @@ suite('project-charter goals — isDateInPast', () => {
     assertEqual(isDateInPast('', '2026-11-13'), false);
     assertEqual(isDateInPast('morgen', '2026-11-13'), false);
   });
+  test('endsBeforeStart: only when both are dates and the end is earlier', () => {
+    assertEqual(endsBeforeStart({ startDate: '2026-05-02', endDate: '2026-05-01' }), true);
+    assertEqual(endsBeforeStart({ startDate: '2026-05-01', endDate: '2026-05-01' }), false);
+    assertEqual(endsBeforeStart({ startDate: '2026-05-01', endDate: '' }), false);
+    assertEqual(endsBeforeStart({ startDate: '', endDate: '2026-05-01' }), false);
+    assertEqual(endsBeforeStart({ startDate: 'KW 23', endDate: '2026-05-01' }), false);
+  });
+
   test('ohne zweites Argument gilt das lokale heute', () => {
     assertEqual(isDateInPast('1999-01-01'), true);
     assertEqual(isDateInPast('2999-01-01'), false);

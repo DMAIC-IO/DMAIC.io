@@ -70,6 +70,31 @@
   gap: var(--spacing-xs);
 }
 
+.survey-builder__section-grip,
+.survey-builder__question-grip,
+.survey-builder__item-grip {
+  flex: none;
+  touch-action: none; /* stylelint-disable-line plugin/no-unsupported-browser-features -- no-op on desktop Safari (no touch input, ADR design/desktop-only); keeps touchscreens from panning while dragging */
+}
+
+/* Moving: the moved entry pales, a line shows the target. */
+.survey-builder [data-id][data-gesture-dragging] {
+  opacity: 0.5;
+}
+
+.survey-builder__drop-before {
+  box-shadow: 0 -2px 0 var(--color-accent);
+}
+
+.survey-builder__drop-after {
+  box-shadow: 0 2px 0 var(--color-accent);
+}
+
+.survey-builder__questions--drop {
+  min-height: 2px;
+  background: var(--color-accent);
+}
+
 .survey-builder__section-title,
 .survey-builder__item-text {
   flex: 1;
@@ -159,6 +184,23 @@
 .survey-builder__condition {
   align-items: flex-start;
   margin-bottom: var(--spacing-sm);
+}
+
+.survey-builder__cond-mode {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin: var(--spacing-xs) 0 var(--spacing-sm);
+  font-size: var(--font-size-sm);
+}
+
+.survey-builder__cond-mode > .field {
+  flex: 1;
+}
+
+.survey-builder__cond-operator {
+  flex: none;
+  width: auto;
 }
 
 .survey-builder__cond-options {
@@ -409,6 +451,48 @@
   font-weight: 600;
 }
 
+.survey-builder__cell--significant {
+  font-weight: 600;
+}
+
 .survey-builder__row--differs td {
   background: color-mix(in srgb, var(--color-warning) 12%, transparent);
+}
+
+.survey-builder__import {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.survey-builder__import-levels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.survey-builder__import-options {
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.survey-builder__import-option {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xs) 0;
+}
+
+.survey-builder__import-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.survey-builder__import-detail {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
 }

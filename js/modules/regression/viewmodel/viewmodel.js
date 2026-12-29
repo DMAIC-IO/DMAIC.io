@@ -23,13 +23,14 @@ import { uid } from '../../../core/uid.js';
 import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { analyze, activeResultOf, activeXOf, degreeAvailability, predictAt, DEGREES, readInputs } from '../domain/analyze.js';
+import { analyze, activeResultOf, activeXOf, degreeAvailability, predictAt, DEGREES, readInputs, canCenter, fitsWith } from '../domain/analyze.js';
+import { canStandardize } from '../domain/residuals.js';
 import { refKey } from '../domain/columns.js';
-import { anovaTable, coefficientTable, centeringPoints } from '../domain/tables.js';
+import { anovaTable, coefficientTable, centeringPoints, ERROR_NAMES } from '../domain/tables.js';
 import { plannerExperiments, buildRecord } from '../domain/record.js';
 import { experimentOptions, importArgsOf, pendingPresetFields } from '../domain/design-preset.js';
 import { UiState } from './state.js';
-import { kpisOf, tabsOf, anovaView, coefView, designNoticeLines, splitPlotLines, centeringLines, predictLine, fmt, scaleNoteKey, effectsLines, effectGroupLines,
+import { kpisOf, tabsOf, anovaView, coefView, designNoticeLines, splitPlotLines, centeringLines, hierarchyLines, predictLine, fmt, scaleNoteKey, effectsLines, effectGroupLines,
 } from './present.js';
 import {
   scatterConfig, bandsUnavailable, residualsConfig, orderConfig, qqConfig, histogramConfig,
@@ -142,6 +143,7 @@ export default createModule({
         const failText = this.t('saveFailed');
         const inputs = {
           colRefs: plain(model.colRefs), yRef: plain(model.yRef),
+          wholePlotRef: plain(model.wholePlotRef), blockRef: plain(model.blockRef), includeTotals: model.includeTotals,
           activeImportSource: plain(model.activeImportSource), modelRecord: plain(model.modelRecord),
         };
         // Die Spalten jetzt, zum Ergebnis `r`: ändert sich das Blatt, während
@@ -281,13 +283,13 @@ export default createModule({
       get fit() { return activeResultOf(this.analysis, this.model.activeXKey); },
       /** Es gibt ein gezeigtes Ergebnis. */
       get hasFit() { return this.fit != null; },
-      /** Why the shown result has no bands (`multiX`, `categorical`, `saturated`), else `null`. */
+      /** Why the shown result has no bands (`multiX`, `categorical`, `saturated`, `splitPlot`), else `null`. */
       get bandsReason() { return bandsUnavailable(this.fit); },
       /** The band checkboxes have no effect on the shown plot. */
       get bandsDisabled() { return this.bandsReason !== null; },
       /** Hover text of the disabled band checkboxes; empty when they work. */
       get bandsTitle() {
-        const key = { multiX: 'bandsUnavailableMultiX', categorical: 'bandsUnavailableCategorical', saturated: 'bandsUnavailableSaturated' }[/** @type {string} */ (this.bandsReason)];
+        const key = { multiX: 'bandsUnavailableMultiX', categorical: 'bandsUnavailableCategorical', saturated: 'bandsUnavailableSaturated', splitPlot: this.fit?.splitPlot?.blocks ? 'bandsUnavailableBlocks' : 'bandsUnavailableSplitPlot' }[/** @type {string} */ (this.bandsReason)];
         return key ? this.t(key) : '';
       },
       /** Note that the statistics are on the ln scale; empty when not transformed. */
@@ -297,6 +299,8 @@ export default createModule({
       },
       /** Die Form ist ein Polynom. */
       get isPolynomial() { return this.model.regType === 'polynomial'; },
+      /** The user can choose the reference point of the tests. */
+      get canCenter() { return canCenter(this.model); },
       /** Die Prädiktoren der Prognose (Ableitung, ohne Fehlerobjekt). */
       get predictorList() { return Array.isArray(this.predictors) ? this.predictors : []; },
 
@@ -306,7 +310,9 @@ export default createModule({
       /** Die X schließen sich im Y-Wähler aus. */
       get yExclude() { return this.model.colRefs.map((r) => plain(r)); },
       /** The chosen X and Y cannot be the whole plot column. */
-      get wholePlotExclude() { return [...this.model.colRefs, this.model.yRef].filter(Boolean).map((r) => plain(r)); },
+      get wholePlotExclude() { return [...this.model.colRefs, this.model.yRef, this.model.blockRef].filter(Boolean).map((r) => plain(r)); },
+      /** Columns that cannot be the blocks. */
+      get blockExclude() { return [...this.model.colRefs, this.model.yRef, this.model.wholePlotRef].filter(Boolean).map((r) => plain(r)); },
       /** Hinweis zur Spaltenwahl. */
       get selectedInfoText() {
         const n = this.model.colRefs.length;
@@ -321,9 +327,18 @@ export default createModule({
       /** Die Versuche, die die Übernahme anbietet. */
       get importOptions() { return Array.isArray(this.experimentImports) ? this.experimentImports : []; },
       /** Der Block „Aus Versuchsplan importieren“ steht da. */
-      get showImport() { return this.importOptions.length > 0 || this.importMissing === true; },
+      get showImport() { return this.importOptions.length > 0 || this.hasImportSource; },
       /** Die Auswahl hat Optionen. */
       get hasImportOptions() { return this.importOptions.length > 0; },
+      /** The model is taken over from a planner. */
+      get hasImportSource() { return this.model.activeImportSource != null; },
+      /** Where the model comes from; without the name while the planner is not loaded. */
+      get importSourceText() {
+        const s = this.model.activeImportSource;
+        const option = s && this.importOptions.find(({ args: { source } }) => (
+          source.experimentId === s.experimentId && source.sourceColumn === s.sourceColumn && source.transform === s.transform));
+        return option ? this.t('importSource', { source: option.label }) : this.t('importSourceUnnamed');
+      },
       /** Die übernommene Quelle fehlt. */
       get showImportMissing() { return this.importMissing === true; },
       /**
@@ -362,6 +377,11 @@ export default createModule({
       computed: {
         /** Welche Grade die Daten tragen. */
         degrees() { return degreeAvailability(this.model, ctx.source); },
+        /** The model lacks lower-order terms and can be fitted with them. */
+        canCompleteTerms() {
+          const missing = this.fit?.missingLowerTerms ?? [];
+          return missing.length > 0 && fitsWith(this.model, ctx.source, missing);
+        },
       },
       /**
        * Ein Grad ist gesperrt.
@@ -548,14 +568,16 @@ export default createModule({
       get scatterChart() {
         return this.fit ? scatterConfig(this.fit, { showCI: this.model.showCI, showPI: this.model.showPI, t: this.t, lang: lang() }) : { series: [] };
       },
+      /** Tabs with residuals, where the user can standardize them. */
+      get showResidualType() { return ['residuals', 'order', 'qq', 'histogram'].some((id) => this.isTab(id)) && canStandardize(this.fit); },
       /** Reiter „Residuen“. */
-      get residualsChart() { return this.fit ? residualsConfig(this.fit, this.t) : { series: [] }; },
+      get residualsChart() { return this.fit ? residualsConfig(this.fit, this.t, this.model.residualType) : { series: [] }; },
       /** Reiter „Reihenfolge“. */
-      get orderChart() { return this.fit ? orderConfig(this.fit, this.t) : { series: [] }; },
+      get orderChart() { return this.fit ? orderConfig(this.fit, this.t, this.model.residualType) : { series: [] }; },
       /** Reiter „Q-Q-Plot“. */
-      get qqChart() { return this.fit ? qqConfig(this.fit, this.t) : { series: [] }; },
+      get qqChart() { return this.fit ? qqConfig(this.fit, this.t, this.model.residualType) : { series: [] }; },
       /** Reiter „Histogramm“. */
-      get histogramChart() { return this.fit ? histogramConfig(this.fit, this.t) : { data: [] }; },
+      get histogramChart() { return this.fit ? histogramConfig(this.fit, this.t, this.model.residualType) : { data: [] }; },
       /** Die Einträge des SS-Kreises. */
       get ssEntries() { return this.fit ? ssItemsOf(this.fit, this.t) : []; },
       /** Die Legende des SS-Kreises mit Kästchen. */
@@ -592,7 +614,7 @@ export default createModule({
           const pareto = effectsParetoConfig(g, this.fit, this.t, lang());
           const normal = effectsNormalConfig(g, this.fit, this.t);
           return [g.error, {
-            heading: g.error === 'residual' ? '' : this.t(g.error === 'wholePlot' ? 'sourceWholePlotError' : 'sourceSubplotError'),
+            heading: g.error === 'mixed' || (g.error === 'residual' && groups.length === 1) ? '' : this.t(ERROR_NAMES[g.error]),
             lines: effectGroupLines(g, this.model.alpha, this.t, lang()),
             hasPareto: pareto !== null, pareto: pareto ?? { categories: [], groups: [] },
             hasNormal: normal !== null, normal: normal ?? { series: [] },
@@ -651,6 +673,12 @@ export default createModule({
       get splitPlotNotes() { return splitPlotLines(this.fit, this.t); },
       /** There are notices of a split-plot model. */
       get hasSplitPlotNotes() { return this.splitPlotNotes.length > 0; },
+      /** Lower-order terms the model lacks, where no other notice names them. */
+      get hierarchyNotes() { return hierarchyLines(this.fit, this.t); },
+      /** There is something to say or to do about missing lower-order terms. */
+      get hasHierarchyNotice() { return this.hierarchyNotes.length > 0 || this.canCompleteTerms; },
+      /** Take in the lower-order terms the model lacks. */
+      completeTerms() { this.model.includeTerms({ terms: [...this.fit.missingLowerTerms] }); },
       /** Notice on the units of the tests of a planned design. */
       get centeringNotes() { return centeringLines(this.fit, this.t); },
       /** There is a notice on the units. */

@@ -107,6 +107,59 @@ suite('Scatter type — filled areas', () => {
     assertDeepEqual(keys(fill({ label: 'Gewinn', series: 'X' })), []);
   });
 
+  test('hatching lies over the colour, on the same polygons, in the opaque colour', () => {
+    draw({ fills: [fill({ pattern: '/' })] }, (chart, els) => {
+      const hatch = [...chart._svg.querySelectorAll('.chart-fill-pattern')];
+      assertEqual(hatch.length, els.length);
+      assertEqual(els[0].getAttribute('fill'), RED);
+      hatch.forEach((h, i) => assertEqual(h.getAttribute('points'), els[i].getAttribute('points')));
+      assertEqual(new Set(hatch.map((h) => h.getAttribute('fill'))).size, 1, 'both sides share the pattern');
+      const id = /^url\(#(.+)\)$/.exec(hatch[0].getAttribute('fill'))[1];
+      const defined = chart._svg.querySelectorAll(`defs pattern[id="${id}"]`);
+      assertEqual(defined.length, 1);
+      assertEqual(defined[0].querySelector('line').getAttribute('stroke').replace(/\s/g, ''), 'rgba(200,0,0,1.00)');
+    });
+  });
+
+  test('without a pattern nothing is added', () => {
+    draw({ fills: [fill()] }, (chart) => {
+      assertEqual(chart._svg.querySelectorAll('.chart-fill-pattern, defs pattern').length, 0);
+    });
+  });
+
+  test('above/below: each part has its own hatching', () => {
+    const at = (extra) => draw({ fills: [fill({ zone: 'split', colorBelow: BLUE, ...extra })] },
+      (c) => [...c._svg.querySelectorAll('.chart-fill-pattern')].map((e) => [e.dataset.zone, c._svg.querySelector(`[id="${e.getAttribute('fill').slice(5, -1)}"] > *`).getAttribute('stroke')]));
+    const color = (list, zone) => [...new Set(list.filter(([z]) => z === zone).map(([, s]) => s.replace(/\s/g, '')))];
+    const both = at({ pattern: '/', patternBelow: 'x' });
+    assertDeepEqual(color(both, 'above'), ['rgba(200,0,0,1.00)']);
+    assertDeepEqual(color(both, 'below'), ['rgba(0,0,200,1.00)']);
+    assertDeepEqual([...new Set(at({ patternBelow: 'x' }).map(([z]) => z))], ['below']);
+    assertDeepEqual([...new Set(at({ pattern: '-' }).map(([z]) => z))], ['above']);
+  });
+
+  test('a hex colour hatches in that colour', () => {
+    draw({ fills: [fill({ color: '#27ae60', pattern: '-' })] }, (c) => {
+      assertEqual(c._svg.querySelector('defs pattern line').getAttribute('stroke'), '#27ae60');
+    });
+  });
+
+  test('two charts and two areas never share a pattern id', () => {
+    const ids = () => draw({ fills: [fill({ pattern: '/' }), fill({ series: 'B', pattern: 'x' })] },
+      (c) => [...c._svg.querySelectorAll('defs pattern')].map((p) => p.id));
+    const all = [...ids(), ...ids()];
+    assertEqual(all.length, 4);
+    assertEqual(new Set(all).size, 4);
+  });
+
+  test('the legend entry of a named area shows its hatching', () => {
+    draw({ fills: [fill({ label: 'Gewinn', pattern: '/' }), fill({ label: 'Verlust' })] }, (c) => {
+      const swatches = [...c._svg.querySelectorAll('[data-legend-pattern]')];
+      assertEqual(swatches.length, 1);
+      assertTrue(!!c._svg.querySelector(`[id="${swatches[0].getAttribute('fill').slice(5, -1)}"]`));
+    });
+  });
+
   test('the legend is wide enough for the name of an area', () => {
     const label = 'Ein sehr langer Name einer eingefärbten Fläche';
     draw({ fills: [fill({ label })] }, (c) => assertTrue(c._getAllLegendLabels().includes(label)));

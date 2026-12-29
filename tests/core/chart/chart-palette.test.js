@@ -212,3 +212,49 @@ suite('Chart colour sequence (--color-chart-*) in the pie', () => {
     }
   }
 });
+
+suite('Pie chart: label colour with the higher contrast', () => {
+  const DARK = [26, 26, 46]; // #1a1a2e
+  const WHITE = [255, 255, 255];
+  const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  /** Label colour on a slice of `color`. */
+  const labelOn = (color, config = {}) => withChart(PieChart, { slices: [{ name: 'a', value: 1, color }], showLegend: false, ...config },
+    (chart) => chart._svg.querySelector('text').getAttribute('fill'));
+  const hoverOf = (color) => withChart(PieChart, { slices: [{ name: 'a', value: 1, color }], showLegend: false }, (chart) => {
+    chart._hoveredSlice = 0;
+    chart.render();
+    return rgb(chart._svg.querySelector('path[data-slice]').getAttribute('fill'));
+  });
+
+  test('every palette colour gets the better of the two candidates, in both themes', () => {
+    for (const theme of /** @type {const} */ (['light', 'dark'])) {
+      inTheme(theme, () => {
+        for (const color of [...PALETTE, ...CHART_COLORS]) {
+          const best = Math.max(contrast(rgb(color), DARK), contrast(rgb(color), WHITE));
+          assertEqual(contrast(rgb(color), hexRgb(labelOn(color))), best, `${theme} ${color}`);
+        }
+      });
+    }
+  });
+
+  test('a medium colour below the old brightness threshold gets the dark label', () => {
+    // --color-chart-5 had white at 3.16:1.
+    assertEqual(labelOn('var(--color-chart-5)'), '#1a1a2e');
+    assertEqual(labelOn('rgb(0, 0, 128)'), '#ffffff');
+  });
+
+  test('hex and named colours are read like rgb(), for label and hover', () => {
+    for (const [name, value] of [['#ffff00', 'rgb(255, 255, 0)'], ['#ff0', 'rgb(255, 255, 0)'], ['navy', 'rgb(0, 0, 128)'], ['gold', 'rgb(255, 215, 0)']]) {
+      assertEqual(labelOn(name), labelOn(value), name);
+      assertDeepEqual(hoverOf(name), hoverOf(value), name);
+    }
+    assertEqual(labelOn('gold'), '#1a1a2e');
+    assertDeepEqual(hoverOf('#ff0'), [224, 224, 0]);
+  });
+
+  test('a translucent slice is judged as it is seen on the background', () => {
+    inTheme('light', () => assertEqual(labelOn('rgba(0, 0, 128, 0.15)'), '#1a1a2e'));
+    inTheme('dark', () => assertEqual(labelOn('rgba(255, 255, 0, 0.1)'), '#ffffff'));
+    assertEqual(labelOn('rgba(0, 0, 128, 0.15)', { bgColor: '#000000' }), '#ffffff');
+  });
+});

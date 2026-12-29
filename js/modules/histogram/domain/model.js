@@ -12,20 +12,23 @@ import { computeSeriesStats } from '../../../core/stats-panel.js';
 import histogramChart from '../../../widgets/histogram-chart/schema.js';
 import { applyEdits } from '../../../core/chart-edits.js';
 import { buildSeries } from './analyze.js';
-import { sourceColumns } from '../../../core/source-columns.js';
-import { from0, rowIdsOptional } from './migrations.js';
+import { rowReader } from '../../../core/value-groups.js';
+import { totalRowCount } from '../../../core/include-totals.js';
+import { from0, rowIdsOptional, from2_1 } from './migrations.js';
 
 /** @type {readonly ('auto'|'manual')[]} */
 export const BIN_MODES = Object.freeze(['auto', 'manual']);
 
 export const State = defineModel({
-  version: '2.1',
-  migrations: { '0→2.0': from0, '2.0→2.1': rowIdsOptional },
+  version: '2.2',
+  migrations: { '0→2.0': from0, '2.0→2.1': rowIdsOptional, '2.1→2.2': from2_1 },
   fields: {
     datasets: datasets({
       valueRef: columnRef({ types: ['numeric'], minCount: 1, required: true }),
       groupRef: columnRef({ group: true }),
     }, { multi: true, colors: CHART_COLORS_RGBA }),
+    /** Total rows of a linked table count as well; off for a new chart, on for one stored before the field existed. */
+    includeTotals: boolean({ default: false }),
     binMode: oneOf(['auto', 'manual'], { default: 'auto' }),
     binWidth: number({ exclusiveMin: 0, nullable: true }),
     confLevel: number({ exclusiveMin: 0, exclusiveMax: 100, step: 0.1, default: 95 }),
@@ -43,6 +46,15 @@ export const State = defineModel({
   },
   derived: {
     /**
+     * How many total rows of linked tables the drawn columns hold; the chart
+     * leaves them out unless `includeTotals` is set.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src
+     * @this {import('./model.types.js').StateModel}
+     * @returns {number}
+     */
+    totalRows(src) { return totalRowCount(src, this.datasets.filter((d) => d.valueRef).flatMap((d) => [d.valueRef, d.groupRef])); },
+    /**
      * Kennzahlen je sichtbarer Reihe (Konfidenzniveau in Prozent). Gerechnet
      * auf den Reihen nach den Editor-Einstellungen: im Editor ausgeblendete
      * Reihen fehlen. Leer, solange es keine Reihen gibt.
@@ -52,7 +64,7 @@ export const State = defineModel({
      * @returns {{ name: string, color: string, stats: Record<string, number>|null, ci: Record<string, number[]> }[]}
      */
     stats(src) {
-      const { series } = buildSeries(this, sourceColumns(src));
+      const { series } = buildSeries(this, rowReader(this, src));
       const shown = applyEdits({ series }, this.histogramChart ?? {}, histogramChart.editable, new Set()).series;
       return computeSeriesStats(
         shown.map((/** @type {any} */ r) => ({ name: r.name, values: r.values, color: r.fillColor, visible: r.visible })),
@@ -68,7 +80,7 @@ export const State = defineModel({
      * @returns {string[]}
      */
     omitted(src) {
-      const { omitted, noLevels } = buildSeries(this, sourceColumns(src));
+      const { omitted, noLevels } = buildSeries(this, rowReader(this, src));
       return [...omitted, ...noLevels];
     },
   },

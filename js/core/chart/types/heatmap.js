@@ -25,7 +25,7 @@
 
 import ChartBase, { X_TICKS_BOTTOM } from '../chart-base.js';
 import { h } from '../../dom.js';
-import { svgEl, svgText, resolveColor, formatNum } from '../chart-core.js';
+import { svgEl, svgText, formatNum } from '../chart-core.js';
 import { edSection, edCheckboxRow, edRangeRow, edInlineNum, edSelectRow, edCaption } from '../chart-editor.js';
 import { getColor, rgbLuminance } from '../color-schemes.js';
 
@@ -143,7 +143,7 @@ export default class HeatmapChart extends ChartBase {
     const hasRange = Number.isFinite(minV) && Number.isFinite(maxV);
     const span = hasRange ? (maxV - minV) : 0;
 
-    const missing = resolveColor('var(--color-bg-secondary)');
+    const missing = this._color('var(--color-bg-secondary)');
     const scheme = this.config.colorScheme || 'viridis';
 
     this._cellRects = [];

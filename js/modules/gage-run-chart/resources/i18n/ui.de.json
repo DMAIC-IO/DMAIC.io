@@ -15,6 +15,7 @@
   "partsPerRow": "Prüfeinheiten je Zeile",
   "connectWithin": "Wiederholmessungen verbinden",
   "showOperatorMean": "Prüfer-Mittelwert je Prüfeinheit",
+  "logY": "Logarithmische Y-Achse (log₁₀)",
   "gageInfo_name": "Messgerätename:",
   "gageInfo_date": "Untersuchungsdatum:",
   "gageInfo_reporter": "Berichtersteller:",
@@ -30,6 +31,8 @@
   "statGrandMean": "Mittelwert {v}",
   "statSpan": "Spanne {min} – {max}",
   "warn_unbalanced": "Unbalancierter Versuchsplan — nicht jede Kombination aus Prüfeinheit und Prüfer ist gleich oft besetzt.",
+  "warn_logSkipped": "{count} Messwert(e) ≤ 0 fehlen auf der logarithmischen Achse; Mittelwerte und Ergebnis enthalten sie.",
+  "warn_logNoPositive": "Kein Messwert über 0: Die Y-Achse bleibt linear.",
   "warnDroppedRows": "{count} Zeile(n) übersprungen: leere Prüfeinheit oder nicht-numerischer Messwert.",
   "errNoData": "Keine verwertbaren Messwerte in den gewählten Spalten."
 }

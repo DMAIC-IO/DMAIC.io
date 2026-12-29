@@ -44,9 +44,10 @@
  *   // Limit to one sheet: filter: (c) => c.sheetId === ref.sheetId
  */
 
-import { resolveColumnRef, getColumnRawValues, refToKey, discoverColumns, worksheetsReadable } from '../core/worksheet-columns.js';
+import { createSource, worksheetsReadable } from '../core/source-reader.js';
+import { listColumns, readColumn, refToKey } from '../core/source-columns.js';
 
-export { refToKey, discoverColumns } from '../core/worksheet-columns.js';
+export { refToKey };
 
 // ── Pure utility functions (exported for use without widget) ──────────
 
@@ -98,13 +99,36 @@ export function groupColumnsBySheet(cols) {
 export { uniqueSheetName, buildInitialWorksheetState } from '../core/worksheet-sheets.js';
 
 /**
- * Read raw values from a column reference.
+ * The column a reference points to; `null` without a reference or when the
+ * worksheet, sheet or column cannot be read.
+ * @param {Object|null} stateManager
+ * @param {{ instanceId: string, sheetId: string, columnId: string }|null} ref
+ */
+function columnOf(stateManager, ref) {
+  return ref && stateManager ? readColumn(createSource(stateManager), ref) : null;
+}
+
+/**
+ * Alle Arbeitsblattspalten des Projekts, die zum Filter passen.
+ * Liest über den registrierten Leser, nur Köpfe (`valueCount`), keine Werte.
+ * @param {{ get: (path: string) => any }} stateManager
+ * @param {{ types?: string[]|Set<string>, minCount?: number, maxCount?: number }} [filter]
+ * @returns {{ instanceId: string, sheetId: string, sheetName: string, columnId: string,
+ *   columnName: string, shortName: string, type: string, valueCount: number }[]}
+ */
+export function discoverColumns(stateManager, filter) {
+  return listColumns(createSource(stateManager), filter);
+}
+
+/**
+ * Read raw values from a column reference (`rowCount` entries, missing cells
+ * `null`); empty only if the reference is unresolved.
  * @param {Object} stateManager
  * @param {{ instanceId: string, sheetId: string, columnId: string }} ref
  * @returns {any[]}
  */
 export function getColumnValues(stateManager, ref) {
-  return getColumnRawValues(stateManager, ref);
+  return columnOf(stateManager, ref)?.values ?? [];
 }
 
 /**
@@ -114,7 +138,7 @@ export function getColumnValues(stateManager, ref) {
  * @returns {string}
  */
 export function getColumnName(stateManager, ref) {
-  const col = resolveColumnRef(stateManager, ref);
+  const col = columnOf(stateManager, ref);
   return col ? (col.name || col.shortName || '?') : '?';
 }
 
@@ -363,7 +387,7 @@ export class ColumnPicker {
     const keys = this._unofferedKeys(cols);
     if (keys.length === 0 || !worksheetsReadable(this._ctx.stateManager)) return [];
     return keys.filter((k) => !this._isRuledOut(k)).map((key) => {
-      const col = resolveColumnRef(this._ctx.stateManager, keyToRef(key));
+      const col = columnOf(this._ctx.stateManager, keyToRef(key));
       return { key, label: col ? this._t('unsuitable', { name: col.name || col.shortName || '?' }) : this._t('missing') };
     });
   }

@@ -1,0 +1,454 @@
+{
+  "algorithm_id": "survey-comparison",
+  "generated_with": {
+    "python": "3",
+    "libraries": "scipy 1.18.0, statsmodels 0.14.6"
+  },
+  "generator_script": "tools/fixture-generator/generate_survey_comparison.py",
+  "test_cases": [
+    {
+      "id": "tables-single-2x2",
+      "kind": "tables",
+      "evidence": {
+        "kind": "scipy",
+        "source": "scipy.stats.fisher_exact, scipy.stats.chi2_contingency(correction=False), statsmodels multipletests(method='holm'); scipy 1.18.0, statsmodels 0.14.6",
+        "retrieved_at": "2026-12-24"
+      },
+      "inputs": {
+        "tables": [
+          [
+            [
+              9,
+              3
+            ],
+            [
+              2,
+              10
+            ]
+          ]
+        ]
+      },
+      "expected": [
+        {
+          "method": "fisher",
+          "pRaw": 0.012278137799742319,
+          "pValue": 0.012278137799742319
+        }
+      ]
+    },
+    {
+      "id": "tables-single-3x3",
+      "kind": "tables",
+      "evidence": {
+        "kind": "scipy",
+        "source": "scipy.stats.fisher_exact, scipy.stats.chi2_contingency(correction=False), statsmodels multipletests(method='holm'); scipy 1.18.0, statsmodels 0.14.6",
+        "retrieved_at": "2026-12-24"
+      },
+      "inputs": {
+        "tables": [
+          [
+            [
+              12,
+              5,
+              3
+            ],
+            [
+              6,
+              9,
+              7
+            ],
+            [
+              4,
+              6,
+              14
+            ]
+          ]
+        ]
+      },
+      "expected": [
+        {
+          "method": "chi-square",
+          "pRaw": 0.008859791549927476,
+          "statistic": 13.554924242424242,
+          "df": 4,
+          "pValue": 0.008859791549927476
+        }
+      ]
+    },
+    {
+      "id": "tables-multi-2-groups",
+      "kind": "tables",
+      "evidence": {
+        "kind": "scipy",
+        "source": "scipy.stats.fisher_exact, scipy.stats.chi2_contingency(correction=False), statsmodels multipletests(method='holm'); scipy 1.18.0, statsmodels 0.14.6",
+        "retrieved_at": "2026-12-24"
+      },
+      "inputs": {
+        "tables": [
+          [
+            [
+              9,
+              3
+            ],
+            [
+              2,
+              10
+            ]
+          ],
+          [
+            [
+              6,
+              6
+            ],
+            [
+              5,
+              7
+            ]
+          ],
+          [
+            [
+              11,
+              1
+            ],
+            [
+              4,
+              8
+            ]
+          ]
+        ]
+      },
+      "expected": [
+        {
+          "method": "fisher",
+          "pRaw": 0.012278137799742319,
+          "pValue": 0.028267599946156956
+        },
+        {
+          "method": "fisher",
+          "pRaw": 1.0,
+          "pValue": 1.0
+        },
+        {
+          "method": "fisher",
+          "pRaw": 0.009422533315385652,
+          "pValue": 0.028267599946156956
+        }
+      ]
+    },
+    {
+      "id": "tables-multi-3-groups",
+      "kind": "tables",
+      "evidence": {
+        "kind": "scipy",
+        "source": "scipy.stats.fisher_exact, scipy.stats.chi2_contingency(correction=False), statsmodels multipletests(method='holm'); scipy 1.18.0, statsmodels 0.14.6",
+        "retrieved_at": "2026-12-24"
+      },
+      "inputs": {
+        "tables": [
+          [
+            [
+              14,
+              6
+            ],
+            [
+              7,
+              15
+            ],
+            [
+              10,
+              14
+            ]
+          ],
+          [
+            [
+              5,
+              15
+            ],
+            [
+              8,
+              14
+            ],
+            [
+              17,
+              7
+            ]
+          ]
+        ]
+      },
+      "expected": [
+        {
+          "method": "chi-square",
+          "pRaw": 0.03767684073433323,
+          "statistic": 6.557419354838709,
+          "df": 2,
+          "pValue": 0.03767684073433323
+        },
+        {
+          "method": "chi-square",
+          "pRaw": 0.005675890692114177,
+          "statistic": 10.343055555555559,
+          "df": 2,
+          "pValue": 0.011351781384228354
+        }
+      ]
+    },
+    {
+      "id": "ratings-2-groups",
+      "kind": "ratings",
+      "evidence": {
+        "kind": "scipy",
+        "source": "scipy.stats.kruskal, statsmodels multipletests(method='holm'); scipy 1.18.0, statsmodels 0.14.6",
+        "retrieved_at": "2026-12-24"
+      },
+      "inputs": {
+        "rows": [
+          [
+            [
+              1,
+              2,
+              4,
+              3,
+              1
+            ],
+            [
+              0,
+              1,
+              1,
+              5,
+              6
+            ]
+          ],
+          [
+            [
+              2,
+              3,
+              3,
+              2,
+              1
+            ],
+            [
+              2,
+              2,
+              4,
+              3,
+              2
+            ]
+          ],
+          [
+            [
+              4,
+              3,
+              2,
+              1,
+              1
+            ],
+            [
+              0,
+              1,
+              3,
+              4,
+              5
+            ]
+          ]
+        ]
+      },
+      "expected": [
+        {
+          "method": "kruskal-wallis",
+          "pRaw": 0.013705052757406647,
+          "statistic": 6.075744480238871,
+          "df": 1,
+          "pValue": 0.027410105514813293
+        },
+        {
+          "method": "kruskal-wallis",
+          "pRaw": 0.49473443347753,
+          "statistic": 0.46621323881597354,
+          "df": 1,
+          "pValue": 0.49473443347753
+        },
+        {
+          "method": "kruskal-wallis",
+          "pRaw": 0.004107115163420759,
+          "statistic": 8.235840350126065,
+          "df": 1,
+          "pValue": 0.012321345490262278
+        }
+      ]
+    },
+    {
+      "id": "ratings-3-groups",
+      "kind": "ratings",
+      "evidence": {
+        "kind": "scipy",
+        "source": "scipy.stats.kruskal, statsmodels multipletests(method='holm'); scipy 1.18.0, statsmodels 0.14.6",
+        "retrieved_at": "2026-12-24"
+      },
+      "inputs": {
+        "rows": [
+          [
+            [
+              1,
+              2,
+              4,
+              3,
+              1
+            ],
+            [
+              0,
+              1,
+              1,
+              5,
+              6
+            ],
+            [
+              5,
+              4,
+              2,
+              1,
+              0
+            ]
+          ]
+        ]
+      },
+      "expected": [
+        {
+          "method": "kruskal-wallis",
+          "pRaw": 0.00016643643696359893,
+          "statistic": 17.401794162822103,
+          "df": 2,
+          "pValue": 0.00016643643696359893
+        }
+      ]
+    },
+    {
+      "id": "share-0-of-6",
+      "kind": "share",
+      "evidence": {
+        "kind": "scipy",
+        "source": "scipy.stats.binomtest(...).proportion_ci(method='exact'); scipy 1.18.0, statsmodels 0.14.6",
+        "retrieved_at": "2026-12-24"
+      },
+      "inputs": {
+        "count": 0,
+        "n": 6
+      },
+      "expected": [
+        0.0,
+        0.4592581264399005
+      ]
+    },
+    {
+      "id": "share-1-of-6",
+      "kind": "share",
+      "evidence": {
+        "kind": "scipy",
+        "source": "scipy.stats.binomtest(...).proportion_ci(method='exact'); scipy 1.18.0, statsmodels 0.14.6",
+        "retrieved_at": "2026-12-24"
+      },
+      "inputs": {
+        "count": 1,
+        "n": 6
+      },
+      "expected": [
+        0.004210744514489473,
+        0.6412345789976748
+      ]
+    },
+    {
+      "id": "share-7-of-12",
+      "kind": "share",
+      "evidence": {
+        "kind": "scipy",
+        "source": "scipy.stats.binomtest(...).proportion_ci(method='exact'); scipy 1.18.0, statsmodels 0.14.6",
+        "retrieved_at": "2026-12-24"
+      },
+      "inputs": {
+        "count": 7,
+        "n": 12
+      },
+      "expected": [
+        0.2766696856821058,
+        0.8483477701915698
+      ]
+    },
+    {
+      "id": "share-12-of-12",
+      "kind": "share",
+      "evidence": {
+        "kind": "scipy",
+        "source": "scipy.stats.binomtest(...).proportion_ci(method='exact'); scipy 1.18.0, statsmodels 0.14.6",
+        "retrieved_at": "2026-12-24"
+      },
+      "inputs": {
+        "count": 12,
+        "n": 12
+      },
+      "expected": [
+        0.7353515306029488,
+        1.0
+      ]
+    },
+    {
+      "id": "share-130-of-400",
+      "kind": "share",
+      "evidence": {
+        "kind": "scipy",
+        "source": "scipy.stats.binomtest(...).proportion_ci(method='exact'); scipy 1.18.0, statsmodels 0.14.6",
+        "retrieved_at": "2026-12-24"
+      },
+      "inputs": {
+        "count": 130,
+        "n": 400
+      },
+      "expected": [
+        0.27929394929717405,
+        0.3733191421695883
+      ]
+    },
+    {
+      "id": "mean-1-2-4-3-1",
+      "kind": "mean",
+      "evidence": {
+        "kind": "scipy",
+        "source": "scipy.stats.t.interval, scipy.stats.sem; scipy 1.18.0, statsmodels 0.14.6",
+        "retrieved_at": "2026-12-24"
+      },
+      "inputs": {
+        "dist": [
+          1,
+          2,
+          4,
+          3,
+          1
+        ]
+      },
+      "expected": [
+        2.3276117691986182,
+        3.8542064126195634
+      ]
+    },
+    {
+      "id": "mean-3-5-8-14-10",
+      "kind": "mean",
+      "evidence": {
+        "kind": "scipy",
+        "source": "scipy.stats.t.interval, scipy.stats.sem; scipy 1.18.0, statsmodels 0.14.6",
+        "retrieved_at": "2026-12-24"
+      },
+      "inputs": {
+        "dist": [
+          3,
+          5,
+          8,
+          14,
+          10
+        ]
+      },
+      "expected": [
+        3.1857423084365797,
+        3.9642576915634207
+      ]
+    }
+  ]
+}

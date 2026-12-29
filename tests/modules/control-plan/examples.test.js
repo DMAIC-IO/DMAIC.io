@@ -47,7 +47,17 @@ suite('control-plan: example', () => {
     assertEqual(m.rows[0].chartInstanceId, 'chart-1');
     assertEqual(m.rows[1].chartInstanceId, null);
     assertTrue(m.rows[0].steps.length >= 3, 'reaction steps');
+    const check = m.rows[0].steps.find((s) => s.kind === 'check');
+    assertTrue(check && m.rows[0].steps.some((s) => s.id === check.noTo), 'a check that branches to a step');
     assertEqual(raw.plan.rows[0].chartInstanceId, CHART_PLACEHOLDER, 'payload unchanged');
+  });
+
+  test('both examples store the plan in the current schema version', async () => {
+    for (const id of ['control-plan-imr-shift', 'control-plan-pizza-lieferzeit']) {
+      const raw = await fetchJson(`${BASE}projects/${id}.json`);
+      assertEqual(raw.plan._schema?.version, State.schema.version, id);
+      State.fromJSON(plain(examplePlanState(raw, 'chart-1')));
+    }
   });
 
   test('chart part: control-chart-imr-shift on the provisioned worksheet', async () => {

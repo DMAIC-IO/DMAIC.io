@@ -11,7 +11,8 @@
  * get two helper columns per response (mean, ln(variance), soft-locked)
  * whose formulas aggregate over the runs with the same std order. A
  * split-plot design gets its whole plot column instead: runs of one whole
- * plot are no independent replicates.
+ * plot are no independent replicates. Replicates that are blocks get none
+ * either: their variance would contain the differences between the blocks.
  */
 import { ROLE } from '../../../core/datagrid/datagrid-roles.js';
 import { actualRows } from './design.js';
@@ -82,7 +83,7 @@ const filled = (n, v) => new Array(n).fill(v);
  * existing worksheet (the first `sourceRowCount` rows), the rest stays empty.
  *
  * @param {{ actualMatrix: Array<Array<number|string>>, codedMatrix: number[][], runOrder: number[],
- *   stdOrder: number[], replicateIds?: number[], wholePlotIds?: number[], sourceRowCount?: number,
+ *   stdOrder: number[], replicateIds?: number[], wholePlotIds?: number[], blockIds?: number[], sourceRowCount?: number,
  *   sourceResponseSeeds?: Array<Array<number|null>> }} design a generated design
  * @param {Array<{ name: string, unit?: string, kind?: string, levels: string[] }>} factors
  * @param {Array<{ name: string, unit?: string }>} responses
@@ -93,7 +94,7 @@ const filled = (n, v) => new Array(n).fill(v);
  */
 export function designColumns(design, factors, responses, { names, managedRef }) {
   const nRuns = design.actualMatrix.length;
-  const hasReplicates = nRuns > 0 && !design.wholePlotIds && Array.isArray(design.replicateIds)
+  const hasReplicates = nRuns > 0 && !design.wholePlotIds && !design.blockIds && Array.isArray(design.replicateIds)
     && design.replicateIds.some((v) => v > 1);
   /** @type {(lock: 'hard'|'soft', reason: string) => ColumnMeta} */
   const lockMeta = (lock, reason) => (managedRef === null || managedRef === undefined
@@ -118,7 +119,7 @@ export function designColumns(design, factors, responses, { names, managedRef })
   orderColumn(names.runOrder, [...design.runOrder], 'run-order', ROLE.IDENTIFIER);
   // The std order also groups the replicates of the aggregate formulas.
   orderColumn(names.stdOrder, [...design.stdOrder], 'group-id', ROLE.IDENTIFIER);
-  orderColumn(names.block, filled(nRuns, 1), 'block-column', ROLE.CATEGORICAL);
+  orderColumn(names.block, design.blockIds ? [...design.blockIds] : filled(nRuns, 1), 'block-column', ROLE.CATEGORICAL);
   orderColumn(names.replicate, [...(design.replicateIds || filled(nRuns, 1))], 'replicate-id', ROLE.CATEGORICAL);
   if (design.wholePlotIds) {
     ids.wholePlot = columns.length;

@@ -5,6 +5,8 @@ export default {
   icon: 'module.triz-physical-contradiction',
   phase: 'improve',
   cycles: {
+    dmaic: { phase: 'improve' },
+    dmadv: { phase: 'design' },
     eightd: { phase: 'corrective' },
   },
   load: () => import('./viewmodel/viewmodel.js'),

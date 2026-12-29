@@ -11,6 +11,7 @@
  */
 import { createModule } from '../../../core/template-module.js';
 import { sourceColumns, columnName } from '../../../core/source-columns.js';
+import { pointLabels } from '../../../core/point-labels.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { inputValues, analyze } from '../domain/analyze.js';
@@ -76,7 +77,13 @@ export default createModule({
       /** Konfiguration des Verlaufsdiagramms; `null` ohne Ergebnis. */
       get plot() {
         if (!this.hasResult) return null;
-        return chartConfig(this.analysis, columnName(ctx.source, this.model.columnRef) ?? '?', this.t);
+        return chartConfig(this.analysis, columnName(ctx.source, this.model.columnRef) ?? '?', this.t,
+          pointLabels(ctx.source, this.model.columnRef, this.model.labelRef, ctx.i18n.getLanguage()));
+      },
+      /** Note that the label column gives no label; empty otherwise. */
+      get labelColumnNote() {
+        if (!this.model.labelRef || !this.hasResult) return '';
+        return pointLabels(ctx.source, this.model.columnRef, this.model.labelRef, ctx.i18n.getLanguage()) ? '' : this.t('labelColumnUnreadable');
       },
       /** Schlüssel der Editor-Einstellungen in den alten `chartEdits`. */
       get legacyEditKey() { return 'run-chart'; },

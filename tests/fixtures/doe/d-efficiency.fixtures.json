@@ -29,6 +29,7 @@
   "test_cases": [
     {
       "id": "deff_2k_full_2factors",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package AlgDesign 1.2.1.1, eval.design: dEfficiency, aEfficiency", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "2² full factorial — perfect orthogonal design, all efficiencies 100%",
       "reference": "Montgomery, Design and Analysis of Experiments, 10th Ed.",
@@ -63,6 +64,7 @@
     },
     {
       "id": "deff_2k_full_3factors",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package AlgDesign 1.2.1.1, eval.design: dEfficiency, aEfficiency", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "2³ full factorial — 8 runs, 7 model terms (I + 3 main + 3 two-way), orthogonal",
       "reference": "Montgomery, Design and Analysis of Experiments, 10th Ed.",
@@ -121,6 +123,7 @@
     },
     {
       "id": "deff_2k_full_4factors",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package AlgDesign 1.2.1.1, eval.design: dEfficiency, aEfficiency", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "2⁴ full factorial — 16 runs, 11 model terms, orthogonal",
       "reference": "Montgomery, Design and Analysis of Experiments, 10th Ed.",

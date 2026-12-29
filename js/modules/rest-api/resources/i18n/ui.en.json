@@ -26,6 +26,7 @@
   "copyFailed": "Could not copy to clipboard",
   "loading": "Sending request…",
   "noResponse": "No answer from the server.",
+  "noResponseStatus": "No answer",
   "errorNoUrl": "Please enter a URL.",
   "schedule": "Schedule",
   "scheduleEnabled": "Automatic polling",

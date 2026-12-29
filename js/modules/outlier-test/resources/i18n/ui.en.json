@@ -72,5 +72,8 @@
   "placeholderText": "Pick a numeric column — outlier tests are computed automatically.",
   "invariants": {
     "enabledNotEmpty": "At least one method must be enabled"
-  }
+  },
+  "includeTotals": "Include the total row",
+  "totalsIncluded": "The total row of the linked table counts here like a measured value. Without it the results change.",
+  "totalsLeftOut": "The total row of the linked table is not included."
 }

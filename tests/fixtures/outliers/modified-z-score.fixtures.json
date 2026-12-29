@@ -14,6 +14,7 @@
   "test_cases": [
     {
       "id": "modz_single_outlier",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.median_abs_deviation; scipy 1.18.0: median, mad", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "Single very large value 100 — robust statistics flag it (M ≈ 25.5 ≫ 3.5)",
       "reference": "Iglewicz & Hoaglin (1993), How to detect and handle outliers, ASQ Quality Press",
@@ -40,6 +41,7 @@
     },
     {
       "id": "modz_clean_uniform",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.median_abs_deviation; scipy 1.18.0: median, mad", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "Symmetric integer sequence — no flagged points",
       "reference": "Synthetic",
@@ -108,6 +110,7 @@
     },
     {
       "id": "modz_stress_n1000",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.median_abs_deviation; scipy 1.18.0: median, mad, outliers", "retrieved_at": "2026-12-24" },
       "tier": "stress",
       "description": "stress tier",
       "inputs": {

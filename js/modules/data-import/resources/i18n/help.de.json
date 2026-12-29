@@ -74,8 +74,13 @@
         },
         {
           "type": "definition",
+          "term": "Texte in Zahlenspalten",
+          "content": "Eine Spalte gilt ab 70 % passender Werte als Zahl, Währung, Prozent, Datum oder Uhrzeit. Texte, die nicht dazu passen, werden beim Senden leer (etwa „n/a“ oder „<0,5“) oder zu einem anderen Wert (etwa „007“ → 7). Über der Vorschau steht je Spalte, welche Texte das sind und wie viele Zellen es trifft. Mit „Als Text übernehmen“ bleibt jede Zelle, wie sie in der Datei steht."
+        },
+        {
+          "type": "definition",
           "term": "Datums- und Zeitspalten",
-          "content": "Datums-/Zeit-Spalten werden derzeit als Text importiert, nicht als echte Datums-Werte. Für Zeitreihenanalysen ggf. eine numerische Hilfsspalte ergänzen."
+          "content": "In CSV-, Excel-, ODS- und JSON-Dateien werden Datums- und Zeitspalten an ihren Werten erkannt. Aus Minitab-Projekten (.mpx) kommen sie nicht immer mit: In der Vorschau prüfen, ob alle Spalten da sind."
         },
         {
           "type": "definition",

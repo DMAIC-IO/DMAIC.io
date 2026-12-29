@@ -16,6 +16,7 @@
   "test_cases": [
     {
       "id": "mlff_2x2",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package base, expand.grid", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "2×2 full factorial = 4 runs",
       "inputs": {
@@ -45,6 +46,7 @@
     },
     {
       "id": "mlff_2x3",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package base, expand.grid", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "2×3 mixed-level = 6 runs",
       "inputs": {
@@ -82,6 +84,7 @@
     },
     {
       "id": "mlff_3x3",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package base, expand.grid", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "3×3 mixed-level = 9 runs",
       "inputs": {

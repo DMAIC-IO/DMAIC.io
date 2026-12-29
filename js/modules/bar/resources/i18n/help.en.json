@@ -29,6 +29,11 @@
           "content": "\"Grouped\" places subgroups side-by-side — good for direct comparison. \"Stacked\" piles them — good for seeing the per-category total while still showing the split. Only counts and sums can be stacked; means are always placed side by side."
         },
         {
+          "type": "definition",
+          "term": "Total row of a linked table",
+          "content": "If the columns come from a linked table with a total row, the total is missing in the chart and its figures: it is no entry of its own. A hint above the chart says so, and “Draw the total row” brings it back."
+        },
+        {
           "type": "paragraph",
           "content": "Bar charts are suited to comparing categories on a single metric — such as \"average cycle time per shift\" or \"frequency of defect types\". For a variant sorted by frequency with a cumulative line, use a Pareto chart. For continuous data with a binned axis, the histogram is the right tool."
         }

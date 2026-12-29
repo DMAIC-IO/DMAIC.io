@@ -15,7 +15,9 @@
  * Stufe 2 (App als eigener Harness) tauscht diesen Adapter NICHT aus: er
  * bleibt derselbe, nur der Aufrufer wird ein HTTP-Client statt `window`.
  */
+import { beginDetachedGroup, endDetachedGroup } from '../core/detached-history.js';
 import { createInstance, findInstancePhase } from '../core/router/instance-ops.js';
+import { sameState } from '../core/plain-state.js';
 
 // Zeitgrenze für laufende Abläufe, wie `MOUNT_TIMEOUT_MS` in `workspace.js`.
 const SETTLE_TASKS_TIMEOUT_MS = 20000;
@@ -27,6 +29,7 @@ const SETTLE_TASKS_TIMEOUT_MS = 20000;
  * @param {object} deps.eventBus
  * @param {object} deps.router
  * @param {object} deps.workspace
+ * @param {{ confirm: (options: object) => Promise<boolean> }} [deps.dialog]  without it `confirmDelete` answers no
  * @param {(message: string, type?: string, icon?: string|null, options?: object) => void} deps.notify
  * @param {{ t: (key: string, params?: object) => string }} deps.i18n
  * @param {(callback: () => void) => void} deps.nextTick  `Alpine.nextTick` — von
@@ -34,6 +37,7 @@ const SETTLE_TASKS_TIMEOUT_MS = 20000;
  *   geladen werden kann
  * @returns {{
  *   isCompleted: () => boolean,
+ *   confirmDelete: (message: string) => Promise<boolean>,
  *   getCurrentView: () => ({ instanceId: string, module: string, phase: string }|null),
  *   openInstance: (instanceId: string, options?: { activateFallback?: boolean }) => Promise<{ instanceId: string, module: string, phase: string }|null>,
  *   getViewmodel: (instanceId: string, isCurrentProject?: () => boolean, options?: { activateFallback?: boolean }) => Promise<object|null>,
@@ -41,7 +45,7 @@ const SETTLE_TASKS_TIMEOUT_MS = 20000;
  *   isDisplayed: (instanceId: string) => boolean,
  *   notifyBackgroundChange: (instanceIds: string[]) => void,
  *   addInstance: (moduleId: string, phase?: string, opts?: { callerPhase?: string|null,
- *     isCurrentProject?: () => boolean }) => Promise<{ instanceId: string, module: string, phase: string }|null>,
+ *     isCurrentProject?: () => boolean, silent?: boolean }) => Promise<{ instanceId: string, module: string, phase: string }|null>,
  *   duplicateInstance: (sourceId: string) => Promise<{ instanceId: string, module: string, phase: string, source: string }|null>,
  *   removeInstance: (instanceId: string, isCurrentProject?: () => boolean, canCommit?: () => boolean,
  *     onCommit?: () => void, options?: { activateFallback?: boolean }) => Promise<boolean>,
@@ -53,7 +57,7 @@ const SETTLE_TASKS_TIMEOUT_MS = 20000;
  *   settle: (instanceId?: string, isCurrentProject?: () => boolean) => Promise<void>,
  * }}
  */
-export function createApiHost({ stateManager, moduleRegistry, eventBus, router, workspace, nextTick, notify, i18n }) {
+export function createApiHost({ stateManager, moduleRegistry, eventBus, router, workspace, nextTick, notify, i18n, dialog }) {
   /** Der Datensatz einer Instanz samt Phase, oder null. */
   function locate(instanceId) {
     const phase = findInstancePhase(stateManager, instanceId);
@@ -82,7 +86,7 @@ export function createApiHost({ stateManager, moduleRegistry, eventBus, router, 
     const state = instance?.getState?.();
     if (!state) return;
     const stored = stateManager.getModuleState(instanceId);
-    if (stored && JSON.stringify(stored) === JSON.stringify(state)) return;
+    if (stored && sameState(stored, state)) return;
     stateManager.setModuleState(instanceId, state);
   }
 
@@ -129,6 +133,16 @@ export function createApiHost({ stateManager, moduleRegistry, eventBus, router, 
     // hierher (Review-Befund I2).
     isCompleted() {
       return stateManager.isCompleted() === true;
+    },
+
+    /**
+     * Ask the user before something is deleted for an api client, with the
+     * same dialog as every delete button (core/delete-confirm.js).
+     * @param {string} message
+     * @returns {Promise<boolean>}
+     */
+    async confirmDelete(message) {
+      return await dialog?.confirm({ message, danger: true, confirmLabel: i18n.t('common.delete') }) === true;
     },
 
     getCurrentView() {
@@ -198,9 +212,9 @@ export function createApiHost({ stateManager, moduleRegistry, eventBus, router, 
     },
 
     async getViewmodel(instanceId, isCurrentProject, options) {
-      // Der Weg mit Ansichtswechsel: für Viewmodel-Kommandos, Abläufe und
-      // Aktionen von Altmodulen, die das lebende Viewmodel brauchen. Lesen und
-      // Model-Kommandos gehen ohne ihn über den Dienst `instances`.
+      // Der Weg mit Ansichtswechsel: für Viewmodel-Kommandos und Abläufe, die
+      // das lebende Viewmodel brauchen. Lesen und Model-Kommandos gehen ohne
+      // ihn über den Dienst `instances`.
       // Eingehängt wird eine Instanz erst, wenn ihre Phase angezeigt wird
       // (workspace._instantiateModule), und nur solange ihre Phase angezeigt
       // wird, lebt ihr Viewmodel. Eine nie geöffnete Instanz hat keins. Öffnen ist daher Teil des Zugriffs, nicht eine
@@ -220,12 +234,12 @@ export function createApiHost({ stateManager, moduleRegistry, eventBus, router, 
       return instance?.getActionData?.() ?? null;
     },
 
-    async addInstance(moduleId, phase, { callerPhase = null, isCurrentProject } = {}) {
+    async addInstance(moduleId, phase, { callerPhase = null, isCurrentProject, silent = false } = {}) {
       // Der schreibgeschützte Zustand verwirft den Schreibzugriff still;
       // dann gibt es nichts zu melden außer: es ist nichts passiert.
       if (this.isCompleted()) return null;
       const def = moduleRegistry.get(moduleId);
-      const instanceId = createInstance(stateManager, moduleRegistry, eventBus, moduleId, def, { phase, callerPhase });
+      const instanceId = createInstance(stateManager, moduleRegistry, eventBus, moduleId, def, { phase, callerPhase, silent });
       // KEIN Rückfall auf ein zusammengesetztes Ergebnis: findet `locate()`
       // die Instanz nicht, existiert sie nicht, und eine erfundene Id wäre
       // die schlechteste mögliche Antwort (Review-Befund I2).
@@ -315,6 +329,7 @@ export function createApiHost({ stateManager, moduleRegistry, eventBus, router, 
     historyBegin(instanceId) {
       if (historyGroups.has(instanceId)) return;
       historyGroups.set(instanceId, false);
+      beginDetachedGroup(instanceId);
       applyPendingBegin(instanceId);
     },
 
@@ -326,6 +341,7 @@ export function createApiHost({ stateManager, moduleRegistry, eventBus, router, 
     historyEnd(instanceId, isCurrentProject) {
       const applied = historyGroups.get(instanceId) === true;
       historyGroups.delete(instanceId);
+      endDetachedGroup(instanceId);
       if (applied && isCurrentProject?.() !== false) callHistoryHook(instanceId, 'historyEnd');
     },
 

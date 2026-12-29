@@ -2,6 +2,7 @@
   "two": [
     {
       "id": "two-mean-two-sided",
+      "evidence": { "kind": "r", "source": "full enumeration in R, checked with coin and anova (generate-permutation.R)", "retrieved_at": "2026-10-10" },
       "statistic": "mean",
       "contrast": "difference",
       "direction": "two-sided",
@@ -14,6 +15,7 @@
     },
     {
       "id": "two-mean-greater",
+      "evidence": { "kind": "r", "source": "full enumeration in R, checked with coin and anova (generate-permutation.R)", "retrieved_at": "2026-10-10" },
       "statistic": "mean",
       "contrast": "difference",
       "direction": "greater",
@@ -26,6 +28,7 @@
     },
     {
       "id": "two-mean-less",
+      "evidence": { "kind": "r", "source": "full enumeration in R, checked with coin and anova (generate-permutation.R)", "retrieved_at": "2026-10-10" },
       "statistic": "mean",
       "contrast": "difference",
       "direction": "less",

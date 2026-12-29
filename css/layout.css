@@ -351,6 +351,69 @@ html.is-nightly body {
   margin: 0 0 var(--spacing-md);
 }
 
+/* Chart fields above the target (js/core/table-link/chart-fields.html). */
+.table-chart-fields {
+  margin-bottom: var(--spacing-md);
+}
+
+/* `display` of fields and fieldsets would win over the attribute. */
+.table-chart-fields > [hidden] {
+  display: none;
+}
+
+.table-chart-fields > .table-export-target {
+  margin-bottom: var(--spacing-md);
+}
+
+/* Comparison with a remembered state (js/core/table-snapshot/compare.html). */
+.table-compare__summary,
+.table-compare__note {
+  margin: 0 0 var(--spacing-sm);
+}
+
+.table-compare__note {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.table-compare__scroll {
+  overflow-x: auto;
+}
+
+/* The menu stays in sight when a wide table scrolls. */
+.table-compare__scroll th.dmike-table-export__cell {
+  position: sticky;
+  right: 0;
+  background: var(--color-bg-primary);
+}
+
+.dmike-table th.table-compare__num,
+.table-compare__num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.dmike-table td.table-compare__cell--changed {
+  background: var(--color-accent-light);
+}
+
+.table-compare__before,
+.table-compare__state {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: normal;
+}
+
+.table-compare__state {
+  font-style: italic;
+}
+
+.dmike-table .table-compare--removed,
+.dmike-table .table-compare--removed td {
+  color: var(--color-text-tertiary);
+}
+
 /* Target dialog of the table export (js/core/table-export/target-dialog.html). */
 .table-export-target {
   display: flex;
@@ -1075,6 +1138,9 @@ html.is-nightly body {
   padding: var(--spacing-xs) 0;
   display: flex;
   flex-direction: column;
+
+  /* max-height comes from DmaicTiles._showMenu: the space left below. */
+  overflow-y: auto;
 }
 
 /* Im Flyout schließt das Dropdown bündig an — die vier Pixel Abstand der
@@ -1651,11 +1717,14 @@ body.dev-area-open .dmaic-tiles {
   gap: var(--spacing-xs);
 }
 
-.dashboard-capability__hint {
+.dashboard-capability__hint,
+.dashboard-capability__stability {
   margin: 0;
   font-size: 11px;
   color: var(--color-text-tertiary);
 }
+
+.dashboard-capability__stability--warn { color: var(--color-warning); }
 
 /* Attribute capability tile */
 .dashboard-attr-cap {
@@ -1733,6 +1802,51 @@ body.dev-area-open .dmaic-tiles {
   text-align: center;
   padding: var(--spacing-xl);
   margin: 0;
+}
+
+/* Pinned table and pinned single value (tiles/pinned-table.tile.js). */
+.dashboard-pinned__caption,
+.dashboard-pinned__note,
+.dashboard-pinned__more {
+  margin: 0;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.dashboard-pinned__before {
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-pinned__single .dashboard-pinned__note {
+  padding-block: 0;
+}
+
+.dashboard-pinned__scroll {
+  flex: none;
+  overflow-x: auto;
+}
+
+.dmike-table th.dashboard-pinned__num,
+.dashboard-pinned__num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.dashboard-pinned__single {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  text-align: center;
+}
+
+.dashboard-pinned__value {
+  font-size: 2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 /* "Daten bearbeiten" below the ZEG timeline (link to the ZEG worksheet). */

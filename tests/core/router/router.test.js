@@ -64,6 +64,23 @@ function harness(initialHash = '') {
 }
 
 suite('router/Router', () => {
+  test('a page closes to the phase when the module behind it was deleted', async () => {
+    const h = harness();
+    h.deps.stateManager.getActiveProjectId = () => 'ab12';
+    const r = new Router(h.deps);
+    const settings = h.deps.pages.get('settings');
+    const openPage = () => r.navigate({ kind: 'page', projectId: 'ab12', pageId: 'settings', sub: [] });
+    await r.navigate({ kind: 'module', projectId: 'ab12', instanceId: 'i1', sub: [] });
+    await openPage();
+    await r.navigateBackFromPage('settings');
+    assertEqual(h.fakeWin.location.hash, '#/project/ab12/module/i1');
+    await openPage();
+    h.deps.stateManager._phases.define = [];
+    await r.navigateBackFromPage('settings');
+    assertEqual(settings.shown, false);
+    assertEqual(h.fakeWin.location.hash, '#/project/ab12/phase/define');
+  });
+
   test('navigate(module): selects derived phase emits module:activated', async () => {
     const h = harness();
     const r = new Router(h.deps);
@@ -239,6 +256,31 @@ suite('router/Router', () => {
     const newId = h.deps.stateManager._phases.analyze[0].instanceId;
     assertEqual(h.fakeWin.location.hash, `#/project/ab12/module/${newId}`);
     assertEqual(h.fakeWin._last, 'replace');           // redirect must not push history
+  });
+
+  test('navigate(module-new): a target phase creates the instance there', async () => {
+    const h = harness();
+    h.deps.moduleRegistry.get = (id) => (id === 'todo'
+      ? { id: 'todo', phase: 'define', cycles: { dmaic: { phase: 'define', allowedPhases: ['define', 'analyze'] } } } : undefined);
+    h.deps.stateManager._phases.define = [];
+    h.deps.stateManager._phases.analyze = [];
+    const r = new Router(h.deps);
+    await r.navigate({ kind: 'module-new', projectId: 'ab12', moduleType: 'todo', phaseId: 'analyze' });
+    assertEqual(h.deps.stateManager._phases.define.length, 0);
+    assertEqual(h.deps.stateManager._phases.analyze.length, 1);
+  });
+
+  test('navigate(module-new): a phase the module is not allowed in → notice, nothing created', async () => {
+    const h = harness();
+    h.deps.moduleRegistry.get = (id) => (id === 'sipoc'
+      ? { id: 'sipoc', phase: 'define', cycles: { dmaic: { phase: 'define' } } } : undefined);
+    h.deps.stateManager._phases.analyze = [];
+    const { r, notices } = routerWithNotices(h);
+    await r.navigate({ kind: 'module-new', projectId: 'ab12', moduleType: 'sipoc', phaseId: 'analyze' });
+    assertEqual(h.deps.stateManager._phases.analyze.length, 0);
+    assertEqual(notices.length, 1);
+    assertTrue(notices[0].msg.startsWith('phases.wrongPhase'), notices[0].msg);
+    assertEqual(h.fakeWin.location.hash, '#/project/ab12');
   });
 
   test('navigate(module-new): unknown type → project landing (replace)', async () => {

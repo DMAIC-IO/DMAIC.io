@@ -26,6 +26,7 @@ const WIDGET_OF = {
   histogram: 'histogram-chart',
   boxplot: 'boxplot-chart',
   'individual-value-plot': 'individual-value-plot-chart',
+  'dot-plot': 'dot-plot-chart',
   'run-chart': 'run-chart',
   scatter: 'scatter-chart',
   bubble: 'scatter-chart',
@@ -101,6 +102,12 @@ function configFor(type, columns, labels, lang) {
       const groups = boxplotGroups(cont, cat);
       if (!groups) return null;
       return { title: '', ...groupedAxisLabels(cont, cat, labels), showLegend: groups.length > 1, groups };
+    }
+    case 'dot-plot': {
+      const groups = boxplotGroups(cont, cat);
+      if (!groups) return null;
+      // Values run along x here; the names of the groups stand at their rows.
+      return { title: '', xLabel: groupedAxisLabels(cont, cat, labels).yLabel, yLabel: '', showLegend: false, groups };
     }
     case 'run-chart': {
       if (cont.length === 0) return null;

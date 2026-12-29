@@ -140,7 +140,7 @@ suite('regression: Altinstanzen aus Task 0 gegen das read() der Altform', () => 
     const { states } = await load();
     for (const id of REG) {
       const m = State.fromJSON(plain(states[id]), { context: CTX });
-      assertEqual(m.toJSON()._schema.version, '1.0', id);
+      assertEqual(m.toJSON()._schema.version, '1.1', id);
     }
   });
 

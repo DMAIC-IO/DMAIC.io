@@ -5,7 +5,7 @@
  * and the host tile files, into a flat list of tile descriptors the host maps
  * to DashboardGrid tile defs:
  *   { id, instanceId|null, baseInstanceId|null, title, i18nTitle, defaultW,
- *     defaultH, minW, minH, moduleId|null, tile, kind|null, isCopy }
+ *     defaultH, minW, minH, moduleId|null, tile, kind|null, isCopy, isPin }
  * `instanceId` is the effective instance (re-bound via `_source`), so the
  * host renders it unchanged. Copies have ids "<kind>~<uid>".
  * Tile contract: the lifecycle in js/pages/dashboard/tile-render.js.
@@ -121,13 +121,26 @@ export function sourceChoices(phases, moduleId, i18n) {
 }
 
 /**
- * Title prefix of a tile: the translation of `titlePrefixKey`, else `titlePrefix`.
- * @param {{titlePrefix?: string, titlePrefixKey?: string}} tile
- * @param {{t: function}} i18n
+ * Title prefix of a tile: the translation of `titlePrefixKey`, else `titlePrefix`
+ * (a function gets the stored state of the instance, null without one).
+ * @param {{titlePrefix?: string|((state: any) => string), titlePrefixKey?: string}} tile
+ * @param {string} instanceId
+ * @param {{i18n: {t: function}, stateManager: any}} ctx
  * @returns {string|undefined}
  */
-function prefixOf(tile, i18n) {
-  return tile.titlePrefixKey ? i18n.t(tile.titlePrefixKey) : tile.titlePrefix;
+function prefixOf(tile, instanceId, { i18n, stateManager }) {
+  if (tile.titlePrefixKey) return i18n.t(tile.titlePrefixKey);
+  return hasStateTitle(tile) ? /** @type {Function} */ (tile.titlePrefix)(stateManager.getModuleState(instanceId) ?? null)
+    : /** @type {string|undefined} */ (tile.titlePrefix);
+}
+
+/**
+ * Whether the title follows the state of the instance.
+ * @param {{titlePrefix?: unknown}} tile
+ * @returns {boolean}
+ */
+export function hasStateTitle(tile) {
+  return typeof tile?.titlePrefix === 'function';
 }
 
 /**
@@ -136,14 +149,26 @@ function prefixOf(tile, i18n) {
  * `titlePrefixKey` (i18n key) replaces a literal `titlePrefix`.
  * @param {object} tile
  * @param {string} moduleId
- * @param {{customName: string}} inst
- * @param {{t: function}} i18n
+ * @param {{instanceId: string, customName: string}} inst
+ * @param {{i18n: {t: function}, stateManager: any}} ctx
  * @returns {string}
  */
-function sourceTitle(tile, moduleId, inst, i18n) {
-  if (tile.titleKey) return i18n.t(tile.titleKey);
-  const label = instanceLabel(inst, moduleId, i18n);
-  const prefix = prefixOf(tile, i18n);
+function sourceTitle(tile, moduleId, inst, ctx) {
+  if (tile.titleKey) return ctx.i18n.t(tile.titleKey);
+  return prefixedLabel(tile, moduleId, inst, ctx);
+}
+
+/**
+ * "<titlePrefix> — <label>", or the label without a prefix.
+ * @param {object} tile
+ * @param {string} moduleId
+ * @param {{instanceId: string, customName: string}} inst
+ * @param {{i18n: {t: function}, stateManager: any}} ctx
+ * @returns {string}
+ */
+function prefixedLabel(tile, moduleId, inst, ctx) {
+  const label = instanceLabel(inst, moduleId, ctx.i18n);
+  const prefix = prefixOf(tile, inst.instanceId, ctx);
   return prefix ? `${prefix} — ${label}` : label;
 }
 
@@ -167,6 +192,8 @@ function descriptor(id, tm, bound) {
     tile: tm.tile,
     kind: tm.kind ?? null,
     isCopy: bound.isCopy,
+    // Made by the user from a table menu (tiles/pinned-table.tile.js): gone for good when removed.
+    isPin: tm.tile.isPin === true,
   };
 }
 
@@ -186,7 +213,7 @@ export function copyDescriptor(tm, id, sourceInstanceId, ctx) {
   return descriptor(id, tm, {
     instanceId: inst.instanceId,
     baseInstanceId: null,
-    title: titles[id] || sourceTitle(tm.tile, tm.moduleId, inst, ctx.i18n),
+    title: titles[id] || sourceTitle(tm.tile, tm.moduleId, inst, ctx),
     isCopy: true,
   });
 }
@@ -291,14 +318,11 @@ export async function loadTileModules(registry, phases, hostTiles = HOST_TILES) 
  * @returns {Array<{tileId: string, instanceId: string, title: string}>}
  */
 function defaultEntries(moduleId, tile, ctx) {
-  return findInstances(ctx.stateManager.get('phases'), moduleId).map(inst => {
-    const label = instanceLabel(inst, moduleId, ctx.i18n);
-    return {
-      tileId: `${moduleId}:${inst.instanceId}`,
-      instanceId: inst.instanceId,
-      title: prefixOf(tile, ctx.i18n) ? `${prefixOf(tile, ctx.i18n)} — ${label}` : label,
-    };
-  });
+  return findInstances(ctx.stateManager.get('phases'), moduleId).map(inst => ({
+    tileId: `${moduleId}:${inst.instanceId}`,
+    instanceId: inst.instanceId,
+    title: prefixedLabel(tile, moduleId, inst, ctx),
+  }));
 }
 
 /**
@@ -326,7 +350,7 @@ export function enumerateTiles(tileModules, ctx) {
       out.push(descriptor(e.tileId, tm, {
         instanceId: rebound ? rebound.instanceId : base,
         baseInstanceId: base,
-        title: titles[e.tileId] || (rebound ? sourceTitle(tile, moduleId, rebound, ctx.i18n) : e.title),
+        title: titles[e.tileId] || (rebound ? sourceTitle(tile, moduleId, rebound, ctx) : e.title),
         isCopy: false,
       }));
     }

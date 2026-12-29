@@ -11,8 +11,8 @@
  * `params`, never from the view. If what they refer to is gone, there is no
  * result rather than one over all responses.
  */
-import { findQuestion } from './conditions.js';
-import { catLabel, questionLabel } from './labels.js';
+import { documentOrder, findQuestion } from './conditions.js';
+import { catLabel, optionText, questionLabel } from './labels.js';
 import { legacyResponses } from './answers.js';
 import { activeFilter, activeGroupBy, resultsSnapshot } from './results.js';
 import { worksheetColumns } from './stats.js';
@@ -34,6 +34,18 @@ const text = (key, label) => ({ key, label, type: 'text' });
 
 /** @param {string} key @param {string} label @returns {TableColumn} */
 const numeric = (key, label) => ({ key, label, type: 'numeric' });
+
+/** @param {ReadonlyArray<number>|null|undefined} ci @returns {[number|null, number|null]} the two bounds */
+const bounds = (ci) => [num(ci?.[0]), num(ci?.[1])];
+
+/** @param {Evaluation} e @returns {TableColumn[]} the two bounds of a 95 % interval */
+const boundColumns = ({ t }) => [numeric('ciLower', t('report.colCiLower')), numeric('ciUpper', t('report.colCiUpper'))];
+
+/** @param {Evaluation} e @returns {TableColumn[]} p-value and tested n */
+const testColumns = ({ t }) => [numeric('p', t('report.colP')), numeric('pN', t('report.colTestedN'))];
+
+/** @param {any} test @returns {Array<number|null>} */
+const testCells = (test) => [num(test?.pValue), test?.method ? num(test.n) : null];
 
 /** @param {Evaluation} e @param {string|null} code @returns {string} */
 const category = ({ t }, code) => catLabel(code, (key) => t(`kano.${key}`));
@@ -85,11 +97,33 @@ export const surveyTables = {
     if (!all.length) return null;
     return {
       title: t('report.kanoTitle'),
+      rowId: ['item'],
       columns: [
         text('item', t('report.colItem')), text('category', t('report.colCategory')),
         numeric('better', t('report.colBetter')), numeric('worse', t('report.colWorse')),
       ],
       rows: all.map((k) => [k.text, category(e, k.category), num(k.cs), num(k.ds)]),
+    };
+  },
+
+  /**
+   * Answer quality: a row per question.
+   * @param {Evaluation} e @returns {TableDescriptor|null}
+   */
+  quality({ survey, results, t }) {
+    const all = results.quality ?? [];
+    if (!all.length) return null;
+    return {
+      title: t('report.qualityTitle'),
+      columns: [
+        text('question', t('report.colQuestion')), numeric('n', t('report.colSeen')), numeric('complete', t('report.colComplete')),
+        numeric('partial', t('report.colPartial')), numeric('empty', t('report.colEmpty')), numeric('completeness', t('report.colCompleteness')),
+        numeric('straight', t('report.colStraight')), numeric('checked', t('report.colChecked')),
+      ],
+      rows: all.map((q) => [
+        questionLabel(survey, findQuestion(survey, q.questionId), t), num(q.n), num(q.complete), num(q.partial), num(q.empty),
+        num(q.completeness), num(q.straight), num(q.checked),
+      ]),
     };
   },
 
@@ -110,28 +144,34 @@ export const surveyTables = {
     if (raw.type === 'rating') {
       return {
         title,
-        columns: [text('item', t('report.colItem')), ...groups(numeric), numeric('mean', t('report.colMean'))],
-        rows: raw.rows.map((/** @type {any} */ row) => [row.text, ...row.cells.map((/** @type {any} */ c) => num(c.mean)), num(row.overall)]),
+        columns: [text('item', t('report.colItem')), ...groups(numeric), numeric('mean', t('report.colMean')), ...testColumns(e)],
+        rows: raw.rows.map((/** @type {any} */ row) => [
+          row.text, ...row.cells.map((/** @type {any} */ c) => num(c.mean)), num(row.overall), ...testCells(row.test),
+        ]),
       };
     }
     if (raw.type === 'kano') {
       return {
         title,
-        columns: [text('item', t('report.colItem')), ...groups(text)],
+        rowId: ['item'],
+        columns: [text('item', t('report.colItem')), ...groups(text), ...testColumns(e)],
         rows: raw.rows.map((/** @type {any} */ row) => [
           row.text, ...row.categories.map((/** @type {string|null} */ c) => (c ? category(e, c) : null)),
+          ...testCells(row.test),
         ]),
       };
     }
     return {
       title,
-      columns: [text('item', t('colOption')), ...groups(numeric)],
-      rows: raw.options.map((/** @type {any} */ o) => [o.text, ...o.shares.map(num)]),
+      // A single choice has one test for all options: the same figures in every row.
+      columns: [text('item', t('colOption')), ...groups(numeric), ...testColumns(e)],
+      rows: raw.options.map((/** @type {any} */ o) => [o.text, ...o.shares.map(num), ...testCells(o.test ?? raw.test)]),
     };
   },
 
   /**
-   * A single or multiple choice: count and share per option, „Sonstiges“ last.
+   * A single or multiple choice: count and share per option, „Sonstiges“ last. The
+   * share of a multiple choice names its base, as no line below goes along.
    * @param {Evaluation} e @param {string} questionId @returns {TableDescriptor|null}
    */
   choice(e, questionId) {
@@ -139,11 +179,11 @@ export const surveyTables = {
     if (!b) return null;
     const { t } = e;
     const s = b.stats;
-    const rows = s.options.map((/** @type {any} */ o) => [o.text, num(o.count), num(o.share)]);
-    if (b.question.other === true) rows.push([t('answerOther'), num(s.otherCount), s.n ? num(s.otherCount / s.n) : null]);
+    const rows = s.options.map((/** @type {any} */ o) => [o.text, num(o.count), num(o.share), ...bounds(o.ci)]);
+    if (b.question.other === true) rows.push([t('answerOther'), num(s.otherCount), s.answered ? num(s.otherCount / s.answered) : null, ...bounds(s.otherCi)]);
     return {
       title: b.title,
-      columns: [text('option', t('colOption')), numeric('count', t('colCount')), numeric('share', t('colShare'))],
+      columns: [text('option', t('colOption')), numeric('count', t('colCount')), numeric('share', t(s.type === 'multi' ? 'colShareMulti' : 'colShare')), ...boundColumns(e)],
       rows,
     };
   },
@@ -163,9 +203,9 @@ export const surveyTables = {
         text('item', t('report.colItem')), numeric('n', t('report.colN')), numeric('mean', t('report.colMean')),
         numeric('median', t('report.colMedian')),
         ...[1, 2, 3, 4, 5].map((value) => numeric(`count${value}`, t('colDistValue', { value }))),
-        numeric('na', t('report.colNa')),
+        numeric('na', t('report.colNa')), ...boundColumns(e),
       ],
-      rows: b.stats.rows.map((/** @type {any} */ r) => [r.text, num(r.n), num(r.mean), num(r.median), ...r.dist.map(num), num(r.na)]),
+      rows: b.stats.rows.map((/** @type {any} */ r) => [r.text, num(r.n), num(r.mean), num(r.median), ...r.dist.map(num), num(r.na), ...bounds(r.ci)]),
     };
   },
 
@@ -181,6 +221,7 @@ export const surveyTables = {
     const importance = Boolean(b.question.importance);
     return {
       title: b.title,
+      rowId: ['item'],
       columns: [
         text('item', t('report.colItem')), text('category', t('report.colCategory')), numeric('better', t('report.colBetter')),
         numeric('worse', t('report.colWorse')), numeric('n', t('report.colN')),
@@ -228,6 +269,43 @@ function evaluation({ model, t, params }) {
 const fixed = (build) => (c) => {
   const e = evaluation(c);
   return e && build(e, /** @type {any} */ (c.params).questionId);
+};
+
+/** @typedef {import('../../../core/table-link/linkable.js').SelectionContext} SelectionContext */
+/** @typedef {import('../../../core/table-link/linkable.js').TableSelection} TableSelection */
+
+/** Types of question the group comparison covers. */
+const COMPARABLE = ['single', 'multi', 'rating', 'kano'];
+
+/** @param {SelectionContext} c @param {string[]} types @returns {any[]} the questions of these types */
+const questionsOf = ({ model }, types) => documentOrder(model.survey).map((e) => e.question).filter((q) => types.includes(q.type));
+
+/**
+ * Every filter with each of the further parameters.
+ * @param {(c: SelectionContext) => object[]} [rest] what the table depends on besides the filter
+ * @returns {(c: SelectionContext) => TableSelection[]}
+ */
+const filtered = (rest = () => [{}]) => (c) => {
+  /** @type {{ filter: Filter, suffix?: string }[]} */
+  const filters = [{ filter: null }, ...questionsOf(c, ['single', 'multi']).flatMap((q) => q.options.map((/** @type {any} */ o) => (
+    { filter: { questionId: q.id, optionId: o.id }, suffix: optionText(o, c.t) })))];
+  const params = rest(c);
+  return filters.flatMap(({ filter, suffix }) => params.map((p) => ({ params: { filter, ...p }, ...(suffix ? { suffix } : {}) })));
+};
+
+/** @param {string[]} types @returns {(c: SelectionContext) => object[]} */
+const perQuestion = (types) => (c) => questionsOf(c, types).map((q) => ({ questionId: q.id }));
+
+/** What the tables can be asked for. */
+export const selections = {
+  ranking: filtered(),
+  kanoOverview: filtered(),
+  quality: filtered(),
+  choice: filtered(perQuestion(['single', 'multi'])),
+  rating: filtered(perQuestion(['rating'])),
+  kano: filtered(perQuestion(['kano'])),
+  comparison: filtered((c) => questionsOf(c, ['single']).flatMap((group) => questionsOf(c, COMPARABLE)
+    .filter((q) => q.id !== group.id).map((q) => ({ groupBy: group.id, questionId: q.id })))),
 };
 
 /** @type {Record<string, (c: TableContext) => TableDescriptor|null>} */

@@ -50,7 +50,7 @@
         {
           "type": "definition",
           "term": "Hypotheses",
-          "content": "The cause tree: main causes carry one of the six categories, sub-causes inherit it. Every member of the expert team rates every cause from 0 (unlikely) to 9 (very likely); the mean of the ratings given orders the Pareto. The Pareto shows the judgement of the team: main causes and sub-causes stand side by side, each with its own rating, and the cumulative line is the share of all means, not the share of the problem. A snapshot keeps the state, the comparison marks new and changed causes, the trend shows the means across several snapshots."
+          "content": "The cause tree: main causes carry one of the six categories, sub-causes inherit it. Every member of the expert team rates every cause from 0 (unlikely) to 9 (very likely); the mean of the ratings given orders the Pareto. The Pareto shows the judgement of the team: main causes and sub-causes stand side by side, each with its own rating. There is no cumulative line, because the means are not shares of the problem. A snapshot keeps the state, the comparison marks new and changed causes, the trend shows the means across several snapshots."
         },
         {
           "type": "definition",

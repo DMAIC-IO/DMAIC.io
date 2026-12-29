@@ -11,7 +11,7 @@ import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../test-u
 import Alpine from '../../vendor/alpinejs/csp.js';
 import mod from '../../js/modules/msa-typ6/viewmodel/viewmodel.js';
 import { State } from '../../js/modules/msa-typ6/domain/model.js';
-import { installWorksheetRevisions } from '../../js/core/worksheet-data.js';
+import { installWorksheetRevisions } from '../../js/core/source.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
 import { registerWidgetDirective } from '../../js/core/widget-directive.js';
 import { WIDGETS } from '../../js/widgets/registry.js';
@@ -259,7 +259,7 @@ suite('msa-typ6: Viewmodel im Browser', () => {
     const instances = typ1Instances({
       t1: { params: { name: 'Normal Ø10' }, columnStats: { n: 30, mean: 10.000267, stdDev: 0.0020331 } },
       t2: { params: { name: 'Leer' }, columnStats: null },
-      t3: new Error('needs_mount'),
+      t3: new Error('unknown_instance'),
       t4: { params: { name: '' }, columnStats: { n: 2, mean: 1, stdDev: 0.5 } },
     });
     const warn = console.warn;

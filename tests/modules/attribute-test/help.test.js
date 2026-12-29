@@ -44,7 +44,7 @@ suite('attribute-test: Handbuch aus help.<lang>.json', () => {
 
   test('Literatur: Melzer als Buch und zwei Minitab-Seiten, Hinweise in de und en', async () => {
     const { references } = await fetchJson(`${BASE}data/references.json`);
-    assertDeepEqual(references.map((r) => r.book ?? r.id), ['melzer-2019', 'minitab-methods-proportions', 'minitab-methods-poisson-rate']);
+    assertDeepEqual(references.map((r) => r.book ?? r.id), ['melzer-2019', 'minitab-methods-proportions', 'minitab-methods-poisson-rate', 'gelman-2013']);
     for (const r of references) assertTrue(r.note.de.length > 0 && r.note.en.length > 0);
   });
 });

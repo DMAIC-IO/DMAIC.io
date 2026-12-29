@@ -1,0 +1,1728 @@
+{
+ "algorithm_id": "bonett-power",
+ "generated_with": {
+  "python": "3.14.4",
+  "scipy": "1.18.0"
+ },
+ "generator_script": "tools/fixture-generator/bonett_power_reference.py",
+ "generator_version": "1.0.0",
+ "tolerances": {
+  "default": {
+   "relative": 1e-09,
+   "absolute": 1e-12
+  },
+  "overrides": {}
+ },
+ "test_cases": [
+  {
+   "id": "bp_one_uniform",
+   "evidence": { "kind": "minitab", "source": "Minitab Assistant white paper, 1-Sample Standard Deviation Test, tables 3 and 4, https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_One_Sample_Variance.pdf: power", "retrieved_at": "2026-12-24" },
+   "tier": "standard",
+   "inputs": {
+    "sizes": [
+     [
+      20
+     ],
+     [
+      30
+     ],
+     [
+      40
+     ],
+     [
+      50
+     ],
+     [
+      60
+     ],
+     [
+      70
+     ],
+     [
+      80
+     ],
+     [
+      90
+     ],
+     [
+      100
+     ],
+     [
+      110
+     ],
+     [
+      120
+     ]
+    ],
+    "ratio": 1.5625,
+    "kurtosis": 1.8,
+    "alpha": 0.05,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "power": [
+     0.5143541433223193,
+     0.7168056792115458,
+     0.8460248458271009,
+     0.9205443628063279,
+     0.960644967464701,
+     0.9811450879474758,
+     0.991213649937262,
+     0.9960009412339675,
+     0.9982165284205712,
+     0.9992186664633738,
+     0.9996630550871961
+    ]
+   }
+  },
+  {
+   "id": "bp_one_beta_3_3",
+   "evidence": { "kind": "minitab", "source": "Minitab Assistant white paper, 1-Sample Standard Deviation Test, tables 3 and 4, https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_One_Sample_Variance.pdf: power", "retrieved_at": "2026-12-24" },
+   "tier": "standard",
+   "inputs": {
+    "sizes": [
+     [
+      20
+     ],
+     [
+      30
+     ],
+     [
+      40
+     ],
+     [
+      50
+     ],
+     [
+      60
+     ],
+     [
+      70
+     ],
+     [
+      80
+     ],
+     [
+      90
+     ],
+     [
+      100
+     ],
+     [
+      110
+     ],
+     [
+      120
+     ]
+    ],
+    "ratio": 1.5625,
+    "kurtosis": 2.3333333333333335,
+    "alpha": 0.05,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "power": [
+     0.3585951196852027,
+     0.5189641800346022,
+     0.651205209014384,
+     0.7538393663116908,
+     0.8301161844921912,
+     0.8849551714816811,
+     0.9233504875301242,
+     0.9496522875527897,
+     0.967341056492159,
+     0.9790507286192888,
+     0.9866963091285297
+    ]
+   }
+  },
+  {
+   "id": "bp_one_normal",
+   "evidence": { "kind": "minitab", "source": "Minitab Assistant white paper, 1-Sample Standard Deviation Test, tables 3 and 4, https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_One_Sample_Variance.pdf: power", "retrieved_at": "2026-12-24" },
+   "tier": "standard",
+   "inputs": {
+    "sizes": [
+     [
+      20
+     ],
+     [
+      30
+     ],
+     [
+      40
+     ],
+     [
+      50
+     ],
+     [
+      60
+     ],
+     [
+      70
+     ],
+     [
+      80
+     ],
+     [
+      90
+     ],
+     [
+      100
+     ],
+     [
+      110
+     ],
+     [
+      120
+     ]
+    ],
+    "ratio": 1.5625,
+    "kurtosis": 3.0,
+    "alpha": 0.05,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "power": [
+     0.2637867270972979,
+     0.3816613979896968,
+     0.49001391161966834,
+     0.5857718950581137,
+     0.6679541215746368,
+     0.7368763521983094,
+     0.7936008486245155,
+     0.8395574852794755,
+     0.8762938186329534,
+     0.9053200475934631,
+     0.9280212809591716
+    ]
+   }
+  },
+  {
+   "id": "bp_one_t10",
+   "evidence": { "kind": "minitab", "source": "Minitab Assistant white paper, 1-Sample Standard Deviation Test, tables 3 and 4, https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_One_Sample_Variance.pdf: power", "retrieved_at": "2026-12-24" },
+   "tier": "standard",
+   "inputs": {
+    "sizes": [
+     [
+      20
+     ],
+     [
+      30
+     ],
+     [
+      40
+     ],
+     [
+      50
+     ],
+     [
+      60
+     ],
+     [
+      70
+     ],
+     [
+      80
+     ],
+     [
+      90
+     ],
+     [
+      100
+     ],
+     [
+      110
+     ],
+     [
+      120
+     ]
+    ],
+    "ratio": 1.5625,
+    "kurtosis": 4.0,
+    "alpha": 0.05,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "power": [
+     0.19494283243922775,
+     0.2763757520141077,
+     0.3556618176908182,
+     0.43098863809377225,
+     0.5012010779265094,
+     0.5656396264208362,
+     0.6240187832204079,
+     0.6763286707644355,
+     0.7227553979527164,
+     0.7636175635668395,
+     0.7993166168653285
+    ]
+   }
+  },
+  {
+   "id": "bp_one_laplace",
+   "evidence": { "kind": "minitab", "source": "Minitab Assistant white paper, 1-Sample Standard Deviation Test, tables 3 and 4, https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_One_Sample_Variance.pdf: power", "retrieved_at": "2026-12-24" },
+   "tier": "standard",
+   "inputs": {
+    "sizes": [
+     [
+      20
+     ],
+     [
+      30
+     ],
+     [
+      40
+     ],
+     [
+      50
+     ],
+     [
+      60
+     ],
+     [
+      70
+     ],
+     [
+      80
+     ],
+     [
+      90
+     ],
+     [
+      100
+     ],
+     [
+      110
+     ],
+     [
+      120
+     ]
+    ],
+    "ratio": 1.5625,
+    "kurtosis": 6.0,
+    "alpha": 0.05,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "power": [
+     0.1374895430777829,
+     0.18643923804054,
+     0.23559657070490173,
+     0.28434731439455785,
+     0.33219908119306024,
+     0.37875983127883356,
+     0.42372389004805705,
+     0.4668602387077091,
+     0.508002072711483,
+     0.5470373759749276,
+     0.5839004269921056
+    ]
+   }
+  },
+  {
+   "id": "bp_one_cn_08_3",
+   "evidence": { "kind": "minitab", "source": "Minitab Assistant white paper, 1-Sample Standard Deviation Test, tables 3 and 4, https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_One_Sample_Variance.pdf: power", "retrieved_at": "2026-12-24" },
+   "tier": "standard",
+   "inputs": {
+    "sizes": [
+     [
+      20
+     ],
+     [
+      30
+     ],
+     [
+      40
+     ],
+     [
+      50
+     ],
+     [
+      60
+     ],
+     [
+      70
+     ],
+     [
+      80
+     ],
+     [
+      90
+     ],
+     [
+      100
+     ],
+     [
+      110
+     ],
+     [
+      120
+     ]
+    ],
+    "ratio": 1.5625,
+    "kurtosis": 7.544378698224852,
+    "alpha": 0.05,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "power": [
+     0.11684902959887045,
+     0.15398132826211455,
+     0.19149756360038708,
+     0.22908066282037856,
+     0.2664615611162262,
+     0.30341083989164075,
+     0.33973423795040547,
+     0.3752691188738388,
+     0.4098813212462025,
+     0.44346224649124777,
+     0.47592614291558294
+    ]
+   }
+  },
+  {
+   "id": "bp_one_cn_09_3",
+   "evidence": { "kind": "minitab", "source": "Minitab Assistant white paper, 1-Sample Standard Deviation Test, tables 3 and 4, https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_One_Sample_Variance.pdf: power", "retrieved_at": "2026-12-24" },
+   "tier": "standard",
+   "inputs": {
+    "sizes": [
+     [
+      20
+     ],
+     [
+      30
+     ],
+     [
+      40
+     ],
+     [
+      50
+     ],
+     [
+      60
+     ],
+     [
+      70
+     ],
+     [
+      80
+     ],
+     [
+      90
+     ],
+     [
+      100
+     ],
+     [
+      110
+     ],
+     [
+      120
+     ]
+    ],
+    "ratio": 1.5625,
+    "kurtosis": 8.333333333333332,
+    "alpha": 0.05,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "power": [
+     0.10964160401868431,
+     0.14265837479282045,
+     0.17606047622911838,
+     0.20961101852080688,
+     0.24310543084496936,
+     0.2763656440896537,
+     0.3092372559986548,
+     0.34158740179975366,
+     0.37330287894813746,
+     0.40428840934135135,
+     0.4344650048085047
+    ]
+   }
+  },
+  {
+   "id": "bp_one_t5",
+   "evidence": { "kind": "minitab", "source": "Minitab Assistant white paper, 1-Sample Standard Deviation Test, tables 3 and 4, https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_One_Sample_Variance.pdf: power", "retrieved_at": "2026-12-24" },
+   "tier": "standard",
+   "inputs": {
+    "sizes": [
+     [
+      20
+     ],
+     [
+      30
+     ],
+     [
+      40
+     ],
+     [
+      50
+     ],
+     [
+      60
+     ],
+     [
+      70
+     ],
+     [
+      80
+     ],
+     [
+      90
+     ],
+     [
+      100
+     ],
+     [
+      110
+     ],
+     [
+      120
+     ]
+    ],
+    "ratio": 1.5625,
+    "kurtosis": 9.0,
+    "alpha": 0.05,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "power": [
+     0.10465659265778506,
+     0.13483427195728417,
+     0.1653837250564631,
+     0.19611611141409216,
+     0.22686648799007453,
+     0.2574893366016344,
+     0.2878565438292523,
+     0.3178559490000943,
+     0.3473900848305788,
+     0.37637501238670273,
+     0.4047392207772676
+    ]
+   }
+  },
+  {
+   "id": "bp_one_chi2_10",
+   "evidence": { "kind": "minitab", "source": "Minitab Assistant white paper, 1-Sample Standard Deviation Test, tables 3 and 4, https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_One_Sample_Variance.pdf: power", "retrieved_at": "2026-12-24" },
+   "tier": "standard",
+   "inputs": {
+    "sizes": [
+     [
+      20
+     ],
+     [
+      30
+     ],
+     [
+      40
+     ],
+     [
+      50
+     ],
+     [
+      60
+     ],
+     [
+      70
+     ],
+     [
+      80
+     ],
+     [
+      90
+     ],
+     [
+      100
+     ],
+     [
+      110
+     ],
+     [
+      120
+     ]
+    ],
+    "ratio": 1.5625,
+    "kurtosis": 4.2,
+    "alpha": 0.05,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "power": [
+     0.18607914436971051,
+     0.26258432823200684,
+     0.3375147310277204,
+     0.40926087960193314,
+     0.4767499433165661,
+     0.5393212927275274,
+     0.5966330782080872,
+     0.6485855859725222,
+     0.695257966370048,
+     0.7368566052510204,
+     0.7736736864555939
+    ]
+   }
+  },
+  {
+   "id": "bp_one_beta_8_1",
+   "evidence": { "kind": "minitab", "source": "Minitab Assistant white paper, 1-Sample Standard Deviation Test, tables 3 and 4, https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_One_Sample_Variance.pdf: power", "retrieved_at": "2026-12-24" },
+   "tier": "standard",
+   "inputs": {
+    "sizes": [
+     [
+      20
+     ],
+     [
+      40
+     ],
+     [
+      50
+     ],
+     [
+      60
+     ],
+     [
+      70
+     ],
+     [
+      80
+     ],
+     [
+      90
+     ],
+     [
+      100
+     ],
+     [
+      110
+     ],
+     [
+      120
+     ]
+    ],
+    "ratio": 1.5625,
+    "kurtosis": 5.284090909090909,
+    "alpha": 0.05,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "power": [
+     0.15203284300875908,
+     0.26645682220688527,
+     0.3226355599120458,
+     0.3771618446027372,
+     0.4295318667487084,
+     0.4793820010975553,
+     0.5264658408481471,
+     0.5706340427217178,
+     0.6118165877421394,
+     0.6500072687779918
+    ]
+   }
+  },
+  {
+   "id": "bp_one_chi2_5",
+   "evidence": { "kind": "minitab", "source": "Minitab Assistant white paper, 1-Sample Standard Deviation Test, tables 3 and 4, https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_One_Sample_Variance.pdf: power", "retrieved_at": "2026-12-24" },
+   "tier": "standard",
+   "inputs": {
+    "sizes": [
+     [
+      20
+     ],
+     [
+      30
+     ],
+     [
+      40
+     ],
+     [
+      50
+     ],
+     [
+      60
+     ],
+     [
+      70
+     ],
+     [
+      80
+     ],
+     [
+      90
+     ],
+     [
+      100
+     ],
+     [
+      110
+     ],
+     [
+      120
+     ]
+    ],
+    "ratio": 1.5625,
+    "kurtosis": 5.4,
+    "alpha": 0.05,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "power": [
+     0.14936282761121603,
+     0.2051028975338329,
+     0.2608092104094952,
+     0.3156556642235016,
+     0.369004511309982,
+     0.4203714368344489,
+     0.46940131804897983,
+     0.515847754786006,
+     0.5595550415020135,
+     0.6004422202880566,
+     0.6384890543800132
+    ]
+   }
+  },
+  {
+   "id": "bp_one_chi2_3",
+   "evidence": { "kind": "minitab", "source": "Minitab Assistant white paper, 1-Sample Standard Deviation Test, tables 3 and 4, https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_One_Sample_Variance.pdf: power", "retrieved_at": "2026-12-24" },
+   "tier": "standard",
+   "inputs": {
+    "sizes": [
+     [
+      20
+     ],
+     [
+      30
+     ],
+     [
+      40
+     ],
+     [
+      50
+     ],
+     [
+      60
+     ],
+     [
+      70
+     ],
+     [
+      80
+     ],
+     [
+      90
+     ],
+     [
+      100
+     ],
+     [
+      110
+     ],
+     [
+      120
+     ]
+    ],
+    "ratio": 1.5625,
+    "kurtosis": 7.0,
+    "alpha": 0.05,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "power": [
+     0.12292149905737851,
+     0.16352797068933325,
+     0.2044950691273911,
+     0.2454284537120175,
+     0.2859986989127081,
+     0.3259301008592871,
+     0.36499423890268173,
+     0.4030047690219939,
+     0.4398127618769985,
+     0.47530241384780353,
+     0.509387082213349
+    ]
+   }
+  },
+  {
+   "id": "bp_one_exponential",
+   "evidence": { "kind": "minitab", "source": "Minitab Assistant white paper, 1-Sample Standard Deviation Test, tables 3 and 4, https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_One_Sample_Variance.pdf: power", "retrieved_at": "2026-12-24" },
+   "tier": "standard",
+   "inputs": {
+    "sizes": [
+     [
+      20
+     ],
+     [
+      30
+     ],
+     [
+      40
+     ],
+     [
+      50
+     ],
+     [
+      60
+     ],
+     [
+      70
+     ],
+     [
+      80
+     ],
+     [
+      90
+     ],
+     [
+      100
+     ],
+     [
+      110
+     ],
+     [
+      120
+     ]
+    ],
+    "ratio": 1.5625,
+    "kurtosis": 9.0,
+    "alpha": 0.05,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "power": [
+     0.10465659265778506,
+     0.13483427195728417,
+     0.1653837250564631,
+     0.19611611141409216,
+     0.22686648799007453,
+     0.2574893366016344,
+     0.2878565438292523,
+     0.3178559490000943,
+     0.3473900848305788,
+     0.37637501238670273,
+     0.4047392207772676
+    ]
+   }
+  },
+  {
+   "id": "bp_two_normal",
+   "evidence": { "kind": "minitab", "source": "Minitab Assistant white paper, Tests for Standard Deviations, table 4, https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_Test_for_Standard_Deviations.pdf: power", "retrieved_at": "2026-12-24" },
+   "tier": "standard",
+   "inputs": {
+    "sizes": [
+     [
+      20,
+      10
+     ],
+     [
+      20,
+      20
+     ],
+     [
+      20,
+      30
+     ],
+     [
+      20,
+      40
+     ],
+     [
+      30,
+      15
+     ],
+     [
+      30,
+      30
+     ],
+     [
+      30,
+      45
+     ],
+     [
+      30,
+      60
+     ]
+    ],
+    "ratio": 0.25,
+    "kurtosis": 3.0,
+    "alpha": 0.05,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "power": [
+     0.6266871068616752,
+     0.8299822439090646,
+     0.895828910658329,
+     0.9249031500729183,
+     0.824706668281815,
+     0.9537921092253218,
+     0.979926971181118,
+     0.9885441930370151
+    ]
+   }
+  },
+  {
+   "id": "bp_two_exponential",
+   "evidence": { "kind": "minitab", "source": "Minitab Assistant white paper, Tests for Standard Deviations, table 4, https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_Test_for_Standard_Deviations.pdf: power", "retrieved_at": "2026-12-24" },
+   "tier": "standard",
+   "inputs": {
+    "sizes": [
+     [
+      20,
+      10
+     ],
+     [
+      20,
+      20
+     ],
+     [
+      20,
+      30
+     ],
+     [
+      20,
+      40
+     ],
+     [
+      30,
+      15
+     ],
+     [
+      30,
+      30
+     ],
+     [
+      30,
+      45
+     ],
+     [
+      30,
+      60
+     ]
+    ],
+    "ratio": 0.25,
+    "kurtosis": 9.0,
+    "alpha": 0.05,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "power": [
+     0.22224640962917588,
+     0.32186558406550037,
+     0.3774041448346604,
+     0.41240036631235316,
+     0.31966012092209223,
+     0.45819076568325223,
+     0.5311844132262662,
+     0.5753799788035731
+    ]
+   }
+  },
+  {
+   "id": "bp_two_t5",
+   "evidence": { "kind": "minitab", "source": "Minitab Assistant white paper, Tests for Standard Deviations, table 4, https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_Test_for_Standard_Deviations.pdf: power", "retrieved_at": "2026-12-24" },
+   "tier": "standard",
+   "inputs": {
+    "sizes": [
+     [
+      20,
+      10
+     ],
+     [
+      20,
+      20
+     ],
+     [
+      20,
+      30
+     ],
+     [
+      20,
+      40
+     ],
+     [
+      30,
+      15
+     ],
+     [
+      30,
+      30
+     ],
+     [
+      30,
+      45
+     ],
+     [
+      30,
+      60
+     ]
+    ],
+    "ratio": 0.25,
+    "kurtosis": 9.0,
+    "alpha": 0.05,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "power": [
+     0.22224640962917588,
+     0.32186558406550037,
+     0.3774041448346604,
+     0.41240036631235316,
+     0.31966012092209223,
+     0.45819076568325223,
+     0.5311844132262662,
+     0.5753799788035731
+    ]
+   }
+  },
+  {
+   "id": "bp_two_chi2_5",
+   "evidence": { "kind": "minitab", "source": "Minitab Assistant white paper, Tests for Standard Deviations, table 4, https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_Test_for_Standard_Deviations.pdf: power", "retrieved_at": "2026-12-24" },
+   "tier": "standard",
+   "inputs": {
+    "sizes": [
+     [
+      20,
+      10
+     ],
+     [
+      20,
+      20
+     ],
+     [
+      20,
+      30
+     ],
+     [
+      20,
+      40
+     ],
+     [
+      30,
+      15
+     ],
+     [
+      30,
+      30
+     ],
+     [
+      30,
+      45
+     ],
+     [
+      30,
+      60
+     ]
+    ],
+    "ratio": 0.25,
+    "kurtosis": 5.4,
+    "alpha": 0.05,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "power": [
+     0.35530904978901323,
+     0.5172568522798205,
+     0.5974754178480622,
+     0.6440606527780969,
+     0.5132896174019212,
+     0.7014318117974384,
+     0.7812061783409207,
+     0.8230167747228264
+    ]
+   }
+  },
+  {
+   "id": "bp_two_t10",
+   "evidence": { "kind": "minitab", "source": "Minitab Assistant white paper, Tests for Standard Deviations, table 4, https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_Test_for_Standard_Deviations.pdf: power", "retrieved_at": "2026-12-24" },
+   "tier": "standard",
+   "inputs": {
+    "sizes": [
+     [
+      20,
+      10
+     ],
+     [
+      20,
+      20
+     ],
+     [
+      20,
+      30
+     ],
+     [
+      20,
+      40
+     ],
+     [
+      30,
+      15
+     ],
+     [
+      30,
+      30
+     ],
+     [
+      30,
+      45
+     ],
+     [
+      30,
+      60
+     ]
+    ],
+    "ratio": 0.25,
+    "kurtosis": 4.0,
+    "alpha": 0.05,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "power": [
+     0.47607910596366554,
+     0.6727536105871136,
+     0.7564080015299894,
+     0.8003471816667542,
+     0.6676869678131357,
+     0.8504170658259743,
+     0.9097029881034358,
+     0.935886216435261
+    ]
+   }
+  },
+  {
+   "id": "bp_two_chi2_10",
+   "evidence": { "kind": "minitab", "source": "Minitab Assistant white paper, Tests for Standard Deviations, table 4, https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_Test_for_Standard_Deviations.pdf: power", "retrieved_at": "2026-12-24" },
+   "tier": "standard",
+   "inputs": {
+    "sizes": [
+     [
+      20,
+      10
+     ],
+     [
+      20,
+      20
+     ],
+     [
+      20,
+      30
+     ],
+     [
+      20,
+      40
+     ],
+     [
+      30,
+      15
+     ],
+     [
+      30,
+      30
+     ],
+     [
+      30,
+      45
+     ],
+     [
+      30,
+      60
+     ]
+    ],
+    "ratio": 0.25,
+    "kurtosis": 4.2,
+    "alpha": 0.05,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "power": [
+     0.45389773014332063,
+     0.6460079266075834,
+     0.7303413222285776,
+     0.7755565573045328,
+     0.6410909896725353,
+     0.8279130693466535,
+     0.8919535183804478,
+     0.921237718127782
+    ]
+   }
+  },
+  {
+   "id": "bp_two_laplace",
+   "evidence": { "kind": "minitab", "source": "Minitab Assistant white paper, Tests for Standard Deviations, table 4, https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_Test_for_Standard_Deviations.pdf: power", "retrieved_at": "2026-12-24" },
+   "tier": "standard",
+   "inputs": {
+    "sizes": [
+     [
+      20,
+      10
+     ],
+     [
+      20,
+      20
+     ],
+     [
+      20,
+      30
+     ],
+     [
+      20,
+      40
+     ],
+     [
+      30,
+      15
+     ],
+     [
+      30,
+      30
+     ],
+     [
+      30,
+      45
+     ],
+     [
+      30,
+      60
+     ]
+    ],
+    "ratio": 0.25,
+    "kurtosis": 6.0,
+    "alpha": 0.05,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "power": [
+     0.32122898671747224,
+     0.4693236689519421,
+     0.5452986451883668,
+     0.5904779649654633,
+     0.46577090969857304,
+     0.6471264844065822,
+     0.7290167539906631,
+     0.7737371394067439
+    ]
+   }
+  },
+  {
+   "id": "bp_two_beta_8_1",
+   "evidence": { "kind": "minitab", "source": "Minitab Assistant white paper, Tests for Standard Deviations, table 4, https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_Test_for_Standard_Deviations.pdf: power", "retrieved_at": "2026-12-24" },
+   "tier": "standard",
+   "inputs": {
+    "sizes": [
+     [
+      20,
+      10
+     ],
+     [
+      20,
+      20
+     ],
+     [
+      20,
+      30
+     ],
+     [
+      20,
+      40
+     ],
+     [
+      30,
+      15
+     ],
+     [
+      30,
+      30
+     ],
+     [
+      30,
+      45
+     ],
+     [
+      30,
+      60
+     ]
+    ],
+    "ratio": 0.25,
+    "kurtosis": 5.284090909090909,
+    "alpha": 0.05,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "power": [
+     0.36283131794828916,
+     0.5276138896678841,
+     0.6085714237040768,
+     0.6553283648508021,
+     0.523560199999706,
+     0.7126703170057618,
+     0.7916948050892761,
+     0.8327222010720844
+    ]
+   }
+  },
+  {
+   "id": "bp_two_beta_3_3",
+   "evidence": { "kind": "minitab", "source": "Minitab Assistant white paper, Tests for Standard Deviations, table 4, https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_Test_for_Standard_Deviations.pdf: power", "retrieved_at": "2026-12-24" },
+   "tier": "standard",
+   "inputs": {
+    "sizes": [
+     [
+      20,
+      10
+     ],
+     [
+      20,
+      20
+     ],
+     [
+      20,
+      30
+     ],
+     [
+      20,
+      40
+     ],
+     [
+      30,
+      15
+     ],
+     [
+      30,
+      30
+     ],
+     [
+      30,
+      45
+     ],
+     [
+      30,
+      60
+     ]
+    ],
+    "ratio": 0.25,
+    "kurtosis": 2.3333333333333335,
+    "alpha": 0.05,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "power": [
+     0.7767117370886504,
+     0.9392304392376194,
+     0.9727289344521864,
+     0.9839283824350131,
+     0.9353931936299826,
+     0.9928432421512545,
+     0.9981559391865134,
+     0.999252002879913
+    ]
+   }
+  },
+  {
+   "id": "bp_two_cn_09_3",
+   "evidence": { "kind": "minitab", "source": "Minitab Assistant white paper, Tests for Standard Deviations, table 4, https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_Test_for_Standard_Deviations.pdf: power", "retrieved_at": "2026-12-24" },
+   "tier": "standard",
+   "inputs": {
+    "sizes": [
+     [
+      20,
+      10
+     ],
+     [
+      20,
+      20
+     ],
+     [
+      20,
+      30
+     ],
+     [
+      20,
+      40
+     ],
+     [
+      30,
+      15
+     ],
+     [
+      30,
+      30
+     ],
+     [
+      30,
+      45
+     ],
+     [
+      30,
+      60
+     ]
+    ],
+    "ratio": 0.25,
+    "kurtosis": 8.333333333333332,
+    "alpha": 0.05,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "power": [
+     0.237660772035595,
+     0.3455275813968712,
+     0.4050040337163328,
+     0.44218678143924756,
+     0.343104245608558,
+     0.4905647448011547,
+     0.5666346780135837,
+     0.6120322522260543
+    ]
+   }
+  },
+  {
+   "id": "bp_two_uniform",
+   "evidence": { "kind": "minitab", "source": "Minitab Assistant white paper, Tests for Standard Deviations, table 4, https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_Test_for_Standard_Deviations.pdf: power", "retrieved_at": "2026-12-24" },
+   "tier": "standard",
+   "inputs": {
+    "sizes": [
+     [
+      20,
+      10
+     ],
+     [
+      20,
+      20
+     ],
+     [
+      20,
+      30
+     ],
+     [
+      20,
+      40
+     ],
+     [
+      30,
+      15
+     ],
+     [
+      30,
+      30
+     ],
+     [
+      30,
+      45
+     ],
+     [
+      30,
+      60
+     ]
+    ],
+    "ratio": 0.25,
+    "kurtosis": 1.8,
+    "alpha": 0.05,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "power": [
+     0.9162884972626526,
+     0.9923222391114969,
+     0.9981925174258984,
+     0.9992908031382967,
+     0.9911269294527917,
+     0.9998435831771175,
+     0.9999863489905415,
+     0.999997230762015
+    ]
+   }
+  },
+  {
+   "id": "bp_two_cn_08_3",
+   "evidence": { "kind": "minitab", "source": "Minitab Assistant white paper, Tests for Standard Deviations, table 4, https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_Test_for_Standard_Deviations.pdf: power", "retrieved_at": "2026-12-24" },
+   "tier": "standard",
+   "inputs": {
+    "sizes": [
+     [
+      20,
+      10
+     ],
+     [
+      20,
+      20
+     ],
+     [
+      20,
+      30
+     ],
+     [
+      20,
+      40
+     ],
+     [
+      30,
+      15
+     ],
+     [
+      30,
+      30
+     ],
+     [
+      30,
+      45
+     ],
+     [
+      30,
+      60
+     ]
+    ],
+    "ratio": 0.25,
+    "kurtosis": 7.544378698224852,
+    "alpha": 0.05,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "power": [
+     0.25972756407603076,
+     0.37899311836264116,
+     0.44364081497351454,
+     0.4835719456211712,
+     0.3762609414849169,
+     0.5350734697157666,
+     0.6144015019367634,
+     0.6607243393305571
+    ]
+   }
+  },
+  {
+   "id": "bp_data_one_two-sided",
+   "tier": "standard",
+   "inputs": {
+    "d1": [
+     0.2,
+     0.3,
+     0.25,
+     0.4,
+     0.3,
+     0.5,
+     0.35,
+     0.3,
+     4.8,
+     0.45,
+     0.28,
+     6.1,
+     0.33,
+     0.29,
+     0.31
+    ],
+    "d2": null,
+    "target": 1.0,
+    "alpha": 0.05,
+    "direction": "two-sided",
+    "powerGoal": 0.8
+   },
+   "expected": {
+    "kurtosis": 10.391770957336576,
+    "power": 0.30456812486832546,
+    "requiredN": 53
+   }
+  },
+  {
+   "id": "bp_data_one_greater",
+   "tier": "standard",
+   "inputs": {
+    "d1": [
+     0.2,
+     0.3,
+     0.25,
+     0.4,
+     0.3,
+     0.5,
+     0.35,
+     0.3,
+     4.8,
+     0.45,
+     0.28,
+     6.1,
+     0.33,
+     0.29,
+     0.31
+    ],
+    "d2": null,
+    "target": 1.0,
+    "alpha": 0.05,
+    "direction": "greater",
+    "powerGoal": 0.8
+   },
+   "expected": {
+    "kurtosis": 10.391770957336576,
+    "power": 0.4218619442631314,
+    "requiredN": 42
+   }
+  },
+  {
+   "id": "bp_data_one_less",
+   "tier": "standard",
+   "inputs": {
+    "d1": [
+     0.2,
+     0.3,
+     0.25,
+     0.4,
+     0.3,
+     0.5,
+     0.35,
+     0.3,
+     4.8,
+     0.45,
+     0.28,
+     6.1,
+     0.33,
+     0.29,
+     0.31
+    ],
+    "d2": null,
+    "target": 1.0,
+    "alpha": 0.05,
+    "direction": "less",
+    "powerGoal": 0.8
+   },
+   "expected": {
+    "kurtosis": 10.391770957336576,
+    "power": 0.0009921410926766298,
+    "requiredN": null
+   }
+  },
+  {
+   "id": "bp_data_two_two-sided",
+   "tier": "standard",
+   "inputs": {
+    "d1": [
+     0.2,
+     0.3,
+     0.25,
+     0.4,
+     0.3,
+     0.5,
+     0.35,
+     0.3,
+     4.8,
+     0.45,
+     0.28,
+     6.1,
+     0.33,
+     0.29,
+     0.31
+    ],
+    "d2": [
+     1.0,
+     1.4,
+     1.1,
+     2.9,
+     1.2,
+     1.3,
+     9.5,
+     1.6,
+     1.1,
+     1.2,
+     14.0,
+     1.5
+    ],
+    "target": null,
+    "alpha": 0.05,
+    "direction": "two-sided",
+    "powerGoal": 0.8
+   },
+   "expected": {
+    "kurtosis": 9.965124211977708,
+    "power": 0.2723408480571781,
+    "requiredN": 53
+   }
+  },
+  {
+   "id": "bp_data_two_greater",
+   "tier": "standard",
+   "inputs": {
+    "d1": [
+     0.2,
+     0.3,
+     0.25,
+     0.4,
+     0.3,
+     0.5,
+     0.35,
+     0.3,
+     4.8,
+     0.45,
+     0.28,
+     6.1,
+     0.33,
+     0.29,
+     0.31
+    ],
+    "d2": [
+     1.0,
+     1.4,
+     1.1,
+     2.9,
+     1.2,
+     1.3,
+     9.5,
+     1.6,
+     1.1,
+     1.2,
+     14.0,
+     1.5
+    ],
+    "target": null,
+    "alpha": 0.05,
+    "direction": "greater",
+    "powerGoal": 0.8
+   },
+   "expected": {
+    "kurtosis": 9.965124211977708,
+    "power": 0.0013602265707726576,
+    "requiredN": null
+   }
+  },
+  {
+   "id": "bp_data_two_less",
+   "tier": "standard",
+   "inputs": {
+    "d1": [
+     0.2,
+     0.3,
+     0.25,
+     0.4,
+     0.3,
+     0.5,
+     0.35,
+     0.3,
+     4.8,
+     0.45,
+     0.28,
+     6.1,
+     0.33,
+     0.29,
+     0.31
+    ],
+    "d2": [
+     1.0,
+     1.4,
+     1.1,
+     2.9,
+     1.2,
+     1.3,
+     9.5,
+     1.6,
+     1.1,
+     1.2,
+     14.0,
+     1.5
+    ],
+    "target": null,
+    "alpha": 0.05,
+    "direction": "less",
+    "powerGoal": 0.8
+   },
+   "expected": {
+    "kurtosis": 9.965124211977708,
+    "power": 0.385131968282544,
+    "requiredN": 42
+   }
+  }
+ ]
+}

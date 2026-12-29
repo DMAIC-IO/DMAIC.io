@@ -1,11 +1,11 @@
 /**
  * DoE Planner: view part "evaluation" (viewmodel/evaluation.js) in the
- * browser — summary of the input side, placeholder, the evaluation of a
+ * browser — summary above the tabs, placeholder, the evaluation of a
  * current design in the app language, the note while the design is
  * pending, the own text when the evaluation cannot be computed, the lab
  * links and the help badges of the output side.
  */
-import { suite, test, assert, assertEqual } from '../../test-utils.js';
+import { suite, test, assert, assertEqual, assertDeepEqual } from '../../test-utils.js';
 import { setFields } from '../../../js/core/model.js';
 import { configSignature } from '../../../js/modules/doe-planner/domain/signatures.js';
 import { State } from '../../../js/modules/doe-planner/domain/model.js';
@@ -17,7 +17,7 @@ suite('doe-planner evaluation: summary and placeholder', () => {
     assert(h.$('.doe__placeholder'), 'placeholder');
     assertEqual(h.$$('.doe__output-content').length, 0);
     assertEqual(h.$('.doe__summary-item--pending').textContent, de('configIncomplete'));
-    assertEqual(outputBadges(h.container), 1, 'the placeholder carries its badge');
+    assertEqual(outputBadges(h.container), 2, 'the placeholder of each result tab carries its badge');
     const frac = await mount(plan({ designType: 'frac' }));
     assertEqual(frac.$$('.doe__summary-item strong')[1].textContent, '?');
   });
@@ -112,5 +112,86 @@ suite('doe-planner evaluation: help badges', () => {
     const vm = frac.vm();
     assert(vm.shownAssessment.hasAlias && vm.shownAssessment.aliasRows.length > 0, 'frac has aliases');
     assertEqual(outputBadges(frac.container), 6 + (vm.hasVif ? 1 : 0) + 3 + (vm.hasPower ? 3 : 0) + RUNS_BADGES);
+  });
+});
+
+suite('doe-planner evaluation: long alias lists', () => {
+  const factors = (k) => Array.from({ length: k }, (_, i) => ({ id: i + 1, name: `F${i + 1}`, unit: '', kind: 'continuous', levels: ['0', '1'] }));
+  const cells = (h) => new Map(h.$$('.doe__alias-table tbody tr').map((tr) => [tr.cells[0].textContent, tr.cells[1].textContent]));
+  test('the longer aliases are counted and a line explains it', async () => {
+    const h = await ready(plan({ designType: 'frac', factors: factors(6), selectedRes: { k: 6, runs: 16, res: 'IV', p: 2 } }));
+    assertEqual(cells(h).get('CD'), de('aliasMore', { terms: 'EF', more: 2 }));
+    assert(h.$$('.doe__alias-note').some((el) => el.textContent === de('aliasMoreNote')));
+  });
+  test('a single defining word: nothing to count, no line', async () => {
+    const h = await ready(plan({ designType: 'frac', factors: factors(4), selectedRes: { k: 4, runs: 8, res: 'IV', p: 1 } }));
+    assertEqual(cells(h).get('AB'), 'CD');
+    assertEqual(h.$$('.doe__alias-note').length, 0);
+  });
+});
+
+suite('doe-planner evaluation: power with hard-to-change factors', () => {
+  const split = () => {
+    const p = plan();
+    return { ...p, factors: p.factors.map((f, i) => (i === 0 ? { ...f, hardToChange: true } : f)), options: { ...p.options, replicates: 3 } };
+  };
+  const type = async (h, value) => {
+    const el = h.$('.doe__variance-ratio-input');
+    el.value = value;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+    await h.done();
+    return el;
+  };
+  const cell = (h, table, row) => h.$$('.doe__power-table')[table].querySelectorAll('tbody tr')[row].querySelector('.doe__power-value').textContent;
+
+  test('two tables with titles, the terms by name, and what the assumption means', async () => {
+    const h = await ready(split());
+    assertDeepEqual(h.$$('.doe__power-part-title').map((el) => el.textContent), [de('powerHardTitle'), de('powerOtherTitle')]);
+    assertEqual(h.$$('.doe__power-table').length, 2);
+    assert(h.$('.doe__power-part').textContent.includes('Temp'), 'hard factor by name');
+    assertEqual(h.$('.doe__variance-ratio-input').value, '');
+    assertEqual(h.$('.doe__variance-ratio-input').placeholder, '1');
+    assert(h.$('.doe__output').textContent.includes(de('varianceRatioNote')), 'the assumption is explained');
+  });
+  test('a higher ratio lowers only the hard factors, the design stays', async () => {
+    const h = await ready(split());
+    const runs = JSON.stringify(h.vm().model.design);
+    const before = [cell(h, 0, 3), cell(h, 1, 3)];
+    await type(h, '2,5');
+    assertEqual(h.vm().model.options.wholePlotVarianceRatio, 2.5);
+    assert(parseInt(cell(h, 0, 3), 10) < parseInt(before[0], 10), `${before[0]} to ${cell(h, 0, 3)}`);
+    assertEqual(cell(h, 1, 3), before[1]);
+    assertEqual(JSON.stringify(h.vm().model.design), runs);
+  });
+  test('text and numbers out of range are rejected, an empty field means the default 1', async () => {
+    const h = await ready(split());
+    await type(h, '2');
+    for (const bad of ['-1', 'viel', '1001']) assertEqual((await type(h, bad)).value, '2', bad);
+    const atTwo = cell(h, 0, 3);
+    await type(h, '');
+    assertEqual(h.vm().model.options.wholePlotVarianceRatio, null);
+    assert(parseInt(cell(h, 0, 3), 10) > parseInt(atTwo, 10), 'power with ratio 1');
+  });
+  test('without hard factors one table without title and no ratio', async () => {
+    const h = await ready(plan());
+    assertEqual(h.$$('.doe__power-table').length, 1);
+    assertEqual(h.$('.doe__power-part-title'), null);
+    assertEqual(h.$('.doe__variance-ratio-input'), null);
+  });
+});
+
+suite('doe-planner evaluation: power per kind of terms', () => {
+  const heads = (h) => [...h.$$('.doe__power-table thead th')].slice(1).map((el) => el.textContent);
+  test('center points: main effects and interactions share a column, the quadratic term has its own', async () => {
+    const p = plan();
+    const h = await ready({ ...p, options: { ...p.options, replicates: 2, centerPoints: true } });
+    assertDeepEqual(heads(h), [`${de('powerKind_main')}, ${de('powerKind_interaction')}`, de('powerKind_quadratic')]);
+    assertEqual(h.$('.doe__output').textContent.split(de('powerKindsQuadratic')).length, 2, 'the columns are explained once');
+    assertEqual(h.$('.doe__power-part-title'), null);
+  });
+  test('two levels only: one column named power, no explanation', async () => {
+    const h = await ready(plan());
+    assertDeepEqual(heads(h), [de('power')]);
+    assertEqual(h.$('.doe__output').textContent.includes(de('powerKinds')), false);
   });
 });

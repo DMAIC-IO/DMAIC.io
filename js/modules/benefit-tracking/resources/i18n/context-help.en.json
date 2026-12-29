@@ -1,0 +1,222 @@
+{
+  "$schema": "../../../../../schemas/module-context-help.schema.json",
+  "fields": {
+    "currency": {
+      "help": "The currency of all amounts. Changing it only swaps the symbol, nothing is converted."
+    },
+    "benefits": {
+      "help": "The benefits of the project, one line each, at most 50.",
+      "id": {
+        "help": "The id of the line; value for benefitId."
+      },
+      "name": {
+        "help": "What improves, for example “Less scrap”; may be empty."
+      },
+      "kind": {
+        "help": "Hard: visible in the accounts of the company, for example lower material costs. Soft: noticeable, but not to be booked as money, for example time freed without lower costs."
+      },
+      "unit": {
+        "help": "What the quantity is counted in, for example parts, hours or calls. For a lump sum: quantity 1 and the amount as value per unit."
+      },
+      "unitValue": {
+        "help": "What one unit is worth, for example the cost of a scrapped part. It applies to plan and result, so that a price change does not look like an improvement. Without a value the line is in no total."
+      },
+      "plannedQuantity": {
+        "help": "The saving per year the project aims at. For a benefit that was not planned, enter 0."
+      },
+      "realizedQuantity": {
+        "help": "The proven saving per year, as measured. The module calculates the cautious value from the confidence interval in the project charter; do not enter it here, or it is deducted twice. If something got worse, the value is negative."
+      },
+      "confirmedBy": {
+        "help": "Who checked the realised quantity and the value, usually controlling."
+      },
+      "bookings": {
+        "help": "The quantity proven in one month. Once a quantity is booked, the bookings replace the quantity per year; the two are never added. The twelve months up to the latest booked one count; fewer months are projected to one year.",
+        "id": {
+          "help": "The id of the booking; value for bookingId."
+        },
+        "year": {
+          "help": "The calendar year of the booking."
+        },
+        "month": {
+          "help": "The calendar month, 1 to 12. Each month occurs once per benefit."
+        },
+        "quantity": {
+          "help": "The quantity of this month in the unit of the line. Empty means: not booked yet, the month does not count. If nothing was saved, enter 0."
+        }
+      },
+      "goal": {
+        "help": "The goal in the project charter this benefit rests on. Its confidence interval gives the cautious value. Empty means: no goal linked.",
+        "instanceId": {
+          "help": "The instance of the project charter."
+        },
+        "goalId": {
+          "help": "The id of the goal in the project charter."
+        }
+      }
+    },
+    "costs": {
+      "help": "What the project costs, one line per kind of cost, at most 50. Costs and hard benefit give the payback.",
+      "id": {
+        "help": "The id of the cost line; value for costId."
+      },
+      "name": {
+        "help": "What the money is spent on, for example “New scale”; may be empty."
+      },
+      "recurrence": {
+        "help": "One-off: incurred once, for example a purchase or training. Per year: goes on, for example maintenance or licences, and lowers the benefit every year."
+      },
+      "planned": {
+        "help": "The planned amount in the chosen currency, for running costs per year."
+      },
+      "actual": {
+        "help": "The amount actually spent, for running costs per year. Nothing spent: enter 0."
+      }
+    },
+    "summary": {
+      "help": "Amounts per line and the totals of the hard and the soft benefits."
+    },
+    "payback": {
+      "help": "The project costs and the months until they are recovered."
+    },
+    "monthly": {
+      "help": "What the bookings per month give, one entry per line with a booked quantity."
+    },
+    "cautious": {
+      "help": "The realised benefit calculated with the unfavourable limit of the confidence interval instead of the measured value. Example: reduced from 38 to 33 minutes, interval 31 to 36. At the limit 36, 2 of 5 minutes are left, so 40 % of the quantity."
+    }
+  },
+  "state": {
+    "charterTexts": {
+      "help": "The estimate of hard and soft savings from the project charter, read-only. It is changed there."
+    },
+    "bookingBenefitId": {
+      "help": "The benefit whose months are listed below."
+    }
+  },
+  "actions": {
+    "read": {
+      "help": "Returns currency, benefits, costs, the totals, the payback, the result of the monthly bookings and the cautious values."
+    },
+    "addBenefit": {
+      "help": "Appends an empty line for a hard benefit and returns its id. At most 50 lines.",
+      "params": {
+        "command": "An empty object; the command takes no arguments."
+      }
+    },
+    "removeBenefit": {
+      "help": "Removes a line.",
+      "params": {
+        "benefitId": "The id of the line. An unknown id is an error.",
+        "command": "The command as one object with benefitId."
+      }
+    },
+    "addCost": {
+      "help": "Appends an empty line for one-off costs and returns its id. At most 50 lines.",
+      "params": {
+        "command": "An empty object; the command takes no arguments."
+      }
+    },
+    "removeCost": {
+      "help": "Removes a cost line.",
+      "params": {
+        "costId": "The id of the cost line. An unknown id is an error.",
+        "command": "The command as one object with costId."
+      }
+    },
+    "addBooking": {
+      "help": "Appends a month without a quantity and returns its id. By default the month after the latest booked one, else the current month. At most 120 months per benefit.",
+      "params": {
+        "benefitId": "The id of the line. An unknown id is an error.",
+        "year": "The year, only together with month.",
+        "month": "The month, 1 to 12, only together with year. A month already booked is an error.",
+        "command": "The command as one object with benefitId and optionally year and month."
+      }
+    },
+    "removeBooking": {
+      "help": "Removes a booked month. After the last one the quantity per year applies again.",
+      "params": {
+        "benefitId": "The id of the line. An unknown id is an error.",
+        "bookingId": "The id of the booking. An unknown id is an error.",
+        "command": "The command as one object with benefitId and bookingId."
+      }
+    },
+    "linkGoal": {
+      "help": "Links the benefit to a goal in the project charter or removes the link.",
+      "params": {
+        "benefitId": "The id of the line. An unknown id is an error.",
+        "instanceId": "The instance of the project charter; null removes the link.",
+        "goalId": "The id of the goal there; null together with instanceId.",
+        "command": "The command as one object with benefitId, instanceId and goalId."
+      }
+    }
+  },
+  "types": {
+    "Summary": {
+      "lines": "One entry per line, in the order of the table.",
+      "hard": "The totals of the hard benefits.",
+      "soft": "The totals of the soft benefits."
+    },
+    "LineResult": {
+      "id": "The id of the line.",
+      "planned": "Planned quantity times value per unit. A dash means: an entry is missing.",
+      "realized": "Realised quantity times value per unit. A dash means: an entry is missing.",
+      "share": "The realised quantity relative to the planned one, also without a money value. In the totals the amounts are compared."
+    },
+    "Totals": {
+      "count": "The number of lines of this kind.",
+      "planned": "The sum of the planned amounts per year.",
+      "realized": "The sum of the realised amounts per year, as far as entered.",
+      "share": "The realised total relative to the planned one. A dash while a line with a money value misses a quantity.",
+      "incomplete": "Lines in which the planned or the realised quantity is missing.",
+      "unvalued": "Lines without a value per unit; they are in no total."
+    },
+    "Payback": {
+      "planned": "Planned costs against the planned hard benefit.",
+      "realized": "Actual costs against the realised hard benefit."
+    },
+    "PaybackSide": {
+      "once": "The sum of the one-off costs, as far as entered.",
+      "yearly": "The sum of the running costs per year, as far as entered.",
+      "months": "One-off costs divided by hard benefit minus running costs, converted to months. Soft benefits do not count, nor does interest. A dash when an entry is missing or the benefit does not cover the running costs.",
+      "status": "ok, or why there is no payback: noCosts (no costs), costsIncomplete (an amount is missing), noBenefit (no hard benefit with a value), benefitIncomplete (a quantity is missing), notCovered (running costs not covered)."
+    },
+    "MonthlyResult": {
+      "id": "The id of the line.",
+      "months": "The number of booked months that count, 1 to 12.",
+      "from": "The first month that counts, as YYYY-MM.",
+      "to": "The latest booked month, as YYYY-MM.",
+      "booked": "The sum of the quantities that count.",
+      "perYear": "The quantity per year: the mean of the booked months times twelve."
+    },
+    "Cautious": {
+      "lines": "One entry per line, in the order of the table.",
+      "hard": "The cautious total of the hard benefits. A dash while a line with a money value has no cautious amount.",
+      "soft": "The cautious total of the soft benefits. A dash while a line with a money value has no cautious amount."
+    },
+    "CautiousLine": {
+      "id": "The id of the line.",
+      "status": "ok, or why there is no value: notLinked (no goal), goalUnread (project charter not loaded yet), goalMissing (goal deleted), valuesMissing (entries missing), valuesUnreadable (entries not readable), noDirection (target equals baseline), intervalMismatch (current value outside the interval), noImprovement (no improvement), quantityMissing (realised quantity missing).",
+      "missing": "The empty entries of the goal: baseline, current, target, interval.",
+      "unreadable": "The entries of the goal that are no number or no interval.",
+      "direction": "decrease (to be reduced) or increase (to be raised), from baseline and target.",
+      "baseline": "The baseline of the goal as the module reads it from the project charter.",
+      "current": "The current value of the goal as the module reads it from the project charter.",
+      "limit": "The limit of the confidence interval that leaves the least improvement: the upper one for a reduction, the lower one for an increase.",
+      "factor": "The improvement up to the unfavourable limit relative to the measured one. 0 % or less means: the improvement is not proven.",
+      "quantity": "Realised quantity times remaining share. A negative quantity stays as it is.",
+      "amount": "Cautious quantity times value per unit."
+    },
+    "CautiousTotal": {
+      "amount": "The sum of the cautious amounts, empty while one is missing.",
+      "open": "Lines with a value per unit but without a cautious amount."
+    }
+  },
+  "tile": {
+    "settings": {
+      "showSoft": {
+        "help": "Shows the soft benefits next to the hard ones, in a column of their own. The two are never added together."
+      }
+    }
+  }
+}

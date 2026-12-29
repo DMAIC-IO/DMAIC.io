@@ -1,5 +1,6 @@
 /**
- * Regression: models of the DoE planner are tested in centered units —
+ * Regression: models of the DoE planner, and free models with the option
+ * `centerPredictors`, are tested in centered units —
  * against statsmodels on shifted columns, what stays as in the ordinary fit,
  * and which models are not centered.
  */
@@ -40,13 +41,23 @@ const make = (/** @type {any} */ c, rest = {}) => {
 const read = (/** @type {any} */ m, /** @type {any} */ sheet) => evaluateDerived(m, sheetSource(sheet, { types: TYPES }), ['result', 'effects'], t);
 const resultOf = (/** @type {any} */ c, rest = {}) => read(make(c, rest), sheetOf(c)).result;
 const FREE = { activeImportSource: null };
+const MEAN = { ...FREE, centerPredictors: 'mean' };
+const MIDDLE = { ...FREE, centerPredictors: 'middle' };
+/** The model of a reference case with the reference point it is meant for. */
+const restOf = (/** @type {any} */ c) => ({
+  ...(c.inputs.reference === 'mean' ? MEAN : {}),
+  ...(c.id === 'mean-main-effects' ? { polyDegree: 1, excludedTerms: [] } : {}),
+});
 const by = (/** @type {any} */ r, /** @type {string} */ term) => r.coefficients.find((/** @type {any} */ c) => c.term === term);
 
 suite('regression centered tests: reference values', () => {
   for (const c of fixtures.test_cases) {
     test(`${c.id}: coefficients and terms as statsmodels on shifted columns`, () => {
-      const r = resultOf(c);
-      assertDeepEqual(r.centering, { points: c.expected.points, missing: [] });
+      const r = resultOf(c, restOf(c));
+      assertEqual(r.centering.reference, c.inputs.reference);
+      assertDeepEqual(r.centering.missing, []);
+      assertDeepEqual(r.centering.points.map((/** @type {any} */ p) => p.predictor), c.expected.points.map((/** @type {any} */ p) => p.predictor));
+      r.centering.points.forEach((/** @type {any} */ p, /** @type {number} */ i) => near(p.at, c.expected.points[i].at, p.predictor));
       assertDeepEqual(r.coefficients.map((/** @type {any} */ x) => x.term).sort(), c.expected.coefficients.map((/** @type {any} */ x) => x.name).sort());
       for (const e of c.expected.coefficients) {
         const own = by(r, e.name);
@@ -87,8 +98,8 @@ suite('regression centered tests: reference values', () => {
 suite('regression centered tests: what stays', () => {
   test('equation, fit statistics, VIF and the ANOVA totals', () => {
     for (const c of fixtures.test_cases) {
-      const own = resultOf(c);
-      const free = resultOf(c, FREE);
+      const own = resultOf(c, restOf(c));
+      const free = resultOf(c, { ...restOf(c), ...FREE, centerPredictors: 'none' });
       for (const k of ['equation', 'n', 'R2', 'adjR2', 'R2pred', 'Se', 'Fstat', 'fPVal', 'dw']) assertEqual(own[k], free[k], `${c.id} ${k}`);
       for (const k of ['regression', 'error', 'total']) assertDeepEqual(own.anova[k], free.anova[k], `${c.id} ${k}`);
       assertDeepEqual(own.coefficients.map((/** @type {any} */ x) => x.vif), free.coefficients.map((/** @type {any} */ x) => x.vif), c.id);
@@ -115,7 +126,7 @@ suite('regression centered tests: what stays', () => {
   test('without a lower-order term the tests stay in original units and it is named', () => {
     const excludedTerms = ['Temp', 'Temp²', 'Time²'];
     const { centering, ...own } = resultOf(FACTORIAL, { excludedTerms });
-    assertDeepEqual(centering, { points: [], missing: ['Temp'] });
+    assertDeepEqual(centering, { reference: 'middle', points: [], missing: ['Temp'] });
     assertDeepEqual(own, resultOf(FACTORIAL, { excludedTerms, ...FREE }));
   });
 
@@ -157,6 +168,76 @@ suite('regression centered tests: when they apply', () => {
   });
 });
 
+suite('regression centered tests: option of a free model', () => {
+  const MAIN = { polyDegree: 1, excludedTerms: [] };
+  const QUADRATIC = caseOf('mean-quadratic');
+
+  test('off by default: original units', () => {
+    assertEqual(/** @type {any} */ (State.fromJSON({ _schema: { version: '1.0' } })).centerPredictors, 'none');
+    assertTrue(!('centering' in resultOf(FACTORIAL, FREE)));
+  });
+
+  test('the middle of the range gives the numbers of a planner model', () => {
+    for (const c of [FACTORIAL, caseOf('ccd-two-factors'), caseOf('categorical-factor'), QUADRATIC]) {
+      assertDeepEqual(resultOf(c, MIDDLE), resultOf(c), c.id);
+    }
+  });
+
+  test('ANOVA, coefficient table and effects give the same p at the mean', () => {
+    const { result, effects } = read(make(QUADRATIC, MEAN), sheetOf(QUADRATIC));
+    for (const e of effects.groups[0].effects) {
+      const row = result.anova.terms.find((/** @type {any} */ x) => x.term === e.term);
+      near(by(result, e.term).pval, row.p, `${e.term} coefficient table`);
+      near(tPValue(e.value, result.anova.error.df), row.p, `${e.term} effects`);
+    }
+  });
+
+  test('main effects only: just the intercept moves', () => {
+    const [own, free] = [MEAN, FREE].map((o) => resultOf(QUADRATIC, { ...MAIN, ...o }));
+    for (const term of ['Temp', 'Time']) near(by(own, term).pval, by(free, term).pval, term);
+    const mean = QUADRATIC.inputs.y.reduce((/** @type {number} */ s, /** @type {number} */ v) => s + v, 0) / QUADRATIC.inputs.y.length;
+    near(by(own, 'Intercept').coeff, mean, 'intercept is the mean of Y');
+  });
+
+  test('the mean of the used rows only', () => {
+    const sheet = sheetOf(FACTORIAL);
+    sheet.Temp[0] = 9999;
+    sheet.y[0] = null;
+    const rest = FACTORIAL.inputs.columns.Temp.slice(1);
+    const { centering } = read(make(FACTORIAL, MEAN), sheet).result;
+    near(centering.points[0].at, rest.reduce((/** @type {number} */ s, /** @type {number} */ v) => s + v, 0) / rest.length, 'Temp');
+  });
+
+  test('no effect on planner models, split-plot models and other types', () => {
+    assertDeepEqual(resultOf(QUADRATIC, { centerPredictors: 'mean' }), resultOf(QUADRATIC));
+    const c = caseOf('ccd-two-factors');
+    const sheet = { ...sheetOf(c), wp: c.inputs.y.map((/** @type {number} */ _, /** @type {number} */ i) => i % 4) };
+    const wp = (/** @type {any} */ o) => read(make(c, { ...o, wholePlotRef: ref('wp') }), sheet).result;
+    assertDeepEqual(wp(MEAN), wp(FREE));
+    const single = (/** @type {any} */ o) => resultOf(QUADRATIC, { ...o, regType: 'exponential', excludedTerms: [] });
+    assertDeepEqual(single(MEAN), single(FREE));
+  });
+
+  test('a missing lower-order term is named, only categorical predictors need no notice', () => {
+    const { centering } = resultOf(QUADRATIC, { ...MEAN, excludedTerms: ['Temp'] });
+    assertDeepEqual(centering, { reference: 'mean', points: [], missing: ['Temp'] });
+    const c = caseOf('mean-categorical');
+    assertTrue(!('centering' in resultOf(c, { ...MAIN, ...MEAN, excludedTerms: ['Temp'] })));
+  });
+
+  test('switching the option recalculates at once and the field is active only where it counts', () => {
+    const m = /** @type {any} */ (make(QUADRATIC, FREE));
+    const sheet = sheetOf(QUADRATIC);
+    read(m, sheet);
+    m.centerPredictors = 'mean';
+    assertEqual(read(m, sheet).result.centering.reference, 'mean');
+    m.centerPredictors = 'middle';
+    assertEqual(read(m, sheet).result.centering.reference, 'middle');
+    const active = (/** @type {any} */ o) => evaluateDerived(make(QUADRATIC, o), sheetSource(sheet), ['activeParams'], t).activeParams.includes('centerPredictors');
+    assertDeepEqual([active(FREE), active({}), active({ ...FREE, wholePlotRef: ref('Temp') }), active({ ...FREE, regType: 'power' })], [true, false, false, false]);
+  });
+});
+
 suite('regression centered tests: display', () => {
   const fitOf = (rest = {}, more = {}) => analyze(/** @type {any} */ (make(FACTORIAL, rest)), sheetSource({ ...sheetOf(FACTORIAL), ...more })).poly;
   const WITHOUT_TEMP = { excludedTerms: ['Temp', 'Temp²', 'Time²'] };
@@ -168,6 +249,10 @@ suite('regression centered tests: display', () => {
     assertDeepEqual(centeringLines(fitOf(WITHOUT_TEMP), t), ['centeredHierarchy:{"terms":"Temp"}']);
     assertDeepEqual(centeringLines(fitOf(FREE), t), []);
     assertDeepEqual(centeringLines(null, t), []);
+    assertDeepEqual(centeringLines(fitOf(MEAN), t), ['centeredInfoMean']);
+    assertDeepEqual(centeringLines(fitOf(MIDDLE), t), ['centeredInfo']);
+    assertDeepEqual(centeringLines(fitOf({ ...MEAN, ...WITHOUT_TEMP }), t), ['centeredHierarchyMean:{"terms":"Temp"}']);
+    for (const o of [MEAN, MIDDLE]) assertDeepEqual(centeringLines(fitOf({ ...o, polyDegree: 1, excludedTerms: [] }), t), ['centeredInterceptOnly']);
   });
 
   test('a split-plot model names missing terms only once', () => {
@@ -211,6 +296,7 @@ suite('regression centered tests: display', () => {
 
   test('without tests the notice speaks of the coefficients', () => {
     assertDeepEqual(centeringLines({ ...fitOf(), saturated: true }, t), ['centeredInfoCoefficients']);
+    assertDeepEqual(centeringLines({ ...fitOf(MEAN), saturated: true }, t), ['centeredInfoCoefficientsMean']);
     const wp = [...WP.wp];
     wp[0] = /** @type {any} */ (null);
     const fit = fitOf({ wholePlotRef: ref('wp') }, { wp });
@@ -229,6 +315,7 @@ suite('regression centered tests: display', () => {
     const e = /** @type {any} */ ({ reason: null, missing: [], omitted: [], groups: [] });
     assertDeepEqual(effectsLines(e, t, fitOf()), ['effectsCentered']);
     assertDeepEqual(effectsLines(e, t, fitOf(FREE)), ['effectsCenteredOnly']);
+    assertDeepEqual(effectsLines(e, t, fitOf(MEAN)), ['effectsCenteredMean']);
     for (const rest of [{}, FREE]) assertDeepEqual(effectsLines(e, t, fitOf({ polyDegree: 1, excludedTerms: [], ...rest })), ['effectsCentered'], 'main effects only');
   });
 });

@@ -31,6 +31,11 @@
         {
           "type": "paragraph",
           "content": "Kurz gesagt: Ein Histogramm zeigt Lage, Streuung, Form und mögliche Ausreißer einer Stichprobe — und sollte am Anfang fast jeder datengetriebenen Analyse stehen."
+        },
+        {
+          "type": "definition",
+          "term": "Summenzeile einer verknüpften Tabelle",
+          "content": "Stammen die Spalten aus einer verknüpften Tabelle mit Summenzeile, zeichnet und rechnet ein neues Diagramm ohne die Summe: Sie ist kein Messwert. Jede Zeile der Datenquelle lässt nur die Summenzeilen ihrer eigenen Spalten weg. Diagramme, die es vor dieser Einstellung schon gab, bleiben unverändert und enthalten die Summe weiter. Über dem Diagramm steht ein Hinweis, und „Summenzeile mitrechnen“ schaltet um. Die Vorschau im Diagramm-Vorschlag zeichnet die Summe noch mit; das daraus geöffnete Diagramm lässt sie weg. Bei älteren Verknüpfungen erkennt die App die Summenzeile erst, wenn sie die Quelle gelesen hat; gibt es die Quelle nicht mehr, zählt die Summe ohne Hinweis mit."
         }
       ]
     },

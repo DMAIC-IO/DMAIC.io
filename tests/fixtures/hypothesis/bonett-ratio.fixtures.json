@@ -18,6 +18,7 @@
   "test_cases": [
     {
       "id": "br_r01",
+      "evidence": { "kind": "minitab", "source": "Minitab 22.5.1, Stat > Basic Statistics > 2 Variances, Bonett (tools/fixture-generator/minitab/bonett-minitab-results.json, R01): ci, statistic, pValue", "retrieved_at": "2026-10-20" },
       "tier": "standard",
       "description": "R01: balanced 20/20, lognormal",
       "reference": "Python reference (generators/bonett.py), matches Minitab 22.5.1 at display precision",
@@ -245,6 +246,7 @@
     },
     {
       "id": "br_r04",
+      "evidence": { "kind": "minitab", "source": "Minitab 22.5.1, Stat > Basic Statistics > 2 Variances, Bonett (tools/fixture-generator/minitab/bonett-minitab-results.json, R04): ci, pValue", "retrieved_at": "2026-10-20" },
       "tier": "standard",
       "description": "R04: unbalanced 15/30, lognormal",
       "reference": "Python reference (generators/bonett.py), matches Minitab 22.5.1 at display precision",

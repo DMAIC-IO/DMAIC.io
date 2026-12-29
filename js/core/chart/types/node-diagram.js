@@ -7,7 +7,7 @@
  */
 
 import ChartBase from '../chart-base.js';
-import { svgEl, svgText, resolveColor } from '../chart-core.js';
+import { svgEl, svgText } from '../chart-core.js';
 import { THRESHOLD } from '../../interaction/machine.js';
 
 /** Font family embedded in the SVG for export fidelity (as in other types). */
@@ -425,7 +425,7 @@ export default class NodeDiagram extends ChartBase {
     styleEl.textContent = `text { font-family: ${FONT_MAIN}; }`;
 
     const col = {};
-    for (const [k, token] of Object.entries(TOKENS)) col[k] = resolveColor(`var(${token})`);
+    for (const [k, token] of Object.entries(TOKENS)) col[k] = this._color(`var(${token})`);
 
     const defs = (cfg.links || []).some((l) => l.arrow === 'end') ? svgEl('defs', {}, svg) : null;
     const g = svgEl('g', { 'data-part': 'content', transform: `translate(${-box.x} ${-box.y})` }, svg);
@@ -438,7 +438,7 @@ export default class NodeDiagram extends ChartBase {
 
   /** @private */
   _drawLink(parent, link, p, col, defs, index) {
-    const stroke = link.color ? resolveColor(link.color) : col.link;
+    const stroke = link.color ? this._color(link.color) : col.link;
     const attrs = {
       'data-part': 'link',
       d: linkD(link, p),
@@ -493,8 +493,8 @@ export default class NodeDiagram extends ChartBase {
     const m = { ...NODE_DEFAULTS, ...node };
     const attrs = {
       'data-part': 'node',
-      fill: node.fill ? resolveColor(node.fill) : col.nodeFill,
-      stroke: node.stroke ? resolveColor(node.stroke) : col.nodeStroke,
+      fill: node.fill ? this._color(node.fill) : col.nodeFill,
+      stroke: node.stroke ? this._color(node.stroke) : col.nodeStroke,
       'stroke-width': m.strokeWidth,
     };
     if (node.dash && node.dash !== 'none') attrs['stroke-dasharray'] = node.dash;
@@ -519,7 +519,7 @@ export default class NodeDiagram extends ChartBase {
       svgEl('rect', {
         'data-part': 'badge',
         x: node.x + m.padX, y: ty, width: bw, height: BADGE.h, rx: BADGE.radius,
-        fill: resolveColor(node.badge.color),
+        fill: this._color(node.badge.color),
       }, parent);
       svgText(node.badge.text, {
         'data-part': 'badge-text',
@@ -534,7 +534,7 @@ export default class NodeDiagram extends ChartBase {
         'data-part': 'line',
         x: centered ? node.x + node.w / 2 : node.x + m.padX, y: ty + m.lineHeight - 4,
         'font-size': line.size ?? (line.muted ? this.config.tickSize : this.config.labelSize),
-        fill: line.color ? resolveColor(line.color) : line.muted ? col.muted : col.text,
+        fill: line.color ? this._color(line.color) : line.muted ? col.muted : col.text,
       };
       if (centered) attrs['text-anchor'] = 'middle';
       if (line.weight != null) attrs['font-weight'] = line.weight;

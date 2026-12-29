@@ -5,6 +5,7 @@
  * darum nichts aus model.js (das Schema darf sich ändern, die Migration nicht).
  */
 import { uid } from '../../../core/uid.js';
+import { keepIncludedTotals } from '../../../core/include-totals.js';
 
 /** Modellformen im Formatstand 1.0. */
 const MODEL_FORMS_1_0 = ['nested', 'crossed'];
@@ -51,5 +52,14 @@ export function from0(json) {
     showGroupMean: json.showGroupMean !== false,
     showRefLine: json.showRefLine !== false,
     exampleWorksheetId: typeof json.exampleWorksheetId === 'string' ? json.exampleWorksheetId : null,
+    ...(typeof json.includeTotals === 'boolean' ? { includeTotals: json.includeTotals } : {}),
   };
 }
+
+/**
+ * '1.0→1.1': `includeTotals` is new; an analysis with a chosen column goes on
+ * counting the total rows of linked tables, so its results stay.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export const from1_0 = (json) => keepIncludedTotals(json, [json.measurement, ...(json.factors ?? []).map((/** @type {any} */ f) => f?.ref)]);

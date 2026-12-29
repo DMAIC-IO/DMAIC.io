@@ -25,6 +25,7 @@
   "test_cases": [
     {
       "id": "full-2x2x2-one-hard",
+      "evidence": { "kind": "scipy", "source": "statsmodels MixedLM(reml=True); statsmodels 0.14.6: beta, se", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "2^3, A hard to change, 3 replicates, coded",
       "inputs": {
@@ -390,6 +391,7 @@
     },
     {
       "id": "original-units",
+      "evidence": { "kind": "scipy", "source": "statsmodels MixedLM(reml=True); statsmodels 0.14.6: beta, se", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Same data in original units with Temp*Time",
       "inputs": {
@@ -634,6 +636,7 @@
     },
     {
       "id": "fraction-aliased-whole-plot-contrast",
+      "evidence": { "kind": "scipy", "source": "statsmodels MixedLM(reml=True); statsmodels 0.14.6: beta, se", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "2^(4-1) with D=ABC, A and B hard: C*D is constant within whole plots",
       "inputs": {

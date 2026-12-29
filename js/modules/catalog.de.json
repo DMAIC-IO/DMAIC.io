@@ -5,6 +5,11 @@
     "description": "Kette aus Aktivitäten und Entscheidungen mit Nacharbeits-Bögen",
     "whenToUse": "Wenn ein Ablauf aus Aktivitäten und Ja/Nein-Entscheidungen mit Nacharbeits-Schleifen abgebildet werden soll — nicht für eine reine Verkettung ohne Verzweigungen (dafür reicht Process Map)."
   },
+  "affinity-diagram": {
+    "name": "Affinitätsdiagramm",
+    "description": "Einzelne Aussagen sammeln, nach Zusammengehörigkeit gruppieren und die Gruppen als Bedürfnisse in den VoC-Baum übernehmen",
+    "whenToUse": "Wenn viele einzelne Aussagen vorliegen, etwa aus Interviews, Reklamationen oder Umfragen, und daraus wenige klare Themen werden sollen — nicht zum Finden neuer Lösungsideen, dafür ist das Brainwriting da."
+  },
   "attribute-capability": {
     "name": "Attributive Prozessfähigkeit",
     "description": "Fähigkeit aus Zähldaten — Fehleranteil, Fehler je Einheit, PPM, Ausbeute, Prozess-Z",
@@ -25,10 +30,20 @@
     "description": "Säulen-/Balkendiagramm aus Worksheet-Spalten: Häufigkeit, Mittelwert oder Summe je Kategorie",
     "whenToUse": "Anzahlen oder Werte über Kategorien vergleichen, optional nach einer Gruppe aufgeteilt oder gestapelt."
   },
+  "benefit-tracking": {
+    "name": "Nutzenverfolgung",
+    "description": "Geplanten und realisierten Nutzen eines Projekts gegenüberstellen, harte und weiche Einsparungen getrennt",
+    "whenToUse": "Wenn am Projektende belegt werden soll, was das Projekt gebracht hat, oder wenn der geplante Nutzen vorab in Zahlen gefasst wird — nicht für die freie Beschreibung des Nutzens, die steht im Projektauftrag."
+  },
   "boxplot": {
     "name": "Boxplot",
     "description": "Horizontale Boxplots zum Vergleich von Verteilungen",
     "whenToUse": "Streuung, Median und Ausreißer einer oder mehrerer numerischer Spalten vergleichen, optional nach einer Gruppe aufgeteilt."
+  },
+  "brainwriting": {
+    "name": "Brainwriting 6-3-5",
+    "description": "Ideen still aufschreiben, Blätter reihum weitergeben und danach die besten Ideen auswählen",
+    "whenToUse": "Wenn ein Team viele Lösungsideen braucht und alle gleich viel beitragen sollen — nicht zum Kombinieren von Teillösungen, dafür ist der Morphologische Kasten da, und nicht zum Bewerten ausgearbeiteter Lösungen, das leistet die Lösungsauswahl."
   },
   "calculator": {
     "name": "Taschenrechner",
@@ -65,6 +80,11 @@
     "description": "Pearson-, Spearman- und Kendall-Korrelation zwischen Variablen",
     "whenToUse": "Wenn zwei oder mehr numerische Größen zusammenhängen könnten: berechnet die Korrelation zweier Spalten (Pearson, Spearman und Kendall nebeneinander, mit Konfidenzintervall und Diagnose) oder dreier und mehr Spalten als Korrelationsmatrix; jede Spalte braucht mindestens 5 numerische Werte."
   },
+  "data-collection-plan": {
+    "name": "Datenerhebungsplan",
+    "description": "Festlegen, was wie und von wem gemessen wird, und Vorkommnisse in einer Strichliste zählen",
+    "whenToUse": "Vor einer Messung, um Messgrößen, Definitionen, Stichprobe und Zuständigkeit festzulegen, und zum Zählen von Vorkommnissen mit einer Strichliste — nicht zum Berechnen des nötigen Stichprobenumfangs, das macht der Stichprobenumfang, und nicht zum Prüfen des Messsystems, dafür sind die MSA-Module da."
+  },
   "data-import": {
     "name": "Datenimport",
     "description": "Daten aus Fremdformaten einlesen (Minitab .mpx, CSV/TSV/TXT, Excel/ODS, JSON/NDJSON, Q-DAS AQDEF) und ins Worksheet übernehmen",
@@ -73,7 +93,7 @@
   "data-transformation": {
     "name": "Datentransformation",
     "description": "Daten transformieren (Box-Cox, Johnson, Log, …) für Normalverteilung",
-    "whenToUse": "Wenn nicht normalverteilte Messwerte für ein Verfahren mit Normalitätsannahme transformiert werden sollen — Box-Cox, Yeo-Johnson, Johnson, Logarithmus, Wurzel, Kehrwert, Quadrat — und das Ergebnis als neue Spalte weiterverwendet wird. Braucht die Messwerte als numerische Spalte (mindestens drei Werte) einer Datensammlung."
+    "whenToUse": "Wenn nicht normalverteilte Messwerte für ein Verfahren mit Normalitätsannahme transformiert werden sollen — Box-Cox, Yeo-Johnson, Johnson, Logarithmus, Wurzel, Kehrwert, Quadrat — und das Ergebnis als neue Spalte weiterverwendet wird. Auch wenn eine Spalte um Zeilen verschoben werden soll, um einen Zeitversatz auszugleichen. Braucht die Messwerte als numerische Spalte (mindestens drei Werte) einer Datensammlung."
   },
   "deployment-flowchart": {
     "name": "Deployment Flowchart",
@@ -100,6 +120,11 @@
     "description": "Versuchsplanung: Vollfaktoriell, Teilfaktoriell, Plackett-Burman, CCD, Box-Behnken, Taguchi",
     "whenToUse": "Wenn der Einfluss mehrerer Faktoren auf eine oder mehrere Zielgrößen mit einem geplanten Versuch untersucht werden soll: vollfaktoriell, teilfaktoriell, Plackett-Burman, Wirkungsflächen (CCD, Box-Behnken), Taguchi oder optimal (D, A, G), auch als EVOP-Projekt über mehrere Phasen. Welcher Plantyp passt, klärt vorher der DoE-Berater (doe-advisor)."
   },
+  "dot-plot": {
+    "name": "Punktdiagramm",
+    "description": "Gleiche Werte als gestapelte Punkte über der Werteachse",
+    "whenToUse": "Die Verteilung kleiner Stichproben Wert für Wert zeigen: Häufungen, Lücken und Ausreißer als gestapelte Punkte, je Gruppe eine Zeile auf gemeinsamer Achse. Für große Stichproben eignet sich das Histogramm besser."
+  },
   "five-why": {
     "name": "5-Why Analyse",
     "description": "Ursachenanalyse mit verzweigten Fragepfaden",
@@ -108,7 +133,7 @@
   "fmea": {
     "name": "FMEA",
     "description": "Fehlermöglichkeits- und Einflussanalyse mit RPN-Berechnung",
-    "whenToUse": "Wenn für einen Prozess oder eine Konstruktion systematisch erhoben werden soll, was fehlgehen kann, welche Folge das hat, wie oft es auftritt und wie sicher es entdeckt wird — bewertet nach Aufgabenpriorität (AIAG-VDA) oder Risikoprioritätszahl, mit Maßnahmen und deren Wirkung auf die Bewertung; nicht für das Sammeln möglicher Ursachen ohne Bewertung, dafür sind Ishikawa und die Ursache-Wirkungs-Matrix da."
+    "whenToUse": "Wenn für einen Prozess oder eine Konstruktion systematisch erhoben werden soll, was fehlgehen kann, welche Folge das hat, wie oft es auftritt und wie sicher es entdeckt wird — bewertet nach Aufgabenpriorität (AIAG-VDA) oder Risikoprioritätszahl, mit Maßnahmen und deren Wirkung auf die Bewertung; als FMEA-MSR auch danach, ob das System einen Fehler im Kundenbetrieb erkennt und rechtzeitig reagiert; nicht für das Sammeln möglicher Ursachen ohne Bewertung, dafür sind Ishikawa und die Ursache-Wirkungs-Matrix da."
   },
   "gage-run-chart": {
     "name": "Messverlaufsdiagramm",
@@ -137,7 +162,7 @@
   },
   "individual-value-plot": {
     "name": "Einzelwertdiagramm",
-    "description": "Punktdiagramm jeder einzelnen Beobachtung pro Gruppe",
+    "description": "Jede einzelne Beobachtung pro Gruppe als Punkt",
     "whenToUse": "Jeden Einzelwert einer oder mehrerer numerischer Spalten zeigen, nach bis zu drei Kategorien gruppiert, mit Mittelwert und Konfidenzintervall je Gruppe."
   },
   "ishikawa": {
@@ -255,6 +280,11 @@
     "description": "Projektauftrag: Problembeschreibung und messbare Ziele",
     "whenToUse": "Zu Beginn eines Projekts, um Problem, messbare Ziele und die Projektorganisation festzuhalten — die Grundlage, auf die sich alle späteren Phasen beziehen."
   },
+  "project-closure": {
+    "name": "Projektabschluss",
+    "description": "Vor dem Projektende klären, was noch fehlt, den Prozess vom Prozesseigner abnehmen lassen und offene Themen in die Aufgabenliste übergeben",
+    "whenToUse": "Wenn die Verbesserung läuft und der Prozess in die Verantwortung des Prozesseigners übergehen soll — nicht zum Festhalten der Erfahrungen, dafür ist Lessons Learned da."
+  },
   "raci-matrix": {
     "name": "RACI-Matrix",
     "description": "Verantwortlichkeitsmatrix: Rollen pro Aktivität und Stakeholder",
@@ -290,6 +320,11 @@
     "description": "REST API Endpunkte zentral verwalten und testen",
     "whenToUse": "Wenn Daten regelmäßig von einem Webdienst abgerufen werden sollen — Endpunkte mit Headern und Zeitplan verwalten und die Antwort prüfen."
   },
+  "risk-register": {
+    "name": "Risikoregister",
+    "description": "Risiken für Lösung, Umsetzung und Akzeptanz sammeln und in einer 3×3-Matrix grob einstufen",
+    "whenToUse": "Wenn vor dem Einführen einer Lösung geklärt werden soll, was das Projekt gefährdet und welche Risiken zuerst einen genaueren Blick brauchen — nicht für mögliche Fehler am Produkt oder im Prozess, die bewertet die FMEA nach Bedeutung, Auftreten und Entdeckung."
+  },
   "run-chart": {
     "name": "Run Chart",
     "description": "Lauf-Diagramm mit Median und vier Lauftests",
@@ -297,8 +332,8 @@
   },
   "sample-size": {
     "name": "Stichprobenumfang",
-    "description": "Berechnet den erforderlichen Stichprobenumfang für Tests auf Varianzen, Mittelwerte, Anteile und Raten",
-    "whenToUse": "Wenn offen ist, wie viele Beobachtungen ein Test braucht: berechnet den erforderlichen Stichprobenumfang für Varianztests (Chi-Quadrat, F), Mittelwerttests (Ein- und Zwei-Stichproben-t), Anteile (Fehleranteil, Ausbeute) und Poisson-Raten (Fehler je Einheit) aus dem nachzuweisenden Effekt, dem Signifikanzniveau und der Ziel-Power."
+    "description": "Berechnet den erforderlichen Stichprobenumfang für Tests auf Varianzen, Mittelwerte, Anteile und Raten, für gepaarte Vergleiche, ANOVA und zweistufige faktorielle Pläne",
+    "whenToUse": "Wenn offen ist, wie viele Beobachtungen ein Test braucht: berechnet den erforderlichen Stichprobenumfang für Varianztests (Chi-Quadrat, F), Mittelwerttests (Ein- und Zwei-Stichproben-t, gepaart, einfache ANOVA), zweistufige faktorielle Versuchspläne, Anteile (Fehleranteil, Ausbeute) und Poisson-Raten (Fehler je Einheit) aus dem nachzuweisenden Effekt, dem Signifikanzniveau und der Ziel-Power."
   },
   "short-run-chart": {
     "name": "Regelkarte (Kurzläufer Z-MR)",

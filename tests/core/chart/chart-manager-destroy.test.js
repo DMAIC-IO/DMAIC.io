@@ -8,7 +8,7 @@
 import { suite, test, assertEqual, assertTrue } from '../../test-utils.js';
 import { reactive } from '@vue/reactivity';
 import ChartManager from '../../../js/core/chart/chart-manager.js';
-import { createInstanceChartManager } from '../../../js/core/chart/instance-chart-manager.js';
+import { createEditBoundChartManager } from '../../../js/core/chart/edit-bound-chart-manager.js';
 
 const eventBus = { on() {} };
 const i18n = { language: 'de', t: (key) => key };
@@ -41,9 +41,9 @@ suite('ChartManager — Diagramme in reaktiven Daten', () => {
     assertEqual(manager._charts.size, 0);
   });
 
-  test('die Instanz-Fassade gibt dasselbe markierte Diagramm zurück; destroy leert _charts', async () => {
+  test('the tile facade returns the same marked chart; destroy empties _charts', async () => {
     const manager = makeManager();
-    const cm = createInstanceChartManager(manager, { getChartEdits: () => null, setChartEdit() {} }, 'i1');
+    const cm = createEditBoundChartManager(manager, { read: () => null, write() {}, keys: ['title'] });
     const vm = reactive({ _charts: [] });
     vm._charts.push(await cm.create(document.createElement('div'), 'bar', {}));
     assertTrue(vm._charts[0].__v_skip === true);

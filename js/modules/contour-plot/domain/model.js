@@ -6,12 +6,13 @@
  * Messpunkte. Fläche, Formelfehler und Messpunkte sind Ableitungen aus Model und
  * Arbeitsblatt. Inhalt sind auch die Editor-Einstellungen des Diagramms.
  */
-import { defineModel, list, number, text, oneOf, columnRef, datasets } from '../../../core/model.js';
+import { defineModel, list, number, text, oneOf, boolean, columnRef, datasets } from '../../../core/model.js';
 import contourChart from '../../../widgets/contour-chart/schema.js';
 import { validateFormula } from './formula.js';
 import { readColumn } from '../../../core/source-columns.js';
+import { rowsReader, totalRowCount } from '../../../core/include-totals.js';
 import { sampleSurface } from './surface.js';
-import { from0, from1_0, rowIdsOptional } from './migrations.js';
+import { from0, from1_0, rowIdsOptional, from1_2 } from './migrations.js';
 
 /** @type {readonly ('quadratic'|'interaction'|'custom')[]} */
 export const MODEL_TYPES = Object.freeze(['quadratic', 'interaction', 'custom']);
@@ -47,10 +48,17 @@ export const GOALS = Object.freeze(['max', 'min']);
  * @property {number} z  Wert der z-Spalte
  */
 
+/**
+ * The columns of the measured points. Their rows belong together.
+ * @param {any} m state of the model
+ * @returns {any[]} column references, `null` for an open choice
+ */
+const columnsOf = (m) => m.datasets.slice(0, 1).flatMap((/** @type {any} */ d) => [d.x, d.y, d.z]);
+
 /** Persisted state of the contour plot: regression model or own formula, axis ranges and labels, and the columns of the measured points. */
 export class State extends defineModel({
-  version: '1.2',
-  migrations: { '0→1.0': from0, '1.0→1.1': from1_0, '1.1→1.2': rowIdsOptional },
+  version: '1.3',
+  migrations: { '0→1.0': from0, '1.0→1.1': from1_0, '1.1→1.2': rowIdsOptional, '1.2→1.3': from1_2 },
   fields: {
     modelType: oneOf(['quadratic', 'interaction', 'custom'], { default: 'quadratic' }),
     b: list(number(), { default: [50, 8, 5, -3, -2, 1.5] }),
@@ -68,12 +76,23 @@ export class State extends defineModel({
       y: columnRef({ types: ['numeric'] }),
       z: columnRef({ types: ['numeric'] }),
     }, { multi: false }),
+    /** Total rows of a linked table count as well; off for a new analysis, on for one stored before the field existed. */
+    includeTotals: boolean({ default: false }),
     chartEdits: contourChart.edits(),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),
   },
   derived: {
+    /**
+     * How many total rows of linked tables the chosen columns hold; the
+     * analysis leaves them out unless `includeTotals` is set.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src
+     * @this {import('./model.types.js').StateModel}
+     * @returns {number}
+     */
+    totalRows(src) { return totalRowCount(src, columnsOf(this)); },
     /**
      * Fehler der eigenen Formel; null, wenn sie gilt oder das Modell keine
      * eigene Formel nutzt.
@@ -125,9 +144,10 @@ export class State extends defineModel({
     dataPoints(src) {
       const row = this.datasets[0];
       if (!row?.x || !row?.y || !row?.z) return [];
-      const xs = readColumn(src, row.x)?.values ?? [];
-      const ys = readColumn(src, row.y)?.values ?? [];
-      const zs = readColumn(src, row.z)?.values ?? [];
+      const rows = rowsReader(src, columnsOf(this), this.includeTotals);
+      const xs = readColumn(rows, row.x)?.values ?? [];
+      const ys = readColumn(rows, row.y)?.values ?? [];
+      const zs = readColumn(rows, row.z)?.values ?? [];
       const n = Math.min(xs.length, ys.length, zs.length);
       const out = [];
       for (let i = 0; i < n; i++) {

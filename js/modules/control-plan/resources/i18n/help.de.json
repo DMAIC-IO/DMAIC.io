@@ -31,7 +31,7 @@
         {
           "type": "definition",
           "term": "Reaktionsplan (OCAP)",
-          "content": "Die Schritte bei einem Signal in fester Reihenfolge, je Schritt mit Verantwortlichem: anhalten, sperren, Ursache suchen, korrigieren, quittieren."
+          "content": "Die Schritte bei einem Signal in fester Reihenfolge, je Schritt mit Verantwortlichem: anhalten, sperren, Ursache suchen, korrigieren, quittieren. Eine Prüffrage verzweigt: „Ja“ geht zum nächsten Schritt, „Nein“ zu einem gewählten Schritt oder zum Ende. Das Ablaufdiagramm darunter zeigt den Weg."
         },
         {
           "type": "definition",
@@ -49,7 +49,8 @@
             "Mit „+ Merkmal hinzufügen“ eine Zeile anlegen und das Merkmal benennen.",
             "Art, besonderes Merkmal und Spezifikation wählen bzw. eintragen.",
             "Prüfmethode, Stichprobe, Häufigkeit und Verantwortliche ausfüllen.",
-            "Unter „Reaktionsplan“ mit „+ Schritt“ die Schritte bei einem Signal anlegen und mit den Pfeilen ordnen."
+            "Unter „Reaktionsplan“ mit „+ Schritt“ die Schritte bei einem Signal anlegen und mit den Pfeilen ordnen.",
+            "Für eine Verzweigung die Art des Schritts auf „Prüffrage“ stellen und unter „Bei Nein“ den Schritt wählen, mit dem es weitergeht."
           ]
         }
       ]

@@ -50,7 +50,7 @@ suite('gage-run-chart: Model — Schema und Vorgaben', () => {
 
   test('Inhalts- und Ansichtsfelder', () => {
     assertDeepEqual(Object.keys(State.schema.fields).sort(), [
-      'connectWithin', 'gageInfo', 'measurement', 'operator', 'part', 'partsPerRow', 'refValue', 'runStripEdits', 'showOperatorMean',
+      'connectWithin', 'gageInfo', 'logY', 'measurement', 'operator', 'part', 'partsPerRow', 'refValue', 'runStripEdits', 'showOperatorMean',
     ]);
     assertDeepEqual(Object.keys(State.schema.view), ['exampleWorksheetId']);
     const e = State.schema.fields.runStripEdits;
@@ -202,7 +202,7 @@ suite('gage-run-chart: Model — Ableitungen', () => {
 
   test('activeParams und activeColumnSlots', () => {
     const d = derived(legacy(), ['activeParams', 'activeColumnSlots']);
-    assertDeepEqual(d.activeParams, ['refValue', 'partsPerRow', 'connectWithin', 'showOperatorMean', 'gageInfo']);
+    assertDeepEqual(d.activeParams, ['refValue', 'partsPerRow', 'connectWithin', 'showOperatorMean', 'logY', 'gageInfo']);
     assertDeepEqual(d.activeColumnSlots, ['part', 'operator', 'measurement']);
     assertDeepEqual(derived(new State(), ['activeColumnSlots']).activeColumnSlots, ['part', 'operator', 'measurement']);
   });

@@ -8,7 +8,7 @@
  * @property {Array<{ id: string, nodeId: string|null, label: string, path: string, missing: boolean }>} items
  * @property {{ id: string, name: string }[]} respondents
  * @property {Record<string, Record<string, { f: number|null, d: number|null, w: number|null }>>} answers
- * @property {{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], fills?: Array<{ series: string, to: 'value'|'series'|'top'|'bottom', value: number, toSeries?: string, xMin?: number|null, xMax?: number|null, zone: 'all'|'above'|'below'|'split', color: string, colorBelow?: string, label?: string, hidden?: boolean }>, series?: { key?: string, name: string, label?: string, connectLine?: { show: boolean, dash?: string, width?: number, color?: string, foreground?: boolean }, color?: string, visible?: boolean, symbol?: string, markerSize?: number, stroke?: string, strokeWidth?: number }[] }} scatterEdits
+ * @property {{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], fills?: Array<{ series: string, to: 'value'|'series'|'top'|'bottom', value: number, toSeries?: string, xMin?: number|null, xMax?: number|null, zone: 'all'|'above'|'below'|'split', color: string, colorBelow?: string, label?: string, hidden?: boolean, pattern?: '/'|'\\'|'x'|'-'|'|'|'+'|'.', patternBelow?: '/'|'\\'|'x'|'-'|'|'|'+'|'.' }>, series?: { key?: string, name: string, label?: string, connectLine?: { show: boolean, dash?: string, width?: number, color?: string, foreground?: boolean }, color?: string, visible?: boolean, symbol?: string, markerSize?: number, stroke?: string, strokeWidth?: number }[] }} scatterEdits
  */
 
 /**
@@ -67,6 +67,13 @@
  */
 
 /**
+ * @typedef {object} ImportAnswersCommand
+ * @property {{ id?: string, label?: string }[]} items
+ * @property {Array<{ name: string, answers: Array<{ f: number|null, d: number|null, w?: number|null }> }>} respondents
+ * @property {'skip'|'replace'|'add'} existing
+ */
+
+/**
  * @typedef {StateFields & StateView & {
  *   setSourceTree(cmd: SetSourceTreeCommand): void,
  *   setSourceLevel(cmd: SetSourceLevelCommand): void,
@@ -77,7 +84,8 @@
  *   renameRespondent(cmd: RenameRespondentCommand): void,
  *   removeRespondent(cmd: RemoveRespondentCommand): void,
  *   setAnswer(cmd: SetAnswerCommand): void,
- *   execute(cmd: ({ type: 'setSourceTree' } & SetSourceTreeCommand) | ({ type: 'setSourceLevel' } & SetSourceLevelCommand) | ({ type: 'syncItems' } & SyncItemsCommand) | ({ type: 'setItems' } & SetItemsCommand) | ({ type: 'removeItem' } & RemoveItemCommand) | ({ type: 'addRespondent' } & AddRespondentCommand) | ({ type: 'renameRespondent' } & RenameRespondentCommand) | ({ type: 'removeRespondent' } & RemoveRespondentCommand) | ({ type: 'setAnswer' } & SetAnswerCommand)): unknown,
+ *   importAnswers(cmd: ImportAnswersCommand): { itemsAdded: number, added: number, replaced: number, skipped: number },
+ *   execute(cmd: ({ type: 'setSourceTree' } & SetSourceTreeCommand) | ({ type: 'setSourceLevel' } & SetSourceLevelCommand) | ({ type: 'syncItems' } & SyncItemsCommand) | ({ type: 'setItems' } & SetItemsCommand) | ({ type: 'removeItem' } & RemoveItemCommand) | ({ type: 'addRespondent' } & AddRespondentCommand) | ({ type: 'renameRespondent' } & RenameRespondentCommand) | ({ type: 'removeRespondent' } & RemoveRespondentCommand) | ({ type: 'setAnswer' } & SetAnswerCommand) | ({ type: 'importAnswers' } & ImportAnswersCommand)): unknown,
  *   toJSON(): object,
  *   hasContent(): boolean,
  *   readonly context: import('../../../core/model.js').ModelContext,

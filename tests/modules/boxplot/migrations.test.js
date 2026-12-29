@@ -6,7 +6,6 @@ import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../tes
 import { State } from '../../../js/modules/boxplot/domain/model.js';
 import { from0 } from '../../../js/modules/boxplot/domain/migrations.js';
 import { loadModel } from '../../../js/core/initial-model.js';
-import { buildPrefill } from '../../../js/modules/chart-suggestion/domain/prefill.js';
 
 const ref = (c) => ({ instanceId: 'w', sheetId: 's', columnId: c });
 const row = (value, group = null) => ({ value, group });
@@ -68,15 +67,14 @@ suite('boxplot: Migration', () => {
   });
 
   test('Vorbelegung der Diagrammempfehlung: zwei Reihen mit gleicher Gruppe bzw. ohne', () => {
-    const c = (id, role) => ({ id, name: id, role, type: role === 'continuous' ? 'numeric' : 'text', values: [1, 2], roleConfirmed: false });
-    const withGroup = buildPrefill('boxplot', [c('a', 'continuous'), c('b', 'continuous'), c('g', 'categorical')], 'w', 's');
-    assertEqual(withGroup.target, 'boxplot');
-    const m = State.fromJSON(withGroup.state);
+    // What the chart suggestion stored in a new instance up to 2.15.0; projects may hold it unopened.
+    const seriesRefs = [ref('a'), ref('b')];
+    const m = State.fromJSON({ seriesRefs, groupRefs: [ref('g'), ref('g')] });
     assertDeepEqual(plain(m.datasets), [row(ref('a'), ref('g')), row(ref('b'), ref('g'))]);
+    assertEqual(m.includeTotals, true, 'counts as existing');
     assertEqual(m.confLevel, 95);
     assertDeepEqual(plain(m.chart), {});
-    const without = buildPrefill('boxplot', [c('a', 'continuous'), c('b', 'continuous')], 'w', 's');
-    assertDeepEqual(plain(State.fromJSON(without.state).datasets), [row(ref('a')), row(ref('b'))]);
+    assertDeepEqual(plain(State.fromJSON({ seriesRefs, groupRefs: [null, null] }).datasets), [row(ref('a')), row(ref('b'))]);
   });
 
   test('confLevel: endliche Zahl > 0 bleibt (ohne Obergrenze), sonst Vorgabe 95', () => {

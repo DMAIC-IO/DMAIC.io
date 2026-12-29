@@ -27,12 +27,18 @@
           "help": "The name of the input."
         },
         "inputType": {
-          "help": "The input type: process parameter (x) or noise factor (n); without one the input is unclassified.",
+          "help": "The input type: process parameter (x), noise factor (n), material (M) or work instruction (i); without one the input is unclassified.",
           "param": {
             "help": "Process parameter (x): a controllable input, such as a machine setting."
           },
           "noise": {
             "help": "Noise factor (n): an input that is hard or impossible to control, such as the ambient temperature."
+          },
+          "material": {
+            "help": "Material (M): what the step processes or consumes, such as flour or a purchased part."
+          },
+          "sop": {
+            "help": "Work instruction (i): a rule the work follows, such as a recipe or an inspection plan."
           }
         }
       },
@@ -133,7 +139,7 @@
       }
     },
     "cycleInputType": {
-      "help": "Cycles the type of an input: no type → process parameter (x) → noise factor (n) → no type.",
+      "help": "Cycles the type of an input: no type → process parameter (x) → noise factor (n) → material (M) → work instruction (i) → no type.",
       "params": {
         "command": "The command as an object with stepId and ioId.",
         "stepId": "The id of the step. An unknown id is an error.",

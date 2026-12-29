@@ -1,4 +1,8 @@
 {
+  "_schema": {
+    "version": "1.2"
+  },
+  "includeTotals": false,
   "category": "mean",
   "testType": "one",
   "direction": "two-sided",
@@ -13,5 +17,25 @@
   },
   "colRef2": null,
   "colRefsK": [],
+  "equalVariances": false,
+  "equivHypothesis": "interval",
+  "equivSymmetric": true,
+  "equivDelta": null,
+  "equivLower": null,
+  "equivUpper": null,
+  "permutationCheck": false,
+  "permutationB": 10000,
+  "permutationSeed": 42,
+  "permutationResult": null,
+  "bayesView": false,
+  "bayesPrior": "weak",
+  "bayesSigma": null,
+  "bayesChart": {},
+  "residFittedChart": {},
+  "residProbChart": {},
+  "residHistChart": {},
+  "residOrderChart": {},
+  "equivChart": {},
+  "spreadChart": {},
   "sourceWorksheetFile": "worksheets/hypothesis-1-stichprobe-fuellmenge.json"
 }

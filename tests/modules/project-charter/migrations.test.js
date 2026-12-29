@@ -7,6 +7,7 @@ import { suite, test, assert, assertEqual, assertDeepEqual } from '../../test-ut
 import { from0 } from '../../../js/modules/project-charter/domain/migrations.js';
 import { plainLength } from '../../../js/core/rich-text.js';
 import { State } from '../../../js/modules/project-charter/domain/model.js';
+import { loadModel } from '../../../js/core/initial-model.js';
 import { resolveDateOffset } from '../../../js/core/date-offset.js';
 
 const EXAMPLES = new URL('../../../js/modules/project-charter/resources/examples/projects/', import.meta.url);
@@ -22,6 +23,8 @@ async function fetchJSON(base, file) {
 function resolveDates(data) {
   const out = JSON.parse(JSON.stringify(data));
   for (const g of out.goals ?? []) g.targetDate = resolveDateOffset(g.targetDate);
+  for (const key of ['startDate', 'endDate']) out.header[key] = resolveDateOffset(out.header[key]);
+  for (const a of out.approvals) a.date = resolveDateOffset(a.date);
   return out;
 }
 
@@ -44,6 +47,7 @@ suite('project-charter Migration — Beispiele', () => {
       assertDeepEqual(reports, []);
       assertEqual(m.problemStatement, raw.problemStatement);
       assertDeepEqual(m.goals, raw.goals);
+      for (const key of ['header', 'benefit', 'barriers', 'approvals', 'suitability']) assertDeepEqual(m[key], raw[key]);
       assertDeepEqual(m.orgChart, raw.orgChart);
       assertDeepEqual(m.orgStyle, { ...m.orgStyle, ...raw.orgStyle });
     });
@@ -206,5 +210,64 @@ suite('project-charter Migration — Altformen', () => {
     const direct = State.fromJSON({ ...s.toJSON() }, { onRepair: (n) => reports.push(n) });
     assertDeepEqual(reports, []);
     assertEqual(direct.goals[0].targetDate, 'KW 23');
+  });
+});
+
+suite("project-charter Migration '1.0→1.1'", () => {
+  /** A state as version 1.0 stored it. */
+  const stored = () => ({
+    _schema: { name: 'project-charter', version: '1.0' },
+    problemStatement: 'Zu **langsam**',
+    goals: [{ id: 'g1', description: 'Schneller', targetDate: 'KW 23', metric: 'min', targetValue: '≤ 30', achievementLevel: 40 }],
+    orgChart: [{ id: 'n1', title: 'Leitung', desc: '', pid: null, bg: '#abc' }],
+    orgStyle: {
+      nodeBg: '#fff', nodeBorderColor: '', nodeBorderStyle: 'dashed', nodeBorderWidth: 3, lineColor: '', lineStyle: 'solid', lineWidth: 2,
+    },
+  });
+
+  test('adds empty benefit, barriers, sign-off and suitability', () => {
+    const j = State.fromJSON(stored()).toJSON();
+    const { benefit, barriers, approvals, suitability } = j;
+    assertDeepEqual({ benefit, barriers, approvals, suitability }, { benefit: { hardSavings: '', softSavings: '' }, barriers: '', approvals: [], suitability: { significant: '', processBased: '', repeated: '', solutionUnknown: '' } });
+  });
+
+  test('adds an empty header', () => {
+    assertDeepEqual(State.fromJSON(stored()).toJSON().header, { number: '', area: '', process: '', customers: '', startDate: '', endDate: '' });
+  });
+
+  test('keeps every stored value and adds empty metric values, without repair', () => {
+    const reports = [];
+    const j = State.fromJSON(stored(), { onRepair: (n) => reports.push(n) }).toJSON();
+    assertDeepEqual(reports, []);
+    const old = stored();
+    assertEqual(j.problemStatement, old.problemStatement);
+    assertDeepEqual(j.goals, [{ ...old.goals[0], baseline: '', currentValue: '', confidenceInterval: '' }]);
+    assertDeepEqual(j.orgChart, old.orgChart);
+    assertDeepEqual(j.orgStyle, old.orgStyle);
+  });
+
+  test('an incomplete 1.0 state keeps its text and its readable goals', () => {
+    const load = (goals) => {
+      const json = { ...stored(), ...(goals === undefined ? {} : { goals }) };
+      if (goals === undefined) delete json.goals;
+      const warn = console.warn;
+      console.warn = () => {};
+      try { return loadModel(State, json); } finally { console.warn = warn; }
+    };
+    for (const goals of [undefined, null, 'none', {}]) {
+      const model = load(goals);
+      assertEqual(model.problemStatement, 'Zu **langsam**', JSON.stringify(goals));
+      assertEqual(model.orgChart.length, 1, JSON.stringify(goals));
+      assertDeepEqual(model.goals, [], JSON.stringify(goals));
+    }
+    const mixed = load([null, 'x', ...stored().goals]);
+    assertDeepEqual(mixed.goals.map((g) => g.description), ['Schneller']);
+  });
+
+  test('a 1.0 state with only the problem statement loads without repair', () => {
+    const reports = [];
+    const model = State.fromJSON({ _schema: { version: '1.0' }, problemStatement: 'Text' }, { onRepair: (n) => reports.push(n) });
+    assertEqual(model.problemStatement, 'Text');
+    assertDeepEqual(reports, []);
   });
 });

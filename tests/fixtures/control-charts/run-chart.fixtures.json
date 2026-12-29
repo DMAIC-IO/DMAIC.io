@@ -20,6 +20,7 @@
   "test_cases": [
     {
       "id": "rc_monotone_increasing",
+      "evidence": { "kind": "scipy", "source": "statsmodels runstest_1samp(cutoff=\"median\", correction=False); statsmodels 0.14.6: pClustering, pMixtures", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "Monotone increasing series — strong trend, strong clustering",
       "reference": "Hand-verified: median 5.5, all increases, 2 runs about median, 1 run up/down",
@@ -51,6 +52,7 @@
     },
     {
       "id": "rc_alternating",
+      "evidence": { "kind": "scipy", "source": "statsmodels runstest_1samp(cutoff=\"median\", correction=False); statsmodels 0.14.6: pClustering, pMixtures", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "Alternating values 5/6 — strong oscillation, strong mixtures",
       "reference": "Hand-verified",
@@ -190,6 +192,7 @@
     },
     {
       "id": "rc_stress_n1000",
+      "evidence": { "kind": "scipy", "source": "statsmodels runstest_1samp(cutoff=\"median\", correction=False); statsmodels 0.14.6: pClustering, pMixtures", "retrieved_at": "2026-12-24" },
       "tier": "stress",
       "description": "stress tier",
       "inputs": {

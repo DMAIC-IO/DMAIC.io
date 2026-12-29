@@ -58,4 +58,30 @@ suite('ScatterChart — legend entries of series', () => {
     assertDeepEqual(hiddenOf('Data'), []);
     assertDeepEqual(hiddenOf('Renamed'), []);
   });
+
+  const line = (over = {}) => ({
+    key: 'fit', name: 'Fit', color: 'transparent', stroke: 'transparent', markerSize: 0, x: [0, 10], y: [0, 3],
+    connectLine: { show: true, dash: 'dash', width: 2, color: 'rgb(200, 0, 0)' }, ...over,
+  });
+  const item = (s) => draw({ series: [s] }, (c) => c._getLegendItems()[0]);
+
+  test('a series drawn only as a line gets its line as legend symbol', () => {
+    const it = item(line());
+    assertDeepEqual([it.type, it.dash, it.width, it.label, it.key], ['line', 'dash', 2, 'Fit', 's:fit']);
+    assertTrue(/200,\s*0,\s*0/.test(it.color), it.color);
+    const strokes = draw({ series: [line()] }, (_c, host) => {
+      const y = Number(host.querySelector('[data-legend-item]').getAttribute('x'));
+      return [...host.querySelectorAll('line')].filter((l) => Number(l.getAttribute('x2')) === y - 6).map((l) => l.getAttribute('stroke-dasharray'));
+    });
+    assertDeepEqual(strokes, ['8,5']);
+  });
+
+  test('a visible marker colour, a marker size or a hidden line keeps the marker', () => {
+    assertDeepEqual([
+      item(line({ color: 'rgb(0, 0, 200)' })).type,
+      item(line({ markerSize: 4 })).type,
+      item(line({ connectLine: { show: false } })).type,
+      item(line({ connectLine: undefined })).type,
+    ], ['marker', 'marker', 'marker', 'marker']);
+  });
 });

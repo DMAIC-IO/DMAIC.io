@@ -61,9 +61,9 @@ export function descriptiveStats(data) {
 
 import {
   erf, normalCDF, normalPDF,
-  lnGamma, gammaFn, gammainc, digamma,
+  lnGamma, gammaFn, gammainc, lnGammaincTails, digamma,
 } from './math-utils.js';
-import { normalUpperTailPrecise } from './normal-precise.js';
+import { lnNormalUpperTail, normalQuantilePrecise, normalUpperTailPrecise } from './normal-precise.js';
 
 import {
   shapiroWilk as _swTest,
@@ -95,6 +95,33 @@ export function gammaCDF(x, a, b) {
   return a < GAMMA_LARGE_SHAPE ? gammainc(a, b * x) : gammaincLargeShape(a, b * x);
 }
 
+/** The normal deviate and the first coefficient of Temme's expansion. @param {number} a @param {number} x @returns {{ z: number, c0: number }} */
+function temme(a, x) {
+  const mu = (x - a) / a;
+  const eta = Math.sign(mu) * Math.sqrt(2 * Math.max(0, mu - Math.log1p(mu)));
+  return { z: eta * Math.sqrt(a), c0: -1 / 3 + eta * (1 / 12 + eta * (-2 / 135 + eta / 864)) };
+}
+
+/**
+ * ln of the lower and the upper tail of a gamma distribution; the smaller one
+ * keeps its digits, also below the number range.
+ * @param {number} x greater than 0
+ * @param {number} a shape
+ * @param {number} b rate
+ * @returns {{ lower: number, upper: number }}
+ */
+function lnGammaTails(x, a, b) {
+  if (a < GAMMA_LARGE_SHAPE) return lnGammaincTails(a, b * x);
+  const { z, c0 } = temme(a, b * x);
+  // P = Q(−z) − d and 1 − P = Q(z) + d with d = φ(z) c0 / √a, each relative to its first term.
+  const lnTail = (/** @type {number} */ to, /** @type {number} */ sign) => {
+    const lnQ = lnNormalUpperTail(to);
+    const relative = Math.exp(-0.5 * z * z - 0.5 * Math.log(2 * Math.PI * a) - lnQ) * c0;
+    return lnQ + (Number.isFinite(relative) ? Math.log1p(Math.max(-1, sign * relative)) : 0);
+  };
+  return { lower: lnTail(-z, -1), upper: lnTail(z, 1) };
+}
+
 /**
  * Regularized lower incomplete gamma P(a, x) for large a: Temme's uniform
  * expansion (DLMF 8.12.3), first coefficient c0 as a series in eta. The next
@@ -104,10 +131,7 @@ export function gammaCDF(x, a, b) {
  * @returns {number}
  */
 function gammaincLargeShape(a, x) {
-  const mu = (x - a) / a;
-  const eta = Math.sign(mu) * Math.sqrt(2 * Math.max(0, mu - Math.log1p(mu)));
-  const z = eta * Math.sqrt(a);
-  const c0 = -1 / 3 + eta * (1 / 12 + eta * (-2 / 135 + eta / 864));
+  const { z, c0 } = temme(a, x);
   const tail = Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI * a);
   const phi = normalUpperTailPrecise(-z);
   // eta is -Infinity for x much smaller than a, and c0 is NaN then.
@@ -440,7 +464,132 @@ export const DIST_COLORS = {
   'Binomial': 'var(--color-chart-7)',
 };
 
+// ─── Single Continuous Distributions ─────────────────────────
+
+const CONTINUOUS_FITTERS = {
+  normal: fitNormal, lognormal: fitLogNormal, weibull: fitWeibull, exponential: fitExponential, gamma: fitGamma,
+};
+
+/** Ids of the continuous distributions. */
+export const CONTINUOUS_DISTRIBUTIONS = Object.freeze(Object.keys(CONTINUOUS_FITTERS));
+
+/**
+ * One fitted continuous distribution with its Kolmogorov-Smirnov test, the same
+ * as in `runDistributionFit(data, 'continuous')`.
+ * @param {string} id one of {@link CONTINUOUS_DISTRIBUTIONS}
+ * @param {number[]} data
+ * @returns {{ name: string, type: string, params: Record<string, number>, cdf: (x: number) => number,
+ *   pdf: (x: number) => number, ks: { D: number, p: number } }|null} null with too few values above 0
+ */
+export function fitContinuous(id, data) {
+  const fit = CONTINUOUS_FITTERS[id](data);
+  if (!fit) return null;
+  return { ...fit, ks: ksTest(spreadTies([...data].sort((a, b) => a - b)), fit) };
+}
+
+/** Gamma quantile by bisection: the CDF has no closed inverse. */
+function gammaQuantile(p, a, b) {
+  let lo = 0, hi = a / b;
+  while (gammaCDF(hi, a, b) < p) { lo = hi; hi *= 2; }
+  for (let i = 0; i < 200 && hi - lo > 1e-15 * hi; i++) {
+    const mid = (lo + hi) / 2;
+    if (gammaCDF(mid, a, b) < p) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+/** ln(1 − e^−h), which is ln h where h is tiny. @param {number} h @param {number} lnH @returns {number} */
+const lnOneMinusExp = (h, lnH) => (h < 1e-17 ? lnH : Math.log(-Math.expm1(-h)));
+
+/**
+ * Probabilities, quantiles and density of a continuous distribution with given
+ * parameters (keys as in the fits). `upper` keeps small tails, which 1 − lower
+ * loses; `lnLower` and `lnUpper` keep them below the number range too.
+ * @param {string} id one of {@link CONTINUOUS_DISTRIBUTIONS}
+ * @param {Record<string, number>} params
+ * @returns {{ lower: (x: number) => number, upper: (x: number) => number,
+ *   lnLower: (x: number) => number, lnUpper: (x: number) => number,
+ *   quantile: (p: number) => number, pdf: (x: number) => number }}
+ */
+export function distributionFunctions(id, params) {
+  switch (id) {
+    case 'normal': {
+      const m = params['\u03bc'], s = params['\u03c3'];
+      return {
+        lower: x => normalUpperTailPrecise((m - x) / s),
+        upper: x => normalUpperTailPrecise((x - m) / s),
+        lnLower: x => lnNormalUpperTail((m - x) / s),
+        lnUpper: x => lnNormalUpperTail((x - m) / s),
+        quantile: p => m + s * normalQuantilePrecise(p),
+        pdf: x => normalPDF(x, m, s),
+      };
+    }
+    case 'lognormal': {
+      const m = params['\u03bc_log'], s = params['\u03c3_log'];
+      return {
+        lower: x => (x <= 0 ? 0 : normalUpperTailPrecise((m - Math.log(x)) / s)),
+        upper: x => (x <= 0 ? 1 : normalUpperTailPrecise((Math.log(x) - m) / s)),
+        lnLower: x => (x <= 0 ? -Infinity : lnNormalUpperTail((m - Math.log(x)) / s)),
+        lnUpper: x => (x <= 0 ? 0 : lnNormalUpperTail((Math.log(x) - m) / s)),
+        quantile: p => Math.exp(m + s * normalQuantilePrecise(p)),
+        pdf: x => lognormalPDF(x, m, s),
+      };
+    }
+    case 'weibull': {
+      const { k } = params, l = params['\u03bb'];
+      const h = x => Math.pow(x / l, k);
+      return {
+        lower: x => (x <= 0 ? 0 : -Math.expm1(-h(x))),
+        upper: x => (x <= 0 ? 1 : Math.exp(-h(x))),
+        lnLower: x => (x <= 0 ? -Infinity : lnOneMinusExp(h(x), k * Math.log(x / l))),
+        lnUpper: x => (x <= 0 ? 0 : -h(x)),
+        quantile: p => l * Math.pow(-Math.log1p(-p), 1 / k),
+        pdf: x => (x <= 0 ? 0 : weibullPDF(x, k, l)),
+      };
+    }
+    case 'exponential': {
+      const l = params['\u03bb'];
+      return {
+        lower: x => (x <= 0 ? 0 : -Math.expm1(-l * x)),
+        upper: x => (x <= 0 ? 1 : Math.exp(-l * x)),
+        lnLower: x => (x <= 0 ? -Infinity : lnOneMinusExp(l * x, Math.log(l * x))),
+        lnUpper: x => (x <= 0 ? 0 : -l * x),
+        quantile: p => -Math.log1p(-p) / l,
+        pdf: x => expPDF(x, l),
+      };
+    }
+    case 'gamma': {
+      const a = params['\u03b1'], b = params['\u03b2'];
+      return {
+        lower: x => Math.min(1, gammaCDF(x, a, b)),
+        // 1 − F has no digits left from about 8 σ on.
+        upper: x => (b * x > a + 1 ? Math.exp(lnGammaTails(x, a, b).upper) : Math.max(0, 1 - gammaCDF(x, a, b))),
+        lnLower: x => (x <= 0 ? -Infinity : lnGammaTails(x, a, b).lower),
+        lnUpper: x => (x <= 0 ? 0 : lnGammaTails(x, a, b).upper),
+        quantile: p => gammaQuantile(p, a, b),
+        // Logarithms: the gamma function overflows from shape 171 on.
+        pdf: x => (x <= 0 ? 0 : Math.exp(a * Math.log(b * x) - b * x - lnGamma(a)) / x),
+      };
+    }
+    default:
+      throw new Error(`unknown distribution: ${id}`);
+  }
+}
+
 // ─── Main Analysis Function ──────────────────────────────────
+
+/**
+ * Puts a binomial distribution with an estimated n directly behind the last
+ * continuous distribution that fits (p >= 0.05). With its free n it fits any
+ * integers with little scatter, so its p-value does not tell counts from
+ * rounded measurements. Only the order changes.
+ * @param {{ name: string, type: string, score: number|null }[]} results sorted, changed in place
+ */
+function binomialBehindContinuous(results) {
+  const from = results.findIndex(r => r.name === 'Binomial');
+  const last = results.map(r => r.type === 'cont' && r.score !== null && r.score >= 0.05).lastIndexOf(true);
+  if (from >= 0 && from < last) results.splice(last, 0, ...results.splice(from, 1));
+}
 
 /**
  * Fit multiple distributions to data and rank by GOF test p-value. `score` is
@@ -486,8 +635,7 @@ export function runDistributionFit(data, dataType = 'auto', trials = null) {
     const sorted = [...data].sort((a, b) => a - b);
     const counts = results.some(r => r.name === 'Poisson' && r.score >= 0.05) || (both && trials !== null && trials >= stats.max);
     const values = counts ? sorted : spreadTies(sorted);
-    const fitters = [fitNormal, fitLogNormal, fitWeibull, fitExponential, fitGamma];
-    for (const fitter of fitters) {
+    for (const fitter of Object.values(CONTINUOUS_FITTERS)) {
       const fit = fitter(data);
       if (!fit) continue;
       const ks = ksTest(values, fit);
@@ -498,6 +646,7 @@ export function runDistributionFit(data, dataType = 'auto', trials = null) {
   // Without a p-value a fit is not testable and ranks behind all tested ones.
   for (const r of results) if (!Number.isFinite(r.score)) r.score = null;
   results.sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
+  if (both && trials === null) binomialBehindContinuous(results);
 
   const normalityTests = [shapiroWilk(data), andersonDarling(data), jarqueBera(data), dagostinoPearson(data)].filter(Boolean);
 

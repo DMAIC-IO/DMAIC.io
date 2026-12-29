@@ -7,8 +7,8 @@
  * its cells and the handlers of the score inputs.
  */
 import { createModule } from '../../../core/template-module.js';
-import { parseNumber } from '../../../core/number-format.js';
 import { clearRejection, markRejection } from '../../../core/param-input.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { UiState } from './state.js';
 import { handoverTasks, handoverView } from './handover.js';
@@ -17,7 +17,8 @@ import { criterionReorder, alternativeReorder } from '../interaction/reorder.js'
 import { State, MAX_ALTERNATIVES, MAX_CRITERIA } from '../domain/model.js';
 import { cellKey, pughKey } from '../domain/keys.js';
 import { displayName } from '../domain/names.js';
-import { matrixTable, sensitivityTable, toRows, toTree } from '../io/export.js';
+import { sensitivityTable } from '../domain/tables.js';
+import { matrixTable, toRows, toTree } from '../io/export.js';
 
 /** Shown where a value does not exist. */
 const NONE = '–';
@@ -228,8 +229,8 @@ export default createModule({
       // ─── Table export ─────────────────────────────────────
       /** The matrix for the table menu. */
       matrixTableExport() { return matrixTable(this.model, this.t); },
-      /** The weight sensitivity for the table menu. */
-      sensitivityTableExport() { return sensitivityTable(this.model, this.t); },
+      /** The table for the table menu and for linked tables; null without a result. */
+      sensitivityTableExport() { return linkable(sensitivityTable(this.model, this.t), { table: 'sensitivity', params: {} }); },
 
       // ─── Handlers ─────────────────────────────────────────
       get criteriaFull() { return this.model.criteria.length >= MAX_CRITERIA; },
@@ -266,8 +267,10 @@ export default createModule({
         const stored = this.storedScore(el);
         typing ??= { before: stored, written: stored, refused: false };
         const raw = el.value.trim();
-        const value = raw === '' ? null : parseNumber(raw);
-        const valid = raw === '' || (value !== null && Number.isInteger(value) && value >= 1 && value <= 10);
+        // Digits only: "1," read as 1 would redraw the field without the comma,
+        // and the next key would turn "1,0" into 10.
+        const value = raw === '' ? null : Number(raw);
+        const valid = value === null || (/^\d+$/.test(raw) && value >= 1 && value <= 10);
         typing.refused = !valid;
         if (!valid) {
           const text = this.t('scoreRejected');

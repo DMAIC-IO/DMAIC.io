@@ -1,0 +1,46 @@
+{
+  "id": "strichliste",
+  "category": "methodology",
+  "title": {
+    "de": "Strichliste",
+    "en": "Check sheet"
+  },
+  "short": {
+    "de": "Zählt Vorkommnisse je Kategorie mit einem Strich, oft getrennt nach Tag oder Schicht.",
+    "en": "Counts occurrences per category with one mark each, often split by day or shift."
+  },
+  "definition": {
+    "de": [
+      {
+        "type": "paragraph",
+        "text": "Eine **Strichliste** (Fehlersammelliste) hält während der Datenerhebung je Vorkommnis einen Strich in der passenden Kategorie fest. Spalten für Tage, Schichten oder Maschinen zeigen, wann oder wo etwas gehäuft auftritt. Die Summen je Kategorie sind die Grundlage für ein Pareto-Diagramm."
+      }
+    ],
+    "en": [
+      {
+        "type": "paragraph",
+        "text": "A **check sheet** records one mark per occurrence in the matching category while data are being collected. Columns for days, shifts or machines show when or where something occurs more often. The totals per category are the basis for a Pareto chart."
+      }
+    ]
+  },
+  "aliases": {
+    "de": [
+      "Fehlersammelliste",
+      "Fehlersammelkarte"
+    ],
+    "en": [
+      "tally sheet"
+    ]
+  },
+  "seeAlso": [],
+  "modules": [
+    "data-collection-plan"
+  ],
+  "algoLab": [],
+  "sources": [
+    {
+      "label": "Ishikawa, K. — Guide to Quality Control, Asian Productivity Organization, 1976",
+      "url": null
+    }
+  ]
+}

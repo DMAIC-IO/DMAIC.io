@@ -29,6 +29,7 @@
   "test_cases": [
     {
       "id": "kw_standard_3groups_no_effect",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.kruskal; scipy 1.18.0: statistic, pValue", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Three groups with similar distributions — should not reject H0",
       "reference": "SciPy scipy.stats.kruskal",
@@ -88,6 +89,7 @@
     },
     {
       "id": "kw_standard_3groups_clear_effect",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.kruskal; scipy 1.18.0: statistic, pValue", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Three groups, clearly shifted distributions — should reject H0",
       "reference": "SciPy scipy.stats.kruskal",
@@ -143,6 +145,7 @@
     },
     {
       "id": "kw_standard_2groups_equiv_mannwhitney",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.kruskal; scipy 1.18.0: statistic, pValue", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Two groups — equivalent to Mann-Whitney U test",
       "reference": "SciPy scipy.stats.kruskal",

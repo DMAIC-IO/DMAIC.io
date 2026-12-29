@@ -24,6 +24,7 @@
   "test_cases": [
     {
       "id": "3rater-balanced",
+      "evidence": { "kind": "scipy", "source": "statsmodels fleiss_kappa; statsmodels 0.14.6: kappa", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Fleiss kappa, 25 subjects x 3 raters, binary ok/nok (balanced -> fleiss-1971)",
       "inputs": {
@@ -281,6 +282,7 @@
     },
     {
       "id": "within-appraiser-3trials",
+      "evidence": { "kind": "scipy", "source": "statsmodels fleiss_kappa; statsmodels 0.14.6: kappa", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Fleiss kappa within one appraiser: 15 subjects x 3 trials (trials act as raters), binary ok/nok",
       "inputs": {

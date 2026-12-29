@@ -2,13 +2,13 @@
  * D.Mike — XY-Plot: Reihen aus Datensätzen. Rein.
  */
 import { CHART_COLORS } from '../../../core/chart/chart-colors.js';
-import { sourceColumns } from '../../../core/source-columns.js';
+import { sourceColumns, totalRowsOf, withoutTotals } from '../../../core/source-columns.js';
 import { buildBubble } from './bubble.js';
 import { buildErrorBars } from './error-bars.js';
 
 export { sourceColumns };
 
-/** @typedef {{ values: (ref: object) => any[]|null, name: (ref: object) => string|null }} Read */
+/** @typedef {{ values: (ref: object) => any[]|null, name: (ref: object) => string|null, totals?: (ref: object) => number[] }} Read */
 
 /** @param {unknown} v @returns {v is number} */
 const isNum = (v) => typeof v === 'number' && !Number.isNaN(v);
@@ -87,6 +87,19 @@ function uniqueNames(items) {
   });
 }
 
+/** @param {{ x: object|null, y: object|null, group: object|null, size: object|null }} ds */
+const slotsOf = (ds) => [ds.x, ds.y, ds.group, ds.size];
+
+/**
+ * Number of total rows of a linked table in the chosen columns, over all data rows.
+ * @param {{ datasets: any[] }} model @param {import('../../../core/source-reader.js').Source} src
+ * @returns {number}
+ */
+export function totalRowCount({ datasets }, src) {
+  const read = sourceColumns(src);
+  return datasets.reduce((n, ds) => n + totalRowsOf(read, slotsOf(ds)).size, 0);
+}
+
 /**
  * Reihen je Datensatz (mit Gruppenspalte eine je Stufe, mindestens zwei Punkte)
  * mit eindeutigen Namen, dann die Einstellungen alter Stände je Index.
@@ -96,12 +109,13 @@ function uniqueNames(items) {
  * Namen in `omitted`, Spalten ohne eine einzige Stufe in `noLevels`; die
  * übrigen bleiben. Ohne Gruppenspalte behält eine zu kurze Reihe ihren Index:
  * daran hängen Farbe und alte Einstellungen. Je Punkt wird die Quellzeile
- * mitgeführt: daran hängen die Fehlerbalken der Reihe (`errorBars`).
- * @param {{ datasets: { id?: string, x: object|null, y: object|null, group: object|null, size: object|null, errorBars?: any }[], showMarkers: boolean, showLines: boolean, legacySeries: readonly (object|undefined)[] }} model
- * @param {Read} read
+ * mitgeführt: daran hängen die Fehlerbalken der Reihe (`errorBars`). The
+ * total rows of a linked table are left out unless `showTotals` is set.
+ * @param {{ datasets: { id?: string, x: object|null, y: object|null, group: object|null, size: object|null, errorBars?: any }[], showMarkers: boolean, showLines: boolean, showTotals?: boolean, legacySeries: readonly (object|undefined)[] }} model
+ * @param {Read} columns `totals`: the total rows, see `withoutTotals`
  * @returns {{ series: Record<string, any>[], xRef: object|null, omitted: string[], noLevels: string[] }}
  */
-export function buildSeries(model, read) {
+export function buildSeries(model, columns) {
   /** @type {{ key: string|undefined, name: string, xName: string, x: number[], y: number[], bubble: { sizes: number[], rawSizes: number[], label: string }|null, errorBars: object|null }[]} */
   const items = [];
   let xRef = null;
@@ -112,6 +126,7 @@ export function buildSeries(model, read) {
 
   for (const ds of model.datasets) {
     if (!ds.x || !ds.y) continue;
+    const read = model.showTotals ? columns : withoutTotals(columns, slotsOf(ds));
     const xVals = read.values(ds.x) ?? [];
     const yVals = read.values(ds.y) ?? [];
     const yName = read.name(ds.y) ?? '';

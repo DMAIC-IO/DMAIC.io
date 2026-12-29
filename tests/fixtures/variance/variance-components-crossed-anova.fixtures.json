@@ -185,6 +185,7 @@
     },
     {
       "id": "crossed-balanced-anova",
+      "evidence": { "kind": "scipy", "source": "statsmodels MixedLM(reml=True), equal to ANOVA for balanced data; statsmodels 0.14.6: terms, error", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Crossed two-factor design, fully balanced (3 x 2 x 3 replicates), ANOVA/EMS estimator — same data as crossed-balanced-reml, so both estimators must agree",
       "inputs": {

@@ -240,7 +240,7 @@ suite('api-directed exact workspace activation', () => {
     ws._activateTab = (id) => {
       mounted.push(id); // Beginning activation can start asynchronous module init.
       ws._activeInstanceId = id;
-      ws._instances.set(id, { getActionData: () => ({ read: () => ({ id }) }) });
+      ws._instances.set(id, { getActionData: () => ({ ping: () => id }) });
     };
     ws.getActiveModuleInfo = () => ({ instanceId: ws._activeInstanceId });
     ws._subscribeEvents();
@@ -270,8 +270,8 @@ suite('api-directed exact workspace activation', () => {
       stateManager: ws._stateManager, moduleRegistry, host, appVersion: '1.0',
       consent: { ensure: async () => ({ ok: true }) },
       i18n: { exists: () => false, t: (key) => key, getLanguage: () => 'en' },
-      registry: { 'five-why': { available: true, actions: { read: { params: [] } }, fields: {} } },
-      instances: failRead ? { read: async () => { throw new Error('test read failure'); } } : undefined,
+      registry: { 'five-why': { available: true, actions: { read: { params: [] }, ping: { params: [], target: 'viewmodel' } }, fields: {} } },
+      instances: { read: async () => { if (failRead) throw new Error('test read failure'); return {}; } },
     });
     const local = runtime.createLocalApiClient({ projectId: 'p-1', authorized: () => true });
     return { ws, host, mounted, state, dmaicTiles, local };
@@ -280,11 +280,13 @@ suite('api-directed exact workspace activation', () => {
   test('a scoped explicit or delayed Viewmodel open switches phase without activating the fallback', async () => {
     for (const open of [
       ({ local }) => local.interact({ op: 'instance.open', instance: 'requested' }),
-      ({ local }) => local.interact({ op: 'instance.call', instance: 'requested', method: 'read' }),
+      // Reading does not mount; only the viewmodel action opens the view.
+      ({ local }) => local.interact(['read', 'ping'].map((method) => ({ op: 'instance.call', instance: 'requested', method }))),
     ]) {
       const made = fixture();
       const { ws, mounted, dmaicTiles } = made;
-      assertEqual((await open(made)).ok, true);
+      const out = await open(made);
+      assertEqual(out.ok, true, JSON.stringify(out));
       assertDeepEqual(mounted, ['requested']);
       assertEqual(ws._activeInstanceId, 'requested');
       assertEqual(dmaicTiles.getActivePhase(), 'measure');

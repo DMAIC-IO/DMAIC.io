@@ -12,13 +12,14 @@
  * die Engine einmal je wirksamer Änderung rufen.
  */
 import {
-  getChartType, evaluateNelsonRules, secondaryChartRules, computeCapability, capabilitySigma,
+  getChartType, evaluateNelsonRules, secondaryChartRules, computeCapability, capabilitySigma, applyGiven,
   DEFAULT_ENABLED_RULES,
 } from '../../../engines/control-chart-engine.js';
 import { finiteOrNull, zipPoints } from '../../../core/api/api-results.js';
+import { parseStages, activeStages, stagesOfCells } from '../../../engines/stage-boundaries.js';
 import { annotationsOf, sameColumn } from './annotations.js';
 
-export { sameColumn };
+export { sameColumn, parseStages, activeStages };
 
 /** Unter zwei Werten rechnet das Modul nicht. */
 export const MIN_VALUES = 2;
@@ -33,7 +34,10 @@ export const MIN_VALUES = 2;
  * @property {number} n  Punkte der ersten Teilkarte
  * @property {number} baselineEnd  Einzelwerte der Basis
  * @property {number[]} stages  Stufengrenzen
+ * @property {string[]} stageNames  names of the drawn stages from the stage column, empty without one
  * @property {boolean} frozen  eingefrorene Grenzen gelten
+ * @property {boolean} meanFixed  historischer Mittelwert gilt
+ * @property {boolean} sigmaFixed  historisches σ gilt
  * @property {Object<string, SubchartLimits>} subcharts  Grenzen je Teilkarte
  * @property {Capability|null} capability  Prozessfähigkeit
  * @property {Violation[]} violations  Regelverletzungen beider Teilkarten
@@ -131,9 +135,11 @@ export const MIN_VALUES = 2;
  * @property {number} n  Untergruppengröße
  * @property {number|null} baselineCount  Werte der Phase I, `null` für alle
  * @property {number[]} stages  wirksame Stufengrenzen, innerhalb `(0, N)`
+ * @property {string[]|null} stageNames  one name per stage from the stage column, `null` when no column is in use
  * @property {number[]} enabledRules  angehakte Nelson-Regeln
  * @property {number[]} excluded  ausgeschlossene Punkte als Index ihres ersten Einzelwerts, sortiert
  * @property {{ primary: Limits, secondary: Limits }|null} frozen  eingefrorene Grenzen, nur wenn sie gelten
+ * @property {{ mean: number|null, sigma: number|null }} given  historische Werte, leer mit eingefrorenen Grenzen
  * @property {number|null} usl  obere Spezifikationsgrenze
  * @property {number|null} lsl  untere Spezifikationsgrenze
  * @property {string[]|null} rows  worksheet row id per value, `null` when the sheet has no row ids
@@ -145,7 +151,7 @@ export const MIN_VALUES = 2;
  * @typedef {{ index: number, ruleId: number }} RuleHit  a point violating a rule, within one subchart
  * @typedef {{ status: 'ok', ct: any, fit: Fit, primaryViolations: RuleHit[],
  *   secondaryViolations: RuleHit[], capability: object|null, baselineEnd: number,
- *   n: number, stages: number[], frozen: boolean, misaligned: number[], rows: string[]|null }
+ *   n: number, stages: number[], stageNames: string[], stageColumn: boolean, frozen: boolean, meanFixed: boolean, sigmaFixed: boolean, misaligned: number[], rows: string[]|null }
  *   | { status: 'error', reason: Reason }} Analysis
  */
 
@@ -162,36 +168,6 @@ export const MIN_VALUES = 2;
  * @typedef {(chartTypeId: string, values: number[], n: number, baselineEnd: number,
  *   stages: number[]|undefined, excluded: number[]) => any} Engine
  */
-
-/**
- * Die Stufen aus dem Stufentext: Zahlen getrennt durch Komma, Semikolon oder
- * Leerraum, ganzzahlig gelesen, nur positive, entdoppelt und sortiert; `[]`
- * für leeren oder unlesbaren Text.
- * @param {unknown} text
- * @returns {number[]}
- */
-export function parseStages(text) {
-  if (!text || typeof text !== 'string') return [];
-  /** @type {number[]} */
-  const out = [];
-  for (const part of text.split(/[,;\s]+/)) {
-    if (!part) continue;
-    const v = parseInt(part, 10);
-    if (Number.isFinite(v) && v > 0) out.push(v);
-  }
-  return [...new Set(out)].sort((a, b) => a - b);
-}
-
-/**
- * Die wirksamen Stufen: nur Grenzen innerhalb der Werte (`0 < b < N`).
- * Rechnung und Einfrieren fragen beide hier, ob Stufen gelten.
- * @param {unknown} stagesText
- * @param {number} N Zahl der Werte
- * @returns {number[]}
- */
-export function activeStages(stagesText, N) {
-  return parseStages(stagesText).filter((b) => b > 0 && b < N);
-}
 
 /**
  * Stufengrenzen, die in eine Untergruppe fallen (kein Vielfaches von n); die
@@ -256,7 +232,10 @@ export function inputsOf(model, read) {
   // The row behind each value: annotations with a row key follow it.
   const ids = read.rowIds?.(model.columnRef) ?? null;
   const rows = ids && ids.length === raw.length ? ids.filter((_, i) => isValue(raw[i])) : null;
-  const stages = activeStages(model.stagesText, values.length);
+  // The stage column wins over the typed boundaries while it can be read.
+  const cells = model.stageRef ? read.values(model.stageRef) : null;
+  const named = Array.isArray(cells) ? stagesOfCells(raw.map((_, i) => cells[i]).filter((_, i) => isValue(raw[i])), values.length) : null;
+  const stages = named ? named.boundaries : activeStages(model.stagesText, values.length);
   const frozen = frozenApplies(model.frozenLimits, model, stages.length > 0)
     ? { primary: limitsOf(model.frozenLimits.primary), secondary: limitsOf(model.frozenLimits.secondary) }
     : null;
@@ -266,10 +245,13 @@ export function inputsOf(model, read) {
     n: model.subgroupSize,
     baselineCount: model.baselineCount ?? null,
     stages,
+    stageNames: named ? named.names : null,
     enabledRules: Array.isArray(model.enabledRules) ? [...model.enabledRules] : [...DEFAULT_ENABLED_RULES],
     // The engine reads raw-value indices; a subgroup drops out with any of its values.
     excluded: excludedOf(annotationsOf(model, rows)).map((i) => i * model.subgroupSize),
     frozen,
+    // Frozen limits win: they already hold the values they were frozen with.
+    given: frozen ? { mean: null, sigma: null } : { mean: model.historicalMean ?? null, sigma: model.historicalSigma ?? null },
     usl: model.usl ?? null,
     lsl: model.lsl ?? null,
     rows,
@@ -306,7 +288,9 @@ function sameInputs(a, b) {
     && sameList(a.values, b.values) && sameList(a.stages, b.stages)
     && sameList(a.enabledRules, b.enabledRules) && sameList(a.excluded, b.excluded)
     && sameFrozen(a.frozen, b.frozen)
-    && sameRows(a.rows ?? null, b.rows ?? null);
+    && Object.is(a.given.mean, b.given.mean) && Object.is(a.given.sigma, b.given.sigma)
+    && sameRows(a.rows ?? null, b.rows ?? null)
+    && sameRows(a.stageNames ?? null, b.stageNames ?? null);
 }
 
 /** @param {Inputs} i @returns {Inputs} */
@@ -315,9 +299,11 @@ function copyInputs(i) {
     ...i,
     values: [...i.values],
     stages: [...i.stages],
+    stageNames: i.stageNames ? [...i.stageNames] : null,
     enabledRules: [...i.enabledRules],
     excluded: [...i.excluded],
     rows: i.rows ? [...i.rows] : null,
+    given: { ...i.given },
     frozen: i.frozen && { primary: { ...i.frozen.primary }, secondary: { ...i.frozen.secondary } },
   };
 }
@@ -455,6 +441,19 @@ function currentPoints(fit, id) {
   return /** @type {number[]} */ ((seg ? values.slice(seg.start, seg.end) : values).filter((v) => v !== null));
 }
 
+/**
+ * The names of the drawn stages. A stage that lies inside one subgroup draws no
+ * segment; its name drops out, the others keep theirs.
+ * @param {Segment[]|undefined} segments
+ * @param {Inputs} inputs
+ * @returns {string[]} one per segment, `[]` without a stage column or stages
+ */
+function stageNamesOf(segments, { stageNames, stages, n, values }) {
+  if (!stageNames || !segments || stages.length === 0) return [];
+  const ends = [...stages, values.length].map((b) => Math.ceil(b / n));
+  return segments.map((s) => stageNames[ends.findIndex((end) => end >= s.end)] ?? '');
+}
+
 /** @param {LimitValue} v @returns {number|null} */
 const lastOf = (v) => (Array.isArray(v) ? v[v.length - 1] : v);
 
@@ -474,7 +473,7 @@ const lastOf = (v) => (Array.isArray(v) ? v[v.length - 1] : v);
  */
 export function analyzeWith(engine, inputs) {
   if (inputs === null) return null;
-  const { values, chartTypeId, n, stages, enabledRules, excluded, frozen, usl, lsl } = inputs;
+  const { values, chartTypeId, n, stages, enabledRules, excluded, frozen, given, usl, lsl } = inputs;
   const ct = getChartType(chartTypeId);
   const ids = ct.subcharts.map((/** @type {{ id: string }} */ s) => s.id);
   const usingStages = stages.length > 0;
@@ -488,7 +487,7 @@ export function analyzeWith(engine, inputs) {
   let secondaryViolations;
   try {
     const raw = engine(chartTypeId, values, n, baselineEnd, usingStages ? stages : undefined, excluded);
-    fit = fitOf(raw, ids, frozen);
+    fit = fitOf(applyGiven(chartTypeId, raw, n, given), ids, frozen);
     if (!plottable(fit, chartTypeId, ids)) {
       console.warn('control-chart: nicht endliche Werte', ids.map((id) => {
         const sc = fit.subcharts[id];
@@ -521,7 +520,11 @@ export function analyzeWith(engine, inputs) {
     baselineEnd,
     n,
     stages: [...stages],
+    stageNames: stageNamesOf(fit.segments, inputs),
+    stageColumn: Boolean(inputs.stageNames),
     frozen: Boolean(frozen),
+    meanFixed: given.mean !== null,
+    sigmaFixed: given.sigma !== null,
     misaligned: chartTypeId === 'i-mr' ? [] : misalignedStages(stages, n),
     rows: inputs.rows ?? null,
   };
@@ -604,7 +607,10 @@ export function resultOf(analysis) {
     n: fit.subcharts[ids[0]].values.length,
     baselineEnd: analysis.baselineEnd,
     stages: [...analysis.stages],
+    stageNames: [...analysis.stageNames],
     frozen: analysis.frozen,
+    meanFixed: analysis.meanFixed,
+    sigmaFixed: analysis.sigmaFixed,
     subcharts,
     capability: cap ? /** @type {Capability} */ (Object.fromEntries(Object.entries(cap).map(([k, v]) => [k, finiteOrNull(v)]))) : null,
     violations: allViolations(analysis),

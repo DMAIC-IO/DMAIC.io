@@ -6,6 +6,15 @@
   </div>
 
   <div class="mosaic-module__output dmike-split__output">
+    <template x-if="totalRows">
+      <div class="mosaic-module__totals" data-ref="totals">
+        <label class="field-check" data-help-anchor="box" data-help-key="modules.mosaic.fields.showTotals.help">
+          <input type="checkbox" data-action="show-totals" x-model="model.showTotals">
+          <span x-text="t('showTotals')"></span>
+        </label>
+        <span class="field-hint" data-ref="totals-hint" x-show="!model.showTotals" x-text="t('totalsLeftOut')"></span>
+      </div>
+    </template>
     <div data-ref="placeholder" class="mosaic-module__placeholder" x-show="!hasSeries" x-text="t('placeholderPickBoth')"></div>
     <template x-if="hasSeries">
       <div class="mosaic-module__chart-area" data-ref="chart-area">

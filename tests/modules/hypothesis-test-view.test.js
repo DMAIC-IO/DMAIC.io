@@ -7,7 +7,7 @@
 import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../test-utils.js';
 import Alpine from '../../vendor/alpinejs/csp.js';
 import mod from '../../js/modules/hypothesis-test/viewmodel/viewmodel.js';
-import { installWorksheetRevisions } from '../../js/core/worksheet-data.js';
+import { installWorksheetRevisions } from '../../js/core/source.js';
 import { registerWidgetDirective } from '../../js/core/widget-directive.js';
 import { WIDGETS } from '../../js/widgets/registry.js';
 import { checkValue } from '../../js/core/model.js';
@@ -16,22 +16,22 @@ import probabilityPlotChart from '../../js/widgets/probability-plot-chart/schema
 import histogramChart from '../../js/widgets/histogram-chart/schema.js';
 import { residualCharts } from '../../js/modules/hypothesis-test/viewmodel/present.js';
 import { WIDGET_I18N } from '../widget-i18n.js';
-import { registerWorksheetReader } from '../../js/core/worksheet-columns.js';
+import { registerReader } from '../../js/core/source-reader.js';
 import { readWorksheetState } from '../helpers/legacy-worksheet-read.js';
 
 /**
  * Leser wie `useStoredWorksheetReader`, aber `wsBad` liefert ein Lesen, das
- * beim Zugriff wirft: Leserfehler fängt die Fassade ab (`null`), so wirft
+ * beim Zugriff wirft: Leserfehler fängt `core/source-columns.js` ab (`null`), so wirft
  * die Ableitung trotzdem.
  * Kopplung: der Getter wirft nur deshalb bis zur Ableitung durch, weil
- * `resolveColumnRef` das Ergebnis (`out?.columns?.[0]`) außerhalb des
- * `try` in `readWorksheet` liest. Zieht die Projektion in das `try`, fängt
- * die Fassade auch diesen Fehler ab, und der Test braucht einen neuen Weg.
+ * `readColumn` das Ergebnis (`out?.columns?.[0]`) außerhalb des
+ * `try` in `tryRead` liest. Zieht die Projektion in das `try`, fängt
+ * `tryRead` auch diesen Fehler ab, und der Test braucht einen neuen Weg.
  * @param {object} sm
  * @returns {object}
  */
 function withBrokenSheetReader(sm) {
-  registerWorksheetReader(sm, (id, o) => {
+  registerReader(sm, (id, o) => {
     if (id === 'wsBad') return { get columns() { throw new Error('Blatt kaputt'); } };
     const saved = sm.getModuleState(id);
     if (saved == null) throw Object.assign(new Error('unknown_instance'), { code: 'unknown_instance' });
@@ -296,8 +296,8 @@ suite('hypothesis-test: Viewmodel im Browser', () => {
   test('Vorlage: jede Tabelle sitzt in ihrem x-table-export', async () => {
     const html = await (await fetch(new URL(`../../${TPL_KEY}`, import.meta.url), { cache: 'no-cache' })).text();
     // One shared normality block serves the μ/σ² and the equivalence result.
-    const names = ['normalityTableExport', 'anovaTableExport', 'groupTableExport', 'pairwiseTableExport',
-      'equivalenceTableExport'];
+    const names = ['normalityTableExport', 'anovaTableExport', 'groupTableExport', 'bayesTableExport',
+      'pairwiseTableExport', 'equivalenceTableExport'];
     assertEqual((html.match(/<table/g) || []).length, names.length);
     assertEqual((html.match(/x-table-export=/g) || []).length, names.length);
     let last = -1;
@@ -455,5 +455,48 @@ suite('hypothesis-test: reine Getter des Viewmodels', () => {
     const v = (await withModel({ category: 'mean', testType: 'two', direction: 'greater' })).vm();
     assertEqual(v.previewH0, 'H₀: μ₁ ≤ μ₂');
     assertEqual(v.previewH1, 'H₁: μ₁ > μ₂');
+  });
+});
+
+suite('hypothesis-test: permutation check in the view model', () => {
+  const sheets = { ws1: sheetWith(A, B, C) };
+  /** With a version: the migration of an unversioned state keeps only the old fields. @param {object} [patch] */
+  const on = (patch = {}) => ({ _schema: { version: '1.1' }, ...twoSamples(), permutationCheck: true, ...patch });
+
+  test('blocked while off, for variances and without a result', async () => {
+    const reason = async (model) => (await (await mount(model, sheets)).vm()._asyncTaskHost.start('permute', {})).reason;
+    assertEqual(await reason(twoSamples()), 'permutationOff');
+    assertEqual(await reason(on({ category: 'variance' })), 'permutationMeansOnly');
+    assertEqual(await reason(on({ colRef2: null })), 'placeholderText');
+  });
+
+  test('a run stores the summary and shows it; changed inputs mark it outdated', async () => {
+    const vm = (await mount(on(), sheets)).vm();
+    assertEqual((await vm._asyncTaskHost.start('permute', {})).status, 'done');
+    await flush();
+    assertEqual(vm.permutation.status, 'ok');
+    assertEqual(vm.permutation.exact, true);
+    assertEqual(vm.permutationDisplay.statistic, 'permutationStatWelch');
+    vm.model.colRef2 = ref(2);
+    await flush();
+    assertEqual(vm.permutation.status, 'stale');
+    assertEqual(vm.permutationDisplay.verdict, 'permutationStale');
+  });
+
+  test('cancel keeps the previous result', async () => {
+    const vm = (await mount(on(), sheets)).vm();
+    assertEqual((await vm._asyncTaskHost.start('permute', {})).status, 'done');
+    const before = JSON.stringify(vm.model.permutationResult);
+    const factory = mod.runnerFactory;
+    mod.runnerFactory = () => ({ run: (_job, { signal }) => new Promise((_resolve, reject) => {
+      signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+    }) });
+    try {
+      const run = vm._asyncTaskHost.start('permute', {});
+      await flush();
+      vm._asyncTaskHost.cancel('permute');
+      await run;
+    } finally { mod.runnerFactory = factory; }
+    assertEqual(JSON.stringify(vm.model.permutationResult), before);
   });
 });

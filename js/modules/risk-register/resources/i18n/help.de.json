@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../../../schemas/module-help.schema.json",
+  "sections": {
+    "methodology": {
+      "title": "Methodik",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "Das Risikoregister sammelt, was den Erfolg des Projekts gefährdet, und stuft jedes Risiko in einer {{term:risikomatrix}} ein. So sieht das Team vor der Einführung einer Lösung, worum es sich zuerst kümmern muss."
+        },
+        {
+          "type": "definition",
+          "term": "Abgrenzung zur FMEA",
+          "content": "Die {{term:fmea}} fragt, was am Produkt oder im Prozess versagen kann. Das Risikoregister fragt, was die Lösung, ihre Umsetzung oder ihre Akzeptanz gefährdet."
+        },
+        {
+          "type": "definition",
+          "term": "Stufen",
+          "content": "Wahrscheinlichkeit und Auswirkung ergeben zusammen gering, mittel, hoch oder Show-Stopper. Ein Show-Stopper ist sehr wahrscheinlich und folgenreich zugleich."
+        },
+        {
+          "type": "definition",
+          "term": "Unbewertetes Risiko",
+          "content": "Ein Risiko, bei dem Wahrscheinlichkeit oder Auswirkung fehlt. Es zählt nicht als gering, sondern wird eigens genannt."
+        },
+        {
+          "type": "definition",
+          "term": "Restrisiko",
+          "content": "Das Risiko, das nach der Maßnahme bleibt. Es wird eigens geschätzt; Matrix und Kennzahlen zeigen weiter die Bewertung ohne Maßnahme. Bleibt die Stufe hoch, reicht die Maßnahme nicht."
+        }
+      ]
+    },
+    "example": {
+      "title": "Vorgehen",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Sammeln Sie im Team die Risiken; die Barrieren aus dem Projektauftrag stehen als Anregung darüber.",
+            "Ordnen Sie jedes Risiko einer Kategorie zu: Lösung, Umsetzung oder Akzeptanz.",
+            "Schätzen Sie Wahrscheinlichkeit und Auswirkung gemeinsam ein.",
+            "Legen Sie je Risiko eine Maßnahme und eine verantwortliche Person fest, zuerst für Show-Stopper.",
+            "Übergeben Sie die Maßnahmen an die Aufgabenliste. Das geht jederzeit erneut; vorhandene Aufgaben werden nicht verdoppelt.",
+            "Vertiefen Sie hohe Risiken über den Knopf an der Stufe: Lösung und Umsetzung in der FMEA, Akzeptanz in der Stakeholder-Analyse. Bewerten Sie den neuen Eintrag dort; bei den Stakeholdern ersetzen Sie den Namen durch die Betroffenen.",
+            "Schätzen Sie, wie viel Risiko nach der Maßnahme bleibt. Ist sie umgesetzt, übernehmen Sie diese Werte als neue Bewertung; Risiken, die nicht mehr bestehen, setzen Sie auf „erledigt“."
+          ]
+        }
+      ]
+    },
+    "pitfalls": {
+      "title": "Grenzen und Fallstricke",
+      "blocks": [
+        {
+          "type": "pitfall",
+          "content": "Die Matrix sortiert nur grob vor. Sehr verschiedene Risiken können im selben Feld landen, und ihre Reihenfolge kann täuschen (Cox, 2008)."
+        },
+        {
+          "type": "pitfall",
+          "content": "Die Einstufung ist eine Schätzung. Klären Sie vorher im Team, was gering, mittel und hoch für dieses Projekt bedeuten."
+        },
+        {
+          "type": "pitfall",
+          "content": "Eine leere Matrix heißt nicht, dass es keine Risiken gibt. Prüfen Sie die Zahl der unbewerteten Risiken."
+        },
+        {
+          "type": "pitfall",
+          "content": "Ein Risiko ist noch kein Problem. Was schon eingetreten ist, gehört in die Aufgabenliste."
+        }
+      ]
+    }
+  }
+}

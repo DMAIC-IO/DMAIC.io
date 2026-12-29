@@ -604,6 +604,7 @@
     },
     {
       "id": "cp_reference_pistonrings_subgroups",
+      "evidence": { "kind": "r", "source": "R package qcc, process.capability on pistonrings (samples 1-25): sigma_within, cp, cpk", "retrieved_at": "2026-09-26" },
       "tier": "standard",
       "description": "Piston rings, 25 subgroups of 5 — σ within from pooled SD/c4 reproduces qcc",
       "reference": "Montgomery Table 6.3 = qcc::pistonrings (samples 1–25); qcc: StdDev 0.009887547, Cp 1.686, Cpk 1.646",

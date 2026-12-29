@@ -10,7 +10,7 @@ import { evaluateDerived } from '../../../js/core/derived.js';
 import { SurveyModel } from '../../../js/modules/survey-builder/domain/model.js';
 import { resultsSnapshot } from '../../../js/modules/survey-builder/domain/results.js';
 import { QUESTION_TYPES } from '../../../js/modules/survey-builder/domain/conditions.js';
-import { EXAMPLE, MIXED, CORNERS, copy, load, frozen } from './cases.js';
+import { EXAMPLE, MIXED, CORNERS, copy, load, frozen, asEarlier } from './cases.js';
 
 /**
  * `apiSnapshot()` of the earlier results viewmodel on a stored state, frozen.
@@ -111,7 +111,7 @@ suite('survey-builder model — derived.results', () => {
     test(`${name}: equals apiSnapshot() of the earlier results viewmodel`, () => {
       const m = load(json);
       const { results } = evaluateDerived(m, null);
-      assertDeepEqual(results, legacySnapshot(name, json));
+      assertDeepEqual(asEarlier(results), legacySnapshot(name, json));
       assertDeepEqual(resultsSnapshot(m), results);
     });
   }
@@ -122,7 +122,7 @@ suite('survey-builder model — derived.results', () => {
     m.setFilter({ questionId: 'q-group', optionId: 'o-industrie' });
     m.setGroupBy({ questionId: 'q-erp' });
     json.ui = { ...json.ui, filter: { questionId: 'q-group', optionId: 'o-industrie' }, groupBy: 'q-erp' };
-    assertDeepEqual(evaluateDerived(m, null).results, legacySnapshot('example filter and grouping', json));
+    assertDeepEqual(asEarlier(evaluateDerived(m, null).results), legacySnapshot('example filter and grouping', json));
   });
 
   test('a filter whose option is gone is not applied, as before', () => {
@@ -130,6 +130,17 @@ suite('survey-builder model — derived.results', () => {
     json.ui.filter = { questionId: 'q1', optionId: 'zz' };
     const r = evaluateDerived(load(json), null).results;
     assertEqual(r.filter, null);
-    assertDeepEqual(r, legacySnapshot('mixed stale filter', json));
+    assertDeepEqual(asEarlier(r), legacySnapshot('mixed stale filter', json));
+  });
+
+  test('answer quality follows the filter, the marked responses do not', () => {
+    const json = copy(EXAMPLE);
+    json.responses[0].answers['q-rating'] = { 'r-reaktion': 4, 'r-kompetenz': 4, 'r-doku': 4 }; // Handel
+    const m = load(json);
+    const rating = () => evaluateDerived(m, null).results.quality.find((q) => q.questionId === 'q-rating');
+    assertDeepEqual([rating().n, rating().complete, rating().straight], [6, 6, 1]);
+    m.setFilter({ questionId: 'q-group', optionId: 'o-industrie' });
+    assertDeepEqual([rating().n, rating().straight], [3, 0]);
+    assertDeepEqual(evaluateDerived(m, null).results.straightLined, [{ responseId: json.responses[0].id, straight: 1, checked: 1 }]);
   });
 });

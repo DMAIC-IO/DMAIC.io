@@ -37,7 +37,7 @@
  */
 
 import ChartBase from '../chart-base.js';
-import { svgEl, svgText, resolveColor } from '../chart-core.js';
+import { svgEl, svgText } from '../chart-core.js';
 import { formatNumber } from '../../number-format.js';
 
 const FONT_MAIN = "'Segoe UI', 'Helvetica Neue', Arial, sans-serif";
@@ -160,14 +160,14 @@ export default class CumulativeCost extends ChartBase {
     const yMoney = (v) => pa.y + pa.h - (v / maxMoney) * pa.h;
     const yHours = (v) => pa.y + pa.h - (v / maxHours) * pa.h;
 
-    const borderSecondary = resolveColor('var(--color-border-secondary)', this.container);
-    const borderPrimary = resolveColor('var(--color-border-primary)', this.container);
-    const textTertiary = resolveColor('var(--color-text-tertiary)', this.container);
-    const textSecondary = resolveColor('var(--color-text-secondary)', this.container);
-    const accent = resolveColor('var(--color-accent)', this.container);
+    const borderSecondary = this._color('var(--color-border-secondary)');
+    const borderPrimary = this._color('var(--color-border-primary)');
+    const textTertiary = this._color('var(--color-text-tertiary)');
+    const textSecondary = this._color('var(--color-text-secondary)');
+    const accent = this._color('var(--color-accent)');
 
-    const moneyColor = resolveColor(MONEY_COLOR, this.container);
-    const hoursColor = resolveColor(HOURS_COLOR, this.container);
+    const moneyColor = this._color(MONEY_COLOR);
+    const hoursColor = this._color(HOURS_COLOR);
 
     // ── Baseline (x-axis) ──────────────────────────────────────────
     svgEl('line', {

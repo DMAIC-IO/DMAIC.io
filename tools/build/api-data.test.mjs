@@ -124,6 +124,15 @@ test('collectApiData: die Vorschau-Adapter des doe-planner stehen nicht auf der 
   assert.ok('setPreviewCell' in actions && 'setPreviewCells' in actions, 'die Modell-Kommandos der Vorschau bleiben');
 });
 
+test('collectApiData: runs declared in a file of their own are on the API', async () => {
+  const { modules } = await collectApiData(join(import.meta.dirname, '..', '..'));
+  const runs = (id) => modules[id].asyncTasks.map((t) => t.name).sort();
+  assert.deepEqual(runs('data-collection-plan'), ['openPareto', 'toWorksheet']);
+  assert.deepEqual(runs('solution-selection'), ['handOverDecision']);
+  assert.deepEqual(runs('voc-ctx-tree'), ['createComparison']);
+  assert.ok('createComparison' in modules['voc-ctx-tree'].actions && 'createComparison.cancel' in modules['voc-ctx-tree'].actions);
+});
+
 test('collectApiData: morphological-box nennt seine Invarianten in Deklarationsreihenfolge', async () => {
   const appDir = join(import.meta.dirname, '..', '..');
   const { modules } = await collectApiData(appDir);
@@ -450,6 +459,7 @@ export default createModule({
   },
   asyncTasks: {
     compute: asyncTask({ params: { n: true }, run() {} }),
+    report: asyncTask({ readOnly: true, run() {} }),
     warm: asyncTask({ auto: true, run() {} }),
   },
   view: () => ({ computed: { total() { return 1; }, rows() { return []; } } }),
@@ -464,7 +474,8 @@ test('umgestelltes Modul: Kommandos, computed und Tasks im Eintrag', async () =>
   });
   const { modules } = await collectApiData(root, { converted: ['demo'] });
   const e = modules.demo;
-  assert.deepEqual(Object.keys(e.actions).sort(), ['compute', 'compute.cancel', 'pick', 'read', 'rename', 'reset']);
+  assert.deepEqual(Object.keys(e.actions).sort(), ['compute', 'compute.cancel', 'pick', 'read', 'rename', 'report', 'report.cancel', 'reset']);
+  assert.deepEqual([e.actions.report.readOnly, e.actions.compute.readOnly], [true, undefined]);
   assert.deepEqual([e.available, e.schema], [true, true]);
   assert.equal(e.fields.total, undefined, 'ein computed ist kein Lesefeld');
   assert.equal(e.fields.rows, undefined);
@@ -476,7 +487,7 @@ test('umgestelltes Modul: Kommandos, computed und Tasks im Eintrag', async () =>
   assert.deepEqual(e.actions.pick.keys, { id: { type: 'unknown', help: '' } });
   assert.equal(e.actions.pick.target, 'viewmodel');
   assert.deepEqual(e.actions.compute.keys, { n: { type: 'unknown', help: '' } });
-  assert.deepEqual(e.asyncTasks.map((t) => [t.name, t.auto]), [['compute', false], ['warm', true]]);
+  assert.deepEqual(e.asyncTasks.map((t) => [t.name, t.auto]), [['compute', false], ['report', false], ['warm', true]]);
 });
 
 test('typedefKeys: Vereinigung nennt die Schlüssel aller Glieder, optional wo nicht überall', async () => {

@@ -39,6 +39,7 @@ export const VALUE = [
   15.5,
 ];
 
+// Die Grenzen der MR-Karte sind seit 2026-12-24 fest (1,128 / 3,686); MR-Signale entsprechend.
 /** `read().result` der Altform für das Altprojekt. */
 export const LEGACY_RESULT = {
   n: 20, skipped: 1,
@@ -48,9 +49,10 @@ export const LEGACY_RESULT = {
     { group: 'C', count: 1, mean: 7.5, sigma: 0, mrBar: 0 },
   ],
   z: { cl: 0, ucl: 3, lcl: -3 },
-  mr: { cl: 1.0797663731656186, ucl: 3.527596741132076, lcl: 0 },
+  mr: { cl: 1.128, ucl: 3.686, lcl: 0 },
+  mrBarZ: 1.0797663731656186,
   signalsZ: [16],
-  signalsMR: [16, 17],
+  signalsMR: [16],
 };
 
 /** `read().result` der Altform für das Beispiel `spc-short-run-zmr`. */
@@ -62,9 +64,10 @@ export const EXAMPLE_RESULT = {
     { group: 'S3', count: 8, mean: 7.5036000000000005, sigma: 0.07505065856129688, mrBar: 0.08465714285714286 },
   ],
   z: { cl: 0, ucl: 3, lcl: -3 },
-  mr: { cl: 1.2162752542850255, ucl: 3.973571255749178, lcl: 0 },
+  mr: { cl: 1.128, ucl: 3.686, lcl: 0 },
+  mrBarZ: 1.2162752542850255,
   signalsZ: [7],
-  signalsMR: [],
+  signalsMR: [8],
 };
 
 /** `read().result` der Altform für `test_data_short_run.csv`. */
@@ -76,7 +79,8 @@ export const CSV_RESULT = {
     { group: 'C', count: 1, mean: 15.5, sigma: 0, mrBar: 0 },
   ],
   z: { cl: 0, ucl: 3, lcl: -3 },
-  mr: { cl: 1.0856185643564351, ucl: 3.5467158497524736, lcl: 0 },
+  mr: { cl: 1.128, ucl: 3.686, lcl: 0 },
+  mrBarZ: 1.085618564356435,
   signalsZ: [11],
   signalsMR: [11, 12],
 };
@@ -251,7 +255,8 @@ suite('short-run-chart: analyze', () => {
     const a = analyzeWith(computeZMR, inputsOf(pairs([1, 2, 3, 4, 5], ['A', 'B', 'C', 'D', 'E'])));
     const r = resultOf(a);
     assertEqual(r.skipped, 5);
-    assertDeepEqual(r.mr, { cl: 0, ucl: 0, lcl: 0 });
+    assertDeepEqual(r.mr, { cl: 1.128, ucl: 3.686, lcl: 0 });
+    assertEqual(r.mrBarZ, 0);
     assertDeepEqual([r.signalsZ, r.signalsMR], [[], []]);
     assertDeepEqual(pointsOf(a).map((p) => p.z), [0, 0, 0, 0, 0]);
     assertDeepEqual(stageBoundariesOf(a.fit), [1, 2, 3, 4]);
@@ -262,7 +267,7 @@ suite('short-run-chart: analyze', () => {
     const r = resultOf(a);
     assertEqual(r.n, 4);
     assertEqual(r.mr.cl.toFixed(3), '1.128');
-    assertEqual(r.mr.ucl.toFixed(3), '3.685');
+    assertEqual(r.mr.ucl.toFixed(3), '3.686');
     assertDeepEqual(stageBoundariesOf(a.fit), [2]);
   });
 });
@@ -344,7 +349,7 @@ suite('short-run-chart: parts without spread', () => {
     ));
     const r = resultOf(a);
     assertEqual(r.skipped, 3);
-    assertDeepClose(r.mr, { cl: 1.128, ucl: 3.685176, lcl: 0 });
+    assertDeepClose(r.mr, { cl: 1.128, ucl: 3.686, lcl: 0 });
     assertDeepEqual(pointsOf(a).map((p) => p.mr === null), [true, false, false, false, true, true, true, true, false, false, false]);
     assertDeepEqual(stageBoundariesOf(a.fit), [4, 7]);
   });
@@ -387,22 +392,22 @@ suite('short-run-chart: resultOf gleich der Altform', () => {
 
   test('Literale der Altform (KPIs und Tabelle auf drei Stellen)', () => {
     const l = resultOf(run(LEGACY_MODEL));
-    assertDeepEqual([l.mr.cl, l.mr.ucl].map((v) => v.toFixed(3)), ['1.080', '3.528']);
+    assertDeepEqual([l.mr.cl, l.mr.ucl].map((v) => v.toFixed(3)), ['1.128', '3.686']);
     assertDeepEqual(l.groups.map((g) => [g.group, g.count, ...[g.mean, g.sigma, g.mrBar].map((v) => v.toFixed(3))]), [
       ['A', 9, '10.003', '0.028', '0.031'],
       ['B', 10, '25.042', '0.104', '0.118'],
       ['C', 1, '7.500', '0.000', '0.000'],
     ]);
-    assertEqual(l.signalsZ.length + l.signalsMR.length, 3);
+    assertEqual(l.signalsZ.length + l.signalsMR.length, 2);
     const e = resultOf(run(EXAMPLE_MODEL));
-    assertDeepEqual([e.mr.cl, e.mr.ucl].map((v) => v.toFixed(7)), ['1.2162753', '3.9735713']);
+    assertDeepEqual([e.mr.cl, e.mr.ucl, e.mrBarZ].map((v) => v.toFixed(7)), ['1.1280000', '3.6860000', '1.2162753']);
     const c = resultOf(run(CSV_MODEL));
-    assertDeepEqual([c.mr.cl, c.mr.ucl].map((v) => v.toFixed(7)), ['1.0856186', '3.5467158']);
+    assertDeepEqual([c.mr.cl, c.mr.ucl, c.mrBarZ].map((v) => v.toFixed(7)), ['1.1280000', '3.6860000', '1.0856186']);
   });
 
   test('gegengerechnet wie `_runAnalysis` der Altform (Engine direkt)', () => {
     const r = computeZMR(MASS, TEIL);
-    assertDeepClose([r.mrBarZ, r.uclMR, r.lclMR, r.skipped], [LEGACY_RESULT.mr.cl, LEGACY_RESULT.mr.ucl, 0, 1]);
+    assertDeepClose([r.mrBarZ, r.clMR, r.uclMR, r.lclMR, r.skipped], [LEGACY_RESULT.mrBarZ, LEGACY_RESULT.mr.cl, LEGACY_RESULT.mr.ucl, 0, 1]);
     assertDeepEqual([r.signalsZ, r.signalsMR], [LEGACY_RESULT.signalsZ, LEGACY_RESULT.signalsMR]);
   });
 
@@ -434,7 +439,7 @@ suite('short-run-chart: pointsOf', () => {
     assertTrue(p.slice(1, 19).every((r) => Number.isFinite(r.mr)));
     assertEqual(p[19].mr, null, 'part C has no spread: no moving range');
     assertDeepEqual(p.flatMap((r, i) => (r.signalZ ? [i] : [])), [16]);
-    assertDeepEqual(p.flatMap((r, i) => (r.signalMR ? [i] : [])), [16, 17]);
+    assertDeepEqual(p.flatMap((r, i) => (r.signalMR ? [i] : [])), [16]);
     assertEqual(p[16].z, a.fit.z[16]);
     assertEqual(p[19].z, 0, 'Teil C ohne Streuung: z = 0');
   });

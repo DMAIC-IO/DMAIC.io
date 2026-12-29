@@ -128,6 +128,7 @@
     },
     {
       "id": "nested-balanced-anova",
+      "evidence": { "kind": "scipy", "source": "statsmodels MixedLM(reml=True), equal to ANOVA for balanced data; statsmodels 0.14.6: terms, error", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Nested two-factor design, fully balanced (3 shifts x 3 parts x 3 replicates), ANOVA/EMS estimator",
       "inputs": {

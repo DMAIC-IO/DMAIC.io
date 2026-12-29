@@ -2,7 +2,7 @@
   "algorithm_id": "dixon-q-test",
   "generated_with": {
     "engine": "js/engines/outlier-test-engine.js",
-    "validated_against": "Skoog & West, Fundamentals of Analytical Chemistry; Rorabacher (1991) tables"
+    "validated_against": "R package outliers (qdixon); two-sided at α/2"
   },
   "generated_at": "2026-05-31T00:00:00Z",
   "generator_version": "1.0.0",
@@ -15,8 +15,9 @@
   "test_cases": [
     {
       "id": "dixon_skoog_n10",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package outliers 0.15, qdixon: critical", "retrieved_at": "2026-12-24" },
       "tier": "standard",
-      "description": "Skoog & West analytical chemistry example, n=10 — flags the low value 0.167",
+      "description": "Skoog & West analytical chemistry example, n=10: 0.167 is not an outlier two-sided at 5 %",
       "reference": "Skoog, West, Holler & Crouch, Fundamentals of Analytical Chemistry, 9th ed.",
       "inputs": {
         "data": [
@@ -36,16 +37,17 @@
       },
       "expected": {
         "statistic": 0.5,
-        "critical": 0.477,
-        "reject": true,
+        "critical": 0.534,
+        "reject": false,
         "side": "lower",
         "n": 10
       }
     },
     {
       "id": "dixon_clean_n5",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package outliers 0.15, qdixon: critical", "retrieved_at": "2026-12-24" },
       "tier": "standard",
-      "description": "Evenly-spaced n=5 — Q well below the r10 critical value 0.642",
+      "description": "Evenly-spaced n=5 — Q well below the r10 critical value 0.710",
       "reference": "Rorabacher (1991), Anal. Chem. 63(2), 139–146",
       "inputs": {
         "data": [
@@ -60,13 +62,14 @@
       },
       "expected": {
         "statistic": 0.25,
-        "critical": 0.642,
+        "critical": 0.71,
         "reject": false,
         "n": 5
       }
     },
     {
       "id": "dixon_upper_n7",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package outliers 0.15, qdixon: critical", "retrieved_at": "2026-12-24" },
       "tier": "standard",
       "description": "n=7, one-sided upper — clear upper outlier",
       "reference": "Synthetic",
@@ -93,7 +96,7 @@
     {
       "id": "dixon_n30_r22",
       "tier": "standard",
-      "description": "n=30 — uses the r22 variant (table value 0.376 at α=0.05)",
+      "description": "n=30 — uses the r22 variant (table value 0.414 at α=0.05)",
       "reference": "Rorabacher (1991)",
       "inputs": {
         "data": [
@@ -133,7 +136,7 @@
       },
       "expected": {
         "statistic": 0.742268041237113,
-        "critical": 0.376,
+        "critical": 0.414,
         "reject": true,
         "n": 30
       }
@@ -250,7 +253,7 @@
           "variant": "r22"
         },
         "statistic": 0.9373383834382746,
-        "critical": 0.376,
+        "critical": 0.414,
         "reject": true,
         "side": "upper",
         "outliers": [
@@ -291,6 +294,62 @@
       "expected_error": {
         "type": "Error",
         "message_contains": ""
+      }
+    },
+    {
+      "id": "dixon_skoog_lower",
+      "tier": "standard",
+      "description": "The same data, one-sided: the lowest value is an outlier",
+      "reference": "R package outliers, qdixon",
+      "inputs": {
+        "data": [
+          0.189,
+          0.167,
+          0.187,
+          0.183,
+          0.186,
+          0.182,
+          0.181,
+          0.184,
+          0.181,
+          0.177
+        ],
+        "alpha": 0.05,
+        "side": "lower"
+      },
+      "expected": {
+        "statistic": 0.5,
+        "critical": 0.477,
+        "reject": true,
+        "n": 10
+      }
+    },
+    {
+      "id": "dixon_skoog_alpha_10",
+      "tier": "standard",
+      "description": "The same data, two-sided at 10 %",
+      "reference": "R package outliers, qdixon",
+      "inputs": {
+        "data": [
+          0.189,
+          0.167,
+          0.187,
+          0.183,
+          0.186,
+          0.182,
+          0.181,
+          0.184,
+          0.181,
+          0.177
+        ],
+        "alpha": 0.1,
+        "side": "two-sided"
+      },
+      "expected": {
+        "statistic": 0.5,
+        "critical": 0.477,
+        "reject": true,
+        "n": 10
       }
     }
   ]

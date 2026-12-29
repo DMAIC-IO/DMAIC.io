@@ -1,0 +1,221 @@
+{
+  "algorithm_id": "area-between",
+  "generated_with": {
+    "scipy": "1.18.0",
+    "numpy": "2.5.1"
+  },
+  "generated_at": "2026-12-24T00:00:00Z",
+  "generator_script": "tools/fixture-generator/reference_cases.py",
+  "generator_version": "1.0.0",
+  "tolerances": {
+    "default": {
+      "relative": 1e-09,
+      "absolute": 1e-09
+    }
+  },
+  "test_cases": [
+    {
+      "id": "area_force_displacement",
+      "tier": "standard",
+      "description": "Work of a press stroke: force (N) over displacement (mm)",
+      "reference": "scipy.integrate.trapezoid",
+      "inputs": {
+        "a": {
+          "x": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            11,
+            12
+          ],
+          "y": [
+            0,
+            180,
+            420,
+            730,
+            1150,
+            1680,
+            2300,
+            2450
+          ]
+        },
+        "b": 0,
+        "range": null
+      },
+      "expected": {
+        "area": 11005.0,
+        "net": 11005.0
+      }
+    },
+    {
+      "id": "area_below_a_limit",
+      "tier": "standard",
+      "description": "A series that stays below a limit",
+      "reference": "scipy.integrate.trapezoid",
+      "inputs": {
+        "a": {
+          "x": [
+            0,
+            1.5,
+            2,
+            4,
+            7
+          ],
+          "y": [
+            3.2,
+            2.9,
+            4.1,
+            3.7,
+            1.8
+          ]
+        },
+        "b": 5,
+        "range": null
+      },
+      "expected": {
+        "area": 12.625,
+        "net": -12.625
+      }
+    },
+    {
+      "id": "area_crossing_a_value",
+      "evidence": { "kind": "scipy", "source": "scipy.integrate.trapezoid, quad; scipy 1.18.0: above, below, net, xFrom, xTo", "retrieved_at": "2026-12-25" },
+      "tier": "standard",
+      "description": "A series that crosses the value several times",
+      "reference": "scipy.integrate.quad",
+      "inputs": {
+        "a": {
+          "x": [
+            0,
+            1,
+            2.5,
+            3,
+            4.2,
+            6
+          ],
+          "y": [
+            12,
+            7,
+            9.5,
+            14,
+            8,
+            11.5
+          ]
+        },
+        "b": 10,
+        "range": null
+      },
+      "expected": {
+        "above": 3.467460317460319,
+        "below": 4.9674603174603185,
+        "net": -1.5000000000000013,
+        "xFrom": 0,
+        "xTo": 6
+      }
+    },
+    {
+      "id": "area_two_series",
+      "evidence": { "kind": "scipy", "source": "scipy.integrate.trapezoid, quad; scipy 1.18.0: above, below, net, xFrom, xTo", "retrieved_at": "2026-12-25" },
+      "tier": "standard",
+      "description": "Two crossing series with different x values: common x range only",
+      "reference": "scipy.integrate.quad",
+      "inputs": {
+        "a": {
+          "x": [
+            0,
+            2,
+            3,
+            5,
+            8
+          ],
+          "y": [
+            1,
+            6,
+            2,
+            7,
+            3
+          ]
+        },
+        "b": {
+          "x": [
+            1,
+            2.5,
+            4,
+            6,
+            9.5
+          ],
+          "y": [
+            4,
+            4.5,
+            3,
+            5.5,
+            2
+          ]
+        },
+        "range": null
+      },
+      "expected": {
+        "above": 4.907967032967033,
+        "below": 1.657967032967035,
+        "net": 3.25,
+        "xFrom": 1,
+        "xTo": 8
+      }
+    },
+    {
+      "id": "area_two_series_limited",
+      "evidence": { "kind": "scipy", "source": "scipy.integrate.trapezoid, quad; scipy 1.18.0: above, below, net, xFrom, xTo", "retrieved_at": "2026-12-25" },
+      "tier": "standard",
+      "description": "The same series between two x limits",
+      "reference": "scipy.integrate.quad",
+      "inputs": {
+        "a": {
+          "x": [
+            0,
+            2,
+            3,
+            5,
+            8
+          ],
+          "y": [
+            1,
+            6,
+            2,
+            7,
+            3
+          ]
+        },
+        "b": {
+          "x": [
+            1,
+            2.5,
+            4,
+            6,
+            9.5
+          ],
+          "y": [
+            4,
+            4.5,
+            3,
+            5.5,
+            2
+          ]
+        },
+        "range": [
+          2.2,
+          6.7
+        ]
+      },
+      "expected": {
+        "above": 4.020274725274726,
+        "below": 1.2319413919413902,
+        "net": 2.788333333333333,
+        "xFrom": 2.2,
+        "xTo": 6.7
+      }
+    }
+  ]
+}

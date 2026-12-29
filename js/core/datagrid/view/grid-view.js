@@ -3,7 +3,8 @@
  *
  * Virtualisiertes Zeichnen einer `TableData`: Kopf, Zeilenkopf, Zeilenpool und
  * Abstandhalter. Feste Zeilenhöhe (`--datagrid-row-height`), 10 Zeilen Puffer,
- * Text wird nur bei Änderung gesetzt, Spalten werden nicht virtualisiert.
+ * Text wird nur bei Änderung gesetzt. Ab mehr als `ALL_COLS` Spalten haben die
+ * Zeilen nur Zellen für den sichtbaren Ausschnitt; der Kopf ist immer vollständig.
  * Die Ansicht hält nur Ansichtszustand und verändert die Tabelle nie.
  *
  * Abstandhalter sind Tabellenzeilen im `tbody` (statt Pool per `transform`),
@@ -21,6 +22,13 @@ const BUFFER = 10;
 const FALLBACK_ROW_H = 30;
 const FALLBACK_VIEWPORT = 600;
 const FALLBACK_COL_W = 130;
+/** Up to this many columns every row has all its cells. */
+const ALL_COLS = 30;
+/** Cells drawn beyond each side, in px. */
+const COL_BUFFER = 300;
+/** The drawn columns start and end at multiples of this, so scrolling rarely changes them. */
+const COL_STEP = 4;
+const FALLBACK_WIDTH = 1200;
 const EMPTY_FORMULAS = Object.freeze({});
 
 /**
@@ -50,7 +58,7 @@ export function createGridView(host, { t = (k) => k.split('.').pop(), lang = 'en
   const bottomSpacer = h('tr', { class: 'datagrid__spacer' }, h('td'));
   tbody.append(topSpacer, topPad, bottomSpacer);
 
-  /** @type {{tr: HTMLElement, cells: HTMLElement[], rowIdx: number}[]} */
+  /** @type {{tr: HTMLElement, cells: HTMLElement[], left: HTMLElement|null, right: HTMLElement|null, rowIdx: number}[]} `cells`: row header, then the drawn columns */
   let pool = [];
   let table_ = null;
   let cols = /** @type {GridColumn[]} */ ([]);
@@ -65,6 +73,19 @@ export function createGridView(host, { t = (k) => k.split('.').pop(), lang = 'en
   let first = -1;
   let count = -1;
   let dirty = true;
+  /** Drawn columns `colFrom` … `colTo - 1`. */
+  let colFrom = 0;
+  let colTo = 0;
+  /** Header cells and `<col>` elements of the columns. @type {HTMLElement[]} */
+  let heads = [];
+  /** @type {HTMLElement[]} */
+  let colEls = [];
+  /**
+   * Last width of columns that are not drawn: a column is as wide as its widest
+   * drawn cell, so without its cells it would shrink. `set` is the width set for it then.
+   * @type {Map<string, { set: number, width: number }>}
+   */
+  const kept = new Map();
   /** @type {null|(() => void)} */
   let onUpdateHook = null;
 
@@ -104,10 +125,20 @@ export function createGridView(host, { t = (k) => k.split('.').pop(), lang = 'en
   ]);
   const colWidth = (col) => (viewState.colWidths && viewState.colWidths[col.id]) || defColW();
 
+  /** @returns {number} px for the `<col>` of a column that is not drawn */
+  const keptWidth = (col) => {
+    const k = kept.get(col.id);
+    return k && k.set === colWidth(col) ? k.width : colWidth(col);
+  };
+
   function renderHeader() {
-    const colgroup = h('colgroup', null,
-      h('col', { style: 'width:var(--datagrid-row-header-width)' }),
-      ...cols.map((col) => h('col', { style: `width:${colWidth(col)}px` })));
+    const partly = cols.length > ALL_COLS;
+    if (!partly) kept.clear();
+    colEls = cols.map((col, c) => {
+      const width = partly && (c < colFrom || c >= colTo) ? keptWidth(col) : colWidth(col);
+      return h('col', { style: `width:${width}px` });
+    });
+    const colgroup = h('colgroup', null, h('col', { style: 'width:var(--datagrid-row-header-width)' }), ...colEls);
     table.querySelector('colgroup')?.remove();
     table.prepend(colgroup);
     // Ecke: Exportknopf und „In Datensammlung öffnen“ wie im Altraster
@@ -151,24 +182,109 @@ export function createGridView(host, { t = (k) => k.split('.').pop(), lang = 'en
       tr.append(th);
     });
     thead.replaceChildren(tr);
+    heads = /** @type {HTMLElement[]} */ ([...tr.children].slice(1));
+  }
+
+  /** @returns {number} the last column that starts at or left of `x` (px in the scroll content) */
+  function columnAtX(x) {
+    let lo = 0;
+    let hi = heads.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (heads[mid].offsetLeft <= x) lo = mid; else hi = mid - 1;
+    }
+    return lo;
+  }
+
+  /** @returns {[number, number]} the columns to draw: the visible ones with a buffer */
+  function colWindow() {
+    const n = cols.length;
+    if (n <= ALL_COLS) return [0, n];
+    const a = columnAtX(scroll.scrollLeft - COL_BUFFER);
+    const b = columnAtX(scroll.scrollLeft + (scroll.clientWidth || FALLBACK_WIDTH) + COL_BUFFER) + 1;
+    return [a - (a % COL_STEP), Math.min(n, Math.ceil(b / COL_STEP) * COL_STEP)];
   }
 
   function buildPool(size) {
     for (const p of pool) p.tr.remove();
     pool = [];
+    const partly = cols.length > ALL_COLS;
     for (let i = 0; i < size; i++) {
       const tr = h('tr', { 'data-pool': '' });
       const rh = h('td', { class: 'datagrid__row-header' });
-      const cells = [rh];
-      tr.append(rh);
-      for (let c = 0; c < cols.length; c++) {
-        const td = h('td', { 'data-col-idx': c });
-        cells.push(td);
-        tr.append(td);
-      }
+      const left = partly ? h('td', { class: 'datagrid__col-spacer' }) : null;
+      const right = partly ? h('td', { class: 'datagrid__col-spacer' }) : null;
+      tr.append(rh, ...(left && right ? [left, right] : []));
       bottomSpacer.before(tr);
-      pool.push({ tr, cells, rowIdx: -1 });
+      pool.push({ tr, cells: [rh], left, right, rowIdx: -1 });
     }
+  }
+
+  /** @param {number[]} list drawn columns whose present width is to be kept */
+  function keepWidths(list) {
+    for (const c of list) kept.set(cols[c].id, { set: colWidth(cols[c]), width: heads[c].getBoundingClientRect().width });
+  }
+
+  /**
+   * Forgets the drawn cells, for another sequence of columns: the cells belong
+   * to columns by their index. Runs while the header still shows the old ones.
+   */
+  function dropCells() {
+    keepWidths(Array.from({ length: colTo - colFrom }, (_, i) => colFrom + i));
+    buildPool(0);
+    colFrom = 0;
+    colTo = 0;
+  }
+
+  /**
+   * Draws the columns `from` … `to - 1`: rows lose the cells that left on one
+   * side and get those that came in on the other; spacers stand for the rest.
+   * @param {number} from
+   * @param {number} to
+   */
+  function setColumns(from, to) {
+    const apart = from >= colTo || to <= colFrom;
+    if (cols.length > ALL_COLS) {
+      const left = [];
+      for (let c = colFrom; c < colTo; c++) if (c < from || c >= to) left.push(c);
+      keepWidths(left);
+      for (const c of left) colEls[c].style.width = `${keptWidth(cols[c])}px`;
+      for (let c = from; c < to; c++) {
+        if (c < colFrom || c >= colTo) colEls[c].style.width = `${colWidth(cols[c])}px`;
+      }
+    }
+    for (const p of pool) {
+      const row = p.cells;
+      const cell = (/** @type {number} */ c) => {
+        const td = h('td');
+        td.dataset.colIdx = String(c);
+        return td;
+      };
+      // A new row has no cells yet; without a common column all are replaced.
+      const has = row.length > 1 && !apart;
+      if (!has) for (const td of row.splice(1)) td.remove();
+      let a = has ? colFrom : from;
+      let b = has ? colTo : from;
+      for (; a < from; a++) row.splice(1, 1)[0].remove();
+      for (; b > to; b--) row.pop()?.remove();
+      for (; a > from; a--) {
+        const td = cell(a - 1);
+        row[1].before(td);
+        row.splice(1, 0, td);
+      }
+      for (; b < to; b++) {
+        const td = cell(b);
+        if (p.right) p.right.before(td); else p.tr.append(td);
+        row.push(td);
+      }
+      for (const [td, span] of /** @type {[any, number][]} */ ([[p.left, from], [p.right, cols.length - to]])) {
+        if (!td) continue;
+        td.hidden = span === 0;
+        if (span > 0) td.colSpan = span;
+      }
+    }
+    colFrom = from;
+    colTo = to;
   }
 
   function setText(td, s) {
@@ -197,8 +313,8 @@ export function createGridView(host, { t = (k) => k.split('.').pop(), lang = 'en
       p.cells[0].dataset.rowIdx = String(r);
     }
     setText(p.cells[0], String(r + 1));
-    for (let c = 0; c < cols.length; c++) {
-      const td = p.cells[c + 1];
+    for (let c = colFrom; c < colTo; c++) {
+      const td = p.cells[c - colFrom + 1];
       const col = ncols[c];
       if (td.dataset.rowIdx !== String(r)) td.dataset.rowIdx = String(r);
       const val = table_.get(c, r);
@@ -221,13 +337,39 @@ export function createGridView(host, { t = (k) => k.split('.').pop(), lang = 'en
 
   function update() {
     if (!table_) return;
+    if (cols.length <= ALL_COLS) { drawWindow(0, cols.length); return; }
+    // Cells that come in can widen their columns and move the visible ones: keep
+    // the first visible column in place, and look again if the room has changed.
+    for (let i = 0; i < 4; i++) {
+      const [from, to] = colWindow();
+      const moved = from !== colFrom || to !== colTo;
+      if (i > 0 && !moved) return;
+      const anchor = heads[columnAtX(scroll.scrollLeft)];
+      const before = anchor.offsetLeft;
+      if (!drawWindow(from, to)) return;
+      const shift = moved ? anchor.offsetLeft - before : 0;
+      if (shift !== 0) scroll.scrollLeft += shift;
+    }
+  }
+
+  /**
+   * Draws the visible rows with the columns `from` … `to - 1`.
+   * @param {number} from
+   * @param {number} to
+   * @returns {boolean} whether cells were filled
+   */
+  function drawWindow(from, to) {
     const rh = rowH();
     const n = table_.rowCount;
     const vh = scroll.clientHeight || FALLBACK_VIEWPORT;
     // +1: Reserve, weil der gerade Start das Fenster um eine Zeile nach oben schieben kann
     const size = Math.min(n, Math.ceil(vh / rh) + 2 * BUFFER + 1);
-    if (pool.length !== size || (pool[0] && pool[0].cells.length !== cols.length + 1)) {
+    if (pool.length !== size || (pool[0] && (pool[0].left !== null) !== (cols.length > ALL_COLS))) {
       buildPool(size);
+      setColumns(from, to);
+      dirty = true;
+    } else if (from !== colFrom || to !== colTo) {
+      setColumns(from, to);
       dirty = true;
     }
     let f = Math.max(0, Math.floor(scroll.scrollTop / rh) - BUFFER);
@@ -235,7 +377,7 @@ export function createGridView(host, { t = (k) => k.split('.').pop(), lang = 'en
     // Obergrenze n-(size-1): nach dem Abrunden auf gerade gilt n-f <= size, das Ende wird bei jeder Parität erreicht
     f = Math.min(f, Math.max(0, n - (size - 1)));
     f -= f % 2;
-    if (!dirty && f === first && size === count) return;
+    if (!dirty && f === first && size === count) return false;
     const rows = Math.min(size, n - f);
     fgrid = null;
     const prevFirst = first;
@@ -259,6 +401,7 @@ export function createGridView(host, { t = (k) => k.split('.').pop(), lang = 'en
     bottomSpacer.hidden = bottomH === 0;
     dirty = false;
     onUpdateHook?.();
+    return true;
   }
 
   const onScroll = () => update();
@@ -287,13 +430,20 @@ export function createGridView(host, { t = (k) => k.split('.').pop(), lang = 'en
      *   `cornerOpenInWorksheet`: Knopf „In Datensammlung öffnen“ daneben
      */
     draw(tbl, columns, f, view = {}) {
-      cols = columns || [];
+      const next = columns || [];
+      if (Math.max(cols.length, next.length) > ALL_COLS
+        && (cols.length !== next.length || cols.some((c, i) => c.id !== next[i].id))) dropCells();
+      cols = next;
       viewState = view || {};
       if (viewState.lang) curLang = viewState.lang;
       formulas = f || EMPTY_FORMULAS;
       ncols = normCols();
       const sig = headerSig();
-      if (sig !== lastSig) { lastSig = sig; renderHeader(); dirty = true; }
+      if (sig !== lastSig) {
+        lastSig = sig;
+        renderHeader();
+        dirty = true;
+      }
       if (tbl !== lastTable || tbl.rev !== lastRev || formulas !== lastFormulas || curLang !== lastLang) dirty = true;
       lastTable = tbl; lastRev = tbl.rev; lastFormulas = formulas; lastLang = curLang;
       table_ = tbl;
@@ -306,10 +456,10 @@ export function createGridView(host, { t = (k) => k.split('.').pop(), lang = 'en
       scroll.scrollTop = Math.max(0, r) * rowH();
       update();
     },
-    /** @returns {HTMLElement|null} Zelle, falls die Zeile gerade im Pool steht */
+    /** @returns {HTMLElement|null} Zelle, falls Zeile und Spalte gerade gezeichnet sind */
     cellAt(c, r) {
       const p = pool.find((x) => x.rowIdx === r && !x.tr.hidden);
-      return p ? p.cells[c + 1] || null : null;
+      return p && c >= colFrom && c < colTo ? p.cells[c - colFrom + 1] || null : null;
     },
     /** @param {number} y Pixel ab Oberkante der ersten Zeile (Scrollinhalt) @returns {number} Datenzeile */
     rowAtY(y) {

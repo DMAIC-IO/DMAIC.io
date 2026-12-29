@@ -7,7 +7,6 @@ const isNum = (v) => typeof v === 'number' && !Number.isNaN(v);
 
 /**
  * @typedef {{ id?: string, value: object|null, group: object|null }} DatasetRow
- * @typedef {{ values: (ref: object) => any[]|null, name: (ref: object) => string|null }} ColumnReader
  * @typedef {{ key?: string, name: string, values: number[], visible?: boolean }} Group
  */
 
@@ -27,16 +26,17 @@ const isNum = (v) => typeof v === 'number' && !Number.isNaN(v);
  * a group split `<row id>|<level value>`. Rows without an id give no key.
  *
  * @param {readonly DatasetRow[]} datasets
- * @param {ColumnReader} read
+ * @param {import('../../../core/value-groups.js').RowReader} readRow
  * @returns {{ groups: Group[], omitted: string[] }}
  */
-export function buildGroups(datasets, read) {
+export function buildGroups(datasets, readRow) {
   const rows = datasets.filter((ds) => ds.value);
   /** @type {Group[]} */
   const groups = [];
   /** @type {string[]} */
   const omitted = [];
   for (const ds of rows) {
+    const read = readRow([ds.value, ds.group]);
     const raw = read.values(/** @type {object} */ (ds.value)) ?? [];
     const col = read.name(/** @type {object} */ (ds.value)) ?? '?';
     /** @param {string} [level] */

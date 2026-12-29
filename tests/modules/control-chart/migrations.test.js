@@ -8,7 +8,6 @@ import { suite, test, assert, assertEqual, assertDeepEqual, assertTrue, assertDe
 import { State } from '../../../js/modules/control-chart/domain/model.js';
 import { from0 } from '../../../js/modules/control-chart/domain/migrations.js';
 import { frozenApplies } from '../../../js/modules/control-chart/domain/analyze.js';
-import { buildPrefill } from '../../../js/modules/chart-suggestion/domain/prefill.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
 import { sheetSource } from '../../helpers/sheet-source.js';
 import {
@@ -50,7 +49,7 @@ export const LEGACY_XBAR = {
 
 /** Die Vorgaben nach dem Laden (ohne `_schema`). */
 const DEFAULTS = {
-  chartTypeId: 'i-mr', subgroupSize: 1, columnRef: null, baselineCount: null, stagesText: '', usl: null, lsl: null,
+  chartTypeId: 'i-mr', subgroupSize: 1, columnRef: null, baselineCount: null, stagesText: '', historicalMean: null, historicalSigma: null, stageRef: null, labelRef: null, usl: null, lsl: null,
   enabledRules: [1], annotations: {}, subgroupAnnotations: {}, annotationColumn: null, columnAnnotations: [], frozenLimits: null, exampleWorksheetId: null, charts: {},
 };
 /** @param {any} m */
@@ -59,12 +58,12 @@ const stored = (m) => { const { _schema, ...rest } = plain(m.toJSON()); return r
 suite('control-chart: Migration — Altprojekte', () => {
   test('Altfixture I-MR: alle Felder übernommen, Teilkarten leer', () => {
     const m = load(LEGACY);
-    assertDeepEqual(stored(m), { ...plain(LEGACY), annotations: withMeta(LEGACY.annotations), subgroupAnnotations: {}, annotationColumn: DURCHMESSER, columnAnnotations: [], charts: {} });
+    assertDeepEqual(stored(m), { ...plain(LEGACY), historicalMean: null, historicalSigma: null, stageRef: null, labelRef: null, annotations: withMeta(LEGACY.annotations), subgroupAnnotations: {}, annotationColumn: DURCHMESSER, columnAnnotations: [], charts: {} });
     assertEqual(m.hasContent(), true);
   });
 
   test('Altfixture X̄-R: alle Felder übernommen', () => {
-    assertDeepEqual(stored(load(LEGACY_XBAR)), { ...plain(LEGACY_XBAR), subgroupAnnotations: {}, annotationColumn: null, columnAnnotations: [], charts: {} });
+    assertDeepEqual(stored(load(LEGACY_XBAR)), { ...plain(LEGACY_XBAR), historicalMean: null, historicalSigma: null, stageRef: null, labelRef: null, subgroupAnnotations: {}, annotationColumn: null, columnAnnotations: [], charts: {} });
   });
 
   test('die Altfixtures laden ohne Reparatur auch streng', () => {
@@ -91,7 +90,7 @@ suite('control-chart: Migration 1.0→1.1 — Annotationen je Untergruppengröß
       const m = load(json);
       assertDeepEqual(plain(m.subgroupAnnotations), { 5: withMeta(ANN) });
       assertDeepEqual(plain(m.annotations), {});
-      assertEqual(m.toJSON()._schema.version, '1.4');
+      assertEqual(m.toJSON()._schema.version, '1.6');
     }
   });
 
@@ -137,7 +136,7 @@ suite('control-chart: migration 1.2→1.3 — annotations carry date and user', 
     assertDeepEqual(plain(m.subgroupAnnotations), { 5: { 3: full } });
     assertDeepEqual(plain(m.columnAnnotations[0].annotations), { 1: full });
     assertDeepEqual(plain(m.columnAnnotations[0].subgroupAnnotations), { 5: { 2: full } });
-    assertEqual(m.toJSON()._schema.version, '1.4');
+    assertEqual(m.toJSON()._schema.version, '1.6');
   });
 
   test('non-string date and user become text', () => {
@@ -357,13 +356,10 @@ suite('control-chart: Migration — eingefrorene Grenzen', () => {
   });
 });
 
+/** What the chart suggestion stored in a new instance up to 2.15.0; projects may hold it unopened. */
 suite('control-chart: Migration — Vorbelegung aus chart-suggestion', () => {
   test('{ chartTypeId: i-mr, columnRef } → Bezug, I-MR, Untergruppe 1, sonst Vorgaben', () => {
-    const cont = { id: 'a', name: 'a', role: 'continuous', type: 'numeric', values: Array.from({ length: 30 }, (_, i) => i + 1), roleConfirmed: false };
-    const p = buildPrefill('control-chart', [cont], 'ws', 's');
-    assertEqual(p.target, 'control-chart');
-    assertDeepEqual(Object.keys(p.state).sort(), ['chartTypeId', 'columnRef']);
-    const m = State.fromJSON(p.state);
+    const m = State.fromJSON({ chartTypeId: 'i-mr', columnRef: { instanceId: 'ws', sheetId: 's', columnId: 'a' } });
     assertDeepEqual(stored(m), { ...DEFAULTS, columnRef: { instanceId: 'ws', sheetId: 's', columnId: 'a' } });
     assertEqual(m.hasContent(), true);
   });

@@ -243,6 +243,26 @@ suite('solution-selection view — weighted sum', () => {
     unmountAll();
   });
 
+  test('a decimal typed key by key is refused at every step and never becomes another whole number', async () => {
+    const h = await mount(W);
+    const input = h.$(`${cell('A', 'cost')} [data-score]`);
+    const redrawn = () => new Promise((resolve) => { requestAnimationFrame(() => setTimeout(resolve)); });
+    for (const bad of ['1,', '1.', '1,0', '1.0', '0,5', '1e1', '+1']) {
+      input.value = '';
+      for (const key of bad) {
+        type(input, input.value + key);
+        await redrawn();
+      }
+      assertEqual(input.value, bad, 'the field keeps what was typed');
+      assertEqual(input.getAttribute('aria-invalid'), 'true', bad);
+      input.dispatchEvent(new FocusEvent('blur'));
+      await redrawn();
+      assertEqual(h.vm().model.scores['A:cost'], 5, bad);
+      assertEqual(input.value, '5', bad);
+    }
+    unmountAll();
+  });
+
   test('a refused score leaves an open rating open', async () => {
     const h = await mount({ ...W, scores: {} });
     const input = h.$(`${cell('A', 'cost')} [data-score]`);

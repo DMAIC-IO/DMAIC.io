@@ -21,7 +21,7 @@ import {
   getAllPhaseIds,
   getPhaseDef,
 } from '../core/cycles/cycles.js';
-import { canAddInstance, createInstance, instanceWorld, isInstanceRefusal } from '../core/router/instance-ops.js';
+import { canAddInstance, createInstance, defaultPhaseFor, instanceWorld, isInstanceRefusal } from '../core/router/instance-ops.js';
 import { h } from '../core/dom.js';
 import { icon } from '../core/icon.js';
 import { resolveCollapsed, resolveTight } from './dmaic-tiles-layout.js';
@@ -280,7 +280,7 @@ export class DmaicTiles {
     const dropdown = document.createElement('div');
     dropdown.className = 'dmaic-tile__dropdown';
 
-    const grouped = this._groupModules(modules);
+    const grouped = this._groupModules(modules, phase);
 
     grouped.forEach((entry) => {
       if (entry.divider) {
@@ -296,13 +296,9 @@ export class DmaicTiles {
       item.className = 'dmaic-tile__dropdown-item';
       item.dataset.moduleId = def.id;
 
-      // Hier treffen sich Angebot und Erlaubnis, und sie sind nicht dasselbe:
-      // `getByCycleAndPhase` (oben) ist das engere Angebot — es führt ein
-      // Modul nur unter der Phase seiner Zyklus-Zuordnung bzw. unter `extras`.
-      // `canAddInstance` ist die weitere Erlaubnis — es lässt zusätzlich die
-      // `allowedPhases` der Zuordnung zu (26 Modul/Zyklus-Paare). Darum kann
-      // die API ein Modul in eine Phase legen, die dieses Menü nie
-      // anbietet; genau dafür gibt es `allowedPhases`.
+      // The menu offers what `allowedPhasesFor` allows in this phase; what is
+      // left for `canAddInstance` to refuse here is a second singleton or a
+      // completed project.
       const check = this._canAdd(def, phase);
 
       item.textContent = this._i18n.t(`modules.${def.id}.name`);
@@ -326,6 +322,7 @@ export class DmaicTiles {
               kind: 'module-new',
               projectId: this._stateManager.getActiveProjectId(),
               moduleType: def.id,
+              phaseId: phase,
             });
           } else {
             this._addModule(def.id, phase);
@@ -343,6 +340,8 @@ export class DmaicTiles {
       ? tile.querySelector('.dmaic-tile__flyout')
       : tile;
     (host ?? tile).append(dropdown);
+    // A long menu scrolls instead of leaving the window at the bottom.
+    dropdown.style.maxHeight = `calc(100vh - ${Math.ceil(dropdown.getBoundingClientRect().top)}px - var(--spacing-sm))`;
     this._openMenu = { phase, dropdown, tile };
     tile.classList.add('dmaic-tile--menu-open');
 
@@ -353,10 +352,14 @@ export class DmaicTiles {
   }
 
   /**
+   * Sections of a phase menu. Sections holding a module whose main phase this
+   * is come first, sections with additionally allowed modules only after them;
+   * inside a section the main ones lead as well. Ungrouped modules stay last.
    * @param {object[]} modules
+   * @param {string} phase  the phase the menu belongs to
    * @returns {Array<object|{divider:string}>}
    */
-  _groupModules(modules) {
+  _groupModules(modules, phase) {
     // Order of the divider sections inside a phase dropdown. Only the groups
     // present in the current phase show up, so one flat list covers all phases.
     // `flowcharts` and `causes` are shared across phases (Measure/Analyze and
@@ -369,8 +372,11 @@ export class DmaicTiles {
       'solutions', 'plan', 'evaluate', 'optimize', // Improve
       'charts',                                // Control
     ];
+    const cycleId = this._getCycleId();
+    const isMain = (m) => defaultPhaseFor(m, cycleId) === phase;
+    const mainFirst = (list) => [...list.filter(isMain), ...list.filter(m => !isMain(m))];
     const hasGroups = modules.some(m => m.group);
-    if (!hasGroups) return modules;
+    if (!hasGroups) return mainFirst(modules);
 
     const buckets = new Map();
     const ungrouped = [];
@@ -384,14 +390,15 @@ export class DmaicTiles {
     }
 
     const result = [];
-    for (const g of GROUP_ORDER) {
-      if (!buckets.has(g)) continue;
+    const present = GROUP_ORDER.filter(g => buckets.has(g));
+    const own = present.filter(g => buckets.get(g).some(isMain));
+    for (const g of [...own, ...present.filter(g => !own.includes(g))]) {
       result.push({ divider: g });
-      result.push(...buckets.get(g));
+      result.push(...mainFirst(buckets.get(g)));
     }
     if (ungrouped.length) {
       if (result.length) result.push({ divider: 'other' });
-      result.push(...ungrouped);
+      result.push(...mainFirst(ungrouped));
     }
     return result;
   }

@@ -6,6 +6,7 @@
   "titlePlaceholder": "Activity …",
   "descriptionPlaceholder": "Description …",
   "substepsLabel": "Detail Steps",
+  "exportEmpty": "No steps to export yet.",
   "addSubstep": "Add sub-step",
   "substepPlaceholder": "Sub-step …",
   "decisionPlaceholder": "Yes/no question …",

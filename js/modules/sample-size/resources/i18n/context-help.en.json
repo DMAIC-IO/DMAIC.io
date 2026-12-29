@@ -2,13 +2,13 @@
   "$schema": "../../../../../schemas/module-context-help.schema.json",
   "fields": {
     "category": {
-      "help": "The test category, buttons “σ² Variances”, “μ Means”, “p Proportions” and “λ Rates”: variances (variance) plan a test on the spread, means (mean) a t-test on the location, proportions (proportion) a test on the share of defective parts, rates (rate) a Poisson test on the number of defects per unit. The choice decides which effect inputs apply."
+      "help": "The test category, buttons “σ² Variances”, “μ Means”, “p Proportions”, “λ Rates”, “d Paired”, “F ANOVA” and “2ᵏ Factorial”: variances (variance) plan a test on the spread, means (mean) a t-test on the location, proportions (proportion) a test on the share of defective parts, rates (rate) a Poisson test on the number of defects per unit, paired (paired) a t-test on the differences of matched measurements, ANOVA (anova) the comparison of several group means, factorial (factorial) the replicates of a two-level design. The choice decides which effect inputs apply."
     },
     "testType": {
-      "help": "The test type, buttons “1-Sample” and “2-Sample”: one compares one sample with a target value, two compares two equally sized groups with each other. With two samples the computed size is per group."
+      "help": "The test type, buttons “1-Sample” and “2-Sample”: one compares one sample with a target value, two compares two equally sized groups with each other. With two samples the computed size is per group. Paired, ANOVA and Factorial do not offer this choice."
     },
     "direction": {
-      "help": "The direction, field “Direction”: “Two-sided” detects a deviation in either direction, “Greater” and “Less” only one in that direction. A one-sided test needs fewer observations only when it points in the direction of the effect. For means Δ is only the size of the difference and the direction decides its sign, so “Greater” and “Less” need the same number of observations. For variances the direction must match the effect: “Greater” when σ₁ is above σ₀ or the ratio above 1, “Less” when below. For proportions and rates the direction compares the expected with the hypothesized value, or group 1 with group 2. If it does not match the effect, no sample size reaches the target power, and a notice says so."
+      "help": "The direction, field “Direction”: “Two-sided” detects a deviation in either direction, “Greater” and “Less” only one in that direction. A one-sided test needs fewer observations only when it points in the direction of the effect. For means and paired measurements Δ is only the size of the difference and the direction decides its sign, so “Greater” and “Less” need the same number of observations. For variances the direction must match the effect: “Greater” when σ₁ is above σ₀ or the ratio above 1, “Less” when below. For proportions and rates the direction compares the expected with the hypothesized value, or group 1 with group 2. If it does not match the effect, no sample size reaches the target power, and a notice says so. ANOVA and Factorial have no direction."
     },
     "alpha": {
       "help": "The significance level α, the accepted probability of reporting an effect that does not exist; a number from 0.0001 to 0.5. Prefilled from the confidence in the settings (95% gives 0.05). A smaller α requires more observations. Values outside are rejected."
@@ -17,7 +17,7 @@
       "help": "The target power 1 − β, label “Target Power (1 − β)”: the probability of actually detecting an existing effect of the given size; a number from 0.5 to 0.9999, prefilled from the settings (typically 0.8). Higher power requires more observations. Values outside are rejected."
     },
     "effect": {
-      "help": "The effect inputs of all variants: under varianceOne σ₀ and σ₁, under varianceTwo the variance ratio, under mean Δ and σ (one or two samples), under proportionOne and proportionTwo the proportions, under rateOne and rateTwo the rates. One stands for one sample, Two for two. All sets stay stored; only those of the chosen category and test type apply (see activeParams). The effect inputs are written only as a whole, with all seven variants and all values.",
+      "help": "The effect inputs of all variants: under varianceOne σ₀ and σ₁, under varianceTwo the variance ratio, under mean Δ and σ (one or two samples), under proportionOne and proportionTwo the proportions, under rateOne and rateTwo the rates, under paired, anova and factorial the inputs for paired measurements, ANOVA and factorial designs. One stands for one sample, Two for two. All sets stay stored; only those of the chosen category and test type apply (see activeParams). The effect inputs are written only as a whole, with all ten variants and all values.",
       "varianceOne": {
         "help": "The effect inputs for variances with one sample: σ₀ and σ₁. They apply only when Variances and 1-Sample are chosen.",
         "sigma0": {
@@ -77,10 +77,49 @@
         "rate2": {
           "help": "The rate of the second group λ₂, label “Rate 2 (λ₂)”: events per unit, as a positive number. The closer it is to λ₁, the more units are needed; with equal values there is no n. Empty while nothing is entered; 0 and negative values are rejected. A change recalculates."
         }
+      },
+      "paired": {
+        "help": "The effect inputs for paired measurements: mean difference and spread of the differences. They apply only when Paired is chosen.",
+        "delta": {
+          "help": "The mean difference Δ to detect, label “Mean Difference (Δ)”, as a positive number in the unit of the measurements, for example after against before on the same part. The test direction decides whether it is upward or downward. Empty while nothing is entered; 0 and negative values are rejected. A change recalculates."
+        },
+        "sigma": {
+          "help": "The standard deviation of the differences, label “Std. of Differences (σ)”, as a positive number. It is the spread of the differences per pair, not of the measurements; it is usually smaller because differences between the parts cancel out. Empty while nothing is entered; 0 and negative values are rejected. A change recalculates."
+        }
+      },
+      "anova": {
+        "help": "The effect inputs for the one-way ANOVA: number of groups, largest difference and σ. They apply only when ANOVA is chosen.",
+        "groups": {
+          "help": "The number of groups k, label “Number of Groups (k)”, a whole number from 2 to 100. More groups require more observations per group. Empty while nothing is entered; other values are rejected. A change recalculates."
+        },
+        "delta": {
+          "help": "The largest difference between two group means the test should detect, label “Largest Difference (Δ)”, as a positive number. As in Minitab the least favourable case is used: all other means lie in the middle. Empty while nothing is entered; 0 and negative values are rejected. A change recalculates."
+        },
+        "sigma": {
+          "help": "The standard deviation σ within the groups, label “Std. Dev. (σ)”, as a positive number; it applies to all groups. Empty while nothing is entered; 0 and negative values are rejected. A change recalculates."
+        }
+      },
+      "factorial": {
+        "help": "The inputs for a two-level factorial design: factors, fraction, model, effect and σ. They apply only when Factorial is chosen.",
+        "factors": {
+          "help": "The number of factors k, label “Factors (k)”, a whole number from 2 to 15; the full design has 2ᵏ runs. Empty while nothing is entered; other values are rejected. A change recalculates."
+        },
+        "fraction": {
+          "help": "The fraction, selection “Fraction”, as the number p of the share 1/2ᵖ: 0 is the full design, 1 the half, 2 the quarter fraction. Only fractions with enough runs for all main effects are offered. If a chosen one no longer fits after a change of the factors, a notice appears instead of n."
+        },
+        "terms": {
+          "help": "The extent of the model, selection “Model”: full uses all effects and interactions the design can estimate, main only the main effects. What is not in the model serves to estimate the spread. A full model therefore needs at least two replicates."
+        },
+        "delta": {
+          "help": "The effect of a factor to detect, label “Effect (Δ)”, as a positive number: the difference of the mean response between the high and the low level, that is twice the coefficient in coded units. Empty while nothing is entered; 0 and negative values are rejected. A change recalculates."
+        },
+        "sigma": {
+          "help": "The standard deviation σ of the response at equal settings, label “Std. Dev. (σ)”, as a positive number. Empty while nothing is entered; 0 and negative values are rejected. A change recalculates."
+        }
       }
     },
     "activeParams": {
-      "help": "The fields that currently apply: category, testType, direction, alpha, power and the effect inputs of the chosen variant as a path under effect (for example effect.varianceOne.sigma0, effect.mean.delta or effect.proportionTwo.p1). instance.set always writes effect as a whole field; the inputs of the other variants are stored along and apply only after a switch."
+      "help": "The fields that currently apply: category, testType, direction, alpha, power (testType and direction only where they exist) and the effect inputs of the chosen variant as a path under effect (for example effect.varianceOne.sigma0, effect.mean.delta or effect.proportionTwo.p1). instance.set always writes effect as a whole field; the inputs of the other variants are stored along and apply only after a switch."
     },
     "result": {
       "help": "The required sample size, each figure described individually under keys; empty while an effect input of the chosen variant is missing."
@@ -88,13 +127,13 @@
   },
   "types": {
     "Result": {
-      "nRequired": "The required sample size n, tile “Required n” (with two samples “per group”): the smallest n at which the power reaches the target power. For rates n counts the units. The search runs from 4 to 5000 for variances and means, from 1 to 1,000,000 for proportions and rates. If the target power is not reached even at the upper limit, this is the limit and the tile shows for example “> 5,000” (German “> 5.000”); the summary above the tiles names the same value. Empty (tile “—”) when the effect contradicts the chosen test direction or two equal proportions or rates are given: no n is enough then, and a sentence names the reason.",
-      "totalN": "The total size, tile “Total n”: with two samples n per group times two, with one sample equal to n; empty like n. The tile appears only with two samples; if the target power is not reached even at the upper limit, it shows twice that limit, for example “> 10,000” (German “> 10.000”).",
+      "nRequired": "The required sample size n, tile “Required n” (with two samples “per group”): the smallest n at which the power reaches the target power. For rates n counts the units, for paired measurements the pairs, for ANOVA the observations per group and for factorial designs the replicates of the design (tile “Required Replicates”). The search runs from 4 to 5000 for variances and means, from 1 to 1,000,000 for proportions and rates, from 2 to 5000 for paired and ANOVA, from 1 to 5000 for factorial designs. If the target power is not reached even at the upper limit, this is the limit and the tile shows for example “> 5,000” (German “> 5.000”); the summary above the tiles names the same value. Empty (tile “—”) when the effect contradicts the chosen test direction or two equal proportions or rates are given or the fraction has too few runs: no n is enough then, and a sentence names the reason.",
+      "totalN": "The total size, tile “Total n”: with two samples n per group times two, for ANOVA times the number of groups, for factorial designs times the runs per design (tile “Total Runs”), otherwise equal to n; empty like n. The tile appears only when the total is larger than n; if the target power is not reached even at the upper limit, it shows the matching multiple, with two samples for example “> 10,000” (German “> 10.000”).",
       "alpha": "The significance level α used in the calculation, tile “α”; equal to the input.",
       "power": "The target power 1 − β used in the calculation, as a fraction; the tile “Target Power” shows it as a percentage rounded to whole numbers. The size n reaches at least this power unless the search ends at the upper limit without reaching it. For proportions and rates this holds for the normal approximation, see exactPower.",
-      "effectLabel": "The name of the effect size as the tile shows it: “Variance Ratio” for variance tests, “Cohen's d” for mean tests, “Difference” for proportions and rates.",
-      "effectValue": "The effect size the test should detect; the tile shows it with three decimals. Variances, one sample: σ₁² / σ₀². Variances, two samples: the entered ratio σ²₁ / σ²₂. Means: Cohen's d = Δ / σ. Proportions and rates: the signed difference, p₁ − p₀ or p₁ − p₂, λ₁ − λ₀ or λ₁ − λ₂; below 0.1 the tile shows three significant digits.",
-      "algoId": "The procedure whose power was calculated; the interface uses it to link the Algorithm Lab. chi-square-variance: χ² test of one variance with n − 1 degrees of freedom. f-test: F-test of two variances with n − 1 degrees of freedom each. one-sample-t-test: t-test with noncentrality Δ · √n / σ and n − 1 degrees of freedom. two-sample-t-test: t-test with noncentrality Δ / (σ · √(2/n)) and 2n − 2 degrees of freedom. one-proportion and two-proportion: z test on proportions, for two groups with a pooled proportion under H₀. poisson-rate-one and poisson-rate-two: z test on rates. These four use the normal approximation, as Minitab does.",
+      "effectLabel": "The name of the effect size as the tile shows it: “Variance Ratio” for variance tests, “Cohen's d” for mean tests, “Difference” for proportions and rates, “Cohen's dz” for paired measurements, “Cohen's f” for ANOVA, “Effect / σ” for factorial designs.",
+      "effectValue": "The effect size the test should detect; the tile shows it with three decimals. Variances, one sample: σ₁² / σ₀². Variances, two samples: the entered ratio σ²₁ / σ²₂. Means: Cohen's d = Δ / σ. Paired: dz = Δ / σ of the differences. ANOVA: f = Δ / (σ · √(2k)). Factorial: Δ / σ. Proportions and rates: the signed difference, p₁ − p₀ or p₁ − p₂, λ₁ − λ₀ or λ₁ − λ₂; below 0.1 the tile shows three significant digits.",
+      "algoId": "The procedure whose power was calculated; the interface uses it to link the Algorithm Lab. chi-square-variance: χ² test of one variance with n − 1 degrees of freedom. f-test: F-test of two variances with n − 1 degrees of freedom each. one-sample-t-test: t-test with noncentrality Δ · √n / σ and n − 1 degrees of freedom. two-sample-t-test: t-test with noncentrality Δ / (σ · √(2/n)) and 2n − 2 degrees of freedom. one-proportion and two-proportion: z test on proportions, for two groups with a pooled proportion under H₀. poisson-rate-one and poisson-rate-two: z test on rates. These four use the normal approximation, as Minitab does. paired-t-test: t-test on the differences with noncentrality Δ · √n / σ and n − 1 degrees of freedom. one-way-anova: F-test with noncentrality n · Δ² / (2σ²), k − 1 and k · (n − 1) degrees of freedom. doe-planner: F-test of one effect with noncentrality N · Δ² / (4σ²) for N runs in total, 1 and N − 1 − model terms degrees of freedom.",
       "exactPower": "The power the exact test (binomial or Poisson) really reaches with this n, as a fraction; tile “Exact Power” in percent. It is the test whose exact p-value the module “Attribute Tests” shows. If it is below the target power, the approximation plans too few observations, above all for rare defects: increase n then. Only for proportions and rates with one sample and an n found, otherwise empty.",
       "fewEvents": "Whether fewer than 10 events per group are to be expected with this n, for proportions also fewer than 10 non-events. A notice appears then: the approximation is rough, plan with a reserve. Only for proportions and rates with two samples."
     }

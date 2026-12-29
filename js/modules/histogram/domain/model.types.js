@@ -4,6 +4,7 @@
 /**
  * @typedef {object} StateFields
  * @property {Array<{ valueRef: { instanceId: string, sheetId?: string, columnId: string }|null, groupRef: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>} datasets
+ * @property {boolean} includeTotals
  * @property {'auto'|'manual'} binMode
  * @property {number|null} binWidth
  * @property {number} confLevel

@@ -6,6 +6,7 @@
  * @property {{ group: 'criteria'|'alternatives', index: number, id: string }|null} dropPreview
  * @property {boolean} hasBox
  * @property {boolean} hasComparison
+ * @property {'conceptForm'|'criteriaForm'|null} openForm
  * @property {any[]} concepts
  * @property {string[]} pickedConcepts
  * @property {any[]} comparisons

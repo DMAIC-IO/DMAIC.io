@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { collectModelFiles, loadModelSchema, renderModelTypes, collectStateFiles, loadStateSchema, renderStateTypes, collectFormFiles, loadFormSchemas, renderFormTypes, collectSettingsFiles, loadSettingsSchema, renderSettingsTypes, renderWidgetProps, renderBindingCheck } from './model-types.mjs';
-import { defineWidget, list, text, number, table } from '../../js/core/model.js';
+import { defineWidget, list, text, number, table, oneOf, describeType } from '../../js/core/model.js';
 import { typecheck } from './typecheck.mjs';
 
 const MODEL_URL = pathToFileURL(join(import.meta.dirname, '..', '..', 'js', 'core', 'model.js')).href;
@@ -68,6 +68,10 @@ test('rendert Felder, Ansicht, Kommandos und das Model', async () => {
   assert.match(out, / \* {3}readonly context: import\('\.\.\/\.\.\/\.\.\/core\/model\.js'\)\.ModelContext,\n \* \}\} StateModel\n/);
   assert.match(out, / \* \}\} StateModel\n/);
   assert.match(out, /\nexport \{\};\n$/);
+});
+
+test('escapes backslash and quote in the literals of an enum', () => {
+  assert.equal(describeType(oneOf(['/', '\\', "'"])), "'/'|'\\\\'|'\\''");
 });
 
 test('leere Ansicht wird {{}}, nicht object (sonst ist das Model in JS ohne strict any)', async () => {

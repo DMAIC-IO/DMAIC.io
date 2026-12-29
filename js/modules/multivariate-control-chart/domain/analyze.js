@@ -72,6 +72,13 @@ export const ENGINE_ERROR_CODES = Object.freeze(['singular', 'tooFewObservations
  */
 
 /**
+ * Whether a worksheet row becomes a point: a number in every column.
+ * @param {any[]} cells the cells of the chosen columns
+ * @returns {boolean}
+ */
+export const isPointRow = (cells) => cells.every((v) => typeof v === 'number' && !Number.isNaN(v));
+
+/**
  * Die Datenmatrix: je vollständiger Zeile die Werte aller gewählten Spalten,
  * wie das Altmodul sie baute. Gezählt wird bis zur kürzesten Spalte; eine
  * Zeile zählt nur, wenn jede Spalte dort eine echte Zahl hat (kein `NaN`,
@@ -94,7 +101,7 @@ export function inputRows(model, read) {
   const rows = [];
   for (let i = 0; i < len; i++) {
     const row = cols.map((c) => c[i]);
-    if (row.every((v) => typeof v === 'number' && !Number.isNaN(v))) rows.push(row);
+    if (isPointRow(row)) rows.push(row);
   }
   return rows;
 }
@@ -239,4 +246,14 @@ export function errorOf(analysis) {
   if (!analysis) return null;
   if ('status' in analysis) return analysis.status === 'error' ? analysis.reason : null;
   return 'error' in analysis ? 'errCompute' : null;
+}
+
+/**
+ * The signals: T² above the limit of its phase.
+ * @param {Analysis|null} analysis
+ * @returns {import('../../../core/signal-notes.js').Signals|null} `null` without a result
+ */
+export function signalsOf(analysis) {
+  if (analysis?.status !== 'ok') return null;
+  return { count: analysis.n, signals: analysis.fit.signals.map((index) => ({ index, key: 'signalT2' })) };
 }

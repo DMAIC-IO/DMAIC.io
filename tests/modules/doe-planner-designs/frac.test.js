@@ -66,5 +66,14 @@ suite('doe-planner designs — frac', () => {
     assertEqual(d.generators.length, 1);
     assertTrue(d.generators[0].startsWith('D = '));
     assertEqual(d.defining.length, 1);
+    assertEqual(d.moreDefining, 0);
+  });
+
+  test('many aliases: eight by name, the rest as a number', () => {
+    const factors = Array.from({ length: 11 }, (_, i) => [`F${i + 1}`, ['0', '1']]);
+    const d = frac.aliasDetail(stateWith({ factors, selectedRes: { k: 11, runs: 16, res: 'III', p: 7 } }));
+    assertEqual(d.defining.length, 8);
+    assertEqual(d.moreDefining, 2 ** 7 - 1 - 8);
+    for (const a of d.aliases) assertEqual(Math.min(8, a.aliasedWith.split(', ').length) + a.more, 2 ** 7 - 1, a.term);
   });
 });

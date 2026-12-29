@@ -7,6 +7,7 @@
  * Nachkommastellen („–“ für nicht endlich). Rechnet nichts.
  */
 import { formatNumber } from '../../../core/number-format.js';
+import { logStripRange } from '../../../core/chart/strip-range.js';
 import { resolveRefValue, stripRows } from '../domain/analyze.js';
 
 /** @typedef {import('../domain/analyze.js').Analysis} Analysis */
@@ -56,13 +57,31 @@ export function kpiOf(a, model, rowCount, t, lang) {
 }
 
 /**
- * Die Hinweise als Text, in der Reihenfolge der Rechnung.
+ * The positive range over all strips for the log axis.
+ * @param {Analysis} a
+ * @returns {ReturnType<typeof logStripRange>}
+ */
+const logRangeOf = (a) => logStripRange(a.panels.flatMap((p) => p.series.map((s) => s.values)));
+
+/**
+ * What a log axis leaves out, as text; empty when everything has a place.
  * @param {Analysis} a @param {Translate} t @returns {string[]}
  */
-export function warningTextsOf(a, t) {
-  return a.warnings.map((code) => (code === 'droppedRows'
+function logHints(a, t) {
+  const { usable, skipped } = logRangeOf(a);
+  if (!usable) return [t('warn_logNoPositive')];
+  return skipped > 0 ? [t('warn_logSkipped', { count: skipped })] : [];
+}
+
+/**
+ * Die Hinweise als Text, in der Reihenfolge der Rechnung, danach die der log-Achse.
+ * @param {Analysis} a @param {Translate} t @param {boolean} [logY] @returns {string[]}
+ */
+export function warningTextsOf(a, t, logY = false) {
+  const texts = a.warnings.map((code) => (code === 'droppedRows'
     ? t('warnDroppedRows', { count: a.droppedRows })
     : t(`warn_${code}`)));
+  return logY ? [...texts, ...logHints(a, t)] : texts;
 }
 
 /**
@@ -73,7 +92,7 @@ export function warningTextsOf(a, t) {
  * der Reihenfolge des Anlegens: `gage-run-chart`, dann `gage-run-chart#2`, …
  * Farben sind Vorgaben des Typs.
  * @param {Analysis|null} a
- * @param {{ refValue: number|null, partsPerRow: number, showOperatorMean: boolean, connectWithin: boolean }} model
+ * @param {{ refValue: number|null, partsPerRow: number, showOperatorMean: boolean, connectWithin: boolean, logY?: boolean }} model
  * @param {{ part: string, measurement: string }} names Spaltennamen
  * @param {Translate} t
  * @returns {Array<{ key: string, legacyEditKey: string, config: object }>}
@@ -84,6 +103,8 @@ export function runStripsOf(a, model, names, t) {
   const operators = a.operators.map(String);
   const refValue = orNull(resolveRefValue(model.refValue, a.grandMean));
   const refLabel = refLabelOf(model.refValue, t);
+  const range = model.logY ? logRangeOf(a) : null;
+  const logY = range?.usable === true;
   return rows.map((panels, i) => {
     const isLast = i === rows.length - 1;
     return {
@@ -105,8 +126,9 @@ export function runStripsOf(a, model, names, t) {
         refLabel,
         showOperatorMean: model.showOperatorMean,
         connectWithin: model.connectWithin,
-        sharedYMin: orNull(a.yMin),
-        sharedYMax: orNull(a.yMax),
+        sharedYMin: orNull(logY ? range.min : a.yMin),
+        sharedYMax: orNull(logY ? range.max : a.yMax),
+        logY,
       },
     };
   });

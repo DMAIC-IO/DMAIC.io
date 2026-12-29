@@ -10,7 +10,8 @@
  *   σ̂_j = MR̄_j / d₂(2)
  *
  * Limits on z: CL=0, UCL=3, LCL=−3 (z is N(0,1) under stable conditions).
- * Limits on MR_z: CL=MR̄_z, UCL=D₄·MR̄_z, LCL=D₃·MR̄_z (D₃[2]=0, D₄[2]=3.267).
+ * Limits on MR_z: CL=1.128 (d₂), UCL=3.686 (d₂+3·d₃), LCL=0. They are fixed, as
+ * in Minitab, because z has σ = 1; MR̄_z is reported beside them.
  *
  * A part without spread (σ̂ = 0) has no z. Its values are drawn at z = 0 and
  * treated as missing in the MR chart: no moving range from or to them.
@@ -19,8 +20,9 @@
  */
 
 const D2_N2 = 1.128;
-const D3_N2 = 0;
-const D4_N2 = 3.267;
+const CL_MR = 1.128;
+const UCL_MR = 3.686;
+const LCL_MR = 0;
 
 /**
  * @typedef {Object} GroupStat
@@ -41,7 +43,8 @@ const D4_N2 = 3.267;
  * @property {number} clZ
  * @property {number} uclZ
  * @property {number} lclZ
- * @property {number} mrBarZ
+ * @property {number} mrBarZ      — observed mean of the moving ranges of z; no limit depends on it
+ * @property {number} clMR
  * @property {number} uclMR
  * @property {number} lclMR
  * @property {number[]} signalsZ  — indices where z exceeds ±3
@@ -122,19 +125,18 @@ export function computeZMR(values, groups) {
   for (let i = 1; i < n; i++) mr.push(hasZ[i] && hasZ[i - 1] ? Math.abs(z[i] - z[i - 1]) : null);
   const mrClean = mr.filter(v => v !== null);
   const mrBarZ = mrClean.length > 0 ? mrClean.reduce((a, b) => a + b, 0) / mrClean.length : 0;
-  const uclMR = D4_N2 * mrBarZ;
-  const lclMR = D3_N2 * mrBarZ;
 
   const signalsZ = [];
   for (let i = 0; i < n; i++) if (z[i] > 3 || z[i] < -3) signalsZ.push(i);
   const signalsMR = [];
-  for (let i = 1; i < n; i++) if (mr[i] !== null && mr[i] > uclMR) signalsMR.push(i);
+  for (let i = 1; i < n; i++) if (mr[i] !== null && mr[i] > UCL_MR) signalsMR.push(i);
 
   return {
     z, mr,
     groups: groupStats,
     clZ: 0, uclZ: 3, lclZ: -3,
-    mrBarZ, uclMR, lclMR,
+    mrBarZ,
+    clMR: CL_MR, uclMR: UCL_MR, lclMR: LCL_MR,
     signalsZ, signalsMR,
     skipped,
   };
@@ -164,7 +166,7 @@ export function analyze(inputs) {
     'z.cl':  r.clZ,
     'z.ucl': r.uclZ,
     'z.lcl': r.lclZ,
-    'mr.cl': r.mrBarZ,
+    'mr.cl': r.clMR,
     'mr.ucl': r.uclMR,
     'mr.lcl': r.lclMR,
     'signal_count': r.signalsZ.length + r.signalsMR.length,

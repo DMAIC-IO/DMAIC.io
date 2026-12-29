@@ -5,6 +5,10 @@
  * TableDescriptor: one row per statistic, one column per series, plus a
  * lower and an upper CI column for series that carry intervals. Values are
  * raw numbers; screen rounding is not applied.
+ *
+ * `seriesStatsTable` is the linkable form with one row per series. A linked
+ * column keeps its heading, so a column per series would go on naming a column
+ * that was replaced; its columns are the statistics, which never change.
  */
 import { DEFAULT_COLUMNS } from '../stats-panel.js';
 
@@ -44,4 +48,34 @@ export function statsTableDescriptor(rows, { t }) {
 
   const body = DEFAULT_COLUMNS.map((col) => [t(`common.statsPanel.${col.i18nKey}`), ...cells.map((cell) => cell(col))]);
   return { title: t('common.tableExport.statsTitle'), columns, rows: body };
+}
+
+/**
+ * The linkable statistics table: a row per series, a column per statistic and
+ * per confidence bound. Every column always exists.
+ *
+ * @param {ReadonlyArray<{ name: string, stats: any, ci?: any }>|null|undefined} rows derived `stats` of a chart module
+ * @param {(key: string, params?: object) => string} t
+ * @returns {import('./descriptor.js').TableDescriptor|null} null without a series
+ */
+export function seriesStatsTable(rows, t) {
+  if (!Array.isArray(rows) || rows.length === 0) return null;
+  /** @type {{ key: string, label: string, value: (s: any) => number|null }[]} */
+  const cols = DEFAULT_COLUMNS.flatMap(({ key, i18nKey, ci }) => {
+    const label = t(`common.statsPanel.${i18nKey}`);
+    const bound = (/** @type {string} */ suffix, /** @type {string} */ text, /** @type {number} */ i) => (
+      { key: `${key}${suffix}`, label: `${label} – ${t(text)}`, value: (/** @type {any} */ s) => num(s.ci?.[key]?.[i]) });
+    return [
+      { key, label, value: (/** @type {any} */ s) => num(s.stats?.[key]) },
+      ...(ci ? [bound('Low', 'common.tableExport.ciLow', 0), bound('High', 'common.tableExport.ciHigh', 1)] : []),
+    ];
+  });
+  return {
+    title: t('common.tableExport.statsTitle'),
+    columns: [
+      { key: 'series', label: t('common.statsPanel.series'), type: 'text' },
+      ...cols.map(({ key, label }) => ({ key, label, type: /** @type {const} */ ('numeric') })),
+    ],
+    rows: rows.map((s) => [s.name, ...cols.map((c) => c.value(s))]),
+  };
 }

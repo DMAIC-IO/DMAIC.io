@@ -11,13 +11,15 @@
  * Model-Kommando `toggleRule`).
  */
 import { createModule } from '../../../core/template-module.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
+import { resultOf, violationsTable } from '../domain/tables.js';
 import { readInputs } from '../domain/analyze.js';
 import { UiState } from './state.js';
 import {
-  fmt, resultOf, errorText, levelClass, violationsClass, meanOf, interpretationText, warningItems,
-  violationRows, violationsTableDescriptor, typ1Label, primaryChart, secondaryChart, driftChart, slopeText,
+  fmt, errorText, levelClass, violationsClass, meanOf, interpretationText, warningItems,
+  violationRows, typ1Label, primaryChart, secondaryChart, driftChart, slopeText,
 } from './present.js';
 
 /** Dauer der Zeilenmarkierung nach einem Klick (ms). */
@@ -165,7 +167,7 @@ export default createModule({
        * Exportbeschreibung der Verletzungstabelle; null ohne Verletzung.
        * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
        */
-      violationsTableExport() { return violationsTableDescriptor(this.res, this.t, gt); },
+      violationsTableExport() { return linkable(violationsTable(this.res, this.t), { table: 'violations', params: {} }); },
       /** Titel der Lagekarte. */
       get primaryTitle() { return this.t(this.model.params.chartType === 'i-mr' ? 'charts.primaryImr' : 'charts.primaryXbar'); },
       /** Titel der Streuungskarte. */

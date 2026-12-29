@@ -28,6 +28,7 @@
   "test_cases": [
     {
       "id": "roc_standard_good",
+      "evidence": { "kind": "scipy", "source": "sklearn.metrics.roc_auc_score; sklearn 1.9.0: auc", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Good classifier: all positives ranked above all negatives. AUC = 1.0.",
       "reference": "Analytic: no rank inversions → AUC = 1",
@@ -89,6 +90,7 @@
     },
     {
       "id": "roc_standard_moderate",
+      "evidence": { "kind": "scipy", "source": "sklearn.metrics.roc_auc_score; sklearn 1.9.0: auc", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Moderate classifier with some rank inversions. AUC = 0.8.",
       "reference": "Qprovement glm-engine.js (trapezoidal)",
@@ -150,6 +152,7 @@
     },
     {
       "id": "roc_edge_perfect_separation",
+      "evidence": { "kind": "scipy", "source": "sklearn.metrics.roc_auc_score; sklearn 1.9.0: auc", "retrieved_at": "2026-12-23" },
       "tier": "edge",
       "description": "Perfect separation with gap between classes. AUC = 1.0.",
       "reference": "Analytic: all P(Y=1) > max P(Y=0) → AUC = 1",

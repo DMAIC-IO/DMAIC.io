@@ -10,7 +10,7 @@ import {
   chiSquareVarianceTest, fTest, leveneTest,
   oneSampleTTest, twoSampleTTest, welchTTest,
   wilcoxonSignedRank, mannWhitneyU, hodgesLehmann,
-  bonettVarianceTest, bonettRatioTest,
+  bonettVarianceTest, bonettRatioTest, bonettMultipleComparisons,
   oneWayANOVA, welchANOVA, leveneTestK, kruskalWallis, bartlettTest,
   pairDifferences, pairedTTest,
 } from '../../../engines/hypothesis-test-engine.js';
@@ -18,7 +18,7 @@ import { shapiroWilk, andersonDarling, descriptiveStats } from '../../../engines
 import { tInv, chi2Inv } from '../../../engines/math-utils.js';
 import { isNormalByAD, meanRoute, kMeanRoute, varianceRoute, isConstant, ciContains } from './routing.js';
 import { computePower } from './power.js';
-import { simultaneousPairwise, bonferroniPairwise } from './posthoc.js';
+import { simultaneousPairwise, bonferroniPairwise, spreadPairwise } from './posthoc.js';
 import { analyzeEquivalence } from './equivalence.js';
 
 /**
@@ -68,7 +68,7 @@ import { analyzeEquivalence } from './equivalence.js';
  * @property {Array<number|null>|null} ci  Konfidenzintervall [unten, oben], null ohne Intervall
  * @property {'reject'|'keep'} decision  Entscheidung gegen α
  * @property {number|null} power  Teststärke als Anteil, nicht bei k
- * @property {boolean} powerApprox  Teststärke ist eine Normalapproximation (Bonett)
+ * @property {boolean} powerApprox  Power is the large-sample approximation for Bonett's test
  * @property {Warning[]} notes  Hinweise zum Intervall als Codes mit Zahlen
  */
 
@@ -113,8 +113,10 @@ import { analyzeEquivalence } from './equivalence.js';
  * @property {TestOutcome & { decision: 'reject'|'keep' }} main
  * @property {{ rows: { source: 'factor'|'error'|'total', ss: number, df: number, ms: number|null, f: number|null, p: number|null }[]|null,
  *   summary: { s: number, r2: number, r2adj: number, r2pred: number|null }|null,
- *   groups: { name: string, n: number, mean: number, variance: number, ci: [number, number]|null, letters: string }[] }|null} anova
- *   nur k; `rows` nur bei der einfaktoriellen ANOVA (Fisher), `summary` nur Fisher- und Welch-Weg
+ *   groups: { name: string, n: number, mean: number, variance: number, ci: [number, number]|null, letters: string,
+ *     sdInterval?: [number, number]|null }[] }|null} anova
+ *   nur k; `sdInterval` nur bei Varianzen mit k ≥ 3 ohne Normalverteilung: Vergleichsintervall der
+ *   Standardabweichung (null, wenn es für die Gruppe keines gibt); `rows` nur bei der einfaktoriellen ANOVA (Fisher), `summary` nur Fisher- und Welch-Weg
  * @property {Numeric} numeric  wie heute
  * @property {{ test: TestOutcome, titleKey: string, noteKey: string, twoSidedSuffix: boolean }|null} secondary
  * @property {{ power: number, effect: number, effectKind: string, requiredN: number|null, capExceeded: boolean, goal: number, n: number[], approx: boolean }|null} power
@@ -139,6 +141,7 @@ const ALGO_LAB_IDS = {
   'Levene Test (Brown-Forsythe)': 'levene-test',
   'Bonett Variance Test': 'bonett-variance',
   'Bonett Ratio Test': 'bonett-ratio',
+  'Bonett Multiple Comparisons': 'bonett-multiple-comparisons',
   'One-Sample t-Test': 'one-sample-t-test',
   'Two-Sample t-Test (pooled)': 'two-sample-t-test',
   'Welch t-Test': 'welch-t-test',
@@ -291,7 +294,7 @@ function numericOf(r, alpha, target, power, powerApprox, input) {
 
 /** Teststärke als Zahlen. */
 function powerOf(input, d1, d2, target, approx) {
-  const r = computePower({ ...input, d1, d2, target });
+  const r = computePower({ ...input, d1, d2, target, bonett: approx });
   return {
     power: r.power, effect: r.effect, effectKind: r.effectKind, requiredN: r.requiredN, capExceeded: r.capExceeded,
     goal: input.powerGoal, n: d2 ? [d1.length, d2.length] : [d1.length], approx,
@@ -514,6 +517,22 @@ function analyzeOneTwo(input) {
   };
 }
 
+/**
+ * Banga & Fox multiple comparisons of k ≥ 3 variances. Null when the engine
+ * refuses the data (extremely unequal group sizes): the main test stays.
+ * @param {number[][]} groups
+ * @param {number} alpha
+ */
+function varianceComparisons(groups, alpha) {
+  if (groups.length < 3) return null;
+  try {
+    return bonettMultipleComparisons(groups, alpha);
+  } catch (err) {
+    console.error('[hypothesis-test] multiple comparisons of variances failed:', err);
+    return null;
+  }
+}
+
 function analyzeK(input, deps) {
   const groups = input.samples.map(s => s.values ?? []);
   if (groups.length < 2) return insufficient('columns');
@@ -526,17 +545,24 @@ function analyzeK(input, deps) {
   // Welch-ANOVA bei einer Gruppe ohne Streuung oder n_i < 2 — „nicht
   // berechenbar“, wie bei einer und zwei Stichproben.
   let sws, ads, groupNormal, allNormal;
-  let algo, r, varEquality = null, secondary = null, parametric, meanTest = null;
+  let algo, r, varEquality = null, secondary = null, meanTest = null, spread = null;
   try {
     sws = groups.map(g => shapiroWilk(g));
     ads = groups.map(g => andersonDarling(g));
     groupNormal = ads.map(ad => isNormalByAD(ad, alpha));
     allNormal = groupNormal.every(Boolean);
-    parametric = allNormal;
 
     if (isVariance) {
       if (allNormal) { algo = { name: "Bartlett's Test" }; r = bartlettTest(groups, alpha); }
-      else { algo = { name: 'Levene Test (Brown-Forsythe)' }; r = leveneTestK(groups, alpha); }
+      else {
+        algo = { name: 'Levene Test (Brown-Forsythe)' };
+        r = leveneTestK(groups, alpha);
+        // Daneben, wie Minitabs „Test auf gleiche Varianzen“: Mehrfachvergleiche nach Banga & Fox
+        spread = varianceComparisons(groups, alpha);
+        if (spread) {
+          secondary = secondaryOf(spread, { titleKey: 'sectionSecondarySpread', noteKey: 'secondaryNoteSpread' });
+        }
+      }
     } else {
       // Welch als Vorgabe, Fisher nur bei angenommenen gleichen Varianzen.
       // Levene steht zur Information daneben; kein Varianz-Vortest wählt den
@@ -546,7 +572,6 @@ function analyzeK(input, deps) {
       varEquality = { varsEqual: !lev.reject, test: outcome(lev), trailLabelKey: 'varEqualLabel', trailYes: equalVariances };
       const sizes = groups.map(g => g.length);
       meanTest = kMeanRoute(allNormal, sizes, equalVariances);
-      parametric = meanTest !== 'kruskal';
       if (meanTest === 'fisher') { algo = { name: 'One-Way ANOVA' }; r = oneWayANOVA(groups, alpha); }
       else if (meanTest === 'welch') { algo = { name: 'Welch ANOVA' }; r = welchANOVA(groups, alpha); }
       else { algo = { name: 'Kruskal-Wallis Test' }; r = kruskalWallis(groups, alpha); }
@@ -569,8 +594,11 @@ function analyzeK(input, deps) {
         console.error('[hypothesis-test] pairwise comparisons failed:', err);
         pairwise = null;
       }
+    } else if (isVariance && !allNormal) {
+      // Same method as the intervals for σ; without them there is no pairwise section
+      pairwise = spread ? spreadPairwise(spread) : null;
     } else {
-      pairwise = bonferroniPairwise(groups, alpha, isVariance, parametric);
+      pairwise = bonferroniPairwise(groups, alpha, isVariance);
     }
   }
   if (pairwise) pairwise = { ...pairwise, algoId: algoIdOf(pairwise.methodName) };
@@ -589,6 +617,7 @@ function analyzeK(input, deps) {
       return {
         name: String(input.samples[i].name), n: g.length, mean: ds.mean, variance: ds.variance,
         ci: groupCIs ? groupCIs[i] : null, letters: letters[i] || '',
+        ...(spread ? { sdInterval: spread.intervals[i] } : {}),
       };
     }),
   };

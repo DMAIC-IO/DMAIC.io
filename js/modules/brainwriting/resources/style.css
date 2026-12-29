@@ -1,0 +1,308 @@
+/* D.Mike — Brainwriting Module */
+
+.brainwriting__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+/* The body scrolls as a whole; a scrolling child would otherwise be squeezed. */
+.brainwriting__body > * {
+  flex-shrink: 0;
+}
+
+.brainwriting__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.brainwriting__title {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.brainwriting__note {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.brainwriting textarea.brainwriting__text {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 28px;
+  max-height: 160px;
+  overflow-y: auto;
+  resize: none;
+  field-sizing: content;
+}
+
+.brainwriting__people,
+.brainwriting__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.brainwriting__person {
+  display: flex;
+  align-items: center;
+  width: 160px;
+}
+
+.brainwriting__person .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.brainwriting__tabs {
+  margin-bottom: 0;
+}
+
+.brainwriting__bar .btn--segment {
+  min-width: 36px;
+}
+
+.brainwriting__timer {
+  min-width: 4ch;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.brainwriting__timer--over {
+  color: var(--color-error);
+}
+
+/* ── Sheets ───────────────────────────────────────────────── */
+
+.brainwriting__sheets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--spacing-md);
+}
+
+.brainwriting__sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  min-width: 0;
+  padding: var(--spacing-md);
+  border: var(--border-width) solid var(--color-border-secondary);
+  border-radius: var(--border-radius);
+  background: var(--color-bg-secondary);
+}
+
+.brainwriting__sheet-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2xs);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.brainwriting__earlier {
+  max-height: 160px;
+  margin: 0;
+  padding-left: var(--spacing-md);
+  overflow-y: auto;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.brainwriting__idea,
+.brainwriting__add {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.brainwriting__add .field {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Selection ────────────────────────────────────────────── */
+
+.brainwriting__voter {
+  width: auto;
+  max-width: 200px;
+}
+
+.brainwriting .brainwriting__points {
+  width: 64px;
+}
+
+.brainwriting__group {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.brainwriting__group .field {
+  width: 140px;
+}
+
+.brainwriting__scroll {
+  overflow-x: auto;
+
+  /* Room for the help buttons on the headings, which the scroller would clip. */
+  padding-top: var(--spacing-sm);
+}
+
+.brainwriting__col-idea {
+  min-width: 280px;
+}
+
+.brainwriting__cell-idea {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.brainwriting__row--selected {
+  background: var(--color-accent-light);
+}
+
+/* ── Dashboard tile ───────────────────────────────────────── */
+
+.brainwriting-tile {
+  font-size: var(--font-size-sm);
+}
+
+.brainwriting-tile__figures {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--spacing-xs) var(--spacing-sm);
+  margin: 0;
+}
+
+.brainwriting-tile__figures dt,
+.brainwriting-tile__title {
+  color: var(--color-text-secondary);
+}
+
+.brainwriting-tile__figures dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.brainwriting-tile__title {
+  margin: var(--spacing-sm) 0 var(--spacing-xs);
+}
+
+.brainwriting-tile__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.brainwriting-tile__item {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-2xs) 0;
+}
+
+.brainwriting-tile__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.brainwriting-tile__points {
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Blank sheets on paper ────────────────────────────────── */
+
+.brainwriting-print {
+  display: none;
+}
+
+@page brainwriting-sheet {
+  size: a4 landscape;
+  margin: 10mm;
+}
+
+@media print {
+  /* Only the sheets, on as many pages as there are people. */
+  html:has(.brainwriting-print),
+  body:has(> .brainwriting-print) {
+    display: block;
+    height: auto;
+    overflow: visible;
+    background: none;
+  }
+
+  body:has(> .brainwriting-print) > :not(.brainwriting-print) {
+    display: none !important;
+  }
+
+  /* Black on white, also in the dark theme. */
+  .brainwriting-print {
+    display: block;
+    color: CanvasText;
+    color-scheme: light;
+  }
+
+  .brainwriting-print__sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 3mm;
+    height: 188mm;
+    overflow: hidden;
+    page: brainwriting-sheet;
+    break-inside: avoid;
+  }
+
+  .brainwriting-print__sheet:not(:last-child) {
+    break-after: page;
+  }
+
+  .brainwriting-print__question,
+  .brainwriting-print__owner,
+  .brainwriting-print__rule {
+    margin: 0;
+    font-size: 11pt;
+    overflow-wrap: anywhere;
+  }
+
+  .brainwriting-print__question {
+    font-size: 16pt;
+  }
+
+  .brainwriting-print__table {
+    flex: 1;
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 11pt;
+  }
+
+  .brainwriting-print__table th,
+  .brainwriting-print__table td {
+    padding: 1mm 2mm;
+    border: 1px solid CanvasText;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  .brainwriting-print__table thead {
+    height: 8mm;
+  }
+
+  .brainwriting-print__round {
+    width: 20mm;
+  }
+
+  .brainwriting-print__writer {
+    width: 36mm;
+  }
+}

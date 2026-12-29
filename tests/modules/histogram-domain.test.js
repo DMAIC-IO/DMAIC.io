@@ -44,24 +44,24 @@ suite('histogram: Model', () => {
 
 suite('histogram: buildGroups', () => {
   test('ohne Gruppe: nur Zahlen, Name der Spalte', () => {
-    assertDeepEqual(buildGroups([{ valueRef: ref('a'), groupRef: null }], read), { groups: [{ col: 'A', level: null, values: [1, 2, 3] }], omitted: [], noLevels: [] });
+    assertDeepEqual(buildGroups([{ valueRef: ref('a'), groupRef: null }], () => read), { groups: [{ col: 'A', level: null, values: [1, 2, 3] }], omitted: [], noLevels: [] });
   });
   test('Zeilen ohne valueRef zählen nicht', () => {
-    assertDeepEqual(buildGroups([{ valueRef: null, groupRef: null }], read), { groups: [], omitted: [], noLevels: [] });
+    assertDeepEqual(buildGroups([{ valueRef: null, groupRef: null }], () => read), { groups: [], omitted: [], noLevels: [] });
   });
   test('a short series keeps its place and is named', () => {
-    assertDeepEqual(buildGroups([{ valueRef: ref('b'), groupRef: null }], read),
+    assertDeepEqual(buildGroups([{ valueRef: ref('b'), groupRef: null }], () => read),
       { groups: [{ col: 'B', level: null, values: [] }], omitted: ['B'], noLevels: [] });
   });
   test('Gruppen: Stufen mit mindestens zwei Werten', () => {
-    assertDeepEqual(buildGroups([{ valueRef: ref('a'), groupRef: ref('g') }], read), { groups: [{ col: 'A', level: 'm', values: [1, 2] }], omitted: ['A — w'], noLevels: [] });
+    assertDeepEqual(buildGroups([{ valueRef: ref('a'), groupRef: ref('g') }], () => read), { groups: [{ col: 'A', level: 'm', values: [1, 2] }], omitted: ['A — w'], noLevels: [] });
   });
   test('Gruppe ohne Stufen', () => {
-    assertDeepEqual(buildGroups([{ valueRef: ref('a'), groupRef: ref('e') }], read), { groups: [], omitted: [], noLevels: ['A'] });
+    assertDeepEqual(buildGroups([{ valueRef: ref('a'), groupRef: ref('e') }], () => read), { groups: [], omitted: [], noLevels: ['A'] });
   });
   test('one unusable series leaves the others, with their colours', () => {
     const rows = ['b', 'a'].map((c) => ({ valueRef: ref(c), groupRef: null }));
-    const out = buildSeries({ datasets: rows, legacySeries: [{}, { borderWidth: 3 }] }, read);
+    const out = buildSeries({ datasets: rows, legacySeries: [{}, { borderWidth: 3 }] }, () => read);
     assertDeepEqual(out.series.map((s) => [s.name, s.fillColor, s.borderWidth]), [['A', CHART_COLORS_RGBA[1], 3]]);
     assertDeepEqual(out.omitted, ['B']);
   });
@@ -137,26 +137,26 @@ suite('histogram: series keys from row ids', () => {
   const sheet2 = { ...sheet, a2: [4, 5, 6] };
   const read2 = { values: (r) => sheet2[r.columnId] ?? null, name: (r) => r.columnId.toUpperCase() };
   test('a row with an id keys its series with the id', () => {
-    assertDeepEqual(keys(buildSeries({ datasets: [{ id: 'r1', valueRef: ref('a'), groupRef: null }], legacySeries: [] }, read2)), ['r1']);
+    assertDeepEqual(keys(buildSeries({ datasets: [{ id: 'r1', valueRef: ref('a'), groupRef: null }], legacySeries: [] }, () => read2)), ['r1']);
   });
   test('a group split keys each level series with id|level', () => {
     const levels = { ...read2, values: (r) => (r.columnId === 'g' ? ['m', 'm', 'w', 'w', 'w'] : sheet2[r.columnId] ?? null) };
     const sheetA = { ...levels, values: (r) => (r.columnId === 'a' ? [1, 2, 3, 4, 5] : levels.values(r)) };
-    assertDeepEqual(keys(buildSeries({ datasets: [{ id: 'r1', valueRef: ref('a'), groupRef: ref('g') }], legacySeries: [] }, sheetA)), ['r1|m', 'r1|w']);
+    assertDeepEqual(keys(buildSeries({ datasets: [{ id: 'r1', valueRef: ref('a'), groupRef: ref('g') }], legacySeries: [] }, () => sheetA)), ['r1|m', 'r1|w']);
   });
   test('the same column in two rows gives two keys', () => {
     const rows = [{ id: 'r1', valueRef: ref('a'), groupRef: null }, { id: 'r2', valueRef: ref('a'), groupRef: null }];
-    assertDeepEqual(keys(buildSeries({ datasets: rows, legacySeries: [] }, read2)), ['r1', 'r2']);
+    assertDeepEqual(keys(buildSeries({ datasets: rows, legacySeries: [] }, () => read2)), ['r1', 'r2']);
   });
   test('a renamed level gets a new key, the other levels keep theirs', () => {
     const at = (lv) => ({ values: (r) => (r.columnId === 'g' ? lv : [1, 2, 3, 4]), name: (r) => r.columnId.toUpperCase() });
     const rows = [{ id: 'r1', valueRef: ref('a'), groupRef: ref('g') }];
-    assertDeepEqual(keys(buildSeries({ datasets: rows, legacySeries: [] }, at(['m', 'm', 'w', 'w']))), ['r1|m', 'r1|w']);
-    assertDeepEqual(keys(buildSeries({ datasets: rows, legacySeries: [] }, at(['m', 'm', 'x', 'x']))), ['r1|m', 'r1|x']);
+    assertDeepEqual(keys(buildSeries({ datasets: rows, legacySeries: [] }, () => at(['m', 'm', 'w', 'w']))), ['r1|m', 'r1|w']);
+    assertDeepEqual(keys(buildSeries({ datasets: rows, legacySeries: [] }, () => at(['m', 'm', 'x', 'x']))), ['r1|m', 'r1|x']);
   });
   test('a row without an id gives no key, also in buildGroups', () => {
-    const out = buildSeries({ datasets: [{ valueRef: ref('a'), groupRef: null }], legacySeries: [] }, read2);
+    const out = buildSeries({ datasets: [{ valueRef: ref('a'), groupRef: null }], legacySeries: [] }, () => read2);
     assertEqual('key' in out.series[0], false);
-    assertEqual('key' in buildGroups([{ valueRef: ref('a'), groupRef: null }], read2).groups[0], false);
+    assertEqual('key' in buildGroups([{ valueRef: ref('a'), groupRef: null }], () => read2).groups[0], false);
   });
 });

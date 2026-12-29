@@ -381,7 +381,8 @@ export const causesView = (ctx) => {
     computed: {
       /**
        * Pareto der bewerteten Ursachen (aktuell oder aus dem Snapshot):
-       * Balken in der Farbe der wirksamen Kategorie, Sammelposten, Summenlinie.
+       * Balken in der Farbe der wirksamen Kategorie, Sammelposten. Ohne Summenlinie:
+       * Mittelwerte sind keine Anteile an einem Ganzen.
        * @returns {object|null} ohne Bewertung `null`
        */
       paretoChart() {
@@ -395,7 +396,7 @@ export const causesView = (ctx) => {
           otherBucket: true,
           title: this.t('paretoTitle'),
           yLabel: this.t('paretoYAxisLabel'),
-          rightYLabel: this.t('paretoCumLabel'),
+          showCumulative: false,
           valueDecimals: 1, // like the score column of the table
           showXTicks: false,
         };

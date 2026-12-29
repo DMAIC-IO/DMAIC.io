@@ -35,6 +35,11 @@
         },
         {
           "type": "definition",
+          "term": "Gepaart, ANOVA und faktorielle Pläne",
+          "content": "Gehören je zwei Messungen zusammen (vorher/nachher am selben Teil), zählt nur die Streuung der Differenzen; das spart oft viele Messungen. Bei mehreren Gruppen plant die ANOVA mit der größten Differenz zwischen zwei Gruppenmitteln. Bei einem zweistufigen Versuchsplan ist nicht n gesucht, sondern die Zahl der Wiederholungen des ganzen Plans."
+        },
+        {
+          "type": "definition",
           "term": "Konfidenzintervall-Breite",
           "content": "Bei Schätzungen (nicht Tests) wird der Umfang so gewählt, dass das Intervall schmal genug wird, um die Frage zu beantworten. Halbierung der Breite vervierfacht n."
         },
@@ -50,7 +55,7 @@
         {
           "type": "list",
           "items": [
-            "Testart oder Schätzproblem klären — 1 Stichprobe, 2 Stichproben, Anteil, Rate, {{term:regression|Regression}}?",
+            "Testart oder Schätzproblem klären — 1 Stichprobe, 2 Stichproben, gepaart, mehrere Gruppen, Versuchsplan, Anteil, Rate, {{term:regression|Regression}}?",
             "Signifikanzniveau wählen (meist α = 0,05).",
             "Power festlegen (meist 0,80 oder 0,90).",
             "Kleinste praktisch relevante Effektgröße definieren — nicht die erwartete, sondern die kleinste noch interessante.",

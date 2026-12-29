@@ -73,5 +73,16 @@
   "typeCurrency": "Currency",
   "typePercent": "Percent",
   "typeBinary": "Binary",
-  "parseTimeout": "Reading the source takes too long; please try again."
+  "parseTimeout": "Reading the source takes too long; please try again.",
+  "lossTitle": "Not everything fits the detected column type",
+  "lossHint": "The texts named here are lost when sending or become another value. Taken as text, every cell stays as it is in the file.",
+  "lossLost": "Becomes empty: {n} cell(s) – {list}",
+  "lossChanged": "Becomes another value: {n} cell(s) – {list}",
+  "lossText": "“{text}” ({n}×)",
+  "lossChange": "“{text}” → {value} ({n}×)",
+  "lossMore": "{list} and {n} more texts",
+  "lossAsText": "Take as text",
+  "lossAsTextOf": "Take column “{name}” as text",
+  "lossKept": "Taken as text, nothing is lost.",
+  "sentWithLoss": "{count} column(s) sent to the worksheet. Now empty: {lost} cell(s), other value than in the file: {changed} cell(s)."
 }

@@ -13,7 +13,7 @@ import mod from '../../js/modules/gage-run-chart/viewmodel/viewmodel.js';
 import { State } from '../../js/modules/gage-run-chart/domain/model.js';
 import { engineRuns } from '../../js/modules/gage-run-chart/domain/analyze.js';
 import { setFields } from '../../js/core/model.js';
-import { installWorksheetRevisions } from '../../js/core/worksheet-data.js';
+import { installWorksheetRevisions } from '../../js/core/source.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
 import { registerWidgetDirective } from '../../js/core/widget-directive.js';
 import { WIDGETS } from '../../js/widgets/registry.js';
@@ -234,7 +234,7 @@ suite('gage-run-chart: Viewmodel im Browser', () => {
     assertEqual(out.points.length, 15);
     assertDeepEqual(plain(out.points[0]), { part: '1', operator: 'A', value: 10.02 });
     assertDeepEqual(plain(out.activeColumnSlots), ['part', 'operator', 'measurement']);
-    assertDeepEqual(plain(out.activeParams), ['refValue', 'partsPerRow', 'connectWithin', 'showOperatorMean', 'gageInfo']);
+    assertDeepEqual(plain(out.activeParams), ['refValue', 'partsPerRow', 'connectWithin', 'showOperatorMean', 'logY', 'gageInfo']);
   });
 
   test('ohne Bezugswert: Gesamtmittel, Beschriftung Mittelwert, Spanne; leere Kopfzeile ausgeblendet', async () => {

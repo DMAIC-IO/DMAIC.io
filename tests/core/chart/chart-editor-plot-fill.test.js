@@ -441,7 +441,7 @@ suite('chart editor — plot area fill row', () => {
     document.body.appendChild(host);
     const chart = new Plain(host, { plotFill: gradient() }, { language: 'de' });
     let notified = 0;
-    chart._onEditorChange = () => { notified++; };
+    chart.config.onEditorChange = () => { notified++; };
     cleanup.push(() => { chart.destroy(); host.remove(); });
     chart.render();
     chart._editorOpen = true;

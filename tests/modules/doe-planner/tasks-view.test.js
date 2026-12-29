@@ -16,7 +16,7 @@ import { generateDesign } from '../../../js/engines/doe-planner-engine.js';
 import { uid } from '../../../js/core/uid.js';
 import { buildInitialWorksheetState } from '../../../js/core/worksheet-sheets.js';
 import { withStoredWorksheetReader } from '../../helpers/worksheet-reader.js';
-import { registerWorksheetReader } from '../../../js/core/worksheet-columns.js';
+import { registerReader } from '../../../js/core/source-reader.js';
 
 const ID = 'doe-planner';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
@@ -356,7 +356,7 @@ suite('doe-planner tasks: createDatasheet', () => {
     const h = await bound(plan());
     const old = h.vm().model.worksheetRef.instanceId;
     // Like readSync before the worksheet code is loaded: every read throws not_loaded.
-    registerWorksheetReader(h.context.stateManager, () => {
+    registerReader(h.context.stateManager, () => {
       throw Object.assign(new Error('not_loaded'), { code: 'not_loaded' });
     });
     const out = await h.run('createDatasheet');

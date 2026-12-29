@@ -22,7 +22,7 @@
 
 import ChartBase, { X_TICKS_BOTTOM } from '../chart-base.js';
 import { h } from '../../dom.js';
-import { svgEl, svgText, resolveColor, formatNum, formatPct, getChartColors, parseRGBA } from '../chart-core.js';
+import { svgEl, svgText, formatNum, formatPct, getChartColors, parseRGBA } from '../chart-core.js';
 import { rgbLuminance } from '../color-schemes.js';
 import { edSection, edCheckboxRow, edRangeRow, edCaption } from '../chart-editor.js';
 
@@ -30,15 +30,16 @@ import { edSection, edCheckboxRow, edRangeRow, edCaption } from '../chart-editor
  * Text colour on a cell: the theme's, or the inverse one where both the
  * theme's text and the cell are light (dark theme).
  * @param {string} fill - resolved colour of the cell
+ * @param {(value: string) => string} colorOf - resolves a colour in the chart's scope
  * @returns {string}
  */
-function cellTextColor(fill) {
-  const text = resolveColor('var(--color-text-primary)');
+function cellTextColor(fill, colorOf) {
+  const text = colorOf('var(--color-text-primary)');
   const isLight = (/** @type {string} */ color) => {
     const { r, g, b } = parseRGBA(color);
     return rgbLuminance([r, g, b]) > 0.54;
   };
-  return isLight(text) && isLight(fill) ? resolveColor('var(--color-text-inverse)') : text;
+  return isLight(text) && isLight(fill) ? colorOf('var(--color-text-inverse)') : text;
 }
 
 /** Mosaic plot of two categorical variables: column widths and cell heights proportional to the counts. */
@@ -121,7 +122,7 @@ export default class MosaicChart extends ChartBase {
         for (const seg of visibleSegs) {
           const segH = usableH * (seg.val / colTotal);
           if (segH > 0) {
-            const fill = resolveColor(seg.color);
+            const fill = this._color(seg.color);
             svgEl('rect', {
               x: cursorX, y: cursorY,
               width: colW, height: segH,
@@ -141,7 +142,7 @@ export default class MosaicChart extends ChartBase {
                 'text-anchor': 'middle',
                 'font-size': `${this.config.tickSize || 11}px`,
                 'font-weight': 500,
-                fill: cellTextColor(fill),
+                fill: cellTextColor(fill, (c) => this._color(c)),
                 'pointer-events': 'none',
               }, plotGroup);
             }
@@ -187,7 +188,7 @@ export default class MosaicChart extends ChartBase {
       index: i,
       getName: () => g.name || `Group ${i + 1}`,
       setName: (v) => { g.name = v; },
-      getColor: () => resolveColor(g.color || chartColors[i % chartColors.length]),
+      getColor: () => this._color(g.color || chartColors[i % chartColors.length]),
       setColor: (c) => { g.color = c; },
       isVisible: () => g.visible !== false,
       setVisible: (v) => { g.visible = v; },

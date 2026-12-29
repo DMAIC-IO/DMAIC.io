@@ -1,6 +1,6 @@
 /**
- * D.Mike — Resampling runner contract. Every ResamplingRunner (inline today,
- * web worker later) must pass this suite: bit-identical results for any chunk
+ * D.Mike — Resampling runner contract. Every ResamplingRunner (inline,
+ * web worker) must pass this suite: bit-identical results for any chunk
  * size, progress up to total, AbortError on cancel, engine errors passed on.
  *
  * Usage: defineRunnerContract('inline', (chunkSize) => createInlineRunner({ chunkSize }));

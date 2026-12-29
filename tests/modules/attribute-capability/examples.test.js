@@ -1,7 +1,6 @@
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
 import { State } from '../../../js/modules/attribute-capability/domain/model.js';
 import { analyze } from '../../../js/modules/attribute-capability/domain/analyze.js';
-import { sourceColumns } from '../../../js/core/source-columns.js';
 import { storedSource } from '../../helpers/stored-source.js';
 
 const BASE = new URL('../../../js/modules/attribute-capability/resources/examples/', import.meta.url);
@@ -17,7 +16,7 @@ async function json(path) {
 async function run(id) {
   const { sourceWorksheetFile, ...project } = await json(`projects/${id}.json`);
   const source = storedSource({ __source__: await json(sourceWorksheetFile) });
-  return analyze(State.fromJSON({ _schema: { version: '1.0' }, ...project }), sourceColumns(source));
+  return analyze(State.fromJSON({ _schema: { version: '1.0' }, ...project }), source);
 }
 
 suite('attribute-capability: examples', () => {

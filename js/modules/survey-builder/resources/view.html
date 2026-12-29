@@ -26,10 +26,12 @@
         </label>
 
         <div class="dmike-split__section-title"><span data-help-key="modules.survey-builder.fields.survey.help" x-text="t('outlineTitle')"></span></div>
-        <div class="survey-builder__outline" data-ref="outline" role="radiogroup" x-set="model.selectedQuestionId" data-help-key="">
+        <div class="survey-builder__outline" data-ref="outline" role="radiogroup" x-set="model.selectedQuestionId" data-help-key=""
+             data-reorder-group="sections" data-reorder-closed>
           <template x-for="(sec, si) in model.survey.sections" :key="sec.id">
-            <div class="survey-builder__section" :data-section-id="sec.id" :class="sectionClass(sec)">
+            <div class="survey-builder__section" :data-section-id="sec.id" :data-id="sec.id" :data-reorder-index="si" :class="sectionClass(sec)">
               <div class="survey-builder__section-head">
+                <button class="dmike-table__grip survey-builder__section-grip" type="button" data-help-key="" :title="t('sectionGrip')" :aria-label="t('sectionGrip')"></button>
                 <input class="field survey-builder__section-title" type="text" data-field="sectionTitle"
                        x-model="sec.title" :placeholder="sectionPlaceholder(si)">
                 <span class="survey-builder__badge survey-builder__badge--condition"
@@ -43,9 +45,10 @@
                 <button class="btn btn--icon-sm btn--danger" type="button" data-action="removeSection" :title="t('delete')" data-help-key=""
                         x-command="removeSection" :data-arg-section-id="sec.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
               </div>
-              <ul class="survey-builder__questions">
-                <template x-for="q in sec.questions" :key="q.id">
-                  <li class="survey-builder__question" :data-question-id="q.id" :class="questionClass(q)">
+              <ul class="survey-builder__questions" :data-reorder-group="sec.id" :data-reorder-group-label="sectionLabel(sec, si)" :class="emptyDropClass(sec)">
+                <template x-for="(q, qi) in sec.questions" :key="q.id">
+                  <li class="survey-builder__question" :data-question-id="q.id" :data-id="q.id" :data-reorder-index="qi" :class="questionClass(sec, q)">
+                    <button class="dmike-table__grip survey-builder__question-grip" type="button" data-help-key="" :title="t('questionGrip')" :aria-label="t('questionGrip')"></button>
                     <button class="survey-builder__question-select" type="button" data-action="selectQuestion" role="radio" :value="q.id" @click="questionClick()">
                       <span class="survey-builder__badge" x-text="typeLabel(q.type)"></span>
                       <span class="survey-builder__question-text" x-text="questionLabel(q)"></span>
@@ -139,10 +142,11 @@
                     </template>
 
                     <template x-if="hasOptions(q)">
-                      <div class="survey-builder__items" data-ref="items">
+                      <div class="survey-builder__items" data-ref="items" :data-reorder-group="q.id" data-reorder-closed>
                         <div class="survey-builder__label"><span data-help-key="modules.survey-builder.fields.survey.sections.questions.options.help" x-text="t('itemsOptions')"></span></div>
-                        <template x-for="item in q.options" :key="item.id">
-                          <div class="survey-builder__item" :data-item-id="item.id">
+                        <template x-for="(item, ii) in q.options" :key="item.id">
+                          <div class="survey-builder__item" :data-item-id="item.id" :data-id="item.id" :data-reorder-index="ii" :class="itemClass(q, item)">
+                            <button class="dmike-table__grip survey-builder__item-grip" type="button" data-help-key="" :title="t('itemGrip')" :aria-label="t('itemGrip')"></button>
                             <input class="field survey-builder__item-text" type="text" data-field="text" x-model="item.text">
                             <input class="field survey-builder__item-group" type="text" data-field="group"
                                    x-show="isMulti(q)" :placeholder="t('itemGroup')"
@@ -162,10 +166,11 @@
                       </div>
                     </template>
                     <template x-if="hasRows(q)">
-                      <div class="survey-builder__items" data-ref="items">
+                      <div class="survey-builder__items" data-ref="items" :data-reorder-group="q.id" data-reorder-closed>
                         <div class="survey-builder__label"><span data-help-key="modules.survey-builder.fields.survey.sections.questions.rows.help" x-text="t('itemsRows')"></span></div>
-                        <template x-for="item in q.rows" :key="item.id">
-                          <div class="survey-builder__item" :data-item-id="item.id">
+                        <template x-for="(item, ii) in q.rows" :key="item.id">
+                          <div class="survey-builder__item" :data-item-id="item.id" :data-id="item.id" :data-reorder-index="ii" :class="itemClass(q, item)">
+                            <button class="dmike-table__grip survey-builder__item-grip" type="button" data-help-key="" :title="t('itemGrip')" :aria-label="t('itemGrip')"></button>
                             <input class="field survey-builder__item-text" type="text" data-field="text" x-model="item.text">
                             <button class="btn btn--icon-sm" type="button" data-action="moveItemUp" :title="t('moveUp')" data-help-key=""
                                     x-command="moveItem" :data-arg-question-id="q.id" :data-arg-item-id="item.id" data-arg-direction="up"><span class="icon icon--sm" data-icon="nav.arrow-up" aria-hidden="true"></span></button>
@@ -179,6 +184,12 @@
                                 x-command="addItem" :data-arg-question-id="q.id">
                           <span class="icon icon--sm" data-icon="action.add" aria-hidden="true"></span><span x-text="t('addItem')"></span>
                         </button>
+                        <template x-if="q.type === 'kano'">
+                          <button class="btn btn--sm btn--secondary" type="button" data-ref="treeNodes" data-help-key="modules.survey-builder.actions.takeTreeNodes.help"
+                                  :disabled="nodesBlocked !== null" :title="nodesBlocked" @click="openTreeNodes(q.id)">
+                            <span class="icon icon--sm" data-icon="module.voc-ctx-tree" aria-hidden="true"></span><span x-text="t('treeNodes')"></span>
+                          </button>
+                        </template>
                       </div>
                     </template>
                   </div>
@@ -192,7 +203,13 @@
           <div class="dmike-split__section-title"><span data-help-key="modules.survey-builder.actions.setConditions.help" x-text="t('conditionsTitle')"></span></div>
           <p class="survey-builder__hint" x-show="!hasCondSources" x-text="t('conditionsNone')"></p>
           <div x-show="hasCondSources">
-            <p class="survey-builder__hint" x-text="t('conditionsHint')"></p>
+            <label class="survey-builder__cond-mode">
+              <span data-help-key="modules.survey-builder.fields.survey.sections.whenMode.help" x-text="t('conditionsHint')"></span>
+              <select class="field" data-ref="conditionMode" @change="setCondMode($event)">
+                <option value="any" :selected="isCondMode('any')" x-text="t('conditionModeAny')"></option>
+                <option value="all" :selected="isCondMode('all')" x-text="t('conditionModeAll')"></option>
+              </select>
+            </label>
             <template x-for="c in state.conditionDraft" :key="c.key">
               <div class="survey-builder__condition" data-ref="condition">
                 <select class="field" data-field="source" @change="setCondSource(c.key, $event)">
@@ -200,6 +217,10 @@
                   <template x-for="src in condSources" :key="src.id">
                     <option :value="src.id" :selected="isCondSource(c, src)" x-text="sourceLabel(src)"></option>
                   </template>
+                </select>
+                <select class="field survey-builder__cond-operator" data-field="operator" :aria-label="t('conditionOperator')" @change="setCondNot(c.key, $event)">
+                  <option value="has" :selected="!isNegated(c)" x-text="t('conditionHas')"></option>
+                  <option value="not" :selected="isNegated(c)" x-text="t('conditionHasNot')"></option>
                 </select>
                 <div class="survey-builder__cond-options">
                   <template x-for="opt in condOptions(c.key)" :key="opt.id">
@@ -249,6 +270,12 @@
       <div class="survey-builder__toolbar">
         <button class="btn btn--sm btn--secondary" type="button" data-ref="addRecipient" data-help-key="modules.survey-builder.actions.addRecipient.help" x-command="addRecipient">
           <span class="icon icon--sm" data-icon="action.add" aria-hidden="true"></span><span x-text="t('addRecipient')"></span>
+        </button>
+        <button class="btn btn--sm btn--secondary" type="button" data-ref="importStakeholders" data-help-key="modules.survey-builder.actions.importRecipients.help" :disabled="stakeholdersBlocked !== null" :title="stakeholdersBlocked" @click="openStakeholderImport()">
+          <span class="icon icon--sm" data-icon="module.stakeholder-analysis" aria-hidden="true"></span><span x-text="t('importStakeholders')"></span>
+        </button>
+        <button class="btn btn--sm btn--secondary" type="button" data-ref="exportAllRecipients" data-help-key="modules.survey-builder.asyncTasks.buildAllRecipientFiles.help" x-show="hasRecipients" @click="exportAllRecipients()">
+          <span class="icon icon--sm" data-icon="action.download" aria-hidden="true"></span><span x-text="t('exportAllRecipients')"></span>
         </button>
         <span class="survey-builder__counts" data-ref="recipientCounts" x-text="countsLine"></span>
       </div>
@@ -316,7 +343,10 @@
             <tbody :data-response-id="row.id">
               <tr>
                 <td class="survey-builder__nowrap" data-ref="date" x-text="row.date"></td>
-                <td data-ref="who" x-text="row.who"></td>
+                <td>
+                  <span data-ref="who" x-text="row.who"></span>
+                  <span class="survey-builder__hint" data-ref="straight" x-show="row.straight" x-text="row.straight"></span>
+                </td>
                 <td class="survey-builder__nowrap">
                   <button class="btn btn--icon-sm" type="button" data-action="toggleResponse" :title="t('showDetails')" data-help-key=""
                           @click="toggleResponse(row.id)"><span class="icon icon--sm" data-icon="action.show" aria-hidden="true"></span></button>
@@ -436,6 +466,33 @@
           <p class="survey-builder__counts" data-ref="freeText" x-text="freeTextLine"></p>
         </section>
 
+        <section class="survey-builder__summary" data-ref="quality" x-show="hasQuality">
+          <div class="survey-builder__subtitle" x-text="t('report.qualityTitle')"></div>
+          <div class="dmike-table-wrap" x-table-export="qualityTableExport">
+            <table class="dmike-table survey-builder__stats">
+              <thead>
+                <tr>
+                  <th><span data-help-key="modules.survey-builder.types.QuestionQuality.questionId" x-text="t('report.colQuestion')"></span></th>
+                  <th><span data-help-key="modules.survey-builder.types.QuestionQuality.n" x-text="t('report.colSeen')"></span></th>
+                  <th><span data-help-key="modules.survey-builder.types.QuestionQuality.complete" x-text="t('report.colComplete')"></span></th>
+                  <th><span data-help-key="modules.survey-builder.types.QuestionQuality.partial" x-text="t('report.colPartial')"></span></th>
+                  <th><span data-help-key="modules.survey-builder.types.QuestionQuality.empty" x-text="t('report.colEmpty')"></span></th>
+                  <th><span data-help-key="modules.survey-builder.types.QuestionQuality.completeness" x-text="t('report.colCompleteness')"></span></th>
+                  <th><span data-help-key="modules.survey-builder.types.QuestionQuality.straight" x-text="t('report.colStraight')"></span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="q in qualityRows" :key="q.key">
+                  <tr :data-quality-id="q.key">
+                    <td x-text="q.question"></td><td x-text="q.n"></td><td x-text="q.complete"></td><td x-text="q.partial"></td>
+                    <td x-text="q.empty"></td><td x-text="q.completeness"></td><td x-text="q.straight"></td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
         <div class="survey-builder__toolbar">
           <label class="survey-builder__counts" data-help-key="modules.survey-builder.actions.setGroupBy.help" x-text="t('groupByLabel')"></label>
           <select class="field" data-ref="groupBy" data-help-key="" @change="groupByChanged($event)">
@@ -468,6 +525,7 @@
                     <template x-for="g in groupHeads" :key="g.id">
                       <th x-text="g.label"></th>
                     </template>
+                    <th x-show="part.hasTests"><span data-help-key="modules.survey-builder.pValueHelp" x-text="t('report.colP')"></span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -478,8 +536,15 @@
                         <span class="survey-builder__hint" data-ref="note" x-text="row.note"></span>
                       </td>
                       <template x-for="c in row.cells" :key="c.key">
-                        <td data-ref="cell" :class="cellClass(c)" x-text="c.text"></td>
+                        <td :class="cellClass(c)">
+                          <span data-ref="cell" x-text="c.text"></span>
+                          <span class="survey-builder__hint" data-ref="cellCi" x-show="c.ci" x-text="c.ci"></span>
+                        </td>
                       </template>
+                      <td data-ref="test" x-show="part.hasTests" :class="testClass(row)">
+                        <span data-ref="p" x-text="row.p"></span>
+                        <span class="survey-builder__hint" data-ref="testNote" x-text="row.testNote"></span>
+                      </td>
                     </tr>
                   </template>
                 </tbody>
@@ -490,6 +555,8 @@
                 </div>
               </template>
               </div>
+              <p class="survey-builder__hint" data-ref="groupBase" x-show="part.base" x-text="part.base"></p>
+              <p class="survey-builder__counts" data-ref="testLine" x-text="part.testLine"></p>
             </div>
           </template>
         </section>
@@ -504,22 +571,25 @@
                 <div class="survey-builder__block-body" :class="sideClass(questionCharts(b))">
                   <div class="survey-builder__block-main" x-table-export:b="choiceTableExport">
                   <table class="dmike-table survey-builder__stats">
-                    <thead><tr><th><span data-help-key="modules.survey-builder.types.OptionStat.text" x-text="t('colOption')"></span></th><th><span data-help-key="modules.survey-builder.types.OptionStat.count" x-text="t('colCount')"></span></th><th><span data-help-key="modules.survey-builder.types.OptionStat.share" x-text="t('colShare')"></span></th></tr></thead>
+                    <thead><tr><th><span data-help-key="modules.survey-builder.types.OptionStat.text" x-text="t('colOption')"></span></th><th><span data-help-key="modules.survey-builder.types.OptionStat.count" x-text="t('colCount')"></span></th><th><span data-help-key="modules.survey-builder.types.OptionStat.share" x-text="t('colShare')"></span></th><th><span data-help-key="modules.survey-builder.types.OptionStat.ci" x-text="t('report.colCi')"></span></th></tr></thead>
                     <tbody>
                       <template x-for="o in optionRows(b)" :key="o.id">
                         <tr :data-option-id="o.id">
                           <td data-ref="option" x-text="o.text"></td>
                           <td data-ref="count" x-text="o.count"></td>
                           <td data-ref="share" x-text="o.share"></td>
+                          <td class="survey-builder__nowrap" data-ref="ci" x-text="o.ci"></td>
                         </tr>
                       </template>
                       <tr data-option-id="__other" x-show="hasOther(b)">
                         <td data-ref="option" x-text="t('answerOther')"></td>
                         <td data-ref="count" x-text="b.stats.otherCount"></td>
                         <td data-ref="share" x-text="otherShare(b)"></td>
+                        <td class="survey-builder__nowrap" data-ref="ci" x-text="otherInterval(b)"></td>
                       </tr>
                     </tbody>
                   </table>
+                  <p class="survey-builder__hint" data-ref="shareBase" x-text="shareBaseOf(b.key)"></p>
                   <div x-show="hasOtherTexts(b)">
                     <div class="survey-builder__subtitle" x-text="t('otherTitle')"></div>
                     <ul class="survey-builder__texts" data-ref="otherAnswers">
@@ -544,21 +614,30 @@
               </template>
 
               <template x-if="blockIs(b, 'rating')">
-                <div class="survey-builder__block-body" :class="sideClass(questionCharts(b))" x-table-export:b="ratingTableExport">
+                <div class="survey-builder__block-body" :class="sideClass(questionCharts(b))">
+                  <div class="survey-builder__block-main" x-table-export:b="ratingTableExport">
                   <table class="dmike-table survey-builder__stats">
                     <thead>
                       <tr>
                         <th><span data-help-key="modules.survey-builder.types.StatRow.text" x-text="t('report.colItem')"></span></th><th><span data-help-key="modules.survey-builder.types.StatRow.n" x-text="t('report.colN')"></span></th>
-                        <th><span data-help-key="modules.survey-builder.types.StatRow.mean" x-text="t('report.colMean')"></span></th><th><span data-help-key="modules.survey-builder.types.StatRow.median" x-text="t('report.colMedian')"></span></th>
+                        <th><span data-help-key="modules.survey-builder.types.StatRow.mean" x-text="t('report.colMean')"></span></th><th><span data-help-key="modules.survey-builder.types.StatRow.ci" x-text="t('report.colCi')"></span></th><th><span data-help-key="modules.survey-builder.types.StatRow.median" x-text="t('report.colMedian')"></span></th>
                         <th><span data-help-key="modules.survey-builder.types.StatRow.dist" x-text="t('colDist')"></span></th><th><span data-help-key="modules.survey-builder.types.StatRow.na" x-text="t('report.colNa')"></span></th>
                       </tr>
                     </thead>
                     <tbody>
                       <template x-for="r in ratingRows(b)" :key="r.id">
                         <tr :data-row-id="r.id">
-                          <td x-text="r.text"></td>
+                          <td>
+                            <div class="survey-builder__answer">
+                              <input type="checkbox" data-ref="needCheck" :checked="isNeedPicked(b, r)" :disabled="isNeedLocked(r)" :aria-label="needPickLabel(r)" @change="toggleNeed(b, r)">
+                              <span class="icon icon--sm survey-builder__taken" data-icon="status.ok" data-ref="needTaken"
+                                    x-show="isNeedTaken(b, r)" :title="t('needTakenMark')"></span>
+                              <span data-ref="rowText" x-text="r.text"></span>
+                            </div>
+                          </td>
                           <td data-ref="n" x-text="r.n"></td>
                           <td data-ref="mean" x-text="r.mean"></td>
+                          <td class="survey-builder__nowrap" data-ref="ci" x-text="r.ci"></td>
                           <td data-ref="median" x-text="r.median"></td>
                           <td class="survey-builder__nowrap" data-ref="dist" x-text="r.dist"></td>
                           <td data-ref="na" x-text="r.na"></td>
@@ -566,6 +645,13 @@
                       </template>
                     </tbody>
                   </table>
+                  <div class="survey-builder__toolbar">
+                    <button class="btn btn--sm btn--secondary" type="button" data-action="ratingToNeeds" data-help-key="modules.survey-builder.asyncTasks.ratingToNeeds.help"
+                            :disabled="isNeedsLocked(b)" :title="needsReason(b)" @click="handOverNeeds(b)">
+                      <span class="icon icon--sm" data-icon="action.send-to" aria-hidden="true"></span><span x-text="t('ratingToNeeds')"></span>
+                    </button>
+                  </div>
+                  </div>
                   <template x-for="cell in questionCharts(b)" :key="cell.key">
                     <div class="survey-builder__chart-cell">
                       <template x-if="cellIs(cell, 'bar')"><div class="survey-builder__chart" :data-chart="cell.key" x-widget="bar-chart" x-widget-config="cell.config"></div></template>
@@ -642,5 +728,58 @@
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- Form of the stakeholder dialog: kept hidden here, lent to the dialog service. -->
+  <div hidden>
+    <div class="survey-builder__import" x-ref="stakeholderForm">
+      <p class="survey-builder__hint" x-text="t('stakeholdersHint')"></p>
+      <div class="survey-builder__import-options">
+        <template x-for="o in state.stakeholders" :key="o.key">
+          <label class="field-check survey-builder__import-option" data-help-key="" :data-stakeholder="o.key">
+            <input type="checkbox" :value="o.key" x-model="state.pickedStakeholders">
+            <span class="survey-builder__import-text">
+              <span x-text="o.name"></span>
+              <span class="survey-builder__import-detail" x-text="stakeholderDetail(o)"></span>
+            </span>
+            <span class="survey-builder__import-detail" x-show="o.known" x-text="t('stakeholderKnown')"></span>
+          </label>
+        </template>
+      </div>
+    </div>
+
+    <!-- Form of the dialog with the nodes of the VoC tree, lent the same way. The x-if keeps the scope of the
+         module for rows that come into being while the dialog holds the form. -->
+    <div x-ref="treeNodesForm">
+      <template x-if="state.nodesOpen">
+        <div class="survey-builder__import">
+          <p class="survey-builder__hint" x-text="t('nodesHint')"></p>
+          <div class="survey-builder__import-levels" role="radiogroup" :aria-label="t('nodeLevel')">
+            <span data-help-key="modules.survey-builder.actions.takeTreeNodes.params.nodes" x-text="t('nodeLevel')"></span>
+            <template x-for="l in nodeLevels" :key="l">
+              <label class="field-check" data-help-key="">
+                <input type="radio" :name="nodeLevelGroup" :value="l" :checked="isNodeLevel(l)" @change="showNodeLevel(l)">
+                <span x-text="nodeLevelLabel(l)"></span>
+              </label>
+            </template>
+          </div>
+          <div class="survey-builder__import-options">
+            <p class="survey-builder__hint" data-ref="nodesEmpty" x-show="isNodeLevelEmpty" x-text="t('nodeLevelEmpty')"></p>
+            <template x-for="g in nodeGroups" :key="g.key">
+              <div>
+                <div class="survey-builder__import-detail" data-ref="nodePath" x-text="g.path"></div>
+                <template x-for="n in g.nodes" :key="n.key">
+                  <label class="field-check survey-builder__import-option" data-help-key="" :data-tree-node="n.nodeId">
+                    <input type="checkbox" :checked="isNodePicked(n)" :disabled="n.known" @change="toggleNode(n)">
+                    <span class="survey-builder__import-text" x-text="n.text"></span>
+                    <span class="survey-builder__import-detail" x-show="n.known" x-text="t('nodeKnown')"></span>
+                  </label>
+                </template>
+              </div>
+            </template>
+          </div>
+        </div>
+      </template>
+    </div>
   </div>
 </div>

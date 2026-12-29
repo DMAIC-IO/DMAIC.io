@@ -13,7 +13,8 @@
 import { createTile } from '../../../core/template-tile.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { rowStatus, pickSignalLog } from '../domain/rows.js';
+import { rowStatus } from '../domain/rows.js';
+import { signalFields, signalsOfRead } from '../domain/charts.js';
 import { Settings } from './settings.js';
 
 export default createTile({
@@ -35,16 +36,16 @@ export default createTile({
      */
     const openRows = (rows) => {
       const infos = ctx.source.list();
-      /** @type {Map<string, ReturnType<typeof pickSignalLog>|null>} each chart is read once */
+      /** @type {Map<string, ReturnType<typeof signalsOfRead>>} each chart is read once */
       const logs = new Map();
-      /** @param {string} id @returns {ReturnType<typeof pickSignalLog>|null} */
+      /** @param {string} id @returns {ReturnType<typeof signalsOfRead>} */
       const logOf = (id) => {
         if (logs.has(id)) return logs.get(id) ?? null;
-        /** @type {ReturnType<typeof pickSignalLog>|null} */
+        const moduleId = infos.find((i) => i.instanceId === id)?.moduleId ?? '';
+        /** @type {ReturnType<typeof signalsOfRead>} */
         let log = null;
         try {
-          const read = /** @type {any} */ (ctx.source.read(id, { fields: ['result', 'signalLog'] }));
-          if (read?.result !== null && read?.result !== undefined && Array.isArray(read?.signalLog)) log = pickSignalLog(read.signalLog);
+          log = signalsOfRead(moduleId, ctx.source.read(id, { fields: signalFields(moduleId) }));
         } catch (err) {
           if (/** @type {any} */ (err)?.code === 'not_loaded') {
             ctx.source.ensureLoaded(id).catch((e) => console.warn('[control-plan] tile: loading chart failed', e));

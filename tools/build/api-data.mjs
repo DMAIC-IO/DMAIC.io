@@ -18,7 +18,7 @@
 import { CONVERTED_MODULES } from './converted-modules.mjs';
 import { loadModelSchema } from './model-types.mjs';
 import { readViewmodelCommands } from './module-gates.mjs';
-import { readViewmodelAsyncTasks } from './async-task-gates.mjs';
+import { asyncTaskBlocks, readViewmodelAsyncTasks } from './async-task-gates.mjs';
 import { schemaApiEntry } from '../../js/core/api/api-schema.js';
 import ts from 'typescript';
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
@@ -105,7 +105,7 @@ async function convertedEntry(appDir, id) {
   const vm = readFileSync(vmFile, 'utf8');
   // Nur-Oberflächen-Kommandos (`apiHidden`) fehlen wie zur Laufzeit.
   const commands = Object.fromEntries(Object.entries(readViewmodelCommands(vm, vmFile)).filter(([, c]) => !c.apiHidden));
-  const tasks = readViewmodelAsyncTasks(vm);
+  const tasks = readViewmodelAsyncTasks(vm, vmFile);
   // `schemaApiEntry` liest das Schema über `schemaOf` an einer Klasse.
   const Model = Object.assign(function Model() {}, { schema });
   const entry = schemaApiEntry(Model, stubParams(commands), { asyncTasks: stubParams(tasks) });
@@ -115,7 +115,11 @@ async function convertedEntry(appDir, id) {
   const modelText = readFileSync(modelFile, 'utf8');
   attachReturnKeys(entry.fields, modelText, modelFile, readDerivedReturns(modelText));
   const byName = Object.fromEntries(entry.asyncTasks.map((t) => [t.name, t]));
-  attachReturnKeys(byName, vm, vmFile, readMethodReturns(vm, 'asyncTasks'));
+  // A block behind an import resolves its types in its own file.
+  for (const block of asyncTaskBlocks(vm, vmFile).blocks) {
+    const src = block.getSourceFile();
+    attachReturnKeys(byName, src.text, src.fileName, memberReturns(block));
+  }
   entry.asyncTasks = Object.values(byName);
   return entry;
 }
@@ -180,9 +184,24 @@ export function readDerivedReturns(text) {
 }
 
 /**
+ * The `@returns` types of the members of an object literal.
+ * @param {ts.ObjectLiteralExpression} block
+ * @returns {Map<string, string>}  name -> type text
+ */
+function memberReturns(block) {
+  const out = new Map();
+  for (const p of block.properties) {
+    if (!p.name || !ts.isIdentifier(p.name)) continue;
+    const type = ts.getJSDocReturnTag(p)?.typeExpression?.type;
+    if (type) out.set(p.name.text, type.getText(block.getSourceFile()));
+  }
+  return out;
+}
+
+/**
  * Die `@returns`-Typen der Glieder des ersten Objektliterals unter `<key>:`.
  * @param {string} text  Quelltext
- * @param {string} key  `derived` oder `asyncTasks`
+ * @param {string} key  `derived`
  * @returns {Map<string, string>}  Name -> Typtext
  */
 function readMethodReturns(text, key) {
@@ -191,11 +210,7 @@ function readMethodReturns(text, key) {
   const visit = (n) => {
     if (ts.isPropertyAssignment(n) && ts.isIdentifier(n.name) && n.name.text === key
         && ts.isObjectLiteralExpression(n.initializer)) {
-      for (const p of n.initializer.properties) {
-        if (!p.name || !ts.isIdentifier(p.name)) continue;
-        const type = ts.getJSDocReturnTag(p)?.typeExpression?.type;
-        if (type) out.set(p.name.text, type.getText(sf));
-      }
+      for (const [name, type] of memberReturns(n.initializer)) out.set(name, type);
       return;
     }
     ts.forEachChild(n, visit);

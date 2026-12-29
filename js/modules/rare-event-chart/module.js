@@ -5,9 +5,9 @@ export default {
   icon: 'module.rare-event-chart',
   phase: 'control',
   group: 'charts',
-  allowedPhases: ['control'],
+  allowedPhases: ['control', 'improve'],
   cycles: {
-    dmaic: { phase: 'control', allowedPhases: ['control'] },
+    dmaic: { phase: 'control', allowedPhases: ['control', 'improve'] },
     dmadv: { phase: 'verify', allowedPhases: ['verify'] },
     eightd: { phase: 'implementation', allowedPhases: ['implementation', 'prevent'] },
   },

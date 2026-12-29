@@ -6,6 +6,7 @@
  * lists the worksheets of the phases. `partContext` gives a view part alone
  * a context whose `ctx.data` throws. Help badges are counted per input section.
  */
+import { settle } from '../../test-utils.js';
 import Alpine from '../../../vendor/alpinejs/csp.js';
 import mod from '../../../js/modules/doe-planner/viewmodel/viewmodel.js';
 import { State } from '../../../js/modules/doe-planner/domain/model.js';
@@ -14,7 +15,7 @@ import { snapshotOf } from '../../../js/modules/doe-planner/domain/experiment.js
 import { registerFieldDirective } from '../../../js/core/field-directive.js';
 import { registerCommandDirectives } from '../../../js/core/command-directives.js';
 import { registerWidgetDirective } from '../../../js/core/widget-directive.js';
-import { installWorksheetRevisions } from '../../../js/core/worksheet-data.js';
+import { installWorksheetRevisions } from '../../../js/core/source.js';
 import { buildInitialWorksheetState } from '../../../js/core/worksheet-sheets.js';
 import { WIDGETS } from '../../../js/widgets/registry.js';
 import { WIDGET_I18N } from '../../widget-i18n.js';
@@ -25,7 +26,7 @@ const ID = 'doe-planner';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
 export const PLANNER = 'doe-1';
 export const flush = () => new Promise((r) => setTimeout(r, 0));
-export const settle = async () => { for (let i = 0; i < 6; i++) await flush(); };
+export { settle };
 const mounted = [];
 let prepared = false;
 let HTML = '';
@@ -300,23 +301,22 @@ export function pick(el, value) {
 }
 
 /**
- * Help badges (elements with a non-empty `data-help-key`) of the input side,
- * per section: `name` before the first section title, then the key of the
+ * Help badges (elements with a non-empty `data-help-key`) of the project bar,
+ * the factors tab and the input column of the design tab, per section: `evop`
+ * for the project, `name` before the first section title, then the key of the
  * section title they follow.
  * @param {HTMLElement} container
  * @returns {Record<string, number>}
  */
 export function inputBadges(container) {
-  const input = container.querySelector('.doe__input');
+  const roots = [...container.querySelectorAll('.doe__tab--factors, .doe__input')];
   const out = { name: 0 };
+  const project = [...container.querySelectorAll('.doe__project-toggle, .doe__project-bar, .doe__project-bar *')]
+    .filter((el) => el.getAttribute('data-help-key')).length;
+  if (project) out.evop = project;
   let section = 'name';
-  for (const el of input.querySelectorAll('*')) {
-    // The EVOP project (toggle and bar) above the name counts on its own.
-    if (el.closest('.doe__project-toggle, .doe__project-bar')) {
-      if (el.getAttribute('data-help-key')) out.evop = (out.evop ?? 0) + 1;
-      continue;
-    }
-    if (el.parentElement === input && el.classList.contains('dmike-split__section-title')) {
+  for (const el of roots.flatMap((root) => [...root.querySelectorAll('*')])) {
+    if (roots.includes(el.parentElement) && el.classList.contains('dmike-split__section-title')) {
       // The key sits on an inner span right after the title text, not on the title.
       const keyed = el.querySelector('[data-help-key]') ?? el;
       section = keyed.getAttribute('data-help-key').replace('modules.doe-planner.', '').replace(/\.help$/, '');
@@ -328,7 +328,7 @@ export function inputBadges(container) {
   return out;
 }
 
-/** Help badges of the output side. @param {HTMLElement} container @returns {number} */
+/** Help badges of the result areas of the tabs "design" and "runs". @param {HTMLElement} container @returns {number} */
 export function outputBadges(container) {
   return [...container.querySelectorAll('.doe__output [data-help-key]')].filter((el) => el.getAttribute('data-help-key')).length;
 }

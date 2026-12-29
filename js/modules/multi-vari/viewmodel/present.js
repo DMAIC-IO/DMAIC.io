@@ -11,19 +11,9 @@ import {
   totalSdValue, totalPercentValue, isUnbalanced, hasClampedTerm,
 } from '../domain/analysis.js';
 import { formatNumber } from '../../../core/number-format.js';
-import { readColumn, columnLabel } from '../../../core/source-columns.js';
-
-/**
- * Eine Spalte für den Lauf über den Leser `src`: Werte in Zeilenreihenfolge
- * und Anzeigename; beides `null`, wenn die Spalte nicht lesbar ist.
- * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
- * @param {object} ref Spaltenbezug
- * @returns {{ values: any[]|null, name: string|null }}
- */
-export function readSourceColumn(src, ref) {
-  const c = readColumn(src, /** @type {any} */ (ref));
-  return c ? { values: [...c.values], name: columnLabel(c) } : { values: null, name: null };
-}
+import { logStripRange } from '../../../core/chart/strip-range.js';
+import { readInputs } from '../domain/inputs.js';
+import { termLabel } from '../domain/tables.js';
 
 /** Wartezeit vor dem Rechnen: eine schnelle Folge von Änderungen rechnet einmal. */
 export const RERUN_DELAY = 120;
@@ -32,7 +22,6 @@ export const RERUN_DELAY = 120;
 const LEGACY_EDIT_KEY = 'multi-vari';
 
 /** @typedef {(key: string, params?: object) => string} Translate */
-/** @typedef {{ values: any[]|null, name: string|null }} ColumnInput */
 
 /**
  * Das gerechnete Ergebnis.
@@ -123,26 +112,6 @@ const LEGACY_EDIT_KEY = 'multi-vari';
  */
 
 /**
- * Stand des Laufs: belegte Bezüge, Spalten, Modellform und Schätzer. Die
- * Anzeigeschalter gehören nicht dazu.
- * @param {import('../domain/model.types.js').StateModel} model
- * @param {(ref: object) => ColumnInput} column
- * @returns {Parameters<typeof analyze>[0]}
- */
-export function readInputs(model, column) {
-  const read = (ref) => {
-    const c = column(ref);
-    return { values: c.values ?? [], name: c.name ?? '?' };
-  };
-  return {
-    measurement: model.measurement ? read(model.measurement) : null,
-    factors: model.factors.filter((f) => f.ref).map((f) => read(f.ref)),
-    modelForm: model.modelForm,
-    estimator: model.estimator,
-  };
-}
-
-/**
  * Abbrechbare Pause.
  * @param {number} ms @param {AbortSignal} signal @returns {Promise<void>}
  */
@@ -176,17 +145,27 @@ export function analysisRun(compute = analyze) {
 const legacyEditKey = (i) => (i === 0 ? LEGACY_EDIT_KEY : `${LEGACY_EDIT_KEY}#${i + 1}`);
 
 /**
+ * The positive range over all strips for the log axis.
+ * @param {Result} result
+ * @returns {ReturnType<typeof logStripRange>}
+ */
+const logRangeOf = (result) => logStripRange(result.strips
+  .flatMap((s) => s.panels.flatMap((p) => p.groups.flatMap((g) => g.series.map((x) => x.values)))));
+
+/**
  * Konfiguration je Diagrammstreifen. Alle Streifen teilen y-Domäne und
  * Referenzlinie; nur der letzte trägt die X-Beschriftung. Über einer
  * Größengrenze (`renderable === false`) gibt es keine Streifen.
  * @param {Result|null} result
- * @param {{ showPoints: boolean, connectMeans: boolean, showGroupMean: boolean, showRefLine: boolean, yLabel: string, refLabel: string }} opts
+ * @param {{ showPoints: boolean, connectMeans: boolean, showGroupMean: boolean, showRefLine: boolean, logY: boolean, yLabel: string, refLabel: string }} opts
  * @returns {Array<{ key: string, legacyEditKey: string, config: object }>}
  */
 export function buildStrips(result, opts) {
   if (!result || result.renderable === false) return [];
   const axisName = result.factorNames[0] || '';
   const last = result.strips.length - 1;
+  const range = opts.logY ? logRangeOf(result) : null;
+  const logY = range?.usable === true;
   return result.strips.map((strip, i) => ({
     key: String(strip.idx),
     legacyEditKey: legacyEditKey(i),
@@ -202,8 +181,9 @@ export function buildStrips(result, opts) {
       rowLabel: strip.rowLevel,
       refValue: opts.showRefLine ? result.grandMean : null,
       refLabel: opts.refLabel,
-      sharedYMin: result.yMin,
-      sharedYMax: result.yMax,
+      sharedYMin: logY ? range.min : result.yMin,
+      sharedYMax: logY ? range.max : result.yMax,
+      logY,
       showPoints: opts.showPoints,
       connectMeans: opts.connectMeans,
       showGroupMean: opts.showGroupMean,
@@ -233,16 +213,18 @@ export const pct = (v, lang) => (Number.isFinite(v) ? formatNumber(v, lang, { de
 /** @param {number} v @returns {string} Ganzzahl oder Gedankenstrich */
 export const intOrDash = (v) => dashInt(v);
 
-/** @param {{ id: string, label: string }} term @param {Translate} t @returns {string} */
-export const termLabel = (term, t) => (term.id === 'Error' ? t('termError') : term.label);
-
 /**
- * Warnkennungen der Engines plus `droppedRows`, wenn Zeilen verworfen wurden.
- * @param {Result|null} result @returns {string[]}
+ * Warnkennungen der Engines plus `droppedRows`, wenn Zeilen verworfen wurden,
+ * plus what a log axis leaves out (`logSkipped`, `logNoPositive`).
+ * @param {Result|null} result @param {boolean} [logY] @returns {string[]}
  */
-export function warningCodes(result) {
+export function warningCodes(result, logY = false) {
   if (!result) return [];
-  return result.droppedRows > 0 ? [...result.warnings, 'droppedRows'] : result.warnings;
+  const codes = result.droppedRows > 0 ? [...result.warnings, 'droppedRows'] : result.warnings;
+  if (!logY || result.renderable === false) return codes;
+  const { usable, skipped } = logRangeOf(result);
+  if (!usable) return [...codes, 'logNoPositive'];
+  return skipped > 0 ? [...codes, 'logSkipped'] : codes;
 }
 
 /**
@@ -251,6 +233,7 @@ export function warningCodes(result) {
  */
 export function warningText(result, code, t) {
   if (code === 'droppedRows') return t('warnDroppedRows', { count: result?.droppedRows ?? 0 });
+  if (code === 'logSkipped') return t('warn_logSkipped', { count: result ? logRangeOf(result).skipped : 0 });
   const limit = (result?.limits || []).find((l) => l.code === code);
   if (limit) return t(`warn_${code}`, { col: limit.column, count: limit.count, max: limit.max });
   return t(`warn_${code}`);
@@ -286,40 +269,6 @@ export function vcView(result, t, lang) {
 }
 
 /** @typedef {import('../../../core/table-export/descriptor.js').TableDescriptor} TableDescriptor */
-/** @typedef {import('../../../core/table-export/descriptor.js').TableCell} TableCell */
-
-/** A finite number stays, anything else becomes null. @param {unknown} v @returns {number|null} */
-const finiteOrNull = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
-
-/**
- * Export descriptor of the variance-components table: one row per term and
- * the total row, raw values (no rounding, percent on the 0–100 scale the
- * table shows); null without a decomposition.
- * @param {Result|null} result @param {Translate} t
- * @returns {TableDescriptor|null}
- */
-export function vcTableDescriptor(result, t) {
-  const vc = result?.vc;
-  const terms = vcTermRows(result);
-  if (!vc || !terms.length) return null;
-  const numeric = ['tableDf', 'tableSs', 'tableMs', 'tableVariance', 'tableSd', 'tablePercent'];
-  /** @type {TableCell[][]} */
-  const rows = terms.map((term) => [
-    termLabel(term, t),
-    ...[term.df, term.ss, term.ms, term.variance, term.sd, term.percent].map(finiteOrNull),
-  ]);
-  rows.push([t('tableTotal'), null, null, null,
-    finiteOrNull(vc.totalVariance), finiteOrNull(totalSdValue(vc)), finiteOrNull(totalPercentValue(vc))]);
-  return {
-    title: t('vcTitle'),
-    columns: [
-      { label: t('tableTerm'), type: 'text' },
-      ...numeric.map((k) => ({ label: t(k), type: /** @type {'numeric'} */ ('numeric') })),
-    ],
-    rows,
-  };
-}
-
 /**
  * Export descriptor of the factor table: role and chosen column per row;
  * null without factor rows.

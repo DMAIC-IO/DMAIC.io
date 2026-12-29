@@ -15,7 +15,7 @@ import Alpine from '../../vendor/alpinejs/csp.js';
 import { registerCommandDirectives } from '../../js/core/command-directives.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
 import { registerWidgetDirective } from '../../js/core/widget-directive.js';
-import { installWorksheetRevisions } from '../../js/core/worksheet-data.js';
+import { installWorksheetRevisions } from '../../js/core/source.js';
 import { setFields } from '../../js/core/model.js';
 import { runExport } from '../../js/core/exporter.js';
 import { WIDGETS } from '../../js/widgets/registry.js';
@@ -190,11 +190,11 @@ async function mount(instanceId, model, { keep = false, sheet = SHEET(), interac
 }
 
 suite('data-transformation: Viewmodel im Browser', () => {
-  test('leer: Box-Cox gewählt, neun Kacheln, λ-Block, keine Ausgabe; Klick wählt, Rückgängig stellt zurück', async () => {
+  test('leer: Box-Cox gewählt, zehn Kacheln, λ-Block, keine Ausgabe; Klick wählt, Rückgängig stellt zurück', async () => {
     const h = await mount('dt-1', null);
     assertEqual(h.vm().model.currentTF, 'boxcox');
     assertEqual(h.q('.dt-tf-grid').getAttribute('role'), 'radiogroup');
-    assertEqual(h.qa('.dt-tf-opt[role="radio"]').length, 9);
+    assertEqual(h.qa('.dt-tf-opt[role="radio"]').length, 10);
     assertDeepEqual(h.active(), ['boxcox']);
     assertTrue(h.num('lambda') !== null);
     assertEqual(h.num('lambda').value, '');
@@ -233,10 +233,13 @@ suite('data-transformation: Viewmodel im Browser', () => {
     const ex = JSON.parse(JSON.stringify(h.vm().statsTableExport()));
     assertEqual(ex.title, tr('descriptiveStats'));
     assertDeepEqual(ex.columns, [
-      { label: tr('statistic'), type: 'text' },
-      { label: tr('original'), type: 'numeric' },
-      { label: tr('transformed'), type: 'numeric' },
+      { key: 'statistic', label: tr('statistic'), type: 'text' },
+      { key: 'original', label: tr('original'), type: 'numeric' },
+      { key: 'transformed', label: tr('transformed'), type: 'numeric' },
     ]);
+    // The link writes one row per series.
+    assertDeepEqual(ex.link, { table: 'stats', params: {} });
+    assertDeepEqual(ex.linked.rows.map((r) => r.slice(0, 3)), [[tr('original'), null, 20], [tr('transformed'), tr('tfBoxCox'), 20]]);
     assertEqual(ex.rows.length, 8);
     assertDeepEqual(ex.rows[0], ['common.sym.n', 20, 20]);
     assertEqual(ex.rows[1][0], tr('statMean'));
@@ -452,6 +455,21 @@ suite('data-transformation: Viewmodel im Browser', () => {
     assertEqual(out.status, 'done');
     // λ = 1: x − 1 — der erste Wert 2,3 wird 1,3.
     assertTrue(JSON.stringify(h.stacks[0]).includes('1.2999999999999998') || JSON.stringify(h.stacks[0]).includes('1.3'), JSON.stringify(h.stacks[0]).slice(0, 400));
+  });
+
+  test('empty and non-numeric cells keep their row when sent, copied and exported; charts and n use the numbers', async () => {
+    const sheet = SHEET();
+    sheet.sheets[0].state.columns[0].values = /** @type {any[]} */ ([null, 4, 'x', 9, '', 16, null]);
+    const h = await mount('dt-1', { ...plain(LEGACY_A), currentTF: 'sqrt' }, { sheet });
+    await until(() => h.hasResults());
+    assertEqual(h.vm().analysis.n, 3);
+    assertDeepEqual(plain(h.vm().histOrigChart.data), [4, 9, 16]);
+    assertDeepEqual(plain(h.vm().ppTransChart.data), [2, 3, 4]);
+    assertEqual(h.vm().exportText, '\n2\n\n3\n\n4');
+    assertDeepEqual(plain(h.vm().series), { original: [null, 4, null, 9, null, 16], transformed: [null, 2, null, 3, null, 4] });
+    const out = await h.vm()._asyncTaskHost.start('toWorksheet', { target: null });
+    assertEqual(out.status, 'done');
+    assertTrue(JSON.stringify(h.stacks[0]).includes('[null,2,null,3,null,4]'), JSON.stringify(h.stacks[0]).slice(0, 400));
   });
 
   test('Kopieren: Text des Kastens in die Zwischenablage; ohne Werte abgelehnt', async () => {

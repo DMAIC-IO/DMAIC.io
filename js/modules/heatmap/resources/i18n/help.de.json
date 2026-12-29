@@ -24,6 +24,11 @@
           "content": "Die Farbe folgt dem Wert linear vom kleinsten zum größten. Vorgabe ist Viridis: dunkelviolett für kleine, hellgelb für große Werte. Im Diagramm-Editor stehen unter „Farbschema“ weitere Skalen zur Wahl. Mit Wertespalte erscheinen Zellen ohne Daten in neutralem Grau, im Häufigkeitsmodus steht dort die 0 in ihrer Farbe. So sieht man Hotspots und kalte Stellen auf einen Blick, während die exakten Zahlen in den Zellen (Zellbeschriftung im Editor) die quantitative Lesbarkeit erhalten."
         },
         {
+          "type": "definition",
+          "term": "Summenzeile einer verknüpften Tabelle",
+          "content": "Stammen die Spalten aus einer verknüpften Tabelle mit Summenzeile, fehlt die Summe im Diagramm und in den Kennzahlen: Sie ist kein eigener Eintrag. Über dem Diagramm steht dann ein Hinweis, und mit „Summenzeile mitzeichnen“ kommt sie zurück."
+        },
+        {
           "type": "paragraph",
           "content": "Typische Anwendungen im Six-Sigma-Kontext: Defekthäufigkeit nach Schicht × Linie, mittlere {{term:durchlaufzeit|Bearbeitungszeit}} nach Standort × Auftragstyp, Effektive Yield nach Maschine × Werkstoff. Wenn beide kategorialen Variablen wenige (≤10) Ausprägungen haben, ist die Heatmap dem mehrfachen {{term:boxplot|Boxplot}} oder dem gestapelten Säulendiagramm oft überlegen."
         }

@@ -25,10 +25,10 @@ const keyOf = (id, level) => {
  * projects hang on the index.
  * A row with an `id` keys its groups (`key` = id, with a group column `id|level`).
  * @param {{ id?: string, valueRef: object|null, groupRef: object|null }[]} datasets
- * @param {{ values: (ref: object) => any[]|null, name: (ref: object) => string|null }} read
+ * @param {import('../../../core/value-groups.js').RowReader} readRow
  * @returns {{ groups: { col: string, level: string|null, values: number[], key?: string }[], omitted: string[], noLevels: string[] }}
  */
-export function buildGroups(datasets, read) {
+export function buildGroups(datasets, readRow) {
   const groups = [];
   /** @type {string[]} */
   const omitted = [];
@@ -36,6 +36,7 @@ export function buildGroups(datasets, read) {
   const noLevels = [];
   for (const ds of datasets) {
     if (!ds.valueRef) continue;
+    const read = readRow([ds.valueRef, ds.groupRef]);
     const raw = read.values(ds.valueRef) ?? [];
     const col = read.name(ds.valueRef) ?? '?';
     if (!ds.groupRef) {
@@ -73,11 +74,11 @@ export const groupSeriesName = (g) => (g.level === null ? g.col : `${g.col} — 
 /**
  * Reihen zum Zeichnen (ohne die zu kurzen) mit Darstellung (Farben, Rahmen, Einstellungen alter Stände je Index).
  * @param {{ datasets: { id?: string, valueRef: object|null, groupRef: object|null }[], legacySeries: readonly object[] }} model
- * @param {{ values: (ref: object) => any[]|null, name: (ref: object) => string|null }} read
+ * @param {import('../../../core/value-groups.js').RowReader} readRow
  * @returns {{ series: Record<string, any>[], omitted: string[], noLevels: string[] }}
  */
-export function buildSeries(model, read) {
-  const { groups, omitted, noLevels } = buildGroups(model.datasets, read);
+export function buildSeries(model, readRow) {
+  const { groups, omitted, noLevels } = buildGroups(model.datasets, readRow);
   return {
     series: groups.map((g, i) => ({
       ...(g.key !== undefined && { key: g.key }),

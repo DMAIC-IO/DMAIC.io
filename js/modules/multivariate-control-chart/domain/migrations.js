@@ -60,3 +60,12 @@ export function from0(json) {
 export function from1_0(json) {
   return { ...json, covarianceMethod: 'sample' };
 }
+
+/**
+ * '1.1→1.2': adds the empty list of point annotations; everything else stays.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export function from1_1(json) {
+  return { ...json, annotationSets: [] };
+}

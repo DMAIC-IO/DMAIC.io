@@ -6,12 +6,27 @@
       "blocks": [
         {
           "type": "paragraph",
-          "content": "The Todo module is a simple task list for the DMAIC project. Each task has a description, a due date, an owner, and a status."
+          "content": "The Todo module is a simple task list for the project and can be added in every phase, for example as the action plan in Improve. Each task has a description, an owner, a due date, and a status, plus an optional priority and kind."
         },
         {
           "type": "definition",
           "term": "Status",
           "content": "Open, In Progress, Done, or Blocked. Status is changed directly in the table."
+        },
+        {
+          "type": "definition",
+          "term": "Priority",
+          "content": "A is important and urgent: do it now. B is important but not urgent: schedule it. C is urgent but less important: hand it on if possible. What is neither important nor urgent does not belong on the list (Eisenhower principle)."
+        },
+        {
+          "type": "definition",
+          "term": "Kind",
+          "content": "Task, decision, or information. This keeps decisions and notes from a meeting in the same list."
+        },
+        {
+          "type": "definition",
+          "term": "Creation date",
+          "content": "The day the task was created. Tasks from older projects have none."
         },
         {
           "type": "definition",
@@ -37,7 +52,7 @@
           "type": "steps",
           "items": [
             "Click \"+ Add Task\" to create a new task.",
-            "Fill in text, due date, and owner directly in the table.",
+            "Fill in text, owner, and due date directly in the table; priority and kind are optional.",
             "Change status via the dropdown in the status column.",
             "Use the filters above to filter by status, owner, or keyword.",
             "Click a column header to sort the list."

@@ -28,6 +28,9 @@
     <template x-if="hint">
       <p class="dashboard-capability__hint" x-text="hint"></p>
     </template>
+    <template x-if="stability">
+      <p class="dashboard-capability__stability" :class="stability.modifier" x-text="stability.text"></p>
+    </template>
     <template x-if="chart">
       <div class="dashboard-area__plot dashboard-capability__plot" x-widget="histogram-chart" x-widget-config="chart"></div>
     </template>

@@ -95,6 +95,15 @@
         "command": "Das Kommando als ein Objekt mit respondentId, itemId, field und value."
       }
     },
+    "importAnswers": {
+      "help": "Übernimmt Antworten vieler Befragter auf einmal, etwa aus einer Online-Umfrage, in einem Verlaufsschritt; neue Merkmale und Befragte werden angelegt. Die Oberfläche liest dafür eine CSV-, Excel- oder ODS-Datei mit einer Zeile je Befragter und einer Spalte je Frage und zeigt vorher, welche Spalte zu welchem Merkmal und welcher Frage gehört und welche Stufe jeder Antworttext bedeutet; beides lässt sich ändern. Fehlende und nicht zuzuordnende Antworten werden gezählt und genannt. Die Datei verlässt den Browser nicht. Über die API ordnet der Aufrufer selbst zu. Liefert, wie viele Merkmale und Befragte hinzukamen, wie viele ersetzt und wie viele ausgelassen wurden.",
+      "params": {
+        "items": "Die Merkmale, zu denen Antworten kommen: ein vorhandenes mit seiner Kennung oder ein neues mit seinem Namen. Ein neues Merkmal hat keinen Bezug zum Baum. Jedes darf nur einmal vorkommen; eine unbekannte Kennung und ein neuer Name, den ein Merkmal schon trägt, werden abgelehnt.",
+        "respondents": "Die Befragten, je mit einem Namen und ihren Antworten. Am Namen wird erkannt, wer schon da ist; jeder Name darf nur einmal vorkommen. Je Merkmal gehört eine Antwort dazu, in derselben Reihenfolge wie die Merkmale: die Stufe von 1 bis 5 für „vorhanden“ und für „fehlt“ und wahlweise die Wichtigkeit von 1 bis 9; leer heißt ohne Antwort. Eine Wichtigkeit schaltet die dritte Frage ein. Ein Wert neben der Skala wird abgelehnt.",
+        "existing": "Was mit Befragten geschieht, deren Name schon vorkommt: auslassen (skip), ihre Antworten ersetzen (replace) oder sie noch einmal mit einer Nummer am Namen hinzufügen (add). Beim Ersetzen bleibt eine alte Antwort stehen, wo die neue leer ist.",
+        "command": "Das Kommando als ein Objekt mit items, respondents und existing."
+      }
+    },
     "applySync": {
       "params": {
         "command": "Das Kommando als ein leeres Objekt; es nimmt keine Angaben."

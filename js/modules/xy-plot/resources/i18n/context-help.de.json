@@ -111,6 +111,33 @@
     },
     "visibleSeries": {
       "help": "Die sichtbaren Reihen nach den Einstellungen des Diagramm-Editors, in der Reihenfolge der Kennzahlentabelle; leer, solange es keine Reihen gibt."
+    },
+    "confLevel": {
+      "help": "Das Konfidenzniveau in Prozent, größer 0 und kleiner 100 (zum Beispiel 95). Es bestimmt die Konfidenzintervalle in der Statistiktabelle; außerhalb davon gibt es kein gültiges Intervall."
+    },
+    "showStats": {
+      "help": "Kennzahlen je Reihe unter dem Diagramm ein- oder ausblenden."
+    },
+    "fitLine": {
+      "help": "Zeichnet je sichtbarer Reihe eine Regressionsgerade (kleinste Quadrate, y über x) und zeigt darunter Gleichung, R² und n. Die Gerade reicht vom kleinsten bis zum größten x-Wert der Reihe. Unter 3 Punkten oder bei lauter gleichen x-Werten gibt es keine; die Tabelle nennt den Grund. Voreingestellt aus."
+    },
+    "fits": {
+      "help": "Je sichtbarer Reihe die Regressionsgerade: Achsenabschnitt, Steigung, R², Anzahl der Punkte und, ohne Gerade, der Grund; leer, solange sie ausgeschaltet ist."
+    },
+    "fitRows": {
+      "help": "Die Zeilen der Tabelle zur Regressionsgerade, fertig formatiert; leer, solange sie ausgeschaltet ist."
+    },
+    "areas": {
+      "help": "Der Inhalt jeder eingeschalteten Fläche in Einheiten von X mal Einheiten von Y, zum Beispiel die Arbeit unter einer Kraft-Weg-Kurve. Zwischen den Punkten wird geradlinig gerechnet, an Schnittpunkten geteilt. Achsenbereich, Zoom und logarithmische Achsen ändern den Wert nicht; leer, solange es keine Fläche gibt."
+    },
+    "areaRows": {
+      "help": "Die Zeilen der Flächentabelle, fertig formatiert; ohne Wert steht der Grund an der Stelle des Inhalts."
+    },
+    "showTotals": {
+      "help": "Ob Summenzeilen einer verknüpften Tabelle mitgezeichnet werden. Voreingestellt aus: Eine Summe ist kein eigener Eintrag und würde Punkte, Kennzahlen und Regressionsgerade verfälschen. Wirkt nur, wenn die gewählten Spalten aus einer verknüpften Tabelle mit Summenzeile stammen."
+    },
+    "totalRows": {
+      "help": "Anzahl der Summenzeilen verknüpfter Tabellen in den gewählten Spalten; 0, wenn es keine gibt. Sie fehlen im Diagramm und in den Kennzahlen, solange showTotals aus ist."
     }
   },
   "actions": {
@@ -127,6 +154,31 @@
         "index": "Die Nummer der Datenreihe, 0-basiert, wie in read().datasets.",
         "spec": "Die Fehlerbalken in derselben Form wie read().datasets[i].errorBars: { mode: 'none' }, { mode: 'constant', constant: { xPlus?, xMinus?, yPlus?, yMinus? } } mit Zahlen, { mode: 'columns', columns: { … } } (Abstände vom Punkt) oder { mode: 'columnsAbsolute', columnsAbsolute: { … } } (Endpunkte der Balken) mit Spaltenbezügen { instanceId, sheetId, columnId }. Eine fehlende Richtung heißt kein Balken; nur die Variante des gewählten Modus ist erlaubt."
       }
+    }
+  },
+  "types": {
+    "SeriesFit": {
+      "name": "Der Name der Reihe, wie in der Legende.",
+      "n": "Die Anzahl der Punkte der Reihe, mit denen gerechnet wurde.",
+      "intercept": "Der Achsenabschnitt: die Höhe der Geraden bei x = 0; leer ohne Gerade.",
+      "slope": "Die Steigung: um wie viel y je Einheit x steigt oder fällt; leer ohne Gerade.",
+      "r2": "R², das Bestimmtheitsmaß: der Anteil der Streuung von y, den die Gerade erklärt, von 0 bis 1. Leer ohne Gerade und wenn alle y-Werte gleich sind.",
+      "problem": "Warum es keine Gerade gibt: 'tooFew' (weniger als 3 Punkte) oder 'constantX' (alle x-Werte gleich); null mit Gerade."
+    },
+    "AreaValue": {
+      "number": "Die Nummer der Fläche in der Liste des Diagramm-Editors, ab 1.",
+      "name": "Der Name der Fläche, wie in der Legende; leer, wenn keiner vergeben ist.",
+      "series": "Der Name der Datenreihe, von der aus gefüllt wird; leer, wenn es sie nicht mehr gibt.",
+      "to": "Die Art der zweiten Grenze: 'value' (fester Wert), 'series' (zweite Datenreihe), 'top' oder 'bottom' (Rand der Zeichenfläche).",
+      "toSeries": "Der Name der zweiten Datenreihe; leer bei anderen Grenzen.",
+      "value": "Der feste Y-Wert der zweiten Grenze; leer bei anderen Grenzen.",
+      "area": "Der Inhalt der gefärbten Teile, nie negativ. Teile darüber und darunter heben sich nicht auf.",
+      "above": "Der gefärbte Teil, in dem die Datenreihe über der zweiten Grenze liegt; leer, wenn er nicht gefärbt ist.",
+      "below": "Der gefärbte Teil, in dem die Datenreihe unter der zweiten Grenze liegt; leer, wenn er nicht gefärbt ist.",
+      "net": "Darüber minus darunter, also das Integral mit Vorzeichen: positiv, wenn die Datenreihe überwiegend über der zweiten Grenze liegt. Leer, wenn nur ein Teil gefärbt ist.",
+      "xFrom": "Der Beginn des X-Bereichs, für den gerechnet ist.",
+      "xTo": "Das Ende des X-Bereichs, für den gerechnet ist.",
+      "problem": "Warum es keinen Wert gibt: 'missing' (Datenreihe fehlt), 'hidden' (ausgeblendet), 'order' (X-Werte laufen vor und zurück), 'noOverlap' (kein gemeinsamer X-Bereich) oder 'plotEdge' (Grenze ist ein Diagrammrand, der vom Achsenbereich abhängt); null mit Wert."
     }
   }
 }

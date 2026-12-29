@@ -7,11 +7,13 @@
  * Kein Viewmodel-Kommando, kein UI-State.
  */
 import { createModule } from '../../../core/template-module.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
+import { resultOf, statsTable } from '../domain/tables.js';
 import { fromExample } from '../io/example.js';
 import {
-  fmt, fmtOpt, resultOf, kpiClass, statusLabel, badgeLabel, biasTestText, statCols, statsTableDescriptor,
+  fmt, fmtOpt, kpiClass, statusLabel, badgeLabel, biasTestText, statCols,
   runChart, histChart, THRESHOLD_PASS, THRESHOLD_WARN,
 } from './present.js';
 
@@ -42,7 +44,7 @@ export default createModule({
        * Exportbeschreibung der Statistiktabelle; null ohne Ergebnis.
        * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
        */
-      statsTableExport() { return statsTableDescriptor(this.result, this.model.params.unit, this.t); },
+      statsTableExport() { return linkable(statsTable(this.result, this.model.params.unit, this.t), { table: 'stats', params: {} }); },
       /**
        * Beschriftung einer Option von k₁: Anteil mit Prozent, „0,20 (20 %)“.
        * @param {number} v @returns {string}

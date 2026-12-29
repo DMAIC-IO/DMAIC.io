@@ -17,15 +17,18 @@ import { asyncTask, rejectedText } from '../../../core/async-task.js';
 import { command, text } from '../../../core/model.js';
 import { formatNumber } from '../../../core/number-format.js';
 import { columnName } from '../../../core/source-columns.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import { worksheetWrite, commitWorksheetWrite } from '../../../core/worksheet-write.js';
 import { targetGroups, requireTarget, parseTarget, NEW_COLUMN_ID } from '../../../core/worksheet-targets.js';
 import descriptor from '../module.js';
-import { State, TARGET_FILTER, sourceValues, sourceKeys, sendTargets } from '../domain/model.js';
+import { State, TARGET_FILTER, sourceValues, sourceCells, sourceKeys, sendTargets } from '../domain/model.js';
 import { TRANSFORMS, transformOf } from '../domain/transforms.js';
-import { analyze } from '../domain/analyze.js';
+import { analyze, numbersOf } from '../domain/analyze.js';
+import { analyzeShift } from '../domain/shift.js';
+import { statsExport, statsTable, shiftTable } from '../domain/tables.js';
 import { toRows, exportText, FILE_NAME } from '../io/export.js';
 import { UiState } from './state.js';
-import { RERUN_DELAY, SETTLE_MS, NEW_WORKSHEET, pause, failureText, statRows, statExportRows, normRow, alphaLine } from './present.js';
+import { RERUN_DELAY, SETTLE_MS, NEW_WORKSHEET, pause, failureText, statRows, normRow, alphaLine, shiftView } from './present.js';
 
 /** @typedef {import('../domain/analyze.js').Result} Result */
 
@@ -63,19 +66,20 @@ export default createModule({
     analysis: asyncTask({
       auto: true,
       async run(_args, { signal }) {
-        // Stand vor dem ersten await: Zahlen der Quellspalte, Transformation, Parameter.
-        const values = this.sourceNumbers();
+        // Stand vor dem ersten await: Zellen der Quellspalte, Transformation, Parameter.
+        const shift = this.model.currentTF === 'shift' ? this.model.shiftRows : null;
+        const cells = this.sourceRows();
         const m = { currentTF: this.model.currentTF, params: JSON.parse(JSON.stringify(this.model.params)) };
         await pause(RERUN_DELAY, signal);
         signal.throwIfAborted();
         let out;
         try {
-          out = analyze(values, m);
+          out = shift === null ? analyze(cells, m) : analyzeShift(cells, shift);
         } catch (err) {
           this.keepSeries(null);
           throw userError(failureText(/** @type {Error} */ (err), this._ui.services.i18n.getLanguage(), this.t), { cause: err });
         }
-        this.keepSeries(out ? { original: values, transformed: out.transformed } : null);
+        this.keepSeries(out ? { original: cells, transformed: out.transformed } : null);
         return out ? out.result : null;
       },
     }),
@@ -95,7 +99,8 @@ export default createModule({
         const values = [...s.transformed];
         const tfName = this.t(transformOf(result.transform)?.nameKey ?? '');
         const src = this.sourceName();
-        const name = src ? `${src} (${tfName})` : tfName;
+        const label = result.transform === 'shift' ? `${tfName} ${formatNumber(result.params.rows, services.i18n.getLanguage())}` : tfName;
+        const name = src ? `${src} (${label})` : label;
         const sent = this.t('sentToWorksheet');
         let write = worksheetWrite();
         if (target === null) {
@@ -113,17 +118,19 @@ export default createModule({
   },
   /** @type {import('./state.types.js').DataTransformationViewFn} */
   view(ctx) {
-    /** @type {{ original: number[], transformed: number[] }|null} Werte des letzten Laufs */
+    /** @type {{ original: (number|null)[], transformed: (number|null)[] }|null} Werte des letzten Laufs */
     let kept = null;
     const lang = () => ctx.i18n.getLanguage();
     return {
-      /** Die Zahlen der Quellspalte (für den Lauf). @returns {number[]} */
+      /** Die Zahlen der Quellspalte (für die Schieber). @returns {number[]} */
       sourceNumbers() { return sourceValues(ctx.source, this.model.columnRef); },
+      /** The source column by row, cells without a number as `null` (for the run). @returns {(number|null)[]} */
+      sourceRows() { return sourceCells(ctx.source, this.model.columnRef); },
       /** Der Name der Quellspalte, leer ohne lesbare Spalte. @returns {string} */
       sourceName() { return this.model.columnRef ? (columnName(ctx.source, /** @type {any} */ (this.model.columnRef)) ?? '') : ''; },
       /**
        * Die Werte des letzten Laufs behalten.
-       * @param {{ original: number[], transformed: number[] }|null} next @returns {void}
+       * @param {{ original: (number|null)[], transformed: (number|null)[] }|null} next @returns {void}
        */
       keepSeries(next) { kept = next; },
       /** The source column and those it is calculated from, never a target. @returns {Set<string>} */
@@ -169,23 +176,17 @@ export default createModule({
       },
 
       /**
-       * Table export of the descriptive statistics table: raw values of the
-       * original and transformed series; null without a result.
-       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       * The descriptive statistics for the table menu, as on screen; a link
+       * writes one row per series. Null without a result.
        */
       statsTableExport() {
-        const rows = statExportRows(/** @type {Result|null} */ (this.analysis), this.t);
-        if (!rows.length) return null;
-        return {
-          title: this.t('descriptiveStats'),
-          columns: [
-            { label: this.t('statistic'), type: 'text' },
-            { label: this.t('original'), type: 'numeric' },
-            { label: this.t('transformed'), type: 'numeric' },
-          ],
-          rows,
-        };
+        const result = /** @type {Result|null} */ (this.analysis);
+        const table = linkable(statsExport(result, this.t), { table: 'stats', params: {} });
+        return table && { ...table, linked: statsTable(result, this.t) };
       },
+
+      /** A shifted column with all its rows for the table menu; null for the other transformations. */
+      shiftTableExport() { return this.isShifted ? linkable(shiftTable(this.series, this.t), { table: 'shifted', params: {} }) : null; },
 
       // ─── Ergebnisse ────────────────────────────────────────
       computed: {
@@ -205,6 +206,11 @@ export default createModule({
           const top = this.sourceNumbers().reduce((m, v) => Math.max(m, Math.abs(v)), 0);
           return top < 100 ? 100 : 10 ** (Math.floor(Math.log10(top)) + 1);
         },
+        /** Sentence and first rows of a shifted column; null for the other transformations. */
+        shiftPreview() {
+          const r = /** @type {Result|null} */ (this.analysis);
+          return this.series && r?.transform === 'shift' ? shiftView(this.series, r.params.rows, lang(), this.t) : null;
+        },
         /** Die Fehlermeldung des Laufs, leer ohne Fehler. */
         errorText() { return this._asyncTasks.analysis.error ?? ''; },
         /** Box-Cox ist gewählt, gerechnet wird mit Yeo-Johnson. */
@@ -222,15 +228,17 @@ export default createModule({
           }));
         },
         /** Histogramm der Originalwerte. */
-        histOrigChart() { return this.series ? { data: this.series.original } : null; },
+        histOrigChart() { return this.series && !this.isShifted ? { data: numbersOf(this.series.original) } : null; },
         /** Histogramm der transformierten Werte. */
-        histTransChart() { return this.series ? { data: this.series.transformed } : null; },
+        histTransChart() { return this.series && !this.isShifted ? { data: numbersOf(this.series.transformed) } : null; },
         /** Normalverteilungsplot der Originalwerte. */
-        ppOrigChart() { return this.series ? { data: this.series.original } : null; },
+        ppOrigChart() { return this.series && !this.isShifted ? { data: numbersOf(this.series.original) } : null; },
         /** Normalverteilungsplot der transformierten Werte. */
-        ppTransChart() { return this.series ? { data: this.series.transformed } : null; },
+        ppTransChart() { return this.series && !this.isShifted ? { data: numbersOf(this.series.transformed) } : null; },
       },
 
+      /** The result is a shifted column: a preview instead of charts and statistics. */
+      get isShifted() { return /** @type {Result|null} */ (this.analysis)?.transform === 'shift'; },
       get hasResults() { return this.series !== null; },
       get alphaLine() { return alphaLine(lang(), this.t); },
       /** @param {'original'|'transformed'} which @returns {string} Beschriftung einer Normalitätszeile */

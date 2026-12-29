@@ -19,8 +19,10 @@ import { parseAqdef } from './aqdef.js';
  * @property {Array<{
  *   name: string,
  *   rowCount: number,
- *   columns: Array<{ name: string, shortName: string, type: string, values: any[], format?: object }>
- * }>} sheets  die gelesenen Blätter; `type` ist ein Schlüssel aus `COLUMN_TYPES`
+ *   columns: Array<{ name: string, shortName: string, type: string, values: any[], format?: object,
+ *     detected?: string, lost?: import('./column-types.js').LostTexts, changed?: import('./column-types.js').ChangedTexts }>
+ * }>} sheets  die gelesenen Blätter; `type` ist ein Schlüssel aus `COLUMN_TYPES`;
+ *   `lost`, `changed` and `detected` as in `TypedColumn`
  */
 
 /**

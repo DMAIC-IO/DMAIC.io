@@ -42,6 +42,8 @@ import { installWorksheetRevisions, registerReader, createSource } from './core/
 import { createInstances } from './core/instances.js';
 import { createTableToWorksheetTask } from './core/table-export/to-worksheet.js';
 import { createLinkTableTask } from './core/table-link/link-table-task.js';
+import { createPinTableTask } from './core/table-pin/pin-table-task.js';
+import { createSnapshotTableTask } from './core/table-snapshot/snapshot-table-task.js';
 import { createCoreTasks } from './core/core-tasks.js';
 import { CORE_TASK_NAMES } from './core/core-task-names.js';
 import { provideAlpine } from './core/alpine-instance.js';
@@ -116,6 +118,8 @@ export async function startApp({ createExtensions, registerOfflineWorker = true 
     defs: {
       tableToWorksheet: createTableToWorksheetTask({ instances: taskInstances, stateManager, i18n }),
       linkTable: createLinkTableTask({ instances: taskInstances, stateManager, i18n, moduleRegistry, moduleResources }),
+      pinTable: createPinTableTask({ instances: taskInstances, stateManager, i18n, moduleRegistry, moduleResources }),
+      snapshotTable: createSnapshotTableTask({ instances: taskInstances, stateManager, i18n, moduleRegistry, moduleResources }),
     },
     names: CORE_TASK_NAMES,
     reactive: Alpine.reactive,
@@ -162,11 +166,11 @@ export async function startApp({ createExtensions, registerOfflineWorker = true 
     stateManager, moduleRegistry, workspace, eventBus,
     createSource: () => createSource(stateManager), i18n,
   });
-  // Der Leser `Source` (derived, ctx.source, Kacheln, Altleser über worksheet-columns) liest über readSync;
+  // Der Leser `Source` (derived, ctx.source, Kacheln, Spaltenwähler) liest über readSync;
   // `ensureLoaded` lädt über `load` das Modul einer Instanz nach (Kacheln, Dashboard).
   registerReader(stateManager, instances.readSync, instances.load);
   // So früh wie möglich, noch vor dem ersten Mount: bis der Arbeitsblatt-Code
-  // geladen ist, liefert die Fassade `null` (`not_loaded`). Nicht abwarten —
+  // geladen ist, liefert das Lesen `null` (`not_loaded`). Nicht abwarten —
   // der Start (und der E2E-Griff) darf nicht auf diesen Chunk warten.
   void worksheetPreload.init({ moduleRegistry, eventBus, stateManager });
   workspace.setInstances(instances);
@@ -197,7 +201,7 @@ export async function startApp({ createExtensions, registerOfflineWorker = true 
   const actionVerbs = createAppActionVerbs(kernel, { dmaicTiles, workspace, instances, notify }, routerBox);
 
   buildFrame(kernel, { dialog, dmaicTiles, helpPanel, workspace, notify, progress }, extensions);
-  const pages = await initPages(kernel, { dialog, actionVerbs, notify });
+  const pages = await initPages(kernel, { dialog, actionVerbs, notify, instances });
 
   const router = initRouter(
     kernel,

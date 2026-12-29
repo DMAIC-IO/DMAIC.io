@@ -51,5 +51,8 @@
   "errCompute": "Berechnung fehlgeschlagen.",
   "invariants": {
     "chartKeys": "Einstellungen gibt es nur für die Teilkarten EWMA, CUSUM C⁺ und CUSUM C⁻."
-  }
+  },
+  "signalEwma": "EWMA: außerhalb der Eingriffsgrenzen",
+  "signalCusumHigh": "CUSUM C⁺: über der Entscheidungsgrenze h",
+  "signalCusumLow": "CUSUM C⁻: über der Entscheidungsgrenze h"
 }

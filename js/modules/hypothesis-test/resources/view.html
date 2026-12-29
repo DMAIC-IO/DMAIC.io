@@ -198,6 +198,69 @@
       </label>
     </template>
 
+    <!-- Permutation check (means only, off by default) -->
+    <template x-if="showPermutation">
+      <label class="field-check" data-help-anchor="box"
+             data-help-key="modules.hypothesis-test.fields.permutationCheck.help">
+        <input type="checkbox" data-ref="permutation-check" x-model="model.permutationCheck">
+        <span x-text="t('permutationCheck')"></span>
+      </label>
+    </template>
+    <template x-if="showPermutationRun">
+      <div class="hyptest__permutation" data-ref="permutation-settings">
+        <div class="field-row">
+          <div class="field-group">
+            <label data-help-key="modules.hypothesis-test.fields.permutationB.help" x-text="t('permutationB')"></label>
+            <input class="field field--num" data-ref="permutation-b" x-field="model.permutationB">
+          </div>
+          <div class="field-group">
+            <label data-help-key="modules.hypothesis-test.fields.permutationSeed.help" x-text="t('permutationSeed')"></label>
+            <input class="field field--num" data-ref="permutation-seed" x-field="model.permutationSeed">
+          </div>
+          <button type="button" class="btn btn--secondary hyptest__seed-roll" data-ref="permutation-seed-roll"
+            x-command="rollPermutationSeed" :title="t('rollPermutationSeed')" :aria-label="t('rollPermutationSeed')">
+            <span class="icon" data-icon="action.roll-seed" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div x-async-task="permute">
+          <button type="button" class="dmike-btn-run" data-ref="permutation-run" x-async-task-start>
+            <span class="icon icon--sm" data-icon="action.run" aria-hidden="true"></span>
+            <span x-text="t('permutationRun')"></span>
+          </button>
+          <div class="hyptest__running">
+            <progress class="hyptest__progress" data-ref="permutation-progress" x-async-task-progress></progress>
+            <button type="button" class="btn btn--secondary" data-ref="permutation-cancel" x-async-task-cancel x-text="t('permutationCancel')"></button>
+          </div>
+          <p class="field-error" data-ref="permutation-error" x-async-task-error></p>
+        </div>
+      </div>
+    </template>
+
+    <!-- Bayes view (off by default) -->
+    <template x-if="showBayes">
+      <label class="field-check" data-help-anchor="box"
+             data-help-key="modules.hypothesis-test.fields.bayesView.help">
+        <input type="checkbox" data-ref="bayes-view" x-model="model.bayesView">
+        <span x-text="t('bayesView')"></span>
+      </label>
+    </template>
+    <template x-if="showBayesSettings">
+      <div class="field-row" data-ref="bayes-settings">
+        <div class="field-group">
+          <label data-help-key="modules.hypothesis-test.fields.bayesPrior.help" x-text="t('bayesPrior')"></label>
+          <select class="field" data-ref="bayes-prior" x-field="model.bayesPrior">
+            <option value="sceptical" x-text="t('bayesPriorSceptical')"></option>
+            <option value="weak" x-text="t('bayesPriorWeak')"></option>
+            <option value="wide" x-text="t('bayesPriorWide')"></option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label data-help-key="modules.hypothesis-test.fields.bayesSigma.help" x-text="t('bayesSigma')"></label>
+          <input class="field field--num" data-ref="bayes-sigma" x-field="model.bayesSigma">
+        </div>
+      </div>
+    </template>
+
     <div class="hyptest__hypothesis-preview field-row">
       <div class="hyptest__h-box">
         <span class="hyptest__h-label">H₀</span>
@@ -214,6 +277,16 @@
 
   <!-- ─── Output (right) ───────────────────────────────────────── -->
   <div class="hyptest__output dmike-split__output">
+
+    <template x-if="totalRows">
+      <div class="totals-switch" data-ref="totals">
+        <label class="field-check" data-help-anchor="box" data-help-key="modules.hypothesis-test.fields.includeTotals.help">
+          <input type="checkbox" data-action="include-totals" x-model="model.includeTotals">
+          <span x-text="t('includeTotals')"></span>
+        </label>
+        <span class="field-hint" data-ref="totals-hint" x-text="t(model.includeTotals ? 'totalsIncluded' : 'totalsLeftOut')"></span>
+      </div>
+    </template>
 
     <div class="hyptest__placeholder" data-ref="placeholder" x-show="showPlaceholder">
       <span class="icon icon--lg icon--empty-state" data-icon="status.no-data" aria-hidden="true"></span>
@@ -408,6 +481,9 @@
                     <template x-if="display.main.showCi">
                       <th :title="t('tipGroupCi')"><span data-help-key="modules.hypothesis-test.types.GroupRow.ci" x-text="display.main.ciHeader"></span></th>
                     </template>
+                    <template x-if="display.main.sdIntervalHeader">
+                      <th :title="t('tipSdInterval')"><span data-help-key="modules.hypothesis-test.types.GroupRow.sdInterval" x-text="display.main.sdIntervalHeader"></span></th>
+                    </template>
                     <template x-if="display.main.showCld">
                       <th :title="t('groupingHint')"><span data-help-key="modules.hypothesis-test.types.GroupRow.letters" x-text="t('groupingLabel')"></span></th>
                     </template>
@@ -421,6 +497,9 @@
                         <td x-text="row.variance"></td>
                         <template x-if="display.main.showCi">
                           <td class="hyptest__group-ci" x-text="row.ci"></td>
+                        </template>
+                        <template x-if="display.main.sdIntervalHeader">
+                          <td class="hyptest__group-ci" x-text="row.sdInterval"></td>
                         </template>
                         <template x-if="display.main.showCld">
                           <td><strong class="hyptest__cld-letters" x-text="row.letters"></strong></td>
@@ -450,6 +529,84 @@
                   </template>
                 </div>
                 <div class="hyptest__decision hyptest__decision--warn" x-text="display.secondary.note"></div>
+                <template x-if="spreadChartConfig">
+                  <div class="hyptest__contents">
+                    <div class="hyptest__model-summary-title"><span data-help-key="modules.hypothesis-test.types.GroupRow.sdInterval" x-text="t('spreadChartTitle')"></span></div>
+                    <div class="hyptest__spread-chart" data-ref="chart-spread" x-widget="interval-stack-chart" x-widget-config="spreadChartConfig" x-widget-value="model.spreadChart"></div>
+                    <template x-if="display.secondary.missingNote">
+                      <div class="hyptest__decision hyptest__decision--warn" data-ref="spread-missing" x-text="display.secondary.missingNote"></div>
+                    </template>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </template>
+
+          <!-- ── Section 3c: Permutation check ── -->
+          <template x-if="permutationDisplay">
+            <div class="hyptest__contents">
+              <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('sectionPermutation')"></span></div>
+              <div class="hyptest__result-card" data-ref="permutation-result">
+                <div class="hyptest__metrics">
+                  <div class="hyptest__metric">
+                    <div class="hyptest__metric-label"><span data-help-key="modules.hypothesis-test.types.PermutationCheck.pValue" x-text="t('common.sym.p')"></span></div>
+                    <div class="hyptest__metric-value" data-ref="permutation-p" x-text="permutationDisplay.pValue"></div>
+                  </div>
+                  <div class="hyptest__metric">
+                    <div class="hyptest__metric-label"><span data-help-key="modules.hypothesis-test.types.PermutationCheck.permutations" x-text="t('permutationMethod')"></span></div>
+                    <div class="hyptest__metric-value" data-ref="permutation-method" x-text="permutationDisplay.method"></div>
+                  </div>
+                  <div class="hyptest__metric">
+                    <div class="hyptest__metric-label"><span data-help-key="modules.hypothesis-test.types.PermutationCheck.studentized" x-text="t('permutationStatistic')"></span></div>
+                    <div class="hyptest__metric-value" data-ref="permutation-statistic" x-text="permutationDisplay.statistic"></div>
+                  </div>
+                </div>
+                <div class="hyptest__decision" :class="permutationDisplay.verdictClass" data-ref="permutation-verdict" x-text="permutationDisplay.verdict"></div>
+                <template x-if="permutationDisplay.floorNote">
+                  <div class="hyptest__decision hyptest__decision--warn" data-ref="permutation-floor" x-text="permutationDisplay.floorNote"></div>
+                </template>
+              </div>
+            </div>
+          </template>
+
+          <!-- ── Section 3d: Bayes view ── -->
+          <template x-if="bayesDisplay">
+            <div class="hyptest__contents">
+              <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('sectionBayes')"></span></div>
+              <div class="hyptest__result-card" data-ref="bayes-result">
+                <div class="hyptest__metrics hyptest__bayes-metrics">
+                  <template x-for="m in bayesDisplay.metrics" :key="m.key">
+                    <div class="hyptest__metric">
+                      <div class="hyptest__metric-label"><span :data-help-key="m.help" x-text="m.label"></span></div>
+                      <div class="hyptest__metric-value" :data-bayes="m.key" x-text="m.value"></div>
+                    </div>
+                  </template>
+                </div>
+                <div class="hyptest__decision" :class="bayesDisplay.spreadClass" data-ref="bayes-spread" x-text="bayesDisplay.spreadNote"></div>
+                <div class="hyptest__bayes-chart" data-ref="chart-bayes" x-widget="scatter-chart" x-widget-config="bayesChartConfig" x-widget-value="model.bayesChart"></div>
+                <div x-table-export="bayesTableExport">
+                  <table class="dmike-table" data-ref="bayes-table">
+                    <thead><tr>
+                      <th><span data-help-key="modules.hypothesis-test.types.BayesRow.prior" x-text="t('bayesPrior')"></span></th>
+                      <th><span data-help-key="modules.hypothesis-test.types.BayesRow.priorSd" x-text="t('bayesPriorSd')"></span></th>
+                      <th><span data-help-key="modules.hypothesis-test.types.BayesRow.mean" x-text="t('bayesMeanShort')"></span></th>
+                      <th><span data-help-key="modules.hypothesis-test.types.BayesRow.lower" x-text="t('bayesIntervalShort')"></span></th>
+                      <th><span data-help-key="modules.hypothesis-test.types.BayesRow.pGreater" x-text="bayesDisplay.greaterLabel"></span></th>
+                    </tr></thead>
+                    <tbody>
+                      <template x-for="r in bayesDisplay.rows" :key="r.prior">
+                        <tr :class="r.chosen">
+                          <td x-text="r.prior"></td>
+                          <td x-text="r.priorSd"></td>
+                          <td x-text="r.mean"></td>
+                          <td x-text="r.interval"></td>
+                          <td x-text="r.pGreater"></td>
+                        </tr>
+                      </template>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="hyptest__decision" :class="bayesDisplay.agreementClass" data-ref="bayes-agreement" x-text="bayesDisplay.agreement"></div>
               </div>
             </div>
           </template>

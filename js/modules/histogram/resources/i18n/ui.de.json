@@ -12,6 +12,7 @@
   "binManual": "Manuell",
   "binWidth": "Bin-Breite",
   "binWidthAuto": "automatisch",
+  "binWidthLinearOnly": "Gilt nur auf der linearen Achse; auf der logarithmischen sind die Klassen automatisch.",
   "confLevel": "Konfidenzniveau (%)",
   "showStats": "Statistiktabelle",
   "chartTitle": "Histogramm",
@@ -21,5 +22,8 @@
   "yLabel": "Häufigkeit",
   "invariants": {
     "binWidthOnlyManual": "Die Klassenbreite gilt nur bei manueller Einteilung."
-  }
+  },
+  "includeTotals": "Summenzeile mitrechnen",
+  "totalsIncluded": "Die Summenzeile der verknüpften Tabelle zählt hier wie ein Messwert mit. Ohne sie ändern sich Diagramm und Kennzahlen.",
+  "totalsLeftOut": "Die Summenzeile der verknüpften Tabelle ist nicht mitgerechnet."
 }

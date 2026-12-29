@@ -34,19 +34,21 @@ suite('hypothesis-test Model', () => {
     delete json._schema;
     assertDeepEqual(json, {
       category: 'variance', testType: 'one', direction: 'two-sided', alpha: 0.05, powerGoal: 0.8,
-      targetValue: '', targetType: 'variance', colRef1: null, colRef2: null, colRefsK: [], equalVariances: false,
+      targetValue: '', targetType: 'variance', colRef1: null, colRef2: null, colRefsK: [], includeTotals: false, equalVariances: false,
       equivHypothesis: 'interval', equivSymmetric: true, equivDelta: null, equivLower: null, equivUpper: null,
       exampleWorksheetId: null,
-      residFittedChart: {}, residProbChart: {}, residHistChart: {}, residOrderChart: {}, equivChart: {},
+      residFittedChart: {}, residProbChart: {}, residHistChart: {}, residOrderChart: {}, equivChart: {}, spreadChart: {},
+      permutationCheck: false, permutationB: 10000, permutationSeed: 42, permutationResult: null,
+      bayesView: false, bayesPrior: 'weak', bayesSigma: null, bayesChart: {},
     });
     assertEqual(m.hasContent(), false);
   });
 
   test('gespeicherter Stand ohne Diagramm-Schlüssel lädt unverändert; Diagrammeinstellungen sind Inhalt', () => {
     const saved = new State({ cycle: 'dmaic' }).toJSON();
-    for (const k of ['residFittedChart', 'residProbChart', 'residHistChart', 'residOrderChart', 'equivChart']) delete saved[k];
+    for (const k of ['residFittedChart', 'residProbChart', 'residHistChart', 'residOrderChart', 'equivChart', 'spreadChart']) delete saved[k];
     const old = State.fromJSON(saved);
-    for (const k of ['residFittedChart', 'residProbChart', 'residHistChart', 'residOrderChart', 'equivChart']) assertDeepEqual(old.toJSON()[k], {});
+    for (const k of ['residFittedChart', 'residProbChart', 'residHistChart', 'residOrderChart', 'equivChart', 'spreadChart']) assertDeepEqual(old.toJSON()[k], {});
     const edited = State.fromJSON({ ...old.toJSON(), residHistChart: { title: 'X' } });
     assertEqual(edited.residHistChart.title, 'X');
     assertEqual(edited.hasContent(), true);
@@ -154,7 +156,7 @@ suite('hypothesis-test Model', () => {
     assertDeepEqual(m.colRefsK, [ref('a')]);
     assertEqual(m.equalVariances, false);
     assertEqual(m.exampleWorksheetId, 'ws1');
-    assertEqual(m.toJSON()._schema.version, '1.1');
+    assertEqual(m.toJSON()._schema.version, '1.2');
   });
 
   test('Migration: leerer Altstand und alpha/powerGoal außerhalb des Bereichs', () => {
@@ -215,7 +217,7 @@ suite('hypothesis-test Model — equivalence', () => {
     assertEqual(m.targetValue, '4');
     assertDeepEqual(m.colRef2, ref('b'));
     assertEqual(m.equalVariances, true);
-    assertEqual(m.toJSON()._schema.version, '1.1');
+    assertEqual(m.toJSON()._schema.version, '1.2');
   });
 
   test('setCategory equivalence: k wird zu two', () => {
@@ -359,7 +361,7 @@ suite('hypothesis-test Model — derived result', () => {
   test('nur result steht in den Ableitungen; ein Fehler wird zu { error }', () => {
     const m = State.fromJSON({ category: 'mean', testType: 'one', colRef1: ref('c0') });
     const out = evaluateDerived(m, { read: () => ({ columns: [{ id: 'c0', name: 'x', get values() { throw new Error('kaputt'); } }] }), list: () => [] });
-    assertDeepEqual(Object.keys(out), ['result']);
+    assertDeepEqual(Object.keys(out), ['totalRows', 'result', 'permutation', 'bayes']);
     assertDeepEqual(out.result, { error: 'kaputt' });
   });
 });

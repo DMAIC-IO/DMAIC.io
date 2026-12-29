@@ -6,19 +6,21 @@
  * Ansicht: das Beispielblatt. Das Ergebnis liefert die Ableitung `result` aus
  * Model und Arbeitsblatt.
  */
-import { defineModel, text, number, oneOf, columnRef } from '../../../core/model.js';
-import { sourceColumns } from '../../../core/source-columns.js';
+import { defineModel, text, number, boolean, oneOf, columnRef } from '../../../core/model.js';
+import { totalRowCount } from '../../../core/include-totals.js';
 import histogramChart from '../../../widgets/histogram-chart/schema.js';
 import { inputValues, analyze, buildResult } from './analyze.js';
-import { from0 } from './migrations.js';
+import { from0, from1_0 } from './migrations.js';
 
 /** @typedef {import('./analyze.js').Result} Result */
 
 export const State = defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': from1_0 },
   fields: {
     columnRef: columnRef({ types: ['numeric'], minCount: 1 }),
+    /** Total rows of a linked table count as well; off for a new analysis, on for one stored before the field existed. */
+    includeTotals: boolean({ default: false }),
     dataType: oneOf(['auto', 'continuous', 'discrete']),
     /** known n of the binomial distribution; empty: estimated */
     trials: number({ integer: true, nullable: true, default: null, min: 1 }),
@@ -28,6 +30,15 @@ export const State = defineModel({
     exampleWorksheetId: text({ nullable: true }),
   },
   derived: {
+    /**
+     * How many total rows of linked tables the chosen columns hold; the
+     * analysis leaves them out unless `includeTotals` is set.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src
+     * @this {import('./model.types.js').StateModel}
+     * @returns {number}
+     */
+    totalRows(src) { return totalRowCount(src, [this.columnRef]); },
     /**
      * Kennwerte, angepasste Verteilungen (beste zuerst) und
      * Normalitätstests; `null`, solange keine Spalte gewählt ist, sie nicht
@@ -39,7 +50,7 @@ export const State = defineModel({
      * @returns {Result|null}
      */
     result(src) {
-      const values = inputValues(this, sourceColumns(src));
+      const values = inputValues(this, src);
       return buildResult(analyze(values, this.dataType, this.trials), this.dataType);
     },
     /**

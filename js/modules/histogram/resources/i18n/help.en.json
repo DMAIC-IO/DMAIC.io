@@ -31,6 +31,11 @@
         {
           "type": "paragraph",
           "content": "In short: a histogram shows location, spread, shape, and possible outliers of a sample — and should appear at the start of almost every data-driven analysis."
+        },
+        {
+          "type": "definition",
+          "term": "Total row of a linked table",
+          "content": "If the columns come from a linked table with a total row, a new chart draws and calculates without the total: it is no measured value. Each row of the data source leaves out only the total rows of its own columns. Charts made before this setting existed stay unchanged and go on including the total. A hint above the chart says so, and “Include the total row” switches it. The preview in the chart suggestion still draws the total; the chart opened from it leaves it out. With older links the app recognises the total row only after it has read the source; if the source is gone, the total counts without a hint."
         }
       ]
     },

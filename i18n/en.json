@@ -1237,6 +1237,21 @@
       "edit": "Edit data",
       "lockConflict": "The goal achievement sheet is not up to date: a locked column has an entry on a day that is no longer in the history."
     },
+    "pinned": {
+      "deleted": "The source of this tile was deleted.",
+      "noResult": "No result yet.",
+      "state": "State of {date}",
+      "stateDeleted": "The state of {date} was deleted. Only the values as they are now are shown.",
+      "notInState": "The state of {date} does not have this value.",
+      "unchanged": "unchanged",
+      "row": "The table no longer has the row ‘{name}’. Remove the tile and pin the value again.",
+      "ambiguous": "The table has the row ‘{name}’ more than once. Remove the tile and pin the value again.",
+      "onlyRow": "The table has several rows now. Remove the tile and pin the value again.",
+      "column": "The table no longer has the column ‘{name}’. Remove the tile and pin the value again.",
+      "more": "… {n} more rows",
+      "moreOne": "… 1 more row",
+      "maxRows": { "label": "Rows at most", "help": "The tile shows this many rows of the table. Below them it says how many more there are." }
+    },
     "fmeaEmpty": "No risks recorded.",
     "fmeaRisks": "Risks",
     "fmeaMaxRPN": "Max RPN",
@@ -1327,6 +1342,11 @@
     "loading": "Loading…",
     "noSource": "No source code available.",
     "noFixtures": "No test fixtures available.",
+    "errors": {
+      "load": "The algorithm could not be loaded.",
+      "run": "The calculation is not possible with these inputs.",
+      "input": "The inputs could not be read."
+    },
     "overview": {
       "title": "Algorithm Lab — Overview",
       "totalAlgorithms": "Algorithms"
@@ -1337,6 +1357,108 @@
       "experimental": "Experimental",
       "draft": "Draft",
       "deprecated": "Deprecated"
+    },
+    "selfTest": {
+      "open": "Self-test",
+      "title": "Self-test of the calculations",
+      "about": "The self-test computes every test case of the Algorithm Lab in this browser and compares each result with the stored expected value. It uses the same calculation functions as the tools of the app.",
+      "limits": "The self-test does not show that a procedure suits a particular purpose, that data was entered correctly or that results were interpreted correctly, and it says nothing about calculations that are not listed.",
+      "privacy": "The test also runs without a network. It reads no project data and transmits nothing.",
+      "start": "Start self-test",
+      "again": "Run again",
+      "cancel": "Cancel",
+      "save": "Save record",
+      "saveHint": "HTML file; open it in the browser to print it.",
+      "saved": "The record has been saved.",
+      "fileName": "dmike-self-test",
+      "progressLabel": "Progress of the self-test",
+      "progress": "{done} of {total} test cases",
+      "broken": "The self-test could not be run.",
+      "finished": "Computed on {when}",
+      "cancelled": "The run was cancelled. What is missing is listed as “not run”.",
+      "caseLine": "Test cases with an independent expected value: {reference} of {referenceTotal} passed. Other test cases, without evidence of an independent source: {other} of {otherTotal} passed.",
+      "outsideLine": "The self-test does not check {n} further procedures of the app. The record names them.",
+      "total": "Total",
+      "ofTotal": "{n} of {total}",
+      "casesReference": "With an independent expected value",
+      "casesOther": "Others, without evidence of an independent source",
+      "result": {
+        "passed": "Passed",
+        "failed": "Failed",
+        "noReference": "No independent reference",
+        "notRun": "Not run"
+      },
+      "resultLong": {
+        "passed": "Passed: all test cases agree, at least one has an independent expected value",
+        "failed": "Failed: at least one test case deviates",
+        "noReference": "No independent reference: all test cases agree, but no expected value has evidence of an independent source",
+        "notRun": "Not run or not run completely"
+      },
+      "kind": {
+        "nist": "NIST",
+        "r": "R",
+        "scipy": "SciPy / statsmodels",
+        "minitab": "Minitab",
+        "textbook": "Literature"
+      },
+      "noReference": {
+        "none": "There is no test case with an independent expected value for this procedure yet.",
+        "cp": "The independent expected value for Cpk is listed under Cp, which uses the same calculation function.",
+        "development": "The comparison with an independent source runs during development only, not in this self-test."
+      },
+      "notRunReason": {
+        "load": "The procedure could not be loaded.",
+        "noCases": "No test cases are available.",
+        "cancelled": "The run was cancelled before."
+      },
+      "toleranceRelative": "rel. {value}",
+      "toleranceAbsolute": "abs. {value}",
+      "toleranceExact": "exactly equal",
+      "col": {
+        "procedure": "Procedure",
+        "procedures": "Procedures",
+        "count": "Count",
+        "cases": "Test cases",
+        "result": "Result",
+        "referencePassed": "Independent values passed",
+        "otherPassed": "Others passed",
+        "failed": "Failed",
+        "casesNotRun": "Test cases not run",
+        "sources": "Sources",
+        "source": "Source of the expected value",
+        "compared": "Compared on",
+        "tolerance": "Tolerance",
+        "case": "Test case",
+        "deviation": "Deviation",
+        "reason": "Reason"
+      },
+      "record": {
+        "title": "Self-test record",
+        "version": "App version",
+        "developmentBuild": "{version} (development build, not a release)",
+        "date": "Date",
+        "browser": "Browser",
+        "system": "Operating system",
+        "userAgent": "Browser identification",
+        "unknown": "not recognized",
+        "scope": "Extent",
+        "complete": "Complete run",
+        "cancelled": "Cancelled, incomplete",
+        "meaningTitle": "What this record says",
+        "summaryTitle": "Summary",
+        "deviationsTitle": "Deviations",
+        "deviationsText": "The computed value is on the left of the sign ≠, the expected value on the right.",
+        "notRunTitle": "Checks that did not run",
+        "noReferenceTitle": "Procedures without an independent expected value",
+        "noReferenceText": "These procedures do not count as passed, even if all their test cases agree: none of their expected values has evidence of an independent source here.",
+        "proceduresTitle": "Results per procedure",
+        "referencesTitle": "Test cases with an independent expected value",
+        "referencesText": "If the source names individual quantities, only those come from it. Further quantities compared in the same test case have no evidence of an independent source.",
+        "outsideTitle": "Procedures the self-test does not check",
+        "outsideText": "These procedures of the app have no entry in the Algorithm Lab. Their checks run during development only.",
+        "methodTitle": "How the comparison was made",
+        "methodText": "A value agrees if its deviation from the expected value is no larger than the relative or the absolute tolerance. A test case has passed if all compared values agree or, for test cases with invalid input, if the expected error occurs. Tolerances are in exponential notation: 1e-10 means 0.0000000001."
+      }
     },
     "docs": {
       "formulas": "Formulas",
@@ -1356,7 +1478,12 @@
       "runAll": "Run All Tests",
       "passed": "passed",
       "details": "Details",
-      "duration": "Duration"
+      "duration": "Duration",
+      "allMatch": "All values match.",
+      "errorExpected": "The expected error occurred.",
+      "errorOther": "A different error occurred than expected.",
+      "errorMissing": "The expected error did not occur.",
+      "errorUnexpected": "The calculation stopped with an error."
     },
     "noHistory": "No history available.",
     "tryIt": {
@@ -1373,7 +1500,22 @@
       "match": "Match",
       "csvData": "CSV / Paste Data",
       "csvPlaceholder": "Paste numeric values (one per line, or comma-separated)\nor drag a .csv file here",
-      "isRequired": "is required",
+      "noResult": "No result",
+      "badge": {
+        "expected": "Expected",
+        "unexpected": "Unexpected",
+        "failed": "Failed"
+      },
+      "errors": {
+        "required": "{field} is required",
+        "json": "{field}: This is not valid JSON.",
+        "number": "{field}: “{value}” is not a number.",
+        "fixtureMissing": "Please choose a fixture.",
+        "fixtureUnknown": "This fixture no longer exists.",
+        "csvEmpty": "Please paste CSV data.",
+        "csvNoNumbers": "The CSV data contains no numbers.",
+        "missed": "An error ({type}) was expected, but there was a result."
+      },
       "mode": {
         "manual": "Manual",
         "fixture": "Fixture",
@@ -1391,7 +1533,9 @@
   "common": {
     "coreTasks": {
       "tableToWorksheet": { "label": "Table to worksheet" },
-      "linkTable": { "label": "Link table" }
+      "linkTable": { "label": "Link table" },
+      "pinTable": { "label": "Pin table" },
+      "snapshotTable": { "label": "Evaluate table state" }
     },
     "tableExport": {
       "button": "Table functions",
@@ -1402,6 +1546,102 @@
       "toWorksheet": "To worksheet …",
       "toLinked": "Linked to worksheet …",
       "toLinkedHelp": "The worksheet takes over new values automatically. Filter and selection stay as they are set now. Values you type beside it belong to their row number and do not move.",
+      "chart": {
+        "item": "Chart from table …",
+        "help": "Links the table to a worksheet and adds a chart on it right away. When the result changes, so does the chart.",
+        "title": "Chart from table",
+        "confirm": "Create",
+        "gone": "One of the selected columns no longer has any values.",
+        "done": "{chart} created. The table '{table}' is linked in worksheet '{worksheet}', sheet '{sheet}'.",
+        "type": { "label": "Chart", "help": "Bar chart and Pareto chart show one bar per row of the table, the XY plot one point per row. Everything else is set in the chart afterwards." },
+        "x": { "label": "Labels (X)", "help": "The column for the X axis. For the XY plot it has to hold numbers." },
+        "y": { "label": "Values (Y)", "help": "The column with the numbers the chart shows." }
+      },
+      "pin": {
+        "item": "To dashboard …",
+        "help": "Shows this table or a single value of it as a tile on the dashboard. The tile calculates anew each time it opens and is always current. Filters and selections apply as they are set now.",
+        "title": "To dashboard",
+        "confirm": "Pin",
+        "done": "‘{name}’ is now on the dashboard.",
+        "exists": "‘{name}’ is already on the dashboard.",
+        "gone": "The table no longer has the chosen value.",
+        "notInState": "The chosen state does not have this value. Choose another state or pin the value without a comparison.",
+        "otherLanguage": "The state was remembered in the other language, and the row cannot be found there for certain. Switch the interface to that language and pin the value then.",
+        "compareNone": "Do not compare",
+        "compare": { "label": "Compare with", "help": "Also shows on the tile what is different since a remembered state: the earlier value and the difference. If the state is deleted, the tile shows only the values as they are now and says so. For another state, pin the table again." },
+        "whole": { "label": "Whole table", "help": "Shows the table with all its columns. Set on the tile how many rows are visible." },
+        "value": { "label": "Single value", "help": "Shows one number of the table in large type on a tile, for example Cpk." },
+        "row": { "label": "Row", "help": "The tile finds the row again by its name. Rows with the same name are therefore not offered. If the row is renamed later, the tile says so instead of showing another value." },
+        "column": { "label": "Column", "help": "The column the number comes from. Only columns with numbers are offered." }
+      },
+      "snapshot": {
+        "help": "Remembers the table as it is now, for example before an improvement. Later ‘Compare’ in this menu shows per cell what has changed. You can remember several states per table. Filters and selections apply as they are set now.",
+        "remember": "Remember state …",
+        "compare": "Compare with {date} …",
+        "title": "{name}: comparison",
+        "done": "State of ‘{name}’ remembered. Compare it from the same menu.",
+        "deleted": "State of ‘{name}’ deleted.",
+        "tooLarge": "The state was not remembered: the remembered states of this project need too much space together. Delete another state and try again.",
+        "noResult": "The table has no result at the moment.",
+        "delete": "Delete state",
+        "summary": "State of {date}: {changes}.",
+        "none": "nothing has changed",
+        "noneFound": "nothing has changed in the rows compared",
+        "otherRows": "The state of {date} cannot be compared: the table names its rows differently now. The earlier settings bring the comparison back.",
+        "ambiguous": "Not compared, because several rows have the same name: {names}.",
+        "unnamed": "Rows without a name are not compared.",
+        "language": {
+          "de": "The state was remembered in German, so the table is shown in German here.",
+          "en": "The state was remembered in English, so the table is shown in English here."
+        },
+        "before": "before {value}",
+        "beforeDiff": "before {value} ({diff})",
+        "state": {
+          "added": "new",
+          "removed": "gone",
+          "changed": "changed"
+        },
+        "export": { "before": "{name} (before)", "diff": "{name} (difference)", "change": "Change" },
+        "counts": {
+          "values": {
+            "one": "1 value changed",
+            "many": "{n} values changed"
+          },
+          "rowsAdded": {
+            "one": "1 row new",
+            "many": "{n} rows new"
+          },
+          "rowsRemoved": {
+            "one": "1 row gone",
+            "many": "{n} rows gone"
+          },
+          "columnsAdded": {
+            "one": "1 column new",
+            "many": "{n} columns new"
+          },
+          "columnsRemoved": {
+            "one": "1 column gone",
+            "many": "{n} columns gone"
+          }
+        },
+        "rememberTitle": "{name}: remember state",
+        "rememberConfirm": "Remember",
+        "compareMany": "Compare with an earlier state …",
+        "compareHelp": "Shows the table as it is now, with the earlier value and the difference below each changed cell. If there are several states, choose in the window which one to compare with. States can also be renamed and deleted there.",
+        "renamed": "Name of the state changed.",
+        "missing": "This state no longer exists.",
+        "rename": "Change name …",
+        "renameTitle": "Name of the state",
+        "renameConfirm": "Apply",
+        "name": {
+          "label": "Name or comment",
+          "help": "Helps you find the state again later, for example ‘before the training’. You can leave the field empty: date and time are always shown. The name is stored and exported with the project."
+        },
+        "choice": {
+          "label": "Compare with state",
+          "help": "The remembered states of this table, newest first."
+        }
+      },
       "xlsx": "Excel (.xlsx)",
       "csv": "CSV",
       "json": "JSON",
@@ -1417,6 +1657,7 @@
       "statsMetric": "Statistic",
       "ciLow": "CI lower",
       "ciHigh": "CI upper",
+      "note": "Note",
       "target": {
         "title": "To worksheet",
         "new": { "label": "New worksheet", "help": "Creates a new worksheet that holds the table as its only sheet." },
@@ -1459,6 +1700,16 @@
     "moduleFailed": "The module could not be loaded.",
     "ruleLabel": "Rule {n}",
     "pointLabel": "#{n}",
+    "signalNotes": {
+      "title": "Signals ({count})",
+      "none": "No signals — process is stable.",
+      "dialogTitle": "Annotation for point #{idx}",
+      "comment": "Comment / cause",
+      "placeholder": "e.g. \"lot put on hold\"",
+      "date": "Date",
+      "user": "User",
+      "add": "+ Annotate"
+    },
     "nelson": {
       "1": { "short": "1 point > 3σ", "desc": "One point beyond 3σ limits" },
       "2": { "short": "9 same side", "desc": "9 consecutive points on the same side of the center line" },
@@ -1502,8 +1753,11 @@
       "series": "Series",
       "n": "N",
       "mean": "Mean",
+      "seMean": "SE Mean",
       "stddev": "StdDev",
+      "q1": "Q1",
       "median": "Median",
+      "q3": "Q3",
       "variance": "Variance",
       "range": "Range",
       "min": "Min",
@@ -1560,6 +1814,9 @@
       "other": "Other",
       "cumulative": "Cumulative %"
     },
+    "dotPlot": {
+      "perDot": "Each dot stands for up to {k} values"
+    },
     "editor": {
       "help": {
         "plotSize": "Width and height of the chart in pixels, 100 to 4000 each. An empty field means automatic: the chart fills the space available.",
@@ -1583,7 +1840,7 @@
         "decimals": "Fixed number of decimal places of the scale numbers, 0 to 10. Empty means automatic.",
         "exponent": "Divides the scale numbers by 10ⁿ and writes ×10ⁿ at the axis, n from −15 to 15. With −4, 0.00012 becomes 1.2. Empty means no factor.",
         "tickLabels": "Font of the scale numbers of both axes. A click sets colour and font size; “Automatic” resets both.",
-        "showLegend": "Shows the legend, which matches colours and lines to the data series. Below, its entries can be reordered by dragging and hidden with the eye.",
+        "showLegend": "Shows the legend, which matches colours and lines to the data series. Below, its entries can be reordered and hidden with the eye: drag the handle, or press Space, the arrow keys and Enter on it.",
         "legendFontSize": "Font size of the legend in pixels.",
         "refLineDirection": "Vertical line at an X value or horizontal line at a Y value.",
         "refLineValue": "Value on the chosen axis where the reference line lies.",
@@ -1602,6 +1859,7 @@
       "showTitle": "Show title",
       "legend": "Legend",
       "showLegend": "Show legend",
+      "legendReorder": "Change order",
       "legendEntryVisible": "Show in legend",
       "refAreaDefault": "Area",
       "moveUp": "Move up",
@@ -1757,9 +2015,20 @@
         "groupColors": "Group colors",
         "outlierMarker": "Outlier marker"
       },
+      "dotPlot": {
+        "help": {
+          "binWidth": "Width of the class whose values form one stack, greater than 0. The stacks stand on multiples of the width. Empty means automatic: the dots stand on the exact value or, where values lie close together, in narrow classes. If the width gave more than 500 stacks, the automatic classes apply. On the logarithmic axis they always apply."
+        },
+        "appearance": "Appearance",
+        "binWidth": "Bin width",
+        "binWidthInvalid": "Greater than 0",
+        "binWidthLinearOnly": "Applies on the linear axis only",
+        "binWidthTooSmall": "Bin width too small – automatic stacks"
+      },
       "individualValuePlot": {
         "help": {
           "showMean": "Marks the mean of each group with a diamond.",
+          "showMeanCI": "Draws the confidence interval of the mean of each group as a vertical bar, with the confidence level from the options of the module. Groups with a single value have none.",
           "showMedian": "Marks the median of each group with a tick.",
           "connectMeans": "Connects the means of neighbouring groups with a line.",
           "showOverallMean": "Draws a horizontal line at the mean of all values of the visible groups.",
@@ -1767,6 +2036,7 @@
         },
         "appearance": "Appearance",
         "showMean": "Show mean diamond",
+        "showMeanCI": "Show CI bars of the mean",
         "showMedian": "Show median tick",
         "connectMeans": "Connect means",
         "showOverallMean": "Show overall mean",
@@ -1789,7 +2059,9 @@
             "value": "Y value the area reaches to.",
             "xMin": "Left edge of the area on the X axis; empty means from the start of the line.",
             "xMax": "Right edge of the area on the X axis; empty means to the end of the line.",
-            "zone": "Where to colour: everywhere between both edges, only where the data series lies above or below, or both in two colours."
+            "zone": "Where to colour: everywhere between both edges, only where the data series lies above or below, or both in two colours.",
+            "pattern": "Hatching over the colour of the area; “—” means no pattern. This keeps areas apart without colour, for example in black-and-white print. The lines have the colour of the area without its transparency: with a fully transparent colour only the hatching remains.",
+            "patternBelow": "Hatching of the part where the data series lies below the second edge; “—” means no pattern."
           },
           "title": "Areas",
           "add": "Add area",
@@ -1806,6 +2078,9 @@
             "below": "Only below",
             "split": "Above/below"
           },
+          "pattern": "Pattern",
+          "patternAbove": "Pattern above",
+          "patternBelow": "Pattern below",
           "colorAbove": "Above",
           "colorBelow": "Below",
           "problems": {
@@ -2135,6 +2410,9 @@
           "binMethod": {
             "help": "Rule for the bin width: sturges, scott, freedman-diaconis or manual (then binCount applies)."
           },
+          "binWidth": {
+            "help": "Bin width of the stacks in the dot plot, greater than 0; null means automatic."
+          },
           "borderColor": {
             "help": "Border colour."
           },
@@ -2337,7 +2615,10 @@
             "help": "Sort bins by descending frequency, with a cumulative line."
           },
           "pattern": {
-            "help": "Fill pattern of the bars (pattern name); empty means none."
+            "help": "Fill pattern of the bars or of the area: / \\ x - | + or . (diagonal, cross, horizontal, vertical, grid, dots). For bars, empty means none; for an area the key is left out then."
+          },
+          "patternBelow": {
+            "help": "Fill pattern of the lower part of an area with zone split; without the key the part stays plain."
           },
           "patternColor": {
             "help": "Colour of the fill pattern."
@@ -2413,6 +2694,9 @@
           },
           "showMean": {
             "help": "Mark the mean."
+          },
+          "showMeanCI": {
+            "help": "Show the confidence interval of the mean of each group as a bar; takes effect only where the module supplies the interval."
           },
           "showMedian": {
             "help": "Mark the median."
@@ -2571,13 +2855,13 @@
           "mean": "Mean x̄ = Σx / n, the sum of all values divided by their count. The table rounds to four decimals.",
           "stddev": "Standard deviation s = √(Σ(x − x̄)² / (n − 1)), the sample spread with denominator n − 1 (column StdDev). The table rounds to four decimals. With only one value it is undefined: the table shows a dash, and in the API response the value is empty.",
           "variance": "Variance s² = Σ(x − x̄)² / (n − 1), the square of the standard deviation, with denominator n − 1. The table rounds to four decimals. With only one value it is undefined: the table shows a dash, and in the API response the value is empty.",
-          "seMean": "Standard error of the mean, s / √n. The table does not show it; it is what sets the width of the confidence interval for the mean. With only one value it is undefined; in the API response the value is empty.",
+          "seMean": "Standard error of the mean, s / √n (column SE Mean). It says how much the mean varies from sample to sample and sets the width of the confidence interval for the mean. The table rounds to four decimals. With only one value it is undefined: the table shows a dash, and in the API response the value is empty.",
           "median": "Median: the middle of the values sorted ascending, for an even count the mean of the two middle ones. The table rounds to four decimals.",
           "min": "Smallest value of the series. The table rounds to four decimals.",
           "max": "Largest value of the series. The table rounds to four decimals.",
           "range": "Range = largest minus smallest value. The table rounds to four decimals.",
-          "q1": "First quartile: the limit below which a quarter of the sorted values lie, with linear interpolation between neighbouring values. The table does not show it.",
-          "q3": "Third quartile: the limit below which three quarters of the sorted values lie, with linear interpolation between neighbouring values. The table does not show it.",
+          "q1": "First quartile: the limit below which a quarter of the sorted values lie. Computed with linear interpolation at position 1 + 0.25 · (n − 1) of the sorted values. Minitab uses 0.25 · (n + 1), so small samples can differ slightly. The table rounds to four decimals.",
+          "q3": "Third quartile: the limit below which three quarters of the sorted values lie. Computed with linear interpolation at position 1 + 0.75 · (n − 1) of the sorted values. Minitab uses 0.75 · (n + 1), so small samples can differ slightly. The table rounds to four decimals.",
           "skewness": "Skewness g₁ = m₃ / m₂^1.5 with the central moments m₂ = Σ(x − x̄)² / n and m₃ = Σ(x − x̄)³ / n (denominator n, not corrected). Positive: the long tail is on the right, negative: on the left; 0 for symmetric values, empty for a series without spread. The table rounds to four decimals.",
           "kurtosis": "Kurtosis as excess: m₄ / m₂² − 3 with m₂ = Σ(x − x̄)² / n and m₄ = Σ(x − x̄)⁴ / n (denominator n, not corrected). 0 matches the normal distribution, positive means more peaked with heavy tails, negative flatter; empty for a series without spread. The table rounds to four decimals."
         },
@@ -2647,13 +2931,20 @@
       "consentDenied": "The user denied access.",
       "validationFailed": "Entry {index} ({id}) is invalid.",
       "validationFailedNoId": "Entry {index} is invalid.",
-      "setNotSupported": "Module \"{module}\" has no settable fields; change its fields through an action with instance.call.",
       "setNotSettable": "Fields not settable: {fields}; settable are: {settable}.",
       "callFailed": "Call to \"{method}\" failed: {detail}",
       "opFailed": "Action \"{op}\" failed unexpectedly: {detail}",
       "flushFailed": "The batch wrote successfully, but the state could not be saved: {detail}",
       "staleRevision": "Instance {instance} has changed since you last read it, or was never read. Read it with instance.call, method: 'read', then write again.",
-      "staleStructure": "The project structure has changed since you last read it, or was never read. Read it with project.read (or a parameterless interact()), then try again."
+      "staleStructure": "The project structure has changed since you last read it, or was never read. Read it with project.read (or a parameterless interact()), then try again.",
+      "unknownTable": "The module \"{module}\" has no table \"{table}\" whose state can be remembered.",
+      "unknownSelection": "The table \"{table}\" needs a selection in \"params\", or this selection does not exist.",
+      "unknownState": "The table \"{table}\" has no remembered state \"{state}\".",
+      "stateNameTooLong": "The name of the state may have at most {max} characters.",
+      "userDeclined": "The user declined the deletion. Nothing was deleted."
+    },
+    "confirm": {
+      "removeState": "An external tool wants to delete the remembered state of {state} of the table ‘{table}’. This cannot be undone."
     },
     "consent": {
       "title": "Access by external tools",

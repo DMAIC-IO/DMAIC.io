@@ -3,7 +3,10 @@ export default {
   id: 'control-plan',
   version: '1.0.0',
   icon: 'module.control-plan',
-  uses: ['control-chart', 'attribute-control-chart', 'fmea', 'worksheet'],
+  uses: [
+    'control-chart', 'attribute-control-chart', 'rare-event-chart', 'short-run-chart', 'time-weighted-chart',
+    'multivariate-control-chart', 'transformed-imr-chart', 'fmea', 'worksheet',
+  ],
   phase: 'control',
   allowedPhases: ['control'],
   cycles: {

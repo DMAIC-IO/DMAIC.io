@@ -23,6 +23,7 @@ export default chartWidget({
     refLabel: text(opt),
     sharedYMin: number({ ...opt, nullable: true }),
     sharedYMax: number({ ...opt, nullable: true }),
+    logY: boolean(opt),
     showPoints: boolean(opt),
     connectMeans: boolean(opt),
     showGroupMean: boolean(opt),

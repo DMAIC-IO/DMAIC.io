@@ -6,11 +6,11 @@
  * samt Leeren und Rückgängig, und die Übernahme alter chartEdits beim
  * Einhängen.
  */
-import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../test-utils.js';
+import { suite, test, assertEqual, assertTrue, assertDeepEqual, settle } from '../test-utils.js';
 import Alpine from '../../vendor/alpinejs/csp.js';
 import mod from '../../js/modules/xy-plot/viewmodel/viewmodel.js';
 import { State } from '../../js/modules/xy-plot/domain/model.js';
-import { installWorksheetRevisions } from '../../js/core/worksheet-data.js';
+import { installWorksheetRevisions } from '../../js/core/source.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
 import { registerWidgetDirective } from '../../js/core/widget-directive.js';
 import { WIDGETS } from '../../js/widgets/registry.js';
@@ -22,8 +22,6 @@ import { evaluateDerived } from '../../js/core/derived.js';
 const ID = 'xy-plot';
 const INST = 'xy-1';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
-const flush = () => new Promise((r) => setTimeout(r, 0));
-const settle = async () => { for (let i = 0; i < 6; i++) await flush(); };
 const mounted = [];
 let prepared = false;
 let UI = null;
@@ -190,6 +188,55 @@ suite('xy-plot: Viewmodel im Browser', () => {
     assertEqual(vm.stats, null);
   });
 
+  test('Regressionsgerade: Schalter, Linie in der Reihe, Tabelle und Export', async () => {
+    const h = await mount(stored());
+    const vm = h.vm();
+    const table = () => h.container.querySelector('[data-ref="fit-table"]');
+    assertEqual(vm.scatter.series[0].fitLine, undefined);
+    assertEqual(table(), null);
+    h.container.querySelector('[data-ref="fit-line"]').click();
+    await settle();
+    assertEqual(vm.model.fitLine, true);
+    assertEqual(vm.scatter.series[0].fitLine.slope, 1.9);
+    assertEqual(h.shown().series[0].fitLine.xMax, 4);
+    const cells = [...table().querySelectorAll('tbody td')].map((c) => c.textContent.trim());
+    assertDeepEqual(cells.slice(0, 4), ['Spalte 1', 'y = 0 + 1,9·x', '0,9627', '4']);
+    const x = vm.fitTableExport();
+    assertDeepEqual(x.columns.map((c) => c.key), ['series', 'intercept', 'slope', 'r2', 'n']);
+    assertDeepEqual(JSON.parse(JSON.stringify(x.link)), { table: 'fit', params: {} });
+    assertEqual(x.rows[0][2], 1.9);
+  });
+
+  test('areas: table with the statistics, numbers in the app language, export and reason', async () => {
+    const fill = { series: 'Spalte 1', to: 'value', value: 0.5, zone: 'all', color: '#27ae60' };
+    const h = await mount(stored({ chart: { fills: [fill, { ...fill, to: 'top', label: 'Oben' }] } }));
+    const vm = h.vm();
+    const cells = (i) => [...h.container.querySelectorAll('[data-ref="area-table"] tbody tr')[i].querySelectorAll('td')].map((c) => c.textContent.trim()).slice(0, 7);
+    assertDeepEqual(cells(0), ['Spalte 1 – 0,5', '12,5000', '12,5000', '0,0000', '12,5000', '1', '4']);
+    assertDeepEqual(cells(1), ['Oben', tr('areaProblem.plotEdge'), '–', '–', '–', '–', '–']);
+    const x = vm.areaTableExport();
+    assertDeepEqual([...x.rows[0]], ['Spalte 1 – 0.5', 12.5, 12.5, 0, 12.5, 1, 4]);
+    assertDeepEqual(JSON.parse(JSON.stringify(x.link)), { table: 'areas', params: {} });
+    h.container.querySelector('[data-ref="show-stats"]').click();
+    await settle();
+    assertEqual(h.container.querySelector('[data-ref="area-table"]'), null);
+  });
+
+  test('without areas there is no table of areas', async () => {
+    const h = await mount(stored());
+    assertEqual(h.vm().areas, null);
+    assertEqual(h.container.querySelector('[data-ref="area-table"]'), null);
+  });
+
+  test('Regressionsgerade ohne Rechnung: der Grund steht in der Tabelle', async () => {
+    const h = await mount(stored({ fitLine: true }), { sheet: sheetWith([2, 2, 2], [1, 2, 3]) });
+    const vm = h.vm();
+    assertEqual(vm.scatter.series[0].fitLine, undefined);
+    assertEqual(vm.fitRows[0].equation, tr('fitConstantX'));
+    assertEqual(vm.fitRows[0].r2, '–');
+    assertDeepEqual([...vm.fitTableExport().rows[0]], ['Spalte 1', null, null, null, 3]);
+  });
+
   test('Fehlerbalken: die Reihe trägt errorBars im Getter scatter', async () => {
     const h = await mount(stored({ datasets: [row(0, 1, { mode: 'columns', columns: { yPlus: ref(2) } })] }));
     const eb = h.vm().scatter.series[0].errorBars;
@@ -229,6 +276,45 @@ suite('xy-plot: Viewmodel im Browser', () => {
     const expected = evaluateDerived(State.fromJSON(stored()), storedSource({ ws1: SHEET() })).stats;
     assertDeepEqual(JSON.parse(JSON.stringify(vm.stats)), JSON.parse(JSON.stringify(expected)));
     assertEqual(vm.stats[0].stats.n, 4);
+  });
+
+  test('confidence level field: writes the level, names the reason without a valid interval', async () => {
+    const h = await mount(stored());
+    const vm = h.vm();
+    const field = h.container.querySelector('[data-ref="conf-level"]');
+    const note = h.container.querySelector('[data-ref="conf-level-note"]');
+    assertEqual(field.value, '95');
+    assertEqual(note.style.display, 'none');
+    const type = async (v) => {
+      field.value = v;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      field.dispatchEvent(new Event('change', { bubbles: true }));
+      await settle();
+    };
+    const noted = () => note.style.display !== 'none' && note.textContent.length > 10;
+    const at95 = vm.stats[0].ci.mean;
+    await type('90');
+    assertEqual(vm.model.confLevel, 90);
+    assertTrue(vm.stats[0].ci.mean[0] > at95[0], 'narrower interval');
+    assertEqual(noted(), false);
+    await type('100');
+    assertEqual(vm.model.confLevel, 100, 'kept: stored projects may hold it');
+    assertEqual(noted(), true);
+    await type('0');
+    assertEqual(vm.model.confLevel, 0, 'the model has no lower bound');
+    assertEqual(noted(), true);
+  });
+
+  test('switch for the statistics table', async () => {
+    const h = await mount(stored());
+    const panel = () => h.container.querySelector('[data-ref="stats-panel"]');
+    const box = h.container.querySelector('[data-ref="show-stats"]');
+    assertEqual(box.checked, true);
+    assertTrue(panel().style.display !== 'none');
+    box.click();
+    await settle();
+    assertEqual(h.vm().model.showStats, false);
+    assertEqual(panel().style.display, 'none');
   });
 
   test('Kennzahlentabelle trägt die Farbe der Reihe, auch nach dem Editor', async () => {

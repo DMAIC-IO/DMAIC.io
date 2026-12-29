@@ -4,11 +4,23 @@
 /**
  * @typedef {object} UiState
  * @property {string|null} selectedSectionId
- * @property {{ key: string, questionId: string, optionIds: string[] }[]} conditionDraft
+ * @property {{ key: string, questionId: string, optionIds: string[], not: boolean }[]} conditionDraft
+ * @property {'any'|'all'} conditionMode
+ * @property {{ kind: 'section'|'question'|'item', group: string, index: number, id: string }|null} drag
  * @property {string[]} expandedResponses
  * @property {boolean} rankingOpen
  * @property {string[]} vocSelected
+ * @property {string[]} needSelected
  * @property {number} kanoRev
+ * @property {boolean} hasStakeholders
+ * @property {any[]} stakeholders
+ * @property {string[]} pickedStakeholders
+ * @property {boolean} hasTrees
+ * @property {boolean} nodesOpen
+ * @property {string} nodeQuestionId
+ * @property {any[]} nodeTrees
+ * @property {'need'|'driver'|'req'} nodeLevel
+ * @property {string[]} pickedNodes
  */
 
 /**

@@ -7,7 +7,7 @@
  */
 import { uniqueName, worksheetCells } from '../table-export/to-worksheet.js';
 import { defaultColumnFormat } from '../worksheet-write.js';
-import { linkMeta, readLink } from './link-meta.js';
+import { linkMeta, readLink, withKnownTotals } from './link-meta.js';
 
 const WRITE_ID = 'write';
 
@@ -16,6 +16,19 @@ function trimmed(values) {
   let n = values.length;
   while (n > 0 && (values[n - 1] ?? null) === null) n--;
   return values.slice(0, n);
+}
+
+/**
+ * Format of a numeric column that a link appends. Whole numbers get the
+ * shortest form: "280" instead of "280.000000", and a later 0.5 still shows as
+ * 0.5. Any other column keeps the default of the worksheet, because the
+ * shortest form of 1/3 has 16 digits.
+ * @param {{ type: string, values: any[] }} column
+ * @returns {{ format?: object }} empty for the default
+ */
+export function appendedFormat({ type, values }) {
+  const filled = trimmed(values).filter((v) => (v ?? null) !== null);
+  return type === 'numeric' && filled.length > 0 && filled.every(Number.isInteger) ? { format: {} } : {};
 }
 
 /** @param {any[]} a @param {any[]} b @returns {boolean} equal apart from empty cells at the end */
@@ -39,6 +52,8 @@ export function planLinkUpdate({ instanceId, sheetId, columns, ref, descriptor, 
   const call = (method, args, id) => ({
     op: 'instance.call', ...(id ? { id } : {}), instance: instanceId, module: 'worksheet', method, args: [{ sheetId, ...args }],
   });
+  /** @param {import('./link-meta.js').LinkRef} r @returns {import('./link-meta.js').LinkRef} with the total rows of today */
+  const refNow = (r) => (state === 'ok' ? { ...r, totals: descriptor?.totalRows ?? [] } : withKnownTotals(r));
   const linked = columns.map((column) => ({ column, link: readLink(column) })).filter(({ link }) => link?.ref.id === ref.id);
   const entries = [];
   const metas = [];
@@ -53,8 +68,10 @@ export function planLinkUpdate({ instanceId, sheetId, columns, ref, descriptor, 
         entries.push({ to: column.id, values: next.values, ...(retype ? { type: next.type, format: defaultColumnFormat(next.type) } : {}) });
       }
     }
-    const meta = linkMeta(link.ref, link.key, sourceTitle, state);
-    if (Object.keys(meta).some((k) => meta[k] !== column.meta[k])) {
+    const meta = linkMeta(refNow(link.ref), link.key, sourceTitle, state);
+    // Missing total rows alone are no reason to write: opening an older project changes nothing.
+    const compared = link.ref.totals ? meta : linkMeta(link.ref, link.key, sourceTitle, state);
+    if (Object.keys(meta).some((k) => compared[k] !== column.meta[k])) {
       const kept = Object.fromEntries(Object.entries(column.meta).filter(([, v]) => v !== null && v !== undefined));
       metas.push(call('setColumnMeta', { columnId: column.id, meta: { ...kept, ...meta } }));
     }
@@ -68,9 +85,10 @@ export function planLinkUpdate({ instanceId, sheetId, columns, ref, descriptor, 
       const name = uniqueName(names, c.label);
       names.push(name);
       const columnId = { $from: WRITE_ID, path: `value.${entries.length}` };
-      entries.push({ to: 'append', name, ...worksheetCells(descriptor, i, yesNo) });
+      const cells = worksheetCells(descriptor, i, yesNo);
+      entries.push({ to: 'append', name, ...cells, ...appendedFormat(cells) });
       if (c.role) metas.push(call('setColumnRole', { columnId, role: c.role }));
-      metas.push(call('setColumnMeta', { columnId, meta: linkMeta(ref, c.key, sourceTitle, state) }));
+      metas.push(call('setColumnMeta', { columnId, meta: linkMeta(refNow(ref), c.key, sourceTitle, state) }));
     });
   }
   return [...(entries.length ? [call('writeColumns', { columns: entries }, WRITE_ID)] : []), ...metas];

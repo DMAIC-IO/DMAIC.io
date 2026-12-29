@@ -1,13 +1,13 @@
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
 import tables from '../../../js/modules/attribute-capability/domain/tables.js';
-import { checkTableDescriptor } from '../../../js/core/table-export/descriptor.js';
+import { checkLinkable } from '../../helpers/row-names.js';
 import { derivedReader } from '../../../js/core/derived.js';
 import { model, sheet } from './fixture.js';
 
 const t = (key) => key;
 const build = (m, src) => {
   const d = tables.figures({ model: m, d: derivedReader(m, src, t), src, t, params: {} });
-  return d && checkTableDescriptor(d);
+  return d && checkLinkable('attribute-capability', 'figures', d);
 };
 
 suite('attribute-capability: linkable table', () => {

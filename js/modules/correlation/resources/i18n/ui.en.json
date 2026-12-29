@@ -9,6 +9,17 @@
   "sectionStats": "Statistics & Diagnostics",
   "sectionMatrix": "Correlation Matrix",
   "sectionScatterMatrix": "Scatter Plots",
+  "sectionLag": "Cross-correlation (time lag)",
+  "lagAnalysis": "Check time lag",
+  "maxLag": "Largest lag (rows)",
+  "lagAxis": "Lag (rows)",
+  "lagValues": "Correlation per lag",
+  "lagStems": "Stems",
+  "lagLimitUpper": "Upper limit",
+  "lagLimitLower": "Lower limit",
+  "lagShift": "Strongest at lag {lag}: r = {r}. “{first}” runs ahead of “{second}” by {rows} row(s). To remove the lag, shift “{first}” down by {rows} with “Shift” in the Data Transformation module.",
+  "lagNone": "Strongest without a lag: r = {r}. Nothing needs to be shifted.",
+  "lagNothing": "No lag is beyond the limits; a relation with a time lag is not visible.",
   "collapseAll": "Collapse all",
   "expandAll": "Expand all",
   "selectColumns": "Select Columns",
@@ -76,5 +87,8 @@
   "errColumnMissing": "A chosen column no longer exists. Choose the columns again.",
   "invariants": {
     "uniqueColumnRefs": "Each column may be chosen only once."
-  }
+  },
+  "includeTotals": "Include the total row",
+  "totalsIncluded": "The total row of the linked table counts here like a measured value. Without it the results change.",
+  "totalsLeftOut": "The total row of the linked table is not included."
 }

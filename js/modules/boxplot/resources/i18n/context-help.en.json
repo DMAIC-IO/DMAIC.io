@@ -15,7 +15,7 @@
       }
     },
     "confLevel": {
-      "help": "The confidence level in percent, greater than 0 (for example 95). It determines the confidence intervals in the statistics table."
+      "help": "The confidence level in percent, greater than 0 and less than 100 (for example 95). It determines the confidence intervals in the statistics table; from 100 on there is no interval."
     },
     "showStats": {
       "help": "Show or hide the statistics per box below the chart."
@@ -31,6 +31,12 @@
     },
     "groups": {
       "help": "The boxes built from the data rows (name and values); a series with fewer than two values keeps its place but is not plotted."
+    },
+    "includeTotals": {
+      "help": "Whether total rows of a linked table are drawn and included in the figures. Off in new charts: a total is no measured value and distorts the picture. On in charts made before this setting existed, so that they stay the same, also after another column is chosen. Takes effect only if the chosen columns come from a linked table with a total row."
+    },
+    "totalRows": {
+      "help": "Number of total rows of linked tables in the chosen columns; 0 if there are none. They are missing in the chart and its figures while includeTotals is off."
     }
   }
 }

@@ -60,12 +60,17 @@
         {
           "type": "definition",
           "term": "One- and two-sample variance",
-          "content": "For normal data (Anderson-Darling) the module runs the χ² test (one {{term:varianz|variance}}) or the F-test (two variances); both are exact then. When Anderson-Darling rejects normality, the module switches to Bonett's method – as Minitab does. χ² and F react strongly to skewed or heavy-tailed data: the p-value and the confidence interval are no longer right. Bonett estimates the kurtosis from a trimmed mean and gives a confidence interval for σ² and σ, or for σ²₁/σ²₂, also one-sided. In extreme designs (very unequal sample sizes) the confidence set for σ²₁/σ²₂ can split into separate pieces; the module then shows no interval, as Minitab does, and the p-value remains valid. For two samples the Levene test (Brown-Forsythe) is shown as a cross-check; it is two-sided only. The power analysis on these routes assumes normality and is an approximation only."
+          "content": "For normal data (Anderson-Darling) the module runs the χ² test (one {{term:varianz|variance}}) or the F-test (two variances); both are exact then. When Anderson-Darling rejects normality, the module switches to Bonett's method – as Minitab does. χ² and F react strongly to skewed or heavy-tailed data: the p-value and the confidence interval are no longer right. Bonett estimates the kurtosis from a trimmed mean and gives a confidence interval for σ² and σ, or for σ²₁/σ²₂, also one-sided. In extreme designs (very unequal sample sizes) the confidence set for σ²₁/σ²₂ can split into separate pieces; the module then shows no interval, as Minitab does, and the p-value remains valid. For two samples the Levene test (Brown-Forsythe) is shown as a cross-check; it is two-sided only. The power analysis on these routes uses the approximation Minitab publishes for the Bonett test, with the kurtosis of the data. It is rough: in a simulation with 10 to 50 values it was typically off by up to 16 percentage points. It tends to be too high for very skewed data and too low for a single sample with heavy symmetric tails."
         },
         {
           "type": "definition",
           "term": "k-sample comparison (variances)",
-          "content": "For equality of variances across several groups, two tests are available: {{term:varianzhomogenitaet|Bartlett}} (parametric, very powerful under normality but sensitive to departures from it) and {{term:varianzhomogenitaet|Levene}} (Brown-Forsythe variant, robust to non-normality). The module picks automatically based on the normality assessment."
+          "content": "For equality of variances across several groups, two tests are available: {{term:varianzhomogenitaet|Bartlett}} (parametric, very powerful under normality but sensitive to departures from it) and {{term:varianzhomogenitaet|Levene}} (Brown-Forsythe variant, robust to non-normality). The module picks automatically based on the normality assessment. From three groups on it also shows the multiple comparisons by Banga & Fox next to Levene, as Minitab does: an overall p-value and a comparison interval for σ per group. If two intervals do not overlap, the spread of these groups differs. The two tests can disagree. Levene compares the mean distances from the median across all groups; Banga & Fox compares the variances pair by pair and follows the most striking pair. For symmetric data without heavy tails Banga & Fox is often slightly more powerful, for heavy tails Levene is. For small, very skewed samples Banga & Fox reports a difference too often (simulation with n = 10: 8 to 12 % instead of 5 %); rely on Levene then."
+        },
+        {
+          "type": "definition",
+          "term": "Total row of a linked table",
+          "content": "If the columns come from a linked table with a total row, a new analysis calculates without the total: it is no measured value. Analyses made before this setting existed go on including it, so that their results stay the same. A hint above the result says so, and “Include the total row” switches it. With older links the app recognises the total row only after it has read the source; if the source is gone, the total counts without a hint."
         }
       ]
     },
@@ -123,6 +128,74 @@
           "type": "definition",
           "term": "One-sided hypotheses",
           "content": "Besides equivalence (L < D < U) you can test \"D greater than L\" (non-inferiority, when larger is better) and \"D less than U\"; then only the respective limit counts. Equivalence is available for one sample (against a target), two samples (test minus reference) and paired data, not for k groups."
+        }
+      ]
+    },
+    "permutation": {
+      "title": "Permutation test",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "The t-test and ANOVA read the p-value off a theoretical distribution. The permutation test obtains it from the data themselves: if H₀ holds, it does not matter which value belongs to which group. So it exchanges the membership many times and counts how often the statistic is at least as extreme as in the data. It stands next to the main test as a robustness check and is off by default; the main test does not change."
+        },
+        {
+          "type": "definition",
+          "term": "Reading the result",
+          "content": "If both reach the same decision, it does not depend on the normal distribution. If they differ, take it as a warning: usually there are outliers, strong skewness or very few values. Do not pick the p-value you like better; check the data."
+        },
+        {
+          "type": "definition",
+          "term": "Exact or Monte Carlo",
+          "content": "Up to 20,000 possible permutations the module computes all of them and the result is exact. Above that it draws B random ones. The seed makes the run repeatable."
+        },
+        {
+          "type": "definition",
+          "term": "Unequal variances",
+          "content": "Without “Assume equal variances” the test permutes Welch's statistic. The plain difference in means would not keep α with unequal variances and unequal group sizes ({{ref:janssen-1997|Janssen 1997}}, {{ref:chung-romano-2013|Chung & Romano 2013}})."
+        },
+        {
+          "type": "definition",
+          "term": "One sample and pairs",
+          "content": "Here the signs of the deviations from the target are exchanged. This assumes that under H₀ the values spread symmetrically around the target. For clearly skewed data this test does not help either."
+        },
+        {
+          "type": "definition",
+          "term": "Very few values",
+          "content": "With 3 against 3 values there are only 20 permutations and the two-sided p-value cannot fall below 0.1. The module points this out. Intervals, other statistics and the distribution of the statistic are available in the “Resampling” module."
+        }
+      ]
+    },
+    "bayes": {
+      "title": "Bayes view",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "The p-value does not say how probable a difference is. The Bayes view answers exactly that question: it combines a prior with the data into the posterior distribution and reads off the probability that μ₁ lies above μ₂, or μ above the target. It is available for one sample, two samples and pairs; it is off at first and does not change the main test."
+        },
+        {
+          "type": "definition",
+          "term": "Reading the result",
+          "content": "P(μ₁ > μ₂) = 0.97 means: given model and prior, μ₁ lies above μ₂ with a probability of 97%. The difference lies in the 95% credible interval with a probability of 95%. Whether it is large enough to act on is told by the interval, not by the probability."
+        },
+        {
+          "type": "definition",
+          "term": "Assumption: known spread",
+          "content": "The model (normal-normal) treats the spread as known and uses that of the sample. Its own uncertainty is missing, so with few values the interval is too narrow. The note below the figures says by how much. If the spread of the process is known from long experience, enter it as “Known spread σ”; this shortcoming then disappears."
+        },
+        {
+          "type": "definition",
+          "term": "Assumption: normal distribution of the mean",
+          "content": "It holds exactly for normally distributed values, otherwise approximately, and the better the more values there are. If the main test chooses a rank test because of small, skewed samples, read the Bayes view with caution as well."
+        },
+        {
+          "type": "definition",
+          "term": "The three priors",
+          "content": "All are centred on “no difference” and differ in width: sceptical 0.5 times, weakly informative 1 time, wide 10 times the spread of the values. Because the width comes from the same data, it fits any unit; with an entered σ it follows that. Values of your own are not provided, and the table always shows all three: no result can be made to look better through the prior."
+        },
+        {
+          "type": "definition",
+          "term": "When the priors disagree",
+          "content": "Then the data are not sufficient yet. Collect more values instead of choosing the prior that fits."
         }
       ]
     },

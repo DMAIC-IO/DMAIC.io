@@ -284,6 +284,7 @@ export function regressionHandoverStack({ plannerId, phase, experiment, response
         colRefs: columnTags.factors.map(at),
         yRef: at(columnId),
         ...(columnTags.wholePlot ? { wholePlotRef: at(columnTags.wholePlot) } : {}),
+        ...(columnTags.block ? { blockRef: at(columnTags.block) } : {}),
         designTerms: [...experiment.plannedTerms.terms],
         source: { experimentId: plannerId, sourceColumn: columnId, transform: 'identity' },
       }],

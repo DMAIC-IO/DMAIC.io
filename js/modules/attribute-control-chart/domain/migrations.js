@@ -32,3 +32,23 @@ export function from10(json) {
 export function from11(json) {
   return json;
 }
+
+/**
+ * '1.2→1.3': stages and the historical values per chart type start empty; the
+ * chart computes as before.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export function from12(json) {
+  return { ...json, stagesText: '', historicalP: null, historicalC: null, historicalU: null };
+}
+
+/**
+ * '1.3→1.4': the stage column and the label column start empty; the typed
+ * boundaries apply as before.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export function from13(json) {
+  return { ...json, stageRef: null, labelRef: null };
+}

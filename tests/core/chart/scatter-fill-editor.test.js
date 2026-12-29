@@ -147,6 +147,28 @@ suite('Scatter type — filled areas in the editor', () => {
     });
   });
 
+  test('a pattern is chosen and taken away again', () => {
+    withEditor({ fills: [fill()] }, (m) => {
+      assertEqual(m.ctl('fillPattern').value, '');
+      assertEqual(m.ctl('fillPatternBelow'), null);
+      m.change('fillPattern', 'x');
+      assertEqual(m.fills()[0].pattern, 'x');
+      assertEqual(m.chart._svg.querySelectorAll('.chart-fill-pattern').length, 1);
+      m.change('fillPattern', '');
+      assertDeepEqual(m.fills()[0], fill(), 'no key without a pattern');
+    });
+  });
+
+  test('above/below offers one pattern per part', () => {
+    withEditor({ fills: [fill({ zone: 'split', colorBelow: 'rgba(4,5,6,0.25)' })] }, (m) => {
+      m.change('fillPatternBelow', '.');
+      m.change('fillPattern', '/');
+      assertEqual(m.fills()[0].patternBelow, '.');
+      assertEqual(m.fills()[0].pattern, '/');
+      assertEqual(m.ctl('fillPatternBelow').value, '.');
+    });
+  });
+
   test('a row says why its area is not drawn', () => {
     const textOf = (f, extra = {}) => withEditor({ fills: [fill(f)], ...extra }, problem);
     assertEqual(textOf({}), null);

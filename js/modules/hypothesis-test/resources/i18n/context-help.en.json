@@ -51,6 +51,42 @@
     },
     "result": {
       "help": "The result of the analysis as numbers: route, normality findings, main test (statistic, degrees of freedom, p, interval, decision), power, pairwise comparisons and residuals; `{ status: 'insufficient', reason }` while the inputs are not sufficient."
+    },
+    "permutationCheck": {
+      "help": "Switches on the permutation test next to the main test, off by default. Only effective for means; the main test does not change. For one sample and for pairs the signs of the deviations are exchanged (assumption: symmetric spread around the target), for groups the membership of the values."
+    },
+    "permutationB": {
+      "help": "Number of random permutations when not all are enumerated: a whole number from 1000 to 100000, 10000 by default. Up to 20000 possible permutations the test enumerates all of them; B then has no effect."
+    },
+    "permutationSeed": {
+      "help": "Seed of the random generator, a whole number from 0 to 2147483647, 42 by default. The same data with the same seed give the same p-value. No effect with exact enumeration."
+    },
+    "permutationResult": {
+      "help": "The stored summary of the last run, otherwise empty. Only the run permute writes it; permutation says whether it fits the current inputs."
+    },
+    "permutation": {
+      "help": "The permutation test next to the main test: state, p-value, number of permutations and whether it reaches the same decision."
+    },
+    "bayesView": {
+      "help": "Switches on the Bayes view next to the main test, off by default. Only effective for means with one sample, two samples or pairs; the main test does not change."
+    },
+    "bayesPrior": {
+      "help": "The prior for the effect, a normal distribution around “no difference”. Its spread is a multiple of the spread of the values: “sceptical” 0.5, “weak” 1 (default), “wide” 10. The table always shows all three."
+    },
+    "bayesSigma": {
+      "help": "The known spread σ of the process in the unit of the measurements, greater than 0; empty means the spread of the sample. With two samples it holds for both, with pairs it is the spread of the differences."
+    },
+    "bayesChart": {
+      "help": "Adjustments of the chart of the posterior distribution."
+    },
+    "bayes": {
+      "help": "The Bayes view of the mean tests: posterior, credible interval and probabilities, also per prior."
+    },
+    "includeTotals": {
+      "help": "Whether total rows of a linked table are included. Off in new analyses: a total is no measured value and distorts the result. On in analyses made before this setting existed, so that their results stay the same, also after another column is chosen. Takes effect only if the chosen columns come from a linked table with a total row."
+    },
+    "totalRows": {
+      "help": "Number of total rows of linked tables in the chosen columns; 0 if there are none. They are missing in the calculation while includeTotals is off."
     }
   },
   "actions": {
@@ -73,6 +109,25 @@
         "testType": "'one', 'two', 'paired' or 'k'. Any other value is an error.",
         "command": "The command as one object with testType."
       }
+    },
+    "rollPermutationSeed": {
+      "help": "Rolls a new seed for the permutation test and returns it. An existing result then counts as outdated.",
+      "params": {
+        "command": "An empty object; the command takes no inputs."
+      }
+    },
+    "permute": {
+      "params": {
+        "command": "An empty object; the task takes no inputs."
+      }
+    }
+  },
+  "asyncTasks": {
+    "permute": {
+      "help": "Runs the permutation test and returns after the last permutation; permutation then holds the result. It does not start while a run is in progress, while permutationCheck is off, when the category is not 'mean' or while the main test has no result.",
+      "cancel": {
+        "help": "Aborts the permutation test in progress; the previous result stays. Without a run nothing happens."
+      }
     }
   },
   "types": {
@@ -90,7 +145,7 @@
       "main": "Result of the main procedure: statistic, degrees of freedom, p-value, interval and decision.",
       "anova": "Only for k samples: ANOVA table, model fit and group statistics.",
       "numeric": "Numeric output of the test: statistic, degrees of freedom, p-value, interval, decision, power and notes.",
-      "secondary": "Cross-check with the rank test when the parametric procedure stays although samples are not normal; otherwise empty.",
+      "secondary": "Comparison test next to the main procedure, otherwise empty: the rank test when the parametric procedure stays although samples are not normal; Levene next to Bonett for two variances; the multiple comparisons by Banga & Fox next to Levene for three or more variances.",
       "power": "Power, size of the effect and required sample size; empty when not computed. The power follows the sign of the effect in the data. requiredN is empty when the effect does not lie in the chosen test direction: no sample size is enough then.",
       "pairwise": "Pairwise comparisons after the overall test (k samples only) with procedure, comparisons and grouping letters.",
       "residualPlot": "Residuals and fitted values for the residual plots; empty when there are none.",
@@ -123,7 +178,7 @@
       "ci": "Confidence interval [lower, upper]; empty without an interval.",
       "decision": "Decision against α: “reject” or “keep”.",
       "power": "Power as a proportion; not for k samples.",
-      "powerApprox": "True when the power is a normal approximation (Bonett).",
+      "powerApprox": "True when the power is the approximation for the Bonett test (variances of non-normal data).",
       "notes": "Notes on the interval as codes with numbers."
     },
     "SampleStats": {
@@ -162,10 +217,11 @@
       "mean": "Mean x̄ of the group with four decimals. Column “x̄”.",
       "variance": "Sample variance s² of the group with four decimals. Column “s²”.",
       "ci": "Confidence interval of the group mean with lower and upper bound, level 1 − α; only on the Fisher and Welch routes, otherwise the column is absent.",
-      "letters": "The grouping letters (Compact Letter Display) from the pairwise comparisons: groups sharing a letter do not differ significantly, groups without a shared letter differ."
+      "letters": "The grouping letters (Compact Letter Display) from the pairwise comparisons: groups sharing a letter do not differ significantly, groups without a shared letter differ.",
+      "sdInterval": "Comparison interval for the standard deviation by Banga & Fox, only for variances with at least three groups that are not normal. If the intervals of two groups do not overlap, their spread differs significantly. Not a confidence interval for σ; “–” when the group is too small or the group sizes are too different. Column “Comparison interval σ”."
     },
     "PairwiseCell": {
-      "text": "The Bonferroni-corrected p-value of the pair: p · m, at most 1, with m = k(k − 1)/2 pairs. From α upwards the pair counts as not significantly different, below as significant. “—” in empty cells."
+      "text": "The p-value of the pair, corrected for the number of pairs. The line above names the method: Tukey or Games-Howell for means, Banga & Fox for variances of non-normal groups, otherwise Bonferroni (p · m, at most 1, with m = k(k − 1)/2 pairs). From α upwards the pair counts as not significantly different, below as significant. “—” in empty cells."
     },
     "PowerInfo": {
       "requiredLine": "The line “Required n”, “per group” for two samples (equally sized groups): the smallest n between 4 and 5000 at which the power reaches the goal. If the goal is not reached by 5000, it reads “> 5,000” (German “> 5.000”). If the effect in the data does not lie in the chosen test direction, the line says that no sample size is enough instead of giving a number. The number is followed by “Achieved” or “Not achieved” for the current power."
@@ -178,6 +234,51 @@
       "metrics": "Measures of the equivalence test: method, difference D, standard error, degrees of freedom, confidence interval at level 1 − 2α and Minitab's interval, the two one-sided tests t_L/p_L and t_U/p_U, the p-value (the larger of the two), the bounds and α.",
       "chart": "The confidence interval of the difference with the estimate D as a tick, behind it the band of the equivalence bounds and a line at 0. If the interval lies entirely within the band, equivalence is shown.",
       "notes": "Notice that the result is only approximate: normality is rejected and a sample has fewer than 20 values."
+    },
+    "PermutationCheck": {
+      "status": "State: “off” (switched off or not means), “none” (not computed yet), “stale” (inputs changed since the run) or “ok”.",
+      "pValue": "p-value of the permutation test: the share of permutations whose statistic is at least as extreme as that of the data. For random permutations (1 + hits) / (B + 1).",
+      "exact": "True when all possible permutations were enumerated (up to 20000), otherwise B random ones were drawn.",
+      "permutations": "Number of permutations computed: “exact” when all possible ones were enumerated, “Monte Carlo” for random ones.",
+      "smallestP": "The smallest p-value the enumeration can give for these data; empty for random permutations. When it is not below α, the test can never reject H₀.",
+      "studentized": "The statistic recomputed for every permutation. True means divided by the standard error as Welch does: the test then approximately keeps α even with unequal variances. With “Assume equal variances” it is the difference in means or Fisher's F.",
+      "decision": "Decision against α: “reject” or “keep”; empty while there is no valid result.",
+      "agrees": "True when the permutation test reaches the same decision as the main test; empty without a valid result."
+    },
+    "PermutationSummary": {
+      "inputsHash": "Fingerprint of the inputs of the run, eight hexadecimal characters; if it differs from the current one, the result counts as outdated.",
+      "pValue": "p-value of the permutation test: the share of permutations whose statistic is at least as extreme as that of the data. For random permutations (1 + hits) / (B + 1).",
+      "exact": "True when all possible permutations were enumerated (up to 20000), otherwise B random ones were drawn.",
+      "permutations": "Number of permutations computed: “exact” when all possible ones were enumerated, “Monte Carlo” for random ones.",
+      "smallestP": "The smallest p-value the enumeration can give for these data; empty for random permutations. When it is not below α, the test can never reject H₀.",
+      "studentized": "The statistic recomputed for every permutation. True means divided by the standard error as Welch does: the test then approximately keeps α even with unequal variances. With “Assume equal variances” it is the difference in means or Fisher's F."
+    },
+    "BayesResult": {
+      "status": "State: “off” (switched off), “unavailable” (not offered for this type of test), “insufficient” (the main test has no result yet) or “ok”.",
+      "prior": "The chosen prior.",
+      "reference": "The reference value: μ₀ for one sample, μ_d₀ for pairs, 0 for two samples.",
+      "estimate": "The estimate from the data alone: mean, mean difference or difference in means.",
+      "standardError": "Standard error of the estimate; the model treats it as known.",
+      "level": "Probability of the credible interval, 1 − α.",
+      "mean": "Mean of the posterior distribution. It lies between the estimate from the data and the reference; the more data, the closer to the estimate.",
+      "sd": "Standard deviation of the posterior distribution.",
+      "lower": "Credible interval: given model and prior, the parameter lies in it with the stated probability. It is always two-sided, whatever the direction of the test.",
+      "upper": "Upper limit of the credible interval.",
+      "pGreater": "Probability that the parameter lies above the reference, so with two samples μ₁ above μ₂. Unlike the p-value this is a statement about the parameter, given model and prior.",
+      "pLess": "Probability that the parameter lies below the reference; both probabilities add up to 1.",
+      "priorSd": "Standard deviation τ of the chosen prior.",
+      "tWidening": "By what share the t interval of the same data would be wider, for example 0.15 for 15%; empty with an entered spread σ.",
+      "priorsAgree": "True when all priors lead to the same picture: the probabilities differ by less than 5 percentage points and the reference lies in all intervals or in none.",
+      "sensitivity": "The result under each prior."
+    },
+    "BayesRow": {
+      "prior": "The prior of the row; the chosen one is bold.",
+      "priorSd": "Standard deviation τ of the prior in the unit of the measurements: 0.5, 1 or 10 times the spread.",
+      "mean": "Mean of the posterior distribution under this prior.",
+      "lower": "Credible interval under this prior.",
+      "upper": "Upper limit of the credible interval.",
+      "pGreater": "Probability of lying above the reference under this prior.",
+      "pLess": "Probability of lying below the reference under this prior."
     }
   }
 }

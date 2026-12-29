@@ -2,7 +2,7 @@
    Loop-Bänder darunter und das Auswahlformular der SIPOC-Übernahme.
    BEM: .pmap__ prefix */
 
-/* ── Modulfarben (hell und dunkel gleich). Auch am Formular: es wird in den
+/* ── Modulfarben (hell und dunkel gleich, außer Material und Arbeitsanweisung). Auch am Formular: es wird in den
    Dialog außerhalb des Modulbehälters ausgeliehen. Der Bildexport liest sie
    über `cssVars` (io/scene.js, SCENE_VARS) unaufgelöst: darum nur Hex- und
    rgb()-Werte oder Verweise auf solche, kein color-mix(). ── */
@@ -24,6 +24,10 @@
   --pmap-param-bg: rgb(0 122 255 / 12%);
   --pmap-noise: #af52de;
   --pmap-noise-bg: rgb(175 82 222 / 12%);
+  --pmap-material: #00897b;
+  --pmap-material-bg: rgb(0 137 123 / 12%);
+  --pmap-sop: #c2185b;
+  --pmap-sop-bg: rgb(194 24 91 / 12%);
   --pmap-loop: #e67e22;
   --pmap-loop-bg: rgb(230 126 34 / 8%);
   --pmap-loop-border: rgb(230 126 34 / 30%);
@@ -47,6 +51,10 @@
   --pmap-param-bg: rgb(0 122 255 / 12%);
   --pmap-noise: #af52de;
   --pmap-noise-bg: rgb(175 82 222 / 12%);
+  --pmap-material: #26a69a;
+  --pmap-material-bg: rgb(38 166 154 / 16%);
+  --pmap-sop: #f06292;
+  --pmap-sop-bg: rgb(240 98 146 / 16%);
   --pmap-loop: #e67e22;
   --pmap-loop-bg: rgb(230 126 34 / 8%);
   --pmap-loop-border: rgb(230 126 34 / 30%);
@@ -248,7 +256,7 @@
   box-shadow: 0 0 0 2px var(--color-accent);
 }
 
-/* ===== Input Type Badge (x = param, n = noise) ===== */
+/* ===== Input Type Badge (x = param, n = noise, M = material, i = sop) ===== */
 .pmap__input-type {
   font-family: var(--font-family-mono);
   font-size: 10px;
@@ -298,6 +306,24 @@
 }
 
 .pmap__input-type--noise:hover {
+  opacity: 0.8;
+}
+
+.pmap__input-type--material {
+  background: var(--pmap-material-bg);
+  color: var(--pmap-material);
+}
+
+.pmap__input-type--material:hover {
+  opacity: 0.8;
+}
+
+.pmap__input-type--sop {
+  background: var(--pmap-sop-bg);
+  color: var(--pmap-sop);
+}
+
+.pmap__input-type--sop:hover {
   opacity: 0.8;
 }
 

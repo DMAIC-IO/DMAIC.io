@@ -17,6 +17,7 @@
  "test_cases": [
   {
    "id": "poisson_3.5_4",
+   "evidence": { "kind": "scipy", "source": "scipy.stats poisson.pmf, binom.pmf, gamma.cdf; scipy 1.18.0: result", "retrieved_at": "2026-12-23" },
    "tier": "stress",
    "inputs": {
     "function": "poissonPMF",
@@ -29,6 +30,7 @@
   },
   {
    "id": "poisson_3.5_9",
+   "evidence": { "kind": "scipy", "source": "scipy.stats poisson.pmf, binom.pmf, gamma.cdf; scipy 1.18.0: result", "retrieved_at": "2026-12-23" },
    "tier": "stress",
    "inputs": {
     "function": "poissonPMF",
@@ -41,6 +43,7 @@
   },
   {
    "id": "poisson_3.5_18",
+   "evidence": { "kind": "scipy", "source": "scipy.stats poisson.pmf, binom.pmf, gamma.cdf; scipy 1.18.0: result", "retrieved_at": "2026-12-23" },
    "tier": "stress",
    "inputs": {
     "function": "poissonPMF",

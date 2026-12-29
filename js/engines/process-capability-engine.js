@@ -176,6 +176,16 @@ export function validate(params, values) {
 }
 
 /**
+ * Verdict on a capability index: capable from 1.33, conditionally from 1.
+ * @param {number} index
+ * @returns {'pass'|'warn'|'fail'}
+ */
+export function capabilityVerdict(index) {
+  if (index >= 1.33) return 'pass';
+  return index >= 1 ? 'warn' : 'fail';
+}
+
+/**
  * Run the full process capability analysis.
  * @param {object} params
  * @param {number|null} params.lsl - Lower spec limit (null = one-sided)
@@ -313,8 +323,8 @@ export function analyze(params, values) {
   const sigmaLevelShifted = zBenchOverall + 1.5;
 
   // ─── Status evaluation ───────────────────────
-  const cpkStatus = Cpk >= 1.33 ? 'pass' : Cpk >= 1.0 ? 'warn' : 'fail';
-  const cpStatus = Cp != null ? (Cp >= 1.33 ? 'pass' : Cp >= 1.0 ? 'warn' : 'fail') : null;
+  const cpkStatus = capabilityVerdict(Cpk);
+  const cpStatus = Cp != null ? capabilityVerdict(Cp) : null;
   const overall = cpkStatus;
 
   // ─── Confidence intervals ────────────────────

@@ -135,6 +135,43 @@ suite('msa-typ4-engine — aiagKpis', () => {
   });
 });
 
+// Published study: 5 parts x 12 readings, data and result of r6qualitytools::gageLin (help page example).
+// Minitab prints %Linearity 13.2 in its example of a gage linearity and bias study.
+const PUBLISHED = {
+  2: [2.7, 2.5, 2.4, 2.5, 2.7, 2.3, 2.5, 2.5, 2.4, 2.4, 2.6, 2.4],
+  4: [5.1, 3.9, 4.2, 5, 3.8, 3.9, 3.9, 3.9, 3.9, 4, 4.1, 3.8],
+  6: [5.8, 5.7, 5.9, 5.9, 6, 6.1, 6, 6.1, 6.4, 6.3, 6, 6.1],
+  8: [7.6, 7.7, 7.8, 7.7, 7.8, 7.8, 7.8, 7.7, 7.8, 7.5, 7.6, 7.7],
+  10: [9.1, 9.3, 9.5, 9.3, 9.4, 9.5, 9.5, 9.5, 9.6, 9.2, 9.3, 9.4],
+};
+
+suite('msa-typ4-engine — %Linearität = 100 · |Steigung| wie in Minitab', () => {
+  const reference = Object.entries(PUBLISHED).flatMap(([x, ys]) => ys.map(() => Number(x)));
+  const measured = Object.values(PUBLISHED).flat();
+  const run = (params) => analyze(reference, measured, { alpha: 0.05, norm: 'AIAG', ...params });
+
+  test('veröffentlichtes Beispiel: 13,2 %', () => {
+    assertClose(run({ pvMode: 'sixSigma', sigmaP: 16.5368 / 6 }).kpi.aiag.percentLinearity, 13.1667, 1e-4);
+  });
+
+  test('unabhängig von Bezugsgröße und Messbereich', () => {
+    const a = run({ pvMode: 'tolerance', LSL: 0, USL: 12 }).kpi.aiag;
+    const b = run({ pvMode: 'tolerance', LSL: 0, USL: 120 }).kpi.aiag;
+    assertClose(a.percentLinearity, b.percentLinearity, 1e-12);
+    assertClose(a.maxPercentBias, 10 * b.maxPercentBias, 1e-9);
+  });
+
+  test('ohne gültige Bezugsgröße: %Linearität steht, %Bias nicht; analyze lehnt weiter ab', () => {
+    const per = perReferenceStats(reference, measured, 0.05);
+    const reg = regressBiasVsReference(reference, measured, 0.05);
+    const kpi = aiagKpis(per, reg, { pvMode: 'tolerance', LSL: 0, USL: 0 });
+    assertClose(kpi.percentLinearity, 13.1667, 1e-4);
+    assert(kpi.maxPercentBias === Infinity);
+    assert(kpi.verdict.color === 'red');
+    assert(run({ pvMode: 'sixSigma', sigmaP: 0 }).errorKey === 'modules.msa-typ4.errInvalidPv');
+  });
+});
+
 suite('msa-typ4-engine — vda5Kpis', () => {
   test('linear-drift → Q_MS_BI matched Fixture', () => {
     const c = fixtures.test_cases.find(x => x.id === 'linear-drift');

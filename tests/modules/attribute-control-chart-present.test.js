@@ -66,4 +66,42 @@ suite('attribute-control-chart: Anzeige', () => {
     assertEqual(controlChartOf({ ...unstable }, { ...model, baselineCount: 4 }, t).baselineEnd, 4);
     assertEqual(controlChartOf(null, model, t), null);
   });
+
+  test('stages: key figures of the last stage, hint, boundaries without baseline and zones', () => {
+    const m = { ...model, stagesText: '4', baselineCount: 2 };
+    const a = analyzeState(m, () => [8, 12, 10, 10, 3, 5, 4, 4]);
+    const k = kpisOf(a, 'en');
+    assertEqual(k.cl, '4.0000');
+    assertEqual(k.uclMean, '10.000');
+    assertEqual(k.stage, 2);
+    assertEqual(k.fixed, false);
+    const c = controlChartOf(a, m, t);
+    assertDeepEqual(c.stageBoundaries, [4]);
+    assertEqual(c.baselineEnd, null);
+    assertEqual(c.showZones, false);
+    assertEqual(c.cl.length, 8);
+    checkValue(controlChart.props.config, 'controlChart', c);
+  });
+
+  test('historical value: marked as given, no baseline line, zones stay', () => {
+    const m = { ...model, historicalC: 3, baselineCount: 4 };
+    const a = analyzeState(m, () => [3, 4, 2, 5, 3, 4]);
+    assertEqual(kpisOf(a, 'en').fixed, true);
+    assertEqual(kpisOf(a, 'en').stage, 0);
+    const c = controlChartOf(a, m, t);
+    assertEqual(c.baselineEnd, null);
+    assertEqual(c.showZones, true);
+    assertDeepEqual([c.stageBoundaries, c.stageNames, c.labels], [[], [], []], 'always named: chart.update merges');
+  });
+
+  test('stage names and axis labels reach the chart, the key figures name the last stage', () => {
+    const m = { ...model, stageRef: { ...D, columnId: 's' } };
+    const cols = { d: [8, 12, 3, 5], s: ['2026-01-05', '2026-01-05', '2026-02-01', '2026-02-01'] };
+    const a = analyzeState(m, (ref) => cols[ref.columnId]);
+    assertEqual(kpisOf(a, 'de').stageName, '01.02.2026');
+    const c = controlChartOf(a, m, t, 'de', { name: 'Day', labels: ['a', 'b', 'c', 'd'] });
+    assertDeepEqual([c.stageBoundaries, c.stageNames], [[2], ['05.01.2026', '01.02.2026']]);
+    assertDeepEqual([c.xLabel, c.labels], ['Day', ['a', 'b', 'c', 'd']]);
+    checkValue(controlChart.props.config, 'controlChart', c);
+  });
 });

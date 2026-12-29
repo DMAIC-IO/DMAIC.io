@@ -14,6 +14,10 @@
  * built, the export is marked and the recipient is marked as sent with the
  * version it settled on.
  *
+ * `buildAllRecipientFiles` builds the files of all recipients at once, with
+ * numbered names where two would be the same; the interface packs them into
+ * one ZIP.
+ *
  * The hand-overs `toWorksheet`, `takeToVocTree` and `handOverToKano` send
  * one stack each through `instances.interact`: all or nothing. Kano is read
  * with a stack of its own, which leaves the view alone. A write stack may
@@ -27,6 +31,7 @@
 import { userError } from '../../../core/user-error.js';
 import { rejectedText } from '../../../core/async-task.js';
 import { downloadBlob } from '../../../core/export-utils.js';
+import { uniqueFileNames } from '../../../core/zip-write.js';
 import { buildSurveyHtml, surveyFileName, runnerStringsOf } from '../io/questionnaire.js';
 import { documentOrder } from '../domain/conditions.js';
 import { loadTexts } from './texts.js';
@@ -56,6 +61,32 @@ export async function buildFile(survey, recipient, failed) {
       fileName: surveyFileName(survey, strings, recipient),
       mimeType: HTML_TYPE,
       content: buildSurveyHtml(survey, strings, { recipientId: recipient ? recipient.id : null }),
+    };
+  } catch (err) {
+    throw userError(failed, { cause: err });
+  }
+}
+
+/**
+ * The files of all recipients, and the name of the archive that holds them.
+ * @param {any} survey plain copy, `version` already settled
+ * @param {any[]} recipients plain copies
+ * @param {string} failed the error text if the build fails
+ * @returns {Promise<{ fileName: string, files: Array<{ recipientId: string, fileName: string, mimeType: string, content: string }> }>}
+ * @throws {Error} with `failed` as message and the cause attached
+ */
+export async function buildAllFiles(survey, recipients, failed) {
+  try {
+    const strings = runnerStringsOf(await loadTexts(survey.lang));
+    const names = uniqueFileNames(recipients.map((r) => surveyFileName(survey, strings, r)));
+    return {
+      fileName: surveyFileName(survey, strings, null).replace(/\.html$/, '.zip'),
+      files: recipients.map((r, i) => ({
+        recipientId: r.id,
+        fileName: names[i],
+        mimeType: HTML_TYPE,
+        content: buildSurveyHtml(survey, strings, { recipientId: r.id }),
+      })),
     };
   } catch (err) {
     throw userError(failed, { cause: err });
@@ -106,17 +137,36 @@ export function failure(message, where, cause, { signal, notify, warned = false 
  * Sends a stack; a stack that is not written ends the run.
  * @param {any} services @param {any[]} stack @param {string} where @param {string} failed
  * @param {AbortSignal} signal
+ * @param {string} [notSaved] error text if the stack ran and only saving the project failed
  * @returns {Promise<any>} the answer of a written stack
  */
-export async function send(services, stack, where, failed, signal) {
+export async function send(services, stack, where, failed, signal, notSaved = failed) {
   let res;
   try {
     res = await services.instances.interact(stack);
   } catch (err) {
     throw failure(failed, where, err, { signal, notify: services.notify });
   }
-  if (res?.ok !== true) throw failure(failed, where, res, { signal, notify: services.notify });
+  if (res?.ok !== true) throw failure(res?.error === 'flush_failed' ? notSaved : failed, where, res, { signal, notify: services.notify });
   return res;
+}
+
+/**
+ * The VoC trees of the project with their voices, read in one stack.
+ * @param {any} services @param {string} where name of the run @param {string} failed error text @param {AbortSignal} signal
+ * @returns {Promise<Array<{ instanceId: string, vocs: any[] }>>}
+ * @throws {Error} if a tree cannot be read
+ */
+export async function readTrees(services, where, failed, signal) {
+  const ids = services.instances.list({ modules: ['voc-ctx-tree'] }).map((/** @type {any} */ i) => i.instanceId);
+  if (ids.length === 0) return [];
+  const read = await send(services, ids.map((/** @type {string} */ instance) => (
+    { op: 'instance.call', module: 'voc-ctx-tree', instance, method: 'read', args: [{ fields: ['vocs'] }] })), where, failed, signal);
+  return ids.map((/** @type {string} */ instanceId, /** @type {number} */ i) => {
+    const vocs = read.results?.[i]?.result?.value?.vocs;
+    if (!Array.isArray(vocs)) throw failure(failed, where, new Error('the tree read gave no vocs'), { signal, notify: services.notify });
+    return { instanceId, vocs };
+  });
 }
 
 /**

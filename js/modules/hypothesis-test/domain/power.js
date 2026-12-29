@@ -4,6 +4,7 @@
  */
 import {
   powerChiSquare, powerFTest, powerOneSampleT, powerTwoSampleT, findRequiredN, isAgainstDirection,
+  powerBonett, bonettPooledKurtosis,
 } from '../../../engines/hypothesis-test-engine.js';
 import { descriptiveStats } from '../../../engines/normality-test-engine.js';
 
@@ -19,11 +20,12 @@ import { descriptiveStats } from '../../../engines/normality-test-engine.js';
  * @param {number[]} p.d1 erste Stichprobe
  * @param {number[]|null} p.d2 zweite Stichprobe (nur Zwei-Stichproben)
  * @param {number|null} p.target Sollwert bzw. Sollvarianz
+ * @param {boolean} [p.bonett] variances: power of Bonett's test instead of χ² / F
  * @returns {{ power: number, effect: number, effectKind: 'varianceRatio'|'cohenD'|'cohenDz', requiredN: number|null, capExceeded: boolean }}
  *   `capExceeded`: goal not reached even at the largest n searched, `requiredN` is that n;
  *   `requiredN` is null if the data contradict the direction, so that no n reaches the goal
  */
-export function computePower({ category, testType, direction, powerGoal, alpha, d1, d2, target }) {
+export function computePower({ category, testType, direction, powerGoal, alpha, d1, d2, target, bonett = false }) {
   const dir = direction;
   const n1 = d1.length;
   const goal = powerGoal;
@@ -49,6 +51,12 @@ export function computePower({ category, testType, direction, powerGoal, alpha, 
       power = powerFTest(n1, d2.length, effect, alpha, dir);
       effectKind = 'varianceRatio';
       powerAt = n => powerFTest(n, n, effect, alpha, dir);
+    }
+    if (bonett) {
+      const kurtosis = bonettPooledKurtosis(testType === 'one' ? [d1] : [d1, d2]);
+      const at = sizes => powerBonett(sizes, effect, kurtosis, alpha, dir);
+      power = at(testType === 'one' ? [n1] : [n1, d2.length]);
+      powerAt = n => at(testType === 'one' ? [n] : [n, n]);
     }
     signed = effect - 1;
   } else {

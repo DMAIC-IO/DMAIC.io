@@ -24,6 +24,7 @@
   "test_cases": [
     {
       "id": "tp_book_kw35_38_pooled",
+      "evidence": { "kind": "scipy", "source": "statsmodels proportions_ztest / test_proportions_2indep(method=\"wald\"), scipy.stats.fisher_exact; statsmodels 0.14.6: z, pValue, pFisher", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "KW35 vs KW38, pooled z as in the book",
       "reference": "Melzer 2019, §13.4 (z 0.5665, p 0.5710, Fisher 0.5912)",
@@ -50,6 +51,7 @@
     },
     {
       "id": "tp_standard_kw35_38_separate",
+      "evidence": { "kind": "scipy", "source": "statsmodels proportions_ztest / test_proportions_2indep(method=\"wald\"), scipy.stats.fisher_exact; statsmodels 0.14.6: z, pValue, pFisher", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Same data, separate estimates (Minitab default)",
       "reference": "statsmodels / SciPy",
@@ -76,6 +78,7 @@
     },
     {
       "id": "tp_book_dirt_pooled",
+      "evidence": { "kind": "scipy", "source": "statsmodels proportions_ztest / test_proportions_2indep(method=\"wald\"), scipy.stats.fisher_exact; statsmodels 0.14.6: z, pValue, pFisher", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "16/500 vs 10/500",
       "reference": "Melzer 2019, §3.5.1 (p 0.2331, Fisher 0.3205)",

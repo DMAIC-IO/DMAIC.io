@@ -22,6 +22,7 @@ import scatterChart from '../../../widgets/scatter-chart/schema.js';
 import { from0 } from './migrations.js';
 import { diff, applyDiff } from './link.js';
 import { evaluation } from './evaluate.js';
+import { checkImport, numberedName } from './import/check.js';
 
 /** @typedef {import('./evaluate.js').KanoEvaluation} KanoEvaluation */
 
@@ -258,6 +259,59 @@ export class State extends defineModel({
         const byItem = this.answers[respondentId];
         if (!byItem[itemId]) byItem[itemId] = { f: null, d: null, w: null };
         byItem[itemId][field] = value;
+      },
+    }),
+    importAnswers: command({
+      params: {
+        items: list(object({
+          id: text({ optional: true }),
+          label: text({ optional: true, trim: true, nonEmpty: true }),
+        }), { minCount: 1 }),
+        respondents: list(object({
+          name: text({ trim: true, nonEmpty: true }),
+          answers: list(object({
+            f: number({ nullable: true, integer: true, min: 1, max: 5 }),
+            d: number({ nullable: true, integer: true, min: 1, max: 5 }),
+            w: number({ nullable: true, integer: true, min: 1, max: 9, optional: true }),
+          })),
+        }), { minCount: 1 }),
+        existing: oneOf(['skip', 'replace', 'add']),
+      },
+      returns: object({ itemsAdded: number(), added: number(), replaced: number(), skipped: number() }),
+      run({ items, respondents, existing }) {
+        // Vor dem Schreiben prüfen: die Antworten stehen in keiner Invariante.
+        checkImport(this, items, respondents);
+        const before = this.items.length;
+        const ids = items.map(({ id, label }) => {
+          if (id !== undefined) return id;
+          const item = { id: newId(this.items), nodeId: null, label: label ?? '', path: '', missing: false };
+          this.items.push(item);
+          return item.id;
+        });
+        const there = new Map([...this.respondents].reverse().map((r) => [r.name, r.id]));
+        const names = new Set([...there.keys(), ...respondents.map((r) => r.name)]);
+        const counts = { itemsAdded: this.items.length - before, added: 0, replaced: 0, skipped: 0 };
+        for (const { name, answers } of respondents) {
+          let rid = there.get(name);
+          if (rid !== undefined && existing === 'skip') { counts.skipped += 1; continue; }
+          if (rid !== undefined && existing === 'replace') counts.replaced += 1;
+          else {
+            const free = rid === undefined ? name : numberedName(name, names);
+            names.add(free);
+            rid = newId(this.respondents);
+            this.respondents.push({ id: rid, name: free });
+            counts.added += 1;
+          }
+          const byItem = this.answers[rid] ?? {};
+          for (const [i, a] of answers.entries()) {
+            const old = byItem[ids[i]];
+            byItem[ids[i]] = { f: a.f ?? old?.f ?? null, d: a.d ?? old?.d ?? null, w: a.w ?? old?.w ?? null };
+            if (typeof a.w === 'number') this.options.importance = true;
+          }
+          this.answers[rid] = byItem;
+        }
+        if (this.activeRespondentId === null) this.activeRespondentId = this.respondents[0]?.id ?? null;
+        return counts;
       },
     }),
   },

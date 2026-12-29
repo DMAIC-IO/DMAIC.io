@@ -1,0 +1,87 @@
+{
+  "$schema": "../../../../../schemas/module-help.schema.json",
+  "sections": {
+    "methodology": {
+      "title": "Methodik",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "Die Nutzenverfolgung stellt gegenüber, was das Projekt einsparen sollte und was es nachweislich eingespart hat, als {{term:harter-weicher-nutzen}}. Jeder Nutzen ist eine Menge je Jahr mal einem Wert je Einheit. So bleibt sichtbar, auf welchen Annahmen ein Betrag beruht."
+        },
+        {
+          "type": "definition",
+          "term": "Harter Nutzen",
+          "content": "Einsparungen, die in der Rechnung des Unternehmens ankommen, zum Beispiel weniger Material, weniger Ausschuss oder weniger bezahlte Überstunden."
+        },
+        {
+          "type": "definition",
+          "term": "Weicher Nutzen",
+          "content": "Verbesserungen, die niemand als Geld verbuchen kann, zum Beispiel zufriedenere Kunden oder frei gewordene Zeit, die keine Kosten senkt. Sie werden getrennt summiert."
+        },
+        {
+          "type": "definition",
+          "term": "Unvollständige Zeile",
+          "content": "Eine Zeile, in der die geplante oder die realisierte Menge fehlt. Fehlende Werte zählen nicht als 0. Fehlt eine Menge in einer Zeile mit Geldwert, bleibt der erreichte Anteil der Summe offen."
+        },
+        {
+          "type": "definition",
+          "term": "Amortisation",
+          "content": "Die Zeit, bis der harte Nutzen die einmaligen Projektkosten wieder eingespielt hat. Laufende Kosten werden vorher vom Nutzen abgezogen: 12.000 € einmalig bei 17.500 € Nutzen und 1.500 € laufenden Kosten je Jahr ergeben 9 Monate."
+        },
+        {
+          "type": "definition",
+          "term": "Buchungen je Monat",
+          "content": "Statt einer Menge je Jahr lässt sich die nachgewiesene Menge Monat für Monat buchen. Die Buchungen ersetzen dann den Jahreswert, addiert wird nie. Aus 300, 200 und 400 Stück in drei Monaten werden 900 ÷ 3 × 12 = 3.600 Stück je Jahr; ab zwölf Monaten zählt ihre Summe."
+        },
+        {
+          "type": "definition",
+          "term": "Vorsichtiger Wert",
+          "content": "Der Nutzen, der bleibt, wenn der wahre Wert an der ungünstigen Grenze des Konfidenzintervalls liegt. Soll etwas sinken, ist das die obere Grenze, soll es steigen, die untere. Der Anteil ist (Ausgangswert − Grenze) ÷ (Ausgangswert − aktueller Wert); damit wird die realisierte Menge multipliziert."
+        }
+      ]
+    },
+    "example": {
+      "title": "Vorgehen",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Legen Sie schon in Define je erwartetem Nutzen eine Zeile an; die Schätzung aus dem Projektauftrag steht darüber.",
+            "Wählen Sie „hart“ nur, wenn das Controlling den Betrag nachvollziehen kann.",
+            "Tragen Sie Einheit, Wert je Einheit und geplante Menge je Jahr ein.",
+            "Ergänzen Sie in Control die gemessene Menge, auf ein Jahr hochgerechnet.",
+            "Buchen Sie danach die Menge jeden Monat; so zeigt sich, ob der Nutzen bleibt.",
+            "Verknüpfen Sie den Nutzen mit dem Ziel im Projektauftrag und lesen Sie den vorsichtigen Wert ab; steht dort kein Konfidenzintervall, sagt das Modul, was fehlt.",
+            "Lassen Sie Mengen und Werte prüfen und halten Sie fest, wer sie bestätigt hat.",
+            "Erfassen Sie die Projektkosten, einmalige und laufende getrennt, und lesen Sie die Amortisation ab."
+          ]
+        }
+      ]
+    },
+    "pitfalls": {
+      "title": "Grenzen und Fallstricke",
+      "blocks": [
+        {
+          "type": "pitfall",
+          "content": "Ein Stichprobenergebnis schwankt. Nennen Sie neben dem gemessenen Nutzen den vorsichtigen Wert und seine Annahmen. Er berücksichtigt nur die Streuung des aktuellen Werts; Unterschiede zwischen Tagen oder Schichten und andere Änderungen im selben Zeitraum stecken nicht darin."
+        },
+        {
+          "type": "pitfall",
+          "content": "Eingesparte Arbeitszeit ist nur dann ein harter Nutzen, wenn dadurch Kosten entfallen. Sonst ist sie weich."
+        },
+        {
+          "type": "pitfall",
+          "content": "Derselbe Effekt darf nur einmal zählen. Weniger Ausschuss senkt auch den Materialverbrauch; erfassen Sie nur eine der beiden Zeilen."
+        },
+        {
+          "type": "pitfall",
+          "content": "Eine Hochrechnung aus wenigen Wochen setzt voraus, dass Menge und Prozess über das Jahr gleich bleiben. Prüfen Sie saisonale Schwankungen."
+        },
+        {
+          "type": "pitfall",
+          "content": "Die Summen zeigen den Nutzen, nicht den Gewinn. Die Amortisation rechnet ohne Zinsen und setzt voraus, dass der Nutzen jedes Jahr gleich bleibt; für große Investitionen reicht sie allein nicht."
+        }
+      ]
+    }
+  }
+}

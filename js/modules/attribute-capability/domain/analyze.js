@@ -8,10 +8,11 @@ import { attributeCapability, judgeTarget } from '../../../engines/attribute-cap
 import { computeP, computeU, evaluateAttributeRules } from '../../../engines/attribute-control-chart-engine.js';
 import { finiteOrNull } from '../../../core/api/api-results.js';
 import { parseNumeric } from '../../../core/datagrid/datagrid-utils.js';
+import { rowsLeftOut } from '../../../core/include-totals.js';
+import { sourceColumns } from '../../../core/source-columns.js';
 
 /** @typedef {import('./model.js').Result} Result */
 /** @typedef {import('./model.js').Point} Point */
-/** @typedef {{ values: (ref: object) => any[]|null }} Read */
 /** @typedef {{ key: string, params: Record<string, number> }} Hint */
 /** @typedef {{ row: number, count: number, size: number }} Row  row: worksheet row, from 1 */
 
@@ -50,18 +51,20 @@ function toNumber(v) {
  * Usable rows of the two columns; incomplete rows and rows with size 0 are
  * skipped and counted, rows without any entry are not counted. With a constant
  * size a gap in the counts is a missing entry; only the empty rows below the
- * last count are not.
+ * last count are not. Total rows left out are no gap and not counted.
  * @param {any[]} counts
  * @param {any[]|number} sizes  a column or the constant size
+ * @param {Set<number>} leftOut  indices of the total rows to leave out
  * @returns {{ rows: Row[], skipped: number }}
  */
-function pairRows(counts, sizes) {
+function pairRows(counts, sizes, leftOut) {
   const constant = typeof sizes === 'number';
-  const length = constant ? filledLength(counts) : Math.max(counts.length, sizes.length);
+  const length = constant ? filledLength(counts.map((v, i) => (leftOut.has(i) ? null : v))) : Math.max(counts.length, sizes.length);
   /** @type {Row[]} */
   const rows = [];
   let skipped = 0;
   for (let i = 0; i < length; i++) {
+    if (leftOut.has(i)) continue;
     if (!constant && isBlank(counts[i]) && isBlank(sizes[i])) continue;
     const count = toNumber(counts[i]);
     const size = constant ? sizes : toNumber(sizes[i]);
@@ -177,22 +180,34 @@ function analyzeTotals(model) {
 }
 
 /**
- * The capability analysis of a model.
+ * The chosen columns the analysis reads; none with typed totals.
  * @param {any} model
- * @param {Read} read  `sourceColumns(src)`
+ * @returns {any[]} column references, `null` for an open choice
+ */
+export function columnsOf(model) {
+  if (model.source === 'totals') return [];
+  return model.sizeMode === 'constant' ? [model.countRef] : [model.countRef, model.sizeRef];
+}
+
+/**
+ * The capability analysis of a model. Count and size share the row: a total
+ * row of a linked table in one of them is left out, unless `includeTotals`.
+ * @param {any} model
+ * @param {import('../../../core/source-reader.js').Source} src
  * @returns {FullAnalysis}
  */
-export function analyze(model, read) {
+export function analyze(model, src) {
   if (model.source === 'totals') return analyzeTotals(model);
   if (!model.countRef) return none('needCount', { empty: true });
   const constant = model.sizeMode === 'constant';
   const constantSize = model.constantSize[model.kind];
   if (constant ? constantSize === null : !model.sizeRef) return none('needSize');
+  const read = sourceColumns(src);
   const counts = read.values(model.countRef);
   const sizes = constant ? constantSize : read.values(model.sizeRef);
   if (counts === null || sizes === null) return none('columnMissing');
 
-  const { rows, skipped } = pairRows(counts, sizes);
+  const { rows, skipped } = pairRows(counts, sizes, rowsLeftOut(src, columnsOf(model), model.includeTotals));
   if (rows.length === 0) return none('noRows', { skipped });
   const bad = badRows(rows, model.kind);
   if (bad) return { ...none(''), hint: bad, skipped };

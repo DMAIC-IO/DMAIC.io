@@ -7,7 +7,7 @@
 import { suite, test, assertEqual, assertTrue, fakeChartManager } from '../test-utils.js';
 import Alpine from '../../vendor/alpinejs/csp.js';
 import mod from '../../js/modules/msa-typ5/viewmodel/viewmodel.js';
-import { installWorksheetRevisions } from '../../js/core/worksheet-data.js';
+import { installWorksheetRevisions } from '../../js/core/source.js';
 import { fromExample } from '../../js/modules/msa-typ5/io/example.js';
 import { withStoredWorksheetReader } from '../helpers/worksheet-reader.js';
 

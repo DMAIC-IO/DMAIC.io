@@ -24,6 +24,11 @@
           "content": "The color follows the value linearly from the smallest to the largest. The default is Viridis: dark purple for small, light yellow for large values. The chart editor offers other scales under “Color scheme”. With a value column, cells without data appear neutral gray; in frequency mode they show 0 in its color. Hotspots and cold spots stand out instantly, while the exact numbers shown inside the cells (toggle in the editor) preserve quantitative readability."
         },
         {
+          "type": "definition",
+          "term": "Total row of a linked table",
+          "content": "If the columns come from a linked table with a total row, the total is missing in the chart and its figures: it is no entry of its own. A hint above the chart says so, and “Draw the total row” brings it back."
+        },
+        {
           "type": "paragraph",
           "content": "Typical Six-Sigma uses: defect counts by shift × line, mean processing time by site × order type, effective yield by machine × material. When both categorical variables have few (≤10) levels, a heatmap often beats a series of boxplots or a {{term:balkendiagramm|stacked bar chart}}."
         }

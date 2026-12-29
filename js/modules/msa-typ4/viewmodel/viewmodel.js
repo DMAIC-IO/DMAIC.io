@@ -10,12 +10,14 @@
  * betrifft nur die Ansicht (der API-Client liest keine Residuen).
  */
 import { createModule } from '../../../core/template-module.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
+import { resultOf, resultsTable } from '../domain/tables.js';
 import { readInputs, runEngine, bandPoints } from '../domain/analyze.js';
 import { UiState } from './state.js';
 import {
-  resultOf, errorText, verdictClass, kpiAiag, kpiVda, maxBiasText, interpretationText, tableRows, tableDescriptor,
+  errorText, verdictClass, kpiAiag, kpiVda, maxBiasText, interpretationText, tableRows,
   linearityChart, pctBiasChart, perRefChart, residualChart,
 } from './present.js';
 
@@ -60,7 +62,7 @@ export default createModule({
        * Exportbeschreibung der Tabelle je Referenz; null ohne Ergebnis.
        * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
        */
-      resultsTableExport() { return tableDescriptor(this.res, this.t); },
+      resultsTableExport() { return linkable(resultsTable(this.res, this.t), { table: 'results', params: {} }); },
 
       // ─── Residuen ──────────────────────────────────────────
       /**

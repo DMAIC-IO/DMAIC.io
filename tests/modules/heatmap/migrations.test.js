@@ -5,7 +5,6 @@
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
 import { State } from '../../../js/modules/heatmap/domain/model.js';
 import { from0 } from '../../../js/modules/heatmap/domain/migrations.js';
-import { buildPrefill } from '../../../js/modules/chart-suggestion/domain/prefill.js';
 
 const ref = (c) => ({ instanceId: 'w', sheetId: 's', columnId: c });
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -112,15 +111,10 @@ suite('heatmap: Migration', () => {
   });
 });
 
+/** What the chart suggestion stored in a new instance up to 2.15.0; projects may hold it unopened. */
 suite('heatmap: Migration — Vorbelegung der Diagrammempfehlung', () => {
-  const cat = (id) => ({ id, name: id, role: 'categorical', type: 'text', values: ['a', 'b'], roleConfirmed: false });
-  const cont = (id) => ({ id, name: id, role: 'continuous', type: 'numeric', values: [1, 2], roleConfirmed: false });
-
   test('stetig und zwei kategorial → x, g, v; Aggregation Vorgabe, zwei Nachkommastellen', () => {
-    const p = buildPrefill('heatmap', [cont('k'), cat('a'), cat('b')], 'w', 's');
-    assertEqual(p.target, 'heatmap');
-    assertDeepEqual(p.state, { xRef: ref('b'), gRef: ref('a'), vRef: ref('k'), chartConfig: { aggregation: 'mean', valueDecimals: 2 } });
-    const m = State.fromJSON(p.state);
+    const m = State.fromJSON({ xRef: ref('b'), gRef: ref('a'), vRef: ref('k'), chartConfig: { aggregation: 'mean', valueDecimals: 2 } });
     assertDeepEqual(plain(m.datasets), [{ x: ref('b'), g: ref('a'), v: ref('k') }]);
     assertEqual(m.aggregation, 'mean');
     assertDeepEqual(plain(m.chart), { valueDecimals: 2 });
@@ -128,9 +122,7 @@ suite('heatmap: Migration — Vorbelegung der Diagrammempfehlung', () => {
   });
 
   test('zwei kategorial → x und g, Darstellung leer', () => {
-    const p = buildPrefill('heatmap', [cat('a'), cat('b')], 'w', 's');
-    assertDeepEqual(p.state, { xRef: ref('b'), gRef: ref('a'), vRef: null });
-    const m = State.fromJSON(p.state);
+    const m = State.fromJSON({ xRef: ref('b'), gRef: ref('a'), vRef: null });
     assertDeepEqual(plain(m.datasets), [{ x: ref('b'), g: ref('a'), v: null }]);
     assertEqual(m.aggregation, 'mean');
     assertDeepEqual(plain(m.chart), {});

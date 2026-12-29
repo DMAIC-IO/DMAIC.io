@@ -5,19 +5,13 @@
  */
 import { renderFormula, renderCode } from './lab-renderer.js';
 import { labInlineNodes } from './lab-inline.js';
-import { buildFunction, prepareInputs, mapArgs, checkExpected } from './lab-exec.js';
-import { stripTermTokens, stripRefTokens } from '../core/markdown-parser.js';
+import { messageText } from './lab-messages.js';
+import { buildFunction, runCase } from './lab-exec.js';
+import { algoPlainName, locValue } from './lab-text.js';
 import { SOURCES } from './lab-data.generated.js';
 
 const TABS = ['docs', 'source', 'validation', 'tryit', 'history'];
 const TIERS = ['standard', 'edge', 'stress', 'robustness'];
-
-function locValue(value, lang) {
-  if (value == null) return '';
-  if (typeof value === 'string') return value;
-  if (typeof value === 'object') return value[lang] ?? value.en ?? value.de ?? '';
-  return String(value);
-}
 
 /**
  * @param {object} deps
@@ -32,6 +26,7 @@ export function createLabComponent({ registry, i18n, eventBus }) {
     search: '',
     lang: i18n.getLanguage(),
     selectedAlgo: null,
+    selfTestOpen: false,
     activeTab: 'docs',
     // source tab
     sourceCode: '',
@@ -39,7 +34,7 @@ export function createLabComponent({ registry, i18n, eventBus }) {
     fixtures: null,
     vReady: false,
     vRunning: false,
-    vRows: [],               // flat [{id, tier, description, status, details, duration}]
+    vRows: [],               // flat [{id, tier, description, status, message, details, duration}]
 
     async init() {
       await registry.loadIndex();
@@ -58,10 +53,12 @@ export function createLabComponent({ registry, i18n, eventBus }) {
     // ── i18n / loc (touch this.lang so bindings re-eval on language change) ──
     t(key) { return this.lang, i18n.t(key); },
     loc(value) { return locValue(value, this.lang); },
+    /** @param {import('./lab-messages.js').LabMessage} msg */
+    messageText(msg) { return this.lang, messageText(msg, i18n, (v) => this.loc(v)); },
     // Algorithm display name as PLAIN text: glossary `{{term:…}}` and citation
     // `{{ref:…}}` tokens flatten to their label. The interactive link belongs
     // in the docs body, not in a sidebar button / heading / search key.
-    algoName(algo) { return stripRefTokens(stripTermTokens(this.loc(algo?.name))); },
+    algoName(algo) { return algoPlainName(algo, this.lang); },
 
     async _buildCategories() {
       // Keep ALL categories (including empty ones) so the overview shows a card
@@ -108,10 +105,15 @@ export function createLabComponent({ registry, i18n, eventBus }) {
     // ── Navigation ──
     async navigate(algoId, tab = 'docs') {
       this.selectedAlgo = await registry.getAlgorithm(algoId);
+      this.selfTestOpen = false;
       // ensure the containing category is open
       const cat = this.categories.find(c => c.algos.some(a => a.id === algoId));
       if (cat) cat.open = true;
       await this.setTab(tab);
+    },
+    openSelfTest() {
+      this.selectedAlgo = null;
+      this.selfTestOpen = true;
     },
     async setTab(tab) {
       this.activeTab = tab;
@@ -166,7 +168,7 @@ export function createLabComponent({ registry, i18n, eventBus }) {
       }
       this.vRows = (this.fixtures?.test_cases || []).map(tc => ({
         id: tc.id, tier: tc.tier, description: tc.description || '',
-        status: 'pending', details: '', duration: null,
+        status: 'pending', message: null, details: '', duration: null,
       }));
       this.vReady = true;
     },
@@ -180,6 +182,7 @@ export function createLabComponent({ registry, i18n, eventBus }) {
       return TIERS.map(name => {
         const rows = this.vRows.filter(r => r.tier === name).map(r => ({
           ...r,
+          details: r.message ? this.messageText(r.message) : r.details,
           statusIcon: r.status === 'pass' ? 'status.ok' : r.status === 'fail' ? 'status.error' : null,
           durationText: r.duration == null ? '' : `${r.duration.toFixed(2)} ms`,
         }));
@@ -202,7 +205,8 @@ export function createLabComponent({ registry, i18n, eventBus }) {
       let fn;
       try { fn = await buildFunction(this.selectedAlgo); }
       catch (err) {
-        this.vRows = this.vRows.map(r => ({ ...r, status: 'fail', details: `Error: ${err.message}` }));
+        console.error('[algorithm-lab] algorithm not loaded', err);
+        this.vRows = this.vRows.map(r => ({ ...r, status: 'fail', message: { key: 'lab.errors.load' }, details: '' }));
         this.vRunning = false;
         return;
       }
@@ -211,27 +215,10 @@ export function createLabComponent({ registry, i18n, eventBus }) {
       this.vRunning = false;
     },
     _runOne(fn, tc, row) {
-      const tol = tc.tolerance_override
-        ? this.fixtures.tolerances.overrides[tc.tolerance_override]
-        : this.fixtures.tolerances.default;
-      const start = performance.now();
-      let result = null, error = null;
-      try { result = fn(...mapArgs(this.selectedAlgo, prepareInputs(tc.inputs))); }
-      catch (e) { error = { type: e.name, message: e.message }; }
-      const duration = performance.now() - start;
-
-      let pass = false, details = '';
-      if (tc.expected_error) {
-        pass = Boolean(error && error.type === tc.expected_error.type &&
-          error.message.includes(tc.expected_error.message_contains));
-        details = pass ? `${error.type}: ${error.message}`
-          : error ? `Got ${error.type}: ${error.message}` : 'No error thrown';
-      } else if (tc.expected && !error) {
-        ({ pass, details } = checkExpected(result, tc.expected, tol));
-      } else if (error) {
-        details = `Unexpected error: ${error.message}`;
-      }
-      return { ...row, status: pass ? 'pass' : 'fail', details, duration };
+      const { pass, key, details, duration, error } = runCase(fn, this.selectedAlgo, this.fixtures, tc);
+      if (error && !pass) console.warn(`[algorithm-lab] test case ${tc.id}`, error);
+      const message = key && { key: `lab.validation.${key}` };
+      return { ...row, status: pass ? 'pass' : 'fail', message, details, duration };
     },
   };
 }

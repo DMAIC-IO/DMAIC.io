@@ -13,7 +13,7 @@ export const RAW_THUMBS = new Set(['pie', 'mosaic', 'heatmap', 'bubble']);
  * `chart.generic` zurück, damit eine Karte nie leer bleibt.
  */
 export const KNOWN_THUMBS = new Set([
-  'bar', 'boxplot', 'bubble', 'control-chart', 'cusum', 'ewma', 'heatmap',
+  'bar', 'boxplot', 'bubble', 'control-chart', 'cusum', 'dot-plot', 'ewma', 'heatmap',
   'histogram', 'individual-value-plot', 'interaction-plot', 'main-effects',
   'mosaic', 'pareto', 'pie', 'probability-plot', 'run-chart', 'scatter',
   'scatter-marginal-boxplot', 'scatter-marginal-histogram', 'scatter-matrix',

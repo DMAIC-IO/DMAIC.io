@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../../../schemas/module-examples.schema.json",
+  "examples": [
+    {
+      "id": "brainwriting-pizza-lieferzeit",
+      "type": "project",
+      "title": {
+        "de": "Pizza-Lieferzeit: Ideen für die Lösung",
+        "en": "Pizza delivery time: ideas for the solution"
+      },
+      "description": {
+        "de": "Drei Personen, drei Runden, 27 Ideen: spätere Ideen bauen auf früheren auf, drei sind ausgewählt.",
+        "en": "Three people, three rounds, 27 ideas: later ideas build on earlier ones, three are selected."
+      },
+      "source": "Qprovement Lehrkonfiguration",
+      "license": "public-domain",
+      "file": "projects/brainwriting-pizza-lieferzeit.json",
+      "format": "json",
+      "tags": [
+        "improve",
+        "brainwriting",
+        "pizza-lehrcase"
+      ]
+    }
+  ]
+}

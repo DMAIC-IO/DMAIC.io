@@ -1,0 +1,55 @@
+{
+  "_schema": {
+    "version": "1.2"
+  },
+  "category": "paired",
+  "testType": "one",
+  "direction": "greater",
+  "alpha": 0.05,
+  "power": 0.8,
+  "effect": {
+    "varianceOne": {
+      "sigma0": null,
+      "sigmaAlt": null
+    },
+    "varianceTwo": {
+      "ratio": null
+    },
+    "mean": {
+      "delta": null,
+      "sigma": null
+    },
+    "proportionOne": {
+      "p0": null,
+      "p1": null
+    },
+    "proportionTwo": {
+      "p1": null,
+      "p2": null
+    },
+    "rateOne": {
+      "rate0": null,
+      "rate1": null
+    },
+    "rateTwo": {
+      "rate1": null,
+      "rate2": null
+    },
+    "paired": {
+      "delta": 0.5,
+      "sigma": 0.8
+    },
+    "anova": {
+      "groups": null,
+      "delta": null,
+      "sigma": null
+    },
+    "factorial": {
+      "factors": null,
+      "fraction": 0,
+      "terms": "full",
+      "delta": null,
+      "sigma": null
+    }
+  }
+}

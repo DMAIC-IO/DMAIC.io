@@ -1,0 +1,65 @@
+{
+  "$schema": "../../../../../schemas/module-help.schema.json",
+  "sections": {
+    "methodology": {
+      "title": "Methodology",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "An {{term:affinitaetsdiagramm}} sorts many single statements from the bottom up: first the statements that belong together are placed side by side, then every group gets a name. The themes come from the statements and are not fixed beforehand."
+        },
+        {
+          "type": "definition",
+          "term": "Card",
+          "content": "A single statement, as close to the original wording as possible. Two points in one sentence make two cards."
+        },
+        {
+          "type": "definition",
+          "term": "Group",
+          "content": "Cards that mean the same thing. The name sums them up and is best worded as a need."
+        },
+        {
+          "type": "definition",
+          "term": "Hand-over to the VoC tree",
+          "content": "The topic becomes the customer voice, every group a need. You add characteristics and requirements in the tree. The cards stay here as evidence."
+        }
+      ]
+    },
+    "example": {
+      "title": "Procedure",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Write down the topic as a question.",
+            "Collect the statements, one per line. You can paste a list from a table or a survey.",
+            "Add groups and drag cards that belong together into them. Leave every card where the team agrees.",
+            "Name the groups only at the end, with a short sentence from the point of view of the customers.",
+            "Hand the groups over to the VoC tree and derive measurable requirements there."
+          ]
+        }
+      ]
+    },
+    "pitfalls": {
+      "title": "Limits and pitfalls",
+      "blocks": [
+        {
+          "type": "pitfall",
+          "content": "If the groups are fixed before sorting, you only find what you expected anyway."
+        },
+        {
+          "type": "pitfall",
+          "content": "Many cards in a group do not mean that the theme matters more. The number depends on whom you asked and how. Use the Kano model and the pairwise comparison for weighting."
+        },
+        {
+          "type": "pitfall",
+          "content": "Do not force a card into a group. A single statement can be a need of its own."
+        },
+        {
+          "type": "pitfall",
+          "content": "Leave out names and other personal details of customers; only the statement matters for the diagram."
+        }
+      ]
+    }
+  }
+}

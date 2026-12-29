@@ -6,6 +6,7 @@ import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-u
 import { createCoreTasks } from '../../js/core/core-tasks.js';
 import { createLinkTableTask } from '../../js/core/table-link/link-table-task.js';
 import { readLink } from '../../js/core/table-link/link-meta.js';
+import { WorksheetModel } from '../../js/modules/worksheet/domain/model.js';
 import { createReactivity } from './fake-reactivity.js';
 import { registerReader } from '../../js/core/source-reader.js';
 
@@ -63,12 +64,31 @@ suite('table-link task', () => {
     const links = metasOf(stacks[0]).map((meta) => readLink({ meta }));
     assertDeepEqual(links.map((l) => l.key), ['name', 'x']);
     const { id, ...ref } = links[0].ref;
-    assertDeepEqual(ref, { source: 'src', table: 'stats', params: { q: 1 }, lang: 'en' });
+    assertDeepEqual(ref, { source: 'src', table: 'stats', params: { q: 1 }, lang: 'en', totals: [] });
     assertTrue(id.length > 0);
     assertEqual(links[1].ref.id, id, 'one id per link');
     assertEqual(metasOf(stacks[0])[0].managedBy, 'Stichprobe');
     assertDeepEqual(texts, [['stats', 'en']]);
     assertTrue(stacks[0].some((a) => a.method === 'setColumnRole' && a.args[0].role === 'continuous'), 'role');
+  });
+
+  test('beyond the start columns of the sheet, whole numbers get the shortest form', async () => {
+    const keys = ['c1', 'c2', 'c3', 'c4', 'c5', 'whole', 'mixed', 'empty', 'words'];
+    const { start, stacks } = setup({
+      title: 'Wide', columns: keys.map((key) => ({ key, label: key, type: key === 'words' ? 'text' : 'numeric' })),
+      rows: [[1, 1, 1, 1, 1, 280, 280, null, 'x'], [2, 2, 2, 2, 2, null, 0.5, null, 'y']],
+    });
+    for (const target of [{ kind: 'new' }, { kind: 'sheet', instanceId: 'ws1' }]) {
+      await start({ target });
+      const model = WorksheetModel.fromJSON({ sheets: [{ id: 's1', name: 'S' }], activeSheetId: 's1', sheetCounter: 1 });
+      const sheetId = model.addSheet({ name: 'New' });
+      const blankRoles = model.sheetById(sheetId).columns.map((c) => c.role);
+      model.writeColumns({ sheetId, columns: stacks.at(-1).find((a) => a.method === 'writeColumns').args[0].columns });
+      const { columns } = model.sheetById(sheetId);
+      assertDeepEqual(columns.map((c) => c.name), keys);
+      assertDeepEqual(columns.map((c) => c.format.decimals ?? null), [null, null, null, null, null, null, 6, 6, null], target.kind);
+      assertDeepEqual(columns.slice(0, 5).map((c) => c.role), blankRoles, 'a link does not fix the role of a start column');
+    }
   });
 
   test('names the sheet after the title, with the suffix if there is one', async () => {
@@ -83,6 +103,29 @@ suite('table-link task', () => {
     const { start, stacks } = setup();
     await start({ link: { table: 'stats', params: {}, suffix: 'Nord' } });
     assertTrue(!metasOf(stacks[0])[0].managedRef.includes('Nord'));
+  });
+
+  test('a chart is part of the same stack, after the link', async () => {
+    const { start, stacks } = setup();
+    const chart = { module: 'bar', x: 'name', y: 'x' };
+    assertEqual((await start({ chart })).status, 'done');
+    await start({ chart, target: { kind: 'sheet', instanceId: 'ws1' } });
+    assertEqual(stacks.length, 2);
+    const refOf = (stack) => stack.at(-1).values.datasets[0].y;
+    assertEqual(stacks[0].at(-2).module, 'bar');
+    assertDeepEqual(refOf(stacks[0]), {
+      instanceId: { $from: 'ws', path: 'instanceId' }, sheetId: 'sheet_1', columnId: { $from: 'write', path: 'value.1' },
+    });
+    assertDeepEqual(refOf(stacks[1]), {
+      instanceId: 'ws1', sheetId: { $from: 'sheet', path: 'value' }, columnId: { $from: 'write', path: 'value.1' },
+    });
+  });
+
+  test('a chart on a column that is gone writes nothing', async () => {
+    const { start, stacks } = setup();
+    const out = await start({ chart: { module: 'bar', x: 'name', y: 'gone' } });
+    assertEqual(out.status, 'failed');
+    assertEqual(stacks.length, 0);
   });
 
   test('without a result nothing is written', async () => {

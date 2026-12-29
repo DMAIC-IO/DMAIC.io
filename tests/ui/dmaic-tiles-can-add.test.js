@@ -45,11 +45,11 @@ function makeTiles({ cycleId = 'dmaic', phases = {}, completed = false, modules 
 
 suite('DmaicTiles._canAdd', () => {
   test('ein Modul ohne Zyklus-Zuordnung darf nicht in eine Methodik-Phase', () => {
-    // `triz-ifr` trägt `phase: 'improve'`, hat aber keine `cycles.dmaic`-
+    // Das Modul trägt `phase: 'improve'`, hat aber keine `cycles.dmaic`-
     // Zuordnung: das Anlegemenü führt es nur unter `extras`. Die alte Fassung
     // ließ ohne `allowedPhases` jede Phase durch und sagte hier `ok`.
     const { tiles } = makeTiles();
-    const def = { id: 'triz-ifr', phase: 'improve', cycles: { eightd: { phase: 'corrective' } } };
+    const def = { id: 'only-eightd', phase: 'improve', cycles: { eightd: { phase: 'corrective' } } };
 
     const check = tiles._canAdd(def, 'improve');
 
@@ -60,7 +60,7 @@ suite('DmaicTiles._canAdd', () => {
 
   test('dasselbe Modul darf in die Extras-Kachel', () => {
     const { tiles } = makeTiles();
-    const def = { id: 'triz-ifr', phase: 'improve', cycles: { eightd: { phase: 'corrective' } } };
+    const def = { id: 'only-eightd', phase: 'improve', cycles: { eightd: { phase: 'corrective' } } };
 
     assertEqual(tiles._canAdd(def, 'extras').ok, true);
   });
@@ -211,5 +211,36 @@ suite('DmaicTiles._addModule', () => {
     try { tiles._addModule('ishikawa', 'analyze'); } catch (err) { thrown = err; }
 
     assertEqual(thrown?.message, 'storage broke');
+  });
+});
+
+suite('DmaicTiles phase menu', () => {
+  const mod = (id, group, main, allowed) => ({ id, group, phase: main, cycles: { dmaic: { phase: main, ...(allowed ? { allowedPhases: allowed } : {}) } } });
+
+  test('groups of the phase\'s own modules come first, then additional ones; own before additional inside a group', () => {
+    const { tiles } = makeTiles();
+    const list = [
+      mod('todo', 'team', 'define', ['define', 'improve']),
+      mod('chart', 'charts', 'control', ['improve']),
+      mod('extra-plan', 'plan', 'measure', ['improve']),
+      mod('doe', 'plan', 'improve'),
+      mod('regression', 'evaluate', 'improve'),
+      mod('loose', undefined, 'improve'),
+    ];
+    const out = tiles._groupModules(list, 'improve').map((e) => (e.divider ? `[${e.divider}]` : e.id));
+    assertDeepEqual(out, ['[plan]', 'doe', 'extra-plan', '[evaluate]', 'regression', '[team]', 'todo', '[charts]', 'chart', '[other]', 'loose']);
+  });
+
+  test('a click creates in the phase the menu was opened in', () => {
+    const def = { ...mod('todo', 'team', 'define', ['define', 'improve']), menuPhase: 'improve' };
+    const { tiles, container } = makeTiles({ modules: [def] });
+    const routes = [];
+    tiles._router = { navigate: (r) => routes.push(r) };
+    tiles._stateManager.getActiveProjectId = () => 'p1';
+    tiles.render();
+    const tile = container.querySelector('.dmaic-tile[data-phase="improve"]');
+    tiles._showMenu('improve', tile);
+    /** @type {HTMLElement} */ (tile.querySelector('.dmaic-tile__dropdown-item')).click();
+    assertDeepEqual(routes, [{ kind: 'module-new', projectId: 'p1', moduleType: 'todo', phaseId: 'improve' }]);
   });
 });

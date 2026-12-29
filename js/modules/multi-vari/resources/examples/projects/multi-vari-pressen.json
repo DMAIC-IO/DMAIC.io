@@ -1,4 +1,5 @@
 {
+  "includeTotals": false,
   "columnRefs": {
     "measurement": {
       "instanceId": "__source__",

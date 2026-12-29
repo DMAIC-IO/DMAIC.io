@@ -4,6 +4,7 @@
  * Handles tab switching, module activation, and empty state.
  */
 
+import { takeDetachedSteps } from '../core/detached-history.js';
 import { isTextEditTarget } from '../core/edit-target.js';
 import { h, isShown } from '../core/dom.js';
 import { icon } from '../core/icon.js';
@@ -1003,12 +1004,14 @@ export class Workspace {
 
   /**
    * Restart the undo history of a mounted instance after a background update.
-   * An instance that is not mounted does so itself when it is mounted again.
+   * An instance that is not mounted does so itself when it is mounted again:
+   * the steps noted for its saved state are dropped.
    * @param {string} instanceId
    * @returns {void}
    */
   restartHistory(instanceId) {
     this._instances.get(instanceId)?.restartHistory?.();
+    takeDetachedSteps(this._stateManager.getModuleState(instanceId));
   }
 
   /**
@@ -1150,7 +1153,7 @@ export class Workspace {
       dialog: this._dialog?.forView?.() ?? this._dialog,
       notify: this._context.notify,
       coreTasks: this._context.coreTasks ?? null,
-      chartManager: this._context.chartManager?.forInstance?.(instanceId, container) ?? this._context.chartManager,
+      chartManager: this._context.chartManager,
       examples: this._context.examples,
       theme: document.documentElement.dataset.theme || 'light',
       // Getter, not a snapshot: modules keep this context across a language

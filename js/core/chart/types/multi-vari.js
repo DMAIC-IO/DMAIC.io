@@ -28,8 +28,9 @@
 
 import ChartBase, { DEFAULT_MARGIN } from '../chart-base.js';
 import { h } from '../../dom.js';
-import { svgEl, svgText, resolveColor, formatNum, drawMarker, getChartColors } from '../chart-core.js';
+import { svgEl, svgText, formatNum, drawMarker, getChartColors } from '../chart-core.js';
 import { seriesStyle, styledSeriesDescriptors } from '../series-styles.js';
+import { brokenPath } from '../strip-range.js';
 
 /** Symbol sequence cycled per series, as in the gage run chart. */
 const SERIES_SYMBOLS = ['circle', 'square', 'diamond', 'triangle', 'triangle-down', 'cross', 'star'];
@@ -56,6 +57,8 @@ export default class MultiVariChartType extends ChartBase {
       /** Shared y-domain across all strips. */
       sharedYMin: null,
       sharedYMax: null,
+      /** Log10 y axis; `sharedYMin`/`sharedYMax` are then the positive range of all strips. */
+      logY: false,
 
       showPoints: true,
       connectMeans: true,
@@ -82,7 +85,7 @@ export default class MultiVariChartType extends ChartBase {
   /** Resolved colour for series index i. */
   _seriesColor(i) {
     const colors = getChartColors();
-    return resolveColor(this._styleAt(i).color || colors[i % colors.length]);
+    return this._color(this._styleAt(i).color || colors[i % colors.length]);
   }
 
   /** Symbol for series index i. */
@@ -173,6 +176,22 @@ export default class MultiVariChartType extends ChartBase {
     return { xMin: 0, xMax: Math.max(1, panels.length), yMin, yMax };
   }
 
+  /**
+   * @override One scale for all strips of the figure: the module sets `logY`
+   * and the positive range of all strips; the editor of a strip offers none.
+   */
+  _computeScaleType(axis) {
+    const { logY, sharedYMin, sharedYMax } = this.config;
+    return axis === 'y' && logY === true && sharedYMin > 0 && sharedYMax > 0 ? 'log10' : 'linear';
+  }
+
+  /** @override The shared range and the reference line span the log axis. */
+  _axisExtentValues(axis) {
+    if (axis !== 'y') return null;
+    const { sharedYMin, sharedYMax, refValue } = this.config;
+    return [sharedYMin, sharedYMax, refValue];
+  }
+
   // ── Rendering ─────────────────────────────────────────────────────
 
   /** @override */
@@ -181,7 +200,7 @@ export default class MultiVariChartType extends ChartBase {
     if (!panels.length) return;
 
     const panelW = plotArea.w / panels.length;
-    const dividerColor = resolveColor(this.config.dividerColor);
+    const dividerColor = this._color(this.config.dividerColor);
     const labelColor = this._textColors().secondary;
     const bandTop = plotArea.y - BAND_H;
 
@@ -225,10 +244,10 @@ export default class MultiVariChartType extends ChartBase {
     }
 
     // ── Reference line across the whole strip ──
-    if (Number.isFinite(this.config.refValue)) {
+    if (this._isDrawable(this.config.refValue, 'y')) {
       const yRef = yScale(this.config.refValue);
       if (yRef >= plotArea.y && yRef <= plotArea.y + plotArea.h) {
-        const refColor = resolveColor(this.config.refColor);
+        const refColor = this._color(this.config.refColor);
         svgEl('line', {
           x1: plotArea.x, y1: yRef, x2: plotArea.x + plotArea.w, y2: yRef,
           stroke: refColor, 'stroke-width': 1.5, 'stroke-dasharray': '6,4',
@@ -253,13 +272,13 @@ export default class MultiVariChartType extends ChartBase {
       // Group mean: short cross tick across the slot width.
       if (this.config.showGroupMean) {
         panel.groups.forEach((group, gi) => {
-          if (!Number.isFinite(group.mean)) return;
+          if (!this._isDrawable(group.mean, 'y')) return;
           const centre = x0 + slotW * (gi + 0.5);
           const half = slotW * 0.35;
           svgEl('line', {
             x1: centre - half, y1: yScale(group.mean),
             x2: centre + half, y2: yScale(group.mean),
-            stroke: resolveColor(this.config.bandColor), 'stroke-width': 1.5,
+            stroke: this._color(this.config.bandColor), 'stroke-width': 1.5,
             'data-mv-group-mean': `${i}|${group.level}`,
           }, plotGroup);
         });
@@ -278,10 +297,10 @@ export default class MultiVariChartType extends ChartBase {
         const symbol = this._seriesSymbol(group[0].seriesIndex);
 
         if (this.config.connectMeans && group.length > 1) {
-          const d = group
+          // A mean <= 0 on a log axis interrupts the line; a missing one does not.
+          const d = brokenPath(group
             .filter(s => Number.isFinite(s.mean))
-            .map((s, idx) => `${idx === 0 ? 'M' : 'L'}${s.x},${yScale(s.mean)}`)
-            .join('');
+            .map(s => ({ x: s.x, y: this._isDrawable(s.mean, 'y') ? yScale(s.mean) : NaN })));
           if (d) {
             svgEl('path', {
               d, fill: 'none', stroke: color, 'stroke-width': this.config.lineWidth,
@@ -294,7 +313,7 @@ export default class MultiVariChartType extends ChartBase {
         const r = this.config.pointSize / 2;
         for (const slot of group) {
           for (const v of slot.values) {
-            if (!Number.isFinite(v)) continue;
+            if (!this._isDrawable(v, 'y')) continue;
             const marker = drawMarker(plotGroup, symbol, slot.x, yScale(v), r,
               color, 'none', this.config.pointStrokeWidth);
             marker?.setAttribute('data-mv-point', `${i}|${slot.level}|${slot.seriesLevel}`);
@@ -334,6 +353,7 @@ export default class MultiVariChartType extends ChartBase {
         const style = this._styleAt(slot.seriesIndex);
         if (style.visible === false) continue;
         for (const v of slot.values) {
+          if (!this._isDrawable(v, 'y')) continue;
           const sy = this._yScale(v);
           const dist = Math.hypot(slot.x - px, sy - py);
           if (dist > proximityPx * 2) continue;

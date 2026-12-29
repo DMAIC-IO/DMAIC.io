@@ -8,7 +8,7 @@
  * i18n.
  *
  * Gespeichert: `{ _schema, measurement, factors, modelForm, estimator,
- * showPoints, connectMeans, showGroupMean, showRefLine, exampleWorksheetId }`.
+ * showPoints, connectMeans, showGroupMean, showRefLine, logY, exampleWorksheetId }`.
  * Die Zeilenzahl sichert die Invariante `factorCount` — beim Laden repariert,
  * beim Schreiben abgelehnt. `moveFactor.toIdx` ist der ENDINDEX.
  */
@@ -17,7 +17,9 @@ import {
 } from '../../../core/model.js';
 import { uid } from '../../../core/uid.js';
 import MultiVariChart from '../../../widgets/multi-vari-chart/schema.js';
-import { from0 } from './migrations.js';
+import { totalRowCount } from '../../../core/include-totals.js';
+import { columnsOf } from './inputs.js';
+import { from0, from1_0 } from './migrations.js';
 
 /** Grenzen der Faktorzeilen. */
 export const MIN_ROWS = 2;
@@ -25,22 +27,36 @@ export const MAX_ROWS = 4;
 
 /** Persisted state of the multi-vari chart: measurement column, ordered factors (2 to 4), model form, estimator and display switches. */
 export class State extends defineModel({
-  version: '1.0',
+  version: '1.1',
   fields: {
     measurement: columnRef({ types: ['numeric', 'percent', 'currency'] }),
     factors: list(object({ id: text(), ref: columnRef() }), {
       default: [{ id: 'f1', ref: null }, { id: 'f2', ref: null }],
     }),
+    /** Total rows of a linked table count as well; off for a new analysis, on for one stored before the field existed. */
+    includeTotals: boolean({ default: false }),
     modelForm: oneOf(['nested', 'crossed'], { default: 'nested' }),
     estimator: oneOf(['anova', 'reml'], { default: 'anova' }),
     showPoints: boolean({ default: true }),
     connectMeans: boolean({ default: true }),
     showGroupMean: boolean({ default: true }),
     showRefLine: boolean({ default: true }),
+    logY: boolean({ default: false }),
     exampleWorksheetId: text({ nullable: true }),
     stripEdits: map(number({ integer: true, min: 0 }), MultiVariChart.edits()),
   },
-  migrations: { '0→1.0': from0 },
+  migrations: { '0→1.0': from0, '1.0→1.1': from1_0 },
+  derived: {
+    /**
+     * How many total rows of linked tables the chosen columns hold; the
+     * analysis leaves them out unless `includeTotals` is set.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src
+     * @this {import('./model.types.js').StateModel}
+     * @returns {number}
+     */
+    totalRows(src) { return totalRowCount(src, columnsOf(this)); },
+  },
   commands: {
     addFactor: command({
       returns: text(),

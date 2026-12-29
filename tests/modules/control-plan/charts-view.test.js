@@ -6,18 +6,17 @@
  * chart without a result gives "no data", an older read finishing last is
  * ignored, the log lines and the pick list that links and clears a chart.
  */
-import { suite, test, assertEqual, assertTrue, assertDeepEqual, fakeChartManager } from '../../test-utils.js';
+import { suite, test, assertEqual, assertTrue, assertDeepEqual, fakeChartManager, settle } from '../../test-utils.js';
 import Alpine from '../../../vendor/alpinejs/csp.js';
 import { registerCommandDirectives } from '../../../js/core/command-directives.js';
 import { registerFieldDirective } from '../../../js/core/field-directive.js';
+import { registerWidgetDirective } from '../../../js/core/widget-directive.js';
 import { WIDGETS } from '../../../js/widgets/registry.js';
 import { WIDGET_I18N } from '../../widget-i18n.js';
 import mod from '../../../js/modules/control-plan/viewmodel/viewmodel.js';
 
 const ID = 'control-plan';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
-const flush = () => new Promise((r) => setTimeout(r, 0));
-const settle = async () => { for (let i = 0; i < 6; i++) await flush(); };
 /** Waits until `ok()` holds; at most two seconds. @param {() => boolean} ok */
 async function until(ok) {
   for (let i = 0; i < 200 && !ok(); i++) await new Promise((r) => setTimeout(r, 10));
@@ -31,6 +30,7 @@ async function prepare() {
   if (!prepared) {
     registerCommandDirectives(Alpine);
     registerFieldDirective(Alpine, { i18n: WIDGET_I18N, widgets: WIDGETS });
+    registerWidgetDirective(Alpine, { i18n: WIDGET_I18N, widgets: WIDGETS });
     if (!Alpine.version) Alpine.start();
     prepared = true;
   }
@@ -254,6 +254,27 @@ suite('control-plan: live link to the charts', () => {
     assertDeepEqual(d.rows[0], ['r1', 3, 'signalOpen', '1', '', '', '']);
     assertDeepEqual(d.rows[2], ['r1', 6, 'signalAcknowledged', '1', '2026-12-01', 'Max', 'Tool changed']);
     await until(() => h.qa('.control-plan__log-all-line').length === 6);
+    unmountAll();
+  });
+
+  test('charts without numbered rules: the check stands in the rules column and the export; untitled charts by type', async () => {
+    const h = await mount({ rows: [row('r1', 'c1'), row('r2', 'c2')] });
+    h.setInfos([
+      { instanceId: 'c1', moduleId: 'time-weighted-chart', phase: 'control', title: '' },
+      { instanceId: 'c2', moduleId: 'transformed-imr-chart', phase: 'control', title: '' },
+    ]);
+    h.reads.c1 = { result: {}, signalLog: [entry(4, { rules: [], signal: 'EWMA: outside', row: 'row-5' })] };
+    h.reads.c2 = { signalLog: null };
+    h.vm().reloadCharts();
+    await until(() => h.group('r1').querySelectorAll('.control-plan__log-line').length === 1);
+    assertEqual(h.group('r1').querySelector('.control-plan__log-line').children[2].textContent, 'EWMA: outside');
+    assertEqual(h.vm().logTableExport().rows[0][3], 'EWMA: outside');
+    assertDeepEqual(h.vm().chartOptions.map((o) => o.label), ['chartTimeWeighted', 'chartTransformed']);
+    assertTrue(h.vm().chartNoData(h.vm().model.rows[1]), 'no result yet');
+    h.reads.c2 = { signalLog: [] };
+    h.vm().reloadCharts();
+    await until(() => h.vm().chartOk(h.vm().model.rows[1]));
+    assertEqual(h.badge('r2').textContent, 'openSignals:0');
     unmountAll();
   });
 

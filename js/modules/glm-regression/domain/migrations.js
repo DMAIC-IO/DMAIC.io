@@ -1,6 +1,7 @@
 /**
  * D.Mike — GLM-Regression: Migrationen. Rein.
  */
+import { keepIncludedTotals } from '../../../core/include-totals.js';
 import { complement } from './analyze.js';
 
 const METHODS = ['auto', 'binomial', 'poisson', 'negbin'];
@@ -178,6 +179,7 @@ export function recordFromLegacy(m) {
 export function from0(json) {
   /** @type {Record<string, any>} */
   const out = {};
+  if (typeof json.includeTotals === 'boolean') out.includeTotals = json.includeTotals;
   out.colRefs = Array.isArray(json.colRefs) ? json.colRefs.map(refOrNull).filter(Boolean) : [];
   out.yRef = refFromKey(json.yKey);
   out.trialsRef = refFromKey(json.trialsKey);
@@ -197,3 +199,11 @@ export function from0(json) {
   out.exampleWorksheetId = textOrNull(json.exampleWorksheetId);
   return out;
 }
+
+/**
+ * '1.0→1.1': `includeTotals` is new; an analysis with a chosen column goes on
+ * counting the total rows of linked tables, so its results stay.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export const from1_0 = (json) => keepIncludedTotals(json, [...(json.colRefs ?? []), json.yRef, json.trialsRef]);

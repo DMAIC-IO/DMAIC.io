@@ -5,6 +5,7 @@
  * nichts aus model.js; die alten Vorgaben stehen hier als Literale.
  */
 import { checkValue } from '../../../core/model.js';
+import { keepIncludedTotals } from '../../../core/include-totals.js';
 import contourChart from '../../../widgets/contour-chart/schema.js';
 
 const MODEL_TYPES_0 = ['quadratic', 'interaction', 'custom'];
@@ -133,6 +134,7 @@ function chartEditsFrom(json) {
  */
 export function from0(json) {
   const out = {};
+  if (typeof json.includeTotals === 'boolean') out.includeTotals = json.includeTotals;
   out.modelType = MODEL_TYPES_0.includes(json.model) ? json.model : 'quadratic';
   const b = coeffs(json.b);
   if (b) out.b = b;
@@ -172,3 +174,11 @@ export function from1_0(json) {
 export function rowIdsOptional(json) {
   return json;
 }
+
+/**
+ * '1.2→1.3': `includeTotals` is new; an analysis with a chosen column goes on
+ * counting the total rows of linked tables, so its results stay.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export const from1_2 = (json) => keepIncludedTotals(json, (json.datasets ?? []).flatMap((/** @type {any} */ d) => [d?.x, d?.y, d?.z]));

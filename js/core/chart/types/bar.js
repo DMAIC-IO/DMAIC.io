@@ -34,7 +34,7 @@
 import ChartBase, { X_TICKS_BOTTOM, FONT_MAIN, FONT_MONO, thinTickLabels } from '../chart-base.js';
 import { h } from '../../dom.js';
 import {
-  svgEl, svgText, resolveColor, formatNum, getChartColors
+  svgEl, svgText, formatNum, getChartColors
 } from '../chart-core.js';
 
 /** Most lines a wrapped category label takes; the rest ends in an ellipsis. */
@@ -297,8 +297,8 @@ export default class BarChart extends ChartBase {
           const val = (g.values || [])[ci] || 0;
           if (val === 0) continue;
           const perBar = Array.isArray(g.colors) ? g.colors[ci] : null;
-          const color = resolveColor(perBar || g.color || chartColors[origIdx % chartColors.length] || `var(--color-chart-${origIdx + 1})`);
-          const barStroke = resolveColor(g.stroke || perBar || g.color || chartColors[origIdx % chartColors.length] || `var(--color-chart-${origIdx + 1})`);
+          const color = this._color(perBar || g.color || chartColors[origIdx % chartColors.length] || `var(--color-chart-${origIdx + 1})`);
+          const barStroke = this._color(g.stroke || perBar || g.color || chartColors[origIdx % chartColors.length] || `var(--color-chart-${origIdx + 1})`);
           const barSW = g.strokeWidth ?? 1;
           const from = val > 0 ? up : down;
           const to = from + val;
@@ -328,8 +328,8 @@ export default class BarChart extends ChartBase {
           const { group: g, origIdx } = visibleEntries[vi];
           const val = (g.values || [])[ci] || 0;
           const perBar = Array.isArray(g.colors) ? g.colors[ci] : null;
-          const color = resolveColor(perBar || g.color || chartColors[origIdx % chartColors.length] || `var(--color-chart-${origIdx + 1})`);
-          const barStroke = resolveColor(g.stroke || perBar || g.color || chartColors[origIdx % chartColors.length] || `var(--color-chart-${origIdx + 1})`);
+          const color = this._color(perBar || g.color || chartColors[origIdx % chartColors.length] || `var(--color-chart-${origIdx + 1})`);
+          const barStroke = this._color(g.stroke || perBar || g.color || chartColors[origIdx % chartColors.length] || `var(--color-chart-${origIdx + 1})`);
           const barSW = g.strokeWidth ?? 1;
           const bx = groupStartX + vi * (barW + barGap);
           const by = Math.min(yScale(val), yBase);
@@ -357,7 +357,7 @@ export default class BarChart extends ChartBase {
       svgEl('line', {
         class: 'dmike-bar__zero',
         x1: plotArea.x, y1: yBase, x2: plotArea.x + plotArea.w, y2: yBase,
-        stroke: resolveColor('var(--color-text-secondary)'), 'stroke-width': 1,
+        stroke: this._color('var(--color-text-secondary)'), 'stroke-width': 1,
       }, plotGroup);
     }
     if (positions) this._drawNumericTicks(svg, xScale, xTick, plotArea, positions);
@@ -444,11 +444,11 @@ export default class BarChart extends ChartBase {
       index: i,
       getName: () => g.name || `Group ${i + 1}`,
       setName: (v) => { g.name = v; },
-      getColor: () => resolveColor(g.color || chartColors[i % chartColors.length]),
+      getColor: () => this._color(g.color || chartColors[i % chartColors.length]),
       setColor: (c) => { g.color = c; },
       isVisible: () => g.visible !== false,
       setVisible: (v) => { g.visible = v; },
-      getStroke: () => resolveColor(g.stroke || g.color || chartColors[i % chartColors.length]),
+      getStroke: () => this._color(g.stroke || g.color || chartColors[i % chartColors.length]),
       setStroke: (c) => { g.stroke = c; },
       getStrokeWidth: () => g.strokeWidth ?? 1,
       setStrokeWidth: (v) => { g.strokeWidth = v; },

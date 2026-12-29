@@ -186,3 +186,25 @@ export function from0(old) {
     orgStyle: orgStyle(o.orgStyle),
   };
 }
+
+/**
+ * '1.0→1.1': header, suitability, benefit, barriers and sign-off start empty;
+ * goals get an empty baseline, current value and confidence interval.
+ * An incomplete state must not throw here: missing or broken goals are left to
+ * the loader, which resets that one field and keeps the rest.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export function from10(json) {
+  return {
+    ...json,
+    header: { number: '', area: '', process: '', customers: '', startDate: '', endDate: '' },
+    suitability: { significant: '', processBased: '', repeated: '', solutionUnknown: '' },
+    benefit: { hardSavings: '', softSavings: '' },
+    barriers: '',
+    approvals: [],
+    ...(Array.isArray(json.goals) && {
+      goals: json.goals.map((g) => (isObj(g) ? { ...g, baseline: '', currentValue: '', confidenceInterval: '' } : g)),
+    }),
+  };
+}

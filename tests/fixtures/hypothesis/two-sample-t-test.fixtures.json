@@ -24,6 +24,7 @@
   "test_cases": [
     {
       "id": "tst_standard_equal_means",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.ttest_ind; scipy 1.18.0: statistic, pValue, ci, df", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Two samples with similar means — should not reject",
       "reference": "SciPy scipy.stats.t",
@@ -72,6 +73,7 @@
     },
     {
       "id": "tst_standard_different_means",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.ttest_ind; scipy 1.18.0: statistic, pValue, ci, df", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Two samples with clearly different means — should reject",
       "reference": "SciPy scipy.stats.t",
@@ -216,6 +218,7 @@
     },
     {
       "id": "tst_standard_asymmetric_n",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.ttest_ind; scipy 1.18.0: statistic, pValue, ci, df", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Asymmetric sample sizes n1=10, n2=25",
       "reference": "SciPy scipy.stats.t",

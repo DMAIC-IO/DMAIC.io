@@ -149,3 +149,33 @@ suite('Interval-stack type — band and marker', () => {
     chart.destroy(); host.remove();
   });
 });
+
+suite('Interval-stack type — row labels', () => {
+  const row = (label) => ({ label, segments: [{ lo: 499, hi: 501, hit: true }] });
+  const labelsOf = (svg) => Array.from(svg.querySelectorAll('.chart-interval__row-label'));
+
+  test('labels stand left of the plot, at the height of their row', () => {
+    const { chart, host, svg } = mount(fixtureConfig([row('Oven 1'), row('Oven 2')]));
+    const labels = labelsOf(svg);
+    assertEqual(labels.map((l) => l.textContent).join('|'), 'Oven 1|Oven 2');
+    assertTrue(labels.every((l) => num(l, 'x') < chart._plotArea.x && l.getBBox().x >= 0), 'inside the left margin');
+    assertTrue(Math.abs(num(labels[1], 'y') - 4 - num(segments(svg)[1], 'y1')) < 1, 'same height as the interval');
+    chart.destroy(); host.remove();
+  });
+
+  test('a long name is shortened and keeps its full text as a tooltip', () => {
+    const long = 'A very long column name that would push the plot area far to the right';
+    const { chart, host, svg } = mount(fixtureConfig([row(long)]));
+    const [label] = labelsOf(svg);
+    assertTrue(label.textContent.includes('…'));
+    assertEqual(label.querySelector('title').textContent, long);
+    chart.destroy(); host.remove();
+  });
+
+  test('without labels the plot keeps its place', () => {
+    const plain = mount(fixtureConfig([{ segments: [{ lo: 499, hi: 501, hit: true }] }]));
+    assertEqual(labelsOf(plain.svg).length, 0);
+    assertTrue(plain.chart._plotArea.x < 40);
+    plain.chart.destroy(); plain.host.remove();
+  });
+});

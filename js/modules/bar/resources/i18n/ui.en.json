@@ -19,5 +19,7 @@
   "statCount": "Count",
   "statMean": "Mean",
   "statSum": "Sum",
-  "statTotal": "Total"
+  "statTotal": "Total",
+  "showTotals": "Draw the total row",
+  "totalsLeftOut": "The total row of the linked table is not drawn."
 }

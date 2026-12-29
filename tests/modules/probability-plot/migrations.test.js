@@ -6,7 +6,6 @@ import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../tes
 import { State } from '../../../js/modules/probability-plot/domain/model.js';
 import { from0, legacySeriesFrom } from '../../../js/modules/probability-plot/domain/migrations.js';
 import { loadModel } from '../../../js/core/initial-model.js';
-import { buildPrefill } from '../../../js/modules/chart-suggestion/domain/prefill.js';
 
 const ref = (c) => ({ instanceId: 'w', sheetId: 's', columnId: c });
 const row = (valueRef, groupRef = null) => ({ valueRef, groupRef });
@@ -78,12 +77,10 @@ suite('probability-plot: Migration', () => {
   });
 
   test('Vorbelegung der Diagrammempfehlung: { columnRef } ergibt eine Zeile valueRef', () => {
-    const c = (id, role) => ({ id, name: id, role, type: role === 'continuous' ? 'numeric' : 'text', values: [1, 2], roleConfirmed: false });
-    const prefill = buildPrefill('probability-plot', [c('a', 'continuous'), c('b', 'continuous'), c('g', 'categorical')], 'w', 's');
-    assertEqual(prefill.target, 'probability-plot');
-    assertDeepEqual(Object.keys(prefill.state), ['columnRef']);
-    const m = State.fromJSON(prefill.state);
+    // What the chart suggestion stored in a new instance up to 2.15.0; projects may hold it unopened.
+    const m = State.fromJSON({ columnRef: ref('a') });
     assertDeepEqual(plain(m.datasets), [row(ref('a'))]);
+    assertEqual(m.includeTotals, true, 'counts as existing');
     assertEqual(m.confLevel, 95);
     assertEqual(m.showStats, true);
     assertDeepEqual(plain(m.chart), {});

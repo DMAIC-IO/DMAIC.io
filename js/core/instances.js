@@ -21,6 +21,7 @@
  * bleibt dem Kern vorbehalten. `interact` schickt einen Stapel der
  * API an andere Instanzen; die Workspace bindet den Aufrufer.
  */
+import { rememberDetachedWrite } from './detached-history.js';
 import { stripPaths } from './view-fields.js';
 
 /**
@@ -40,7 +41,7 @@ import { stripPaths } from './view-fields.js';
  * Was Module davon bekommen: Lesen und Stapel an andere Instanzen.
  * @typedef {Pick<InstancesService, 'list' | 'read' | 'readSync'> & {
  *   interact: (stack: import('./api/api-types.generated.js').ModuleStack, opts?: { quiet?: boolean }) => Promise<object>,
- * }} ModuleInstances `quiet`: no toast for changed instances that are not displayed
+ * }} ModuleInstances `quiet`: no toast for changed instances that are not displayed, and an added one does not take the view
  */
 /** Alias der früheren, nur lesenden Form. @typedef {ModuleInstances} InstancesReader */
 
@@ -51,16 +52,6 @@ import { stripPaths } from './view-fields.js';
  */
 function codeError(code) {
   return Object.assign(new Error(code), { code });
-}
-
-/**
- * Zielform: ein `createModule`-Objekt mit Schema-Model, das ohne Mount laden
- * und lesen kann.
- * @param {any} m geladenes Modulobjekt
- * @returns {boolean}
- */
-function isTargetForm(m) {
-  return Boolean(m?.Model?.schema) && typeof m.loadDetached === 'function' && typeof m.readDetached === 'function';
 }
 
 /**
@@ -276,14 +267,13 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
    *   foreign instances, which it hands to a model command declared `reads: true`
    * @param {() => void} [assertScope]
    * @returns {Promise<{ mounted: boolean, result: any }>}
-   * @throws {Error} `project_completed`; `unknown_instance`; `needs_mount` für ein Altmodul
+   * @throws {Error} `project_completed`; `unknown_instance`
    */
   async function write(instanceId, fn, assertScope) {
     if (stateManager.isCompleted()) throw codeError('project_completed');
     const { record } = locate(instanceId);
     const m = await moduleRegistry.loadModule(record.moduleId);
     assertScope?.();
-    if (!isTargetForm(m)) throw codeError('needs_mount');
     await settle(instanceId);
     assertScope?.();
     if (assertScope && stateManager.isCompleted()) throw codeError('project_completed');
@@ -292,10 +282,22 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
     const run = (model) => fn(model, createSource());
     if (vm) return { mounted: true, result: run(vm.model) };
     // Ab hier kein `await`: Laden, Anwenden und Speichern in einem Zug.
-    const model = m.loadDetached(stateManager.getModuleState(instanceId), { instanceId, eventBus, stateManager });
+    const saved = stateManager.getModuleState(instanceId);
+    /** @type {object[]} */
+    const inverses = [];
+    let covered = 0; // content writes the inverses take back
+    const onInverses = (/** @type {object[]} */ list, /** @type {number} */ count) => {
+      inverses.push(...list);
+      if (list.length > 0) covered += count;
+    };
+    const model = m.loadDetached(saved, { instanceId, eventBus, stateManager, onInverses });
+    const writes = model.$contentWrites;
     const result = run(model);
     assertScope?.();
     stateManager.setModuleState(instanceId, model.toJSON());
+    // For the undo history of the instance, once it is opened.
+    const traced = model.$contentWrites - writes === covered;
+    rememberDetachedWrite(instanceId, saved, stateManager.getModuleState(instanceId), traced ? inverses : null);
     return { mounted: false, result };
   }
 
@@ -306,12 +308,11 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
    * @param {string} instanceId
    * @param {(model: any) => any} fn
    * @returns {Promise<any>} what `fn` returns
-   * @throws {Error} `unknown_instance`; `needs_mount` for a module of the old form
+   * @throws {Error} `unknown_instance`
    */
   async function withModel(instanceId, fn) {
     const { record } = locate(instanceId);
     const m = await moduleRegistry.loadModule(record.moduleId);
-    if (!isTargetForm(m)) throw codeError('needs_mount');
     await settle(instanceId);
     const vm = workspace.getLiveViewmodel(instanceId);
     return fn(vm ? vm.model : m.loadDetached(stateManager.getModuleState(instanceId), { instanceId, eventBus, stateManager }));

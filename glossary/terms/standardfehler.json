@@ -67,7 +67,13 @@
   "modules": [
     "sample-size",
     "hypothesis-test",
-    "control-chart"
+    "control-chart",
+    "histogram",
+    "boxplot",
+    "dot-plot",
+    "individual-value-plot",
+    "probability-plot",
+    "xy-plot"
   ],
   "sources": [
     {

@@ -6,7 +6,7 @@
  * the app. Dialog answers, notifications and `command:executed` events are
  * recorded.
  */
-import { fakeChartManager } from '../../test-utils.js';
+import { fakeChartManager, settle } from '../../test-utils.js';
 import Alpine from '../../../vendor/alpinejs/csp.js';
 import mod from '../../../js/modules/survey-builder/viewmodel/viewmodel.js';
 import { SurveyModel } from '../../../js/modules/survey-builder/domain/model.js';
@@ -22,8 +22,7 @@ import { WIDGET_I18N } from '../../widget-i18n.js';
 const ID = 'survey-builder';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
 export const INSTANCE = 'sb-1';
-export const flush = () => new Promise((r) => setTimeout(r, 0));
-export const settle = async () => { for (let i = 0; i < 6; i++) await flush(); };
+export { settle };
 /** Waits until `ok()` holds; two seconds at most. @param {() => boolean} ok */
 export async function until(ok) {
   for (let i = 0; i < 200 && !ok(); i++) await new Promise((r) => setTimeout(r, 10));
@@ -132,6 +131,8 @@ export async function mount(model = null, { confirm = true, chartManager = null,
   const states = { [INSTANCE]: model };
   const notes = [];
   const confirms = [];
+  /** @type {any[]} open form dialogs */
+  const forms = [];
   const context = {
     instances: instances ?? { list: () => [], read: async () => ({}), interact: async () => ({ ok: false, results: [] }) },
     instanceId: INSTANCE,
@@ -150,7 +151,15 @@ export async function mount(model = null, { confirm = true, chartManager = null,
     i18n: i18n({ t: (k, p) => (k.startsWith(`modules.${ID}.`) ? tr(k.slice(ID.length + 9), p) : k), tf: () => tr, getLanguage: () => 'de' }),
     eventBus: bus,
     notify: (msg, type) => notes.push([msg, type]),
-    dialog: { confirm: async (opts) => { confirms.push(opts); return confirm; } },
+    dialog: {
+      confirm: async (opts) => { confirms.push(opts); return confirm; },
+      // The content stays in its holder; confirm and cancel work as in the service.
+      form: (o) => new Promise((resolve) => {
+        const end = (v) => { const i = forms.indexOf(f); if (i >= 0) { forms.splice(i, 1); resolve(v); } };
+        const f = { o, confirm: () => { if (o.onConfirm(o.content) !== false) end(true); }, cancel: () => end(false) };
+        forms.push(f);
+      }),
+    },
     chartManager: null,
     theme: 'light',
     language: 'de',
@@ -165,7 +174,7 @@ export async function mount(model = null, { confirm = true, chartManager = null,
   await settle();
   const vm = () => Alpine.$data(container.querySelector('[x-data]'));
   return {
-    container, vm, notes, confirms, events, states, bus,
+    container, vm, notes, confirms, forms, events, states, bus,
     /** How many handlers listen to an event. @param {string} name */
     listeners: (name) => handlers.filter(([n]) => n === name).length,
     /** Tears the module down, as a view switch does. */
@@ -180,6 +189,18 @@ export async function mount(model = null, { confirm = true, chartManager = null,
     /** Calls of a command so far, with their arguments. @param {string} name */
     calls: (name) => events.filter(([n, p]) => n === 'command:executed' && p.command === name).map(([, p]) => p.args),
   };
+}
+
+/**
+ * An exported questionnaire without the source of its runner. The frozen files
+ * hold the runner of their time; the current one has gained AND and NOT. That
+ * both decide alike is checked in release-2.14.0.test.js.
+ * @param {string} html @returns {string}
+ */
+export function withoutRunner(html) {
+  const out = html.replace(/\(function runSurvey[\s\S]*\}\)\(read\('survey-def'\)/, "(RUNNER)(read('survey-def')");
+  if (out === html) throw new Error('no runner found in the exported file');
+  return out;
 }
 
 /** Types into a field and fires `input` and `change`. */

@@ -7,7 +7,7 @@ import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-u
 import { loadModel } from '../../js/core/initial-model.js';
 import { schemaApiEntry } from '../../js/core/api/api-schema.js';
 
-/** [module id, previous version, new version] */
+/** [module id, previous version, version with row ids]; later versions may follow. */
 const MODULES = [
   ['bar', '1.0', '1.1'], ['boxplot', '1.0', '1.1'], ['heatmap', '1.0', '1.1'],
   ['individual-value-plot', '1.0', '1.1'], ['mosaic', '1.0', '1.1'], ['pareto', '1.0', '1.1'],
@@ -21,7 +21,7 @@ suite('datasets modules: row ids schema version', () => {
       const mod = await import(`../../js/modules/${id}/domain/model.js`);
       const { State } = mod;
       const { rowIdsOptional } = await import(`../../js/modules/${id}/domain/migrations.js`);
-      assertEqual(State.schema.version, to);
+      assertTrue(Number(State.schema.version) >= Number(to), `version ${State.schema.version} is older than ${to}`);
       assertEqual(State.schema.migrations[`${from}→${to}`], rowIdsOptional);
       const state = { datasets: [{ x: null }] };
       assertEqual(rowIdsOptional(state), state);

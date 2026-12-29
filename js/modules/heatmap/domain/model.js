@@ -7,10 +7,9 @@
  * Inhalt sind auch die Editor-Einstellungen des Diagramms. Das Raster liefert
  * die Ableitung `stats` aus Model und Arbeitsblatt.
  */
-import { defineModel, text, oneOf, columnRef, datasets } from '../../../core/model.js';
-import { sourceColumns } from '../../../core/source-columns.js';
+import { defineModel, text, boolean, oneOf, columnRef, datasets } from '../../../core/model.js';
 import heatmapChart from '../../../widgets/heatmap-chart/schema.js';
-import { buildGrid, hasGrid, totalsOf, additive } from './grid.js';
+import { gridOf, totalRowCount, hasGrid, totalsOf, additive } from './grid.js';
 import { from0, rowIdsOptional } from './migrations.js';
 
 /**
@@ -35,6 +34,8 @@ export const State = defineModel({
       v: columnRef({ types: ['numeric', 'currency', 'percent'], minCount: 1 }),
     }),
     aggregation: oneOf(['mean', 'sum'], { default: 'mean' }),
+    // Total rows of a linked table are left out unless this is set.
+    showTotals: boolean({ default: false }),
     chart: heatmapChart.edits(),
   },
   view: {
@@ -52,7 +53,7 @@ export const State = defineModel({
      */
     stats(src) {
       const row = this.datasets[0];
-      const grid = buildGrid(row, sourceColumns(src), this.aggregation);
+      const grid = gridOf(this, src);
       if (!hasGrid(grid)) return null;
       const sums = additive(row, this.aggregation) ? totalsOf(grid.cells) : null;
       return {
@@ -74,6 +75,15 @@ export const State = defineModel({
     activeParams() {
       return this.datasets[0]?.v ? ['aggregation'] : [];
     },
+    /**
+     * How many total rows of a linked table the chosen columns hold; the chart
+     * leaves them out unless `showTotals` is set.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
+     * @this {import('./model.types.js').StateModel}
+     * @returns {number}
+     */
+    totalRows(src) { return totalRowCount(this, src); },
     /**
      * Die Slots einer Zeile der Datensätze.
      * @returns {string[]}

@@ -17,6 +17,19 @@
   gap: var(--spacing-md);
 }
 
+/* Switch for the total rows of a linked table, above the chart */
+.xyplot__totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs) var(--spacing-md);
+  padding: var(--spacing-xs) var(--spacing-md);
+}
+
+.xyplot__totals .field-hint {
+  margin: 0;
+}
+
 /* Chart area */
 .xyplot__chart-area {
   display: flex;
@@ -27,6 +40,12 @@
 .xyplot__plot-wrap {
   width: 100%;
   height: 450px;
+}
+
+/* Tables of the fitted lines and of the filled areas */
+.xyplot__fit,
+.xyplot__areas {
+  margin-top: var(--spacing-md);
 }
 
 /* Statistics table — uses shared dmike-stats-panel (js/core/stats-panel.css) */

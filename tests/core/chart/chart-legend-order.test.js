@@ -86,13 +86,94 @@ suite('ChartBase — legend order', () => {
     done(m);
   });
 
-  test('dragging a row onto another moves it there', () => {
-    const m = mount();
-    const r = rows(m);
-    r[3].dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: new DataTransfer() }));
-    r[0].dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: new DataTransfer() }));
-    r[0].dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: new DataTransfer() }));
+  const handles = (m) => rows(m).map((r) => r.querySelector('.dmike-chart-ed-legend-handle'));
+  const press = (el, k, over = {}) => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...over }));
+  const pointer = (el, type, x, y) => el.dispatchEvent(new PointerEvent(type, {
+    bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, pointerType: 'mouse',
+    button: type === 'pointermove' ? -1 : 0, clientX: x, clientY: y,
+  }));
+  const middle = (el) => { const b = el.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+  /** The rows need a layout: open the legend section and the panel around it. */
+  const show = (m) => {
+    m.inner.parentElement.classList.add('dmike-chart-editor--open');
+    orderSection(m).closest('.dmike-chart-ed-section').classList.add('open');
+  };
+  const frames = () => new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); });
+
+  test('dragging the handle over another row moves the entry there, written once', () => {
+    let calls = 0;
+    const m = mount({ onEditorChange: () => { calls++; } });
+    show(m);
+    const handle = handles(m)[3];
+    const [x, y] = middle(handle);
+    const top = rows(m)[0].getBoundingClientRect();
+    pointer(handle, 'pointerdown', x, y);
+    pointer(handle, 'pointermove', x, y - 10);
+    pointer(handle, 'pointermove', x, top.top + 1);
+    assertTrue(rows(m)[0].classList.contains('is-drop-target'), 'target row marked');
+    assertDeepEqual(legendTexts(m), ['A', 'B', 'Limit', 'Zone'], 'nothing written while dragging');
+    pointer(handle, 'pointerup', x, top.top + 1);
     assertDeepEqual(legendTexts(m), ['Zone', 'A', 'B', 'Limit']);
+    assertEqual(calls, 1);
+    done(m);
+  });
+
+  test('keyboard: Space picks up, arrows move, Enter drops; the focus follows the entry', async () => {
+    let calls = 0;
+    const m = mount({ onEditorChange: () => { calls++; } });
+    const handle = handles(m)[0];
+    handle.focus();
+    press(handle, ' ');
+    press(handle, 'ArrowDown');
+    press(handle, 'ArrowDown');
+    assertEqual(calls, 0, 'no write before the drop');
+    press(handle, 'Enter');
+    assertEqual(calls, 1);
+    assertDeepEqual(legendTexts(m), ['B', 'Limit', 'A', 'Zone']);
+    await frames();
+    assertEqual(document.activeElement, handles(m)[2]);
+    done(m);
+  });
+
+  test('Alt+arrow moves one place, also twice in a row (the editor is rebuilt between)', async () => {
+    const m = mount();
+    handles(m)[0].focus();
+    press(handles(m)[0], 'ArrowDown', { altKey: true });
+    await frames();
+    press(document.activeElement, 'ArrowDown', { altKey: true });
+    assertDeepEqual(legendTexts(m), ['B', 'Limit', 'A', 'Zone']);
+    done(m);
+  });
+
+  test('Escape cancels: nothing written, no row marked', () => {
+    const m = mount();
+    const handle = handles(m)[0];
+    handle.focus();
+    press(handle, ' ');
+    press(handle, 'ArrowDown');
+    press(handle, 'Escape');
+    assertEqual(m.chart.config.legendOrder, undefined);
+    assertEqual(m.inner.querySelector('.is-drop-target'), null);
+    done(m);
+  });
+
+  test('a rebuild of the editor cancels a running move', () => {
+    const m = mount();
+    const handle = handles(m)[0];
+    handle.focus();
+    press(handle, ' ');
+    press(handle, 'ArrowDown');
+    m.chart.refreshEditor();
+    assertEqual(m.chart.config.legendOrder, undefined);
+    assertEqual(m.inner.querySelector('.is-drop-target'), null);
+    done(m);
+  });
+
+  test('the handle is a named button', () => {
+    const m = mount();
+    const handle = handles(m)[1];
+    assertEqual(handle.tagName, 'BUTTON');
+    assertEqual(handle.getAttribute('aria-label'), 'legendReorder: B');
     done(m);
   });
 

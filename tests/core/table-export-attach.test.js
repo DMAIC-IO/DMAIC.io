@@ -6,15 +6,17 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-utils.js';
 import { attachTableExport, MENU_TEMPLATE } from '../../js/core/table-export/attach.js';
 import { registerTableExportDirective } from '../../js/core/table-export/directive.js';
+import { CHART_FIELDS_TEMPLATE } from '../../js/core/table-link/chart-fields.js';
+import { NAME_TEMPLATE } from '../../js/core/table-snapshot/state-fields.js';
 import { registerTableLinkDirective } from '../../js/core/table-link/link-directive.js';
 import { createReactivity } from './fake-reactivity.js';
 
-/** Inline the real menu template as `<template data-tpl>` once. */
-async function ensureTemplate() {
-  if (document.querySelector(`template[data-tpl="${MENU_TEMPLATE}"]`)) return;
-  const html = await (await fetch(new URL(`../../${MENU_TEMPLATE}`, import.meta.url), { cache: 'no-cache' })).text();
+/** Inline the real menu template (or another one) as `<template data-tpl>` once. */
+async function ensureTemplate(key = MENU_TEMPLATE) {
+  if (document.querySelector(`template[data-tpl="${key}"]`)) return;
+  const html = await (await fetch(new URL(`../../${key}`, import.meta.url), { cache: 'no-cache' })).text();
   const tpl = document.createElement('template');
-  tpl.setAttribute('data-tpl', MENU_TEMPLATE);
+  tpl.setAttribute('data-tpl', key);
   tpl.innerHTML = html;
   document.body.append(tpl);
 }
@@ -26,6 +28,13 @@ const TEXTS = {
   'common.tableExport.copyFailed': 'Kopieren nicht möglich.',
   'common.tableExport.toWorksheet': 'Ins Arbeitsblatt …',
   'common.tableExport.toLinked': 'Verknüpft ins Arbeitsblatt …',
+  'common.tableExport.chart.item': 'Diagramm aus Tabelle …',
+  'common.tableExport.pin.item': 'Aufs Dashboard …',
+  'common.tableExport.snapshot.remember': 'Stand merken …',
+  'common.tableExport.snapshot.compareMany': 'Mit früherem Stand vergleichen …',
+  'common.tableExport.snapshot.compare': 'Mit Stand vom {date} vergleichen …',
+  'common.tableExport.chart.done': '{chart}: {table}, {worksheet}, {sheet}',
+  'modules.bar.name': 'Säulendiagramm',
   'common.tableExport.xlsx': 'Excel (.xlsx)',
   'common.tableExport.csv': 'CSV',
   'common.tableExport.json': 'JSON',
@@ -106,6 +115,21 @@ function setup(o = {}) {
   return { rx, state, status, root, host, table, button, items, item, menu, calls, handle, cleanup, ui, io };
 }
 
+/** A linkable table with columns for a chart. */
+const CHARTABLE = () => ({
+  title: 'Statistik', columns: [{ key: 'k', label: 'Kennzahl' }, { key: 'a', label: 'A' }], rows: [['Mittelwert', 1.5]],
+  link: { table: 'stats', params: {} },
+});
+
+/** Inline the template of the chart fields once. */
+async function ensureChartTemplate() {
+  if (document.querySelector(`template[data-tpl="${CHART_FIELDS_TEMPLATE}"]`)) return;
+  const tpl = document.createElement('template');
+  tpl.setAttribute('data-tpl', CHART_FIELDS_TEMPLATE);
+  tpl.innerHTML = await (await fetch(new URL(`../../${CHART_FIELDS_TEMPLATE}`, import.meta.url), { cache: 'no-cache' })).text();
+  document.body.append(tpl);
+}
+
 /** A table that can be linked. */
 const LINKABLE = () => ({ ...TABLE(), link: { table: 'stats', params: { q: 1 }, suffix: 'Nord' } });
 
@@ -145,9 +169,9 @@ suite('table-export-attach', () => {
       assertEqual(f.host.querySelector('[data-help-key="common.tableExport.toLinkedHelp"]'), null, 'no help for a missing item');
       f.state.table = LINKABLE();
       await tick();
-      assertDeepEqual(f.items().map((b) => b.getAttribute('data-export')), ['copy', 'worksheet', 'link', 'xlsx', 'csv', 'json']);
+      assertDeepEqual(f.items().map((b) => b.getAttribute('data-export')), ['copy', 'worksheet', 'link', 'pin', 'snapshot', 'xlsx', 'csv', 'json']);
       assertDeepEqual(f.items().map((b) => b.textContent.trim()),
-        ['Kopieren', 'Ins Arbeitsblatt …', 'Verknüpft ins Arbeitsblatt …', 'Excel (.xlsx)', 'CSV', 'JSON']);
+        ['Kopieren', 'Ins Arbeitsblatt …', 'Verknüpft ins Arbeitsblatt …', 'Aufs Dashboard …', 'Stand merken …', 'Excel (.xlsx)', 'CSV', 'JSON']);
       assertTrue(f.item('link').checkVisibility(), 'shown with a link');
       f.button.click();
       assertTrue(f.menu().hidden, 'second click closes');
@@ -228,6 +252,93 @@ suite('table-export-attach', () => {
     } finally { f.cleanup(); }
   });
 
+  test('to the dashboard: for linkable tables only, disabled in a read-only project', async () => {
+    await ensureTemplate();
+    const plain = setup();
+    try {
+      plain.button.click();
+      assertEqual(plain.item('pin'), undefined);
+    } finally { plain.cleanup(); }
+    const f = setup({ readOnly: true, data: LINKABLE() });
+    try {
+      f.button.click();
+      assertTrue(f.item('pin').disabled);
+      assertEqual(f.item('pin').title, 'Das Projekt ist abgeschlossen.');
+    } finally { f.cleanup(); }
+  });
+
+  test('to the dashboard: the pin of the task is stored', async () => {
+    await ensureTemplate();
+    const pin = { source: 'src1', table: 'stats', params: { q: 1 }, suffix: 'Nord', lang: 'de', title: 'Stichprobe', value: null };
+    const f = setup({ data: { ...LINKABLE(), columns: [{ key: 'k', label: 'Kennzahl' }, { key: 'l', label: 'Text' }], rows: [['a', 'b']] }, outcome: { status: 'done', value: pin } });
+    const stored = [];
+    f.ui.services.stateManager = { get: () => undefined, set: (path, value) => stored.push([path, value]) };
+    try {
+      f.button.click();
+      f.item('pin').click();
+      await tick();
+      await tick();
+      assertDeepEqual(f.calls.start.map((c) => c.name), ['pinTable']);
+      assertEqual(stored[0][0], 'dashboard.tables');
+      assertDeepEqual(Object.values(stored[0][1]), [pin]);
+    } finally { f.cleanup(); }
+  });
+
+  test('the open menu keeps Escape for itself and closes when the focus leaves it', async () => {
+    await ensureTemplate();
+    const f = setup();
+    const outside = document.createElement('button');
+    f.root.append(outside);
+    try {
+      const owns = () => f.menu().hasAttribute('data-dialog-owns-escape');
+      assertTrue(!owns());
+      f.button.click();
+      assertTrue(owns());
+      key(f.items()[0], 'Escape');
+      assertTrue(f.menu().hidden && !owns());
+      f.button.click();
+      f.items()[0].dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: f.items()[1] }));
+      assertTrue(!f.menu().hidden, 'moving inside the menu');
+      f.items()[0].dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: outside }));
+      assertTrue(f.menu().hidden && !owns());
+    } finally { f.cleanup(); }
+  });
+
+  test('states: remember always, compare only with one; a completed project only compares', async () => {
+    await ensureTemplate();
+    await ensureTemplate(NAME_TEMPLATE);
+    const TABLE_NOW = { title: 'Statistik', columns: [{ key: 'k', label: 'Kennzahl', type: 'text' }], rows: [['a']] };
+    const state = (id) => ({ ...TABLE_NOW, id, table: 'stats', params: { q: 1 }, lang: 'de', date: '2026-12-25T12:00:00.000Z', rowId: ['k'] });
+    for (const readOnly of [false, true]) {
+      const phases = { measure: [{ instanceId: 'src1', moduleId: 'stats' }] };
+      const f = setup({ data: LINKABLE(), readOnly, outcome: { status: 'done', value: TABLE_NOW } });
+      f.ui.services.stateManager = { get: () => phases, set: (path, value) => { phases[path.split('.')[1]] = value; } };
+      f.ui.dialog.form = async () => true;
+      const reopen = () => { if (!f.menu().hidden) f.button.click(); f.button.click(); };
+      try {
+        reopen();
+        assertEqual(f.item('snapshot').textContent.trim(), 'Stand merken …');
+        assertEqual(f.item('snapshot').disabled, readOnly);
+        assertEqual(f.item('compare'), undefined);
+        if (!readOnly) {
+          f.item('snapshot').click();
+          await tick(); await tick();
+          assertDeepEqual(f.calls.start.map((c) => [c.name, c.args.lang]), [['snapshotTable', 'de']]);
+          assertEqual(f.calls.notify[0].type, 'success');
+        } else phases.measure[0].tableSnapshots = { 'stats:{"q":1}': [state('s1')] };
+        reopen();
+        assertTrue(/^Mit Stand vom \d\d\.\d\d\.\d{4} vergleichen …$/.test(f.item('compare').textContent.trim()), f.item('compare').textContent);
+        assertTrue(!f.item('compare').disabled);
+        assertEqual(f.item('snapshot').disabled, readOnly, 'several states are possible');
+        const order = f.items().map((b) => b.getAttribute('data-export'));
+        assertDeepEqual(order.slice(order.indexOf('pin'), order.indexOf('xlsx')), ['pin', 'snapshot', 'compare']);
+        phases.measure[0].tableSnapshots = { 'stats:{"q":1}': [state('s1'), state('s2')] };
+        reopen();
+        assertEqual(f.item('compare').textContent.trim(), 'Mit früherem Stand vergleichen …');
+      } finally { f.cleanup(); }
+    }
+  });
+
   test('link item disabled in a read-only project and while a task runs', async () => {
     await ensureTemplate();
     const f = setup({ readOnly: true, data: LINKABLE() });
@@ -260,6 +371,44 @@ suite('table-export-attach', () => {
       });
       assertDeepEqual(f.calls.emit, [], 'a new worksheet is shown when it is added');
       assertEqual(f.calls.notify[0].type, 'success');
+    } finally { f.cleanup(); }
+  });
+
+  test('chart item only for a linkable table with columns for a chart', async () => {
+    await ensureTemplate();
+    const f = setup({ data: LINKABLE() });
+    try {
+      assertEqual(f.item('chart'), undefined, 'columns without a key');
+      f.state.table = CHARTABLE();
+      await tick();
+      assertDeepEqual(f.items().map((b) => b.getAttribute('data-export')), ['copy', 'worksheet', 'link', 'chart', 'pin', 'snapshot', 'xlsx', 'csv', 'json']);
+      f.state.table = { ...CHARTABLE(), link: undefined };
+      await tick();
+      assertEqual(f.item('chart'), undefined, 'not linkable');
+    } finally { f.cleanup(); }
+    const g = setup({ readOnly: true, data: CHARTABLE() });
+    try {
+      g.button.click();
+      assertTrue(g.item('chart').disabled, 'read-only project');
+    } finally { g.cleanup(); }
+  });
+
+  test('chart flow links the table together with the chosen chart', async () => {
+    await ensureTemplate();
+    await ensureChartTemplate();
+    const f = setup({ data: CHARTABLE(), outcome: { status: 'done', value: { instanceId: 'ws9', sheetId: 's1', sheetName: 'S', created: false } } });
+    try {
+      f.button.click();
+      f.item('chart').click();
+      await tick(); await tick();
+      const asked = f.calls.choose[0];
+      assertEqual(typeof asked.accepts, 'function', 'only worksheets with links');
+      assertEqual(asked.fields.querySelectorAll('select').length, 3);
+      const { name, args } = f.calls.start[0];
+      assertEqual(name, 'linkTable');
+      assertDeepEqual(args.chart, { module: 'bar', x: 'k', y: 'a' });
+      assertDeepEqual(f.calls.emit, [], 'the new chart stays in front');
+      assertEqual(f.calls.notify[0].message, 'Säulendiagramm: Statistik, Rohdaten, S');
     } finally { f.cleanup(); }
   });
 

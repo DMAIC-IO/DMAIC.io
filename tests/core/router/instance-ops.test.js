@@ -117,16 +117,16 @@ suite('router/instance-ops', () => {
   });
 
   test('createInstance legt ein Modul ohne Zyklus-Zuordnung nach extras, nicht in seine Heimatphase', () => {
-    // `triz-ifr` trägt `phase: 'improve'`, hat aber keine `cycles.dmaic`-
+    // Das Modul trägt `phase: 'improve'`, hat aber keine `cycles.dmaic`-
     // Zuordnung. Das Anlegemenü bietet es nur unter `extras` an; die alte
     // Ableitung legte es nach `improve` — ein Eimer, den kein Menü kennt.
     const state = fakeState();
     const registry = { getActiveCycle: () => 'dmaic' };
     const events = [];
     const bus = { emit: (name, payload) => events.push([name, payload]) };
-    const def = { id: 'triz-ifr', phase: 'improve', cycles: undefined };
+    const def = { id: 'only-eightd', phase: 'improve', cycles: undefined };
 
-    createInstance(state, registry, bus, 'triz-ifr', def);
+    createInstance(state, registry, bus, 'only-eightd', def);
 
     assertEqual((state.get('phases.improve') ?? []).length, 0);
     assertEqual((state.get('phases.extras') ?? []).length, 1);

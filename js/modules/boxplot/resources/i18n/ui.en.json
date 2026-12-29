@@ -4,7 +4,14 @@
   "description": "Horizontal boxplots for comparing distributions",
   "whenToUse": "Compare the spread, median and outliers of one or more numeric columns, optionally split by a group.",
   "sectionData": "Data Source",
+  "sectionOptions": "Options",
+  "confLevel": "Confidence level (%)",
+  "confLevelTooHigh": "No interval: the confidence level must be below 100%.",
+  "showStats": "Statistics table",
   "chartTitle": "Boxplot",
   "xLabel": "Value",
-  "errTooFew": "Not plotted, fewer than 2 values: {names}"
+  "errTooFew": "Not plotted, fewer than 2 values: {names}",
+  "includeTotals": "Include the total row",
+  "totalsIncluded": "The total row of the linked table counts here like a measured value. Without it the chart and its figures change.",
+  "totalsLeftOut": "The total row of the linked table is not included."
 }

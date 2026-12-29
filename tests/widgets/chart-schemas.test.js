@@ -11,9 +11,11 @@ import runChart from '../../js/widgets/run-chart/schema.js';
 import paretoChart from '../../js/widgets/pareto-chart/schema.js';
 import boxplotChart from '../../js/widgets/boxplot-chart/schema.js';
 import individualValuePlotChart from '../../js/widgets/individual-value-plot-chart/schema.js';
+import dotPlotChart from '../../js/widgets/dot-plot-chart/schema.js';
 import heatmapChart from '../../js/widgets/heatmap-chart/schema.js';
 import Boxplot from '../../js/core/chart/types/boxplot.js';
 import IndividualValuePlot from '../../js/core/chart/types/individual-value-plot.js';
+import DotPlot from '../../js/core/chart/types/dot-plot.js';
 import Heatmap from '../../js/core/chart/types/heatmap.js';
 import Bar from '../../js/core/chart/types/bar.js';
 import Mosaic from '../../js/core/chart/types/mosaic.js';
@@ -158,6 +160,9 @@ suite('Diagramm-Widgets: Schemas', () => {
   test('Streudiagramm: Flächen bearbeitbar, Schalter editFills nur in der Konfiguration', () => {
     const fill = { series: 'A', to: 'series', value: 0, toSeries: 'B', xMin: null, xMax: 4, zone: 'split', color: 'rgba(1,2,3,0.25)', colorBelow: 'red', label: 'F' };
     assertDeepEqual(checkValue(scatterChart.edits(), 'e', { fills: [fill] }), { fills: [fill] });
+    const hatched = { ...fill, pattern: '/', patternBelow: 'x' };
+    assertDeepEqual(checkValue(scatterChart.edits(), 'e', { fills: [hatched] }), { fills: [hatched] });
+    assertThrows(() => checkValue(scatterChart.edits(), 'e', { fills: [{ ...fill, pattern: 'stripes' }] }), /pattern/);
     assertDeepEqual(checkValue(scatterChart.edits(), 'e', {}), {});
     assertTrue(!scatterChart.editable.base.includes('editFills'));
     assertDeepEqual(scatterChart.editable.base, ScatterChartType.editorKeys);
@@ -287,6 +292,13 @@ suite('Diagramm-Widgets: Schemas', () => {
     // Colour and stroke are stored per series (by key); the positional lists stay readable for old projects.
     assertDeepEqual([boxplotChart.editable.items, [...boxplotChart.editable.series]], ['groups', ['color', 'stroke', 'strokeWidth', 'visible']]);
     assertDeepEqual([individualValuePlotChart.editable.items, [...individualValuePlotChart.editable.series]], ['groups', ['color', 'stroke', 'visible']]);
+  });
+  test('dot plot: name, type, editable keys, bin width above 0 or empty', () => {
+    assertDeepEqual([dotPlotChart.name, dotPlotChart.chartType], ['dot-plot-chart', 'dot-plot']);
+    assertDeepEqual(dotPlotChart.editable.base, DotPlot.editorKeys);
+    assertDeepEqual([dotPlotChart.editable.items, [...dotPlotChart.editable.series]], ['groups', ['color', 'stroke', 'visible']]);
+    for (const e of [{ binWidth: 0.5 }, { binWidth: null }]) assertDeepEqual(checkValue(dotPlotChart.edits(), 'e', e), e);
+    assertThrows(() => checkValue(dotPlotChart.edits(), 'e', { binWidth: 0 }), /binWidth/);
   });
   test('Torte: bearbeitbar ist genau PieChart.editorKeys, keine Achsenschlüssel', () => {
     assertEqual(pieChart.chartType, 'pie');
@@ -424,6 +436,11 @@ suite('Diagramm-Widgets: Schemas', () => {
     assertDeepEqual(checkValue(paretoChart.props.config, 'c', { rightYLabel: 'Kumuliert %' }), { rightYLabel: 'Kumuliert %' });
     assertThrows(() => checkValue(paretoChart.props.config, 'c', { rightYLabel: 5 }), /rightYLabel/);
     assertTrue(!paretoChart.editable.base.includes('rightYLabel'));
+  });
+  test('Pareto: showCumulative is set by the module, never by the stored editor settings', () => {
+    assertDeepEqual(checkValue(paretoChart.props.config, 'c', { showCumulative: false }), { showCumulative: false });
+    assertTrue(!paretoChart.editable.base.includes('showCumulative'));
+    for (const key of ['refLineValue', 'cumDotSymbol', 'cumDotFill']) assertTrue(paretoChart.editable.base.includes(key), key);
   });
   test('Knotenlinien: Name, Typ, volle Überlagerungs-Konfiguration, Knoten abgelehnt', () => {
     assertDeepEqual([nodeLinks.name, nodeLinks.chartType], ['node-links', 'node-diagram']);

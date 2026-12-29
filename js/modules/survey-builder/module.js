@@ -10,7 +10,7 @@ export default {
     dmaic: { phase: 'define', allowedPhases: ['define'] },
     dmadv: { phase: 'define', allowedPhases: ['define'] },
   },
-  uses: ['kano', 'voc-ctx-tree', 'worksheet'],
+  uses: ['kano', 'stakeholder-analysis', 'voc-ctx-tree', 'worksheet'],
   load: () => import('./viewmodel/viewmodel.js'),
   tables: () => import('./domain/tables.js'),
 };

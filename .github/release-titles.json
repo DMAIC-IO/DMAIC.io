@@ -214,5 +214,25 @@
   "2.11.0": {
     "de": "Kundenanforderungen priorisieren, Split-Plot-Pläne",
     "en": "Prioritising customer requirements, split-plot designs"
+  },
+  "2.12.0": {
+    "de": "Lösungsauswahl, Datenerhebungsplan, attributive Prozessfähigkeit",
+    "en": "Solution selection, data collection plan, attribute capability"
+  },
+  "2.13.0": {
+    "de": "Risikoregister, Nutzenverfolgung, Punktdiagramm",
+    "en": "Risk register, benefit tracking, dot plot"
+  },
+  "2.14.0": {
+    "de": "FMEA mit Struktur und Risikoliste, Split-Plot-Versuche, Tabellen vergleichen und aufs Dashboard",
+    "en": "FMEA with structure and risk list, split-plot designs, comparing tables and pinning them to the dashboard"
+  },
+  "2.15.0": {
+    "de": "Bayes-Ansichten, Blöcke in der Versuchsplanung, Affinitätsdiagramm und Projektabschluss",
+    "en": "Bayes views, blocks in the design of experiments, affinity diagram and project closure"
+  },
+  "2.16.0": {
+    "de": "Sicherer Datenimport, Selbsttest und Tabellen ohne Summenzeile",
+    "en": "Safer data import, self-test and tables without the total row"
   }
 }

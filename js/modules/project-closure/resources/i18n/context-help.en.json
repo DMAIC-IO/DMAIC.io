@@ -1,0 +1,167 @@
+{
+  "$schema": "../../../../../schemas/module-context-help.schema.json",
+  "fields": {
+    "subject": {
+      "help": "What passes into other hands, usually the improved process with its limits."
+    },
+    "handedOverBy": {
+      "help": "Who hands over for the project, usually the project lead."
+    },
+    "processOwner": {
+      "help": "Who is responsible for the process from now on and accepts the hand-over. The name is stored in the project file with the acceptance."
+    },
+    "points": {
+      "help": "What should be settled before the hand-over, at most 50 points. Remove what never fits and add points of your own.",
+      "id": {
+        "help": "The id of the point; value for pointId."
+      },
+      "key": {
+        "help": "Which provided point it is; its text comes from the app. Empty for an own point."
+      },
+      "text": {
+        "help": "A statement that should be true in the end. Provided points have a fixed text, own ones can be edited."
+      },
+      "status": {
+        "help": "Open, done or not applicable. The acceptance can only be recorded when no point is open."
+      },
+      "note": {
+        "help": "For “Done”: where the evidence is. For “Not applicable” the reason is required."
+      }
+    },
+    "acceptance": {
+      "help": "The process owner confirms taking over the process. If a point is reopened afterwards, the acceptance stays visible and a message says what has changed.",
+      "date": {
+        "help": "The day of the acceptance."
+      },
+      "processOwner": {
+        "help": "Who accepted."
+      }
+    },
+    "topics": {
+      "help": "What is left to do after the project or would be worth a project of its own, at most 50 topics. In the task list it does not get lost.",
+      "id": {
+        "help": "The id of the topic; value for topicId."
+      },
+      "text": {
+        "help": "What is open, short and worded as a task."
+      },
+      "person": {
+        "help": "Who takes care of it once the project team is gone."
+      },
+      "due": {
+        "help": "When it should be done. May stay empty."
+      }
+    },
+    "handovers": {
+      "help": "Which task came from which topic. So handing over again adds no duplicates.",
+      "topicId": {
+        "help": "The id of the topic."
+      },
+      "instanceId": {
+        "help": "The instance of the task list."
+      },
+      "itemId": {
+        "help": "The id of the task there."
+      },
+      "text": {
+        "help": "The text that was handed over."
+      },
+      "person": {
+        "help": "The person that was handed over."
+      },
+      "due": {
+        "help": "The due date that was handed over."
+      }
+    },
+    "summary": {
+      "help": "The numbers of the checklist and where the closure stands."
+    }
+  },
+  "actions": {
+    "read": {
+      "help": "Returns names, checklist, acceptance, open topics and their numbers."
+    },
+    "addPoint": {
+      "help": "Adds a point of your own to the checklist. It is placed at the end and is open.",
+      "params": {
+        "text": "The text of the point, not empty.",
+        "command": "The command as one object with text."
+      }
+    },
+    "removePoint": {
+      "help": "Removes a point from the checklist.",
+      "params": {
+        "pointId": "The id of the point. An unknown id is an error.",
+        "command": "The command as one object with pointId."
+      }
+    },
+    "accept": {
+      "help": "Records that the process owner takes over the process. Possible when no point is open, every point that does not apply has a reason and the process owner is named. The entry does not replace a signature; the hand-over record in the export is there for that.",
+      "params": {
+        "date": "The day on which the process owner agreed.",
+        "command": "The command as one object with date."
+      }
+    },
+    "revokeAcceptance": {
+      "help": "Revokes the acceptance. Checklist and topics stay as they are.",
+      "params": {
+        "command": "An empty object; the command takes no values."
+      }
+    },
+    "addTopic": {
+      "help": "Adds an open topic, without a person and a due date yet.",
+      "params": {
+        "text": "The text of the topic, not empty.",
+        "command": "The command as one object with text."
+      }
+    },
+    "removeTopic": {
+      "help": "Removes a topic. A task already handed over stays in the task list.",
+      "params": {
+        "topicId": "The id of the topic. An unknown id is an error.",
+        "command": "The command as one object with topicId."
+      }
+    },
+    "recordHandover": {
+      "help": "Remembers which task belongs to a topic. Replaces the earlier note of the topic.",
+      "params": {
+        "topicId": "The id of the topic. An unknown id is an error.",
+        "instanceId": "The instance of the task list.",
+        "itemId": "The id of the task there.",
+        "text": "The text that was handed over.",
+        "person": "The person that was handed over.",
+        "due": "The due date that was handed over, or empty.",
+        "command": "The command as one object with topicId, instanceId, itemId, text, person and due."
+      }
+    },
+    "toTodo": {
+      "params": {
+        "command": "An empty object; the run takes no values."
+      }
+    }
+  },
+  "asyncTasks": {
+    "toTodo": {
+      "help": "Creates a task with person and due date from every topic and opens the task list; if there is none, it is added. Next time there are no duplicates: a changed topic changes its task as long as the task has been neither edited nor done there.",
+      "cancel": {
+        "help": "Stops waiting for the hand-over and does not open the task list. This does not stop the hand-over itself: the tasks may still be created, then all together. Handing over again does not duplicate them."
+      }
+    }
+  },
+  "types": {
+    "Summary": {
+      "total": "All points of the checklist.",
+      "done": "Points that are done.",
+      "open": "Points that are still open. As long as there are any, no acceptance is possible.",
+      "notApplicable": "Points that do not apply to this project. Each one needs a reason.",
+      "unexplained": "Points that do not apply and give no reason.",
+      "topics": "Open topics with a text.",
+      "state": "Where the closure stands: open (something is missing), ready (ready for acceptance), accepted, or outdated (accepted, changed since then)."
+    }
+  },
+  "state": {
+    "acceptDate": {
+      "help": "The day on which the process owner agreed. The default is today."
+    }
+  }
+}

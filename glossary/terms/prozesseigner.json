@@ -1,0 +1,55 @@
+{
+  "id": "prozesseigner",
+  "category": "methodology",
+  "title": {
+    "de": "Prozesseigner",
+    "en": "Process owner"
+  },
+  "short": {
+    "de": "Verantwortet einen Prozess dauerhaft und übernimmt ihn am Ende eines Verbesserungsprojekts.",
+    "en": "Is permanently responsible for a process and takes it over at the end of an improvement project."
+  },
+  "definition": {
+    "de": [
+      {
+        "type": "paragraph",
+        "text": "Der **Prozesseigner** verantwortet Ergebnis und Ablauf eines Prozesses, auch über Abteilungen hinweg. Er entscheidet über Änderungen am Ablauf und sorgt dafür, dass der Prozess überwacht wird."
+      },
+      {
+        "type": "note",
+        "text": "Ein Verbesserungsprojekt endet erst, wenn der Prozesseigner den geänderten Prozess übernommen hat. Beziehen Sie ihn deshalb von Anfang an ein."
+      }
+    ],
+    "en": [
+      {
+        "type": "paragraph",
+        "text": "The **process owner** is responsible for the result and the flow of a process, also across departments. The process owner decides on changes to the process and makes sure that it is monitored."
+      },
+      {
+        "type": "note",
+        "text": "An improvement project only ends when the process owner has taken over the changed process. So involve the process owner from the start."
+      }
+    ]
+  },
+  "aliases": {
+    "de": [
+      "Prozessverantwortlicher"
+    ],
+    "en": [
+      "Process manager"
+    ]
+  },
+  "seeAlso": [
+    "lessons-learned"
+  ],
+  "modules": [
+    "project-closure"
+  ],
+  "algoLab": [],
+  "sources": [
+    {
+      "label": "ISO 9001:2015 — Quality management systems, Requirements, 4.4.1 e) (responsibilities and authorities for processes)",
+      "url": null
+    }
+  ]
+}

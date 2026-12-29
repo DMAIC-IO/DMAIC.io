@@ -175,3 +175,34 @@ export function from0(old) {
     collapsed,
   };
 }
+
+/** A risk and an action of version 1.0 with every field at its default. */
+const RISK_1_0 = { id: '', step: '', failureMode: '', effect: '', cause: '', prevention: '', control: '',
+  specialChar: '', justification: '', sev: null, occ: null, det: null };
+const ACTION_1_0 = { id: '', text: '', resp: '', date: '', done: false, deltaS: 0, deltaO: 0, deltaD: 0 };
+
+/**
+ * '1.0→1.1': the fields of FMEA-MSR. Every risk gets the frequency and
+ * monitoring ratings (unrated) and the texts for monitoring and system
+ * response, every action the reductions of F and M (0). Fields missing in a
+ * risk or action get their default, present values stay as they are; entries
+ * in a foreign shape stay for the schema to judge.
+ * @param {any} old stored state of version 1.0
+ * @returns {any}
+ */
+export function from1_0(old) {
+  if (!isObject(old) || !Array.isArray(old.risks)) return old;
+  const migrateAction = (/** @type {any} */ a) => (isObject(a) ? { ...ACTION_1_0, ...a, deltaF: 0, deltaM: 0 } : a);
+  return {
+    ...old,
+    risks: old.risks.map((r) => (!isObject(r) ? r : {
+      ...RISK_1_0,
+      ...r,
+      monitoring: '',
+      systemResponse: '',
+      freq: null,
+      mon: null,
+      actions: Array.isArray(r.actions) ? r.actions.map(migrateAction) : [],
+    })),
+  };
+}

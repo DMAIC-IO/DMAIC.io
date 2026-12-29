@@ -80,7 +80,7 @@ async function mount(extra) {
   mounted.push(container);
   await mod.init(container, context);
   await flush();
-  return { context, container, events, notified, data: () => Alpine.$data(container.querySelector('[x-data]')) };
+  return { mod, context, container, events, notified, data: () => Alpine.$data(container.querySelector('[x-data]')) };
 }
 
 suite('createModule mit view(ctx) und State', () => {
@@ -89,6 +89,60 @@ suite('createModule mit view(ctx) und State', () => {
     assertEqual(container.querySelector('.vt-label').textContent, 'abc:a');
     assertDeepEqual({ ...data().state }, { tab: 'a', drafts: { x: '', y: '' } });
     assertEqual(data().moduleId, ID);
+  });
+
+  test('bindEffect follows the component that setState and a language change build anew', async () => {
+    const { mod, data } = await mount();
+    let label = '';
+    const dispose = mod.bindEffect(() => { label = mod.getActionData()?.state.tab; });
+    data().pick('b');
+    await flush();
+    assertEqual(label, 'b');
+    mod.setState({ title: 'example' });
+    await flush();
+    assertEqual(label, 'a', 'the new component starts with a fresh state');
+    data().pick('b');
+    await flush();
+    assertEqual(label, 'b', 'after setState');
+    mod.onLanguageChange();
+    await flush();
+    data().pick('b');
+    await flush();
+    data().pick('a');
+    await flush();
+    assertEqual(label, 'a', 'after a language change');
+    dispose();
+    data().pick('b');
+    await flush();
+    assertEqual(label, 'a', 'released');
+  });
+
+  test('bindEffect after several loads and an undo: one run per change, nothing left of the old components', async () => {
+    const { mod, data } = await mount({ history: true });
+    let runs = 0;
+    let label = '';
+    const dispose = mod.bindEffect(() => { runs += 1; const d = mod.getActionData(); label = `${d?.model.title}:${d?.state.tab}`; });
+    const old = data();
+    for (const title of ['one', 'two', 'three']) { mod.setState({ title }); await flush(); }
+    assertEqual(label, 'three:a');
+    runs = 0;
+    data().pick('b');
+    await flush();
+    assertDeepEqual([label, runs], ['three:b', 1]);
+    old.state.tab = 'b';
+    await flush();
+    assertEqual(runs, 1, 'the first component no longer triggers it');
+    data().model.title = 'typed';
+    await flush(); await flush();
+    assertEqual(label, 'typed:b');
+    assertTrue(mod.historyStep('undo'));
+    await flush();
+    assertEqual(label, 'three:b', 'after undo');
+    runs = 0;
+    data().pick('a');
+    await flush();
+    assertDeepEqual([label, runs], ['three:a', 1]);
+    dispose();
   });
 
   test('the component closes its dialogs when it goes away and reports lost input', async () => {

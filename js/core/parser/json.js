@@ -22,7 +22,7 @@
  * Output: see `ParseResult` in index.js.
  */
 
-import { detectColumnType } from './column-types.js';
+import { typeFileColumn } from './column-types.js';
 
 const NDJSON_EXTS = new Set(['ndjson', 'jsonl']);
 
@@ -127,7 +127,7 @@ function parseNdjson(text) {
 }
 
 /** Final assembly: typed columns with shortName + rowCount. */
-function finalize(rawColumns) {
+function finalize(rawColumns, opts) {
   const maxLen = rawColumns.reduce((m, c) => Math.max(m, c.values.length), 0);
   return rawColumns.map((col, i) => {
     const padded = col.values.length === maxLen
@@ -139,20 +139,14 @@ function finalize(rawColumns) {
       return v;
     });
     const prepared = norm.map(v => (typeof v === 'number' || v === null ? v : toText([v])[0]));
-    const detected = detectColumnType(prepared) ?? { type: 'text', values: prepared, format: {} };
-    return {
-      name: col.name || `C${i + 1}`,
-      shortName: `C${i + 1}`,
-      type: detected.type,
-      values: detected.values,
-      format: detected.format,
-    };
+    const name = col.name || `C${i + 1}`;
+    return { name, shortName: `C${i + 1}`, ...typeFileColumn(prepared, { sheet: 0, column: i, name }, opts) };
   });
 }
 
 /**
  * @param {ArrayBuffer} buffer
- * @param {{filename?:string}} [opts]
+ * @param {{filename?:string, detectTypes?:boolean, textColumns?:import('./column-types.js').TextColumn[]}} [opts] `textColumns`: columns taken as text
  * @returns {Promise<import('./index.js').ParseResult>}
  */
 export async function parseJson(buffer, opts = {}) {
@@ -191,7 +185,7 @@ export async function parseJson(buffer, opts = {}) {
     throw e;
   }
 
-  const finalized = finalize(columns);
+  const finalized = finalize(columns, opts);
   const rowCount = finalized[0]?.values.length ?? 0;
   if (rowCount === 0) {
     const e = new Error('No data rows');

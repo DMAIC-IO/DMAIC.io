@@ -9,13 +9,16 @@
  * beim Aufbau und wenn sich ein Wert ändert, den `run` vor dem ersten
  * `await` reaktiv gelesen hat; ein Neustart bricht den laufenden Lauf ab.
  * Ergebnisse abgelöster Läufe (Neustart, Abbruch, Abbau) werden verworfen.
+ * One exception: a manual run that has sent a stack (`noteWrite`) is not
+ * reported as cancelled when its component goes away — the stack itself may
+ * cause that by opening another phase. Its caller gets the real end.
  * Rein: die Reaktivität (`effect`, `release`) kommt von außen.
  */
 
 const ASYNC_TASK = Symbol('asyncTask');
 
 /**
- * @typedef {Readonly<{ params: Record<string, object>, auto: boolean,
+ * @typedef {Readonly<{ params: Record<string, object>, auto: boolean, readOnly: boolean,
  *   blocked: ((this: any) => string|null)|null,
  *   run: (this: any, args: any, ctl: { signal: AbortSignal, progress: (p: number) => void }) => any }>} AsyncTaskDef
  * @typedef {{ status: 'done', value: any } | { status: 'cancelled' } | { status: 'failed', error: Error } | { status: 'rejected', reason: string, textKey?: string }} TaskOutcome
@@ -27,7 +30,9 @@ const ASYNC_TASK = Symbol('asyncTask');
  * `this` ist das Viewmodel; ein `AbortError` gilt als Abbruch.
  * `blocked()` (nur manuell) liefert einen Grund, warum nicht gestartet
  * werden kann, sonst `null`.
- * @param {{ params?: Record<string, object>, auto?: boolean, blocked?: (this: any) => string|null,
+ * `readOnly: true` (manual only) declares that the run writes nothing, neither
+ * to the project nor through a stack: API clients may start it in a completed project.
+ * @param {{ params?: Record<string, object>, auto?: boolean, readOnly?: boolean, blocked?: (this: any) => string|null,
  *   run: (this: any, args: any, ctl: { signal: AbortSignal, progress: (p: number) => void }) => any }} def
  * @returns {AsyncTaskDef}
  */
@@ -35,13 +40,16 @@ export function asyncTask(def) {
   if (typeof def?.run !== 'function') throw new Error('asyncTask: run must be a function');
   if (def.auto !== undefined && typeof def.auto !== 'boolean') throw new Error('asyncTask: auto must be a boolean');
   if (def.blocked !== undefined && typeof def.blocked !== 'function') throw new Error('asyncTask: blocked must be a function');
+  if (def.readOnly !== undefined && typeof def.readOnly !== 'boolean') throw new Error('asyncTask: readOnly must be a boolean');
   const auto = def.auto === true;
   if (auto && def.params && Object.keys(def.params).length > 0) throw new Error('asyncTask: auto takes no params');
   if (auto && def.blocked) throw new Error('asyncTask: auto takes no blocked');
+  if (auto && def.readOnly) throw new Error('asyncTask: auto takes no readOnly');
   return Object.freeze({
     [ASYNC_TASK]: true,
     params: Object.freeze({ ...(def.params ?? {}) }),
     auto,
+    readOnly: def.readOnly === true,
     blocked: def.blocked ?? null,
     run: def.run,
   });
@@ -131,7 +139,7 @@ function readableValue(v) {
 export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, notify = () => {} }) {
   /** @type {Record<string, TaskStatus>} */
   const statuses = vm._asyncTasks;
-  /** @type {Record<string, { token: number, controller: AbortController, outcome: Promise<TaskOutcome>, resolve: (o: TaskOutcome) => void, unlinkAbort?: () => void }>} */
+  /** @type {Record<string, { token: number, controller: AbortController, outcome: Promise<TaskOutcome>, resolve: (o: TaskOutcome) => void, unlinkAbort?: () => void, wrote?: boolean }>} */
   const live = {};
   /** @type {Record<string, string>} message of the last error, for API clients */
   const messages = {};
@@ -170,6 +178,12 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
     if (!run || run.token !== token) return;
     delete live[name];
     run.unlinkAbort?.();
+    // The component is gone: only the caller still waits for the outcome.
+    if (released) {
+      if (out.status === 'failed') console.error(`[asyncTask] ${name}:`, out.error);
+      run.resolve(out);
+      return;
+    }
     const st = statuses[name];
     st.running = false;
     st.progress = null;
@@ -285,6 +299,14 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
       if (defOf(name).auto) throw new Error(`asyncTask ${name} is an auto task; it cannot be cancelled`);
       return stop(name);
     },
+    /**
+     * The component is sending a stack. Which run sends it is not known here,
+     * so every live manual run is marked; one that only computes still ends
+     * as cancelled through its abort signal.
+     */
+    noteWrite() {
+      for (const name of Object.keys(live)) if (!defs[name].auto) live[name].wrote = true;
+    },
     /** The reason as a text for the user. */
     blockedReason(name) {
       const blocked = blockedBy(name);
@@ -321,14 +343,19 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
       released = true;
       for (const h of handles) reactivity.release(h);
       handles.length = 0;
-      for (const name of Object.keys(live)) stop(name);
+      for (const name of Object.keys(live)) {
+        if (!live[name].wrote) { stop(name); continue; }
+        statuses[name].running = false;
+        statuses[name].progress = null;
+        live[name].controller.abort();
+      }
     },
   };
 }
 /**
  * @typedef {{ names: string[], isAuto: (name: string) => boolean, params: (name: string) => Record<string, object>,
  *   start: (name: string, args?: any, ownerSignal?: AbortSignal) => Promise<TaskOutcome>, cancel: (name: string) => boolean,
- *   blockedReason: (name: string) => string|null,
+ *   noteWrite: () => void, blockedReason: (name: string) => string|null,
  *   readStatus: () => Record<string, { running: boolean, progress: number|null, error: string|null, value?: any }>,
  *   settle: (timeoutMs: number) => Promise<boolean>, release: () => void }} AsyncTaskHost
  */

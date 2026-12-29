@@ -6,7 +6,8 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { mount, stored, de } from './view-harness.js';
-import tables from '../../../js/modules/survey-builder/domain/tables.js';
+import tables, { selections } from '../../../js/modules/survey-builder/domain/tables.js';
+import { stableText } from '../../../js/core/table-pin/pins.js';
 
 /** @param {string} path relative to this file @returns {Promise<any>} */
 async function loadJson(path) {
@@ -42,7 +43,7 @@ suite('survey-builder table export', () => {
     assertDeepEqual(hosts.filter((x) => x === null), [], 'table without export host');
     for (const want of [
       'x-table-export=recipientsTableExport', 'x-table-export=responsesTableExport', 'x-table-export=rateGroupsTableExport',
-      'x-table-export=rankingTableExport', 'x-table-export=kanoOverviewTableExport', 'x-table-export:part=comparisonTableExport',
+      'x-table-export=rankingTableExport', 'x-table-export=qualityTableExport', 'x-table-export=kanoOverviewTableExport', 'x-table-export:part=comparisonTableExport',
       'x-table-export:b=choiceTableExport', 'x-table-export:b=ratingTableExport', 'x-table-export:b=kanoTableExport',
     ]) assertTrue(hosts.includes(want), `missing host ${want}`);
   });
@@ -69,18 +70,18 @@ suite('survey-builder table export', () => {
     const erp = block('q-erp');
     const choice = plain(vm.choiceTableExport(erp));
     assertEqual(choice.title, erp.title);
-    assertDeepEqual(choice.columns.map((c) => c.label), [de('colOption'), de('colCount'), de('colShare')]);
+    assertDeepEqual(choice.columns.map((c) => c.label), [de('colOption'), de('colCount'), de('colShare'), de('report.colCiLower'), de('report.colCiUpper')]);
     const opts = plain(erp.stats.options);
-    assertDeepEqual(choice.rows.slice(0, opts.length), opts.map((o) => [o.text, o.count, o.share]));
-    assertDeepEqual(choice.rows.at(-1), [de('answerOther'), erp.stats.otherCount, erp.stats.otherCount / erp.stats.n]);
+    assertDeepEqual(choice.rows.slice(0, opts.length), opts.map((o) => [o.text, o.count, o.share, ...o.ci]));
+    assertDeepEqual(choice.rows.at(-1), [de('answerOther'), erp.stats.otherCount, erp.stats.otherCount / erp.stats.n, ...plain(erp.stats.otherCi)]);
 
     const ratingBlock = block('q-rating');
     const rating = plain(vm.ratingTableExport(ratingBlock));
     assertDeepEqual(rating.columns.map((c) => c.label), [
       de('report.colItem'), de('report.colN'), de('report.colMean'), de('report.colMedian'),
-      ...[1, 2, 3, 4, 5].map((value) => de('colDistValue', { value })), de('report.colNa'),
+      ...[1, 2, 3, 4, 5].map((value) => de('colDistValue', { value })), de('report.colNa'), de('report.colCiLower'), de('report.colCiUpper'),
     ]);
-    assertDeepEqual(rating.rows, plain(ratingBlock.stats.rows).map((x) => [x.text, x.n, x.mean, x.median, ...x.dist, x.na]));
+    assertDeepEqual(rating.rows, plain(ratingBlock.stats.rows).map((x) => [x.text, x.n, x.mean, x.median, ...x.dist, x.na, ...(x.ci ?? [null, null])]));
 
     const kano = plain(vm.kanoTableExport(block('q-kano')));
     assertEqual(kano.columns.length, 5, 'no importance column');
@@ -92,18 +93,19 @@ suite('survey-builder table export', () => {
     const vm = h.vm();
     const cmp = plain(vm.results.groupComparison);
     const groups = cmp.groups.map((g) => g.text);
+    const tested = [de('report.colP'), de('report.colTestedN')];
     for (const part of vm.comparisonParts) {
       const d = plain(vm.comparisonTableExport(part));
       const raw = cmp.questions.find((q) => q.questionId === part.questionId);
       assertEqual(d.title, part.title);
       if (raw.type === 'rating') {
-        assertDeepEqual(d.columns.map((c) => c.label), [de('report.colItem'), ...groups, de('report.colMean')]);
-        assertDeepEqual(d.rows, raw.rows.map((row) => [row.text, ...row.cells.map((c) => c.mean), row.overall]));
+        assertDeepEqual(d.columns.map((c) => c.label), [de('report.colItem'), ...groups, de('report.colMean'), ...tested]);
+        assertDeepEqual(d.rows, raw.rows.map((row) => [row.text, ...row.cells.map((c) => c.mean), row.overall, null, null]), 'three answers per group: not tested');
       } else if (raw.type === 'kano') {
-        assertDeepEqual(d.columns.map((c) => c.label), [de('report.colItem'), ...groups]);
+        assertDeepEqual(d.columns.map((c) => c.label), [de('report.colItem'), ...groups, ...tested]);
       } else {
-        assertDeepEqual(d.columns.map((c) => c.label), [de('colOption'), ...groups]);
-        assertDeepEqual(d.rows, raw.options.map((o) => [o.text, ...o.shares]));
+        assertDeepEqual(d.columns.map((c) => c.label), [de('colOption'), ...groups, ...tested]);
+        assertDeepEqual(d.rows, raw.options.map((o) => [o.text, ...o.shares, null, null]));
       }
     }
   });
@@ -119,6 +121,9 @@ suite('survey-builder table export', () => {
     ].map(plain);
     for (const { link, ...d } of shown) {
       assertDeepEqual(plain(tables[link.table]({ model: vm.model, t: vm.t, params: link.params })), d, link.table);
+      const offered = selections[link.table]?.({ model: vm.model, t: vm.t });
+      if (!offered) assertDeepEqual(link.params, {}, link.table);
+      else assertEqual(offered.find((o) => stableText(o.params) === stableText(link.params))?.suffix, link.suffix, `${link.table}: the selection shown is offered`);
     }
     assertEqual(shown[1].link.suffix, 'Handel', 'the filter names the sheet');
     assertEqual(shown[0].link.suffix, undefined, 'the response rate is not filtered');

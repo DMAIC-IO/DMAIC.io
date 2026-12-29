@@ -3,7 +3,7 @@
  *
  * Gespeichert werden die Einflussgrößen X, die Zielgröße Y, die optionale
  * Versuchszahl, die Erfolgsklasse, das Verfahren, Konfidenz und α als Anteil
- * (gekoppelt, nur über die Kommandos), die Klassifikationsschwelle und das
+ * (zwei getrennte Felder), die Klassifikationsschwelle und das
  * gespeicherte Modell (id, Name, Momentaufnahme mit Familie und Termen). Inhalt
  * sind auch die Editor-Einstellungen der Diagramme. Ansicht: Reiter und
  * Beispielblatt. Ergebnis, Fehlergrund, automatische Wahl, Konfusionstafel,
@@ -11,13 +11,15 @@
  * aus Model und Arbeitsblatt; die Engine läuft je Änderung einmal (Merker in
  * `analyze.js`).
  */
-import { defineModel, command, text, number, oneOf, list, object, columnRef, hasChartSettings } from '../../../core/model.js';
+import { defineModel, command, text, number, boolean, oneOf, list, map, object, columnRef, hasChartSettings } from '../../../core/model.js';
 import { roundTo } from '../../../core/number-format.js';
 import scatterChart from '../../../widgets/scatter-chart/schema.js';
 import {
-  analyze, apiResult, classificationOf, predictionTermsOf, complement,
+  analyze, apiResult, classificationOf, predictionTermsOf,
 } from './analyze.js';
-import { from0 } from './migrations.js';
+import { totalRowCount } from '../../../core/include-totals.js';
+import { rowRefsOf } from './columns.js';
+import { from0, from1_0 } from './migrations.js';
 
 /**
  * Ein Anteil der Kontextvorgabe, auf (0; 1) geklemmt.
@@ -222,16 +224,18 @@ const READ_LANG = 'en';
 
 /** Persisted state of the GLM regression: predictors, response, trials, success class, method, confidence and α, and the classification threshold. */
 export class State extends defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': from1_0 },
   fields: {
     colRefs: list(columnRef({ nullable: false, types: ['numeric', 'currency', 'percent', 'text'], minCount: 1 }), { default: [] }),
+    /** Total rows of a linked table count as well; off for a new analysis, on for one stored before the field existed. */
+    includeTotals: boolean({ default: false }),
     yRef: columnRef({ minCount: 1 }),
     trialsRef: columnRef({ minCount: 1 }),
     successClass: number({ nullable: true }),
     method: oneOf(['auto', 'binomial', 'poisson', 'negbin'], { default: 'auto' }),
-    confLevel: number({ exclusiveMin: 0, exclusiveMax: 1, apiWrite: false, default: (c) => clampFraction(roundTo(c.confidenceLevel / 100, 4)) }),
-    alpha: number({ exclusiveMin: 0, exclusiveMax: 1, apiWrite: false, default: (c) => clampFraction(roundTo(1 - c.confidenceLevel / 100, 4)) }),
+    confLevel: number({ exclusiveMin: 0, exclusiveMax: 1, default: (c) => clampFraction(roundTo(c.confidenceLevel / 100, 4)) }),
+    alpha: number({ exclusiveMin: 0, exclusiveMax: 1, default: (c) => clampFraction(roundTo(1 - c.confidenceLevel / 100, 4)) }),
     cutoff: number({ min: 0, max: 1, default: 0.5 }),
     savedModelId: text({ nullable: true, apiWrite: false }),
     savedModelName: text({ nullable: true, apiWrite: false }),
@@ -240,36 +244,44 @@ export class State extends defineModel({
     qqEdits: scatterChart.edits({ label: 'qqTitle' }),
     cooksEdits: scatterChart.edits({ label: 'cooksTitle' }),
     rocEdits: scatterChart.edits({ label: 'rocCurve' }),
+    probabilityEdits: map(text(), scatterChart.edits({ label: 'tabProbability' })),
   },
   view: {
-    activeTab: oneOf(['model', 'diagnostics', 'roc', 'prediction'], { default: 'model' }),
+    activeTab: oneOf(['model', 'probability', 'diagnostics', 'roc', 'prediction'], { default: 'model' }),
     exampleWorksheetId: text({ nullable: true }),
   },
   commands: {
     setConfLevel: command({
       params: { value: number({ exclusiveMin: 0, exclusiveMax: 1 }) },
       /**
-       * Das Konfidenzniveau setzen; α wird 1 minus diesem Wert.
+       * Das Konfidenzniveau setzen; α bleibt.
        * @param {{ value: number }} p
        */
       run({ value }) {
         this.confLevel = value;
-        this.alpha = complement(value);
       },
     }),
     setAlpha: command({
       params: { value: number({ exclusiveMin: 0, exclusiveMax: 1 }) },
       /**
-       * Das Signifikanzniveau setzen; das Konfidenzniveau wird 1 minus diesem Wert.
+       * Das Signifikanzniveau setzen; das Konfidenzniveau bleibt.
        * @param {{ value: number }} p
        */
       run({ value }) {
         this.alpha = value;
-        this.confLevel = complement(value);
       },
     }),
   },
   derived: {
+    /**
+     * How many total rows of linked tables the chosen columns hold; the
+     * analysis leaves them out unless `includeTotals` is set.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
+     * @this {any}
+     * @returns {number}
+     */
+    totalRows(src) { return totalRowCount(src, rowRefsOf(this)); },
     /**
      * Das angepasste Modell als Zahlen; `null` ohne X oder Y oder wenn die
      * Anpassung scheitert (`error` nennt den Grund).
@@ -341,14 +353,14 @@ export class State extends defineModel({
       return predictionTermsOf(analyze(this, src));
     },
     /**
-     * Der Reiter, der wirkt: ROC nur bei binomialem Ergebnis, sonst Modell.
+     * Der Reiter, der wirkt: Wahrscheinlichkeit und ROC nur bei binomialem Ergebnis, sonst Modell.
      * @param {Source} src Leser des Arbeitsblatts
      * @this {import('./model.types.js').StateModel}
-     * @returns {'model'|'diagnostics'|'roc'|'prediction'}
+     * @returns {'model'|'probability'|'diagnostics'|'roc'|'prediction'}
      */
     effectiveTab(src) {
-      if (this.activeTab !== 'roc') return this.activeTab;
-      return analyze(this, src).fit?.family.name === 'binomial' ? 'roc' : 'model';
+      if (this.activeTab !== 'roc' && this.activeTab !== 'probability') return this.activeTab;
+      return analyze(this, src).fit?.family.name === 'binomial' ? this.activeTab : 'model';
     },
     /**
      * Die Parameterfelder, die im Stand wirken; die Schwelle nur bei

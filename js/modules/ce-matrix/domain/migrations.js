@@ -88,3 +88,11 @@ export function from0(old) {
   const scale = typeof o.scale === 'string' && SCALES_1_0.includes(o.scale) ? o.scale : '0-10';
   return { inputs, outputs, scores, scale };
 }
+
+/**
+ * '1.0→1.1': eine Eingangsgröße darf ihren Prozessschritt `step` nennen. Ein
+ * Stand der Version 1.0 hat keinen und bleibt, wie er ist.
+ * @param {any} old gespeicherter Zustand der Version 1.0
+ * @returns {any}
+ */
+export function from1_0(old) { return old; }

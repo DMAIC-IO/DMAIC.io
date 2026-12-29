@@ -17,6 +17,7 @@
   "test_cases": [
     {
       "id": "poisson_defects_demo",
+      "evidence": { "kind": "scipy", "source": "statsmodels GLM(family=Poisson()); statsmodels 0.14.6: coefficients, stdErrors, pValues, deviance, nullDeviance", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "DEMO_DATASETS.defects — 30 obs, Poisson log, Defects ~ Speed + LineAge",
       "reference": "statsmodels.api.GLM(family=Poisson())",

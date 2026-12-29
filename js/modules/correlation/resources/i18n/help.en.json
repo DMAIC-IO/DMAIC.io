@@ -34,6 +34,11 @@
           "content": "The most important companion chart. A single number (r or ρ) can mislead — the plot reveals nonlinear patterns, outliers, and clusters the coefficient hides."
         },
         {
+          "type": "definition",
+          "term": "Total row of a linked table",
+          "content": "If the columns come from a linked table with a total row, a new analysis calculates without the total: it is no measured value. Analyses made before this setting existed go on including it, so that their results stay the same. A hint above the result says so, and “Include the total row” switches it. With older links the app recognises the total row only after it has read the source; if the source is gone, the total counts without a hint."
+        },
+        {
           "type": "paragraph",
           "content": "Central warning: correlation does not imply causation. A strong correlation may indicate a direct cause, a shared third cause, chance, or reverse direction. The method answers \"do they move together?\", not \"does one cause the other?\"."
         }
@@ -106,6 +111,16 @@
           "type": "definition",
           "term": "Subgroups ignored",
           "content": "A single coefficient can merge two opposing subgroups (Simpson's paradox). For structured data, plot and compute by group."
+        },
+        {
+          "type": "definition",
+          "term": "Time lag overlooked",
+          "content": "In process data a change often takes effect some rows later; paired row by row, r is then almost 0 although the relation is strong. “Check time lag” shows the correlation per lag. Then shift the column that runs ahead in the data transformation and analyze again."
+        },
+        {
+          "type": "definition",
+          "term": "Time lag misread",
+          "content": "The rows must be in time order. If both columns have a trend, or each value resembles its predecessor, many lags are beyond the limits without any relation. A lag you find needs a technical explanation, such as a throughput time."
         }
       ]
     }

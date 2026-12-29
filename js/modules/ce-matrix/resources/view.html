@@ -5,6 +5,7 @@
       <table class="ce-matrix__table">
         <thead>
           <tr class="ce-matrix__weight-row">
+            <template x-if="stepsShown"><th class="ce-matrix__corner"></th></template>
             <th class="ce-matrix__weight-label"><span class="context-help-anchor--overlay" data-help-key="modules.ce-matrix.fields.outputs.weight.help" x-text="t('weight')"></span></th>
             <template x-for="out in model.outputs" :key="out.id">
               <th class="ce-matrix__weight-cell">
@@ -20,6 +21,9 @@
           </tr>
 
           <tr>
+            <template x-if="stepsShown">
+              <th class="ce-matrix__step-header"><span class="context-help-anchor--overlay" data-help-key="modules.ce-matrix.fields.inputs.step.help" x-text="t('step')"></span></th>
+            </template>
             <th class="ce-matrix__corner"></th>
             <template x-for="out in model.outputs" :key="out.id">
               <th class="ce-matrix__output-header dmike-del-btn-host">
@@ -43,6 +47,12 @@
         <tbody>
           <template x-for="inp in model.inputs" :key="inp.id">
             <tr>
+              <template x-if="stepsShown">
+                <td class="ce-matrix__step-cell">
+                  <input type="text" class="field field--ghost ce-matrix__step" x-model="inp.step"
+                         :aria-label="t('step')" :title="inp.step" :data-input-id="inp.id" />
+                </td>
+              </template>
               <td class="ce-matrix__name-cell dmike-del-btn-host">
                 <input type="text" class="field field--ghost ce-matrix__input-name"
                        x-model="inp.name"
@@ -74,6 +84,7 @@
 
         <tfoot>
           <tr>
+            <template x-if="stepsShown"><td class="ce-matrix__total-label"></td></template>
             <td class="ce-matrix__total-label" x-text="t('colSum')"></td>
             <template x-for="out in model.outputs" :key="out.id">
               <td class="ce-matrix__result-cell"
@@ -103,6 +114,41 @@
       <div class="ce-matrix__legend-bar"></div>
       <span class="ce-matrix__legend-label" x-text="t('legendHigh')"></span>
       <span class="ce-matrix__legend-info" x-text="t('legendInfo')"></span>
+    </div>
+  </div>
+
+  <!-- Import form: kept hidden here, lent to the dialog service. -->
+  <div hidden>
+    <div class="ce-matrix__import" x-ref="importForm">
+      <p class="ce-matrix__import-hint" x-text="t('importHint')"></p>
+      <div class="field-checks ce-matrix__import-options" role="radiogroup" :aria-label="t('importSource')" x-show="hasSourceChoice">
+        <template x-for="s in state.sources" :key="s.instanceId">
+          <label class="field-check" data-help-key="" :data-import-source="s.instanceId">
+            <input type="radio" :name="sourceGroup" :value="s.instanceId" :checked="isSource(s)"
+                   :disabled="isSourceEmpty(s)" @change="showSource(s.instanceId)">
+            <span class="ce-matrix__import-name" x-text="s.label"></span>
+            <span class="ce-matrix__import-mark" x-show="isSourceEmpty(s)" x-text="t('importSourceEmpty')"></span>
+          </label>
+        </template>
+      </div>
+      <div class="ce-matrix__import-groups">
+        <template x-for="axis in importAxes" :key="axis">
+          <fieldset class="ce-matrix__import-group" :data-import-axis="axis">
+            <legend class="ce-matrix__import-legend" x-text="axisLabel(axis)"></legend>
+            <p class="ce-matrix__import-mark" x-show="!optionsOf(axis).length" x-text="t('importNone')"></p>
+            <div class="field-checks ce-matrix__import-options">
+              <template x-for="o in optionsOf(axis)" :key="o.key">
+                <label class="field-check" data-help-key="" :data-import-entry="o.name">
+                  <input type="checkbox" :value="o.key" x-model="state.picked" :disabled="isEntryKnown(o)">
+                  <span class="ce-matrix__import-name" x-text="o.name"></span>
+                  <span class="ce-matrix__import-mark" x-show="o.step" x-text="o.step"></span>
+                  <span class="ce-matrix__import-mark" x-text="entryMark(o)"></span>
+                </label>
+              </template>
+            </div>
+          </fieldset>
+        </template>
+      </div>
     </div>
   </div>
 </div>

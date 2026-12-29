@@ -318,14 +318,15 @@ export class Router {
           }
           let newId;
           try {
-            newId = createInstance(this._sm, this._reg, this._bus, route.moduleType, def);
+            newId = createInstance(this._sm, this._reg, this._bus, route.moduleType, def,
+              { phase: route.phaseId ?? undefined });
           } catch (err) {
             // Either way back to the project, like an unknown module type —
             // a dead `module/new/…` hash would retry on every reload.
             const refused = isInstanceRefusal(err);
             if (refused) {
               // `canAddInstance` refused (completed project, existing
-              // singleton, default phase not offered): tell the user why.
+              // singleton, phase not allowed): tell the user why.
               const t = this._i18n?.t?.bind(this._i18n);
               this._notify?.(t ? refusalMessage(err, route.moduleType, t) : err.message, 'info');
             } else {
@@ -415,9 +416,9 @@ export class Router {
       phaseId: this._tiles.getActivePhase?.() ?? 'define',
     };
     const last = this._lastNonPageRoute;
-    const target = (last && (last.kind === 'phase' || last.kind === 'module'))
-      ? last
-      : phaseFallback;
+    // A module deleted since would leave the page open: its route is not applied.
+    const usable = last?.kind === 'phase' || (last?.kind === 'module' && !!findInstancePhase(this._sm, last.instanceId));
+    const target = usable ? last : phaseFallback;
     await this.navigate(target, { replace: true });
   }
 

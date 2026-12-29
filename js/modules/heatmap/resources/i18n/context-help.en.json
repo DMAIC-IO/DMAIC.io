@@ -33,6 +33,12 @@
     },
     "grid": {
       "help": "The levels of both axes and the value per cell from the chosen columns, as the chart draws them; an empty value cell is empty. Empty while there is no grid."
+    },
+    "showTotals": {
+      "help": "Whether total rows of a linked table are drawn. Off by default: a total is no category of its own and would double the sums. Takes effect only if the chosen columns come from a linked table with a total row."
+    },
+    "totalRows": {
+      "help": "Number of total rows of linked tables in the chosen columns; 0 if there are none. They are missing in the chart and its figures while showTotals is off."
     }
   },
   "types": {

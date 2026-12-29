@@ -1,7 +1,7 @@
 /**
  * GLM-Regression: Model (domain/model.js), Rechnung (domain/analyze.js) und
- * Datensatz (domain/record.js) — Schema und Vorgaben, Kommandos der
- * gekoppelten Konfidenz, Ableitungen, Gründe, gelöschte Spalte, Merker,
+ * Datensatz (domain/record.js) — Schema und Vorgaben, Kommandos für
+ * Konfidenz und α, Ableitungen, Gründe, gelöschte Spalte, Merker,
  * Schwelle ohne neuen Fit, Vorhersage mit Dezimalkomma, Ereignisse je Prädiktor.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertThrows, assertTrue, assertAlmostEqual } from '../../test-utils.js';
@@ -52,8 +52,15 @@ suite('glm-regression: Model — Schema und Vorgaben', () => {
     const c = State.schema.fields.colRefs;
     assertEqual(c.item.nullable, false);
     assertDeepEqual([...c.item.types], ['numeric', 'currency', 'percent', 'text']);
-    assertEqual(State.schema.fields.confLevel.apiWrite, false);
-    assertEqual(State.schema.fields.alpha.apiWrite, false);
+  });
+
+  test('Konfidenz und α sind getrennte, schreibbare Felder', () => {
+    const m = make([], null);
+    setFields(m, { alpha: 0.1 });
+    assertDeepEqual([m.confLevel, m.alpha], [0.95, 0.1]);
+    setFields(m, { confLevel: 0.99 });
+    assertDeepEqual([m.confLevel, m.alpha], [0.99, 0.1]);
+    for (const name of ['confLevel', 'alpha']) assertTrue(State.schema.fields[name].apiWrite !== false, name);
   });
 
   test('Vorgaben: Konfidenz/α aus dem Kontext, Schwelle 0,5, Verfahren auto, Reiter Modell', () => {
@@ -74,12 +81,12 @@ suite('glm-regression: Model — Schema und Vorgaben', () => {
 });
 
 suite('glm-regression: Kommandos setConfLevel/setAlpha', () => {
-  test('setConfLevel führt α mit, setAlpha die Konfidenz', () => {
+  test('jedes Kommando setzt nur sein Feld', () => {
     const m = make([], null);
     m.execute({ type: 'setConfLevel', value: 0.9 });
-    assertDeepEqual([m.confLevel, m.alpha], [0.9, 0.1]);
+    assertDeepEqual([m.confLevel, m.alpha], [0.9, 0.05]);
     m.execute({ type: 'setAlpha', value: 0.01 });
-    assertDeepEqual([m.confLevel, m.alpha], [0.99, 0.01]);
+    assertDeepEqual([m.confLevel, m.alpha], [0.9, 0.01]);
   });
 
   test('außerhalb (0; 1) abgelehnt, nichts geändert', () => {

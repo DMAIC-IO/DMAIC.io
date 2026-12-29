@@ -6,10 +6,9 @@
  * Editor-Einstellungen des Diagramms. Die Kreuztabelle liefert die Ableitung
  * `stats` aus Model und Arbeitsblatt.
  */
-import { defineModel, text, columnRef, datasets } from '../../../core/model.js';
-import { sourceColumns } from '../../../core/source-columns.js';
+import { defineModel, text, boolean, columnRef, datasets } from '../../../core/model.js';
 import mosaicChart from '../../../widgets/mosaic-chart/schema.js';
-import { buildCrossTab, totalsOf } from './crosstab.js';
+import { crossTabOf, totalRowCount, totalsOf } from './crosstab.js';
 import { from0, rowIdsOptional } from './migrations.js';
 
 /**
@@ -37,6 +36,8 @@ export const State = defineModel({
       x: columnRef({ minCount: 1, required: true }),
       g: columnRef({ minCount: 1, required: true }),
     }),
+    // Total rows of a linked table are left out unless this is set.
+    showTotals: boolean({ default: false }),
     chart: mosaicChart.edits(),
   },
   view: {
@@ -52,7 +53,7 @@ export const State = defineModel({
      * @returns {MosaicStats|null}
      */
     stats(src) {
-      const d = buildCrossTab(this.datasets[0], sourceColumns(src));
+      const d = crossTabOf(this, src);
       if (d.categories.length === 0 || d.groups.length === 0) return null;
       return {
         categories: [...d.categories],
@@ -60,6 +61,15 @@ export const State = defineModel({
         ...totalsOf(d.groups, d.categories.length),
       };
     },
+    /**
+     * How many total rows of a linked table the chosen columns hold; the chart
+     * leaves them out unless `showTotals` is set.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
+     * @this {import('./model.types.js').StateModel}
+     * @returns {number}
+     */
+    totalRows(src) { return totalRowCount(this, src); },
     /**
      * Die Slots einer Zeile der Datensätze.
      * @returns {string[]}

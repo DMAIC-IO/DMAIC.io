@@ -392,7 +392,7 @@ const SETTINGS_KEYS_1 = {
     "optional": true
   }
 };
-const SETTINGS_TYPE_2 = "{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], fills?: Array<{ series: string, to: 'value'|'series'|'top'|'bottom', value: number, toSeries?: string, xMin?: number|null, xMax?: number|null, zone: 'all'|'above'|'below'|'split', color: string, colorBelow?: string, label?: string, hidden?: boolean }>, series?: { key?: string, name: string, label?: string, connectLine?: { show: boolean, dash?: string, width?: number, color?: string, foreground?: boolean }, color?: string, visible?: boolean, symbol?: string, markerSize?: number, stroke?: string, strokeWidth?: number }[] }";
+const SETTINGS_TYPE_2 = "{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], fills?: Array<{ series: string, to: 'value'|'series'|'top'|'bottom', value: number, toSeries?: string, xMin?: number|null, xMax?: number|null, zone: 'all'|'above'|'below'|'split', color: string, colorBelow?: string, label?: string, hidden?: boolean, pattern?: '/'|'\\\\'|'x'|'-'|'|'|'+'|'.', patternBelow?: '/'|'\\\\'|'x'|'-'|'|'|'+'|'.' }>, series?: { key?: string, name: string, label?: string, connectLine?: { show: boolean, dash?: string, width?: number, color?: string, foreground?: boolean }, color?: string, visible?: boolean, symbol?: string, markerSize?: number, stroke?: string, strokeWidth?: number }[] }";
 const SETTINGS_KEYS_2 = {
   "title": {
     "type": "string",
@@ -757,7 +757,7 @@ const SETTINGS_KEYS_2 = {
     "optional": true
   },
   "fills": {
-    "type": "Array<{ series: string, to: 'value'|'series'|'top'|'bottom', value: number, toSeries?: string, xMin?: number|null, xMax?: number|null, zone: 'all'|'above'|'below'|'split', color: string, colorBelow?: string, label?: string, hidden?: boolean }>",
+    "type": "Array<{ series: string, to: 'value'|'series'|'top'|'bottom', value: number, toSeries?: string, xMin?: number|null, xMax?: number|null, zone: 'all'|'above'|'below'|'split', color: string, colorBelow?: string, label?: string, hidden?: boolean, pattern?: '/'|'\\\\'|'x'|'-'|'|'|'+'|'.', patternBelow?: '/'|'\\\\'|'x'|'-'|'|'|'+'|'.' }>",
     "help": "",
     "optional": true,
     "keysOf": "chartSettings",
@@ -811,6 +811,16 @@ const SETTINGS_KEYS_2 = {
       },
       "hidden": {
         "type": "boolean",
+        "help": "",
+        "optional": true
+      },
+      "pattern": {
+        "type": "'/'|'\\\\'|'x'|'-'|'|'|'+'|'.'",
+        "help": "",
+        "optional": true
+      },
+      "patternBelow": {
+        "type": "'/'|'\\\\'|'x'|'-'|'|'|'+'|'.'",
         "help": "",
         "optional": true
       }
@@ -3083,7 +3093,7 @@ const SETTINGS_KEYS_7 = {
   }
 };
 const SETTINGS_TYPE_8 = "Record<string, { title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], pointColor?: string, pointStroke?: string|null, pointSize?: number, pointStrokeWidth?: number, pointSymbol?: string }>";
-const SETTINGS_TYPE_9 = "Record<string, { title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], fills?: Array<{ series: string, to: 'value'|'series'|'top'|'bottom', value: number, toSeries?: string, xMin?: number|null, xMax?: number|null, zone: 'all'|'above'|'below'|'split', color: string, colorBelow?: string, label?: string, hidden?: boolean }>, series?: { key?: string, name: string, label?: string, connectLine?: { show: boolean, dash?: string, width?: number, color?: string, foreground?: boolean }, color?: string, visible?: boolean, symbol?: string, markerSize?: number, stroke?: string, strokeWidth?: number }[] }>";
+const SETTINGS_TYPE_9 = "Record<string, { title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], fills?: Array<{ series: string, to: 'value'|'series'|'top'|'bottom', value: number, toSeries?: string, xMin?: number|null, xMax?: number|null, zone: 'all'|'above'|'below'|'split', color: string, colorBelow?: string, label?: string, hidden?: boolean, pattern?: '/'|'\\\\'|'x'|'-'|'|'|'+'|'.', patternBelow?: '/'|'\\\\'|'x'|'-'|'|'|'+'|'.' }>, series?: { key?: string, name: string, label?: string, connectLine?: { show: boolean, dash?: string, width?: number, color?: string, foreground?: boolean }, color?: string, visible?: boolean, symbol?: string, markerSize?: number, stroke?: string, strokeWidth?: number }[] }>";
 const SETTINGS_TYPE_10 = "{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], series?: { key?: string, name: string, label?: string, color?: string, visible?: boolean, markerSymbol?: string, markerSize?: number, markerStroke?: string, markerStrokeWidth?: number, lineColor?: string }[] }";
 const SETTINGS_KEYS_8 = {
   "title": {
@@ -3508,8 +3518,432 @@ const SETTINGS_KEYS_8 = {
     }
   }
 };
-const SETTINGS_TYPE_11 = "Record<string, { title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], pointSize?: number, pointStrokeWidth?: number, seriesStyles?: { name: string, label?: string, color?: string, symbol?: string, visible?: boolean }[] }>";
+const SETTINGS_TYPE_11 = "{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], binWidth?: number|null, pointSize?: number, pointStrokeWidth?: number, pointSymbol?: string, series?: { key?: string, name: string, label?: string, color?: string, stroke?: string, visible?: boolean }[] }";
 const SETTINGS_KEYS_9 = {
+  "title": {
+    "type": "string",
+    "help": "",
+    "optional": true
+  },
+  "showTitle": {
+    "type": "boolean",
+    "help": "",
+    "optional": true
+  },
+  "xLabel": {
+    "type": "string",
+    "help": "",
+    "optional": true
+  },
+  "yLabel": {
+    "type": "string",
+    "help": "",
+    "optional": true
+  },
+  "showXLabel": {
+    "type": "boolean",
+    "help": "",
+    "optional": true
+  },
+  "showYLabel": {
+    "type": "boolean",
+    "help": "",
+    "optional": true
+  },
+  "showLegend": {
+    "type": "boolean",
+    "help": "",
+    "optional": true
+  },
+  "titleSize": {
+    "type": "number",
+    "help": "",
+    "optional": true
+  },
+  "titleColor": {
+    "type": "string",
+    "help": "",
+    "optional": true
+  },
+  "labelSize": {
+    "type": "number",
+    "help": "",
+    "optional": true
+  },
+  "xLabelSize": {
+    "type": "number",
+    "help": "",
+    "optional": true
+  },
+  "yLabelSize": {
+    "type": "number",
+    "help": "",
+    "optional": true
+  },
+  "xLabelColor": {
+    "type": "string",
+    "help": "",
+    "optional": true
+  },
+  "yLabelColor": {
+    "type": "string",
+    "help": "",
+    "optional": true
+  },
+  "tickSize": {
+    "type": "number",
+    "help": "",
+    "optional": true
+  },
+  "tickColor": {
+    "type": "string",
+    "help": "",
+    "optional": true
+  },
+  "legendSize": {
+    "type": "number",
+    "help": "",
+    "optional": true
+  },
+  "showXTicks": {
+    "type": "boolean",
+    "help": "",
+    "optional": true
+  },
+  "showYTicks": {
+    "type": "boolean",
+    "help": "",
+    "optional": true
+  },
+  "showXGrid": {
+    "type": "boolean",
+    "help": "",
+    "optional": true
+  },
+  "showYGrid": {
+    "type": "boolean",
+    "help": "",
+    "optional": true
+  },
+  "bgColor": {
+    "type": "string|null",
+    "help": "",
+    "optional": true
+  },
+  "plotFill": {
+    "type": "{ mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null",
+    "help": "",
+    "optional": true,
+    "keysOf": "chartSettings",
+    "keysHelp": "chartSettings.keys",
+    "keysHelpSuffix": "help",
+    "keys": {
+      "mode": {
+        "type": "'solid'|'gradient'",
+        "help": ""
+      },
+      "color": {
+        "type": "string",
+        "help": "",
+        "optional": true
+      },
+      "anchor": {
+        "type": "'area'|'x'|'y'",
+        "help": "",
+        "optional": true
+      },
+      "angle": {
+        "type": "number",
+        "help": "",
+        "optional": true
+      },
+      "stops": {
+        "type": "{ pos: number, color: string }[]",
+        "help": "",
+        "optional": true,
+        "keysOf": "chartSettings",
+        "keysHelp": "chartSettings.keys",
+        "keysHelpSuffix": "help",
+        "keys": {
+          "pos": {
+            "type": "number",
+            "help": ""
+          },
+          "color": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      }
+    }
+  },
+  "frameStyle": {
+    "type": "'none'|'solid'|'dash'|'dot'|'longdash'",
+    "help": "",
+    "optional": true
+  },
+  "frameColor": {
+    "type": "string",
+    "help": "",
+    "optional": true
+  },
+  "frameWidth": {
+    "type": "number",
+    "help": "",
+    "optional": true
+  },
+  "refLines": {
+    "type": "Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>",
+    "help": "",
+    "optional": true,
+    "keysOf": "chartSettings",
+    "keysHelp": "chartSettings.keys",
+    "keysHelpSuffix": "help",
+    "keys": {
+      "dir": {
+        "type": "'h'|'v'",
+        "help": ""
+      },
+      "value": {
+        "type": "number",
+        "help": ""
+      },
+      "label": {
+        "type": "string",
+        "help": "",
+        "optional": true
+      },
+      "showLabel": {
+        "type": "boolean",
+        "help": "",
+        "optional": true
+      },
+      "hidden": {
+        "type": "boolean",
+        "help": "",
+        "optional": true
+      },
+      "dash": {
+        "type": "'solid'|'dash'|'dot'|'dashdot'|'longdash'",
+        "help": "",
+        "optional": true
+      },
+      "width": {
+        "type": "number",
+        "help": "",
+        "optional": true
+      },
+      "color": {
+        "type": "string",
+        "help": "",
+        "optional": true
+      }
+    }
+  },
+  "refAreas": {
+    "type": "Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>",
+    "help": "",
+    "optional": true,
+    "keysOf": "chartSettings",
+    "keysHelp": "chartSettings.keys",
+    "keysHelpSuffix": "help",
+    "keys": {
+      "dir": {
+        "type": "'x'|'y'",
+        "help": ""
+      },
+      "min": {
+        "type": "number",
+        "help": ""
+      },
+      "max": {
+        "type": "number",
+        "help": ""
+      },
+      "label": {
+        "type": "string",
+        "help": "",
+        "optional": true
+      },
+      "color": {
+        "type": "string",
+        "help": "",
+        "optional": true
+      },
+      "hidden": {
+        "type": "boolean",
+        "help": "",
+        "optional": true
+      }
+    }
+  },
+  "axisRange": {
+    "type": "{ xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null",
+    "help": "",
+    "optional": true,
+    "keysOf": "chartSettings",
+    "keysHelp": "chartSettings.keys",
+    "keysHelpSuffix": "help",
+    "keys": {
+      "xMin": {
+        "type": "number|null",
+        "help": "",
+        "optional": true
+      },
+      "xMax": {
+        "type": "number|null",
+        "help": "",
+        "optional": true
+      },
+      "yMin": {
+        "type": "number|null",
+        "help": "",
+        "optional": true
+      },
+      "yMax": {
+        "type": "number|null",
+        "help": "",
+        "optional": true
+      },
+      "xStep": {
+        "type": "number|null",
+        "help": "",
+        "optional": true
+      },
+      "yStep": {
+        "type": "number|null",
+        "help": "",
+        "optional": true
+      }
+    }
+  },
+  "axisFormat": {
+    "type": "{ xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null",
+    "help": "",
+    "optional": true,
+    "keysOf": "chartSettings",
+    "keysHelp": "chartSettings.keys",
+    "keysHelpSuffix": "help",
+    "keys": {
+      "xScale": {
+        "type": "'linear'|'log10'|null",
+        "help": "",
+        "optional": true
+      },
+      "yScale": {
+        "type": "'linear'|'log10'|null",
+        "help": "",
+        "optional": true
+      },
+      "xDec": {
+        "type": "number|null",
+        "help": "",
+        "optional": true
+      },
+      "yDec": {
+        "type": "number|null",
+        "help": "",
+        "optional": true
+      },
+      "xExp": {
+        "type": "number|null",
+        "help": "",
+        "optional": true
+      },
+      "yExp": {
+        "type": "number|null",
+        "help": "",
+        "optional": true
+      }
+    }
+  },
+  "chartWidth": {
+    "type": "number|null",
+    "help": "",
+    "optional": true
+  },
+  "chartHeight": {
+    "type": "number|null",
+    "help": "",
+    "optional": true
+  },
+  "sizeExportOnly": {
+    "type": "boolean",
+    "help": "",
+    "optional": true
+  },
+  "legendOrder": {
+    "type": "string[]",
+    "help": "",
+    "optional": true
+  },
+  "legendHidden": {
+    "type": "string[]",
+    "help": "",
+    "optional": true
+  },
+  "binWidth": {
+    "type": "number|null",
+    "help": "",
+    "optional": true
+  },
+  "pointSize": {
+    "type": "number",
+    "help": "",
+    "optional": true
+  },
+  "pointStrokeWidth": {
+    "type": "number",
+    "help": "",
+    "optional": true
+  },
+  "pointSymbol": {
+    "type": "string",
+    "help": "",
+    "optional": true
+  },
+  "series": {
+    "type": "{ key?: string, name: string, label?: string, color?: string, stroke?: string, visible?: boolean }[]",
+    "help": "",
+    "optional": true,
+    "keysOf": "chartSettings",
+    "keysHelp": "chartSettings.keys",
+    "keysHelpSuffix": "help",
+    "keys": {
+      "key": {
+        "type": "string",
+        "help": "",
+        "optional": true
+      },
+      "name": {
+        "type": "string",
+        "help": ""
+      },
+      "label": {
+        "type": "string",
+        "help": "",
+        "optional": true
+      },
+      "color": {
+        "type": "string",
+        "help": "",
+        "optional": true
+      },
+      "stroke": {
+        "type": "string",
+        "help": "",
+        "optional": true
+      },
+      "visible": {
+        "type": "boolean",
+        "help": "",
+        "optional": true
+      }
+    }
+  }
+};
+const SETTINGS_TYPE_12 = "Record<string, { title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], pointSize?: number, pointStrokeWidth?: number, seriesStyles?: { name: string, label?: string, color?: string, symbol?: string, visible?: boolean }[] }>";
+const SETTINGS_KEYS_10 = {
   "title": {
     "type": "string",
     "help": "",
@@ -3917,8 +4351,8 @@ const SETTINGS_KEYS_9 = {
     }
   }
 };
-const SETTINGS_TYPE_12 = "{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], colorScheme?: string, showCellLabels?: boolean, cellGap?: number, valueDecimals?: number }";
-const SETTINGS_KEYS_10 = {
+const SETTINGS_TYPE_13 = "{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], colorScheme?: string, showCellLabels?: boolean, cellGap?: number, valueDecimals?: number }";
+const SETTINGS_KEYS_11 = {
   "title": {
     "type": "string",
     "help": "",
@@ -4302,8 +4736,8 @@ const SETTINGS_KEYS_10 = {
     "optional": true
   }
 };
-const SETTINGS_TYPE_13 = "{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[] }";
-const SETTINGS_KEYS_11 = {
+const SETTINGS_TYPE_14 = "{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[] }";
+const SETTINGS_KEYS_12 = {
   "title": {
     "type": "string",
     "help": "",
@@ -4667,8 +5101,8 @@ const SETTINGS_KEYS_11 = {
     "optional": true
   }
 };
-const SETTINGS_TYPE_14 = "{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], showMean?: boolean, showMedian?: boolean, connectMeans?: boolean, showOverallMean?: boolean, jitter?: number, pointColors?: Array<string|null>, pointStrokes?: Array<string|null>, pointSize?: number, pointStrokeWidth?: number, pointSymbol?: string, series?: { key?: string, name: string, label?: string, color?: string, stroke?: string, visible?: boolean }[] }";
-const SETTINGS_KEYS_12 = {
+const SETTINGS_TYPE_15 = "{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], showMean?: boolean, showMedian?: boolean, connectMeans?: boolean, showOverallMean?: boolean, showMeanCI?: boolean, jitter?: number, pointColors?: Array<string|null>, pointStrokes?: Array<string|null>, pointSize?: number, pointStrokeWidth?: number, pointSymbol?: string, series?: { key?: string, name: string, label?: string, color?: string, stroke?: string, visible?: boolean }[] }";
+const SETTINGS_KEYS_13 = {
   "title": {
     "type": "string",
     "help": "",
@@ -5051,6 +5485,11 @@ const SETTINGS_KEYS_12 = {
     "help": "",
     "optional": true
   },
+  "showMeanCI": {
+    "type": "boolean",
+    "help": "",
+    "optional": true
+  },
   "jitter": {
     "type": "number",
     "help": "",
@@ -5121,8 +5560,8 @@ const SETTINGS_KEYS_12 = {
     }
   }
 };
-const SETTINGS_TYPE_15 = "{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], showCellLabels?: boolean, columnGap?: number, segmentGap?: number, series?: { key?: string, name: string, label?: string, color?: string, visible?: boolean }[] }";
-const SETTINGS_KEYS_13 = {
+const SETTINGS_TYPE_16 = "{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], showCellLabels?: boolean, columnGap?: number, segmentGap?: number, series?: { key?: string, name: string, label?: string, color?: string, visible?: boolean }[] }";
+const SETTINGS_KEYS_14 = {
   "title": {
     "type": "string",
     "help": "",
@@ -5535,9 +5974,9 @@ const SETTINGS_KEYS_13 = {
     }
   }
 };
-const SETTINGS_TYPE_16 = "Record<string, { title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], colorScheme?: string, showCellLabels?: boolean, cellGap?: number, valueDecimals?: number }>";
-const SETTINGS_TYPE_17 = "{ title?: string, showTitle?: boolean, titleColor?: string, showLegend?: boolean, showLabels?: boolean, labelMode?: 'percent'|'value'|'name'|'both', labelSize?: number, innerRadius?: number, padAngle?: number, startAngle?: number, explodeDistance?: number, strokeWidth?: number, sortSlices?: 'none'|'asc'|'desc', centerLabel?: string, centerSub?: string, bgColor?: string|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean }";
-const SETTINGS_KEYS_14 = {
+const SETTINGS_TYPE_17 = "Record<string, { title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], colorScheme?: string, showCellLabels?: boolean, cellGap?: number, valueDecimals?: number }>";
+const SETTINGS_TYPE_18 = "{ title?: string, showTitle?: boolean, titleColor?: string, showLegend?: boolean, showLabels?: boolean, labelMode?: 'percent'|'value'|'name'|'both', labelSize?: number, innerRadius?: number, padAngle?: number, startAngle?: number, explodeDistance?: number, strokeWidth?: number, sortSlices?: 'none'|'asc'|'desc', centerLabel?: string, centerSub?: string, bgColor?: string|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean }";
+const SETTINGS_KEYS_15 = {
   "title": {
     "type": "string",
     "help": "",
@@ -5649,9 +6088,9 @@ const SETTINGS_KEYS_14 = {
     "optional": true
   }
 };
-const SETTINGS_TYPE_18 = "Record<string, { title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], series?: { key?: string, name: string, label?: string, color?: string, visible?: boolean, stroke?: string, strokeWidth?: number }[] }>";
-const SETTINGS_TYPE_19 = "{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], pointColor?: string, aboveColor?: string, pointStroke?: string|null, pointSize?: number, pointStrokeWidth?: number, pointSymbol?: string }";
-const SETTINGS_KEYS_15 = {
+const SETTINGS_TYPE_19 = "Record<string, { title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], series?: { key?: string, name: string, label?: string, color?: string, visible?: boolean, stroke?: string, strokeWidth?: number }[] }>";
+const SETTINGS_TYPE_20 = "{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], pointColor?: string, aboveColor?: string, pointStroke?: string|null, pointSize?: number, pointStrokeWidth?: number, pointSymbol?: string }";
+const SETTINGS_KEYS_16 = {
   "title": {
     "type": "string",
     "help": "",
@@ -6362,6 +6801,305 @@ export const API_REGISTRY = {
       "validExpanded"
     ]
   },
+  "affinity-diagram": {
+    "available": true,
+    "schema": true,
+    "actions": {
+      "read": {
+        "params": [
+          {
+            "name": "options",
+            "type": "object",
+            "optional": true,
+            "help": "`{ fields?: string[], rows?: { from: number, to: number } }`"
+          }
+        ],
+        "returns": "ApiRead",
+        "help": "Den vollständigen Lesezustand dieser Instanz liefern."
+      },
+      "addCards": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string[]",
+        "help": "",
+        "keysOf": "addCards",
+        "keysHelp": "actions.addCards.params",
+        "keys": {
+          "text": {
+            "type": "string",
+            "help": "",
+            "rules": [
+              "trim",
+              "nonEmpty"
+            ]
+          },
+          "groupId": {
+            "type": "string|null",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "removeCard": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeCard",
+        "keysHelp": "actions.removeCard.params",
+        "keys": {
+          "cardId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "moveCard": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "moveCard",
+        "keysHelp": "actions.moveCard.params",
+        "keys": {
+          "cardId": {
+            "type": "string",
+            "help": ""
+          },
+          "groupId": {
+            "type": "string|null",
+            "help": ""
+          },
+          "to": {
+            "type": "number",
+            "help": ""
+          }
+        }
+      },
+      "addGroup": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addGroup",
+        "keysHelp": "actions.addGroup.params",
+        "keys": {}
+      },
+      "removeGroup": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeGroup",
+        "keysHelp": "actions.removeGroup.params",
+        "keys": {
+          "groupId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "recordHandover": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "recordHandover",
+        "keysHelp": "actions.recordHandover.params",
+        "keys": {
+          "groupId": {
+            "type": "string",
+            "help": ""
+          },
+          "instanceId": {
+            "type": "string",
+            "help": "",
+            "rules": [
+              "nonEmpty"
+            ]
+          },
+          "vocId": {
+            "type": "string",
+            "help": "",
+            "rules": [
+              "nonEmpty"
+            ]
+          },
+          "needId": {
+            "type": "string",
+            "help": "",
+            "rules": [
+              "nonEmpty"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "toVocTree": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "toVocTree",
+        "keysHelp": "asyncTasks.toVocTree.params",
+        "keys": {},
+        "task": "toVocTree",
+        "op": "start",
+        "helpKey": "asyncTasks.toVocTree.help"
+      },
+      "toVocTree.cancel": {
+        "target": "asyncTask",
+        "task": "toVocTree",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.toVocTree.cancel.help"
+      }
+    },
+    "fields": {
+      "topic": {
+        "type": "string",
+        "help": "",
+        "bulk": false
+      },
+      "cards": {
+        "type": "{ id: string, text: string, groupId?: string }[]",
+        "help": "",
+        "bulk": false
+      },
+      "groups": {
+        "type": "{ id: string, name: string }[]",
+        "help": "",
+        "bulk": false
+      },
+      "handovers": {
+        "type": "{ groupId: string, instanceId: string, vocId: string, needId: string, text: string }[]",
+        "help": "",
+        "bulk": false
+      },
+      "summary": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "Summary",
+        "keys": {
+          "cards": {
+            "type": "number",
+            "help": "cards with a text"
+          },
+          "grouped": {
+            "type": "number",
+            "help": "of these, the ones in a group"
+          },
+          "ungrouped": {
+            "type": "number",
+            "help": "of these, the ones without a group"
+          },
+          "groups": {
+            "type": "number",
+            "help": "groups, with or without a name"
+          },
+          "ready": {
+            "type": "number",
+            "help": "groups with a name and a card, which can be handed over"
+          },
+          "perGroup": {
+            "type": "GroupCount[]",
+            "help": "one entry per group, in display order",
+            "keysOf": "GroupCount",
+            "keys": {
+              "groupId": {
+                "type": "string",
+                "help": "id of the group"
+              },
+              "cards": {
+                "type": "number",
+                "help": "cards with a text in the group"
+              }
+            }
+          }
+        }
+      },
+      "asyncTasks": {
+        "type": "object",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      }
+    },
+    "asyncTasks": [
+      {
+        "name": "toVocTree",
+        "auto": false,
+        "params": []
+      }
+    ],
+    "viewFields": [],
+    "settable": [
+      "topic",
+      "cards",
+      "groups"
+    ],
+    "invariants": [
+      "uniqueIds",
+      "uniqueGroupIds",
+      "knownGroups"
+    ]
+  },
   "attribute-capability": {
     "available": true,
     "schema": true,
@@ -6422,6 +7160,11 @@ export const API_REGISTRY = {
           "columnRef",
           "types:numeric"
         ]
+      },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
       },
       "constantSize": {
         "type": "{ defectives: number|null, defects: number|null }",
@@ -6486,6 +7229,33 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_3
+      },
+      "bayesView": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
+      "bayesPrior": {
+        "type": "'uniform'|'jeffreys'|'evenOdds'",
+        "help": "",
+        "bulk": false
+      },
+      "bayesChart": {
+        "type": SETTINGS_TYPE_2,
+        "help": "",
+        "bulk": false,
+        "helpKey": "chartSettings.help",
+        "helpLabel": "bayesChartTitle",
+        "keysOf": "chartSettings",
+        "keysHelp": "chartSettings.keys",
+        "keysHelpSuffix": "help",
+        "keys": SETTINGS_KEYS_2
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "analysis": {
         "type": "object|null",
@@ -6680,6 +7450,118 @@ export const API_REGISTRY = {
           }
         }
       },
+      "bayes": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "BayesResult",
+        "keys": {
+          "status": {
+            "type": "'off'|'insufficient'|'targetMissing'|'ok'",
+            "help": ""
+          },
+          "prior": {
+            "type": "'uniform'|'jeffreys'|'evenOdds'|null",
+            "help": ""
+          },
+          "reference": {
+            "type": "number|null",
+            "help": ""
+          },
+          "level": {
+            "type": "number|null",
+            "help": ""
+          },
+          "mean": {
+            "type": "number|null",
+            "help": ""
+          },
+          "lower": {
+            "type": "number|null",
+            "help": ""
+          },
+          "upper": {
+            "type": "number|null",
+            "help": ""
+          },
+          "limit": {
+            "type": "number|null",
+            "help": ""
+          },
+          "yieldAtLeast": {
+            "type": "number|null",
+            "help": ""
+          },
+          "pMet": {
+            "type": "number|null",
+            "help": ""
+          },
+          "pMissed": {
+            "type": "number|null",
+            "help": ""
+          },
+          "priorA": {
+            "type": "number|null",
+            "help": ""
+          },
+          "priorB": {
+            "type": "number|null",
+            "help": ""
+          },
+          "a": {
+            "type": "number|null",
+            "help": ""
+          },
+          "b": {
+            "type": "number|null",
+            "help": ""
+          },
+          "priorsAgree": {
+            "type": "boolean|null",
+            "help": ""
+          },
+          "sensitivity": {
+            "type": "BayesRow[]",
+            "help": "",
+            "keysOf": "BayesRow",
+            "keys": {
+              "prior": {
+                "type": "'uniform'|'jeffreys'|'evenOdds'",
+                "help": ""
+              },
+              "priorA": {
+                "type": "number",
+                "help": ""
+              },
+              "priorB": {
+                "type": "number",
+                "help": ""
+              },
+              "mean": {
+                "type": "number",
+                "help": ""
+              },
+              "lower": {
+                "type": "number",
+                "help": ""
+              },
+              "upper": {
+                "type": "number",
+                "help": ""
+              },
+              "limit": {
+                "type": "number",
+                "help": ""
+              },
+              "pMet": {
+                "type": "number|null",
+                "help": ""
+              }
+            }
+          }
+        }
+      },
       "activeParams": {
         "type": "object|null",
         "help": "",
@@ -6703,6 +7585,7 @@ export const API_REGISTRY = {
       "countRef",
       "sizeMode",
       "sizeRef",
+      "includeTotals",
       "constantSize",
       "totals",
       "target",
@@ -6710,7 +7593,10 @@ export const API_REGISTRY = {
       "controlChart",
       "cumulativeChart",
       "sizeChart",
-      "histogramChart"
+      "histogramChart",
+      "bayesView",
+      "bayesPrior",
+      "bayesChart"
     ],
     "invariants": [
       "defectivesWithinUnits"
@@ -6863,6 +7749,27 @@ export const API_REGISTRY = {
             "help": ""
           }
         }
+      },
+      "freezeLimits": {
+        "target": "viewmodel",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "freezeLimits",
+        "keysHelp": "actions.freezeLimits.params",
+        "keys": {
+          "enabled": {
+            "type": "unknown",
+            "help": ""
+          }
+        }
       }
     },
     "fields": {
@@ -6897,6 +7804,44 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "baselineCount": {
+        "type": "number|null",
+        "help": "",
+        "bulk": false
+      },
+      "stagesText": {
+        "type": "string",
+        "help": "",
+        "bulk": false
+      },
+      "stageRef": {
+        "type": "{ instanceId: string, sheetId?: string, columnId: string }|null",
+        "help": "",
+        "bulk": false,
+        "rules": [
+          "columnRef",
+          "types:text,numeric,date,time"
+        ]
+      },
+      "labelRef": {
+        "type": "{ instanceId: string, sheetId?: string, columnId: string }|null",
+        "help": "",
+        "bulk": false,
+        "rules": [
+          "columnRef",
+          "types:text,numeric,date,time"
+        ]
+      },
+      "historicalP": {
+        "type": "number|null",
+        "help": "",
+        "bulk": false
+      },
+      "historicalC": {
+        "type": "number|null",
+        "help": "",
+        "bulk": false
+      },
+      "historicalU": {
         "type": "number|null",
         "help": "",
         "bulk": false
@@ -6944,7 +7889,27 @@ export const API_REGISTRY = {
         "keys": {
           "result": {
             "type": "any",
-            "help": "result of the engine"
+            "help": "result of the engine over all points"
+          },
+          "last": {
+            "type": "any",
+            "help": "result of the last stage; the same as result without stages"
+          },
+          "stages": {
+            "type": "number[]",
+            "help": "stage boundaries in use"
+          },
+          "stageNames": {
+            "type": "string[]",
+            "help": "one name per stage from the stage column, empty without one or without stages"
+          },
+          "stageColumn": {
+            "type": "boolean",
+            "help": "the stage column is in use"
+          },
+          "fixed": {
+            "type": "boolean",
+            "help": "a historical value is in use"
           },
           "ct": {
             "type": "any",
@@ -6976,6 +7941,10 @@ export const API_REGISTRY = {
           "rows": {
             "type": "string[]|null",
             "help": "worksheet row id of each point, null without row ids"
+          },
+          "positions": {
+            "type": "number[]",
+            "help": "worksheet row of each point, counted from 0"
           }
         }
       },
@@ -6997,6 +7966,18 @@ export const API_REGISTRY = {
           "valid": {
             "type": "number",
             "help": "usable points"
+          },
+          "stages": {
+            "type": "number[]",
+            "help": "stage boundaries in use"
+          },
+          "stageNames": {
+            "type": "string[]",
+            "help": "one name per stage from the stage column, empty without one or without stages"
+          },
+          "fixed": {
+            "type": "boolean",
+            "help": "center line from the historical value"
           },
           "cl": {
             "type": "number|null",
@@ -7055,6 +8036,10 @@ export const API_REGISTRY = {
             "type": "number|null",
             "help": "sample size"
           },
+          "cl": {
+            "type": "number|null",
+            "help": "center line at this point"
+          },
           "ucl": {
             "type": "number|null",
             "help": "upper limit at this point"
@@ -7102,6 +8087,12 @@ export const API_REGISTRY = {
       "sizeRef",
       "constantN",
       "baselineCount",
+      "stagesText",
+      "stageRef",
+      "labelRef",
+      "historicalP",
+      "historicalC",
+      "historicalU",
       "enabledRules",
       "controlChartEdits"
     ],
@@ -7378,10 +8369,42 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "eventValue": {
         "type": "string|null",
         "help": "",
         "bulk": false
+      },
+      "bayesView": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
+      "bayesPrior": {
+        "type": "'uniform'|'jeffreys'|'sceptical'",
+        "help": "",
+        "bulk": false
+      },
+      "bayesChart": {
+        "type": SETTINGS_TYPE_2,
+        "help": "",
+        "bulk": false,
+        "helpKey": "chartSettings.help",
+        "helpLabel": "bayesChartTitle",
+        "keysOf": "chartSettings",
+        "keysHelp": "chartSettings.keys",
+        "keysHelpSuffix": "help",
+        "keys": SETTINGS_KEYS_2
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "activeParams": {
         "type": "object|null",
@@ -7585,6 +8608,133 @@ export const API_REGISTRY = {
             }
           }
         }
+      },
+      "bayes": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "BayesResult",
+        "keys": {
+          "status": {
+            "type": "'off'|'unavailable'|'insufficient'|'ok'",
+            "help": ""
+          },
+          "prior": {
+            "type": "'uniform'|'jeffreys'|'sceptical'|null",
+            "help": ""
+          },
+          "reference": {
+            "type": "number|null",
+            "help": ""
+          },
+          "level": {
+            "type": "number|null",
+            "help": ""
+          },
+          "mean": {
+            "type": "number|null",
+            "help": ""
+          },
+          "lower": {
+            "type": "number|null",
+            "help": ""
+          },
+          "upper": {
+            "type": "number|null",
+            "help": ""
+          },
+          "pGreater": {
+            "type": "number|null",
+            "help": ""
+          },
+          "pLess": {
+            "type": "number|null",
+            "help": ""
+          },
+          "priorA": {
+            "type": "number|null",
+            "help": ""
+          },
+          "priorB": {
+            "type": "number|null",
+            "help": ""
+          },
+          "priorsAgree": {
+            "type": "boolean|null",
+            "help": ""
+          },
+          "groups": {
+            "type": "BayesGroup[]",
+            "help": "",
+            "keysOf": "BayesGroup",
+            "keys": {
+              "name": {
+                "type": "string",
+                "help": ""
+              },
+              "a": {
+                "type": "number",
+                "help": ""
+              },
+              "b": {
+                "type": "number",
+                "help": ""
+              },
+              "mean": {
+                "type": "number",
+                "help": ""
+              },
+              "lower": {
+                "type": "number",
+                "help": ""
+              },
+              "upper": {
+                "type": "number",
+                "help": ""
+              }
+            }
+          },
+          "sensitivity": {
+            "type": "BayesRow[]",
+            "help": "",
+            "keysOf": "BayesRow",
+            "keys": {
+              "prior": {
+                "type": "'uniform'|'jeffreys'|'sceptical'",
+                "help": ""
+              },
+              "priorA": {
+                "type": "number",
+                "help": ""
+              },
+              "priorB": {
+                "type": "number",
+                "help": ""
+              },
+              "mean": {
+                "type": "number",
+                "help": ""
+              },
+              "lower": {
+                "type": "number",
+                "help": ""
+              },
+              "upper": {
+                "type": "number",
+                "help": ""
+              },
+              "pGreater": {
+                "type": "number",
+                "help": ""
+              },
+              "pLess": {
+                "type": "number",
+                "help": ""
+              }
+            }
+          }
+        }
       }
     },
     "asyncTasks": [],
@@ -7603,7 +8753,11 @@ export const API_REGISTRY = {
       "exposurePerRow",
       "summary",
       "colRefs",
-      "eventValue"
+      "includeTotals",
+      "eventValue",
+      "bayesView",
+      "bayesPrior",
+      "bayesChart"
     ],
     "invariants": [
       "tableShape",
@@ -7667,6 +8821,11 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "showTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "chart": {
         "type": SETTINGS_TYPE_4,
         "help": "",
@@ -7709,6 +8868,12 @@ export const API_REGISTRY = {
           }
         }
       },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
       "activeParams": {
         "type": "object|null",
         "help": "",
@@ -7730,9 +8895,494 @@ export const API_REGISTRY = {
       "datasets",
       "aggregation",
       "stacked",
+      "showTotals",
       "chart"
     ],
     "invariants": []
+  },
+  "benefit-tracking": {
+    "available": true,
+    "schema": true,
+    "actions": {
+      "read": {
+        "params": [
+          {
+            "name": "options",
+            "type": "object",
+            "optional": true,
+            "help": "`{ fields?: string[], rows?: { from: number, to: number } }`"
+          }
+        ],
+        "returns": "ApiRead",
+        "help": "Den vollständigen Lesezustand dieser Instanz liefern."
+      },
+      "addBenefit": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addBenefit",
+        "keysHelp": "actions.addBenefit.params",
+        "keys": {}
+      },
+      "removeBenefit": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeBenefit",
+        "keysHelp": "actions.removeBenefit.params",
+        "keys": {
+          "benefitId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "addBooking": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addBooking",
+        "keysHelp": "actions.addBooking.params",
+        "keys": {
+          "benefitId": {
+            "type": "string",
+            "help": ""
+          },
+          "year": {
+            "type": "number",
+            "help": "",
+            "optional": true
+          },
+          "month": {
+            "type": "number",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "removeBooking": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeBooking",
+        "keysHelp": "actions.removeBooking.params",
+        "keys": {
+          "benefitId": {
+            "type": "string",
+            "help": ""
+          },
+          "bookingId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "linkGoal": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "linkGoal",
+        "keysHelp": "actions.linkGoal.params",
+        "keys": {
+          "benefitId": {
+            "type": "string",
+            "help": ""
+          },
+          "instanceId": {
+            "type": "string|null",
+            "help": "",
+            "rules": [
+              "nonEmpty"
+            ]
+          },
+          "goalId": {
+            "type": "string|null",
+            "help": "",
+            "rules": [
+              "nonEmpty"
+            ]
+          }
+        }
+      },
+      "addCost": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addCost",
+        "keysHelp": "actions.addCost.params",
+        "keys": {}
+      },
+      "removeCost": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeCost",
+        "keysHelp": "actions.removeCost.params",
+        "keys": {
+          "costId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      }
+    },
+    "fields": {
+      "currency": {
+        "type": "'EUR'|'USD'",
+        "help": "",
+        "bulk": false
+      },
+      "benefits": {
+        "type": "Array<{ id: string, name: string, kind: 'hard'|'soft', unit: string, unitValue: number|null, plannedQuantity: number|null, realizedQuantity: number|null, confirmedBy: string, bookings?: Array<{ id: string, year: number, month: number, quantity: number|null }>, goal?: { instanceId: string, goalId: string }|null }>",
+        "help": "",
+        "bulk": false
+      },
+      "costs": {
+        "type": "Array<{ id: string, name: string, recurrence: 'once'|'yearly', planned: number|null, actual: number|null }>",
+        "help": "",
+        "bulk": false
+      },
+      "summary": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "Summary",
+        "keys": {
+          "lines": {
+            "type": "LineResult[]",
+            "help": "one entry per line, in display order",
+            "keysOf": "LineResult",
+            "keys": {
+              "id": {
+                "type": "string",
+                "help": "id of the line"
+              },
+              "planned": {
+                "type": "number|null",
+                "help": "planned amount per year"
+              },
+              "realized": {
+                "type": "number|null",
+                "help": "realised amount per year"
+              },
+              "share": {
+                "type": "number|null",
+                "help": "realised quantity divided by the planned one"
+              }
+            }
+          },
+          "hard": {
+            "type": "Totals",
+            "help": "totals of the hard benefits",
+            "keysOf": "Totals",
+            "keys": {
+              "count": {
+                "type": "number",
+                "help": "number of lines"
+              },
+              "planned": {
+                "type": "number|null",
+                "help": "sum of the planned amounts"
+              },
+              "realized": {
+                "type": "number|null",
+                "help": "sum of the realised amounts"
+              },
+              "share": {
+                "type": "number|null",
+                "help": "realised divided by planned"
+              },
+              "incomplete": {
+                "type": "number",
+                "help": "lines missing a quantity"
+              },
+              "unvalued": {
+                "type": "number",
+                "help": "lines without a value per unit"
+              }
+            }
+          },
+          "soft": {
+            "type": "Totals",
+            "help": "totals of the soft benefits",
+            "keysOf": "Totals",
+            "keys": {
+              "count": {
+                "type": "number",
+                "help": "number of lines"
+              },
+              "planned": {
+                "type": "number|null",
+                "help": "sum of the planned amounts"
+              },
+              "realized": {
+                "type": "number|null",
+                "help": "sum of the realised amounts"
+              },
+              "share": {
+                "type": "number|null",
+                "help": "realised divided by planned"
+              },
+              "incomplete": {
+                "type": "number",
+                "help": "lines missing a quantity"
+              },
+              "unvalued": {
+                "type": "number",
+                "help": "lines without a value per unit"
+              }
+            }
+          }
+        }
+      },
+      "payback": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "Payback",
+        "keys": {
+          "planned": {
+            "type": "PaybackSide",
+            "help": "planned costs against the planned hard benefit",
+            "keysOf": "PaybackSide",
+            "keys": {
+              "once": {
+                "type": "number|null",
+                "help": "sum of the one-off costs entered"
+              },
+              "yearly": {
+                "type": "number|null",
+                "help": "sum of the costs per year entered"
+              },
+              "months": {
+                "type": "number|null",
+                "help": "months until the one-off costs are recovered"
+              },
+              "status": {
+                "type": "'ok'|'noCosts'|'costsIncomplete'|'noBenefit'|'benefitIncomplete'|'notCovered'",
+                "help": "ok, or why there is no payback"
+              }
+            }
+          },
+          "realized": {
+            "type": "PaybackSide",
+            "help": "actual costs against the realised hard benefit",
+            "keysOf": "PaybackSide",
+            "keys": {
+              "once": {
+                "type": "number|null",
+                "help": "sum of the one-off costs entered"
+              },
+              "yearly": {
+                "type": "number|null",
+                "help": "sum of the costs per year entered"
+              },
+              "months": {
+                "type": "number|null",
+                "help": "months until the one-off costs are recovered"
+              },
+              "status": {
+                "type": "'ok'|'noCosts'|'costsIncomplete'|'noBenefit'|'benefitIncomplete'|'notCovered'",
+                "help": "ok, or why there is no payback"
+              }
+            }
+          }
+        }
+      },
+      "monthly": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "MonthlyResult",
+        "keys": {
+          "id": {
+            "type": "string",
+            "help": "id of the line"
+          },
+          "months": {
+            "type": "number",
+            "help": "booked months in use, 1 to 12"
+          },
+          "from": {
+            "type": "string",
+            "help": "first month in use, YYYY-MM"
+          },
+          "to": {
+            "type": "string",
+            "help": "latest month, YYYY-MM"
+          },
+          "booked": {
+            "type": "number",
+            "help": "sum of the quantities in use"
+          },
+          "perYear": {
+            "type": "number",
+            "help": "the quantity projected to 12 months"
+          }
+        }
+      },
+      "cautious": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "Cautious",
+        "keys": {
+          "lines": {
+            "type": "CautiousLine[]",
+            "help": "one entry per line, in display order",
+            "keysOf": "CautiousLine",
+            "keys": {
+              "id": {
+                "type": "string",
+                "help": "id of the line"
+              },
+              "status": {
+                "type": "'ok'|'notLinked'|'goalUnread'|'goalMissing'|'valuesMissing'|'valuesUnreadable'|'noDirection'|'intervalMismatch'|'noImprovement'|'quantityMissing'",
+                "help": "ok, or why there is no value"
+              },
+              "missing": {
+                "type": "Array<'baseline'|'current'|'target'|'interval'>",
+                "help": "entries of the goal that are empty"
+              },
+              "unreadable": {
+                "type": "Array<'baseline'|'current'|'target'|'interval'>",
+                "help": "entries of the goal that are no number or no interval"
+              },
+              "direction": {
+                "type": "'decrease'|'increase'|null",
+                "help": "what counts as an improvement, from baseline to target"
+              },
+              "baseline": {
+                "type": "number|null",
+                "help": "value at the start of the project"
+              },
+              "current": {
+                "type": "number|null",
+                "help": "value measured last"
+              },
+              "limit": {
+                "type": "number|null",
+                "help": "unfavourable limit of the interval"
+              },
+              "factor": {
+                "type": "number|null",
+                "help": "part of the improvement left at the limit"
+              },
+              "quantity": {
+                "type": "number|null",
+                "help": "cautious quantity per year"
+              },
+              "amount": {
+                "type": "number|null",
+                "help": "cautious amount per year"
+              }
+            }
+          },
+          "hard": {
+            "type": "CautiousTotal",
+            "help": "cautious total of the hard benefits",
+            "keysOf": "CautiousTotal",
+            "keys": {
+              "amount": {
+                "type": "number|null",
+                "help": "sum of the cautious amounts, null while a line has none"
+              },
+              "open": {
+                "type": "number",
+                "help": "lines with a value per unit but without a cautious amount"
+              }
+            }
+          },
+          "soft": {
+            "type": "CautiousTotal",
+            "help": "cautious total of the soft benefits",
+            "keysOf": "CautiousTotal",
+            "keys": {
+              "amount": {
+                "type": "number|null",
+                "help": "sum of the cautious amounts, null while a line has none"
+              },
+              "open": {
+                "type": "number",
+                "help": "lines with a value per unit but without a cautious amount"
+              }
+            }
+          }
+        }
+      }
+    },
+    "asyncTasks": [],
+    "viewFields": [],
+    "settable": [
+      "currency",
+      "benefits",
+      "costs"
+    ],
+    "invariants": [
+      "uniqueIds",
+      "uniqueCostIds",
+      "uniqueBookings"
+    ]
   },
   "boxplot": {
     "available": true,
@@ -7778,6 +9428,11 @@ export const API_REGISTRY = {
           ]
         }
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "chart": {
         "type": SETTINGS_TYPE_5,
         "help": "",
@@ -7787,6 +9442,12 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_5
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "stats": {
         "type": "object|null",
@@ -7903,9 +9564,444 @@ export const API_REGISTRY = {
     ],
     "settable": [
       "datasets",
+      "includeTotals",
       "chart"
     ],
     "invariants": []
+  },
+  "brainwriting": {
+    "available": true,
+    "schema": true,
+    "actions": {
+      "read": {
+        "params": [
+          {
+            "name": "options",
+            "type": "object",
+            "optional": true,
+            "help": "`{ fields?: string[], rows?: { from: number, to: number } }`"
+          }
+        ],
+        "returns": "ApiRead",
+        "help": "Den vollständigen Lesezustand dieser Instanz liefern."
+      },
+      "addIdea": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addIdea",
+        "keysHelp": "actions.addIdea.params",
+        "keys": {
+          "sheetId": {
+            "type": "string",
+            "help": ""
+          },
+          "round": {
+            "type": "number",
+            "help": ""
+          },
+          "text": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "removeIdea": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeIdea",
+        "keysHelp": "actions.removeIdea.params",
+        "keys": {
+          "ideaId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "addParticipant": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addParticipant",
+        "keysHelp": "actions.addParticipant.params",
+        "keys": {}
+      },
+      "removeParticipant": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeParticipant",
+        "keysHelp": "actions.removeParticipant.params",
+        "keys": {
+          "participantId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "setPoints": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setPoints",
+        "keysHelp": "actions.setPoints.params",
+        "keys": {
+          "ideaId": {
+            "type": "string",
+            "help": ""
+          },
+          "participantId": {
+            "type": "string",
+            "help": ""
+          },
+          "points": {
+            "type": "number",
+            "help": ""
+          }
+        }
+      },
+      "addGroup": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addGroup",
+        "keysHelp": "actions.addGroup.params",
+        "keys": {}
+      },
+      "removeGroup": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeGroup",
+        "keysHelp": "actions.removeGroup.params",
+        "keys": {
+          "groupId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "setGroup": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setGroup",
+        "keysHelp": "actions.setGroup.params",
+        "keys": {
+          "ideaId": {
+            "type": "string",
+            "help": ""
+          },
+          "groupId": {
+            "type": "string|null",
+            "help": ""
+          }
+        }
+      },
+      "toSolutionSelection": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "toSolutionSelection",
+        "keysHelp": "asyncTasks.toSolutionSelection.params",
+        "keys": {},
+        "task": "toSolutionSelection",
+        "op": "start",
+        "helpKey": "asyncTasks.toSolutionSelection.help"
+      },
+      "toSolutionSelection.cancel": {
+        "target": "asyncTask",
+        "task": "toSolutionSelection",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.toSolutionSelection.cancel.help"
+      },
+      "toMorphologicalBox": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "toMorphologicalBox",
+        "keysHelp": "asyncTasks.toMorphologicalBox.params",
+        "keys": {},
+        "task": "toMorphologicalBox",
+        "op": "start",
+        "helpKey": "asyncTasks.toMorphologicalBox.help"
+      },
+      "toMorphologicalBox.cancel": {
+        "target": "asyncTask",
+        "task": "toMorphologicalBox",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.toMorphologicalBox.cancel.help"
+      }
+    },
+    "fields": {
+      "question": {
+        "type": "string",
+        "help": "",
+        "bulk": false
+      },
+      "participants": {
+        "type": "{ id: string, name: string }[]",
+        "help": "",
+        "bulk": false
+      },
+      "ideas": {
+        "type": "{ id: string, sheetId: string, round: number, text: string, selected: boolean, writerId?: string, points?: Record<string, number>, groupId?: string }[]",
+        "help": "",
+        "bulk": false
+      },
+      "pointsPerPerson": {
+        "type": "number",
+        "help": "",
+        "bulk": false
+      },
+      "groups": {
+        "type": "{ id: string, name: string }[]",
+        "help": "",
+        "bulk": false
+      },
+      "board": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "Board",
+        "keys": {
+          "ideas": {
+            "type": "number",
+            "help": "ideas with a text"
+          },
+          "selected": {
+            "type": "number",
+            "help": "selected ideas with a text"
+          },
+          "capacity": {
+            "type": "number",
+            "help": "ideas that fit on all sheets"
+          },
+          "rounds": {
+            "type": "Round[]",
+            "help": "one entry per round",
+            "keysOf": "Round",
+            "keys": {
+              "round": {
+                "type": "number",
+                "help": "number of the round, from 1"
+              },
+              "count": {
+                "type": "number",
+                "help": "ideas written in this round"
+              },
+              "sheets": {
+                "type": "SheetTurn[]",
+                "help": "the sheets in the order of the people",
+                "keysOf": "SheetTurn",
+                "keys": {
+                  "sheetId": {
+                    "type": "string",
+                    "help": "id of the person who started the sheet"
+                  },
+                  "writerId": {
+                    "type": "string",
+                    "help": "id of the person who writes or wrote on it in this round"
+                  },
+                  "count": {
+                    "type": "number",
+                    "help": "ideas written on it in this round"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "votes": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "Votes",
+        "keys": {
+          "voters": {
+            "type": "VoterPoints[]",
+            "help": "one entry per person",
+            "keysOf": "VoterPoints",
+            "keys": {
+              "participantId": {
+                "type": "string",
+                "help": "id of the person"
+              },
+              "given": {
+                "type": "number",
+                "help": "points given to ideas"
+              },
+              "left": {
+                "type": "number",
+                "help": "points still to give"
+              }
+            }
+          },
+          "ideas": {
+            "type": "IdeaPoints[]",
+            "help": "one entry per idea with a text, in the order of entry",
+            "keysOf": "IdeaPoints",
+            "keys": {
+              "ideaId": {
+                "type": "string",
+                "help": "id of the idea"
+              },
+              "points": {
+                "type": "number",
+                "help": "points of all people together"
+              }
+            }
+          },
+          "groups": {
+            "type": "GroupPoints[]",
+            "help": "one entry per group",
+            "keysOf": "GroupPoints",
+            "keys": {
+              "groupId": {
+                "type": "string",
+                "help": "id of the group"
+              },
+              "ideas": {
+                "type": "number",
+                "help": "ideas with a text in the group"
+              },
+              "points": {
+                "type": "number",
+                "help": "points of these ideas"
+              }
+            }
+          }
+        }
+      },
+      "asyncTasks": {
+        "type": "object",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      }
+    },
+    "asyncTasks": [
+      {
+        "name": "toSolutionSelection",
+        "auto": false,
+        "params": []
+      },
+      {
+        "name": "toMorphologicalBox",
+        "auto": false,
+        "params": []
+      }
+    ],
+    "viewFields": [
+      "tab",
+      "activeRound",
+      "voterId",
+      "sort"
+    ],
+    "settable": [
+      "question",
+      "participants",
+      "ideas",
+      "pointsPerPerson",
+      "groups"
+    ],
+    "invariants": [
+      "uniqueIds",
+      "knownPlaces",
+      "uniqueGroupIds",
+      "knownGroups",
+      "pointBudget"
+    ]
   },
   "calculator": {
     "available": true,
@@ -8356,6 +10452,31 @@ export const API_REGISTRY = {
         "keysHelp": "actions.addOutput.params",
         "keys": {}
       },
+      "importEntries": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "number",
+        "help": "",
+        "keysOf": "importEntries",
+        "keysHelp": "actions.importEntries.params",
+        "keys": {
+          "inputs": {
+            "type": "{ name: string, step?: string }[]",
+            "help": ""
+          },
+          "outputs": {
+            "type": "{ name: string }[]",
+            "help": ""
+          }
+        }
+      },
       "removeInput": {
         "target": "model",
         "params": [
@@ -8477,6 +10598,31 @@ export const API_REGISTRY = {
           }
         }
       },
+      "setInputStep": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setInputStep",
+        "keysHelp": "actions.setInputStep.params",
+        "keys": {
+          "inputId": {
+            "type": "string",
+            "help": ""
+          },
+          "text": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
       "setOutputName": {
         "target": "model",
         "params": [
@@ -8505,7 +10651,7 @@ export const API_REGISTRY = {
     },
     "fields": {
       "inputs": {
-        "type": "{ id: string, name: string }[]",
+        "type": "{ id: string, name: string, step?: string }[]",
         "help": "",
         "bulk": false
       },
@@ -8621,7 +10767,7 @@ export const API_REGISTRY = {
         }
       },
       "openInModule": {
-        "target": "viewmodel",
+        "target": "asyncTask",
         "params": [
           {
             "name": "command",
@@ -8630,11 +10776,23 @@ export const API_REGISTRY = {
             "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
           }
         ],
-        "returns": "void",
+        "returns": "any",
         "help": "",
         "keysOf": "openInModule",
-        "keysHelp": "actions.openInModule.params",
-        "keys": {}
+        "keysHelp": "asyncTasks.openInModule.params",
+        "keys": {},
+        "task": "openInModule",
+        "op": "start",
+        "helpKey": "asyncTasks.openInModule.help"
+      },
+      "openInModule.cancel": {
+        "target": "asyncTask",
+        "task": "openInModule",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.openInModule.cancel.help"
       }
     },
     "fields": {
@@ -8731,9 +10889,21 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false,
         "derived": true
+      },
+      "asyncTasks": {
+        "type": "object",
+        "help": "",
+        "bulk": false,
+        "derived": true
       }
     },
-    "asyncTasks": [],
+    "asyncTasks": [
+      {
+        "name": "openInModule",
+        "auto": false,
+        "params": []
+      }
+    ],
     "viewFields": [
       "exampleWorksheetId"
     ],
@@ -8846,6 +11016,11 @@ export const API_REGISTRY = {
           ]
         }
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "chartEdits": {
         "type": SETTINGS_TYPE_7,
         "help": "",
@@ -8855,6 +11030,12 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_7
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "formulaError": {
         "type": "object|null",
@@ -8960,6 +11141,7 @@ export const API_REGISTRY = {
       "yMax",
       "goal",
       "datasets",
+      "includeTotals",
       "chartEdits"
     ],
     "invariants": [
@@ -9198,6 +11380,34 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "stageRef": {
+        "type": "{ instanceId: string, sheetId?: string, columnId: string }|null",
+        "help": "",
+        "bulk": false,
+        "rules": [
+          "columnRef",
+          "types:text,numeric,date,time"
+        ]
+      },
+      "labelRef": {
+        "type": "{ instanceId: string, sheetId?: string, columnId: string }|null",
+        "help": "",
+        "bulk": false,
+        "rules": [
+          "columnRef",
+          "types:text,numeric,date,time"
+        ]
+      },
+      "historicalMean": {
+        "type": "number|null",
+        "help": "",
+        "bulk": false
+      },
+      "historicalSigma": {
+        "type": "number|null",
+        "help": "",
+        "bulk": false
+      },
       "usl": {
         "type": "number|null",
         "help": "",
@@ -9282,9 +11492,21 @@ export const API_REGISTRY = {
             "type": "number[]",
             "help": "Stufengrenzen"
           },
+          "stageNames": {
+            "type": "string[]",
+            "help": "names of the drawn stages from the stage column, empty without one"
+          },
           "frozen": {
             "type": "boolean",
             "help": "eingefrorene Grenzen gelten"
+          },
+          "meanFixed": {
+            "type": "boolean",
+            "help": "historischer Mittelwert gilt"
+          },
+          "sigmaFixed": {
+            "type": "boolean",
+            "help": "historisches σ gilt"
           },
           "subcharts": {
             "type": "Object<string, SubchartLimits>",
@@ -9396,6 +11618,10 @@ export const API_REGISTRY = {
       "columnRef",
       "baselineCount",
       "stagesText",
+      "stageRef",
+      "labelRef",
+      "historicalMean",
+      "historicalSigma",
       "usl",
       "lsl",
       "enabledRules",
@@ -9541,6 +11767,16 @@ export const API_REGISTRY = {
             "type": "string",
             "help": "",
             "optional": true
+          },
+          "kind": {
+            "type": "'action'|'check'",
+            "help": "",
+            "optional": true
+          },
+          "noTo": {
+            "type": "string|null",
+            "help": "",
+            "optional": true
           }
         }
       },
@@ -9677,7 +11913,7 @@ export const API_REGISTRY = {
         "keysHelp": "actions.importRows.params",
         "keys": {
           "rows": {
-            "type": "Array<{ characteristic?: string, kind?: ''|'kpiv'|'kpov', specialChar?: ''|'CC'|'SC', lsl?: number|null, target?: number|null, usl?: number|null, method?: string, sampleSize?: string, frequency?: string, measuredBy?: string, chartedBy?: string, decisionRule?: string, steps?: { text?: string, responsible?: string }[], chartInstanceId?: string|null, fmea?: { instanceId: string, riskId: string }|null }>",
+            "type": "Array<{ characteristic?: string, kind?: ''|'kpiv'|'kpov', specialChar?: ''|'CC'|'SC', lsl?: number|null, target?: number|null, usl?: number|null, method?: string, sampleSize?: string, frequency?: string, measuredBy?: string, chartedBy?: string, decisionRule?: string, steps?: Array<{ text?: string, responsible?: string, kind?: 'action'|'check', noToIndex?: number|null }>, chartInstanceId?: string|null, fmea?: { instanceId: string, riskId: string }|null }>",
             "help": ""
           }
         }
@@ -9755,7 +11991,7 @@ export const API_REGISTRY = {
     },
     "fields": {
       "rows": {
-        "type": "Array<{ id: string, characteristic: string, kind: ''|'kpiv'|'kpov', specialChar: ''|'CC'|'SC', lsl: number|null, target: number|null, usl: number|null, method: string, sampleSize: string, frequency: string, measuredBy: string, chartedBy: string, decisionRule: string, steps: { id: string, text: string, responsible: string }[], chartInstanceId: string|null, fmea: { instanceId: string, riskId: string }|null }>",
+        "type": "Array<{ id: string, characteristic: string, kind: ''|'kpiv'|'kpov', specialChar: ''|'CC'|'SC', lsl: number|null, target: number|null, usl: number|null, method: string, sampleSize: string, frequency: string, measuredBy: string, chartedBy: string, decisionRule: string, steps: Array<{ id: string, text: string, responsible: string, kind?: 'action'|'check', noTo?: string|null }>, chartInstanceId: string|null, fmea: { instanceId: string, riskId: string }|null }>",
         "help": "",
         "bulk": true,
         "columns": [
@@ -9800,6 +12036,7 @@ export const API_REGISTRY = {
     "invariants": [
       "rowIds",
       "stepIds",
+      "stepTargets",
       "specOrder"
     ]
   },
@@ -9831,6 +12068,11 @@ export const API_REGISTRY = {
           "minCount:5"
         ]
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "confidenceLevel": {
         "type": "number",
         "help": "",
@@ -9840,6 +12082,27 @@ export const API_REGISTRY = {
         "type": "'pearson'|'spearman'|'kendall'",
         "help": "",
         "bulk": false
+      },
+      "lagAnalysis": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
+      "maxLag": {
+        "type": "number|null",
+        "help": "",
+        "bulk": false
+      },
+      "ccfEdits": {
+        "type": SETTINGS_TYPE_2,
+        "help": "",
+        "bulk": false,
+        "helpKey": "chartSettings.help",
+        "helpLabel": "sectionLag",
+        "keysOf": "chartSettings",
+        "keysHelp": "chartSettings.keys",
+        "keysHelpSuffix": "help",
+        "keys": SETTINGS_KEYS_2
       },
       "pairEdits": {
         "type": SETTINGS_TYPE_2,
@@ -9862,6 +12125,12 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_2
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "activeParams": {
         "type": "object|null",
@@ -10185,6 +12454,54 @@ export const API_REGISTRY = {
           }
         }
       },
+      "crossCorrelation": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "CrossCorrelation",
+        "keys": {
+          "n": {
+            "type": "number",
+            "help": "rows with both values"
+          },
+          "maxLag": {
+            "type": "number",
+            "help": "largest lag calculated"
+          },
+          "limit": {
+            "type": "number",
+            "help": "limit for |r|"
+          },
+          "lags": {
+            "type": "number[]",
+            "help": "the lags"
+          },
+          "r": {
+            "type": "Array<number|null>",
+            "help": "correlation per lag"
+          },
+          "strongest": {
+            "type": "StrongestLag",
+            "help": "lag with the largest |r|",
+            "keysOf": "StrongestLag",
+            "keys": {
+              "lag": {
+                "type": "number",
+                "help": "the lag"
+              },
+              "r": {
+                "type": "number",
+                "help": "its correlation"
+              },
+              "beyondLimit": {
+                "type": "boolean",
+                "help": "|r| is beyond the limit"
+              }
+            }
+          }
+        }
+      },
       "pairs": {
         "type": "object[]",
         "help": "",
@@ -10242,13 +12559,434 @@ export const API_REGISTRY = {
     ],
     "settable": [
       "colRefs",
+      "includeTotals",
       "confidenceLevel",
       "matrixMethod",
+      "lagAnalysis",
+      "maxLag",
+      "ccfEdits",
       "pairEdits",
       "matrixEdits"
     ],
     "invariants": [
       "uniqueColumnRefs"
+    ]
+  },
+  "data-collection-plan": {
+    "available": true,
+    "schema": true,
+    "actions": {
+      "read": {
+        "params": [
+          {
+            "name": "options",
+            "type": "object",
+            "optional": true,
+            "help": "`{ fields?: string[], rows?: { from: number, to: number } }`"
+          }
+        ],
+        "returns": "ApiRead",
+        "help": "Den vollständigen Lesezustand dieser Instanz liefern."
+      },
+      "addItem": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addItem",
+        "keysHelp": "actions.addItem.params",
+        "keys": {}
+      },
+      "removeItem": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeItem",
+        "keysHelp": "actions.removeItem.params",
+        "keys": {
+          "itemId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "moveItem": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "moveItem",
+        "keysHelp": "actions.moveItem.params",
+        "keys": {
+          "itemId": {
+            "type": "string",
+            "help": ""
+          },
+          "to": {
+            "type": "number",
+            "help": ""
+          }
+        }
+      },
+      "addCategory": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addCategory",
+        "keysHelp": "actions.addCategory.params",
+        "keys": {}
+      },
+      "removeCategory": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeCategory",
+        "keysHelp": "actions.removeCategory.params",
+        "keys": {
+          "categoryId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "moveCategory": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "moveCategory",
+        "keysHelp": "actions.moveCategory.params",
+        "keys": {
+          "categoryId": {
+            "type": "string",
+            "help": ""
+          },
+          "to": {
+            "type": "number",
+            "help": ""
+          }
+        }
+      },
+      "addColumn": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addColumn",
+        "keysHelp": "actions.addColumn.params",
+        "keys": {}
+      },
+      "removeColumn": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeColumn",
+        "keysHelp": "actions.removeColumn.params",
+        "keys": {
+          "columnId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "addMark": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "addMark",
+        "keysHelp": "actions.addMark.params",
+        "keys": {
+          "categoryId": {
+            "type": "string",
+            "help": ""
+          },
+          "columnId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "removeMark": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeMark",
+        "keysHelp": "actions.removeMark.params",
+        "keys": {
+          "categoryId": {
+            "type": "string",
+            "help": ""
+          },
+          "columnId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "setCount": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setCount",
+        "keysHelp": "actions.setCount.params",
+        "keys": {
+          "categoryId": {
+            "type": "string",
+            "help": ""
+          },
+          "columnId": {
+            "type": "string",
+            "help": ""
+          },
+          "count": {
+            "type": "number",
+            "help": ""
+          }
+        }
+      },
+      "clearMarks": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "clearMarks",
+        "keysHelp": "actions.clearMarks.params",
+        "keys": {}
+      },
+      "toWorksheet": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "toWorksheet",
+        "keysHelp": "asyncTasks.toWorksheet.params",
+        "keys": {},
+        "task": "toWorksheet",
+        "op": "start",
+        "helpKey": "asyncTasks.toWorksheet.help"
+      },
+      "toWorksheet.cancel": {
+        "target": "asyncTask",
+        "task": "toWorksheet",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.toWorksheet.cancel.help"
+      },
+      "openPareto": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "openPareto",
+        "keysHelp": "asyncTasks.openPareto.params",
+        "keys": {},
+        "task": "openPareto",
+        "op": "start",
+        "helpKey": "asyncTasks.openPareto.help"
+      },
+      "openPareto.cancel": {
+        "target": "asyncTask",
+        "task": "openPareto",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.openPareto.cancel.help"
+      }
+    },
+    "fields": {
+      "items": {
+        "type": "Array<{ id: string, metric: string, definition: string, dataType: ''|'continuous'|'discrete'|'attribute', source: string, sample: string, owner: string, period: string, msaStatus: 'open'|'checked'|'exempt' }>",
+        "help": "",
+        "bulk": false
+      },
+      "sheetTitle": {
+        "type": "string",
+        "help": "",
+        "bulk": false
+      },
+      "categories": {
+        "type": "{ id: string, name: string }[]",
+        "help": "",
+        "bulk": false
+      },
+      "columns": {
+        "type": "{ id: string, name: string }[]",
+        "help": "",
+        "bulk": false
+      },
+      "counts": {
+        "type": "Record<string, number>",
+        "help": "",
+        "bulk": false
+      },
+      "totals": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "Totals",
+        "keys": {
+          "rows": {
+            "type": "Record<string, number>",
+            "help": "marks per category id"
+          },
+          "columns": {
+            "type": "Record<string, number>",
+            "help": "marks per column id"
+          },
+          "grand": {
+            "type": "number",
+            "help": "all marks"
+          }
+        }
+      },
+      "handoverProblem": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
+      "asyncTasks": {
+        "type": "object",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      }
+    },
+    "asyncTasks": [
+      {
+        "name": "toWorksheet",
+        "auto": false,
+        "params": []
+      },
+      {
+        "name": "openPareto",
+        "auto": false,
+        "params": []
+      }
+    ],
+    "viewFields": [
+      "tab"
+    ],
+    "settable": [
+      "items",
+      "sheetTitle",
+      "categories",
+      "columns",
+      "counts"
+    ],
+    "invariants": [
+      "uniqueIds",
+      "hasColumn",
+      "knownCells"
     ]
   },
   "data-import": {
@@ -10304,6 +13042,31 @@ export const API_REGISTRY = {
         "keysHelp": "actions.selectSheet.params",
         "keys": {
           "index": {
+            "type": "unknown",
+            "help": ""
+          }
+        }
+      },
+      "takeAsText": {
+        "target": "viewmodel",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "takeAsText",
+        "keysHelp": "actions.takeAsText.params",
+        "keys": {
+          "column": {
+            "type": "unknown",
+            "help": ""
+          },
+          "on": {
             "type": "unknown",
             "help": ""
           }
@@ -10391,6 +13154,11 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "textColumns": {
+        "type": "{ sheet: number, column: number, name: string }[]",
+        "help": "",
+        "bulk": false
+      },
       "activeParams": {
         "type": "object|null",
         "help": "",
@@ -10434,7 +13202,8 @@ export const API_REGISTRY = {
     "settable": [
       "file",
       "options",
-      "activeSheet"
+      "activeSheet",
+      "textColumns"
     ],
     "invariants": []
   },
@@ -10506,7 +13275,7 @@ export const API_REGISTRY = {
     },
     "fields": {
       "currentTF": {
-        "type": "'boxcox'|'yeojohnson'|'johnson_su'|'johnson_sb'|'log'|'log10'|'sqrt'|'inverse'|'square'",
+        "type": "'boxcox'|'yeojohnson'|'johnson_su'|'johnson_sb'|'log'|'log10'|'sqrt'|'inverse'|'square'|'shift'",
         "help": "",
         "bulk": false
       },
@@ -10522,6 +13291,11 @@ export const API_REGISTRY = {
       },
       "params": {
         "type": "{ boxcox: { lambda: number|null }, yeojohnson: { lambda: number|null }, johnson_su: { gamma: number|null, delta: number|null, xi: number|null, lambdaJ: number|null }, johnson_sb: { gamma: number|null, delta: number|null, xi: number|null, lambdaJ: number|null } }",
+        "help": "",
+        "bulk": false
+      },
+      "shiftRows": {
+        "type": "number",
         "help": "",
         "bulk": false
       },
@@ -10741,6 +13515,7 @@ export const API_REGISTRY = {
       "currentTF",
       "columnRef",
       "params",
+      "shiftRows",
       "histOrigEdits",
       "histTransEdits",
       "ppOrigEdits",
@@ -11083,6 +13858,11 @@ export const API_REGISTRY = {
           "minCount:1"
         ]
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "dataType": {
         "type": "'auto'|'continuous'|'discrete'",
         "help": "",
@@ -11102,6 +13882,12 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_3
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "result": {
         "type": "object|null",
@@ -11293,6 +14079,7 @@ export const API_REGISTRY = {
     ],
     "settable": [
       "columnRef",
+      "includeTotals",
       "dataType",
       "trials",
       "chart"
@@ -12347,7 +15134,7 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "options": {
-        "type": "{ randomize: boolean, centerPoints: boolean, replicates: number, alphaType: 'rotatable'|'face-centered'|'spherical', ccdCenterPoints: number, bbCenterPoints: number, taguchiArray: string, optimalRuns: number, optimalActiveTerms: string[]|null, forbiddenVertices: Array<Array<number|null>> }",
+        "type": "{ randomize: boolean, centerPoints: boolean, replicates: number, blockReplicates?: boolean, blocksPerReplicate?: number, wholePlotVarianceRatio?: number|null, alphaType: 'rotatable'|'face-centered'|'spherical'|'orthogonal', ccdCenterPoints: number, bbCenterPoints: number, taguchiArray: string, optimalRuns: number, optimalActiveTerms: string[]|null, forbiddenVertices: Array<Array<number|null>> }",
         "help": "",
         "bulk": false
       },
@@ -12367,7 +15154,7 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "design": {
-        "type": "{ codedMatrix: number[][], actualMatrix: string[][], stdOrder: number[], runOrder: number[], replicateIds: number[], wholePlotIds?: number[], resolution: string, p: number, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt', sourceResponseSeeds?: Array<Array<number|null>>, sourceRowCount?: number, configSignature: string }|null",
+        "type": "{ codedMatrix: number[][], actualMatrix: string[][], stdOrder: number[], runOrder: number[], replicateIds: number[], wholePlotIds?: number[], blockIds?: number[], resolution: string, p: number, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt', sourceResponseSeeds?: Array<Array<number|null>>, sourceRowCount?: number, configSignature: string }|null",
         "help": "",
         "bulk": false,
         "omit": [
@@ -12380,7 +15167,7 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "worksheetRef": {
-        "type": "{ instanceId: string, sheetId: string, factorColumnIds: string[], responseColumnIds: string[], meanColumnIds: string[], lnVarColumnIds: string[], runOrderColumnId: string|null, stdOrderColumnId: string|null, wholePlotColumnId?: string, designSignature: string|null, snapshot: { name: string, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt'|null, factors: Array<{ name: string, kind: 'continuous'|'categorical', unit: string|null, levels: string[]|null }>, plannedTerms: { linear: boolean, terms: string[], blockColumn: boolean }, aliasing: { aliases: { term: string, aliasedWith: string[] }[], generatorStrings: string[], definingRelation: string[] }|null, centerPointRows: number[], replicateGroups: number[][], responses: Array<{ name: string, unit: string|null }> }|null }|null",
+        "type": "{ instanceId: string, sheetId: string, factorColumnIds: string[], responseColumnIds: string[], meanColumnIds: string[], lnVarColumnIds: string[], runOrderColumnId: string|null, stdOrderColumnId: string|null, wholePlotColumnId?: string, blockColumnId?: string, designSignature: string|null, snapshot: { name: string, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt'|null, factors: Array<{ name: string, kind: 'continuous'|'categorical', unit: string|null, levels: string[]|null }>, plannedTerms: { linear: boolean, terms: string[], blockColumn: boolean }, aliasing: { aliases: { term: string, aliasedWith: string[] }[], generatorStrings: string[], definingRelation: string[] }|null, centerPointRows: number[], replicateGroups: number[][], responses: Array<{ name: string, unit: string|null }> }|null }|null",
         "help": "",
         "bulk": false
       },
@@ -12399,8 +15186,13 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "evopGoal": {
+        "type": "'max'|'min'",
+        "help": "",
+        "bulk": false
+      },
       "projectPhases": {
-        "type": "Array<{ cycleNumber: number, doeName: string, factors: Array<{ id: number, name: string, unit: string, kind: 'continuous'|'categorical', levels: string[], hardToChange?: boolean }>, responses: { name: string, unit: string }[], designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt', options: { randomize: boolean, centerPoints: boolean, replicates: number, alphaType: 'rotatable'|'face-centered'|'spherical', ccdCenterPoints: number, bbCenterPoints: number, taguchiArray: string, optimalRuns: number, optimalActiveTerms: string[]|null, forbiddenVertices: Array<Array<number|null>> }, design: { codedMatrix: number[][], actualMatrix: string[][], stdOrder: number[], runOrder: number[], replicateIds: number[], wholePlotIds?: number[], resolution: string, p: number, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt', sourceResponseSeeds?: Array<Array<number|null>>, sourceRowCount?: number, configSignature: string }|null, worksheetRef: { instanceId: string, sheetId: string, factorColumnIds: string[], responseColumnIds: string[], meanColumnIds: string[], lnVarColumnIds: string[], runOrderColumnId: string|null, stdOrderColumnId: string|null, wholePlotColumnId?: string, designSignature: string|null, snapshot: { name: string, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt'|null, factors: Array<{ name: string, kind: 'continuous'|'categorical', unit: string|null, levels: string[]|null }>, plannedTerms: { linear: boolean, terms: string[], blockColumn: boolean }, aliasing: { aliases: { term: string, aliasedWith: string[] }[], generatorStrings: string[], definingRelation: string[] }|null, centerPointRows: number[], replicateGroups: number[][], responses: Array<{ name: string, unit: string|null }> }|null }|null, decision: 'recenter'|'repeat'|'stop'|null, completedAt: string|null, yValues: Array<Array<number|null>>|null, selectedRes?: { k: number, runs: number, res: string, p: number }|null, selectedPBIdx?: number|null, sourceWorksheet?: { instanceId: string, sheetId: string }|null, seed?: number }>",
+        "type": "Array<{ cycleNumber: number, doeName: string, factors: Array<{ id: number, name: string, unit: string, kind: 'continuous'|'categorical', levels: string[], hardToChange?: boolean }>, responses: { name: string, unit: string }[], designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt', options: { randomize: boolean, centerPoints: boolean, replicates: number, blockReplicates?: boolean, blocksPerReplicate?: number, wholePlotVarianceRatio?: number|null, alphaType: 'rotatable'|'face-centered'|'spherical'|'orthogonal', ccdCenterPoints: number, bbCenterPoints: number, taguchiArray: string, optimalRuns: number, optimalActiveTerms: string[]|null, forbiddenVertices: Array<Array<number|null>> }, design: { codedMatrix: number[][], actualMatrix: string[][], stdOrder: number[], runOrder: number[], replicateIds: number[], wholePlotIds?: number[], blockIds?: number[], resolution: string, p: number, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt', sourceResponseSeeds?: Array<Array<number|null>>, sourceRowCount?: number, configSignature: string }|null, worksheetRef: { instanceId: string, sheetId: string, factorColumnIds: string[], responseColumnIds: string[], meanColumnIds: string[], lnVarColumnIds: string[], runOrderColumnId: string|null, stdOrderColumnId: string|null, wholePlotColumnId?: string, blockColumnId?: string, designSignature: string|null, snapshot: { name: string, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt'|null, factors: Array<{ name: string, kind: 'continuous'|'categorical', unit: string|null, levels: string[]|null }>, plannedTerms: { linear: boolean, terms: string[], blockColumn: boolean }, aliasing: { aliases: { term: string, aliasedWith: string[] }[], generatorStrings: string[], definingRelation: string[] }|null, centerPointRows: number[], replicateGroups: number[][], responses: Array<{ name: string, unit: string|null }> }|null }|null, decision: 'recenter'|'repeat'|'stop'|null, completedAt: string|null, yValues: Array<Array<number|null>>|null, selectedRes?: { k: number, runs: number, res: string, p: number }|null, selectedPBIdx?: number|null, sourceWorksheet?: { instanceId: string, sheetId: string }|null, seed?: number }>",
         "help": "",
         "bulk": false,
         "omit": [
@@ -12468,12 +15260,41 @@ export const API_REGISTRY = {
             "help": "per model term"
           },
           "alias": {
-            "type": "{ generators: string[], aliases: Array<{ term: string, aliasedWith: string[] }> }|null",
-            "help": "generators and aliases of a fractional design, null without aliasing"
+            "type": "{ generators: string[], aliases: Array<{ term: string, aliasedWith: string[], longer?: number }> }|null",
+            "help": "generators and aliases of a fractional design, `longer` counts the aliases not listed; null without aliasing"
           },
           "power": {
             "type": "Array<{ effectSize: number, power: number|null, dfError: number }>",
-            "help": "per effect size, power null without error degrees of freedom"
+            "help": "per effect size, for the least precise main effect; power null without error degrees of freedom. In a split-plot design for the factors that change from run to run"
+          },
+          "powerGroups": {
+            "type": "PowerGroup[]",
+            "help": "power per error and kind of terms, only if it differs",
+            "optional": true,
+            "keysOf": "PowerGroup",
+            "keys": {
+              "error": {
+                "type": "'run'|'wholePlot'",
+                "help": "tested against the error between runs or between whole plots"
+              },
+              "kinds": {
+                "type": "Array<'main'|'interaction'|'quadratic'>",
+                "help": "kinds of terms with this power"
+              },
+              "terms": {
+                "type": "string[]",
+                "help": "these terms as letters (\"A\", \"AB\", \"A²\")"
+              },
+              "varianceRatio": {
+                "type": "number",
+                "help": "assumed variance between whole plots over the one between runs; whole plots only",
+                "optional": true
+              },
+              "rows": {
+                "type": "Array<{ effectSize: number, power: number|null, dfError: number }>",
+                "help": "per effect size, for the least precise term; power null without degrees of freedom"
+              }
+            }
           }
         }
       },
@@ -12490,11 +15311,54 @@ export const API_REGISTRY = {
           },
           "runsPerPlot": {
             "type": "number",
-            "help": "runs in each whole plot"
+            "help": "runs per whole plot, the average when they differ"
+          },
+          "minRuns": {
+            "type": "number",
+            "help": "runs of the smallest whole plot"
+          },
+          "maxRuns": {
+            "type": "number",
+            "help": "runs of the largest whole plot"
           },
           "errorDf": {
             "type": "number",
             "help": "degrees of freedom of the whole plot error; 0 leaves the hard factors without a test"
+          }
+        }
+      },
+      "blocking": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "Blocking",
+        "keys": {
+          "blocks": {
+            "type": "number",
+            "help": "blocks over all replicates"
+          },
+          "runsPerBlock": {
+            "type": "number",
+            "help": "runs per block, the average when they differ"
+          },
+          "minRuns": {
+            "type": "number",
+            "help": "runs of the smallest block, only when they differ",
+            "optional": true
+          },
+          "maxRuns": {
+            "type": "number",
+            "help": "runs of the largest block, only when they differ",
+            "optional": true
+          },
+          "twoFactor": {
+            "type": "string[]",
+            "help": "two-factor interactions that cannot be estimated, as letters (\"AB\")"
+          },
+          "higher": {
+            "type": "string[]",
+            "help": "interactions of three factors, and of more where a block effect has no shorter one"
           }
         }
       },
@@ -12562,11 +15426,16 @@ export const API_REGISTRY = {
           },
           "dispersionModel": {
             "type": "object|null",
-            "help": "model of ln(s²)",
+            "help": "model of ln(s²); judged as a whole by Lenth's method it has no p-values and no R²",
+            "optional": true
+          },
+          "lenth": {
+            "type": "import('./analysis.js').LenthVerdict|null",
+            "help": "verdict by Lenth's method; null while the model has an error degree of freedom",
             "optional": true
           },
           "significantDispersion": {
-            "type": "Array<{ term: string, coefficient: number, effect: number, p: number, kind: 'main'|'quad'|'ix', prefer: 'low'|'high'|'mid' }>",
+            "type": "Array<{ term: string, coefficient: number, effect: number, p: number|null, kind: 'main'|'quad'|'ix', prefer: 'low'|'high'|'mid' }>",
             "help": "factors that affect the spread",
             "optional": true
           }
@@ -12600,7 +15469,7 @@ export const API_REGISTRY = {
             "help": ""
           },
           "runMatrix": {
-            "type": "{ worksheetRef: { instanceId: string, sheetId: string }, columnTags: { runOrder: string, stdOrder: string, wholePlot?: string, factors: string[], responses: string[], means: string[], lnVars: string[] } }",
+            "type": "{ worksheetRef: { instanceId: string, sheetId: string }, columnTags: { runOrder: string, stdOrder: string, wholePlot?: string, block?: string, factors: string[], responses: string[], means: string[], lnVars: string[] } }",
             "help": ""
           },
           "centerPointRows": {
@@ -12747,6 +15616,7 @@ export const API_REGISTRY = {
       }
     ],
     "viewFields": [
+      "tab",
       "analysisResponseIdx",
       "activePhaseIdx"
     ],
@@ -12762,7 +15632,8 @@ export const API_REGISTRY = {
       "previewEdits",
       "sourceWorksheet",
       "projectMode",
-      "projectName"
+      "projectName",
+      "evopGoal"
     ],
     "invariants": [
       "minResponses",
@@ -12771,6 +15642,210 @@ export const API_REGISTRY = {
       "analysisResponse",
       "activePhase"
     ]
+  },
+  "dot-plot": {
+    "available": true,
+    "schema": true,
+    "actions": {
+      "read": {
+        "params": [
+          {
+            "name": "options",
+            "type": "object",
+            "optional": true,
+            "help": "`{ fields?: string[], rows?: { from: number, to: number } }`"
+          }
+        ],
+        "returns": "ApiRead",
+        "help": "Den vollständigen Lesezustand dieser Instanz liefern."
+      }
+    },
+    "fields": {
+      "datasets": {
+        "type": "Array<{ value: { instanceId: string, sheetId?: string, columnId: string }|null, group: { instanceId: string, sheetId?: string, columnId: string }|null, group2: { instanceId: string, sheetId?: string, columnId: string }|null, group3: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>",
+        "help": "",
+        "bulk": false,
+        "rules": [
+          "datasets",
+          "multi"
+        ],
+        "rowId": {
+          "type": "string",
+          "optional": true,
+          "note": "set by the app; omit when adding rows; keep id on existing rows when rewriting the list"
+        },
+        "slots": {
+          "value": [
+            "columnRef",
+            "types:numeric",
+            "minCount:1",
+            "required"
+          ],
+          "group": [
+            "columnRef",
+            "group"
+          ],
+          "group2": [
+            "columnRef",
+            "group"
+          ],
+          "group3": [
+            "columnRef",
+            "group"
+          ]
+        }
+      },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
+      "confLevel": {
+        "type": "number",
+        "help": "",
+        "bulk": false
+      },
+      "chart": {
+        "type": SETTINGS_TYPE_11,
+        "help": "",
+        "bulk": false,
+        "helpKey": "chartSettings.help",
+        "keysOf": "chartSettings",
+        "keysHelp": "chartSettings.keys",
+        "keysHelpSuffix": "help",
+        "keys": SETTINGS_KEYS_9
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
+      "stats": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "SeriesStats",
+        "keys": {
+          "name": {
+            "type": "string",
+            "help": "name of the group"
+          },
+          "stats": {
+            "type": "Stats|null",
+            "help": "statistics, empty without values",
+            "keysOf": "Stats",
+            "keys": {
+              "n": {
+                "type": "number",
+                "help": "number of values"
+              },
+              "mean": {
+                "type": "number",
+                "help": "mean"
+              },
+              "stddev": {
+                "type": "number|null",
+                "help": "standard deviation"
+              },
+              "variance": {
+                "type": "number|null",
+                "help": "variance"
+              },
+              "seMean": {
+                "type": "number|null",
+                "help": "standard error of the mean"
+              },
+              "median": {
+                "type": "number",
+                "help": "median"
+              },
+              "min": {
+                "type": "number",
+                "help": "smallest value"
+              },
+              "max": {
+                "type": "number",
+                "help": "largest value"
+              },
+              "range": {
+                "type": "number",
+                "help": "range"
+              },
+              "q1": {
+                "type": "number",
+                "help": "first quartile"
+              },
+              "q3": {
+                "type": "number",
+                "help": "third quartile"
+              },
+              "skewness": {
+                "type": "number|null",
+                "help": "skewness"
+              },
+              "kurtosis": {
+                "type": "number|null",
+                "help": "kurtosis"
+              }
+            }
+          },
+          "ci": {
+            "type": "StatsCi",
+            "help": "confidence intervals",
+            "keysOf": "StatsCi",
+            "keys": {
+              "mean": {
+                "type": "Array<number|null>",
+                "help": "interval of the mean",
+                "optional": true
+              },
+              "variance": {
+                "type": "Array<number|null>",
+                "help": "interval of the variance",
+                "optional": true
+              },
+              "stddev": {
+                "type": "Array<number|null>",
+                "help": "interval of the standard deviation",
+                "optional": true
+              }
+            }
+          }
+        }
+      },
+      "omitted": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
+      "activeParams": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
+      "activeColumnSlots": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      }
+    },
+    "asyncTasks": [],
+    "viewFields": [
+      "exampleWorksheetId",
+      "showStats"
+    ],
+    "settable": [
+      "datasets",
+      "includeTotals",
+      "confLevel",
+      "chart"
+    ],
+    "invariants": []
   },
   "five-why": {
     "available": true,
@@ -12954,7 +16029,13 @@ export const API_REGISTRY = {
         "help": "",
         "keysOf": "addRisk",
         "keysHelp": "actions.addRisk.params",
-        "keys": {}
+        "keys": {
+          "functionId": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
       },
       "removeRisk": {
         "target": "model",
@@ -12997,11 +16078,226 @@ export const API_REGISTRY = {
             "help": ""
           },
           "field": {
-            "type": "'step'|'failureMode'|'effect'|'cause'|'prevention'|'control'|'specialChar'|'justification'|'sev'|'occ'|'det'",
+            "type": "'step'|'failureMode'|'effect'|'cause'|'prevention'|'control'|'monitoring'|'systemResponse'|'specialChar'|'justification'|'sev'|'occ'|'det'|'freq'|'mon'|'functionId'|'effectFunctionId'|'causeFunctionId'",
             "help": ""
           },
           "value": {
             "type": "string|number|null",
+            "help": ""
+          }
+        }
+      },
+      "addElement": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addElement",
+        "keysHelp": "actions.addElement.params",
+        "keys": {
+          "parentId": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "addProcessSteps": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string[]",
+        "help": "",
+        "keysOf": "addProcessSteps",
+        "keysHelp": "actions.addProcessSteps.params",
+        "keys": {
+          "steps": {
+            "type": "{ name: string, substeps?: string[] }[]",
+            "help": ""
+          }
+        }
+      },
+      "setElementName": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setElementName",
+        "keysHelp": "actions.setElementName.params",
+        "keys": {
+          "elementId": {
+            "type": "string",
+            "help": ""
+          },
+          "name": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "moveElement": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "moveElement",
+        "keysHelp": "actions.moveElement.params",
+        "keys": {
+          "elementId": {
+            "type": "string",
+            "help": ""
+          },
+          "direction": {
+            "type": "'up'|'down'",
+            "help": ""
+          }
+        }
+      },
+      "placeElement": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "placeElement",
+        "keysHelp": "actions.placeElement.params",
+        "keys": {
+          "elementId": {
+            "type": "string",
+            "help": ""
+          },
+          "parentId": {
+            "type": "string",
+            "help": ""
+          },
+          "beforeId": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "removeElement": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeElement",
+        "keysHelp": "actions.removeElement.params",
+        "keys": {
+          "elementId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "addFunction": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addFunction",
+        "keysHelp": "actions.addFunction.params",
+        "keys": {
+          "elementId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "setFunctionValue": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setFunctionValue",
+        "keysHelp": "actions.setFunctionValue.params",
+        "keys": {
+          "functionId": {
+            "type": "string",
+            "help": ""
+          },
+          "field": {
+            "type": "'text'|'requirement'",
+            "help": ""
+          },
+          "value": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "removeFunction": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeFunction",
+        "keysHelp": "actions.removeFunction.params",
+        "keys": {
+          "functionId": {
+            "type": "string",
             "help": ""
           }
         }
@@ -13076,7 +16372,7 @@ export const API_REGISTRY = {
             "help": ""
           },
           "field": {
-            "type": "'text'|'resp'|'date'|'done'|'deltaS'|'deltaO'|'deltaD'",
+            "type": "'text'|'resp'|'date'|'done'|'deltaS'|'deltaO'|'deltaD'|'deltaF'|'deltaM'",
             "help": ""
           },
           "value": {
@@ -13141,6 +16437,39 @@ export const API_REGISTRY = {
         "keysOf": "sortByPriority",
         "keysHelp": "actions.sortByPriority.params",
         "keys": {}
+      },
+      "importProcessSteps": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "importProcessSteps",
+        "keysHelp": "asyncTasks.importProcessSteps.params",
+        "keys": {
+          "instanceId": {
+            "type": "unknown",
+            "help": ""
+          }
+        },
+        "task": "importProcessSteps",
+        "op": "start",
+        "helpKey": "asyncTasks.importProcessSteps.help"
+      },
+      "importProcessSteps.cancel": {
+        "target": "asyncTask",
+        "task": "importProcessSteps",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.importProcessSteps.cancel.help"
       }
     },
     "fields": {
@@ -13150,12 +16479,12 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "fmeaType": {
-        "type": "'process'|'design'",
+        "type": "'process'|'design'|'msr'",
         "help": "",
         "bulk": false
       },
       "risks": {
-        "type": "Array<{ id: string, step: string, failureMode: string, effect: string, cause: string, prevention: string, control: string, specialChar: ''|'CC'|'SC', justification: string, sev: number|null, occ: number|null, det: number|null, actions: { id: string, text: string, resp: string, date: string, done: boolean, deltaS: number, deltaO: number, deltaD: number }[] }>",
+        "type": "Array<{ id: string, step: string, failureMode: string, effect: string, cause: string, prevention: string, control: string, monitoring?: string, systemResponse?: string, specialChar: ''|'CC'|'SC', justification: string, sev: number|null, occ: number|null, det: number|null, freq?: number|null, mon?: number|null, functionId?: string, effectFunctionId?: string, causeFunctionId?: string, actions: { id: string, text: string, resp: string, date: string, done: boolean, deltaS: number, deltaO: number, deltaD: number, deltaF?: number, deltaM?: number }[] }>",
         "help": "",
         "bulk": true,
         "columns": [
@@ -13166,13 +16495,25 @@ export const API_REGISTRY = {
           "cause",
           "prevention",
           "control",
+          "monitoring",
+          "systemResponse",
           "specialChar",
           "justification",
           "sev",
           "occ",
           "det",
+          "freq",
+          "mon",
+          "functionId",
+          "effectFunctionId",
+          "causeFunctionId",
           "actions"
         ]
+      },
+      "elements": {
+        "type": "{ id: string, name: string, parentId: string, functions: { id: string, text: string, requirement: string }[] }[]",
+        "help": "",
+        "bulk": false
       },
       "scales": {
         "type": "Record<string, string>",
@@ -13281,6 +16622,48 @@ export const API_REGISTRY = {
           }
         }
       },
+      "functionCoverage": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "FunctionCoverage",
+        "keys": {
+          "functionId": {
+            "type": "string",
+            "help": "id of the function"
+          },
+          "elementId": {
+            "type": "string",
+            "help": "id of its element"
+          },
+          "risks": {
+            "type": "number",
+            "help": "number of risks linked to the function"
+          }
+        }
+      },
+      "failureNet": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "FailureLinks",
+        "keys": {
+          "riskId": {
+            "type": "string",
+            "help": "id of the risk"
+          },
+          "effectFits": {
+            "type": "boolean|null",
+            "help": "the function of the effect belongs to the element directly above; null without a link"
+          },
+          "causeFits": {
+            "type": "boolean|null",
+            "help": "the function of the cause belongs to an element directly below; null without a link"
+          }
+        }
+      },
       "burndown": {
         "type": "object|null",
         "help": "",
@@ -13336,9 +16719,23 @@ export const API_REGISTRY = {
             "optional": true
           }
         }
+      },
+      "asyncTasks": {
+        "type": "object",
+        "help": "",
+        "bulk": false,
+        "derived": true
       }
     },
-    "asyncTasks": [],
+    "asyncTasks": [
+      {
+        "name": "importProcessSteps",
+        "auto": false,
+        "params": [
+          "instanceId"
+        ]
+      }
+    ],
     "viewFields": [
       "collapsed"
     ],
@@ -13346,12 +16743,16 @@ export const API_REGISTRY = {
       "method",
       "fmeaType",
       "risks",
+      "elements",
       "scales",
       "burndownEdits"
     ],
     "invariants": [
       "riskIds",
       "actionIds",
+      "structureIds",
+      "elementTree",
+      "riskFunctions",
       "knownCollapsed",
       "knownScaleKeys"
     ]
@@ -13419,20 +16820,25 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "logY": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "gageInfo": {
         "type": "Record<'name'|'date'|'reporter'|'tolerance'|'misc', string>",
         "help": "",
         "bulk": false
       },
       "runStripEdits": {
-        "type": SETTINGS_TYPE_11,
+        "type": SETTINGS_TYPE_12,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_9
+        "keys": SETTINGS_KEYS_10
       },
       "result": {
         "type": "object|null",
@@ -13553,6 +16959,7 @@ export const API_REGISTRY = {
       "partsPerRow",
       "connectWithin",
       "showOperatorMean",
+      "logY",
       "gageInfo",
       "runStripEdits"
     ],
@@ -13693,6 +17100,11 @@ export const API_REGISTRY = {
           "minCount:1"
         ]
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "yRef": {
         "type": "{ instanceId: string, sheetId?: string, columnId: string }|null",
         "help": "",
@@ -13797,6 +17209,23 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_2
+      },
+      "probabilityEdits": {
+        "type": SETTINGS_TYPE_9,
+        "help": "",
+        "bulk": false,
+        "helpKey": "chartSettings.help",
+        "helpLabel": "tabProbability",
+        "keysOf": "chartSettings",
+        "keysHelp": "chartSettings.keys",
+        "keysHelpSuffix": "help",
+        "keys": SETTINGS_KEYS_2
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "result": {
         "type": "object|null",
@@ -14252,15 +17681,19 @@ export const API_REGISTRY = {
     ],
     "settable": [
       "colRefs",
+      "includeTotals",
       "yRef",
       "trialsRef",
       "successClass",
       "method",
+      "confLevel",
+      "alpha",
       "cutoff",
       "residualsEdits",
       "qqEdits",
       "cooksEdits",
-      "rocEdits"
+      "rocEdits",
+      "probabilityEdits"
     ],
     "invariants": []
   },
@@ -14317,15 +17750,20 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "showTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "chart": {
-        "type": SETTINGS_TYPE_12,
+        "type": SETTINGS_TYPE_13,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_10
+        "keys": SETTINGS_KEYS_11
       },
       "stats": {
         "type": "object|null",
@@ -14366,6 +17804,12 @@ export const API_REGISTRY = {
         "bulk": false,
         "derived": true
       },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
       "activeColumnSlots": {
         "type": "object|null",
         "help": "",
@@ -14380,6 +17824,7 @@ export const API_REGISTRY = {
     "settable": [
       "datasets",
       "aggregation",
+      "showTotals",
       "chart"
     ],
     "invariants": []
@@ -14465,6 +17910,11 @@ export const API_REGISTRY = {
           ]
         }
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "binMode": {
         "type": "'auto'|'manual'",
         "help": "",
@@ -14490,6 +17940,12 @@ export const API_REGISTRY = {
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_3
       },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
       "stats": {
         "type": "object|null",
         "help": "",
@@ -14511,6 +17967,7 @@ export const API_REGISTRY = {
     ],
     "settable": [
       "datasets",
+      "includeTotals",
       "binMode",
       "binWidth",
       "confLevel",
@@ -14593,6 +18050,50 @@ export const API_REGISTRY = {
         "keysOf": "checkEquivalence",
         "keysHelp": "actions.checkEquivalence.params",
         "keys": {}
+      },
+      "rollPermutationSeed": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "number",
+        "help": "",
+        "keysOf": "rollPermutationSeed",
+        "keysHelp": "actions.rollPermutationSeed.params",
+        "keys": {}
+      },
+      "permute": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "permute",
+        "keysHelp": "asyncTasks.permute.params",
+        "keys": {},
+        "task": "permute",
+        "op": "start",
+        "helpKey": "asyncTasks.permute.help"
+      },
+      "permute.cancel": {
+        "target": "asyncTask",
+        "task": "permute",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.permute.cancel.help"
       }
     },
     "fields": {
@@ -14661,6 +18162,11 @@ export const API_REGISTRY = {
           "minCount:3"
         ]
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "equalVariances": {
         "type": "boolean",
         "help": "",
@@ -14690,6 +18196,79 @@ export const API_REGISTRY = {
         "type": "number|null",
         "help": "",
         "bulk": false
+      },
+      "permutationCheck": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
+      "permutationB": {
+        "type": "number",
+        "help": "",
+        "bulk": false
+      },
+      "permutationSeed": {
+        "type": "number",
+        "help": "",
+        "bulk": false
+      },
+      "permutationResult": {
+        "type": "{ inputsHash: string, pValue: number, exact: boolean, permutations: number, smallestP: number|null, studentized: boolean }|null",
+        "help": "",
+        "bulk": false,
+        "keysOf": "PermutationSummary",
+        "keys": {
+          "inputsHash": {
+            "type": "string",
+            "help": ""
+          },
+          "pValue": {
+            "type": "number",
+            "help": ""
+          },
+          "exact": {
+            "type": "boolean",
+            "help": ""
+          },
+          "permutations": {
+            "type": "number",
+            "help": ""
+          },
+          "smallestP": {
+            "type": "number|null",
+            "help": ""
+          },
+          "studentized": {
+            "type": "boolean",
+            "help": ""
+          }
+        }
+      },
+      "bayesView": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
+      "bayesPrior": {
+        "type": "'sceptical'|'weak'|'wide'",
+        "help": "",
+        "bulk": false
+      },
+      "bayesSigma": {
+        "type": "number|null",
+        "help": "",
+        "bulk": false
+      },
+      "bayesChart": {
+        "type": SETTINGS_TYPE_2,
+        "help": "",
+        "bulk": false,
+        "helpKey": "chartSettings.help",
+        "helpLabel": "bayesChartTitle",
+        "keysOf": "chartSettings",
+        "keysHelp": "chartSettings.keys",
+        "keysHelpSuffix": "help",
+        "keys": SETTINGS_KEYS_2
       },
       "residFittedChart": {
         "type": SETTINGS_TYPE_2,
@@ -14736,7 +18315,7 @@ export const API_REGISTRY = {
         "keys": SETTINGS_KEYS_2
       },
       "equivChart": {
-        "type": SETTINGS_TYPE_13,
+        "type": SETTINGS_TYPE_14,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
@@ -14744,7 +18323,24 @@ export const API_REGISTRY = {
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_11
+        "keys": SETTINGS_KEYS_12
+      },
+      "spreadChart": {
+        "type": SETTINGS_TYPE_14,
+        "help": "",
+        "bulk": false,
+        "helpKey": "chartSettings.help",
+        "helpLabel": "spreadChartTitle",
+        "keysOf": "chartSettings",
+        "keysHelp": "chartSettings.keys",
+        "keysHelpSuffix": "help",
+        "keys": SETTINGS_KEYS_12
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "result": {
         "type": "object|null",
@@ -14841,8 +18437,8 @@ export const API_REGISTRY = {
             "optional": true
           },
           "anova": {
-            "type": "{ rows: { source: 'factor'|'error'|'total', ss: number, df: number, ms: number|null, f: number|null, p: number|null }[]|null, summary: { s: number, r2: number, r2adj: number, r2pred: number|null }|null, groups: { name: string, n: number, mean: number, variance: number, ci: [number, number]|null, letters: string }[] }|null",
-            "help": "nur k; `rows` nur bei der einfaktoriellen ANOVA (Fisher), `summary` nur Fisher- und Welch-Weg",
+            "type": "{ rows: { source: 'factor'|'error'|'total', ss: number, df: number, ms: number|null, f: number|null, p: number|null }[]|null, summary: { s: number, r2: number, r2adj: number, r2pred: number|null }|null, groups: { name: string, n: number, mean: number, variance: number, ci: [number, number]|null, letters: string, sdInterval?: [number, number]|null }[] }|null",
+            "help": "nur k; `sdInterval` nur bei Varianzen mit k ≥ 3 ohne Normalverteilung: Vergleichsintervall der Standardabweichung (null, wenn es für die Gruppe keines gibt); `rows` nur bei der einfaktoriellen ANOVA (Fisher), `summary` nur Fisher- und Welch-Weg",
             "optional": true
           },
           "numeric": {
@@ -14880,7 +18476,7 @@ export const API_REGISTRY = {
               },
               "powerApprox": {
                 "type": "boolean",
-                "help": "Teststärke ist eine Normalapproximation (Bonett)"
+                "help": "Power is the large-sample approximation for Bonett's test"
               },
               "notes": {
                 "type": "Warning[]",
@@ -15042,9 +18638,166 @@ export const API_REGISTRY = {
             "optional": true
           }
         }
+      },
+      "permutation": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "PermutationCheck",
+        "keys": {
+          "status": {
+            "type": "'off'|'none'|'stale'|'ok'",
+            "help": ""
+          },
+          "pValue": {
+            "type": "number|null",
+            "help": ""
+          },
+          "exact": {
+            "type": "boolean|null",
+            "help": ""
+          },
+          "permutations": {
+            "type": "number|null",
+            "help": ""
+          },
+          "smallestP": {
+            "type": "number|null",
+            "help": ""
+          },
+          "studentized": {
+            "type": "boolean|null",
+            "help": ""
+          },
+          "decision": {
+            "type": "'reject'|'keep'|null",
+            "help": ""
+          },
+          "agrees": {
+            "type": "boolean|null",
+            "help": ""
+          }
+        }
+      },
+      "bayes": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "BayesResult",
+        "keys": {
+          "status": {
+            "type": "'off'|'unavailable'|'insufficient'|'ok'",
+            "help": ""
+          },
+          "prior": {
+            "type": "'sceptical'|'weak'|'wide'|null",
+            "help": ""
+          },
+          "reference": {
+            "type": "number|null",
+            "help": ""
+          },
+          "estimate": {
+            "type": "number|null",
+            "help": ""
+          },
+          "standardError": {
+            "type": "number|null",
+            "help": ""
+          },
+          "level": {
+            "type": "number|null",
+            "help": ""
+          },
+          "mean": {
+            "type": "number|null",
+            "help": ""
+          },
+          "sd": {
+            "type": "number|null",
+            "help": ""
+          },
+          "lower": {
+            "type": "number|null",
+            "help": ""
+          },
+          "upper": {
+            "type": "number|null",
+            "help": ""
+          },
+          "pGreater": {
+            "type": "number|null",
+            "help": ""
+          },
+          "pLess": {
+            "type": "number|null",
+            "help": ""
+          },
+          "priorSd": {
+            "type": "number|null",
+            "help": ""
+          },
+          "tWidening": {
+            "type": "number|null",
+            "help": ""
+          },
+          "priorsAgree": {
+            "type": "boolean|null",
+            "help": ""
+          },
+          "sensitivity": {
+            "type": "BayesRow[]",
+            "help": "",
+            "keysOf": "BayesRow",
+            "keys": {
+              "prior": {
+                "type": "'sceptical'|'weak'|'wide'",
+                "help": ""
+              },
+              "priorSd": {
+                "type": "number",
+                "help": ""
+              },
+              "mean": {
+                "type": "number",
+                "help": ""
+              },
+              "lower": {
+                "type": "number",
+                "help": ""
+              },
+              "upper": {
+                "type": "number",
+                "help": ""
+              },
+              "pGreater": {
+                "type": "number",
+                "help": ""
+              },
+              "pLess": {
+                "type": "number",
+                "help": ""
+              }
+            }
+          }
+        }
+      },
+      "asyncTasks": {
+        "type": "object",
+        "help": "",
+        "bulk": false,
+        "derived": true
       }
     },
-    "asyncTasks": [],
+    "asyncTasks": [
+      {
+        "name": "permute",
+        "auto": false,
+        "params": []
+      }
+    ],
     "viewFields": [
       "exampleWorksheetId"
     ],
@@ -15059,17 +18812,26 @@ export const API_REGISTRY = {
       "colRef1",
       "colRef2",
       "colRefsK",
+      "includeTotals",
       "equalVariances",
       "equivHypothesis",
       "equivSymmetric",
       "equivDelta",
       "equivLower",
       "equivUpper",
+      "permutationCheck",
+      "permutationB",
+      "permutationSeed",
+      "bayesView",
+      "bayesPrior",
+      "bayesSigma",
+      "bayesChart",
       "residFittedChart",
       "residProbChart",
       "residHistChart",
       "residOrderChart",
-      "equivChart"
+      "equivChart",
+      "spreadChart"
     ],
     "invariants": [
       "pairedMeansOnly",
@@ -15128,20 +18890,31 @@ export const API_REGISTRY = {
           ]
         }
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "confLevel": {
         "type": "number",
         "help": "",
         "bulk": false
       },
       "chart": {
-        "type": SETTINGS_TYPE_14,
+        "type": SETTINGS_TYPE_15,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_12
+        "keys": SETTINGS_KEYS_13
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "stats": {
         "type": "object|null",
@@ -15263,6 +19036,7 @@ export const API_REGISTRY = {
     ],
     "settable": [
       "datasets",
+      "includeTotals",
       "confLevel",
       "chart"
     ],
@@ -16447,6 +20221,35 @@ export const API_REGISTRY = {
           },
           "value": {
             "type": "number|null",
+            "help": ""
+          }
+        }
+      },
+      "importAnswers": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "{ itemsAdded: number, added: number, replaced: number, skipped: number }",
+        "help": "",
+        "keysOf": "importAnswers",
+        "keysHelp": "actions.importAnswers.params",
+        "keys": {
+          "items": {
+            "type": "{ id?: string, label?: string }[]",
+            "help": ""
+          },
+          "respondents": {
+            "type": "Array<{ name: string, answers: Array<{ f: number|null, d: number|null, w?: number|null }> }>",
+            "help": ""
+          },
+          "existing": {
+            "type": "'skip'|'replace'|'add'",
             "help": ""
           }
         }
@@ -18050,6 +21853,35 @@ export const API_REGISTRY = {
           }
         }
       },
+      "importOptions": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "importOptions",
+        "keysHelp": "actions.importOptions.params",
+        "keys": {
+          "parameterId": {
+            "type": "string|null",
+            "help": ""
+          },
+          "name": {
+            "type": "string",
+            "help": ""
+          },
+          "options": {
+            "type": "{ label: string, origin: { instanceId: string, ideaId: string } }[]",
+            "help": ""
+          }
+        }
+      },
       "setOptionLabel": {
         "target": "model",
         "params": [
@@ -18219,7 +22051,7 @@ export const API_REGISTRY = {
     },
     "fields": {
       "parameters": {
-        "type": "{ id: string, name: string, options: { id: string, label: string }[] }[]",
+        "type": "{ id: string, name: string, options: { id: string, label: string, origin?: { instanceId: string, ideaId: string } }[] }[]",
         "help": "",
         "bulk": false
       },
@@ -18339,15 +22171,20 @@ export const API_REGISTRY = {
           ]
         }
       },
+      "showTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "chart": {
-        "type": SETTINGS_TYPE_15,
+        "type": SETTINGS_TYPE_16,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_13
+        "keys": SETTINGS_KEYS_14
       },
       "stats": {
         "type": "object|null",
@@ -18389,6 +22226,12 @@ export const API_REGISTRY = {
           }
         }
       },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
       "activeColumnSlots": {
         "type": "object|null",
         "help": "",
@@ -18402,6 +22245,7 @@ export const API_REGISTRY = {
     ],
     "settable": [
       "datasets",
+      "showTotals",
       "chart"
     ],
     "invariants": []
@@ -18875,7 +22719,7 @@ export const API_REGISTRY = {
         "keys": SETTINGS_KEYS_2
       },
       "runStripEdits": {
-        "type": SETTINGS_TYPE_11,
+        "type": SETTINGS_TYPE_12,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
@@ -18883,7 +22727,7 @@ export const API_REGISTRY = {
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_9
+        "keys": SETTINGS_KEYS_10
       },
       "analysis": {
         "type": "object|null",
@@ -20085,7 +23929,7 @@ export const API_REGISTRY = {
         "keys": SETTINGS_KEYS_2
       },
       "runStripEdits": {
-        "type": SETTINGS_TYPE_11,
+        "type": SETTINGS_TYPE_12,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
@@ -20093,10 +23937,10 @@ export const API_REGISTRY = {
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_9
+        "keys": SETTINGS_KEYS_10
       },
       "heatmapEdits": {
-        "type": SETTINGS_TYPE_16,
+        "type": SETTINGS_TYPE_17,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
@@ -20104,7 +23948,7 @@ export const API_REGISTRY = {
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_10
+        "keys": SETTINGS_KEYS_11
       },
       "levels": {
         "type": "object|null",
@@ -21488,6 +25332,11 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "modelForm": {
         "type": "'nested'|'crossed'",
         "help": "",
@@ -21518,20 +25367,31 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "logY": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "exampleWorksheetId": {
         "type": "string|null",
         "help": "",
         "bulk": false
       },
       "stripEdits": {
-        "type": SETTINGS_TYPE_11,
+        "type": SETTINGS_TYPE_12,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_9
+        "keys": SETTINGS_KEYS_10
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "asyncTasks": {
         "type": "object",
@@ -21778,12 +25638,14 @@ export const API_REGISTRY = {
     "settable": [
       "measurement",
       "factors",
+      "includeTotals",
       "modelForm",
       "estimator",
       "showPoints",
       "connectMeans",
       "showGroupMean",
       "showRefLine",
+      "logY",
       "exampleWorksheetId",
       "stripEdits"
     ],
@@ -21807,6 +25669,113 @@ export const API_REGISTRY = {
         ],
         "returns": "ApiRead",
         "help": "Den vollständigen Lesezustand dieser Instanz liefern."
+      },
+      "removeAnnotation": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeAnnotation",
+        "keysHelp": "actions.removeAnnotation.params",
+        "keys": {
+          "index": {
+            "type": "number",
+            "help": ""
+          },
+          "row": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "annotate": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "annotate",
+        "keysHelp": "actions.annotate.params",
+        "keys": {
+          "index": {
+            "type": "number",
+            "help": ""
+          },
+          "row": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "comment": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "date": {
+            "type": "string",
+            "help": "",
+            "optional": true,
+            "rules": [
+              "date"
+            ]
+          },
+          "user": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "setAnnotation": {
+        "target": "viewmodel",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setAnnotation",
+        "keysHelp": "actions.setAnnotation.params",
+        "keys": {
+          "index": {
+            "type": "unknown",
+            "help": ""
+          },
+          "row": {
+            "type": "unknown",
+            "help": ""
+          },
+          "comment": {
+            "type": "unknown",
+            "help": ""
+          },
+          "date": {
+            "type": "unknown",
+            "help": ""
+          },
+          "user": {
+            "type": "unknown",
+            "help": ""
+          }
+        }
       }
     },
     "fields": {
@@ -21844,6 +25813,11 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_1
+      },
+      "annotationSets": {
+        "type": "{ refs: { instanceId: string, sheetId?: string, columnId: string }[], annotations: Record<string, { comment: string, excluded: boolean, date: string, user: string }> }[]",
+        "help": "",
+        "bulk": false
       },
       "result": {
         "type": "object|null",
@@ -21915,6 +25889,12 @@ export const API_REGISTRY = {
         "derived": true
       },
       "message": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
+      "signalLog": {
         "type": "object|null",
         "help": "",
         "bulk": false,
@@ -22261,6 +26241,11 @@ export const API_REGISTRY = {
           "minCount:3"
         ]
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "alpha": {
         "type": "number",
         "help": "",
@@ -22310,14 +26295,20 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "chart": {
-        "type": SETTINGS_TYPE_14,
+        "type": SETTINGS_TYPE_15,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_12
+        "keys": SETTINGS_KEYS_13
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "result": {
         "type": "object|null",
@@ -22495,6 +26486,7 @@ export const API_REGISTRY = {
     ],
     "settable": [
       "colRef",
+      "includeTotals",
       "alpha",
       "side",
       "tukeyFactor",
@@ -22827,6 +26819,11 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "showTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "chart": {
         "type": SETTINGS_TYPE_6,
         "help": "",
@@ -22875,6 +26872,12 @@ export const API_REGISTRY = {
         "bulk": false,
         "derived": true
       },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
       "activeParams": {
         "type": "object|null",
         "help": "",
@@ -22895,6 +26898,7 @@ export const API_REGISTRY = {
     "settable": [
       "datasets",
       "aggregation",
+      "showTotals",
       "chart"
     ],
     "invariants": []
@@ -22942,15 +26946,20 @@ export const API_REGISTRY = {
           ]
         }
       },
+      "showTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "chart": {
-        "type": SETTINGS_TYPE_17,
+        "type": SETTINGS_TYPE_18,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_14
+        "keys": SETTINGS_KEYS_15
       },
       "stats": {
         "type": "object|null",
@@ -22984,6 +26993,12 @@ export const API_REGISTRY = {
           }
         }
       },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
       "activeColumnSlots": {
         "type": "object|null",
         "help": "",
@@ -22997,6 +27012,7 @@ export const API_REGISTRY = {
     ],
     "settable": [
       "datasets",
+      "showTotals",
       "chart"
     ],
     "invariants": []
@@ -23061,6 +27077,11 @@ export const API_REGISTRY = {
           ]
         }
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "chart": {
         "type": SETTINGS_TYPE_10,
         "help": "",
@@ -23070,6 +27091,12 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_8
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "stats": {
         "type": "object|null",
@@ -23208,6 +27235,7 @@ export const API_REGISTRY = {
     ],
     "settable": [
       "datasets",
+      "includeTotals",
       "chart"
     ],
     "invariants": []
@@ -23247,7 +27275,7 @@ export const API_REGISTRY = {
     },
     "fields": {
       "params": {
-        "type": "{ name: string, unit: string, lsl: number|null, target: number|null, usl: number|null, confidence: number|null, subgroupMode: 'size'|'column', subgroupSize: number, withinMethod: ''|'pooled'|'rbar'|'sbar'|'averageMR'|'medianMR'|'sqrtMSSD', unbiased: boolean, mrSpan: number }",
+        "type": "{ name: string, unit: string, lsl: number|null, target: number|null, usl: number|null, confidence: number|null, subgroupMode: 'size'|'column', subgroupSize: number, withinMethod: ''|'pooled'|'rbar'|'sbar'|'averageMR'|'medianMR'|'sqrtMSSD', unbiased: boolean, mrSpan: number, evaluation: 'normal'|'lognormal'|'weibull'|'exponential'|'gamma'|'boxcox', boxcoxLambda: number|null }",
         "help": "",
         "bulk": false,
         "keysOf": "Params",
@@ -23295,6 +27323,16 @@ export const API_REGISTRY = {
           "mrSpan": {
             "type": "number",
             "help": ""
+          },
+          "evaluation": {
+            "type": "'normal'|'lognormal'|'weibull'|'exponential'|'gamma'|'boxcox'",
+            "help": "",
+            "optional": true
+          },
+          "boxcoxLambda": {
+            "type": "number|null",
+            "help": "",
+            "optional": true
           }
         }
       },
@@ -23315,6 +27353,11 @@ export const API_REGISTRY = {
           "columnRef"
         ]
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "embeddedValues": {
         "type": "number[]|null",
         "help": "",
@@ -23330,10 +27373,50 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
+        "helpLabel": "histogramName",
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_3
+      },
+      "probabilityPlot": {
+        "type": SETTINGS_TYPE_10,
+        "help": "",
+        "bulk": false,
+        "helpKey": "chartSettings.help",
+        "helpLabel": "probTitle",
+        "keysOf": "chartSettings",
+        "keysHelp": "chartSettings.keys",
+        "keysHelpSuffix": "help",
+        "keys": SETTINGS_KEYS_8
+      },
+      "locationChart": {
+        "type": SETTINGS_TYPE_1,
+        "help": "",
+        "bulk": false,
+        "helpKey": "chartSettings.help",
+        "helpLabel": "locationName",
+        "keysOf": "chartSettings",
+        "keysHelp": "chartSettings.keys",
+        "keysHelpSuffix": "help",
+        "keys": SETTINGS_KEYS_1
+      },
+      "dispersionChart": {
+        "type": SETTINGS_TYPE_1,
+        "help": "",
+        "bulk": false,
+        "helpKey": "chartSettings.help",
+        "helpLabel": "dispersionName",
+        "keysOf": "chartSettings",
+        "keysHelp": "chartSettings.keys",
+        "keysHelpSuffix": "help",
+        "keys": SETTINGS_KEYS_1
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "analysis": {
         "type": "object|null",
@@ -23368,11 +27451,11 @@ export const API_REGISTRY = {
                 "help": "Gesamtstreuung, gleich s"
               },
               "withinMethod": {
-                "type": "string",
+                "type": "string|null",
                 "help": "verwendeter Schätzer"
               },
               "withinDf": {
-                "type": "number",
+                "type": "number|null",
                 "help": "Freiheitsgrade des Schätzers"
               },
               "subgroupSize": {
@@ -23388,19 +27471,19 @@ export const API_REGISTRY = {
                 "help": "größter Wert"
               },
               "subgroupCount": {
-                "type": "number",
+                "type": "number|null",
                 "help": "Zahl der Untergruppen bzw. Werte"
               },
               "nBar": {
-                "type": "number",
+                "type": "number|null",
                 "help": "mittlere Untergruppengröße"
               },
               "unbiased": {
-                "type": "boolean",
+                "type": "boolean|null",
                 "help": "Korrekturfaktor angewandt"
               },
               "mrSpan": {
-                "type": "number",
+                "type": "number|null",
                 "help": "Spannweite der gleitenden Spannweiten"
               },
               "T": {
@@ -23540,7 +27623,7 @@ export const API_REGISTRY = {
                 "help": "Sigma-Niveau mit 1,5-Verschiebung"
               },
               "cpkStatus": {
-                "type": "'pass'|'warn'|'fail'",
+                "type": "'pass'|'warn'|'fail'|null",
                 "help": "Urteil zu Cpk"
               },
               "cpStatus": {
@@ -23550,6 +27633,72 @@ export const API_REGISTRY = {
               "overall": {
                 "type": "'pass'|'warn'|'fail'",
                 "help": "Gesamturteil"
+              },
+              "evaluation": {
+                "type": "'normal'|'lognormal'|'weibull'|'exponential'|'gamma'|'boxcox'",
+                "help": "verwendete Auswertung"
+              },
+              "basis": {
+                "type": "'cpk'|'ppk'",
+                "help": "Kennzahl hinter dem Gesamturteil"
+              },
+              "lslNatural": {
+                "type": "boolean",
+                "help": "untere Grenze ist natürlich und wird nicht bewertet"
+              },
+              "quantiles": {
+                "type": "Quantiles|null",
+                "help": "Quantile der Verteilung",
+                "keysOf": "Quantiles",
+                "keys": {
+                  "low": {
+                    "type": "number",
+                    "help": "0,135-%-Quantil"
+                  },
+                  "median": {
+                    "type": "number",
+                    "help": "Median"
+                  },
+                  "high": {
+                    "type": "number",
+                    "help": "99,865-%-Quantil"
+                  }
+                }
+              },
+              "fitParams": {
+                "type": "Object<string, number>|null",
+                "help": "geschätzte Parameter der Verteilung"
+              },
+              "transformed": {
+                "type": "Transformed|null",
+                "help": "Werte der Box-Cox-Skala",
+                "keysOf": "Transformed",
+                "keys": {
+                  "lambda": {
+                    "type": "number",
+                    "help": "verwendetes λ"
+                  },
+                  "xbar": {
+                    "type": "number",
+                    "help": "Mittelwert"
+                  },
+                  "s": {
+                    "type": "number",
+                    "help": "Gesamt-Standardabweichung"
+                  },
+                  "sigmaWithin": {
+                    "type": "number",
+                    "help": "Streuung innerhalb"
+                  },
+                  "lsl": {
+                    "type": "number|null",
+                    "help": "untere Grenze"
+                  },
+                  "usl": {
+                    "type": "number|null",
+                    "help": "obere Grenze"
+                  }
+                }
               }
             }
           },
@@ -23564,6 +27713,64 @@ export const API_REGISTRY = {
           "hint": {
             "type": "string|null",
             "help": "Grund für ein fehlendes Ergebnis oder Hinweis zu Schätzer und Konfidenz als Text in der aktiven Sprache, `null` ohne"
+          },
+          "warning": {
+            "type": "string|null",
+            "help": "Warnung, dass die Annahme der Auswertung nicht passt, mit Vorschlag, `null` ohne"
+          },
+          "check": {
+            "type": "Check|null",
+            "help": "Prüfung der Verteilungsannahme, `null` ohne Ergebnis",
+            "keysOf": "Check",
+            "keys": {
+              "test": {
+                "type": "'anderson-darling'|'kolmogorov-smirnov'",
+                "help": "Test"
+              },
+              "statistic": {
+                "type": "number|null",
+                "help": "Teststatistik"
+              },
+              "p": {
+                "type": "number|null",
+                "help": "p-Wert"
+              },
+              "status": {
+                "type": "'ok'|'violated'|'notTestable'",
+                "help": "Urteil"
+              }
+            }
+          },
+          "stability": {
+            "type": "Stability|null",
+            "help": "Stabilität nach den Regelkarten, `null` ohne Ergebnis",
+            "keysOf": "Stability",
+            "keys": {
+              "status": {
+                "type": "'stable'|'signals'|'notTestable'",
+                "help": "Urteil"
+              },
+              "chartType": {
+                "type": "'i-mr'|'xbar-r'|'xbar-s'|null",
+                "help": "Kartentyp, `null` über 25 Werten je Untergruppe"
+              },
+              "signals": {
+                "type": "number[]",
+                "help": "Punkte der oberen Karte außerhalb, ab 0"
+              },
+              "signalsDispersion": {
+                "type": "number[]",
+                "help": "Punkte der unteren Karte außerhalb, ab 0"
+              }
+            }
+          },
+          "suggestion": {
+            "type": "'lognormal'|'weibull'|'exponential'|'gamma'|'boxcox'|'tryBoxcox'|'notPositive'|'limits'|'none'|null",
+            "help": "Vorschlag bei nicht normalverteilten Daten"
+          },
+          "lambda": {
+            "type": "number|null",
+            "help": "verwendetes λ, nur Box-Cox"
           },
           "empty": {
             "type": "boolean",
@@ -23619,9 +27826,13 @@ export const API_REGISTRY = {
       "params",
       "columnRef",
       "subgroupColumnRef",
+      "includeTotals",
       "embeddedValues",
       "embeddedLabel",
-      "histogramChart"
+      "histogramChart",
+      "probabilityPlot",
+      "locationChart",
+      "dispersionChart"
     ],
     "invariants": [
       "embeddedOrColumn"
@@ -24085,7 +28296,7 @@ export const API_REGISTRY = {
     },
     "fields": {
       "steps": {
-        "type": "Array<{ id: string, title: string, description: string, valueType: 'va'|'bnva'|'nva'|null, inputs: Array<{ id: string, name: string, inputType: 'param'|'noise'|null }>, outputs: { id: string, name: string }[], substeps: { id: string, title: string }[], loop: { targetStepId: string|null, condition: string, steps: { id: string, title: string }[] }|null }>",
+        "type": "Array<{ id: string, title: string, description: string, valueType: 'va'|'bnva'|'nva'|null, inputs: Array<{ id: string, name: string, inputType: 'param'|'noise'|'material'|'sop'|null }>, outputs: { id: string, name: string }[], substeps: { id: string, title: string }[], loop: { targetStepId: string|null, condition: string, steps: { id: string, title: string }[] }|null }>",
         "help": "",
         "bulk": false
       }
@@ -24180,6 +28391,43 @@ export const API_REGISTRY = {
           },
           "beforeId": {
             "type": "string|null",
+            "help": ""
+          }
+        }
+      },
+      "addApproval": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addApproval",
+        "keysHelp": "actions.addApproval.params",
+        "keys": {}
+      },
+      "removeApproval": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeApproval",
+        "keysHelp": "actions.removeApproval.params",
+        "keys": {
+          "id": {
+            "type": "string",
             "help": ""
           }
         }
@@ -24385,6 +28633,16 @@ export const API_REGISTRY = {
       }
     },
     "fields": {
+      "header": {
+        "type": "{ number: string, area: string, process: string, customers: string, startDate: string, endDate: string }",
+        "help": "",
+        "bulk": false
+      },
+      "suitability": {
+        "type": "{ significant: ''|'yes'|'no', processBased: ''|'yes'|'no', repeated: ''|'yes'|'no', solutionUnknown: ''|'yes'|'no' }",
+        "help": "",
+        "bulk": false
+      },
       "problemStatement": {
         "type": "string",
         "help": "",
@@ -24396,7 +28654,22 @@ export const API_REGISTRY = {
         ]
       },
       "goals": {
-        "type": "{ id: string, description: string, targetDate: string, metric: string, targetValue: string, achievementLevel: number }[]",
+        "type": "{ id: string, description: string, targetDate: string, metric: string, baseline?: string, currentValue?: string, confidenceInterval?: string, targetValue: string, achievementLevel: number }[]",
+        "help": "",
+        "bulk": false
+      },
+      "benefit": {
+        "type": "{ hardSavings: string, softSavings: string }",
+        "help": "",
+        "bulk": false
+      },
+      "barriers": {
+        "type": "string",
+        "help": "",
+        "bulk": false
+      },
+      "approvals": {
+        "type": "{ id: string, role: string, name: string, date: string }[]",
         "help": "",
         "bulk": false
       },
@@ -24414,8 +28687,13 @@ export const API_REGISTRY = {
     "asyncTasks": [],
     "viewFields": [],
     "settable": [
+      "header",
+      "suitability",
       "problemStatement",
       "goals",
+      "benefit",
+      "barriers",
+      "approvals",
       "orgChart",
       "orgStyle"
     ],
@@ -24423,6 +28701,334 @@ export const API_REGISTRY = {
       "uniqueIds",
       "validParents",
       "noCycles"
+    ]
+  },
+  "project-closure": {
+    "available": true,
+    "schema": true,
+    "actions": {
+      "read": {
+        "params": [
+          {
+            "name": "options",
+            "type": "object",
+            "optional": true,
+            "help": "`{ fields?: string[], rows?: { from: number, to: number } }`"
+          }
+        ],
+        "returns": "ApiRead",
+        "help": "Den vollständigen Lesezustand dieser Instanz liefern."
+      },
+      "addPoint": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addPoint",
+        "keysHelp": "actions.addPoint.params",
+        "keys": {
+          "text": {
+            "type": "string",
+            "help": "",
+            "rules": [
+              "trim",
+              "nonEmpty"
+            ]
+          }
+        }
+      },
+      "removePoint": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removePoint",
+        "keysHelp": "actions.removePoint.params",
+        "keys": {
+          "pointId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "accept": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "accept",
+        "keysHelp": "actions.accept.params",
+        "keys": {
+          "date": {
+            "type": "string",
+            "help": "",
+            "rules": [
+              "date"
+            ]
+          }
+        }
+      },
+      "revokeAcceptance": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "revokeAcceptance",
+        "keysHelp": "actions.revokeAcceptance.params",
+        "keys": {}
+      },
+      "addTopic": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addTopic",
+        "keysHelp": "actions.addTopic.params",
+        "keys": {
+          "text": {
+            "type": "string",
+            "help": "",
+            "rules": [
+              "trim",
+              "nonEmpty"
+            ]
+          }
+        }
+      },
+      "removeTopic": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeTopic",
+        "keysHelp": "actions.removeTopic.params",
+        "keys": {
+          "topicId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "recordHandover": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "recordHandover",
+        "keysHelp": "actions.recordHandover.params",
+        "keys": {
+          "topicId": {
+            "type": "string",
+            "help": ""
+          },
+          "instanceId": {
+            "type": "string",
+            "help": "",
+            "rules": [
+              "nonEmpty"
+            ]
+          },
+          "itemId": {
+            "type": "string",
+            "help": "",
+            "rules": [
+              "nonEmpty"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "help": ""
+          },
+          "person": {
+            "type": "string",
+            "help": ""
+          },
+          "due": {
+            "type": "string",
+            "help": "",
+            "rules": [
+              "date"
+            ]
+          }
+        }
+      },
+      "toTodo": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "toTodo",
+        "keysHelp": "asyncTasks.toTodo.params",
+        "keys": {},
+        "task": "toTodo",
+        "op": "start",
+        "helpKey": "asyncTasks.toTodo.help"
+      },
+      "toTodo.cancel": {
+        "target": "asyncTask",
+        "task": "toTodo",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.toTodo.cancel.help"
+      }
+    },
+    "fields": {
+      "subject": {
+        "type": "string",
+        "help": "",
+        "bulk": false
+      },
+      "handedOverBy": {
+        "type": "string",
+        "help": "",
+        "bulk": false
+      },
+      "processOwner": {
+        "type": "string",
+        "help": "",
+        "bulk": false
+      },
+      "points": {
+        "type": "Array<{ id: string, key: ''|'goal'|'benefit'|'controlPlan'|'reaction'|'documents'|'training'|'access'|'lessons'|'team', text: string, status: 'open'|'done'|'notApplicable', note: string }>",
+        "help": "",
+        "bulk": false
+      },
+      "acceptance": {
+        "type": "{ date: string, processOwner: string }|null",
+        "help": "",
+        "bulk": false
+      },
+      "topics": {
+        "type": "{ id: string, text: string, person: string, due: string }[]",
+        "help": "",
+        "bulk": false
+      },
+      "handovers": {
+        "type": "{ topicId: string, instanceId: string, itemId: string, text: string, person: string, due: string }[]",
+        "help": "",
+        "bulk": false
+      },
+      "summary": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "Summary",
+        "keys": {
+          "total": {
+            "type": "number",
+            "help": "all points"
+          },
+          "done": {
+            "type": "number",
+            "help": "points that are done"
+          },
+          "open": {
+            "type": "number",
+            "help": "points that are open"
+          },
+          "notApplicable": {
+            "type": "number",
+            "help": "points that do not apply"
+          },
+          "unexplained": {
+            "type": "number",
+            "help": "points that do not apply and give no reason"
+          },
+          "topics": {
+            "type": "number",
+            "help": "open topics with a text"
+          },
+          "state": {
+            "type": "'open'|'ready'|'accepted'|'outdated'",
+            "help": "where the closure stands"
+          }
+        }
+      },
+      "asyncTasks": {
+        "type": "object",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      }
+    },
+    "asyncTasks": [
+      {
+        "name": "toTodo",
+        "auto": false,
+        "params": []
+      }
+    ],
+    "viewFields": [],
+    "settable": [
+      "subject",
+      "handedOverBy",
+      "processOwner",
+      "points",
+      "topics"
+    ],
+    "invariants": [
+      "uniquePointIds",
+      "uniqueKeys",
+      "uniqueTopicIds"
     ]
   },
   "raci-matrix": {
@@ -25098,6 +29704,113 @@ export const API_REGISTRY = {
         ],
         "returns": "ApiRead",
         "help": "Den vollständigen Lesezustand dieser Instanz liefern."
+      },
+      "removeAnnotation": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeAnnotation",
+        "keysHelp": "actions.removeAnnotation.params",
+        "keys": {
+          "index": {
+            "type": "number",
+            "help": ""
+          },
+          "row": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "annotate": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "annotate",
+        "keysHelp": "actions.annotate.params",
+        "keys": {
+          "index": {
+            "type": "number",
+            "help": ""
+          },
+          "row": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "comment": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "date": {
+            "type": "string",
+            "help": "",
+            "optional": true,
+            "rules": [
+              "date"
+            ]
+          },
+          "user": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "setAnnotation": {
+        "target": "viewmodel",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setAnnotation",
+        "keysHelp": "actions.setAnnotation.params",
+        "keys": {
+          "index": {
+            "type": "unknown",
+            "help": ""
+          },
+          "row": {
+            "type": "unknown",
+            "help": ""
+          },
+          "comment": {
+            "type": "unknown",
+            "help": ""
+          },
+          "date": {
+            "type": "unknown",
+            "help": ""
+          },
+          "user": {
+            "type": "unknown",
+            "help": ""
+          }
+        }
       }
     },
     "fields": {
@@ -25125,6 +29838,11 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_1
+      },
+      "annotationSets": {
+        "type": "{ refs: { instanceId: string, sheetId?: string, columnId: string }[], annotations: Record<string, { comment: string, excluded: boolean, date: string, user: string }> }[]",
+        "help": "",
+        "bulk": false
       },
       "result": {
         "type": "object|null",
@@ -25186,7 +29904,15 @@ export const API_REGISTRY = {
           },
           "signals": {
             "type": "number[]",
-            "help": "Punkte außerhalb der Grenzen"
+            "help": "Punkte außerhalb der Grenzen und Signale des Benneyan-Tests"
+          },
+          "zeroRunLength": {
+            "type": "number|null",
+            "help": "Nullen in Folge, ab denen der Benneyan-Test meldet; nur g"
+          },
+          "zeroRunSignals": {
+            "type": "number[]",
+            "help": "Signale des Benneyan-Tests; nur g"
           }
         }
       },
@@ -25204,9 +29930,15 @@ export const API_REGISTRY = {
           },
           "signal": {
             "type": "boolean",
-            "help": "außerhalb der Grenzen"
+            "help": "außerhalb der Grenzen oder vom Benneyan-Test gemeldet"
           }
         }
+      },
+      "signalLog": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "activeParams": {
         "type": "object|null",
@@ -25285,6 +30017,14 @@ export const API_REGISTRY = {
               "columnRef"
             ]
           },
+          "blockRef": {
+            "type": "{ instanceId: string, sheetId?: string, columnId: string }",
+            "help": "",
+            "optional": true,
+            "rules": [
+              "columnRef"
+            ]
+          },
           "designTerms": {
             "type": "string[]",
             "help": ""
@@ -25335,6 +30075,27 @@ export const API_REGISTRY = {
           },
           "included": {
             "type": "boolean",
+            "help": ""
+          }
+        }
+      },
+      "includeTerms": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "includeTerms",
+        "keysHelp": "actions.includeTerms.params",
+        "keys": {
+          "terms": {
+            "type": "string[]",
             "help": ""
           }
         }
@@ -25400,6 +30161,11 @@ export const API_REGISTRY = {
           "minCount:1"
         ]
       },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "yRef": {
         "type": "{ instanceId: string, sheetId?: string, columnId: string }|null",
         "help": "",
@@ -25420,6 +30186,16 @@ export const API_REGISTRY = {
           "minCount:1"
         ]
       },
+      "blockRef": {
+        "type": "{ instanceId: string, sheetId?: string, columnId: string }|null",
+        "help": "",
+        "bulk": false,
+        "rules": [
+          "columnRef",
+          "types:numeric,text",
+          "minCount:1"
+        ]
+      },
       "regType": {
         "type": "'polynomial'|'exponential'|'logarithmic'|'power'",
         "help": "",
@@ -25427,6 +30203,11 @@ export const API_REGISTRY = {
       },
       "polyDegree": {
         "type": "1|2|3",
+        "help": "",
+        "bulk": false
+      },
+      "centerPredictors": {
+        "type": "'none'|'mean'|'middle'",
         "help": "",
         "bulk": false
       },
@@ -25534,7 +30315,7 @@ export const API_REGISTRY = {
         "keys": SETTINGS_KEYS_3
       },
       "pieEdits": {
-        "type": SETTINGS_TYPE_17,
+        "type": SETTINGS_TYPE_18,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
@@ -25542,7 +30323,7 @@ export const API_REGISTRY = {
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_14
+        "keys": SETTINGS_KEYS_15
       },
       "barEdits": {
         "type": SETTINGS_TYPE_4,
@@ -25556,7 +30337,7 @@ export const API_REGISTRY = {
         "keys": SETTINGS_KEYS_4
       },
       "effectsParetoEdits": {
-        "type": SETTINGS_TYPE_18,
+        "type": SETTINGS_TYPE_19,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
@@ -25598,6 +30379,12 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_2
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "result": {
         "type": "object|null",
@@ -25698,28 +30485,42 @@ export const API_REGISTRY = {
             "help": "so viele Koeffizienten wie Zeilen: keine Fehlerschätzung, keine Tests; fehlt sonst",
             "optional": true
           },
+          "missingLowerTerms": {
+            "type": "string[]",
+            "help": "fehlende Terme niedrigerer Ordnung zu Wechselwirkungen und Potenzen des Modells; fehlt, wenn keine fehlen",
+            "optional": true
+          },
           "splitPlot": {
             "type": "SplitPlotState",
-            "help": "Split-Plot-Auswertung, nur mit Whole-Plot-Spalte",
+            "help": "Auswertung mit mehreren Fehlern, nur mit Whole-Plot- oder Blockspalte",
             "optional": true,
             "keysOf": "SplitPlotState",
             "keys": {
               "reason": {
-                "type": "'missingWholePlot'|'singleRunPlots'|'unbalanced'|'singular'|'hierarchy'|null",
+                "type": "'missingBlock'|'singleRunBlocks'|'tooFewBlocks'|'blocksAreWholePlots'|'noErrorDf'|'missingWholePlot'|'singleRunPlots'|'singular'|'noSubplotError'|'notEstimable'|'hierarchy'|null",
                 "help": "warum es keine Tests gibt; leer mit Auswertung"
               },
               "missing": {
                 "type": "string[]",
                 "help": "Terme, die dem Modell für die Varianzanalyse fehlen"
+              },
+              "method": {
+                "type": "'reml'",
+                "help": "gemischtes Modell bei nicht balancierten Daten; fehlt bei exakter Auswertung und ohne Auswertung",
+                "optional": true
               }
             }
           },
           "centering": {
             "type": "Centering",
-            "help": "zentrierte Einheiten von Koeffizienten und Termtests; nur bei Übernahme aus dem Versuchsplaner und Split-Plot mit Wechselwirkung oder Potenz",
+            "help": "zentrierte Einheiten von Koeffizienten und Termtests; bei Übernahme aus dem Versuchsplaner und Split-Plot mit Wechselwirkung oder Potenz, sonst nur mit `centerPredictors`",
             "optional": true,
             "keysOf": "Centering",
             "keys": {
+              "reference": {
+                "type": "'middle'|'mean'",
+                "help": "Art der Bezugspunkte: Bereichsmitte oder Mittelwert"
+              },
               "points": {
                 "type": "CenterPoint[]",
                 "help": "Bezugspunkte; leer, wenn die Tests in Originaleinheiten bleiben",
@@ -25731,7 +30532,7 @@ export const API_REGISTRY = {
                   },
                   "at": {
                     "type": "number",
-                    "help": "Mitte seines Bereichs"
+                    "help": "sein Bezugspunkt: Bereichsmitte oder Mittelwert der verwerteten Zeilen"
                   }
                 }
               },
@@ -25780,8 +30581,18 @@ export const API_REGISTRY = {
                     "optional": true
                   },
                   "testedAgainst": {
-                    "type": "'wholePlot'|'subplot'|'both'",
-                    "help": "Fehler, gegen den der Term getestet ist, nur Split-Plot",
+                    "type": "'wholePlot'|'subplot'|'block'|'residual'|'both'",
+                    "help": "Fehler, gegen den der Term getestet ist, nur bei exakter Auswertung mit mehreren Fehlern",
+                    "optional": true
+                  },
+                  "dfError": {
+                    "type": "number|null",
+                    "help": "Freiheitsgrade des Fehlers, nur Termzeilen des gemischten Modells",
+                    "optional": true
+                  },
+                  "variance": {
+                    "type": "number|null",
+                    "help": "geschätzte Varianz, nur Fehlerzeilen des gemischten Modells",
                     "optional": true
                   }
                 }
@@ -25820,8 +30631,69 @@ export const API_REGISTRY = {
                     "optional": true
                   },
                   "testedAgainst": {
-                    "type": "'wholePlot'|'subplot'|'both'",
-                    "help": "Fehler, gegen den der Term getestet ist, nur Split-Plot",
+                    "type": "'wholePlot'|'subplot'|'block'|'residual'|'both'",
+                    "help": "Fehler, gegen den der Term getestet ist, nur bei exakter Auswertung mit mehreren Fehlern",
+                    "optional": true
+                  },
+                  "dfError": {
+                    "type": "number|null",
+                    "help": "Freiheitsgrade des Fehlers, nur Termzeilen des gemischten Modells",
+                    "optional": true
+                  },
+                  "variance": {
+                    "type": "number|null",
+                    "help": "geschätzte Varianz, nur Fehlerzeilen des gemischten Modells",
+                    "optional": true
+                  }
+                }
+              },
+              "blockError": {
+                "type": "AnovaRow",
+                "help": "Zeile Blöcke, nur mit Blockspalte",
+                "optional": true,
+                "keysOf": "AnovaRow",
+                "keys": {
+                  "term": {
+                    "type": "string",
+                    "help": "Term, nur in den Termzeilen",
+                    "optional": true
+                  },
+                  "ss": {
+                    "type": "number|null",
+                    "help": "Quadratsumme"
+                  },
+                  "df": {
+                    "type": "number|null",
+                    "help": "Freiheitsgrade"
+                  },
+                  "ms": {
+                    "type": "number|null",
+                    "help": "mittlere Quadratsumme, fehlt in Gesamt",
+                    "optional": true
+                  },
+                  "f": {
+                    "type": "number|null",
+                    "help": "F-Wert, nur Regression und Terme",
+                    "optional": true
+                  },
+                  "p": {
+                    "type": "number|null",
+                    "help": "p-Wert, nur Regression und Terme",
+                    "optional": true
+                  },
+                  "testedAgainst": {
+                    "type": "'wholePlot'|'subplot'|'block'|'residual'|'both'",
+                    "help": "Fehler, gegen den der Term getestet ist, nur bei exakter Auswertung mit mehreren Fehlern",
+                    "optional": true
+                  },
+                  "dfError": {
+                    "type": "number|null",
+                    "help": "Freiheitsgrade des Fehlers, nur Termzeilen des gemischten Modells",
+                    "optional": true
+                  },
+                  "variance": {
+                    "type": "number|null",
+                    "help": "geschätzte Varianz, nur Fehlerzeilen des gemischten Modells",
                     "optional": true
                   }
                 }
@@ -25861,8 +30733,18 @@ export const API_REGISTRY = {
                     "optional": true
                   },
                   "testedAgainst": {
-                    "type": "'wholePlot'|'subplot'|'both'",
-                    "help": "Fehler, gegen den der Term getestet ist, nur Split-Plot",
+                    "type": "'wholePlot'|'subplot'|'block'|'residual'|'both'",
+                    "help": "Fehler, gegen den der Term getestet ist, nur bei exakter Auswertung mit mehreren Fehlern",
+                    "optional": true
+                  },
+                  "dfError": {
+                    "type": "number|null",
+                    "help": "Freiheitsgrade des Fehlers, nur Termzeilen des gemischten Modells",
+                    "optional": true
+                  },
+                  "variance": {
+                    "type": "number|null",
+                    "help": "geschätzte Varianz, nur Fehlerzeilen des gemischten Modells",
                     "optional": true
                   }
                 }
@@ -25901,8 +30783,18 @@ export const API_REGISTRY = {
                     "optional": true
                   },
                   "testedAgainst": {
-                    "type": "'wholePlot'|'subplot'|'both'",
-                    "help": "Fehler, gegen den der Term getestet ist, nur Split-Plot",
+                    "type": "'wholePlot'|'subplot'|'block'|'residual'|'both'",
+                    "help": "Fehler, gegen den der Term getestet ist, nur bei exakter Auswertung mit mehreren Fehlern",
+                    "optional": true
+                  },
+                  "dfError": {
+                    "type": "number|null",
+                    "help": "Freiheitsgrade des Fehlers, nur Termzeilen des gemischten Modells",
+                    "optional": true
+                  },
+                  "variance": {
+                    "type": "number|null",
+                    "help": "geschätzte Varianz, nur Fehlerzeilen des gemischten Modells",
                     "optional": true
                   }
                 }
@@ -25941,8 +30833,18 @@ export const API_REGISTRY = {
                     "optional": true
                   },
                   "testedAgainst": {
-                    "type": "'wholePlot'|'subplot'|'both'",
-                    "help": "Fehler, gegen den der Term getestet ist, nur Split-Plot",
+                    "type": "'wholePlot'|'subplot'|'block'|'residual'|'both'",
+                    "help": "Fehler, gegen den der Term getestet ist, nur bei exakter Auswertung mit mehreren Fehlern",
+                    "optional": true
+                  },
+                  "dfError": {
+                    "type": "number|null",
+                    "help": "Freiheitsgrade des Fehlers, nur Termzeilen des gemischten Modells",
+                    "optional": true
+                  },
+                  "variance": {
+                    "type": "number|null",
+                    "help": "geschätzte Varianz, nur Fehlerzeilen des gemischten Modells",
                     "optional": true
                   }
                 }
@@ -25959,7 +30861,7 @@ export const API_REGISTRY = {
         "keysOf": "Effects",
         "keys": {
           "reason": {
-            "type": "'hierarchy'|'missingWholePlot'|'singleRunPlots'|'unbalanced'|'singular'|null",
+            "type": "'missingBlock'|'singleRunBlocks'|'tooFewBlocks'|'blocksAreWholePlots'|'noErrorDf'|'hierarchy'|'missingWholePlot'|'singleRunPlots'|'unbalanced'|'singular'|'noSubplotError'|'notEstimable'|null",
             "help": "warum es keine Auswertung gibt; leer mit Auswertung"
           },
           "missing": {
@@ -25976,11 +30878,11 @@ export const API_REGISTRY = {
             "keysOf": "EffectGroup",
             "keys": {
               "error": {
-                "type": "'residual'|'wholePlot'|'subplot'",
-                "help": "Fehler, gegen den die Effekte stehen"
+                "type": "'residual'|'wholePlot'|'subplot'|'block'|'mixed'",
+                "help": "Fehler, gegen den die Effekte stehen; mixed: jeder Term gegen seinen eigenen"
               },
               "method": {
-                "type": "'t'|'lenth'",
+                "type": "'t'|'lenth'|'p'",
                 "help": "t-Werte oder Effekte mit der Grenze nach Lenth"
               },
               "reason": {
@@ -26140,6 +31042,11 @@ export const API_REGISTRY = {
               "wholePlotRef": {
                 "type": "{ instanceId: string, sheetId: string, columnId: string }",
                 "help": "Whole-Plot-Spalte, nur Split-Plot",
+                "optional": true
+              },
+              "blockRef": {
+                "type": "{ instanceId: string, sheetId: string, columnId: string }",
+                "help": "Blockspalte, nur bei Replikationen als Blöcken",
                 "optional": true
               },
               "designTerms": {
@@ -26327,14 +31234,18 @@ export const API_REGISTRY = {
       "coefSortByP",
       "showCI",
       "showPI",
+      "residualType",
       "exampleWorksheetId"
     ],
     "settable": [
       "colRefs",
+      "includeTotals",
       "yRef",
       "wholePlotRef",
+      "blockRef",
       "regType",
       "polyDegree",
+      "centerPredictors",
       "confLevel",
       "alpha",
       "excludedTerms",
@@ -26496,6 +31407,11 @@ export const API_REGISTRY = {
           "types:numeric",
           "minCount:2"
         ]
+      },
+      "includeTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
       },
       "B": {
         "type": "number",
@@ -26812,6 +31728,12 @@ export const API_REGISTRY = {
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_3
       },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
       "validation": {
         "type": "object|null",
         "help": "",
@@ -26851,6 +31773,7 @@ export const API_REGISTRY = {
       "colRef1",
       "colRef2",
       "colRefsK",
+      "includeTotals",
       "B",
       "seed",
       "confidence",
@@ -27506,6 +32429,275 @@ export const API_REGISTRY = {
       "knownActive"
     ]
   },
+  "risk-register": {
+    "available": true,
+    "schema": true,
+    "actions": {
+      "read": {
+        "params": [
+          {
+            "name": "options",
+            "type": "object",
+            "optional": true,
+            "help": "`{ fields?: string[], rows?: { from: number, to: number } }`"
+          }
+        ],
+        "returns": "ApiRead",
+        "help": "Den vollständigen Lesezustand dieser Instanz liefern."
+      },
+      "addRisk": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addRisk",
+        "keysHelp": "actions.addRisk.params",
+        "keys": {}
+      },
+      "removeRisk": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeRisk",
+        "keysHelp": "actions.removeRisk.params",
+        "keys": {
+          "riskId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "recordHandover": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "recordHandover",
+        "keysHelp": "actions.recordHandover.params",
+        "keys": {
+          "riskId": {
+            "type": "string",
+            "help": ""
+          },
+          "target": {
+            "type": "'todo'|'fmea'|'stakeholder-analysis'",
+            "help": ""
+          },
+          "instanceId": {
+            "type": "string",
+            "help": "",
+            "rules": [
+              "nonEmpty"
+            ]
+          },
+          "entryId": {
+            "type": "string",
+            "help": "",
+            "rules": [
+              "nonEmpty"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "handOverMeasures": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "handOverMeasures",
+        "keysHelp": "asyncTasks.handOverMeasures.params",
+        "keys": {},
+        "task": "handOverMeasures",
+        "op": "start",
+        "helpKey": "asyncTasks.handOverMeasures.help"
+      },
+      "handOverMeasures.cancel": {
+        "target": "asyncTask",
+        "task": "handOverMeasures",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.handOverMeasures.cancel.help"
+      },
+      "deepenRisk": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "deepenRisk",
+        "keysHelp": "asyncTasks.deepenRisk.params",
+        "keys": {
+          "riskId": {
+            "type": "unknown",
+            "help": ""
+          }
+        },
+        "task": "deepenRisk",
+        "op": "start",
+        "helpKey": "asyncTasks.deepenRisk.help"
+      },
+      "deepenRisk.cancel": {
+        "target": "asyncTask",
+        "task": "deepenRisk",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.deepenRisk.cancel.help"
+      }
+    },
+    "fields": {
+      "risks": {
+        "type": "Array<{ id: string, name: string, category: 'solution'|'implementation'|'acceptance', probability: ''|'low'|'medium'|'high', impact: ''|'low'|'medium'|'high', measure: string, residualProbability?: ''|'low'|'medium'|'high', residualImpact?: ''|'low'|'medium'|'high', owner: string, status: 'open'|'closed' }>",
+        "help": "",
+        "bulk": false
+      },
+      "handovers": {
+        "type": "Array<{ riskId: string, target: 'todo'|'fmea'|'stakeholder-analysis', instanceId: string, entryId: string, text: string }>",
+        "help": "",
+        "bulk": false
+      },
+      "assessment": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "Assessment",
+        "keys": {
+          "lines": {
+            "type": "RiskResult[]",
+            "help": "one entry per risk, in display order",
+            "keysOf": "RiskResult",
+            "keys": {
+              "id": {
+                "type": "string",
+                "help": "id of the risk"
+              },
+              "level": {
+                "type": "Level|null",
+                "help": "null while a rating is missing"
+              },
+              "residual": {
+                "type": "Level|null",
+                "help": "level after the measure; null while one of its ratings is missing"
+              },
+              "deepen": {
+                "type": "'fmea'|'stakeholder-analysis'|null",
+                "help": "the module for a closer look"
+              }
+            }
+          },
+          "cells": {
+            "type": "Cell[]",
+            "help": "the nine cells, probability from high to low, impact from low to high",
+            "keysOf": "Cell",
+            "keys": {
+              "probability": {
+                "type": "Rating",
+                "help": "row of the matrix"
+              },
+              "impact": {
+                "type": "Rating",
+                "help": "column of the matrix"
+              },
+              "level": {
+                "type": "Level",
+                "help": "level of every risk in this cell"
+              },
+              "count": {
+                "type": "number",
+                "help": "number of open risks"
+              }
+            }
+          },
+          "open": {
+            "type": "number",
+            "help": "open risks"
+          },
+          "high": {
+            "type": "number",
+            "help": "open risks of level high"
+          },
+          "showStopper": {
+            "type": "number",
+            "help": "open show-stoppers"
+          },
+          "unrated": {
+            "type": "number",
+            "help": "open risks missing a rating"
+          }
+        }
+      },
+      "asyncTasks": {
+        "type": "object",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      }
+    },
+    "asyncTasks": [
+      {
+        "name": "handOverMeasures",
+        "auto": false,
+        "params": []
+      },
+      {
+        "name": "deepenRisk",
+        "auto": false,
+        "params": [
+          "riskId"
+        ]
+      }
+    ],
+    "viewFields": [],
+    "settable": [
+      "risks"
+    ],
+    "invariants": [
+      "uniqueIds"
+    ]
+  },
   "run-chart": {
     "available": true,
     "schema": true,
@@ -27534,20 +32726,29 @@ export const API_REGISTRY = {
           "minCount:2"
         ]
       },
+      "labelRef": {
+        "type": "{ instanceId: string, sheetId?: string, columnId: string }|null",
+        "help": "",
+        "bulk": false,
+        "rules": [
+          "columnRef",
+          "types:text,numeric,date,time"
+        ]
+      },
       "alpha": {
         "type": "number",
         "help": "",
         "bulk": false
       },
       "chart": {
-        "type": SETTINGS_TYPE_19,
+        "type": SETTINGS_TYPE_20,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_15
+        "keys": SETTINGS_KEYS_16
       },
       "result": {
         "type": "object|null",
@@ -27634,6 +32835,7 @@ export const API_REGISTRY = {
     ],
     "settable": [
       "columnRef",
+      "labelRef",
       "alpha",
       "chart"
     ],
@@ -27658,7 +32860,7 @@ export const API_REGISTRY = {
     },
     "fields": {
       "category": {
-        "type": "'variance'|'mean'|'proportion'|'rate'",
+        "type": "'variance'|'mean'|'proportion'|'rate'|'paired'|'anova'|'factorial'",
         "help": "",
         "bulk": false
       },
@@ -27683,7 +32885,7 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "effect": {
-        "type": "{ varianceOne: { sigma0: number|null, sigmaAlt: number|null }, varianceTwo: { ratio: number|null }, mean: { delta: number|null, sigma: number|null }, proportionOne: { p0: number|null, p1: number|null }, proportionTwo: { p1: number|null, p2: number|null }, rateOne: { rate0: number|null, rate1: number|null }, rateTwo: { rate1: number|null, rate2: number|null } }",
+        "type": "{ varianceOne: { sigma0: number|null, sigmaAlt: number|null }, varianceTwo: { ratio: number|null }, mean: { delta: number|null, sigma: number|null }, proportionOne: { p0: number|null, p1: number|null }, proportionTwo: { p1: number|null, p2: number|null }, rateOne: { rate0: number|null, rate1: number|null }, rateTwo: { rate1: number|null, rate2: number|null }, paired: { delta: number|null, sigma: number|null }, anova: { groups: number|null, delta: number|null, sigma: number|null }, factorial: { factors: number|null, fraction: number, terms: 'full'|'main', delta: number|null, sigma: number|null } }",
         "help": "",
         "bulk": false
       },
@@ -27735,7 +32937,7 @@ export const API_REGISTRY = {
             "help": "Effektgröße"
           },
           "algoId": {
-            "type": "'chi-square-variance'|'f-test'|'one-sample-t-test'|'two-sample-t-test'|'one-proportion'|'two-proportion'|'poisson-rate-one'|'poisson-rate-two'",
+            "type": "'chi-square-variance'|'f-test'|'one-sample-t-test'|'two-sample-t-test'|'one-proportion'|'two-proportion'|'poisson-rate-one'|'poisson-rate-two'|'paired-t-test'|'one-way-anova'|'doe-planner'",
             "help": "Verfahren"
           },
           "exactPower": {
@@ -27777,6 +32979,113 @@ export const API_REGISTRY = {
         ],
         "returns": "ApiRead",
         "help": "Den vollständigen Lesezustand dieser Instanz liefern."
+      },
+      "removeAnnotation": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeAnnotation",
+        "keysHelp": "actions.removeAnnotation.params",
+        "keys": {
+          "index": {
+            "type": "number",
+            "help": ""
+          },
+          "row": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "annotate": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "annotate",
+        "keysHelp": "actions.annotate.params",
+        "keys": {
+          "index": {
+            "type": "number",
+            "help": ""
+          },
+          "row": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "comment": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "date": {
+            "type": "string",
+            "help": "",
+            "optional": true,
+            "rules": [
+              "date"
+            ]
+          },
+          "user": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "setAnnotation": {
+        "target": "viewmodel",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setAnnotation",
+        "keysHelp": "actions.setAnnotation.params",
+        "keys": {
+          "index": {
+            "type": "unknown",
+            "help": ""
+          },
+          "row": {
+            "type": "unknown",
+            "help": ""
+          },
+          "comment": {
+            "type": "unknown",
+            "help": ""
+          },
+          "date": {
+            "type": "unknown",
+            "help": ""
+          },
+          "user": {
+            "type": "unknown",
+            "help": ""
+          }
+        }
       }
     },
     "fields": {
@@ -27809,6 +33118,11 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_1
+      },
+      "annotationSets": {
+        "type": "{ refs: { instanceId: string, sheetId?: string, columnId: string }[], annotations: Record<string, { comment: string, excluded: boolean, date: string, user: string }> }[]",
+        "help": "",
+        "bulk": false
       },
       "result": {
         "type": "object|null",
@@ -27873,7 +33187,7 @@ export const API_REGISTRY = {
           },
           "mr": {
             "type": "Limits",
-            "help": "Grenzen der MR-Karte der z-Werte",
+            "help": "Grenzen der MR-Karte der z-Werte (fest)",
             "keysOf": "Limits",
             "keys": {
               "cl": {
@@ -27889,6 +33203,10 @@ export const API_REGISTRY = {
                 "help": "untere Eingriffsgrenze"
               }
             }
+          },
+          "mrBarZ": {
+            "type": "number|null",
+            "help": "beobachtetes Mittel der gleitenden Spannweiten der z-Werte"
           },
           "signalsZ": {
             "type": "number[]",
@@ -27927,6 +33245,12 @@ export const API_REGISTRY = {
         }
       },
       "warningMsg": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
+      "signalLog": {
         "type": "object|null",
         "help": "",
         "bulk": false,
@@ -28432,6 +33756,34 @@ export const API_REGISTRY = {
         "keysOf": "clearDecision",
         "keysHelp": "actions.clearDecision.params",
         "keys": {}
+      },
+      "handOverDecision": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "handOverDecision",
+        "keysHelp": "asyncTasks.handOverDecision.params",
+        "keys": {},
+        "task": "handOverDecision",
+        "op": "start",
+        "helpKey": "asyncTasks.handOverDecision.help"
+      },
+      "handOverDecision.cancel": {
+        "target": "asyncTask",
+        "task": "handOverDecision",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.handOverDecision.cancel.help"
       }
     },
     "fields": {
@@ -28611,9 +33963,21 @@ export const API_REGISTRY = {
             }
           }
         }
+      },
+      "asyncTasks": {
+        "type": "object",
+        "help": "",
+        "bulk": false,
+        "derived": true
       }
     },
-    "asyncTasks": [],
+    "asyncTasks": [
+      {
+        "name": "handOverDecision",
+        "auto": false,
+        "params": []
+      }
+    ],
     "viewFields": [],
     "settable": [
       "method",
@@ -29029,6 +34393,32 @@ export const API_REGISTRY = {
           }
         }
       },
+      "placeSection": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "{ removedConditions: number }",
+        "help": "",
+        "keysOf": "placeSection",
+        "keysHelp": "actions.placeSection.params",
+        "keys": {
+          "sectionId": {
+            "type": "string",
+            "help": ""
+          },
+          "beforeId": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
       "removeSection": {
         "target": "model",
         "params": [
@@ -29097,6 +34487,36 @@ export const API_REGISTRY = {
           "direction": {
             "type": "'up'|'down'",
             "help": ""
+          }
+        }
+      },
+      "placeQuestion": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "{ removedConditions: number }",
+        "help": "",
+        "keysOf": "placeQuestion",
+        "keysHelp": "actions.placeQuestion.params",
+        "keys": {
+          "questionId": {
+            "type": "string",
+            "help": ""
+          },
+          "sectionId": {
+            "type": "string",
+            "help": ""
+          },
+          "beforeId": {
+            "type": "string",
+            "help": "",
+            "optional": true
           }
         }
       },
@@ -29287,6 +34707,36 @@ export const API_REGISTRY = {
           }
         }
       },
+      "placeItem": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "placeItem",
+        "keysHelp": "actions.placeItem.params",
+        "keys": {
+          "questionId": {
+            "type": "string",
+            "help": ""
+          },
+          "itemId": {
+            "type": "string",
+            "help": ""
+          },
+          "beforeId": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
       "removeItem": {
         "target": "model",
         "params": [
@@ -29332,8 +34782,13 @@ export const API_REGISTRY = {
             "help": ""
           },
           "conditions": {
-            "type": "{ questionId: string, optionIds: string[] }[]",
+            "type": "{ questionId: string, optionIds: string[], not?: boolean }[]",
             "help": ""
+          },
+          "mode": {
+            "type": "'any'|'all'",
+            "help": "",
+            "optional": true
           }
         }
       },
@@ -29368,6 +34823,27 @@ export const API_REGISTRY = {
         "keysOf": "addRecipient",
         "keysHelp": "actions.addRecipient.params",
         "keys": {}
+      },
+      "importRecipients": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "number",
+        "help": "",
+        "keysOf": "importRecipients",
+        "keysHelp": "actions.importRecipients.params",
+        "keys": {
+          "recipients": {
+            "type": "{ name: string, organisation: string, group: string, email: string, note: string }[]",
+            "help": ""
+          }
+        }
       },
       "setRecipientField": {
         "target": "model",
@@ -29439,6 +34915,22 @@ export const API_REGISTRY = {
             "help": ""
           }
         }
+      },
+      "markAllSent": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "number",
+        "help": "",
+        "keysOf": "markAllSent",
+        "keysHelp": "actions.markAllSent.params",
+        "keys": {}
       },
       "importResponse": {
         "target": "model",
@@ -29611,6 +35103,93 @@ export const API_REGISTRY = {
           }
         }
       },
+      "recordNeeds": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "recordNeeds",
+        "keysHelp": "actions.recordNeeds.params",
+        "keys": {
+          "questionId": {
+            "type": "string",
+            "help": ""
+          },
+          "needs": {
+            "type": "{ rowId: string, instanceId: string, vocId: string, needId: string, text: string }[]",
+            "help": ""
+          }
+        }
+      },
+      "takeTreeNodes": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "{ added: number, updated: number, unchanged: number, kept: number }",
+        "help": "",
+        "keysOf": "takeTreeNodes",
+        "keysHelp": "actions.takeTreeNodes.params",
+        "keys": {
+          "questionId": {
+            "type": "string",
+            "help": ""
+          },
+          "nodes": {
+            "type": "{ instanceId: string, nodeId: string, text: string }[]",
+            "help": ""
+          }
+        }
+      },
+      "ratingToNeeds": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "ratingToNeeds",
+        "keysHelp": "asyncTasks.ratingToNeeds.params",
+        "keys": {
+          "questionId": {
+            "type": "unknown",
+            "help": ""
+          },
+          "rowIds": {
+            "type": "unknown",
+            "help": ""
+          }
+        },
+        "task": "ratingToNeeds",
+        "op": "start",
+        "helpKey": "asyncTasks.ratingToNeeds.help"
+      },
+      "ratingToNeeds.cancel": {
+        "target": "asyncTask",
+        "task": "ratingToNeeds",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.ratingToNeeds.cancel.help"
+      },
       "buildSurveyFile": {
         "target": "asyncTask",
         "params": [
@@ -29672,6 +35251,34 @@ export const API_REGISTRY = {
         "help": "",
         "helpKey": "asyncTasks.buildRecipientFile.cancel.help"
       },
+      "buildAllRecipientFiles": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "buildAllRecipientFiles",
+        "keysHelp": "asyncTasks.buildAllRecipientFiles.params",
+        "keys": {},
+        "task": "buildAllRecipientFiles",
+        "op": "start",
+        "helpKey": "asyncTasks.buildAllRecipientFiles.help"
+      },
+      "buildAllRecipientFiles.cancel": {
+        "target": "asyncTask",
+        "task": "buildAllRecipientFiles",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.buildAllRecipientFiles.cancel.help"
+      },
       "buildReport": {
         "target": "asyncTask",
         "params": [
@@ -29689,7 +35296,8 @@ export const API_REGISTRY = {
         "keys": {},
         "task": "buildReport",
         "op": "start",
-        "helpKey": "asyncTasks.buildReport.help"
+        "helpKey": "asyncTasks.buildReport.help",
+        "readOnly": true
       },
       "buildReport.cancel": {
         "target": "asyncTask",
@@ -29797,7 +35405,7 @@ export const API_REGISTRY = {
     },
     "fields": {
       "survey": {
-        "type": "{ id: string, version: number, lang: 'de'|'en', title: string, intro: string, contact: string, anonymous: boolean, sections: Array<{ id: string, title: string, hint: string, when: { questionId: string, optionIds: string[] }[]|null, questions: Array<{ id: string, type: 'single'|'multi'|'rating'|'kano'|'text'|'info', text: string, hint: string, required: boolean, when: { questionId: string, optionIds: string[] }[]|null, options?: { id: string, text: string, group?: string }[], rows?: { id: string, text: string }[], other?: boolean, noAnswer?: boolean, importance?: boolean, multiline?: boolean }> }> }",
+        "type": "{ id: string, version: number, lang: 'de'|'en', title: string, intro: string, contact: string, anonymous: boolean, sections: Array<{ id: string, title: string, hint: string, when: { questionId: string, optionIds: string[], not?: boolean }[]|null, whenMode?: 'any'|'all', questions: Array<{ id: string, type: 'single'|'multi'|'rating'|'kano'|'text'|'info', text: string, hint: string, required: boolean, when: { questionId: string, optionIds: string[], not?: boolean }[]|null, whenMode?: 'any'|'all', options?: { id: string, text: string, group?: string }[], rows?: { id: string, text: string }[], other?: boolean, noAnswer?: boolean, importance?: boolean, multiline?: boolean }> }> }",
         "help": "",
         "bulk": false
       },
@@ -29817,7 +35425,7 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "transfers": {
-        "type": "{ kano: Record<string, { instanceId: string|null, byInstance: Record<string, { itemIds: string[], respondentIds: string[] }>, legacy?: boolean }>, vocTree: { responseKeys: string[] } }",
+        "type": "{ kano: Record<string, { instanceId: string|null, byInstance: Record<string, { itemIds: string[], respondentIds: string[] }>, legacy?: boolean }>, vocTree: { responseKeys: string[], needs?: { questionId: string, rowId: string, instanceId: string, vocId: string, needId: string, text: string }[], nodes?: { questionId: string, rowId: string, instanceId: string, nodeId: string, text: string }[] } }",
         "help": "",
         "bulk": false
       },
@@ -29924,7 +35532,12 @@ export const API_REGISTRY = {
                   },
                   "share": {
                     "type": "number|null",
-                    "help": "Anteil an den Antworten auf die Frage"
+                    "help": "Anteil an allen, die die Frage beantwortet haben; bei Mehrfachauswahl an denen, die etwas angekreuzt haben"
+                  },
+                  "ci": {
+                    "type": "number[]|null",
+                    "help": "95-%-Konfidenzintervall des Anteils, unten und oben",
+                    "optional": true
                   }
                 }
               },
@@ -29952,6 +35565,11 @@ export const API_REGISTRY = {
                     "help": "der Text"
                   }
                 }
+              },
+              "otherCi": {
+                "type": "number[]|null",
+                "help": "95-%-Konfidenzintervall des Anteils der Sonstige-Texte (single, multi)",
+                "optional": true
               },
               "rows": {
                 "type": "StatRow[]",
@@ -29994,6 +35612,11 @@ export const API_REGISTRY = {
                   "topShare": {
                     "type": "number|null",
                     "help": "Anteil der Bewertungen 4 und 5",
+                    "optional": true
+                  },
+                  "ci": {
+                    "type": "number[]|null",
+                    "help": "95-%-Konfidenzintervall des Mittelwerts, unten und oben",
                     "optional": true
                   },
                   "counts": {
@@ -30168,7 +35791,67 @@ export const API_REGISTRY = {
               },
               "questions": {
                 "type": "object[]",
-                "help": "je verglichener Frage die Anteile, Mittelwerte oder Kategorien je Gruppe"
+                "help": "je verglichener Frage die Anteile, Mittelwerte oder Kategorien je Gruppe, mit Konfidenzintervall und Signifikanztest"
+              }
+            }
+          },
+          "quality": {
+            "type": "QuestionQuality[]",
+            "help": "Antwortqualität je Frage in Reihenfolge des Fragebogens",
+            "optional": true,
+            "keysOf": "QuestionQuality",
+            "keys": {
+              "questionId": {
+                "type": "string",
+                "help": "Id der Frage"
+              },
+              "n": {
+                "type": "number",
+                "help": "Antworten, in denen die Frage sichtbar war"
+              },
+              "complete": {
+                "type": "number",
+                "help": "davon vollständig beantwortet"
+              },
+              "partial": {
+                "type": "number",
+                "help": "teilweise beantwortet (rating, kano)"
+              },
+              "empty": {
+                "type": "number",
+                "help": "nicht beantwortet"
+              },
+              "completeness": {
+                "type": "number|null",
+                "help": "vollständig geteilt durch n, null ohne Grundlage"
+              },
+              "straight": {
+                "type": "number|null",
+                "help": "Antworten mit demselben Wert in jeder bewerteten Zeile, null außer bei Bewertungen ab drei Zeilen"
+              },
+              "checked": {
+                "type": "number|null",
+                "help": "Antworten mit genug bewerteten Zeilen für diese Prüfung, null wie straight"
+              }
+            }
+          },
+          "straightLined": {
+            "type": "StraightLined[]",
+            "help": "Antworten mit gleichförmig bewerteten Matrizen, vom Filter unberührt",
+            "optional": true,
+            "keysOf": "StraightLined",
+            "keys": {
+              "responseId": {
+                "type": "string",
+                "help": "Id der Antwort"
+              },
+              "straight": {
+                "type": "number",
+                "help": "Bewertungsfragen mit demselben Wert in jeder bewerteten Zeile"
+              },
+              "checked": {
+                "type": "number",
+                "help": "Bewertungsfragen, die sich prüfen ließen"
               }
             }
           }
@@ -30183,6 +35866,14 @@ export const API_REGISTRY = {
     },
     "asyncTasks": [
       {
+        "name": "ratingToNeeds",
+        "auto": false,
+        "params": [
+          "questionId",
+          "rowIds"
+        ]
+      },
+      {
         "name": "buildSurveyFile",
         "auto": false,
         "params": []
@@ -30193,6 +35884,11 @@ export const API_REGISTRY = {
         "params": [
           "recipientId"
         ]
+      },
+      {
+        "name": "buildAllRecipientFiles",
+        "auto": false,
+        "params": []
       },
       {
         "name": "buildReport",
@@ -30257,6 +35953,113 @@ export const API_REGISTRY = {
         ],
         "returns": "ApiRead",
         "help": "Den vollständigen Lesezustand dieser Instanz liefern."
+      },
+      "removeAnnotation": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeAnnotation",
+        "keysHelp": "actions.removeAnnotation.params",
+        "keys": {
+          "index": {
+            "type": "number",
+            "help": ""
+          },
+          "row": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "annotate": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "annotate",
+        "keysHelp": "actions.annotate.params",
+        "keys": {
+          "index": {
+            "type": "number",
+            "help": ""
+          },
+          "row": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "comment": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "date": {
+            "type": "string",
+            "help": "",
+            "optional": true,
+            "rules": [
+              "date"
+            ]
+          },
+          "user": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "setAnnotation": {
+        "target": "viewmodel",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setAnnotation",
+        "keysHelp": "actions.setAnnotation.params",
+        "keys": {
+          "index": {
+            "type": "unknown",
+            "help": ""
+          },
+          "row": {
+            "type": "unknown",
+            "help": ""
+          },
+          "comment": {
+            "type": "unknown",
+            "help": ""
+          },
+          "date": {
+            "type": "unknown",
+            "help": ""
+          },
+          "user": {
+            "type": "unknown",
+            "help": ""
+          }
+        }
       }
     },
     "fields": {
@@ -30309,6 +36112,11 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_1
+      },
+      "annotationSets": {
+        "type": "{ refs: { instanceId: string, sheetId?: string, columnId: string }[], annotations: Record<string, { comment: string, excluded: boolean, date: string, user: string }> }[]",
+        "help": "",
+        "bulk": false
       },
       "result": {
         "type": "object|null",
@@ -30429,6 +36237,12 @@ export const API_REGISTRY = {
             "optional": true
           }
         }
+      },
+      "signalLog": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "activeParams": {
         "type": "object|null",
@@ -30621,6 +36435,56 @@ export const API_REGISTRY = {
           }
         }
       },
+      "setTodoPriority": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setTodoPriority",
+        "keysHelp": "actions.setTodoPriority.params",
+        "keys": {
+          "itemId": {
+            "type": "string",
+            "help": ""
+          },
+          "priority": {
+            "type": "''|'A'|'B'|'C'",
+            "help": ""
+          }
+        }
+      },
+      "setTodoKind": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setTodoKind",
+        "keysHelp": "actions.setTodoKind.params",
+        "keys": {
+          "itemId": {
+            "type": "string",
+            "help": ""
+          },
+          "kind": {
+            "type": "''|'task'|'decision'|'info'",
+            "help": ""
+          }
+        }
+      },
       "removeTodo": {
         "target": "model",
         "params": [
@@ -30726,7 +36590,7 @@ export const API_REGISTRY = {
     },
     "fields": {
       "items": {
-        "type": "Array<{ id: string, text: string, owner: string, due: string, status: 'open'|'in-progress'|'done'|'blocked', cal: boolean, time?: string, duration?: number }>",
+        "type": "Array<{ id: string, text: string, owner: string, due: string, status: 'open'|'in-progress'|'done'|'blocked', cal: boolean, priority?: ''|'A'|'B'|'C', kind?: ''|'task'|'decision'|'info', created?: string, time?: string, duration?: number }>",
         "help": "",
         "bulk": true,
         "columns": [
@@ -30736,6 +36600,9 @@ export const API_REGISTRY = {
           "due",
           "status",
           "cal",
+          "priority",
+          "kind",
+          "created",
           "time",
           "duration"
         ]
@@ -30778,6 +36645,76 @@ export const API_REGISTRY = {
         "returns": "ApiRead",
         "help": "Den vollständigen Lesezustand dieser Instanz liefern."
       },
+      "removeAnnotation": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeAnnotation",
+        "keysHelp": "actions.removeAnnotation.params",
+        "keys": {
+          "index": {
+            "type": "number",
+            "help": ""
+          },
+          "row": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "annotate": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "annotate",
+        "keysHelp": "actions.annotate.params",
+        "keys": {
+          "index": {
+            "type": "number",
+            "help": ""
+          },
+          "row": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "comment": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "date": {
+            "type": "string",
+            "help": "",
+            "optional": true,
+            "rules": [
+              "date"
+            ]
+          },
+          "user": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
       "setLambdaMode": {
         "target": "model",
         "params": [
@@ -30801,6 +36738,43 @@ export const API_REGISTRY = {
             "type": "number|null",
             "help": "",
             "optional": true
+          }
+        }
+      },
+      "setAnnotation": {
+        "target": "viewmodel",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setAnnotation",
+        "keysHelp": "actions.setAnnotation.params",
+        "keys": {
+          "index": {
+            "type": "unknown",
+            "help": ""
+          },
+          "row": {
+            "type": "unknown",
+            "help": ""
+          },
+          "comment": {
+            "type": "unknown",
+            "help": ""
+          },
+          "date": {
+            "type": "unknown",
+            "help": ""
+          },
+          "user": {
+            "type": "unknown",
+            "help": ""
           }
         }
       }
@@ -30847,6 +36821,17 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_1
+      },
+      "annotationSets": {
+        "type": "{ refs: { instanceId: string, sheetId?: string, columnId: string }[], annotations: Record<string, { comment: string, excluded: boolean, date: string, user: string }> }[]",
+        "help": "",
+        "bulk": false
+      },
+      "signalLog": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "activeParams": {
         "type": "object|null",
@@ -32951,6 +38936,34 @@ export const API_REGISTRY = {
             "help": ""
           }
         }
+      },
+      "createComparison": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "createComparison",
+        "keysHelp": "asyncTasks.createComparison.params",
+        "keys": {},
+        "task": "createComparison",
+        "op": "start",
+        "helpKey": "asyncTasks.createComparison.help"
+      },
+      "createComparison.cancel": {
+        "target": "asyncTask",
+        "task": "createComparison",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.createComparison.cancel.help"
       }
     },
     "fields": {
@@ -33058,9 +39071,21 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false,
         "derived": true
+      },
+      "asyncTasks": {
+        "type": "object",
+        "help": "",
+        "bulk": false,
+        "derived": true
       }
     },
-    "asyncTasks": [],
+    "asyncTasks": [
+      {
+        "name": "createComparison",
+        "auto": false,
+        "params": []
+      }
+    ],
     "viewFields": [
       "activeVocId"
     ],
@@ -33191,7 +39216,7 @@ export const API_REGISTRY = {
             "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
           }
         ],
-        "returns": "{ columns: number, rows: number }",
+        "returns": "{ columns: number, rows: number, losses?: { column: number, name: string, type: string, lost?: { count: number, texts: { text: string, count: number }[], more: number }, changed?: { count: number, texts: { text: string, value: string, count: number }[], more: number } }[] }",
         "help": "",
         "keysOf": "importCsv",
         "keysHelp": "actions.importCsv.params",
@@ -33203,6 +39228,11 @@ export const API_REGISTRY = {
           "csvText": {
             "type": "string",
             "help": ""
+          },
+          "textColumns": {
+            "type": "number[]",
+            "help": "",
+            "optional": true
           }
         }
       },
@@ -33216,7 +39246,7 @@ export const API_REGISTRY = {
             "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
           }
         ],
-        "returns": "{ columns: number, rows: number }",
+        "returns": "{ columns: number, rows: number, losses?: { column: number, name: string, type: string, lost?: { count: number, texts: { text: string, count: number }[], more: number }, changed?: { count: number, texts: { text: string, value: string, count: number }[], more: number } }[] }",
         "help": "",
         "keysOf": "pasteBlock",
         "keysHelp": "actions.pasteBlock.params",
@@ -33239,6 +39269,11 @@ export const API_REGISTRY = {
           },
           "header": {
             "type": "boolean",
+            "help": "",
+            "optional": true
+          },
+          "textColumns": {
+            "type": "number[]",
             "help": "",
             "optional": true
           }
@@ -33948,6 +39983,43 @@ export const API_REGISTRY = {
           }
         }
       },
+      "pasteClipboard": {
+        "target": "viewmodel",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "pasteClipboard",
+        "keysHelp": "actions.pasteClipboard.params",
+        "keys": {
+          "sheetId": {
+            "type": "unknown",
+            "help": ""
+          },
+          "columnId": {
+            "type": "unknown",
+            "help": ""
+          },
+          "startRow": {
+            "type": "unknown",
+            "help": ""
+          },
+          "rows": {
+            "type": "unknown",
+            "help": ""
+          },
+          "header": {
+            "type": "unknown",
+            "help": ""
+          }
+        }
+      },
       "suggestChart": {
         "target": "viewmodel",
         "params": [
@@ -33988,6 +40060,43 @@ export const API_REGISTRY = {
             "help": ""
           }
         }
+      },
+      "toChartSuggestion": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "toChartSuggestion",
+        "keysHelp": "asyncTasks.toChartSuggestion.params",
+        "keys": {
+          "sheetId": {
+            "type": "unknown",
+            "help": ""
+          },
+          "columnIds": {
+            "type": "unknown",
+            "help": ""
+          }
+        },
+        "task": "toChartSuggestion",
+        "op": "start",
+        "helpKey": "asyncTasks.toChartSuggestion.help"
+      },
+      "toChartSuggestion.cancel": {
+        "target": "asyncTask",
+        "task": "toChartSuggestion",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.toChartSuggestion.cancel.help"
       }
     },
     "fields": {
@@ -34040,7 +40149,16 @@ export const API_REGISTRY = {
         "derived": true
       }
     },
-    "asyncTasks": [],
+    "asyncTasks": [
+      {
+        "name": "toChartSuggestion",
+        "auto": false,
+        "params": [
+          "sheetId",
+          "columnIds"
+        ]
+      }
+    ],
     "viewFields": [
       "activeSheetId",
       "gridView"
@@ -34355,6 +40473,16 @@ export const API_REGISTRY = {
           }
         }
       },
+      "fitLine": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
+      "showTotals": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "chart": {
         "type": SETTINGS_TYPE_2,
         "help": "",
@@ -34364,6 +40492,12 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_2
+      },
+      "totalRows": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "stats": {
         "type": "object|null",
@@ -34459,6 +40593,100 @@ export const API_REGISTRY = {
           }
         }
       },
+      "fits": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "SeriesFit",
+        "keys": {
+          "name": {
+            "type": "string",
+            "help": "Name der Reihe"
+          },
+          "n": {
+            "type": "number",
+            "help": "Anzahl der Punkte"
+          },
+          "intercept": {
+            "type": "number|null",
+            "help": "Achsenabschnitt, `null` ohne Gerade"
+          },
+          "slope": {
+            "type": "number|null",
+            "help": "Steigung, `null` ohne Gerade"
+          },
+          "r2": {
+            "type": "number|null",
+            "help": "Bestimmtheitsmaß R², `null` ohne Gerade und bei lauter gleichen y-Werten"
+          },
+          "problem": {
+            "type": "'tooFew'|'constantX'|null",
+            "help": "Grund, warum es keine Gerade gibt"
+          }
+        }
+      },
+      "areas": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "AreaValue",
+        "keys": {
+          "number": {
+            "type": "number",
+            "help": "position in the list of areas, from 1"
+          },
+          "name": {
+            "type": "string|null",
+            "help": "name given by the user"
+          },
+          "series": {
+            "type": "string|null",
+            "help": "name of the series, `null` when it no longer exists"
+          },
+          "to": {
+            "type": "'value'|'series'|'top'|'bottom'",
+            "help": "kind of the second edge"
+          },
+          "toSeries": {
+            "type": "string|null",
+            "help": "name of the second series"
+          },
+          "value": {
+            "type": "number|null",
+            "help": "y of a constant second edge"
+          },
+          "area": {
+            "type": "number|null",
+            "help": "size of the coloured parts, never negative"
+          },
+          "above": {
+            "type": "number|null",
+            "help": "coloured part where the series lies above the second edge"
+          },
+          "below": {
+            "type": "number|null",
+            "help": "coloured part where the series lies below the second edge"
+          },
+          "net": {
+            "type": "number|null",
+            "help": "`above − below`, only when both parts are coloured"
+          },
+          "xFrom": {
+            "type": "number|null",
+            "help": "start of the x range"
+          },
+          "xTo": {
+            "type": "number|null",
+            "help": "end of the x range"
+          },
+          "problem": {
+            "type": "'missing'|'hidden'|'order'|'noOverlap'|'plotEdge'|null",
+            "help": "why there is no number"
+          }
+        }
+      },
       "omitted": {
         "type": "object|null",
         "help": "",
@@ -34477,6 +40705,8 @@ export const API_REGISTRY = {
     ],
     "settable": [
       "datasets",
+      "fitLine",
+      "showTotals",
       "chart"
     ],
     "invariants": []
@@ -34484,4 +40714,4 @@ export const API_REGISTRY = {
 };
 
 /** Abdeckung als Zahl: n von m Modulen über die API verfügbar. */
-export const API_COVERAGE = {"total":80,"available":80};
+export const API_COVERAGE = {"total":87,"available":87};

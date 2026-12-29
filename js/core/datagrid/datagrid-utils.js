@@ -6,7 +6,7 @@
 import { uid as coreUid } from '../uid.js';
 import { icon } from '../icon.js';
 import { todayISO } from '../local-date.js';
-import { parseNumber, formatNumber } from '../number-format.js';
+import { parseNumber, formatNumber, roundTo } from '../number-format.js';
 
 // ─── ID & Math ─────────────────────────────────────────────
 
@@ -44,6 +44,27 @@ export function formatGridNumber(val, decimals = null, lang = 'en') {
   if (decimals != null) return formatNumber(val, lang, { profile: 'input', decimals });
   if (/e/i.test(String(val))) return formatNumber(val, lang, { profile: 'input', precision: 6 });
   return formatNumber(val, lang, { profile: 'input' });
+}
+
+/** Decimals the core gives a new number column (`defaultColumnFormat`), also the most the format menu offers. */
+export const DEFAULT_DECIMALS = 6;
+
+/** Significant digits of a value shown in e-notation because its decimals would all be zero. */
+const TINY_DIGITS = 4;
+
+/**
+ * A number in a cell. At `DEFAULT_DECIMALS` a value other than zero never
+ * looks like zero: it is shown in e-notation instead ("1.2e-12"). Fewer
+ * decimals are a choice of the user and round as asked. Display only; editor,
+ * clipboard and export do not come through here.
+ * @param {number} val @param {number|null|undefined} decimals @param {string} lang
+ * @returns {string}
+ */
+function formatCellNumber(val, decimals, lang) {
+  if (decimals === DEFAULT_DECIMALS && val !== 0 && roundTo(val, decimals) === 0) {
+    return formatNumber(Number(val.toPrecision(TINY_DIGITS)), lang, { profile: 'input' });
+  }
+  return formatGridNumber(val, decimals, lang);
 }
 
 // ─── Column Type Definitions ───────────────────────────────
@@ -160,18 +181,18 @@ export function formatCellValue(col, val, lang = 'en') {
   if (val == null) return '';
   switch (col.type) {
     case 'numeric':
-      return (typeof val === 'number') ? formatGridNumber(val, col.format.decimals, lang) : String(val);
+      return (typeof val === 'number') ? formatCellNumber(val, col.format.decimals, lang) : String(val);
     case 'currency':
       if (typeof val === 'number') {
         const d = col.format.decimals ?? 2;
         const sym = col.format.currencySymbol || '\u20AC';
-        return `${formatGridNumber(val, d, lang)  } ${  sym}`;
+        return `${formatCellNumber(val, d, lang)  } ${  sym}`;
       }
       return String(val);
     case 'percent':
       if (typeof val === 'number') {
         const d = col.format.decimals ?? 1;
-        return `${formatGridNumber(val, d, lang)  } %`;
+        return `${formatCellNumber(val, d, lang)  } %`;
       }
       return String(val);
     case 'binary':

@@ -6,9 +6,11 @@
  * shared case table in tests/modules/fixtures/survey-condition-cases.js is
  * run against both so they cannot drift.
  *
- * A condition list is OR-combined. A condition holds when its source
- * question is visible and its answer contains one of the option ids.
- * A question inside a hidden section is hidden.
+ * The conditions of a node combine as OR, with `whenMode: 'all'` as AND. A
+ * condition holds when its source question is visible and its answer contains
+ * one of the option ids; with `not: true` when the question is visible and
+ * answered and the answer contains none of them. An unanswered question
+ * fulfils neither. A question inside a hidden section is hidden.
  */
 
 /** All question types a survey may contain. @type {string[]} */
@@ -26,6 +28,16 @@ export function answerHasOption(answer, optionIds) {
   if (typeof answer === 'string') return optionIds.includes(answer);
   if (Array.isArray(answer.ids)) return answer.ids.some((id) => optionIds.includes(id));
   return false;
+}
+
+/**
+ * @param {*} answer stored answer of a single/multi question
+ * @returns {boolean} an option or a text under "Other" is given
+ */
+function isGiven(answer) {
+  if (answer == null) return false;
+  if (typeof answer === 'string') return answer !== '';
+  return (Array.isArray(answer.ids) && answer.ids.length > 0) || Boolean(answer.other);
 }
 
 /**
@@ -59,14 +71,17 @@ export function sectionOfQuestion(survey, questionId) {
   return documentOrder(survey).find((e) => e.question.id === questionId)?.section || null;
 }
 
-function conditionsHold(when, answers, survey, path) {
+function conditionsHold(node, answers, survey, path) {
+  const { when } = node;
   if (!Array.isArray(when) || when.length === 0) return true;
-  return when.some((c) => {
+  const holds = (c) => {
     const source = findQuestion(survey, c.questionId);
-    return Boolean(source)
-      && visibleOnPath(source, answers, survey, path)
-      && answerHasOption(answers?.[c.questionId], c.optionIds || []);
-  });
+    const optionIds = c.optionIds || [];
+    if (!source || optionIds.length === 0 || !visibleOnPath(source, answers, survey, path)) return false;
+    const answer = answers?.[c.questionId];
+    return c.not === true ? isGiven(answer) && !answerHasOption(answer, optionIds) : answerHasOption(answer, optionIds);
+  };
+  return node.whenMode === 'all' ? when.every(holds) : when.some(holds);
 }
 
 // `path` holds the ids already under evaluation. The editor rules out cycles,
@@ -77,9 +92,9 @@ function visibleOnPath(node, answers, survey, path) {
   const next = [...path, node.id];
   if (!Array.isArray(node.questions)) {
     const section = sectionOfQuestion(survey, node.id);
-    if (section && !conditionsHold(section.when, answers, survey, next)) return false;
+    if (section && !conditionsHold(section, answers, survey, next)) return false;
   }
-  return conditionsHold(node.when, answers, survey, next);
+  return conditionsHold(node, answers, survey, next);
 }
 
 /**
@@ -112,4 +127,38 @@ export function availableSources(survey, nodeId) {
     earlier = i < 0 ? [] : order.slice(0, i);
   }
   return earlier.map((e) => e.question).filter((q) => SOURCE_TYPES.includes(q.type));
+}
+
+/**
+ * Can no answer to one source question fulfil all these conditions on it?
+ * @param {any} source single/multi question
+ * @param {Array<{ optionIds: string[], not?: boolean }>} conditions all on `source`
+ * @returns {boolean}
+ */
+function excludeEachOther(source, conditions) {
+  const wanted = conditions.filter((c) => c.not !== true);
+  const banned = new Set(conditions.filter((c) => c.not === true).flatMap((c) => c.optionIds));
+  const allowed = source.options.map((o) => o.id).filter((id) => !banned.has(id));
+  if (wanted.length === 0) return allowed.length === 0 && !source.other;
+  if (source.type === 'single') return !allowed.some((id) => wanted.every((c) => c.optionIds.includes(id)));
+  return wanted.some((c) => !c.optionIds.some((id) => allowed.includes(id)));
+}
+
+/**
+ * Do the conditions of a node rule each other out, whatever is answered? Each
+ * source question is looked at on its own; whether the source itself can
+ * appear is not followed.
+ * @param {object} survey
+ * @param {object} node section or question
+ * @returns {boolean}
+ */
+export function neverHolds(survey, node) {
+  if (!Array.isArray(node.when) || node.when.length === 0) return false;
+  const never = (conditions) => {
+    const source = findQuestion(survey, conditions[0].questionId);
+    return !source || excludeEachOther(source, conditions);
+  };
+  if (node.whenMode !== 'all') return node.when.every((c) => never([c]));
+  return [...new Set(node.when.map((c) => c.questionId))]
+    .some((id) => never(node.when.filter((c) => c.questionId === id)));
 }

@@ -29,6 +29,11 @@
           "content": "„Gruppiert\" stellt die Untergruppen nebeneinander — gut, um sie direkt zu vergleichen. „Gestapelt\" türmt sie übereinander — gut, um die Summe pro X-Kategorie zu sehen, während die Aufteilung weiterhin sichtbar bleibt. Stapeln geht nur für Häufigkeiten und Summen; Mittelwerte stehen immer nebeneinander."
         },
         {
+          "type": "definition",
+          "term": "Summenzeile einer verknüpften Tabelle",
+          "content": "Stammen die Spalten aus einer verknüpften Tabelle mit Summenzeile, fehlt die Summe im Diagramm und in den Kennzahlen: Sie ist kein eigener Eintrag. Über dem Diagramm steht dann ein Hinweis, und mit „Summenzeile mitzeichnen“ kommt sie zurück."
+        },
+        {
           "type": "paragraph",
           "content": "Säulendiagramme eignen sich, um Kategorien hinsichtlich einer Kenngröße zu vergleichen — etwa „durchschnittliche Zykluszeit pro Schicht\" oder „Häufigkeit der Defektarten\". Für eine nach Häufigkeit sortierte Variante mit kumulativer Linie verwende ein {{term:pareto|Pareto-Diagramm}}. Für stetige Daten mit Bin-Achse ist das {{term:histogramm|Histogramm}} das richtige Werkzeug."
         }

@@ -13,7 +13,7 @@ import mod from '../../js/modules/distribution-fit/viewmodel/viewmodel.js';
 import { State } from '../../js/modules/distribution-fit/domain/model.js';
 import { engineRuns } from '../../js/modules/distribution-fit/domain/analyze.js';
 import { setFields } from '../../js/core/model.js';
-import { installWorksheetRevisions } from '../../js/core/worksheet-data.js';
+import { installWorksheetRevisions } from '../../js/core/source.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
 import { registerWidgetDirective } from '../../js/core/widget-directive.js';
 import { WIDGETS } from '../../js/widgets/registry.js';
@@ -152,7 +152,7 @@ suite('distribution-fit: Viewmodel im Browser', () => {
       ['Binomial', 'Exponential', 'Gamma', 'Log-Normal', 'Normal', 'Poisson', 'Weibull'], 'auto bei Ganzzahlen: stetig und diskret');
     assertDeepEqual(vm.rankRows.map((r) => r.isBest), [true, false, false, false, false, false, false]);
     assertDeepEqual(plain(vm.histogram), {
-      title: tr('histogram'), data: VALUES, showNormalCurve: true,
+      title: tr('histogram'), data: VALUES, allowLogX: true, showNormalCurve: true,
       barColor: 'var(--color-chart-1)', normalCurveColor: 'var(--color-chart-2)', showLegend: false,
     });
     assertEqual(vm.legacyEditKey, 'histogram');
@@ -165,11 +165,12 @@ suite('distribution-fit: Viewmodel im Browser', () => {
     // Export der Rangliste: Rohwerte statt formatierter Texte.
     const ex = plain(vm.rankTableExport());
     assertEqual(ex.title, tr('sectionRanking'));
+    assertDeepEqual(ex.link, { table: 'ranking', params: {} });
     assertDeepEqual(ex.columns, [
-      { label: tr('colNum'), type: 'numeric' }, { label: tr('colDist'), type: 'text' },
-      { label: tr('colParams'), type: 'text' }, { label: tr('colTest'), type: 'text' },
-      { label: tr('colStat'), type: 'numeric' }, { label: tr('colP'), type: 'numeric' },
-      { label: tr('colFit'), type: 'text' },
+      { key: 'rank', label: tr('colNum'), type: 'numeric' }, { key: 'distribution', label: tr('colDist'), type: 'text' },
+      { key: 'params', label: tr('colParams'), type: 'text' }, { key: 'test', label: tr('colTest'), type: 'text' },
+      { key: 'statistic', label: tr('colStat'), type: 'numeric' }, { key: 'p', label: tr('colP'), type: 'numeric' },
+      { key: 'fit', label: tr('colFit'), type: 'text' },
     ]);
     const fits = vm.analysis.fit.results;
     assertEqual(ex.rows.length, 7);

@@ -37,7 +37,8 @@
     "Infrarot-Thermometer": "Infrared thermometer",
     "Einzelwert unter 50 °C: Thermo-Box prüfen": "Individual value below 50 °C: check the thermal box",
     "Thermo-Box und Dichtung prüfen, defekte Box aussortieren": "Check thermal box and seal, remove a defective box",
-    "Wartezeit zwischen Backen und Abfahrt prüfen": "Check the waiting time between baking and departure"
+    "Wartezeit zwischen Backen und Abfahrt prüfen": "Check the waiting time between baking and departure",
+    "Liegen alle fünf Teile innerhalb der Eingriffsgrenzen?": "Are all five parts within the control limits?"
   },
   "same": [
     "SC",

@@ -127,6 +127,43 @@
       }
     },
     {
+      "id": "capability-rauheit",
+      "type": "dataset",
+      "title": {
+        "de": "Oberflächenrauheit Rz: schief verteilt",
+        "en": "Surface roughness Rz: skewed"
+      },
+      "description": {
+        "de": "60 Rauheitswerte gegen die Obergrenze 9 µm. Mit der Normalverteilung sieht der Prozess fähig aus (Cpk ≈ 1,37), aber die Daten sind schief. Mit der passenden Weibull-Verteilung ist er nicht fähig (Ppk ≈ 0,91): unter „Auswertung“ umstellen und vergleichen.",
+        "en": "60 roughness values against the upper limit of 9 µm. With the normal distribution the process looks capable (Cpk ≈ 1.37), but the data are skewed. With the fitting Weibull distribution it is not capable (Ppk ≈ 0.91): switch under “Evaluation” and compare."
+      },
+      "source": "Qprovement synthetisch, Weibull (k = 1,5; λ = 3), Mulberry32, Seed=15",
+      "license": "public-domain",
+      "file": "data/capability-rauheit.csv",
+      "format": "csv",
+      "modules": [
+        "process-capability"
+      ],
+      "tags": [
+        "continuous",
+        "skewed",
+        "assumption-violation"
+      ],
+      "columns": [
+        {
+          "name": "Rz",
+          "type": "numeric",
+          "unit": "µm"
+        }
+      ],
+      "spec": {
+        "usl": 9
+      },
+      "preview": {
+        "rows": 10
+      }
+    },
+    {
       "id": "msa-typ1-faehig",
       "type": "project",
       "title": {

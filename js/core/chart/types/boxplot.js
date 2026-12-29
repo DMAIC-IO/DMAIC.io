@@ -14,7 +14,7 @@
 import ChartBase, { X_TICKS_BOTTOM } from '../chart-base.js';
 import { h } from '../../dom.js';
 import {
-  svgEl, svgText, resolveColor, formatNum, getChartColors, drawMarker
+  svgEl, svgText, formatNum, getChartColors, drawMarker
 } from '../chart-core.js';
 import {
   edSection, edCheckboxRow, edInlineNum,
@@ -107,6 +107,30 @@ export default class BoxplotChart extends ChartBase {
     return { x: !vertical, y: vertical };
   }
 
+  /** @override The value axis may switch to log10. */
+  _logAxes() {
+    return this._axisRangeAxes();
+  }
+
+  /** @override Values of the visible groups. */
+  _axisValues(axis) {
+    if (!this._axisRangeAxes()[axis]) return null;
+    return (this.config.groups || []).filter((g) => g.visible !== false).flatMap((g) => g.values || []);
+  }
+
+  /**
+   * @override Quartiles and mean too: between values <= 0 and positive ones
+   * they may be smaller than every positive value.
+   */
+  _axisExtentValues(axis) {
+    const values = this._axisValues(axis);
+    if (!values) return null;
+    return values.concat((this.config.groups || []).filter((g) => g.visible !== false).flatMap((g) => {
+      const s = boxStats(g.values);
+      return s ? [s.q1, s.median, s.q3, s.mean] : [];
+    }));
+  }
+
   /**
    * @override — extent along the data axis spans the union of values;
    * extent along the group axis covers [-0.5, n-0.5]. Axis assignment
@@ -175,6 +199,13 @@ export default class BoxplotChart extends ChartBase {
     const dataScale  = isVertical ? yScale : xScale;
     const groupScale = isVertical ? xScale : yScale;
 
+    // On a log axis a part <= 0 has no place: it is left out, a line or box
+    // reaching below ends at the lower edge of the axis.
+    const edge = isVertical ? plotArea.y + plotArea.h : plotArea.x;
+    const has = (v) => Number.isFinite(dataScale(v));
+    const at = (v) => (has(v) ? dataScale(v) : edge);
+    this._dataPx = at;
+
     // Theme colors for category labels
     const textColor = this._tickTextColor();
     const tickSize = cfg.tickSize || 11;
@@ -189,10 +220,10 @@ export default class BoxplotChart extends ChartBase {
       this._groupStats.push(stats);
       if (!stats) continue;
 
-      const color = resolveColor(
+      const color = this._color(
         g.color || (cfg.boxColors && cfg.boxColors[origIdx]) || chartColors[origIdx % chartColors.length] || 'var(--color-chart-1)'
       );
-      const boxStroke = resolveColor(
+      const boxStroke = this._color(
         g.stroke || (cfg.boxStrokes && cfg.boxStrokes[origIdx]) || color
       );
       const boxSW = g.strokeWidth ?? (cfg.boxStrokeWidths && cfg.boxStrokeWidths[origIdx]) ?? 1.5;
@@ -203,11 +234,11 @@ export default class BoxplotChart extends ChartBase {
       const halfSpan = boxSpan / 2;
       const capSpan = halfSpan * 0.5;
 
-      const dQ1  = dataScale(stats.q1);
-      const dQ3  = dataScale(stats.q3);
-      const dMed = dataScale(stats.median);
-      const dWLo = dataScale(stats.whiskerLo);
-      const dWHi = dataScale(stats.whiskerHi);
+      const dQ1  = at(stats.q1);
+      const dQ3  = at(stats.q3);
+      const dMed = at(stats.median);
+      const dWLo = at(stats.whiskerLo);
+      const dWHi = at(stats.whiskerHi);
 
       // `data-part` benennt die gezeichneten Teile eindeutig, damit sie sich
       // von außen adressieren und annotieren lassen. Beide Orientierungen
@@ -215,29 +246,29 @@ export default class BoxplotChart extends ChartBase {
       if (isVertical) {
         // ── Vertical: data on Y, groups on X ──
         // Whisker spines (vertical lines from cap to box)
-        svgEl('line', {
+        if (has(stats.q1)) svgEl('line', {
           x1: groupCentre, y1: dWLo, x2: groupCentre, y2: dQ1,
           stroke: boxStroke, 'stroke-width': boxSW,
           'data-part': 'whisker',
         }, plotGroup);
-        svgEl('line', {
+        if (has(stats.whiskerHi)) svgEl('line', {
           x1: groupCentre, y1: dQ3, x2: groupCentre, y2: dWHi,
           stroke: boxStroke, 'stroke-width': boxSW,
           'data-part': 'whisker',
         }, plotGroup);
         // Whisker caps (horizontal lines)
-        svgEl('line', {
+        if (has(stats.whiskerLo)) svgEl('line', {
           x1: groupCentre - capSpan, y1: dWLo, x2: groupCentre + capSpan, y2: dWLo,
           stroke: boxStroke, 'stroke-width': boxSW,
           'data-part': 'whisker-cap',
         }, plotGroup);
-        svgEl('line', {
+        if (has(stats.whiskerHi)) svgEl('line', {
           x1: groupCentre - capSpan, y1: dWHi, x2: groupCentre + capSpan, y2: dWHi,
           stroke: boxStroke, 'stroke-width': boxSW,
           'data-part': 'whisker-cap',
         }, plotGroup);
         // Box (IQR) — note Y axis points down, so q3 has smaller pixel-y than q1.
-        svgEl('rect', {
+        if (has(stats.q3) && dQ3 <= dQ1) svgEl('rect', {
           x: groupCentre - halfSpan, y: Math.min(dQ1, dQ3),
           width: boxSpan, height: Math.max(1, Math.abs(dQ3 - dQ1)),
           fill: color, 'fill-opacity': 0.35,
@@ -246,18 +277,18 @@ export default class BoxplotChart extends ChartBase {
           'data-part': 'box',
         }, plotGroup);
         // Median (horizontal line across box)
-        svgEl('line', {
+        if (has(stats.median)) svgEl('line', {
           x1: groupCentre - halfSpan, y1: dMed, x2: groupCentre + halfSpan, y2: dMed,
           stroke: color, 'stroke-width': 2.5,
           'data-part': 'median',
         }, plotGroup);
         // Mean diamond
-        if (cfg.showMean) {
+        if (cfg.showMean && has(stats.mean)) {
           const dM = dataScale(stats.mean);
           const dSize = Math.min(halfSpan * 0.45, 5);
           svgEl('polygon', {
             points: `${groupCentre},${dM - dSize} ${groupCentre + dSize},${dM} ${groupCentre},${dM + dSize} ${groupCentre - dSize},${dM}`,
-            fill: color, stroke: resolveColor('var(--color-bg-primary)'), 'stroke-width': 0.8,
+            fill: color, stroke: this._color('var(--color-bg-primary)'), 'stroke-width': 0.8,
             'data-part': 'mean',
           }, plotGroup);
         }
@@ -265,11 +296,11 @@ export default class BoxplotChart extends ChartBase {
         if (cfg.showOutliers && stats.outliers.length) {
           const oSym = cfg.outlierSymbol || 'circle';
           const oR = (cfg.outlierSize ?? 6) / 2;
-          const oFill = cfg.outlierColor != null ? resolveColor(cfg.outlierColor) : 'none';
-          const oStroke = cfg.outlierStroke != null ? resolveColor(cfg.outlierStroke) : color;
+          const oFill = cfg.outlierColor != null ? this._color(cfg.outlierColor) : 'none';
+          const oStroke = cfg.outlierStroke != null ? this._color(cfg.outlierStroke) : color;
           const oSW = cfg.outlierStrokeWidth ?? 1.5;
           for (const ov of stats.outliers) {
-            drawMarker(plotGroup, oSym, groupCentre, dataScale(ov), oR, oFill, oStroke, oSW, { 'data-part': 'outlier' });
+            if (has(ov)) drawMarker(plotGroup, oSym, groupCentre, dataScale(ov), oR, oFill, oStroke, oSW, { 'data-part': 'outlier' });
           }
         }
         // Category label below the plot area
@@ -285,29 +316,29 @@ export default class BoxplotChart extends ChartBase {
         // ── Horizontal (default): data on X, groups on Y ──
         const yCentre = groupCentre;
         // Whisker lines (horizontal)
-        svgEl('line', {
+        if (has(stats.q1)) svgEl('line', {
           x1: dWLo, y1: yCentre, x2: dQ1, y2: yCentre,
           stroke: boxStroke, 'stroke-width': boxSW,
           'data-part': 'whisker',
         }, plotGroup);
-        svgEl('line', {
+        if (has(stats.whiskerHi)) svgEl('line', {
           x1: dQ3, y1: yCentre, x2: dWHi, y2: yCentre,
           stroke: boxStroke, 'stroke-width': boxSW,
           'data-part': 'whisker',
         }, plotGroup);
         // Whisker caps (vertical)
-        svgEl('line', {
+        if (has(stats.whiskerLo)) svgEl('line', {
           x1: dWLo, y1: yCentre - capSpan, x2: dWLo, y2: yCentre + capSpan,
           stroke: boxStroke, 'stroke-width': boxSW,
           'data-part': 'whisker-cap',
         }, plotGroup);
-        svgEl('line', {
+        if (has(stats.whiskerHi)) svgEl('line', {
           x1: dWHi, y1: yCentre - capSpan, x2: dWHi, y2: yCentre + capSpan,
           stroke: boxStroke, 'stroke-width': boxSW,
           'data-part': 'whisker-cap',
         }, plotGroup);
         // Box (IQR)
-        svgEl('rect', {
+        if (has(stats.q3) && dQ3 >= dQ1) svgEl('rect', {
           x: dQ1, y: yCentre - halfSpan,
           width: Math.max(1, dQ3 - dQ1), height: boxSpan,
           fill: color, 'fill-opacity': 0.35,
@@ -316,18 +347,18 @@ export default class BoxplotChart extends ChartBase {
           'data-part': 'box',
         }, plotGroup);
         // Median line
-        svgEl('line', {
+        if (has(stats.median)) svgEl('line', {
           x1: dMed, y1: yCentre - halfSpan, x2: dMed, y2: yCentre + halfSpan,
           stroke: color, 'stroke-width': 2.5,
           'data-part': 'median',
         }, plotGroup);
         // Mean diamond
-        if (cfg.showMean) {
+        if (cfg.showMean && has(stats.mean)) {
           const dM = dataScale(stats.mean);
           const dSize = Math.min(halfSpan * 0.45, 5);
           svgEl('polygon', {
             points: `${dM},${yCentre - dSize} ${dM + dSize},${yCentre} ${dM},${yCentre + dSize} ${dM - dSize},${yCentre}`,
-            fill: color, stroke: resolveColor('var(--color-bg-primary)'), 'stroke-width': 0.8,
+            fill: color, stroke: this._color('var(--color-bg-primary)'), 'stroke-width': 0.8,
             'data-part': 'mean',
           }, plotGroup);
         }
@@ -335,11 +366,11 @@ export default class BoxplotChart extends ChartBase {
         if (cfg.showOutliers && stats.outliers.length) {
           const oSym = cfg.outlierSymbol || 'circle';
           const oR = (cfg.outlierSize ?? 6) / 2;
-          const oFill = cfg.outlierColor != null ? resolveColor(cfg.outlierColor) : 'none';
-          const oStroke = cfg.outlierStroke != null ? resolveColor(cfg.outlierStroke) : color;
+          const oFill = cfg.outlierColor != null ? this._color(cfg.outlierColor) : 'none';
+          const oStroke = cfg.outlierStroke != null ? this._color(cfg.outlierStroke) : color;
           const oSW = cfg.outlierStrokeWidth ?? 1.5;
           for (const ov of stats.outliers) {
-            drawMarker(plotGroup, oSym, dataScale(ov), yCentre, oR, oFill, oStroke, oSW, { 'data-part': 'outlier' });
+            if (has(ov)) drawMarker(plotGroup, oSym, dataScale(ov), yCentre, oR, oFill, oStroke, oSW, { 'data-part': 'outlier' });
           }
         }
         // Category label to the left of the plot area
@@ -394,15 +425,19 @@ export default class BoxplotChart extends ChartBase {
     const { group: g, origIdx } = entries[idx];
 
     // Check if cursor is within whisker range along the data axis (with margin).
-    const margin = (stats.whiskerHi - stats.whiskerLo) * 0.1 || 1;
-    if (dataCoord < stats.whiskerLo - margin || dataCoord > stats.whiskerHi + margin) return [];
+    const isLog = this._axisScaleType(isVertical ? 'y' : 'x') === 'log10';
+    const pos = (v) => (isLog ? (v > 0 ? Math.log10(v) : -Infinity) : v);
+    const [lo, hi] = [pos(stats.whiskerLo), pos(stats.whiskerHi)];
+    if (hi === -Infinity) return [];
+    const margin = isLog ? 0.05 : (hi - lo) * 0.1 || 1;
+    if (pos(dataCoord) < lo - margin || pos(dataCoord) > hi + margin) return [];
 
     const loc = this.locale || 'en';
     const dec = this.config.xDec ?? 4;
-    const px = isVertical ? this._xScale(idx) : this._xScale(stats.median);
-    const py = isVertical ? this._yScale(stats.median) : this._yScale(idx);
+    const px = isVertical ? this._xScale(idx) : this._dataPx(stats.median);
+    const py = isVertical ? this._dataPx(stats.median) : this._yScale(idx);
     const chartColors = getChartColors();
-    const color = resolveColor(
+    const color = this._color(
       g.color || (this.config.boxColors && this.config.boxColors[origIdx]) || chartColors[origIdx % chartColors.length] || 'var(--color-chart-1)'
     );
 

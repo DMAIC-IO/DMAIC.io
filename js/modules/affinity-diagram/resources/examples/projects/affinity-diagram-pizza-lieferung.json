@@ -1,0 +1,67 @@
+{
+  "topic": "Was erwarten unsere Kunden von der Pizza-Lieferung?",
+  "cards": [
+    {
+      "id": "c1",
+      "text": "Die Pizza war nur noch lauwarm",
+      "groupId": "hot"
+    },
+    {
+      "id": "c2",
+      "text": "Der Käse war schon fest",
+      "groupId": "hot"
+    },
+    {
+      "id": "c3",
+      "text": "Beim letzten Mal war der Karton kalt",
+      "groupId": "hot"
+    },
+    {
+      "id": "c4",
+      "text": "Zugesagt waren 30 Minuten, es wurden 50",
+      "groupId": "time"
+    },
+    {
+      "id": "c5",
+      "text": "Freitags kommt das Essen immer zu spät",
+      "groupId": "time"
+    },
+    {
+      "id": "c6",
+      "text": "Eine Stunde warten ist zu lang",
+      "groupId": "time"
+    },
+    {
+      "id": "c7",
+      "text": "Niemand hat Bescheid gesagt, dass es später wird",
+      "groupId": "status"
+    },
+    {
+      "id": "c8",
+      "text": "Am Telefon konnte keiner sagen, wo der Fahrer ist",
+      "groupId": "status"
+    },
+    {
+      "id": "c9",
+      "text": "Ich würde gern mit Karte an der Tür zahlen"
+    },
+    {
+      "id": "c10",
+      "text": "Die Getränke fehlten"
+    }
+  ],
+  "groups": [
+    {
+      "id": "hot",
+      "name": "Pizza ist beim Auspacken noch heiß"
+    },
+    {
+      "id": "time",
+      "name": "Lieferung kommt zur zugesagten Zeit"
+    },
+    {
+      "id": "status",
+      "name": "Ich weiß jederzeit, wo meine Bestellung ist"
+    }
+  ]
+}

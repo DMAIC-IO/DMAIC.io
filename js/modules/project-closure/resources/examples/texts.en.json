@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Auslieferung im Stadtgebiet, von der Ofenentnahme bis zur Haustür": "Delivery in the city area, from the oven to the front door",
+    "Projektleitung Lieferzeit": "Project lead delivery time",
+    "Filialleitung": "Branch manager",
+    "Median der Lieferzeit von 47 auf 31 Minuten gesunken, Ziel 35 Minuten": "Median delivery time down from 47 to 31 minutes, goal 35 minutes",
+    "Controlling hat die geringeren Erstattungen bestätigt": "Controlling has confirmed the lower refunds",
+    "Schichtleitung trägt die Lieferzeit jeden Abend in die Regelkarte ein": "The shift lead enters the delivery time in the control chart every evening",
+    "Reaktionsplan hängt an der Ausgabe": "The reaction plan is posted at the counter",
+    "Arbeitsanweisung „Ausgabe und Tourenplanung“, Stand 3": "Work instruction “Counter and route planning”, revision 3",
+    "Zwei Aushilfen fehlen noch": "Two temporary workers are still missing",
+    "Es gibt keine neuen Dateien oder Zugänge": "There are no new files or accounts",
+    "Siehe Lessons Learned": "See lessons learned",
+    "Der Ersatzofen ist gewartet und einsatzbereit": "The spare oven has been serviced and is ready for use",
+    "Wartungsbericht liegt im Büro": "The service report is in the office",
+    "Tourenplanung auch für die zweite Filiale prüfen": "Check route planning for the second branch as well",
+    "Kartenzahlung an der Haustür anbieten": "Offer card payment at the front door",
+    "Einkauf": "Purchasing"
+  },
+  "same": [
+    "controlPlan",
+    "notApplicable"
+  ]
+}

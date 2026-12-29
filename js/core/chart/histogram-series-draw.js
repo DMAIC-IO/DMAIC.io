@@ -8,19 +8,13 @@
 import { svgEl, svgText, resolveColor, dashArray, createPattern, formatNum, formatPct } from './chart-core.js';
 import { h } from '../dom.js';
 import { seriesMoments } from './histogram-series.js';
-
-/** Fallback pattern line colour when the theme variable is unavailable. */
-const PATTERN_LINE_FALLBACK = 'rgba(0,0,0,0.5)';
+import { normalCDF } from '../../engines/math-utils.js';
 
 /**
- * Default pattern line colour: the theme's secondary text colour, so the
- * pattern stays visible in dark mode (read at render time, like chart-base).
- * @returns {string}
+ * Pattern line colour without one of its own: the theme's secondary text
+ * colour, so the pattern stays visible in dark mode.
  */
-function patternLineColor() {
-  const v = getComputedStyle(document.documentElement).getPropertyValue('--color-text-secondary').trim();
-  return v || PATTERN_LINE_FALLBACK;
-}
+const PATTERN_LINE_COLOR = 'var(--color-text-secondary)';
 /** Width reserved right of the plot for the Pareto %-axis. */
 export const PARETO_AXIS_W = 48;
 /** Cumulative line colour, same as types/pareto.js. */
@@ -46,7 +40,7 @@ export function drawSeriesBars(group, defs, uid, series, binData, xScale, yScale
     if (s.visible === false) return;
     const bins = binData.bins[si] || [];
     const patId = s.pattern ? `hist-pat-${uid}-${si}` : null;
-    if (patId) createPattern(defs, patId, { ...s, patternColor: s.patternColor || patternLineColor() });
+    if (patId) createPattern(defs, patId, { ...s, patternColor: s.patternColor || resolveColor(PATTERN_LINE_COLOR, group) });
     const bw = s.borderStyle === 'none' ? 0 : (s.borderWidth ?? 1);
     const da = dashArray(s.borderStyle, bw || 1);
     bins.forEach((b, bi) => {
@@ -56,7 +50,7 @@ export function drawSeriesBars(group, defs, uid, series, binData, xScale, yScale
       const y = yScale(b.count);
       const attrs = {
         x, y, width: w, height: Math.max(0, y0 - y),
-        fill: resolveColor(s.fillColor), stroke: resolveColor(s.borderColor), 'stroke-width': bw,
+        fill: resolveColor(s.fillColor, group), stroke: resolveColor(s.borderColor, group), 'stroke-width': bw,
         'data-series': si, 'data-bin': bi,
       };
       if (da !== 'none') attrs['stroke-dasharray'] = da;
@@ -83,30 +77,75 @@ export function normalPeak(values, binWidth) {
 }
 
 /**
- * Draw one normal curve per visible series (scaled by n · binWidth).
+ * Places of a bell curve on a log axis: evenly spaced there, and dense within
+ * ±4 s of every centre, so that a narrow peak is not missed.
+ * @param {number[]} centres
+ * @param {number} sd - standard deviation, > 0
+ * @param {number} from - left end, > 0
+ * @param {number} to - right end
+ * @returns {number[]} ascending
+ */
+export function logPlaces(centres, sd, from, to) {
+  const xs = [];
+  for (let i = 0; i <= CURVE_STEPS; i++) xs.push(from * (to / from) ** (i / CURVE_STEPS));
+  for (const centre of centres) {
+    for (let k = -40; k <= 40; k++) {
+      const x = centre + (sd * k) / 10;
+      if (x > from && x < to) xs.push(x);
+    }
+  }
+  return xs.sort((a, b) => a - b);
+}
+
+/**
+ * Points of a series' normal curve on a log axis: for every x the number of
+ * values the normal distribution expects in a class of the drawn width
+ * centred on x. Dense around the mean, so that a narrow peak is not missed.
+ * @param {number[]} values
+ * @param {number} logWidth - class width in decades
+ * @param {number} from - left end, > 0
+ * @param {number} to - right end
+ * @returns {[number, number][]} empty without a spread
+ */
+export function normalCurveLog(values, logWidth, from, to) {
+  const { n, mean, sd } = seriesMoments(values);
+  if (n < 2 || !(sd > 0)) return [];
+  const half = 10 ** (logWidth / 2);
+  // The flanks lie where a class edge meets the bell: around mean / half and mean * half.
+  return logPlaces([mean / half, mean, mean * half], sd, from, to)
+    .map((x) => [x, n * (normalCDF(x * half, mean, sd) - normalCDF(x / half, mean, sd))]);
+}
+
+/**
+ * Draw one normal curve per visible series: expected count per class, on
+ * classes of equal width n · binWidth · f(x), on a log axis `normalCurveLog`.
  * @param {SVGGElement} group
  * @param {object[]} series
- * @param {number} binWidth
+ * @param {{ binWidth?: number, logWidth?: number }} classes - from binAll or binAllLog
  * @param {Function} xScale
  * @param {Function} yScale
  * @param {number} xFrom - left end of the visible x range
  * @param {number} xTo - right end of the visible x range
  */
-export function drawNormalCurves(group, series, binWidth, xScale, yScale, xFrom, xTo) {
+export function drawNormalCurves(group, series, { binWidth, logWidth }, xScale, yScale, xFrom, xTo) {
   series.forEach((s, si) => {
     if (s.visible === false || s.showNormalCurve === false) return;
     const { n, mean, sd } = seriesMoments(s.values);
     if (n < 2 || !(sd > 0)) return;
-    const scale = n * binWidth;
-    let d = '';
-    for (let i = 0; i <= CURVE_STEPS; i++) {
-      const x = xFrom + ((xTo - xFrom) * i) / CURVE_STEPS;
-      const z = (x - mean) / sd;
-      const yv = scale * Math.exp(-0.5 * z * z) / (sd * Math.sqrt(2 * Math.PI));
-      d += `${i === 0 ? 'M' : 'L'}${xScale(x).toFixed(2)},${yScale(yv).toFixed(2)}`;
+    /** @type {[number, number][]} */
+    let points = [];
+    if (logWidth !== undefined) points = normalCurveLog(s.values, logWidth, xFrom, xTo);
+    else {
+      const scale = n * /** @type {number} */ (binWidth);
+      for (let i = 0; i <= CURVE_STEPS; i++) {
+        const x = xFrom + ((xTo - xFrom) * i) / CURVE_STEPS;
+        const z = (x - mean) / sd;
+        points.push([x, scale * Math.exp(-0.5 * z * z) / (sd * Math.sqrt(2 * Math.PI))]);
+      }
     }
+    const d = points.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${xScale(x).toFixed(2)},${yScale(y).toFixed(2)}`).join('');
     svgEl('path', {
-      d, fill: 'none', stroke: resolveColor(s.borderColor), 'stroke-width': 2, 'data-normal': si,
+      d, fill: 'none', stroke: resolveColor(s.borderColor, group), 'stroke-width': 2, 'data-normal': si,
     }, group);
   });
 }
@@ -115,10 +154,10 @@ export function drawNormalCurves(group, series, binWidth, xScale, yScale, xFrom,
  * Tooltip body for bin `bi`: range, then count and share per visible series,
  * then the cumulative share when the Pareto line is shown.
  * @param {{ series: object[], binData: object, bi: number, locale: string,
- *           t: (key: string) => string, cumPct?: number|null }} p
+ *           t: (key: string) => string, colorOf?: (value: string) => string, cumPct?: number|null }} p
  * @returns {HTMLElement}
  */
-export function binTooltip({ series, binData, bi, locale, t, cumPct = null }) {
+export function binTooltip({ series, binData, bi, locale, t, colorOf = resolveColor, cumPct = null }) {
   const first = series.findIndex((s, si) => s.visible !== false && binData.bins[si][bi]);
   const ref = binData.bins[first][bi];
   const rows = [h('div', null, `${t('range')}: ${formatNum(ref.xMin, 2, locale)} – ${formatNum(ref.xMax, 2, locale)}`)];
@@ -128,7 +167,7 @@ export function binTooltip({ series, binData, bi, locale, t, cumPct = null }) {
     const total = binData.bins[si].reduce((a, b) => a + b.count, 0);
     const share = total > 0 ? bin.count / total : 0;
     rows.push(h('div', null,
-      h('b', { style: `color:${resolveColor(s.borderColor)}` }, s.name),
+      h('b', { style: `color:${colorOf(s.borderColor)}` }, s.name),
       `: ${bin.count} (${formatPct(share, 1, locale)})`));
   });
   if (cumPct != null) rows.push(h('div', null, `${t('cumulative')}: ${formatPct(cumPct / 100, 1, locale)}`));
@@ -184,6 +223,8 @@ export function stripHeight(rows) {
 
 /**
  * Boxplot strip below the plot: one horizontal box per row on the bars' x scale.
+ * On a log axis parts <= 0 have no place: they are left out, a line or box
+ * reaching below ends at the left edge.
  * @param {SVGSVGElement} svg
  * @param {SVGDefsElement} defs
  * @param {string|number} uid
@@ -197,39 +238,41 @@ export function drawBoxStrip(svg, defs, uid, rows, xScale, pa, top) {
   const clip = svgEl('clipPath', { id: clipId }, defs);
   svgEl('rect', { x: pa.x, y: top, width: pa.w, height: stripHeight(rows.length) }, clip);
   const g = svgEl('g', { 'clip-path': `url(#${clipId})`, 'data-box-strip': '' }, svg);
+  const has = (v) => Number.isFinite(xScale(v));
+  const at = (v) => (has(v) ? xScale(v) : pa.x);
   rows.forEach(({ si, series, stats }, ri) => {
     const y = top + BOX_GAP + ri * (BOX_H + BOX_GAP);
     const cy = y + BOX_H / 2;
-    const stroke = resolveColor(series.borderColor);
+    const stroke = resolveColor(series.borderColor, svg);
     const box = svgEl('g', { 'data-box': si }, g);
     const line = (x1, y1, x2, y2, extra = {}) => svgEl('line', { x1, y1, x2, y2, stroke, 'stroke-width': 1.5, ...extra }, box);
-    line(xScale(stats.whiskerLo), cy, xScale(stats.q1), cy);
-    line(xScale(stats.q3), cy, xScale(stats.whiskerHi), cy);
-    line(xScale(stats.whiskerLo), y + 5, xScale(stats.whiskerLo), y + BOX_H - 5);
-    line(xScale(stats.whiskerHi), y + 5, xScale(stats.whiskerHi), y + BOX_H - 5);
-    const x1 = xScale(stats.q1);
-    svgEl('rect', {
-      x: x1, y, width: Math.max(1, xScale(stats.q3) - x1), height: BOX_H,
-      fill: resolveColor(series.fillColor), 'fill-opacity': 0.35, stroke, 'stroke-width': 1.5, 'data-box-iqr': '',
+    if (has(stats.q1)) line(at(stats.whiskerLo), cy, at(stats.q1), cy);
+    if (has(stats.whiskerHi)) line(at(stats.q3), cy, at(stats.whiskerHi), cy);
+    if (has(stats.whiskerLo)) line(at(stats.whiskerLo), y + 5, at(stats.whiskerLo), y + BOX_H - 5);
+    if (has(stats.whiskerHi)) line(at(stats.whiskerHi), y + 5, at(stats.whiskerHi), y + BOX_H - 5);
+    const x1 = at(stats.q1);
+    if (has(stats.q3) && at(stats.q3) >= x1) svgEl('rect', {
+      x: x1, y, width: Math.max(1, at(stats.q3) - x1), height: BOX_H,
+      fill: resolveColor(series.fillColor, svg), 'fill-opacity': 0.35, stroke, 'stroke-width': 1.5, 'data-box-iqr': '',
     }, box);
-    line(xScale(stats.median), y, xScale(stats.median), y + BOX_H, { 'stroke-width': 2.5, 'data-box-median': '' });
+    if (has(stats.median)) line(xScale(stats.median), y, xScale(stats.median), y + BOX_H, { 'stroke-width': 2.5, 'data-box-median': '' });
     const mx = xScale(stats.mean);
-    svgEl('path', { d: `M${mx},${cy - 5}L${mx + 5},${cy}L${mx},${cy + 5}L${mx - 5},${cy}Z`, fill: stroke, 'data-box-mean': '' }, box);
+    if (has(stats.mean)) svgEl('path', { d: `M${mx},${cy - 5}L${mx + 5},${cy}L${mx},${cy + 5}L${mx - 5},${cy}Z`, fill: stroke, 'data-box-mean': '' }, box);
     stats.outliers.forEach((v) => {
-      svgEl('circle', { cx: xScale(v), cy, r: 2.5, fill: 'none', stroke, 'stroke-width': 1.2, 'data-box-outlier': '' }, box);
+      if (has(v)) svgEl('circle', { cx: xScale(v), cy, r: 2.5, fill: 'none', stroke, 'stroke-width': 1.2, 'data-box-outlier': '' }, box);
     });
   });
 }
 
 /**
  * Tooltip body of one box.
- * @param {{ series: object, stats: object, locale: string, t: (key: string) => string }} p
+ * @param {{ series: object, stats: object, locale: string, t: (key: string) => string, colorOf: (value: string) => string }} p
  * @returns {HTMLElement}
  */
-export function boxTooltip({ series, stats, locale, t }) {
+export function boxTooltip({ series, stats, locale, t, colorOf }) {
   const f = (v) => formatNum(v, 3, locale);
   const rows = [
-    h('div', null, h('b', { style: `color:${resolveColor(series.borderColor)}` }, series.name)),
+    h('div', null, h('b', { style: `color:${colorOf(series.borderColor)}` }, series.name)),
     h('div', null, `n = ${stats.n}`),
     h('div', null, `Min: ${f(stats.min)}`),
     h('div', null, `Q1: ${f(stats.q1)}`),

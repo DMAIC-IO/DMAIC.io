@@ -34,6 +34,11 @@ const SCHEMA_GOLDENS = [
   'v2.9.0_schema_project.json',
   'v2.10.0_schema_project.json',
   'v2.11.0_schema_project.json',
+  'v2.12.0_schema_project.json',
+  'v2.13.0_schema_project.json',
+  'v2.14.0_schema_project.json',
+  'v2.15.0_schema_project.json',
+  'v2.16.0_schema_project.json',
 ];
 const CURRENT = SCHEMA_GOLDENS[SCHEMA_GOLDENS.length - 1];
 
@@ -94,11 +99,38 @@ async function importAndRestore(file) {
  * releases that added them and the restored values.
  */
 const ADDED_WITHOUT_BUMP = {
+  'data-import': [{ since: '2.16.0', fields: { textColumns: [] } }],
+  'attribute-capability': [{ since: '2.15.0', fields: { bayesView: false, bayesPrior: 'uniform', bayesChart: {} } }],
+  'attribute-test': [{ since: '2.15.0', fields: { bayesView: false, bayesPrior: 'uniform', bayesChart: {} } }],
+  brainwriting: [{ since: '2.14.0', fields: { pointsPerPerson: 5, groups: [], voterId: '', sort: 'entry' } }],
+  'gage-run-chart': [{ since: '2.15.0', fields: { logY: false } }],
+  'multi-vari': [{ since: '2.15.0', fields: { logY: false } }],
+  fmea: [{ since: '2.14.0', fields: { elements: [] } }],
+  'data-transformation': [{ since: '2.13.0', fields: { shiftRows: 1 } }],
+  correlation: [{ since: '2.13.0', fields: { lagAnalysis: false, maxLag: null, ccfEdits: {} } }],
+  'process-capability': [{ since: '2.13.0', fields: { locationChart: {}, dispersionChart: {} } }],
+  'hypothesis-test': [
+    { since: '2.13.0', fields: { spreadChart: {} } },
+    { since: '2.15.0', fields: { permutationCheck: false, permutationB: 10000, permutationSeed: 42, permutationResult: null, bayesView: false, bayesPrior: 'weak', bayesSigma: null, bayesChart: {} } },
+  ],
+  'xy-plot': [{ since: '2.12.0', fields: { fitLine: false } }, { since: '2.16.0', fields: { showTotals: false } }],
+  bar: [{ since: '2.16.0', fields: { showTotals: false } }],
+  pareto: [{ since: '2.16.0', fields: { showTotals: false } }],
+  'pie-chart': [{ since: '2.16.0', fields: { showTotals: false } }],
+  heatmap: [{ since: '2.16.0', fields: { showTotals: false } }],
+  mosaic: [{ since: '2.16.0', fields: { showTotals: false } }],
+  'glm-regression': [{ since: '2.12.0', fields: { probabilityEdits: {} } }],
   'transformed-imr-chart': [{ since: '2.4.0', fields: { mrChart: {} } }],
   'distribution-fit': [{ since: '2.5.0', fields: { trials: null } }],
+  'doe-planner': [
+    { since: '2.12.0', fields: { tab: 'factors' } },
+    { since: '2.14.0', fields: { evopGoal: 'max' } },
+  ],
+  'risk-register': [{ since: '2.14.0', fields: { handovers: [] } }],
   regression: [
     { since: '2.11.0', fields: { wholePlotRef: null } },
-    { since: '2.12.0', fields: { effectsParetoEdits: {}, effectsNormalEdits: {} } },
+    { since: '2.12.0', fields: { effectsParetoEdits: {}, effectsNormalEdits: {}, centerPredictors: 'none', residualType: 'plain' } },
+    { since: '2.15.0', fields: { blockRef: null } },
   ],
 };
 
@@ -110,8 +142,8 @@ const ADDED_WITHOUT_BUMP = {
  * @type {Record<string, string>}
  */
 const ADDED_SINCE_GOLDEN = {
-  'attribute-capability': '2.12.0',
-  'solution-selection': '2.12.0',
+  'affinity-diagram': '2.15.0',
+  'project-closure': '2.15.0',
 };
 
 /** The modules the newest golden has to carry. @returns {string[]} */
@@ -121,17 +153,37 @@ const expectedInNewest = () => [...CONVERTED]
 
 /**
  * Schema bumps whose migration changes nothing but the version: the stored
- * form only gained optional fields an older state never holds (the worksheet's
- * `rowIds`, the row-keyed annotations of the control charts). Their restored state is
+ * form only gained optional fields or values an older state never holds (the
+ * worksheet's `rowIds`, the row-keyed annotations of the control charts, the
+ * step of a C&E input, two input types of the process map). Their restored state is
  * the saved one under the new version — compared against a newer golden it
  * could not be, since the worksheet's uid() column ids differ between runs.
  * Per module: the saved version each bump starts from.
  */
 const VERSION_ONLY_BUMPS = {
   worksheet: ['1.0'],
-  'control-chart': ['1.3'],
-  'attribute-control-chart': ['1.1'],
+  'ce-matrix': ['1.0'],
+  'process-map': ['1.0'],
 };
+
+/** The point annotations of the charts without numbered rules. @param {any} saved @returns {any} */
+const withAnnotationSets = (saved) => ({ ...saved, annotationSets: [] });
+
+/**
+ * `includeTotals`: on for a stored analysis with a chosen column, else off;
+ * fields added before the bump have their defaults unless the state holds them.
+ * @param {string} moduleId
+ * @returns {(saved: any) => any}
+ */
+function withIncludedTotals(moduleId) {
+  return (saved) => ({
+    ...Object.assign({}, ...(ADDED_WITHOUT_BUMP[moduleId] ?? []).map((a) => a.fields)),
+    ...saved,
+    includeTotals: [...Object.values(saved.colRefs ?? {}), ...(saved.colRefsK ?? []), saved.colRef, saved.colRef1, saved.colRef2,
+      saved.columnRef, saved.subgroupColumnRef, saved.countRef, saved.sizeRef, saved.measurement, ...(saved.factors ?? []).map((/** @type {any} */ f) => f.ref),
+      ...(saved.datasets ?? []).flatMap((/** @type {any} */ d) => [d.x, d.y, d.z, d.value, d.valueRef, d.group, d.groupRef, d.group2, d.group3]), saved.yRef, saved.wholePlotRef, saved.blockRef, saved.trialsRef].some(Boolean),
+  });
+}
 
 /**
  * Schema bumps that change the stored form, written down independently of the
@@ -140,6 +192,73 @@ const VERSION_ONLY_BUMPS = {
  * Per module: the saved versions concerned and the expected state.
  */
 const CONTENT_BUMPS = {
+  correlation: { from: ['1.0'], expected: withIncludedTotals('correlation') },
+  regression: { from: ['1.0'], expected: withIncludedTotals('regression') },
+  'glm-regression': { from: ['1.0'], expected: withIncludedTotals('glm-regression') },
+  'hypothesis-test': {
+    from: ['1.0', '1.1'],
+    // 1.1 brought the bounds of the equivalence test.
+    expected: (/** @type {any} */ saved) => withIncludedTotals('hypothesis-test')({
+      equivHypothesis: 'interval', equivSymmetric: true, equivDelta: null, equivLower: null, equivUpper: null, equivChart: {}, ...saved,
+    }),
+  },
+  'outlier-test': { from: ['1.0'], expected: withIncludedTotals('outlier-test') },
+  'attribute-test': { from: ['1.0'], expected: withIncludedTotals('attribute-test') },
+  resampling: { from: ['1.0', '1.1'], expected: withIncludedTotals('resampling') },
+  'attribute-capability': { from: ['1.0'], expected: withIncludedTotals('attribute-capability') },
+  'multi-vari': { from: ['1.0'], expected: withIncludedTotals('multi-vari') },
+  // The steps to 1.1 and 1.2 change nothing in the states of the goldens; `goal` came without a bump.
+  'contour-plot': { from: ['1.0', '1.1', '1.2'], expected: (/** @type {any} */ saved) => withIncludedTotals('contour-plot')({ goal: 'max', ...saved }) },
+  'distribution-fit': { from: ['1.0'], expected: withIncludedTotals('distribution-fit') },
+  // The step before, for the row ids, changes nothing in the states of the goldens.
+  boxplot: { from: ['1.0', '1.1'], expected: withIncludedTotals('boxplot') },
+  histogram: { from: ['2.0', '2.1'], expected: withIncludedTotals('histogram') },
+  'dot-plot': { from: ['1.0'], expected: withIncludedTotals('dot-plot') },
+  'individual-value-plot': { from: ['1.0', '1.1'], expected: withIncludedTotals('individual-value-plot') },
+  'probability-plot': { from: ['1.0', '1.1'], expected: withIncludedTotals('probability-plot') },
+  'project-charter': {
+    from: ['1.0'],
+    expected: (/** @type {any} */ saved) => ({
+      ...saved,
+      header: { number: '', area: '', process: '', customers: '', startDate: '', endDate: '' },
+      suitability: { significant: '', processBased: '', repeated: '', solutionUnknown: '' },
+      benefit: { hardSavings: '', softSavings: '' },
+      barriers: '',
+      approvals: [],
+      goals: saved.goals.map((/** @type {any} */ goal) => ({ ...goal, baseline: '', currentValue: '', confidenceInterval: '' })),
+    }),
+  },
+  'control-plan': {
+    from: ['1.0'],
+    expected: (/** @type {any} */ saved) => ({
+      ...saved,
+      rows: saved.rows.map((/** @type {any} */ row) => ({
+        ...row, steps: row.steps.map((/** @type {any} */ step) => ({ ...step, kind: 'action', noTo: null })),
+      })),
+    }),
+  },
+  todo: {
+    from: ['1.0'],
+    expected: (/** @type {any} */ saved) => ({
+      ...saved,
+      items: saved.items.map((/** @type {any} */ item) => ({ ...item, priority: '', kind: '', created: '' })),
+    }),
+  },
+  fmea: {
+    from: ['1.0'],
+    expected: (/** @type {any} */ saved) => ({
+      ...saved,
+      elements: [],
+      risks: saved.risks.map((/** @type {any} */ risk) => ({
+        ...risk,
+        monitoring: '',
+        systemResponse: '',
+        freq: null,
+        mon: null,
+        actions: risk.actions.map((/** @type {any} */ action) => ({ ...action, deltaF: 0, deltaM: 0 })),
+      })),
+    }),
+  },
   'pairwise-comparison': {
     from: ['1.0'],
     expected: (/** @type {any} */ saved) => ({
@@ -149,21 +268,45 @@ const CONTENT_BUMPS = {
     }),
   },
   'sample-size': {
-    from: ['1.0'],
+    from: ['1.0', '1.1'],
     expected: (/** @type {any} */ saved) => ({
       ...saved,
       effect: {
         ...saved.effect,
-        proportionOne: { p0: null, p1: null },
-        proportionTwo: { p1: null, p2: null },
-        rateOne: { rate0: null, rate1: null },
-        rateTwo: { rate1: null, rate2: null },
+        // Proportions and rates came with 1.1; a 1.1 state keeps its own.
+        proportionOne: saved.effect.proportionOne ?? { p0: null, p1: null },
+        proportionTwo: saved.effect.proportionTwo ?? { p1: null, p2: null },
+        rateOne: saved.effect.rateOne ?? { rate0: null, rate1: null },
+        rateTwo: saved.effect.rateTwo ?? { rate1: null, rate2: null },
+        paired: { delta: null, sigma: null },
+        anova: { groups: null, delta: null, sigma: null },
+        factorial: { factors: null, fraction: 0, terms: 'full', delta: null, sigma: null },
       },
     }),
   },
   'multivariate-control-chart': {
-    from: ['1.0'],
-    expected: (/** @type {any} */ saved) => ({ ...saved, covarianceMethod: 'sample' }),
+    from: ['1.0', '1.1'],
+    expected: (/** @type {any} */ saved) => ({ covarianceMethod: 'sample', ...saved, annotationSets: [] }),
+  },
+  'run-chart': { from: ['1.0'], expected: (/** @type {any} */ saved) => ({ ...saved, labelRef: null }) },
+  'control-chart': {
+    from: ['1.0', '1.1', '1.2', '1.3', '1.4', '1.5'],
+    expected: (/** @type {any} */ saved) => ({ subgroupAnnotations: {}, annotationColumn: null, columnAnnotations: [], historicalMean: null, historicalSigma: null, ...saved, stageRef: null, labelRef: null }),
+  },
+  'rare-event-chart': { from: ['1.0'], expected: withAnnotationSets },
+  'short-run-chart': { from: ['1.0'], expected: withAnnotationSets },
+  'time-weighted-chart': { from: ['1.0'], expected: withAnnotationSets },
+  'transformed-imr-chart': { from: ['1.0'], expected: (/** @type {any} */ saved) => withAnnotationSets({ mrChart: {}, ...saved }) },
+  'attribute-control-chart': {
+    from: ['1.0', '1.1', '1.2', '1.3'],
+    expected: (/** @type {any} */ saved) => ({ annotations: {}, annotationPair: null, pairAnnotations: [], stagesText: '', historicalP: null, historicalC: null, historicalU: null, ...saved, stageRef: null, labelRef: null }),
+  },
+  'process-capability': {
+    from: ['1.0', '1.1'],
+    // 1.1 brought the evaluation and the probability plot.
+    expected: (/** @type {any} */ saved) => withIncludedTotals('process-capability')({
+      probabilityPlot: {}, ...saved, params: { evaluation: 'normal', boxcoxLambda: null, ...saved.params },
+    }),
   },
 };
 
@@ -259,7 +402,9 @@ suite('Golden exports v2 (_schema form) — import and restore', () => {
           continue;
         }
         // The newest golden may itself predate a version-only bump.
-        const newest = current[`g2-${moduleId}`];
+        // It may also predate a field added without a bump: the default of that field applies.
+        const addedFields = (ADDED_WITHOUT_BUMP[moduleId] ?? []).map((a) => a.fields);
+        const newest = Object.assign({}, ...addedFields, current[`g2-${moduleId}`]);
         const target = VERSION_ONLY_BUMPS[moduleId]?.includes(newest._schema.version)
           ? { ...newest, _schema: { ...newest._schema, version: Model.schema.version } }
           : newest;

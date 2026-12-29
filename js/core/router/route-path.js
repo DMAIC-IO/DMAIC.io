@@ -54,7 +54,8 @@ export function parseHash(hash) {
     return { ...base, kind: 'phase', phaseId: tail[0] };
   }
   if (head === 'module' && tail[0] === 'new' && tail[1]) {
-    return { ...base, kind: 'module-new', moduleType: tail[1] };
+    // Without a phase the module goes into its main phase of the active cycle.
+    return { ...base, kind: 'module-new', moduleType: tail[1], phaseId: tail[2] ?? null };
   }
   if (head === 'module' && tail[0]) {
     return { ...base, kind: 'module', instanceId: tail[0], sub: tail.slice(1) };
@@ -78,7 +79,7 @@ export function serializeRoute(route) {
   switch (route.kind) {
     case 'phase':      parts.push('phase', route.phaseId); break;
     case 'module':     parts.push('module', route.instanceId, ...(route.sub || [])); break;
-    case 'module-new': parts.push('module', 'new', route.moduleType); break;
+    case 'module-new': parts.push('module', 'new', route.moduleType, route.phaseId); break;
     case 'page':       parts.push('page', route.pageId, ...(route.sub || [])); break;
     case 'project':    break;
     default:           break;

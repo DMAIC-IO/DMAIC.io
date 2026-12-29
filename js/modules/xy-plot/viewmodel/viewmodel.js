@@ -7,11 +7,28 @@
  */
 import { createModule } from '../../../core/template-module.js';
 import { nameList } from '../../../core/name-list.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { buildSeries, sourceColumns } from '../domain/series.js';
+import { chartLine, equationText } from '../domain/fit.js';
+import { areaName } from '../domain/areas.js';
+import { areaTable, fitTable } from '../domain/tables.js';
+import { linearFit } from '../../../engines/linear-fit.js';
+import { formatNumber } from '../../../core/number-format.js';
 import { applyEdits } from '../../../widgets/chart-edits.js';
 import scatterChart from '../../../widgets/scatter-chart/schema.js';
+
+/**
+ * A size with four decimals like the statistics table; very small and very large ones keep their digits.
+ * @param {number|null} v @param {string} lang @returns {string}
+ */
+function sizeText(v, lang) {
+  if (v === null) return '–';
+  const abs = Math.abs(v);
+  if (abs !== 0 && (abs < 0.001 || abs >= 1e15)) return formatNumber(v, lang, { profile: 'input', precision: 4 });
+  return formatNumber(v, lang, { decimals: abs >= 1e6 ? 0 : 4 });
+}
 
 /** @param {any} s @returns {boolean} */
 const hasSeriesKey = (s) => !!s && typeof s === 'object' && 'series' in s;
@@ -58,6 +75,8 @@ export default createModule({
             .filter((/** @type {any} */ r) => r.visible !== false);
         },
       },
+      /** No valid interval outside 0 to 100 %; the model keeps such a level, stored projects may hold one. */
+      get confLevelInvalid() { return !(this.model.confLevel > 0 && this.model.confLevel < 100); },
       get hasSeries() { return hasSeriesKey(this.series) && this.series.series.length > 0; },
       /** Names the series that are not drawn, with the reason, whether or not others are. */
       get errorText() {
@@ -80,7 +99,10 @@ export default createModule({
           editFills: true,
           // The series keep their own `key` from buildSeries (the row id): a key never comes
           // from a name, so editor settings, visibleSeries and stats match the same rows.
-          series: series.map((/** @type {any} */ s) => ({ ...s })),
+          series: series.map((/** @type {any} */ s) => {
+            const fitLine = this.model.fitLine ? chartLine(linearFit(s.x, s.y)) : null;
+            return { ...s, ...(fitLine && { fitLine }) };
+          }),
         };
       },
       /**
@@ -92,6 +114,39 @@ export default createModule({
         const shown = this.visibleSeries;
         return rows.map((r, i) => ({ ...r, color: shown[i]?.color ?? null }));
       },
+      /** Zeilen der Tabelle zur Regressionsgerade; ohne Gerade steht statt der Gleichung der Grund. */
+      get fitRows() {
+        const lang = ctx.i18n.getLanguage();
+        const shown = this.visibleSeries;
+        return (this.fits ?? []).map((f, i) => ({
+          key: `${i}|${f.name}`,
+          name: f.name,
+          color: shown[i]?.color ?? null,
+          equation: f.slope === null || f.intercept === null
+            ? this.t(f.problem === 'constantX' ? 'fitConstantX' : 'fitTooFew')
+            : equationText({ intercept: f.intercept, slope: f.slope }, lang),
+          r2: f.r2 === null ? '–' : formatNumber(f.r2, lang, { decimals: 4 }),
+          n: formatNumber(f.n, lang),
+        }));
+      },
+      /** Export der Tabelle zur Regressionsgerade mit den ungerundeten Zahlen. */
+      fitTableExport() { return linkable(fitTable(this.fits, this.t), { table: 'fit', params: {} }); },
+      /** Rows of the table of areas, shown with the statistics; without a number the reason stands in the place of the size. */
+      get areaRows() {
+        const lang = ctx.i18n.getLanguage();
+        return (this.areas ?? []).map((a) => ({
+          key: String(a.number),
+          name: areaName(a, this.t, (v) => formatNumber(v, lang)),
+          area: a.problem ? this.t(`areaProblem.${a.problem}`) : sizeText(a.area, lang),
+          above: sizeText(a.above, lang),
+          below: sizeText(a.below, lang),
+          net: sizeText(a.net, lang),
+          xFrom: a.xFrom === null ? '–' : formatNumber(Number(a.xFrom.toPrecision(12)), lang),
+          xTo: a.xTo === null ? '–' : formatNumber(Number(a.xTo.toPrecision(12)), lang),
+        }));
+      },
+      /** Export of the table of areas with the unrounded numbers. */
+      areaTableExport() { return linkable(areaTable(this.areas, this.t), { table: 'areas', params: {} }); },
       /** Schlüssel der Editor-Einstellungen in den alten `chartEdits`. */
       get legacyEditKey() { return 'scatter'; },
     };

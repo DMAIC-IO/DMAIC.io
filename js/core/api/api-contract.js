@@ -66,6 +66,9 @@ export const ERRORS = Object.freeze({
   SURFACE_FAILED:         'surface_failed',
   FLUSH_FAILED:           'flush_failed',
   STALE_REVISION:         'stale_revision',
+  UNKNOWN_TABLE:          'unknown_table',
+  UNKNOWN_STATE:          'unknown_state',
+  USER_DECLINED:          'user_declined',
 });
 
 /** Ein Katalogeintrag des Modulkatalogs (catalog.read, project.read). */
@@ -107,6 +110,19 @@ function deepFreeze(obj) {
  * Rekursion, darum `any` eine Ebene tiefer.
  */
 const DESCRIBED_KEY = { name: 'string', type: 'string', help: 'string', optional: 'boolean', keys: 'any' };
+
+/** A remembered state of a table, without its rows. `table` and `params` name the table it belongs to. */
+const TABLE_STATE = {
+  state: 'string', name: { $nullable: 'string' }, table: 'string', params: 'any',
+  date: 'string', lang: 'string', title: 'string', rowCount: 'number',
+};
+
+/** The fields that name a table of an instance. */
+const TABLE_REF = {
+  instance: { type: 'string', required: true },
+  table:    { type: 'string', required: true },
+  params:   { type: 'object', required: false },
+};
 
 /**
  * Der Aktionskatalog. `params` beschreibt Pflicht- und Kürformen,
@@ -180,6 +196,41 @@ export const OPS = deepFreeze({
       values:   { type: 'object', required: true },
     },
     result: { instanceId: 'string', values: 'any' },
+  },
+  'tableState.list': {
+    params: {
+      instance: { type: 'string', required: true },
+      table:    { type: 'string', required: false },
+    },
+    result: {
+      instanceId: 'string', module: 'string',
+      tables: [{
+        table: 'string', selectionCount: 'number',
+        selections: [{ params: 'any', name: { $nullable: 'string' } }], states: [TABLE_STATE],
+      }],
+    },
+  },
+  'tableState.compare': {
+    params: { ...TABLE_REF, state: { type: 'string', required: true } },
+    result: {
+      instanceId: 'string', ...TABLE_STATE,
+      counts: { values: 'number', rowsAdded: 'number', rowsRemoved: 'number', columnsAdded: 'number', columnsRemoved: 'number' },
+      columns: [{ key: 'string', label: 'string', was: { $nullable: 'string' }, type: 'string', state: 'string' }],
+      rows: [{ name: ['any'], state: 'string', cells: [{ column: 'string', before: 'any', after: 'any' }] }],
+      ambiguous: [['any']],
+    },
+  },
+  'tableState.remember': {
+    params: { ...TABLE_REF, name: { type: 'string', required: false } },
+    result: { instanceId: 'string', ...TABLE_STATE },
+  },
+  'tableState.rename': {
+    params: { ...TABLE_REF, state: { type: 'string', required: true }, name: { type: 'string', required: true } },
+    result: { instanceId: 'string', ...TABLE_STATE },
+  },
+  'tableState.remove': {
+    params: { ...TABLE_REF, state: { type: 'string', required: true } },
+    result: { instanceId: 'string', state: 'string', removed: 'boolean' },
   },
 });
 

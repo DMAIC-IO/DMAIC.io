@@ -9,7 +9,7 @@ export default chartWidget({
   name: 'run-chart',
   type: 'run-chart',
   keys: {
-    values: list(number(), opt), median: number(opt),
+    values: list(number(), opt), median: number(opt), labels: list(text(), opt),
     pointColor: color(ed), aboveColor: color(ed), pointStroke: color({ ...ed, nullable: true }),
     pointSize: number({ ...ed, min: 0 }), pointStrokeWidth: number({ ...ed, min: 0 }), pointSymbol: text(ed),
     lineColor: text(opt),

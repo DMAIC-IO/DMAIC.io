@@ -1,0 +1,105 @@
+{
+  "items": [
+    {
+      "id": "i-time",
+      "metric": "Lieferzeit",
+      "definition": "Vom Eingang der Bestellung bis zum Klingeln, in Minuten.",
+      "dataType": "continuous",
+      "source": "Bestellsystem und App der Fahrer",
+      "sample": "Jede Lieferung",
+      "owner": "Schichtleitung",
+      "period": "Zwei Wochen",
+      "msaStatus": "checked"
+    },
+    {
+      "id": "i-weight",
+      "metric": "Gewicht des Belags",
+      "definition": "Belag vor dem Backen auf der Küchenwaage, in Gramm.",
+      "dataType": "continuous",
+      "source": "Eigene Messung",
+      "sample": "5 Pizzen je Schicht",
+      "owner": "Küche",
+      "period": "Zwei Wochen",
+      "msaStatus": "open"
+    },
+    {
+      "id": "i-reason",
+      "metric": "Grund der Reklamation",
+      "definition": "Genau ein Grund je Reklamation; bei mehreren zählt der zuerst genannte.",
+      "dataType": "attribute",
+      "source": "Telefon und E-Mail",
+      "sample": "Jede Reklamation",
+      "owner": "Bestellannahme",
+      "period": "Montag bis Freitag",
+      "msaStatus": "exempt"
+    }
+  ],
+  "sheetTitle": "Reklamationen der Woche",
+  "categories": [
+    {
+      "id": "r-late",
+      "name": "Zu spät geliefert"
+    },
+    {
+      "id": "r-cold",
+      "name": "Pizza kalt"
+    },
+    {
+      "id": "r-wrong",
+      "name": "Falsche Pizza"
+    },
+    {
+      "id": "r-missing",
+      "name": "Etwas fehlt"
+    },
+    {
+      "id": "r-other",
+      "name": "Sonstiges"
+    }
+  ],
+  "columns": [
+    {
+      "id": "c-mon",
+      "name": "Montag"
+    },
+    {
+      "id": "c-tue",
+      "name": "Dienstag"
+    },
+    {
+      "id": "c-wed",
+      "name": "Mittwoch"
+    },
+    {
+      "id": "c-thu",
+      "name": "Donnerstag"
+    },
+    {
+      "id": "c-fri",
+      "name": "Freitag"
+    }
+  ],
+  "counts": {
+    "r-late:c-mon": 4,
+    "r-late:c-tue": 3,
+    "r-late:c-wed": 5,
+    "r-late:c-thu": 6,
+    "r-late:c-fri": 9,
+    "r-cold:c-mon": 3,
+    "r-cold:c-tue": 2,
+    "r-cold:c-wed": 3,
+    "r-cold:c-thu": 4,
+    "r-cold:c-fri": 6,
+    "r-wrong:c-mon": 1,
+    "r-wrong:c-wed": 2,
+    "r-wrong:c-thu": 1,
+    "r-wrong:c-fri": 2,
+    "r-missing:c-tue": 1,
+    "r-missing:c-wed": 1,
+    "r-missing:c-fri": 2,
+    "r-other:c-mon": 1,
+    "r-other:c-thu": 1,
+    "r-other:c-fri": 1
+  },
+  "tab": "checksheet"
+}

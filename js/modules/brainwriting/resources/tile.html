@@ -1,0 +1,26 @@
+<template x-if="empty">
+  <p class="dashboard-area__empty" x-text="t('tileEmpty')"></p>
+</template>
+<template x-if="!empty">
+  <div class="brainwriting-tile">
+    <dl class="brainwriting-tile__figures">
+      <dt><span data-help-key="modules.brainwriting.types.Board.ideas" x-text="t('kpiIdeas')"></span></dt>
+      <dd data-tile-figure="ideas" x-text="ideasText"></dd>
+      <dt><span data-help-key="modules.brainwriting.types.Board.selected" x-text="t('kpiSelected')"></span></dt>
+      <dd data-tile-figure="selected" x-text="board.selected"></dd>
+    </dl>
+    <template x-if="hasTop">
+      <div>
+        <p class="brainwriting-tile__title" data-tile-title x-text="topTitle"></p>
+        <ul class="brainwriting-tile__list">
+          <template x-for="i in top" :key="i.id">
+            <li class="brainwriting-tile__item" data-tile-idea>
+              <span class="brainwriting-tile__text" x-text="i.text"></span>
+              <span class="brainwriting-tile__points" x-show="hasPoints" x-text="i.points"></span>
+            </li>
+          </template>
+        </ul>
+      </div>
+    </template>
+  </div>
+</template>

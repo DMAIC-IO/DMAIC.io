@@ -1,4 +1,4 @@
-/** Pareto-Diagramm (Typ `pareto`): Einträge oder Kategorien mit Gruppen, Sammelposten, Summenlinie. */
+/** Pareto-Diagramm (Typ `pareto`): Einträge oder Kategorien mit Gruppen, Sammelposten, Summenlinie (abschaltbar). */
 import { text, number, boolean, list, object, color } from '../../core/model.js';
 import { chartWidget } from '../chart-parts.js';
 
@@ -14,6 +14,8 @@ export default chartWidget({
     items: list(object({ name: text(), value: number(), color: text(opt) }), opt),
     categories: list(text(), opt), groups,
     rightYLabel: text(opt),
+    // The module decides: false draws the bars without the cumulative line and the threshold.
+    showCumulative: boolean(opt),
     valueDecimals: number({ ...opt, integer: true, min: 0 }),
     otherLabel: text(opt), otherCountTemplate: text(opt),
     refLineValue: number({ ...ed, min: 0 }), maxItems: number({ ...ed, integer: true, min: 1 }), otherBucket: boolean(ed),

@@ -10,7 +10,7 @@ import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../test-u
 import Alpine from '../../vendor/alpinejs/csp.js';
 import mod from '../../js/modules/process-capability/viewmodel/viewmodel.js';
 import { State } from '../../js/modules/process-capability/domain/model.js';
-import { installWorksheetRevisions } from '../../js/core/worksheet-data.js';
+import { installWorksheetRevisions } from '../../js/core/source.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
 import { registerWidgetDirective } from '../../js/core/widget-directive.js';
 import { WIDGETS } from '../../js/widgets/registry.js';
@@ -123,7 +123,7 @@ async function mount(model, { sheet = SHEET(), worksheet = true, chartEdits = {}
   const charts = [];
   const chartManager = {
     create: async (el, type, config) => { const c = { el, type, config: { ...config } }; charts.push(c); return c; },
-    update: (chart, config) => { Object.assign(chart.config, config); },
+    update: (chart, config) => { Object.assign(chart.config, config); chart.updates = (chart.updates ?? 0) + 1; },
     destroy: () => {},
   };
   const phases = worksheet ? { measure: [{ instanceId: 'ws1', moduleId: 'worksheet' }] } : { measure: [] };
@@ -177,11 +177,13 @@ suite('process-capability: Viewmodel im Browser', () => {
     assertEqual(vm.chart.normalCurveColor, 'var(--color-info)');
     assertEqual(vm.chart.barColor, 'var(--color-accent)');
     assertEqual(vm.chart.showNormalCurve, true);
+    // Always present: the chart merges updates, a missing key would keep the last curve.
+    assertDeepEqual(vm.chart.densityCurves, []);
     assertEqual(vm.chart.showLegend, true);
     assertEqual(vm.chart.moduleRefLines.length, 3);
     assertEqual(vm.chart.refLines, undefined, "Spezifikationsgrenzen sind Modul-Linien, keine Editor-Linien");
     assertEqual(vm.legacyEditKey, 'histogram');
-    assertEqual(h.charts.at(-1)?.type, 'histogram');
+    assertDeepEqual(h.charts.map((c) => c.type), ['control-chart', 'control-chart', 'histogram', 'probability-plot']);
     assertTrue(!!h.container.querySelector('[data-ref="kpi-main"] [data-kpi="cpk"]'), 'Cpk-Kachel fehlt');
   });
 
@@ -198,6 +200,114 @@ suite('process-capability: Viewmodel im Browser', () => {
     assertEqual(subHelp.sigma, '');
     const sub = h.container.querySelector('[data-kpi="cpk"] .dmike-kpi-sub');
     assertEqual(sub?.getAttribute('data-help-key'), 'modules.process-capability.types.Result.CpkCI');
+  });
+
+  test('Weibull: Kennzahlen aus den Quantilen, keine Spalte und Zeile für σ innerhalb, eigene Dichte', async () => {
+    const h = await mount(stored({}, { evaluation: 'weibull' }));
+    const vm = h.vm();
+    assertDeepEqual(vm.mainKpis.map((k) => k.key), ['pp', 'ppk', 'ppl', 'ppu']);
+    assertDeepEqual(vm.perfKpis.map((k) => k.key), ['ppm', 'zbench']);
+    assertTrue([...vm.mainKpis, ...vm.perfKpis].every((k) => !/NaN|undefined|–$/.test(`${k.value}${k.sub}`)), 'Wert fehlt');
+    assertDeepEqual(plain(vm.statsTableExport()).columns.map((c) => c.label), [...vm.statCols, ...vm.evaluationCols].map((c) => c.label));
+    assertDeepEqual(vm.evaluationCols.map((c) => c.label), [tr('statQuantileLow'), tr('statQuantileMedian'), tr('statQuantileHigh'), 'k', 'λ']);
+    assertEqual(h.container.querySelectorAll('[data-ref="evaluation-table"] td').length, 5);
+    assertTrue([...vm.statCols, ...vm.evaluationCols].every((c) => c.help && !c.help.endsWith('sigmaWithin')), 'σ innerhalb oder Hilfe');
+    assertDeepEqual(vm.ppmRows.map((r) => r.key), ['observed', 'overall']);
+    assertEqual(vm.chart.showNormalCurve, false);
+    assertEqual(vm.chart.densityCurves[0].label, 'Weibull-Verteilung');
+    assertEqual(vm.formula, null);
+    assertTrue(!/undefined|NaN/.test(h.container.textContent), 'Lücke in der Ansicht');
+  });
+
+  test('Wahrscheinlichkeitsnetz: neue Grenze zeichnet es nicht neu, neue Auswertung schon', async () => {
+    const h = await mount(stored());
+    const vm = h.vm();
+    const [, , hist, prob] = h.charts;
+    const before = { hist: hist.updates ?? 0, prob: prob.updates ?? 0 };
+    vm.model.params.usl = 50.3;
+    await settle();
+    assertTrue((hist.updates ?? 0) > before.hist, 'Histogramm zeigt die neue Grenze nicht');
+    assertEqual(prob.updates ?? 0, before.prob);
+    const values = prob.config.series[0].values;
+    vm.model.params.evaluation = 'weibull';
+    await settle();
+    assertTrue((prob.updates ?? 0) > before.prob, 'Netz zeigt die neue Auswertung nicht');
+    assertTrue(prob.config.series[0].values[0] !== values[0], 'Netz zeigt noch die Rohwerte');
+  });
+
+  test('control charts: configs on the scale of the evaluation, a new limit does not redraw them', async () => {
+    const h = await mount(stored());
+    const vm = h.vm();
+    const [location, dispersion] = h.charts;
+    assertDeepEqual([...location.config.values], VALUES);
+    assertEqual(dispersion.config.values[0], null);
+    assertEqual(location.config.yLabel, 'Einzelwert');
+    assertEqual(vm.stabilityText, tr('stabilityOk'));
+    const before = location.updates ?? 0;
+    vm.model.params.usl = 50.3;
+    await settle();
+    assertEqual(location.updates ?? 0, before);
+    vm.model.params.evaluation = 'weibull';
+    await settle();
+    assertEqual(location.config.yLabel, 'z-Wert nach der Weibull-Verteilung');
+    vm.model.params.evaluation = 'normal';
+    vm.model.params.subgroupSize = 5;
+    await settle();
+    assertEqual(vm.controlCharts.location.title, 'X̄-Karte');
+    assertEqual(vm.controlCharts.location.config.values.length, 6);
+  });
+
+  test('control charts: an outlier is named from 1, and the line warns; more than 25 values per subgroup give the reason', async () => {
+    const sheet = SHEET();
+    sheet.sheets[0].state.columns[0].values[11] = 52;
+    const h = await mount(stored(), { sheet });
+    const vm = h.vm();
+    assertTrue(vm.stabilityText.includes('Einzelwerte 12; gleitende Spannweite 12, 13.'), vm.stabilityText);
+    const line = h.container.querySelector('[data-ref="stability"]');
+    assertTrue(line.classList.contains('field-hint--warn'), 'Hervorhebung fehlt');
+    vm.model.params.subgroupSize = 26;
+    await settle();
+    assertEqual(vm.stabilityText, tr('stabilityTooLarge'));
+    assertEqual(h.container.querySelectorAll('[data-ref="chart-location"]').length, 0);
+    assertTrue(!!h.container.querySelector('[data-ref="no-control-charts"]'), 'Grund fehlt');
+    assertTrue(vm.result !== null, 'Ergebnis fehlt');
+  });
+
+  test('Box-Cox: Formeln mit den transformierten Werten, gerundetes λ', async () => {
+    const h = await mount(stored({}, { evaluation: 'boxcox', boxcoxLambda: 0 }));
+    const vm = h.vm();
+    assertEqual(vm.boxcoxLine, 'y = ln x (λ = 0)');
+    assertEqual(vm.formula.sigmaWithin, vm.result.transformed.sigmaWithin);
+    assertEqual(vm.formula.T, vm.result.transformed.usl - vm.result.transformed.lsl);
+    assertTrue(!/undefined|NaN/.test(h.container.textContent), 'Lücke in der Ansicht');
+  });
+
+  test('die Achse des Histogramms heißt nach dem, was gezeichnet ist: Dichte', () => {
+    assertEqual(tr('histogramYLabel'), 'Dichte');
+  });
+
+  test('λ steht ohne Rundung in Formel, Tabelle und Achse', async () => {
+    const h = await mount(stored({}, { evaluation: 'boxcox', boxcoxLambda: 0.125 }));
+    const vm = h.vm();
+    const shown = () => [vm.boxcoxLine.split('λ = ')[1], vm.evaluationCols[0].value, vm.probabilityConfig().xLabel.match(/λ = ([^)]*)/)[1]];
+    assertDeepEqual(shown(), ['0,125', '0,125', '0,125']);
+    vm.model.params.boxcoxLambda = 0.001;
+    await settle();
+    assertDeepEqual(shown(), ['0,001', '0,001', '0,001']);
+  });
+
+  test('Z.bench: Wert auch ohne darstellbaren Ausschuss, ∞ erst jenseits des Zahlenbereichs', async () => {
+    const h = await mount(stored({}, { evaluation: 'weibull', lsl: null, target: null, usl: 60 }));
+    const vm = h.vm();
+    const zbench = () => vm.perfKpis.find((k) => k.key === 'zbench');
+    assertEqual(vm.result.ppmTotal, 0);
+    assertTrue(vm.result.zBenchOverall > 37, String(vm.result.zBenchOverall));
+    assertTrue(!/–|∞|NaN/.test(zbench().value + zbench().sub), zbench().value + zbench().sub);
+    vm.model.params.usl = 1e300;
+    await settle();
+    assertEqual(vm.result.zBenchOverall, null);
+    assertEqual(zbench().value, '∞');
+    assertTrue(zbench().sub.endsWith('∞') && vm.zBenchLine.endsWith('∞'), `${zbench().sub} ${vm.zBenchLine}`);
   });
 
   test('Konfidenzniveau steht ungerundet an den Intervallen', async () => {
@@ -234,6 +344,10 @@ suite('process-capability: Viewmodel im Browser', () => {
     assertDeepEqual([stats.link, ppm.link], [{ table: 'stats', params: {} }, { table: 'ppm', params: {} }]);
     assertTrue(h.container.querySelector('[x-table-export="statsTableExport"] table.pc__stats-table') !== null, 'Kenngrößen ohne x-table-export');
     assertTrue(h.container.querySelector('[x-table-export="ppmTableExport"] table.pc__ppm-table') !== null, 'PPM ohne x-table-export');
+    const indices = plain(vm.indicesTableExport());
+    assertEqual(indices.link.table, 'indices');
+    assertDeepEqual(indices.rows.map((r) => r[1]), ['Cp', 'Cpk', 'Pp', 'Ppk'].map((k) => vm.result[k]));
+    assertTrue(h.container.querySelector('[x-table-export="indicesTableExport"] [data-ref="kpi-main"]') !== null, 'index cards without a table menu');
 
     const h2 = await mount(stored({}, { usl: null }));
     const ppm2 = plain(h2.vm().ppmTableExport());
@@ -299,6 +413,20 @@ suite('process-capability: Viewmodel im Browser', () => {
     assertDeepEqual(plain(vm.model.subgroupColumnRef), A2, 'Picker überschreibt die wiederhergestellte ID-Spalte');
     assertEqual(mod.historyCan('undo'), false);
     assertEqual(mod.historyCan('redo'), true);
+  });
+
+  test('Modus Spalte mit einer Verteilung: der ID-Spalten-Wähler ist weg und kommt mit „normal“ zurück', async () => {
+    const h = await mount(stored({ subgroupColumnRef: A2 }, { subgroupMode: 'column' }));
+    const vm = h.vm();
+    const picker = () => h.container.querySelector('[data-ref="subgroup-picker-wrap"]');
+    assertTrue(!!picker(), 'Wähler fehlt im Modus Spalte');
+    vm.model.params.evaluation = 'weibull';
+    await settle();
+    assertEqual(picker(), null);
+    vm.model.params.evaluation = 'normal';
+    await settle();
+    assertTrue(!!picker(), 'Wähler kommt nicht zurück');
+    assertDeepEqual(plain(vm.model.subgroupColumnRef), A2);
   });
 
   test('Modus Größe: Messspalte wechselt aufs andere Blatt, ID-Spalte bleibt', async () => {

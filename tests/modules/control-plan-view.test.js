@@ -9,6 +9,7 @@ import { suite, test, assertEqual, assertTrue, assertDeepEqual, fakeChartManager
 import Alpine from '../../vendor/alpinejs/csp.js';
 import { registerCommandDirectives } from '../../js/core/command-directives.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
+import { registerWidgetDirective } from '../../js/core/widget-directive.js';
 import { WIDGETS } from '../../js/widgets/registry.js';
 import { WIDGET_I18N } from '../widget-i18n.js';
 import mod from '../../js/modules/control-plan/viewmodel/viewmodel.js';
@@ -38,6 +39,7 @@ async function prepare() {
   if (!prepared) {
     registerCommandDirectives(Alpine);
     registerFieldDirective(Alpine, { i18n: WIDGET_I18N, widgets: WIDGETS });
+    registerWidgetDirective(Alpine, { i18n: WIDGET_I18N, widgets: WIDGETS });
     if (!Alpine.version) Alpine.start();
     UI = await (await fetch(new URL(`../../js/modules/${ID}/resources/i18n/ui.de.json`, import.meta.url), { cache: 'no-cache' })).json();
     prepared = true;
@@ -65,10 +67,13 @@ const ROW = {
   id: 'r1', characteristic: 'Durchmesser', kind: 'kpov', specialChar: 'SC', lsl: 9.7, target: 10, usl: 10.3,
   method: 'Bügelmessschraube', sampleSize: '1', frequency: 'jede Welle', measuredBy: 'Werker', chartedBy: 'Schichtleitung',
   decisionRule: 'Nelson 1–8',
-  steps: [{ id: 's1', text: 'Anhalten', responsible: 'Werker' }, { id: 's2', text: 'Ursache suchen', responsible: 'Schichtleitung' }],
+  steps: [
+    { id: 's1', text: 'Anhalten', responsible: 'Werker', kind: 'action', noTo: null },
+    { id: 's2', text: 'Ursache suchen', responsible: 'Schichtleitung', kind: 'action', noTo: null },
+  ],
   chartInstanceId: null, fmea: null,
 };
-const PLAN = { _schema: { name: ID, version: '1.0' }, rows: [ROW] };
+const PLAN = { _schema: { name: ID, version: '1.1' }, rows: [ROW] };
 
 /**
  * Mount one instance.
@@ -81,6 +86,14 @@ async function mount(instanceId, model) {
   /** @type {any[]} */
   const confirms = [];
   const handlers = [];
+  /** The charts mounted now; the stand-in draws nothing, so tests read their config. @type {any[]} */
+  const charts = [];
+  const fake = fakeChartManager();
+  const chartManager = {
+    create: async (...args) => { const chart = await fake.create(...args); charts.push(chart); return chart; },
+    update: fake.update,
+    destroy: (chart) => { const i = charts.indexOf(chart); if (i >= 0) charts.splice(i, 1); },
+  };
   const context = {
     instanceId,
     instances: { list: () => [], read: async () => ({}), readSync: () => ({}), interact: async () => ({ ok: false, results: [] }) },
@@ -98,7 +111,7 @@ async function mount(instanceId, model) {
       off: (n, fn) => { const i = handlers.findIndex(([a, f]) => a === n && f === fn); if (i >= 0) handlers.splice(i, 1); },
       emit: (n, p) => { for (const [a, f] of [...handlers]) if (a === n) f(p); },
     },
-    chartManager: fakeChartManager(),
+    chartManager,
     notify: () => {},
     dialog: { confirm: async (o) => { confirms.push(o); return true; }, show: () => ({ close() {}, setTitle() {} }) },
     theme: 'light',
@@ -115,7 +128,7 @@ async function mount(instanceId, model) {
   const qa = (sel) => [...container.querySelectorAll(sel)];
   const vm = () => Alpine.$data(container.querySelector('[x-data]'));
   return {
-    inst, states, confirms, q, qa, vm,
+    inst, states, confirms, charts, q, qa, vm,
     saved: () => plain(states[instanceId]),
     stepIds: () => qa('.control-plan__step').map((el) => el.getAttribute('data-step-id')),
     click: async (el) => { el.click(); await settle(); },
@@ -166,6 +179,71 @@ suite('control-plan: viewmodel in the browser', () => {
     assertTrue(h.inst.historyStep('undo'), 'undo the delete');
     await until(() => h.stepIds().length === 3);
     assertTrue(h.stepIds().includes('s1'));
+    unmountAll();
+  });
+
+  test('a step becomes a check with a target, the flowchart follows, undo restores', async () => {
+    const h = await mount('cp-1', plain(PLAN));
+    await until(() => h.stepIds().length === 2);
+    const labels = () => h.charts[0].config.links.map((l) => l.label).filter(Boolean).sort();
+    /** @param {string} sel @param {string} value */
+    const choose = async (sel, value) => {
+      const el = /** @type {HTMLSelectElement} */ (h.q(sel));
+      el.value = value;
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      await settle();
+    };
+    const noTo = () => /** @type {HTMLSelectElement} */ (h.q('[data-step-id="s2"] [data-field="stepNoTo"]'));
+    const shown = (el) => el.getClientRects().length > 0;
+    await until(() => h.charts.length === 1);
+    assertEqual(h.charts[0].type, 'node-diagram');
+    assertDeepEqual(h.charts[0].config.nodes.map((n) => n.id), ['start', 'step-s1', 'step-s2', 'end']);
+    assertDeepEqual(labels(), []);
+    assertDeepEqual(h.qa('.control-plan__step-num').map((el) => el.textContent), ['1.', '2.']);
+    assertTrue(!shown(noTo()), 'an action has no "no" target');
+
+    await choose('[data-step-id="s2"] [data-field="stepKind"]', 'check');
+    await until(() => shown(noTo()));
+    assertEqual(h.saved().rows[0].steps[1].kind, 'check');
+    assertDeepEqual([...noTo().options].map((o) => [o.value, o.textContent]), [['', tr('flowEnd')], ['s1', '1. Anhalten']]);
+    await until(() => labels().length === 2);
+    assertDeepEqual(labels(), [tr('flowYes'), tr('flowNo')].sort());
+
+    await choose('[data-step-id="s2"] [data-field="stepNoTo"]', 's1');
+    assertEqual(h.saved().rows[0].steps[1].noTo, 's1');
+    await choose('[data-step-id="s2"] [data-field="stepNoTo"]', '');
+    assertEqual(h.saved().rows[0].steps[1].noTo, null);
+    assertTrue(h.inst.historyStep('undo'), 'undo the target');
+    await until(() => noTo().value === 's1');
+    assertEqual(noTo().value, 's1', 'the select follows the undo');
+    unmountAll();
+  });
+
+  test('a stored check shows its target; a row without steps has no flowchart', async () => {
+    const steps = [...ROW.steps, { id: 's3', text: 'Teile gut?', responsible: '', kind: 'check', noTo: 's2' }];
+    const h = await mount('cp-1', plain({ ...PLAN, rows: [{ ...ROW, steps }, { ...ROW, id: 'r2', steps: [] }] }));
+    await until(() => h.charts.length === 1);
+    assertEqual(h.charts[0].config.nodes.length, 5);
+    assertEqual(/** @type {HTMLSelectElement} */ (h.q('[data-step-id="s3"] [data-field="stepNoTo"]')).value, 's2');
+    assertEqual(h.qa('[data-ref="flowchart"]').length, 1);
+    unmountAll();
+  });
+
+  test('steps written in the form of 2.12.0 show as actions and take the new fields', async () => {
+    const h = await mount('cp-1', plain(PLAN));
+    await until(() => h.stepIds().length === 2);
+    const bare = ROW.steps.map(({ kind: _kind, noTo: _noTo, ...s }) => s);
+    h.vm().model.rows = [{ ...plain(ROW), id: 'r9', steps: bare }];
+    await settle();
+    const kind = () => /** @type {HTMLSelectElement} */ (h.q('[data-step-id="s2"] [data-field="stepKind"]'));
+    const noTo = () => /** @type {HTMLSelectElement} */ (h.q('[data-step-id="s2"] [data-field="stepNoTo"]'));
+    assertEqual(kind().selectedOptions[0]?.textContent, tr('kindAction'));
+    assertEqual(h.vm().rowsTableExport().rows[0][12], '1. Anhalten (Werker)\n2. Ursache suchen (Schichtleitung)');
+    kind().value = 'check';
+    kind().dispatchEvent(new Event('change', { bubbles: true }));
+    await until(() => noTo().getClientRects().length > 0);
+    assertEqual(noTo().selectedOptions[0]?.textContent, tr('flowEnd'));
+    assertEqual(h.saved().rows[0].steps[1].kind, 'check');
     unmountAll();
   });
 

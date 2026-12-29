@@ -9,18 +9,21 @@
     {
       "dataset": "odd15",
       "id": "mean",
+      "evidence": { "kind": "r", "source": "base R (generate-statistics.R)", "retrieved_at": "2026-10-10" },
       "params": {},
       "value": 10.006
     },
     {
       "dataset": "odd15",
       "id": "median",
+      "evidence": { "kind": "r", "source": "base R (generate-statistics.R)", "retrieved_at": "2026-10-10" },
       "params": {},
       "value": 10.01
     },
     {
       "dataset": "odd15",
       "id": "stddev",
+      "evidence": { "kind": "r", "source": "base R (generate-statistics.R)", "retrieved_at": "2026-10-10" },
       "params": {},
       "value": 0.040496913462633198
     },

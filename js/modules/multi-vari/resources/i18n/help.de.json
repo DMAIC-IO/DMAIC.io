@@ -15,12 +15,17 @@
         {
           "type": "definition",
           "term": "Reihenfolge der Einflussgrößen",
-          "content": "Position 1 liegt auf der X-Achse und bildet zugleich die äußerste Schachtelungsebene, Position 2 wird zur Serie (Farbe und Symbol), Position 3 zur Panel-Spalte, Position 4 zur Panel-Zeile. Layout und Modell folgen derselben Reihenfolge — Bild und Zahlen können deshalb nicht auseinanderlaufen."
+          "content": "Position 1 liegt auf der X-Achse und bildet zugleich die äußerste Schachtelungsebene, Position 2 wird zur Serie (Farbe und Symbol), Position 3 zur Panel-Spalte, Position 4 zur Panel-Zeile. Layout und Modell folgen derselben Reihenfolge — Bild und Zahlen können deshalb nicht auseinanderlaufen. Reichen die Messwerte über mehrere Zehnerpotenzen, macht „Logarithmische Y-Achse (log₁₀)“ auch die kleinen Unterschiede sichtbar."
         },
         {
           "type": "definition",
           "term": "Geschachtelt oder gekreuzt",
           "content": "Geschachtelt: die Stufen des zweiten Faktors existieren nur innerhalb einer Stufe des ersten (Teil 1 aus Nest 1 hat mit Teil 1 aus Nest 2 nichts zu tun). Gekreuzt: jede Stufe kommt mit jeder anderen vor (Maschine 1 läuft in Früh- und Spätschicht)."
+        },
+        {
+          "type": "definition",
+          "term": "Summenzeile einer verknüpften Tabelle",
+          "content": "Stammen die Spalten aus einer verknüpften Tabelle mit Summenzeile, rechnet eine neue Auswertung ohne die Summe: Sie ist kein Messwert. Auswertungen, die es vor dieser Einstellung schon gab, rechnen weiter mit ihr, damit ihre Ergebnisse gleich bleiben. Über dem Ergebnis steht ein Hinweis, und „Summenzeile mitrechnen“ schaltet um. Bei älteren Verknüpfungen erkennt die App die Summenzeile erst, wenn sie die Quelle gelesen hat; gibt es die Quelle nicht mehr, zählt die Summe ohne Hinweis mit."
         }
       ]
     },

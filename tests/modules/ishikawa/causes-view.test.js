@@ -500,7 +500,7 @@ suite('ishikawa causes: Kategorien', () => {
 });
 
 suite('ishikawa causes: Pareto', () => {
-  test('paretoChart: absteigend, Farbe der wirksamen Kategorie (auch Unterursachen), Sammelposten, rechte Achse', async () => {
+  test('paretoChart: absteigend, Farbe der wirksamen Kategorie (auch Unterursachen), Sammelposten, ohne Summenlinie', async () => {
     const h = await mount(tree());
     const cfg = h.vm().paretoChart;
     assertDeepEqual(cfg.items, [
@@ -510,7 +510,8 @@ suite('ishikawa causes: Pareto', () => {
       { name: 'Ofen', value: 2, color: 'var(--ishikawa-cat-machine)' },
     ]);
     assertEqual(cfg.otherBucket, true);
-    assertEqual(cfg.rightYLabel, 'Kumulativ %');
+    assertEqual(cfg.showCumulative, false);
+    assertEqual('rightYLabel' in cfg, false);
     assertEqual(cfg.valueDecimals, 1);
     assertEqual(cfg.yLabel, 'Ø Bewertung');
     assertEqual(cfg.showXTicks, false);

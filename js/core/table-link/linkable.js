@@ -21,6 +21,17 @@
  */
 
 /**
+ * One way to ask for a table: its `params` exactly as the view passes them to
+ * `linkable`, and the `suffix` of that link.
+ * @typedef {{ params: object, suffix?: string }} TableSelection
+ */
+
+/**
+ * What a function of the export `selections` gets.
+ * @typedef {Omit<TableContext, 'params'>} SelectionContext
+ */
+
+/**
  * Mark a descriptor as linkable. Its columns are matched by `key` on every
  * update, so each one needs it.
  * @param {import('../table-export/descriptor.js').TableDescriptor|null} descriptor

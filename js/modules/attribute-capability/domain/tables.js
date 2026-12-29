@@ -38,8 +38,35 @@ export function figuresTable(r, kind, t) {
   };
 }
 
+/** Text key per prior of the Bayes view. @type {Readonly<Record<'uniform'|'jeffreys'|'evenOdds', string>>} */
+export const PRIOR_KEYS = Object.freeze({
+  uniform: 'bayesPriorUniform', jeffreys: 'bayesPriorJeffreys', evenOdds: 'bayesPriorEvenOdds',
+});
+
+/**
+ * The Bayes view under every prior, one row each; null unless shown.
+ * @param {import('./bayes.js').BayesResult|null|undefined} b
+ * @param {(key: string, params?: object) => string} t
+ * @returns {TableDescriptor|null}
+ */
+export function bayesTable(b, t) {
+  if (b?.status !== 'ok') return null;
+  const num = (/** @type {string} */ key, /** @type {string} */ label) => ({ key, label, type: /** @type {const} */ ('numeric') });
+  return {
+    title: t('bayesView'),
+    rowId: ['prior'],
+    columns: [
+      { key: 'prior', label: t('bayesPrior'), type: 'text' }, num('priorA', 'a'), num('priorB', 'b'), num('mean', t('bayesMeanShort')),
+      num('lower', t('bayesLower')), num('upper', t('bayesUpper')), num('limit', t('bayesLimitShort')), num('pMet', t('bayesPMetShort')),
+    ],
+    rows: b.sensitivity.map((r) => [t(PRIOR_KEYS[r.prior]), r.priorA, r.priorB, r.mean, r.lower, r.upper, r.limit, r.pMet]),
+  };
+}
+
 /** The linkable tables. */
 export default {
   /** @param {TableContext} c */
   figures: (c) => figuresTable(/** @type {any} */ (c.d('analysis'))?.result ?? null, c.model.kind, c.t),
+  /** @param {TableContext} c */
+  bayes: (c) => bayesTable(/** @type {any} */ (c.d('bayes')), c.t),
 };

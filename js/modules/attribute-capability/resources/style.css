@@ -55,3 +55,18 @@
 
 /* The labels carry the unit of the user: "m²" must not become "M²". */
 .attr-cap .dmike-kpi-label { text-transform: none; }
+
+/* Bayes view */
+.attr-cap__bayes { margin-bottom: var(--spacing-md); }
+
+.attr-cap__bayes > .dmike-kpi-strip { margin-top: var(--spacing-sm); }
+
+.attr-cap__bayes-chart {
+  height: 280px;
+  min-width: 0;
+  margin: var(--spacing-sm) 0;
+}
+
+.attr-cap__bayes-chosen td { font-weight: var(--font-weight-semibold); }
+
+.attr-cap__bayes > .attr-cap__message { margin-top: var(--spacing-sm); }

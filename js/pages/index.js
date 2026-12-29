@@ -21,8 +21,9 @@ import licensesPage     from './licenses/licenses.js';
  * @param {Map<string, object>} deps.actionVerbs - Verb registry (needed by
  *   the settings page's action-URL list, task 12).
  * @param {function} deps.notify - Toast helper (settings' copy-URL feedback, dashboard).
+ * @param {object} deps.instances - Instances of the project (pinned tables on the dashboard).
  */
-export async function initPages(kernel, { dialog, actionVerbs, notify }) {
+export async function initPages(kernel, { dialog, actionVerbs, notify, instances }) {
   await settingsPage.init({ ...kernel, dialog, actionVerbs, notify });
   await licensesPage.init({ ...kernel, dialog });
   await algorithmLabPage.init(kernel);
@@ -32,7 +33,7 @@ export async function initPages(kernel, { dialog, actionVerbs, notify }) {
   });
   await trainingPage.init({ ...kernel, dialog });
   await cyclePage.init({ ...kernel, dialog });
-  await dashboardPage.init({ ...kernel, dialog, notify });
+  await dashboardPage.init({ ...kernel, dialog, notify, instances });
 
   return new Map([
     ['settings', settingsPage],

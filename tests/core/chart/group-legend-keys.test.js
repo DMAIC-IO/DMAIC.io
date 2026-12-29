@@ -9,6 +9,7 @@ import BarChart from '../../../js/core/chart/types/bar.js';
 import MosaicChart from '../../../js/core/chart/types/mosaic.js';
 import BoxplotChart from '../../../js/core/chart/types/boxplot.js';
 import IndividualValuePlotChart from '../../../js/core/chart/types/individual-value-plot.js';
+import DotPlotChart from '../../../js/core/chart/types/dot-plot.js';
 import ParetoChart from '../../../js/core/chart/types/pareto.js';
 
 /** @param {any} Type @param {object} cfg */
@@ -31,6 +32,7 @@ const TYPES = [
   ['mosaic', MosaicChart, (groups) => ({ ...CATS, groups: groups.map((g) => ({ ...g, values: [1, 2] })) })],
   ['boxplot', BoxplotChart, (groups) => ({ groups: groups.map((g) => ({ ...g, values: [1, 2, 3, 4] })) })],
   ['individual-value-plot', IndividualValuePlotChart, (groups) => ({ groups: groups.map((g) => ({ ...g, values: [1, 2, 3] })) })],
+  ['dot-plot', DotPlotChart, (groups) => ({ groups: groups.map((g) => ({ ...g, values: [1, 2, 3] })) })],
   ['pareto', ParetoChart, (groups) => ({ ...CATS, groups: groups.map((g) => ({ ...g, values: [3, 1] })) })],
 ];
 

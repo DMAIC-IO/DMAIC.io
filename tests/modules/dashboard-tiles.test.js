@@ -16,6 +16,7 @@ import { validateSchema, resolveSettings } from '../../js/pages/dashboard/tile-s
 import { HOST_TILES } from '../../js/pages/dashboard/tiles/index.js';
 import { I18n } from '../../js/core/i18n.js';
 import capabilityTile from '../../js/modules/process-capability/tile/tile.js';
+import { State as CapabilityState } from '../../js/modules/process-capability/domain/model.js';
 import attrSpcTile from '../../js/modules/attribute-control-chart/tile/tile.js';
 import { customRefreshEvents, refreshTargets } from '../../js/pages/dashboard/enumerate-tiles.js';
 import { disposeTile } from '../../js/pages/dashboard/tile-render.js';
@@ -916,7 +917,7 @@ suite('dashboard tiles: zeg-timeline', () => {
 
   test('a stored legend edit beats the showLegend setting (tile-bound manager)', async () => {
     const { createEditBoundChartManager, LABEL_EDIT_KEYS, TILE_EDIT_KEYS } =
-      await import('../../js/core/chart/instance-chart-manager.js');
+      await import('../../js/core/chart/edit-bound-chart-manager.js');
     const host = document.createElement('div'); document.body.appendChild(host);
     const base = fakeChartManager();
     const cm = createEditBoundChartManager(base, {
@@ -1207,6 +1208,11 @@ function recordingChartManager() {
 
 const CAP_VALUES = [9.8, 10.1, 10.0, 9.9, 10.2, 10.05, 9.95, 10.1, 9.85, 10.0];
 const CAP_STATE = { embeddedValues: CAP_VALUES, params: { lsl: '9.5', usl: '10.5', target: '10' } };
+/** Stored in the current form: `evaluation` does not exist in unversioned states. */
+const capState = (values, params) => {
+  const base = new CapabilityState().toJSON();
+  return { ...base, embeddedValues: values, params: { ...base.params, ...params } };
+};
 const CAP_COL = { instanceId: 'w', sheetId: 's', columnId: 'm' };
 
 suite('dashboard tiles: process-capability', () => {
@@ -1229,8 +1235,10 @@ suite('dashboard tiles: process-capability', () => {
   }
   const capVm = (state, overrides = {}, cols = {}) => vmOf(capabilityTile, state, overrides, { stateManager: columnStateManager(cols) });
 
-  test('declares the Cpk prefix and refreshes on resize and worksheet changes', async () => {
-    assertEqual(capabilityTile.titlePrefix, 'Cpk');
+  test('the title names the index of the evaluation; refreshes on resize and worksheet changes', async () => {
+    const prefix = capabilityTile.titlePrefix;
+    for (const state of [null, CAP_STATE, capState(CAP_VALUES, {}), capState(CAP_VALUES, { evaluation: 'boxcox' })]) assertEqual(prefix(state), 'Cpk');
+    for (const evaluation of ['lognormal', 'weibull', 'exponential', 'gamma']) assertEqual(prefix(capState(CAP_VALUES, { evaluation })), 'Ppk');
     assertDeepEqual(capabilityTile.refreshOn, ['state:saved', 'resize', 'worksheet:dataChanged']);
   });
 
@@ -1357,6 +1365,77 @@ suite('dashboard tiles: process-capability', () => {
     host.remove();
   });
 
+  test('Weibull: Ppk alone with the verdict colour and the method, its density, PPM within is —', async () => {
+    const state = capState(CAP_VALUES, { lsl: 9.5, usl: 10.5, target: 10, evaluation: 'weibull' });
+    const vm = capVm(state, { ppmBasis: 'within' });
+    assertEqual(vm.metrics.length, 1);
+    const [m] = vm.metrics;
+    assertEqual(m.label, 'Ppk');
+    assertTrue(/^-?\d+\.\d{2}$/.test(m.value), m.value);
+    const modifier = { pass: 'ok', warn: 'warn', fail: 'bad' }[vm.analysis.result.overall];
+    assertEqual(m.modifier, `dashboard-spc__metric--${modifier}`);
+    assertTrue(m.sub.endsWith('evaluationNames.weibull'), m.sub);
+    assertEqual(vm.stats[0].value, '—');
+    assertEqual(vm.chart.showNormalCurve, false);
+    assertEqual(vm.chart.densityCurves.length, 1);
+  });
+
+  test('Box-Cox: Cpk stays first and names the transformation', async () => {
+    const vm = capVm(capState(CAP_VALUES, { lsl: 9.5, usl: 10.5, target: 10, evaluation: 'boxcox', boxcoxLambda: 0 }));
+    assertDeepEqual(vm.metrics.map((m) => m.label), ['Cpk', 'Ppk']);
+    assertTrue(vm.metrics[0].sub.endsWith('evaluationNames.boxcox'), vm.metrics[0].sub);
+  });
+
+  test('skewed data under normal: the figures stay, the hint carries the warning', async () => {
+    const skewed = Array.from({ length: 60 }, (_, i) => 5 * (-Math.log(1 - (i + 0.5) / 60)) ** (1 / 1.5));
+    const { host } = await renderCap(capState(skewed, { usl: 18 }));
+    assertEqual(host.querySelector('.dashboard-spc__metric-label').textContent, 'Cpk');
+    assertTrue(host.querySelector('.dashboard-capability__hint').textContent.includes('warnNormal'));
+    host.remove();
+  });
+
+  test('a hint does not hide the warning: both are shown, the warning first', () => {
+    const skewed = Array.from({ length: 60 }, (_, i) => 5 * (-Math.log(1 - (i + 0.5) / 60)) ** (1 / 1.5));
+    const { hint } = capVm(capState(skewed, { usl: 18, withinMethod: 'pooled' }));
+    assertTrue(hint.includes('warnNormal') && hint.includes('methodFallbackHint'), hint);
+    assertTrue(hint.indexOf('warnNormal') < hint.indexOf('methodFallbackHint'), hint);
+  });
+
+  test('stability: points beyond the limits are named as a warning, a stable process gets no line', async () => {
+    const outlier = [...CAP_VALUES, ...CAP_VALUES, 14];
+    const vm = capVm(capState(outlier, { lsl: 5, usl: 15 }));
+    assertEqual(vm.stability.modifier, 'dashboard-capability__stability--warn');
+    assertTrue(vm.stability.text.includes('tileStabilitySignals'), vm.stability.text);
+    assertEqual(capVm(capState(CAP_VALUES, { lsl: 9.5, usl: 10.5 })).stability, null);
+    assertEqual(capVm({}).stability, null);
+    const { host } = await renderCap(capState(outlier, { lsl: 5, usl: 15 }));
+    assertEqual(host.querySelector('.dashboard-capability__stability--warn').textContent, vm.stability.text);
+    host.remove();
+    const { host: calm } = await renderCap(capState(CAP_VALUES, { lsl: 9.5, usl: 10.5 }));
+    assertEqual(calm.querySelector('.dashboard-capability__stability'), null);
+    calm.remove();
+  });
+
+  test('stability: the line counts the points of both charts', () => {
+    const seen = [];
+    const spy = { t: (k) => k, getLanguage: () => 'de', tf: () => (k, params) => { if (k === 'tileStabilitySignals') seen.push(params); return k; } };
+    const state = capState([...CAP_VALUES, ...CAP_VALUES, 14], { lsl: 5, usl: 15 });
+    const vm = vmOf(capabilityTile, state, {}, { i18n: spy, stateManager: columnStateManager({}) });
+    assertEqual(vm.stability.text, 'tileStabilitySignals');
+    const { signals, signalsDispersion } = vm.analysis.stability;
+    assertTrue(signals.length > 0 && signalsDispersion.length > 0);
+    assertDeepEqual(seen.at(-1), { count: signals.length + signalsDispersion.length });
+  });
+
+  test('stability: what cannot be tested is said without a warning', () => {
+    const big = Array.from({ length: 60 }, (_, i) => 10 + ((i * 7) % 11) * 0.01);
+    const tooLarge = capVm(capState(big, { lsl: 9, usl: 11, subgroupMode: 'size', subgroupSize: 30 })).stability;
+    assertEqual(tooLarge.modifier, '');
+    assertTrue(tooLarge.text.includes('stabilityTooLarge'), tooLarge.text);
+    const single = capVm(capState(CAP_VALUES, { lsl: 9.5, usl: 10.5, subgroupMode: 'size', subgroupSize: 10 })).stability;
+    assertTrue(single.text.includes('stabilitySingleGroup'), single.text);
+  });
+
   test('showChart off: figures only, no chart', async () => {
     const { host, cm } = await renderCap(CAP_STATE, { showChart: false });
     assertEqual(cm.made.length, 0);
@@ -1432,6 +1511,7 @@ suite('dashboard tiles: process-capability', () => {
     assertEqual(vm.stats[1].value, '10');
     assertEqual(vm.chart.data.length, CAP_VALUES.length);
     assertEqual(vm.chart.binMethod, undefined);
+    assertDeepEqual(vm.chart.densityCurves, []);
     assertDeepEqual(vm.chart.moduleRefLines.map(l => l.label), ['common.sym.lsl', 'common.sym.usl', 'common.sym.target']);
     checkValue(histogramWidget.props.config, 'chart', vm.chart);
   });

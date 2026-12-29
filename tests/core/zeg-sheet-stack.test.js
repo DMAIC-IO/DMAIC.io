@@ -10,6 +10,7 @@ import worksheetMod from '../../js/modules/worksheet/viewmodel/viewmodel.js';
 import { createApiRuntime } from '../../js/core/api/api-runtime.js';
 import { API_REGISTRY } from '../../js/core/api/api-registry.generated.js';
 import { buildSheetState, planZegStack, isZegColumn } from '../../js/core/zeg-sheet/zeg-sheet-model.js';
+import { liveInstances } from '../helpers/live-instances.js';
 
 const WS_ID = 'ws-zeg';
 const LABELS = { date: 'Datum', phases: { define: 'Define', measure: 'Measure', analyze: 'Analyze', control: 'Control' } };
@@ -55,6 +56,7 @@ async function setup(state) {
     registry: { worksheet: API_REGISTRY.worksheet },
     getHelp: async () => null,
     appVersion: 'test',
+    instances: liveInstances(() => ({ model })),
     consent: { ensure: async () => ({ ok: true }) },
     host: {
       isCompleted: () => false,

@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../../../schemas/module-examples.schema.json",
+  "examples": [
+    {
+      "id": "risk-register-pizza-lieferzeit",
+      "type": "project",
+      "title": {
+        "de": "Pizza-Lieferzeit: Risiken der Einführung",
+        "en": "Pizza delivery time: risks of the introduction"
+      },
+      "description": {
+        "de": "Fünf Risiken aus allen drei Kategorien: ein Show-Stopper, ein hohes Akzeptanzrisiko und ein erledigtes Risiko, das nicht mehr zählt.",
+        "en": "Five risks from all three categories: a show-stopper, a high acceptance risk and a closed risk that no longer counts."
+      },
+      "source": "Qprovement Lehrkonfiguration",
+      "license": "public-domain",
+      "file": "projects/risk-register-pizza-lieferzeit.json",
+      "format": "json",
+      "tags": [
+        "improve",
+        "risk-register",
+        "pizza-lehrcase"
+      ]
+    }
+  ]
+}

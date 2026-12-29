@@ -6,23 +6,62 @@
  * die Hypothesenvorschau.
  */
 import { createModule } from '../../../core/template-module.js';
+import { setFields } from '../../../core/model.js';
+import { asyncTask } from '../../../core/async-task.js';
+import { userError } from '../../../core/user-error.js';
+import { createInlineRunner } from '../../../engines/resampling-runner.js';
 import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
-import { State } from '../domain/model.js';
-import { resultTable } from '../domain/tables.js';
+import { State, permutationInput } from '../domain/model.js';
+import { permutationJob, permutationHash, summarizePermutation } from '../domain/permutation.js';
+import { resultTable, bayesTable } from '../domain/tables.js';
 import {
-  presentResult, insufficientText, residualCharts, previewHypotheses,
+  presentResult, insufficientText, residualCharts, previewHypotheses, spreadChart,
 } from './present.js';
+import { presentPermutation } from './present-permutation.js';
+import { presentBayes, bayesChart } from './present-bayes.js';
 import { presentEquivalence, equivalenceChart } from './present-equivalence.js';
 
-export default createModule({
+const mod = createModule({
   descriptor,
   Model: State,
   history: true,
+  asyncTasks: {
+    permute: asyncTask({
+      blocked() {
+        if (!this.showPermutation) return this.t('permutationMeansOnly');
+        if (!this.model.permutationCheck) return this.t('permutationOff');
+        return this.display ? null : this.errorText || this.t('placeholderText');
+      },
+      async run(_args, { signal, progress }) {
+        // The state before the first await: the run keeps the settings it started with.
+        const input = this.permutationInputs;
+        const job = permutationJob(input);
+        const hash = permutationHash(input);
+        let result;
+        try {
+          result = await mod.runnerFactory().run(job, {
+            signal, onProgress: (done, total) => progress(total ? done / total : 0),
+          });
+        } catch (err) {
+          if (err?.name === 'AbortError') throw err;
+          throw userError(this.t(err?.code === 'degenerate-statistic' ? 'permutationDegenerate' : 'permutationFailed'), { cause: err });
+        }
+        signal.throwIfAborted();
+        const summary = summarizePermutation(job, result, hash);
+        setFields(this.model, { permutationResult: summary });
+        return summary;
+      },
+    }),
+  },
   /** @type {import('../../../core/template-module.js').ViewFn<import('../domain/model.types.js').StateModel, {}>} */
   view(ctx) {
     /** Anzeigemodell je Ergebnisobjekt, einmal gebaut. */
     const shown = new WeakMap();
+    /** Config of the comparison intervals per result object, built once. */
+    const spreads = new WeakMap();
+    /** Config of the posterior curve per Bayes result, built once. */
+    const curves = new WeakMap();
     /** Equivalence display and plot config per result object, built once. */
     const shownEquiv = new WeakMap();
     /**
@@ -39,6 +78,46 @@ export default createModule({
     /** @param {any} r @returns {boolean} the result is an equivalence analysis */
     const isEquiv = (r) => r != null && r.status === 'ok' && r.kind === 'equivalence';
     return {
+      /** Settings and samples of the permutation check. */
+      get permutationInputs() { return permutationInput(this.model, ctx.source); },
+      /** The Bayes view is offered: one, two or paired means. */
+      get showBayes() { return this.model.category === 'mean' && this.model.testType !== 'k'; },
+      /** The settings of the Bayes view. */
+      get showBayesSettings() { return this.showBayes && this.model.bayesView; },
+      /**
+       * The Bayes view as texts; null while there is nothing to show.
+       * @returns {import('./present-bayes.js').BayesDisplay|null}
+       */
+      get bayesDisplay() { return presentBayes(this.bayes, this.model, this.t, ctx.context.language); },
+      /** Config of the posterior curve per result object, built once. */
+      get bayesChartConfig() {
+        const b = this.bayes;
+        if (b?.status !== 'ok') return null;
+        const hit = curves.get(b);
+        if (hit && hit.t === this.t) return hit.value;
+        const value = bayesChart(b, this.model, this.t);
+        curves.set(b, { t: this.t, value });
+        return value;
+      },
+      /**
+       * Export descriptor of the results per prior, raw values; null unless shown.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      bayesTableExport() {
+        return linkable(bayesTable(this.bayes, this.t), { table: 'bayes', params: {} });
+      },
+      /** The permutation check is offered (means only). */
+      get showPermutation() { return this.model.category === 'mean'; },
+      /** The settings and the run button of the permutation check. */
+      get showPermutationRun() { return this.showPermutation && this.model.permutationCheck; },
+      /**
+       * The permutation check as texts; null without a result.
+       * @returns {import('./present-permutation.js').PermutationDisplay|null}
+       */
+      get permutationDisplay() {
+        const main = this.display?.route.name;
+        return main ? presentPermutation(this.permutation, this.model, main, this.t, ctx.context.language) : null;
+      },
       /** Anzeigemodell (Texte, Klassen, Tooltips) oder null; null auch beim Äquivalenztest (siehe equivDisplay). */
       get display() {
         const r = this.result;
@@ -90,6 +169,16 @@ export default createModule({
       get equivChartConfig() {
         const r = this.result;
         return isEquiv(r) ? equivOf(r, this.t, this.model).chart : null;
+      },
+      /** Config of the comparison intervals for σ (k variances, not normal); null without them. */
+      get spreadChartConfig() {
+        const r = this.result;
+        if (!r || r.status !== 'ok') return null;
+        const hit = spreads.get(r);
+        if (hit && hit.t === this.t) return hit.value;
+        const value = spreadChart(r, this.t);
+        spreads.set(r, { t: this.t, value });
+        return value;
       },
       /**
        * Export descriptor of the equivalence test, raw values; null unless shown.
@@ -202,3 +291,8 @@ export default createModule({
     };
   },
 });
+
+/** Replaceable (tests, a later worker runner). */
+mod.runnerFactory = () => createInlineRunner();
+
+export default mod;

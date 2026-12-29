@@ -9,6 +9,17 @@
   "sectionStats": "Statistik & Diagnostik",
   "sectionMatrix": "Korrelationsmatrix",
   "sectionScatterMatrix": "Streudiagramme",
+  "sectionLag": "Kreuzkorrelation (Zeitversatz)",
+  "lagAnalysis": "Zeitversatz prüfen",
+  "maxLag": "Größter Versatz (Zeilen)",
+  "lagAxis": "Versatz (Zeilen)",
+  "lagValues": "Korrelation je Versatz",
+  "lagStems": "Stäbe",
+  "lagLimitUpper": "Obere Grenze",
+  "lagLimitLower": "Untere Grenze",
+  "lagShift": "Am stärksten bei Versatz {lag}: r = {r}. „{first}“ läuft „{second}“ um {rows} Zeile(n) voraus. Zum Ausgleichen „{first}“ im Modul Datentransformation mit „Verschieben“ um {rows} nach unten verschieben.",
+  "lagNone": "Am stärksten ohne Versatz: r = {r}. Es ist nichts zu verschieben.",
+  "lagNothing": "Kein Versatz liegt außerhalb der Grenzen; ein Zusammenhang mit Zeitversatz ist nicht erkennbar.",
   "collapseAll": "Alle minimieren",
   "expandAll": "Alle aufklappen",
   "selectColumns": "Spalten auswählen",
@@ -76,5 +87,8 @@
   "errColumnMissing": "Eine gewählte Spalte ist nicht mehr vorhanden. Spalten neu wählen.",
   "invariants": {
     "uniqueColumnRefs": "Jede Spalte darf nur einmal gewählt sein."
-  }
+  },
+  "includeTotals": "Summenzeile mitrechnen",
+  "totalsIncluded": "Die Summenzeile der verknüpften Tabelle zählt hier wie ein Messwert mit. Ohne sie ändern sich die Ergebnisse.",
+  "totalsLeftOut": "Die Summenzeile der verknüpften Tabelle ist nicht mitgerechnet."
 }

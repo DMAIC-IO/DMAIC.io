@@ -53,7 +53,7 @@ const tasks = {
   }),
 };
 
-async function mount(extra = {}) {
+async function mount(extra = {}, context = {}) {
   ensureTemplate();
   const notified = [];
   const mod = createModule({
@@ -65,7 +65,7 @@ async function mount(extra = {}) {
   });
   const container = document.createElement('div');
   document.body.append(container);
-  await mod.init(container, fakeContext(notified));
+  await mod.init(container, { ...fakeContext(notified), ...context });
   await flush();
   return { mod, container, notified, vm: () => Alpine.$data(container.querySelector('[x-data]')) };
 }
@@ -166,6 +166,19 @@ suite('createModule mit asyncTasks', () => {
     assertEqual(signals[1].aborted, false);
     await mod.destroy(); container.remove();
     assertEqual(signals[1].aborted, true, 'destroy bricht den laufenden Lauf ab');
+  });
+
+  test('a stack that unmounts its own caller: the run reports its result, not a cancellation', async () => {
+    let mounted;
+    const interact = async () => { await mounted.mod.destroy(); await flush(); return { ok: true }; };
+    const create = asyncTask({ async run() {
+      const res = await this._ui.services.instances.interact([]);
+      return { created: res.ok };
+    } });
+    mounted = await mount({ asyncTasks: { ...tasks, create } }, { instances: Object.freeze({ interact }) });
+    const out = await mounted.vm()._asyncTaskHost.start('create');
+    assertDeepEqual(out, { status: 'done', value: { created: true } });
+    mounted.container.remove();
   });
 
   test('ein Task-Wert lässt sich am Viewmodel nicht schreiben', async () => {

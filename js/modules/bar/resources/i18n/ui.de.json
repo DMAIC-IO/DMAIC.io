@@ -19,5 +19,7 @@
   "statCount": "Häufigkeit",
   "statMean": "Mittelwert",
   "statSum": "Summe",
-  "statTotal": "Gesamt"
+  "statTotal": "Gesamt",
+  "showTotals": "Summenzeile mitzeichnen",
+  "totalsLeftOut": "Die Summenzeile der verknüpften Tabelle ist nicht mitgezeichnet."
 }

@@ -7,10 +7,9 @@
  * Inhalt sind auch die Editor-Einstellungen des Diagramms. Die Segmente liefert
  * die Ableitung `stats` aus Model und Arbeitsblatt.
  */
-import { defineModel, text, columnRef, datasets } from '../../../core/model.js';
-import { sourceColumns } from '../../../core/source-columns.js';
+import { defineModel, text, boolean, columnRef, datasets } from '../../../core/model.js';
 import pieChart from '../../../widgets/pie-chart/schema.js';
-import { buildSlices, sliceStats } from './slices.js';
+import { slicesOf, totalRowCount, sliceStats } from './slices.js';
 import { from0, rowIdsOptional } from './migrations.js';
 
 /**
@@ -36,6 +35,8 @@ export const State = defineModel({
       value: columnRef({ minCount: 1, required: true }),
       label: columnRef({ minCount: 1, group: true }),
     }),
+    // Total rows of a linked table are left out unless this is set.
+    showTotals: boolean({ default: false }),
     chart: pieChart.edits(),
   },
   view: {
@@ -50,10 +51,19 @@ export const State = defineModel({
      * @returns {PieStats|null}
      */
     stats(src) {
-      const slices = buildSlices(this.datasets[0], sourceColumns(src));
+      const slices = slicesOf(this, src);
       if (slices.length === 0) return null;
       return sliceStats(slices);
     },
+    /**
+     * How many total rows of a linked table the chosen columns hold; the chart
+     * leaves them out unless `showTotals` is set.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
+     * @this {import('./model.types.js').StateModel}
+     * @returns {number}
+     */
+    totalRows(src) { return totalRowCount(this, src); },
     /**
      * Die Slots einer Zeile der Datensätze.
      * @returns {string[]}

@@ -5,6 +5,8 @@ export default {
   icon: 'module.triz-function-analysis',
   phase: 'improve',
   cycles: {
+    dmaic: { phase: 'improve' },
+    dmadv: { phase: 'design' },
     eightd: { phase: 'corrective' },
   },
   load: () => import('./viewmodel/viewmodel.js'),

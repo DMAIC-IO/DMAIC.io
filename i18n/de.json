@@ -1237,6 +1237,21 @@
       "edit": "Daten bearbeiten",
       "lockConflict": "Das Blatt „Zielerreichungsgrad“ ist nicht aktuell: Eine gesperrte Spalte hat einen Eintrag an einem Tag, der im Verlauf nicht mehr vorkommt."
     },
+    "pinned": {
+      "deleted": "Die Quelle dieser Kachel wurde gelöscht.",
+      "noResult": "Noch kein Ergebnis.",
+      "state": "Stand vom {date}",
+      "stateDeleted": "Der Stand vom {date} wurde gelöscht. Hier stehen nur die Werte von jetzt.",
+      "notInState": "Im Stand vom {date} gibt es diesen Wert nicht.",
+      "unchanged": "unverändert",
+      "row": "Die Zeile ‚{name}‘ gibt es in der Tabelle nicht mehr. Entferne die Kachel und hefte den Wert neu an.",
+      "ambiguous": "Die Zeile ‚{name}‘ kommt in der Tabelle mehrfach vor. Entferne die Kachel und hefte den Wert neu an.",
+      "onlyRow": "Die Tabelle hat jetzt mehrere Zeilen. Entferne die Kachel und hefte den Wert neu an.",
+      "column": "Die Spalte ‚{name}‘ gibt es in der Tabelle nicht mehr. Entferne die Kachel und hefte den Wert neu an.",
+      "more": "… {n} weitere Zeilen",
+      "moreOne": "… 1 weitere Zeile",
+      "maxRows": { "label": "Zeilen höchstens", "help": "So viele Zeilen der Tabelle zeigt die Kachel. Darunter steht, wie viele noch folgen." }
+    },
     "fmeaEmpty": "Keine Risiken erfasst.",
     "fmeaRisks": "Risiken",
     "fmeaMaxRPN": "Max. RPN",
@@ -1327,6 +1342,11 @@
     "loading": "Wird geladen…",
     "noSource": "Kein Quellcode verfügbar.",
     "noFixtures": "Keine Testdaten verfügbar.",
+    "errors": {
+      "load": "Der Algorithmus ließ sich nicht laden.",
+      "run": "Die Berechnung ist mit diesen Eingaben nicht möglich.",
+      "input": "Die Eingaben ließen sich nicht lesen."
+    },
     "overview": {
       "title": "Algorithm Lab — Übersicht",
       "totalAlgorithms": "Algorithmen"
@@ -1337,6 +1357,108 @@
       "experimental": "Experimentell",
       "draft": "Entwurf",
       "deprecated": "Veraltet"
+    },
+    "selfTest": {
+      "open": "Selbsttest",
+      "title": "Selbsttest der Berechnungen",
+      "about": "Der Selbsttest rechnet alle Prüffälle des Algorithm Lab in diesem Browser durch und vergleicht jedes Ergebnis mit dem hinterlegten Sollwert. Er nutzt dieselben Rechenfunktionen wie die Werkzeuge der App.",
+      "limits": "Der Selbsttest belegt nicht, dass ein Verfahren für einen bestimmten Zweck geeignet ist, dass Daten richtig eingegeben oder Ergebnisse richtig gedeutet wurden, und er sagt nichts über Berechnungen, die nicht aufgeführt sind.",
+      "privacy": "Der Test läuft auch ohne Netz. Projektdaten werden nicht gelesen, und nichts wird übertragen.",
+      "start": "Selbsttest starten",
+      "again": "Erneut ausführen",
+      "cancel": "Abbrechen",
+      "save": "Protokoll speichern",
+      "saveHint": "HTML-Datei; zum Drucken im Browser öffnen.",
+      "saved": "Das Protokoll wurde gespeichert.",
+      "fileName": "dmike-selbsttest",
+      "progressLabel": "Fortschritt des Selbsttests",
+      "progress": "{done} von {total} Prüffällen",
+      "broken": "Der Selbsttest ließ sich nicht ausführen.",
+      "finished": "Gerechnet am {when}",
+      "cancelled": "Der Lauf wurde abgebrochen. Was fehlt, steht unter „nicht gelaufen“.",
+      "caseLine": "Prüffälle mit unabhängigem Sollwert: {reference} von {referenceTotal} bestanden. Übrige Prüffälle, ohne Nachweis einer unabhängigen Quelle: {other} von {otherTotal} bestanden.",
+      "outsideLine": "{n} weitere Verfahren der App prüft der Selbsttest nicht. Das Protokoll nennt sie.",
+      "total": "Gesamt",
+      "ofTotal": "{n} von {total}",
+      "casesReference": "Mit unabhängigem Sollwert",
+      "casesOther": "Übrige, ohne Nachweis einer unabhängigen Quelle",
+      "result": {
+        "passed": "Bestanden",
+        "failed": "Nicht bestanden",
+        "noReference": "Ohne unabhängige Referenz",
+        "notRun": "Nicht gelaufen"
+      },
+      "resultLong": {
+        "passed": "Bestanden: alle Prüffälle stimmen überein, mindestens einer hat einen unabhängigen Sollwert",
+        "failed": "Nicht bestanden: mindestens ein Prüffall weicht ab",
+        "noReference": "Ohne unabhängige Referenz: alle Prüffälle stimmen überein, aber für keinen Sollwert ist eine unabhängige Quelle nachgewiesen",
+        "notRun": "Nicht oder nicht vollständig gelaufen"
+      },
+      "kind": {
+        "nist": "NIST",
+        "r": "R",
+        "scipy": "SciPy / statsmodels",
+        "minitab": "Minitab",
+        "textbook": "Fachliteratur"
+      },
+      "noReference": {
+        "none": "Für dieses Verfahren gibt es noch keinen Prüffall mit unabhängigem Sollwert.",
+        "cp": "Der unabhängige Sollwert für Cpk steht beim Verfahren Cp, das dieselbe Rechenfunktion nutzt.",
+        "development": "Der Vergleich mit einer unabhängigen Quelle läuft nur bei der Entwicklung, nicht in diesem Selbsttest."
+      },
+      "notRunReason": {
+        "load": "Das Verfahren ließ sich nicht laden.",
+        "noCases": "Es sind keine Prüffälle verfügbar.",
+        "cancelled": "Der Lauf wurde vorher abgebrochen."
+      },
+      "toleranceRelative": "rel. {value}",
+      "toleranceAbsolute": "abs. {value}",
+      "toleranceExact": "exakt gleich",
+      "col": {
+        "procedure": "Verfahren",
+        "procedures": "Verfahren",
+        "count": "Anzahl",
+        "cases": "Prüffälle",
+        "result": "Ergebnis",
+        "referencePassed": "Unabhängige Sollwerte bestanden",
+        "otherPassed": "Übrige bestanden",
+        "failed": "Nicht bestanden",
+        "casesNotRun": "Prüffälle nicht gelaufen",
+        "sources": "Quellen",
+        "source": "Quelle des Sollwerts",
+        "compared": "Abgeglichen am",
+        "tolerance": "Toleranz",
+        "case": "Prüffall",
+        "deviation": "Abweichung",
+        "reason": "Grund"
+      },
+      "record": {
+        "title": "Protokoll des Selbsttests",
+        "version": "App-Version",
+        "developmentBuild": "{version} (Entwicklungsstand, kein Release)",
+        "date": "Datum",
+        "browser": "Browser",
+        "system": "Betriebssystem",
+        "userAgent": "Kennung des Browsers",
+        "unknown": "nicht erkannt",
+        "scope": "Umfang",
+        "complete": "Vollständiger Lauf",
+        "cancelled": "Abgebrochen, unvollständig",
+        "meaningTitle": "Was dieses Protokoll aussagt",
+        "summaryTitle": "Zusammenfassung",
+        "deviationsTitle": "Abweichungen",
+        "deviationsText": "Links vom Zeichen ≠ steht der berechnete Wert, rechts der Sollwert.",
+        "notRunTitle": "Nicht gelaufene Prüfungen",
+        "noReferenceTitle": "Verfahren ohne unabhängigen Sollwert",
+        "noReferenceText": "Diese Verfahren zählen nicht als bestanden, auch wenn alle ihre Prüffälle übereinstimmen: Für keinen ihrer Sollwerte ist hier eine unabhängige Quelle nachgewiesen.",
+        "proceduresTitle": "Ergebnisse je Verfahren",
+        "referencesTitle": "Prüffälle mit unabhängigem Sollwert",
+        "referencesText": "Nennt die Quelle einzelne Größen, stammen nur diese von dort. Für weitere verglichene Größen desselben Prüffalls ist keine unabhängige Quelle nachgewiesen. Die Quellenangaben sind englisch.",
+        "outsideTitle": "Verfahren, die der Selbsttest nicht prüft",
+        "outsideText": "Diese Verfahren der App haben keinen Eintrag im Algorithm Lab. Ihre Prüfungen laufen nur bei der Entwicklung.",
+        "methodTitle": "Wie verglichen wurde",
+        "methodText": "Ein Wert stimmt überein, wenn die Abweichung vom Sollwert höchstens so groß ist wie die relative oder die absolute Toleranz. Ein Prüffall ist bestanden, wenn alle verglichenen Werte übereinstimmen oder, bei Prüffällen mit unzulässigen Eingaben, die erwartete Fehlermeldung erscheint. Toleranzen stehen in Exponentialschreibweise: 1e-10 bedeutet 0,0000000001."
+      }
     },
     "docs": {
       "formulas": "Formeln",
@@ -1356,7 +1478,12 @@
       "runAll": "Alle Tests ausführen",
       "passed": "bestanden",
       "details": "Details",
-      "duration": "Dauer"
+      "duration": "Dauer",
+      "allMatch": "Alle Werte stimmen überein.",
+      "errorExpected": "Der erwartete Fehler trat auf.",
+      "errorOther": "Es trat ein anderer Fehler auf als erwartet.",
+      "errorMissing": "Der erwartete Fehler blieb aus.",
+      "errorUnexpected": "Die Berechnung brach mit einem Fehler ab."
     },
     "noHistory": "Keine Historie verfügbar.",
     "tryIt": {
@@ -1373,7 +1500,22 @@
       "match": "Treffer",
       "csvData": "CSV / Daten einfügen",
       "csvPlaceholder": "Numerische Werte einfügen (eine pro Zeile oder kommagetrennt)\noder .csv-Datei hierher ziehen",
-      "isRequired": "ist erforderlich",
+      "noResult": "Kein Ergebnis",
+      "badge": {
+        "expected": "Erwartet",
+        "unexpected": "Unerwartet",
+        "failed": "Fehlgeschlagen"
+      },
+      "errors": {
+        "required": "{field} ist erforderlich",
+        "json": "{field}: Das ist kein gültiges JSON.",
+        "number": "{field}: „{value}“ ist keine Zahl.",
+        "fixtureMissing": "Bitte einen Testfall auswählen.",
+        "fixtureUnknown": "Diesen Testfall gibt es nicht mehr.",
+        "csvEmpty": "Bitte CSV-Daten einfügen.",
+        "csvNoNumbers": "Die CSV-Daten enthalten keine Zahlen.",
+        "missed": "Erwartet war ein Fehler ({type}), es kam aber ein Ergebnis."
+      },
       "mode": {
         "manual": "Manuell",
         "fixture": "Testdaten",
@@ -1391,7 +1533,9 @@
   "common": {
     "coreTasks": {
       "tableToWorksheet": { "label": "Tabelle ins Arbeitsblatt" },
-      "linkTable": { "label": "Tabelle verknüpfen" }
+      "linkTable": { "label": "Tabelle verknüpfen" },
+      "pinTable": { "label": "Tabelle anheften" },
+      "snapshotTable": { "label": "Tabellenstand auswerten" }
     },
     "tableExport": {
       "button": "Tabellenfunktionen",
@@ -1402,6 +1546,102 @@
       "toWorksheet": "Ins Arbeitsblatt …",
       "toLinked": "Verknüpft ins Arbeitsblatt …",
       "toLinkedHelp": "Das Arbeitsblatt übernimmt neue Werte automatisch. Filter und Auswahl gelten so, wie sie jetzt eingestellt sind. Daneben eingetippte Werte gehören zu ihrer Zeilennummer und wandern nicht mit.",
+      "chart": {
+        "item": "Diagramm aus Tabelle …",
+        "help": "Verknüpft die Tabelle in ein Arbeitsblatt und legt gleich ein Diagramm darauf an. Ändert sich das Ergebnis, ändert sich auch das Diagramm.",
+        "title": "Diagramm aus Tabelle",
+        "confirm": "Anlegen",
+        "gone": "Eine der gewählten Spalten hat keine Werte mehr.",
+        "done": "{chart} angelegt. Die Tabelle ‚{table}‘ steht verknüpft im Arbeitsblatt ‚{worksheet}‘, Blatt ‚{sheet}‘.",
+        "type": { "label": "Diagramm", "help": "Säulendiagramm und Pareto-Diagramm zeigen je Zeile der Tabelle eine Säule, das XY-Diagramm je Zeile einen Punkt. Alles Weitere lässt sich danach im Diagramm einstellen." },
+        "x": { "label": "Beschriftung (X)", "help": "Die Spalte für die X-Achse. Beim XY-Diagramm muss sie Zahlen enthalten." },
+        "y": { "label": "Werte (Y)", "help": "Die Spalte mit den Zahlen, die das Diagramm zeigt." }
+      },
+      "pin": {
+        "item": "Aufs Dashboard …",
+        "help": "Zeigt diese Tabelle oder einen einzelnen Wert daraus als Kachel auf dem Dashboard. Die Kachel rechnet bei jedem Öffnen neu und ist immer aktuell. Filter und Auswahl gelten so, wie sie jetzt eingestellt sind.",
+        "title": "Aufs Dashboard",
+        "confirm": "Anheften",
+        "done": "‚{name}‘ steht jetzt auf dem Dashboard.",
+        "exists": "‚{name}‘ steht schon auf dem Dashboard.",
+        "gone": "Den gewählten Wert gibt es in der Tabelle nicht mehr.",
+        "notInState": "Im gewählten Stand gibt es diesen Wert nicht. Wähle einen anderen Stand oder hefte den Wert ohne Vergleich an.",
+        "otherLanguage": "Der Stand wurde in der anderen Sprache gemerkt, und die Zeile lässt sich dort nicht sicher wiederfinden. Stelle die Oberfläche auf diese Sprache um und hefte den Wert dann an.",
+        "compareNone": "Nicht vergleichen",
+        "compare": { "label": "Vergleichen mit", "help": "Zeigt auf der Kachel auch, was seit einem gemerkten Stand anders ist: den früheren Wert und die Differenz. Wird der Stand gelöscht, zeigt die Kachel nur noch die Werte von jetzt und sagt das. Für einen anderen Stand heftest du die Tabelle noch einmal an." },
+        "whole": { "label": "Ganze Tabelle", "help": "Zeigt die Tabelle mit allen Spalten. Wie viele Zeilen zu sehen sind, stellst du an der Kachel ein." },
+        "value": { "label": "Einzelner Wert", "help": "Zeigt eine Zahl aus der Tabelle groß auf einer Kachel, zum Beispiel den Cpk." },
+        "row": { "label": "Zeile", "help": "Die Kachel findet die Zeile an ihrem Namen wieder. Zeilen mit gleichem Namen stehen deshalb nicht zur Wahl. Wird die Zeile später umbenannt, sagt die Kachel das, statt einen anderen Wert zu zeigen." },
+        "column": { "label": "Spalte", "help": "Die Spalte, aus der die Zahl kommt. Zur Wahl stehen nur Spalten mit Zahlen." }
+      },
+      "snapshot": {
+        "help": "Merkt sich die Tabelle, wie sie jetzt ist, zum Beispiel vor einer Verbesserung. Später zeigt ‚Vergleichen‘ in diesem Menü je Zelle, was sich geändert hat. Je Tabelle kannst du mehrere Stände merken. Filter und Auswahl gelten so, wie sie jetzt eingestellt sind.",
+        "remember": "Stand merken …",
+        "compare": "Mit Stand vom {date} vergleichen …",
+        "title": "{name}: Vergleich",
+        "done": "Stand von ‚{name}‘ gemerkt. Vergleichen geht über dasselbe Menü.",
+        "deleted": "Stand von ‚{name}‘ gelöscht.",
+        "tooLarge": "Der Stand wurde nicht gemerkt: Die gemerkten Stände dieses Projekts brauchen zusammen zu viel Platz. Lösche einen anderen Stand und versuche es noch einmal.",
+        "noResult": "Die Tabelle hat gerade kein Ergebnis.",
+        "delete": "Stand löschen",
+        "summary": "Stand vom {date}: {changes}.",
+        "none": "nichts hat sich geändert",
+        "noneFound": "bei den verglichenen Zeilen hat sich nichts geändert",
+        "otherRows": "Der Stand vom {date} lässt sich nicht vergleichen: Die Tabelle benennt ihre Zeilen inzwischen anders. Zurück geht es mit den früheren Einstellungen.",
+        "ambiguous": "Nicht verglichen, weil mehrere Zeilen denselben Namen haben: {names}.",
+        "unnamed": "Zeilen ohne Namen werden nicht verglichen.",
+        "language": {
+          "de": "Der Stand wurde auf Deutsch gemerkt, darum steht die Tabelle hier auf Deutsch.",
+          "en": "Der Stand wurde auf Englisch gemerkt, darum steht die Tabelle hier auf Englisch."
+        },
+        "before": "vorher {value}",
+        "beforeDiff": "vorher {value} ({diff})",
+        "state": {
+          "added": "neu",
+          "removed": "weggefallen",
+          "changed": "geändert"
+        },
+        "export": { "before": "{name} (vorher)", "diff": "{name} (Differenz)", "change": "Änderung" },
+        "counts": {
+          "values": {
+            "one": "1 Wert geändert",
+            "many": "{n} Werte geändert"
+          },
+          "rowsAdded": {
+            "one": "1 Zeile neu",
+            "many": "{n} Zeilen neu"
+          },
+          "rowsRemoved": {
+            "one": "1 Zeile weggefallen",
+            "many": "{n} Zeilen weggefallen"
+          },
+          "columnsAdded": {
+            "one": "1 Spalte neu",
+            "many": "{n} Spalten neu"
+          },
+          "columnsRemoved": {
+            "one": "1 Spalte weggefallen",
+            "many": "{n} Spalten weggefallen"
+          }
+        },
+        "rememberTitle": "{name}: Stand merken",
+        "rememberConfirm": "Merken",
+        "compareMany": "Mit früherem Stand vergleichen …",
+        "compareHelp": "Zeigt die Tabelle von jetzt und darunter je Zelle den früheren Wert mit der Differenz. Gibt es mehrere Stände, wählst du im Fenster aus, mit welchem du vergleichst. Dort lassen sich Stände auch umbenennen und löschen.",
+        "renamed": "Name des Standes geändert.",
+        "missing": "Diesen Stand gibt es nicht mehr.",
+        "rename": "Name ändern …",
+        "renameTitle": "Name des Standes",
+        "renameConfirm": "Übernehmen",
+        "name": {
+          "label": "Name oder Kommentar",
+          "help": "Hilft dir, den Stand später wiederzufinden, zum Beispiel ‚vor der Schulung‘. Du kannst das Feld leer lassen: Datum und Uhrzeit stehen immer dabei. Der Name wird mit dem Projekt gespeichert und exportiert."
+        },
+        "choice": {
+          "label": "Vergleichen mit Stand",
+          "help": "Die gemerkten Stände dieser Tabelle, der neueste zuerst."
+        }
+      },
       "xlsx": "Excel (.xlsx)",
       "csv": "CSV",
       "json": "JSON",
@@ -1417,6 +1657,7 @@
       "statsMetric": "Kennzahl",
       "ciLow": "KI unten",
       "ciHigh": "KI oben",
+      "note": "Hinweis",
       "target": {
         "title": "Ins Arbeitsblatt",
         "new": { "label": "Neues Arbeitsblatt", "help": "Legt ein neues Arbeitsblatt an, das die Tabelle als einziges Blatt enthält." },
@@ -1459,6 +1700,16 @@
     "moduleFailed": "Das Modul konnte nicht geladen werden.",
     "ruleLabel": "Regel {n}",
     "pointLabel": "#{n}",
+    "signalNotes": {
+      "title": "Signale ({count})",
+      "none": "Keine Signale — Prozess ist stabil.",
+      "dialogTitle": "Annotation für Punkt #{idx}",
+      "comment": "Kommentar / Ursache",
+      "placeholder": "z. B. „Charge gesperrt“",
+      "date": "Datum",
+      "user": "Bearbeiter",
+      "add": "+ Annotation"
+    },
     "nelson": {
       "1": { "short": "1 Punkt > 3σ", "desc": "Ein Punkt außerhalb der 3σ-Grenzen" },
       "2": { "short": "9 gleiche Seite", "desc": "9 aufeinanderfolgende Punkte auf derselben Seite der Mittellinie" },
@@ -1502,8 +1753,11 @@
       "series": "Datenreihe",
       "n": "N",
       "mean": "Mittelwert",
+      "seMean": "SE Mittelwert",
       "stddev": "StdAbw",
+      "q1": "Q1",
       "median": "Median",
+      "q3": "Q3",
       "variance": "Varianz",
       "range": "Spannweite",
       "min": "Min",
@@ -1560,6 +1814,9 @@
       "other": "Sonstige",
       "cumulative": "Kumulativ %"
     },
+    "dotPlot": {
+      "perDot": "Jeder Punkt steht für bis zu {k} Werte"
+    },
     "editor": {
       "help": {
         "plotSize": "Breite und Höhe des Diagramms in Pixeln, je 100 bis 4000. Ein leeres Feld heißt automatisch: das Diagramm füllt den verfügbaren Platz.",
@@ -1583,7 +1840,7 @@
         "decimals": "Feste Anzahl Nachkommastellen der Skalenzahlen, 0 bis 10. Leer heißt automatisch.",
         "exponent": "Teilt die Skalenzahlen durch 10ⁿ und schreibt ×10ⁿ an die Achse, n von −15 bis 15. Mit −4 wird aus 0,00012 etwa 1,2. Leer heißt ohne Faktor.",
         "tickLabels": "Schrift der Skalenzahlen beider Achsen. Ein Klick wählt Farbe und Schriftgröße; „Automatisch“ stellt beides zurück.",
-        "showLegend": "Zeigt die Legende, die Farben und Linien den Datenreihen zuordnet. Darunter lassen sich ihre Einträge per Ziehen ordnen und mit dem Auge ausblenden.",
+        "showLegend": "Zeigt die Legende, die Farben und Linien den Datenreihen zuordnet. Darunter lassen sich ihre Einträge ordnen und mit dem Auge ausblenden: den Griff ziehen oder auf ihm Leertaste, Pfeiltasten und Enter drücken.",
         "legendFontSize": "Schriftgröße der Legende in Pixeln.",
         "refLineDirection": "Senkrechte Linie bei einem X-Wert oder waagerechte Linie bei einem Y-Wert.",
         "refLineValue": "Wert auf der gewählten Achse, an dem die Referenzlinie liegt.",
@@ -1602,6 +1859,7 @@
       "showTitle": "Überschrift anzeigen",
       "legend": "Legende",
       "showLegend": "Legende anzeigen",
+      "legendReorder": "Reihenfolge ändern",
       "legendEntryVisible": "In der Legende anzeigen",
       "refAreaDefault": "Bereich",
       "moveUp": "Nach oben",
@@ -1757,9 +2015,20 @@
         "groupColors": "Gruppenfarben",
         "outlierMarker": "Ausreißer-Marker"
       },
+      "dotPlot": {
+        "help": {
+          "binWidth": "Breite der Klasse, deren Werte einen Stapel bilden, größer als 0. Die Stapel stehen auf Vielfachen der Breite. Leer heißt automatisch: Die Punkte stehen auf dem genauen Wert oder, bei dicht liegenden Werten, in schmalen Klassen. Ergäbe die Breite mehr als 500 Stapel, gilt die automatische Einteilung. Auf der logarithmischen Achse gilt sie immer."
+        },
+        "appearance": "Darstellung",
+        "binWidth": "Klassenbreite",
+        "binWidthInvalid": "Größer als 0",
+        "binWidthLinearOnly": "Gilt nur auf der linearen Achse",
+        "binWidthTooSmall": "Klassenbreite zu klein – Stapel automatisch"
+      },
       "individualValuePlot": {
         "help": {
           "showMean": "Markiert den Mittelwert jeder Gruppe mit einer Raute.",
+          "showMeanCI": "Zeichnet je Gruppe das Konfidenzintervall des Mittelwerts als senkrechten Balken, mit dem Konfidenzniveau aus den Optionen des Moduls. Gruppen mit nur einem Wert haben keins.",
           "showMedian": "Markiert den Median jeder Gruppe mit einem Strich.",
           "connectMeans": "Verbindet die Mittelwerte benachbarter Gruppen mit einer Linie.",
           "showOverallMean": "Zeichnet eine waagerechte Linie beim Mittelwert aller Werte der sichtbaren Gruppen.",
@@ -1767,6 +2036,7 @@
         },
         "appearance": "Darstellung",
         "showMean": "Mittelwert-Raute anzeigen",
+        "showMeanCI": "KI-Balken des Mittelwerts anzeigen",
         "showMedian": "Median-Strich anzeigen",
         "connectMeans": "Mittelwerte verbinden",
         "showOverallMean": "Gesamtmittelwert anzeigen",
@@ -1789,7 +2059,9 @@
             "value": "Y-Wert, bis zu dem die Fläche reicht.",
             "xMin": "Linker Rand der Fläche auf der X-Achse; leer heißt ab dem Beginn der Linie.",
             "xMax": "Rechter Rand der Fläche auf der X-Achse; leer heißt bis zum Ende der Linie.",
-            "zone": "Wo gefärbt wird: überall zwischen beiden Grenzen, nur wo die Datenreihe darüber oder darunter liegt, oder beides in zwei Farben."
+            "zone": "Wo gefärbt wird: überall zwischen beiden Grenzen, nur wo die Datenreihe darüber oder darunter liegt, oder beides in zwei Farben.",
+            "pattern": "Schraffur über der Farbe der Fläche; „—“ heißt ohne Muster. So bleiben Flächen auch ohne Farbe unterscheidbar, etwa im Schwarz-Weiß-Druck. Die Linien haben die Farbe der Fläche ohne deren Transparenz: Ist die Farbe ganz durchsichtig, bleibt nur die Schraffur.",
+            "patternBelow": "Schraffur des Teils, in dem die Datenreihe unter der zweiten Grenze liegt; „—“ heißt ohne Muster."
           },
           "title": "Flächen",
           "add": "Fläche hinzufügen",
@@ -1806,6 +2078,9 @@
             "below": "Nur darunter",
             "split": "Darüber/darunter"
           },
+          "pattern": "Muster",
+          "patternAbove": "Muster darüber",
+          "patternBelow": "Muster darunter",
           "colorAbove": "Darüber",
           "colorBelow": "Darunter",
           "problems": {
@@ -2135,6 +2410,9 @@
           "binMethod": {
             "help": "Regel für die Klassenbreite: sturges, scott, freedman-diaconis oder manual (dann gilt binCount)."
           },
+          "binWidth": {
+            "help": "Klassenbreite der Stapel im Punktdiagramm, größer als 0; null heißt automatisch."
+          },
           "borderColor": {
             "help": "Randfarbe."
           },
@@ -2337,7 +2615,10 @@
             "help": "Klassen absteigend nach Häufigkeit sortieren, mit Summenlinie."
           },
           "pattern": {
-            "help": "Füllmuster der Balken (Name des Musters); leer heißt keins."
+            "help": "Füllmuster der Balken oder der Fläche: / \\ x - | + oder . (schräg, Kreuz, waagerecht, senkrecht, Gitter, Punkte). Bei Balken heißt leer keins, bei einer Fläche fehlt der Schlüssel dann."
+          },
+          "patternBelow": {
+            "help": "Füllmuster des unteren Teils einer Fläche bei zone split; fehlt der Schlüssel, bleibt der Teil einfarbig."
           },
           "patternColor": {
             "help": "Farbe des Füllmusters."
@@ -2413,6 +2694,9 @@
           },
           "showMean": {
             "help": "Mittelwert markieren."
+          },
+          "showMeanCI": {
+            "help": "Konfidenzintervall des Mittelwerts je Gruppe als Balken zeigen; wirkt nur, wo das Modul das Intervall liefert."
           },
           "showMedian": {
             "help": "Median markieren."
@@ -2571,13 +2855,13 @@
           "mean": "Mittelwert x̄ = Σx / n, die Summe aller Werte geteilt durch ihre Anzahl. Die Tabelle rundet auf vier Nachkommastellen.",
           "stddev": "Standardabweichung s = √(Σ(x − x̄)² / (n − 1)), die Stichproben-Streuung mit dem Nenner n − 1 (Spalte „StdAbw“). Die Tabelle rundet auf vier Nachkommastellen. Bei nur einem Wert nicht definiert: zeigt die Tabelle einen Strich, in der API-Antwort ist der Wert leer.",
           "variance": "Varianz s² = Σ(x − x̄)² / (n − 1), das Quadrat der Standardabweichung, mit dem Nenner n − 1. Die Tabelle rundet auf vier Nachkommastellen. Bei nur einem Wert nicht definiert: zeigt die Tabelle einen Strich, in der API-Antwort ist der Wert leer.",
-          "seMean": "Standardfehler des Mittelwerts, s / √n. Die Tabelle zeigt ihn nicht; er steckt in der Breite des Konfidenzintervalls für den Mittelwert. Bei nur einem Wert nicht definiert; in der API-Antwort ist der Wert leer.",
+          "seMean": "Standardfehler des Mittelwerts, s / √n (Spalte „SE Mittelwert“). Er sagt, wie stark der Mittelwert von Stichprobe zu Stichprobe schwankt, und bestimmt die Breite des Konfidenzintervalls für den Mittelwert. Die Tabelle rundet auf vier Nachkommastellen. Bei nur einem Wert nicht definiert: zeigt die Tabelle einen Strich, in der API-Antwort ist der Wert leer.",
           "median": "Median: der mittlere Wert der aufsteigend sortierten Werte, bei gerader Anzahl der Mittelwert der beiden mittleren. Die Tabelle rundet auf vier Nachkommastellen.",
           "min": "Kleinster Wert der Reihe. Die Tabelle rundet auf vier Nachkommastellen.",
           "max": "Größter Wert der Reihe. Die Tabelle rundet auf vier Nachkommastellen.",
           "range": "Spannweite = größter minus kleinster Wert. Die Tabelle rundet auf vier Nachkommastellen.",
-          "q1": "Erstes Quartil: die Grenze, unter der ein Viertel der sortierten Werte liegt, mit linearer Interpolation zwischen benachbarten Werten. Die Tabelle zeigt es nicht.",
-          "q3": "Drittes Quartil: die Grenze, unter der drei Viertel der sortierten Werte liegen, mit linearer Interpolation zwischen benachbarten Werten. Die Tabelle zeigt es nicht.",
+          "q1": "Erstes Quartil: die Grenze, unter der ein Viertel der sortierten Werte liegt. Gerechnet mit linearer Interpolation an der Stelle 1 + 0,25 · (n − 1) der sortierten Werte. Minitab nimmt 0,25 · (n + 1); bei kleinen Stichproben können die Werte leicht abweichen. Die Tabelle rundet auf vier Nachkommastellen.",
+          "q3": "Drittes Quartil: die Grenze, unter der drei Viertel der sortierten Werte liegen. Gerechnet mit linearer Interpolation an der Stelle 1 + 0,75 · (n − 1) der sortierten Werte. Minitab nimmt 0,75 · (n + 1); bei kleinen Stichproben können die Werte leicht abweichen. Die Tabelle rundet auf vier Nachkommastellen.",
           "skewness": "Schiefe g₁ = m₃ / m₂^1,5 mit den zentrierten Momenten m₂ = Σ(x − x̄)² / n und m₃ = Σ(x − x̄)³ / n (Nenner n, nicht korrigiert). Positiv: der lange Ausläufer liegt rechts, negativ: links; 0 bei symmetrischen Werten, leer bei einer Reihe ohne Streuung. Die Tabelle rundet auf vier Nachkommastellen.",
           "kurtosis": "Kurtosis als Exzess: m₄ / m₂² − 3 mit m₂ = Σ(x − x̄)² / n und m₄ = Σ(x − x̄)⁴ / n (Nenner n, nicht korrigiert). 0 entspricht der Normalverteilung, positiv heißt spitzer mit schweren Rändern, negativ flacher; leer bei einer Reihe ohne Streuung. Die Tabelle rundet auf vier Nachkommastellen."
         },
@@ -2647,13 +2931,20 @@
       "consentDenied": "Der Nutzer hat den Zugriff abgelehnt.",
       "validationFailed": "Eintrag {index} ({id}) ist ungültig.",
       "validationFailedNoId": "Eintrag {index} ist ungültig.",
-      "setNotSupported": "Modul \"{module}\" hat keine setzbaren Felder; seine Felder ändert eine Aktion über instance.call.",
       "setNotSettable": "Felder nicht setzbar: {fields}; setzbar sind: {settable}.",
       "callFailed": "Aufruf von \"{method}\" ist fehlgeschlagen: {detail}",
       "opFailed": "Aktion \"{op}\" ist unerwartet fehlgeschlagen: {detail}",
       "flushFailed": "Der Stapel hat geschrieben, aber der Zustand konnte nicht gespeichert werden: {detail}",
       "staleRevision": "Instanz {instance} hat sich seit deinem letzten Lesen geändert oder wurde nie gelesen. Lies sie mit instance.call, method: 'read', und schreibe dann erneut.",
-      "staleStructure": "Die Projektstruktur hat sich seit deinem letzten Lesen geändert oder wurde nie gelesen. Lies sie mit project.read (oder interact() ohne Parameter) und versuche es erneut."
+      "staleStructure": "Die Projektstruktur hat sich seit deinem letzten Lesen geändert oder wurde nie gelesen. Lies sie mit project.read (oder interact() ohne Parameter) und versuche es erneut.",
+      "unknownTable": "Das Modul \"{module}\" hat keine Tabelle \"{table}\", deren Stand sich merken lässt.",
+      "unknownSelection": "Für die Tabelle \"{table}\" fehlt die Auswahl in \"params\", oder es gibt diese Auswahl nicht.",
+      "unknownState": "Die Tabelle \"{table}\" hat keinen gemerkten Stand \"{state}\".",
+      "stateNameTooLong": "Der Name des Standes darf höchstens {max} Zeichen haben.",
+      "userDeclined": "Der Nutzer hat das Löschen abgelehnt. Es wurde nichts gelöscht."
+    },
+    "confirm": {
+      "removeState": "Ein externes Werkzeug möchte den gemerkten Stand vom {state} der Tabelle ‚{table}‘ löschen. Das lässt sich nicht rückgängig machen."
     },
     "consent": {
       "title": "Zugriff durch externe Werkzeuge",

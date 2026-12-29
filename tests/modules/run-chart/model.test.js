@@ -45,7 +45,7 @@ suite('run-chart: Model — Schema und Vorgaben', () => {
   test('Editor-Einstellungen des Diagramms sind Inhalt, das Beispielblatt Ansicht', () => {
     assertDeepEqual(Object.keys(State.schema.view), ['exampleWorksheetId']);
     assertEqual(State.schema.fields.chart.kind, runChart.edits().kind);
-    assertDeepEqual(Object.keys(State.schema.fields).sort(), ['alpha', 'chart', 'columnRef']);
+    assertDeepEqual(Object.keys(State.schema.fields).sort(), ['alpha', 'chart', 'columnRef', 'labelRef']);
   });
 
   test('Vorgaben und kein Inhalt', () => {
@@ -128,8 +128,8 @@ suite('run-chart: Model — Ableitungen', () => {
   test('activeParams und activeColumnSlots', () => {
     const d = derived(legacy(), ['activeParams', 'activeColumnSlots']);
     assertDeepEqual(d.activeParams, ['alpha']);
-    assertDeepEqual(d.activeColumnSlots, ['columnRef']);
-    assertDeepEqual(derived(new State(), ['activeColumnSlots']).activeColumnSlots, ['columnRef']);
+    assertDeepEqual(d.activeColumnSlots, ['columnRef', 'labelRef']);
+    assertDeepEqual(derived(new State(), ['activeColumnSlots']).activeColumnSlots, ['columnRef', 'labelRef']);
   });
 
   test('alle Ableitungen ohne Wurf, auch ohne Übersetzer', () => {

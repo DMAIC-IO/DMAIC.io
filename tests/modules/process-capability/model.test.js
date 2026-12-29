@@ -39,6 +39,7 @@ suite('process-capability: Model — Schema', () => {
     assertDeepEqual({ ...m.params }, {
       name: '', unit: 'mm', lsl: null, target: null, usl: null, confidence: 95,
       subgroupMode: 'size', subgroupSize: 1, withinMethod: '', unbiased: true, mrSpan: 2,
+      evaluation: 'normal', boxcoxLambda: null,
     });
     assertEqual(m.columnRef, null);
     assertEqual(m.subgroupColumnRef, null);
@@ -46,6 +47,22 @@ suite('process-capability: Model — Schema', () => {
     assertEqual(m.embeddedLabel, '');
     assertEqual(State.schema.fields.histogramChart.kind, histogramChart.edits().kind);
   });
+});
+
+suite('process-capability: Model — states from before the control charts', () => {
+  for (const version of ['1.0', '1.1']) {
+    test(`version ${version}: inputs and chart settings stay, the new settings are empty`, () => {
+      const old = new State().toJSON();
+      delete old.locationChart;
+      delete old.dispersionChart;
+      Object.assign(old, { _schema: { version }, embeddedValues: VALS, histogramChart: { title: 'Mine' } });
+      Object.assign(old.params, { lsl: 9.5, usl: 10.5 });
+      const m = State.fromJSON(old);
+      const { locationChart, dispersionChart, ...rest } = JSON.parse(JSON.stringify(m.toJSON()));
+      assertDeepEqual([locationChart, dispersionChart], [{}, {}]);
+      assertDeepEqual(rest, { ...JSON.parse(JSON.stringify(old)), _schema: rest._schema });
+    });
+  }
 });
 
 suite('process-capability: Model — Konfidenz aus dem Kontext', () => {
@@ -94,7 +111,7 @@ suite('process-capability: Model — derived', () => {
   test('analysis gleich analyze am Leser', () => {
     const m = withParams({ lsl: 9.5, usl: 10.5 }, { columnRef: ref('c') });
     const a = analyze(m, sourceColumns(data));
-    assertDeepEqual(d(m).analysis, { ...a, hint: formatHint(a.hint, T) || null });
+    assertDeepEqual(d(m).analysis, { ...a, hint: formatHint(a.hint, T) || null, warning: null });
   });
   test('sbar bei Modus Größe 1: Rückfall mit Hinweis', () => {
     const a = d(withParams({ withinMethod: 'sbar', lsl: 9.5, usl: 10.5 }, { columnRef: ref('c') })).analysis;
@@ -134,5 +151,30 @@ suite('process-capability: Model — derived', () => {
     assertDeepEqual(p.subgroup.map((c) => c.key).sort(), ['w|s|g', 'w|s|h']);
     assertDeepEqual(p.value.map((c) => c.key).sort(), ['w|s|c', 'w|s|h', 'w|t|x']);
     assertDeepEqual(d(make()).pickableColumns.subgroup, []);
+  });
+});
+
+suite('process-capability: params in the form of 2.11.0, as an API client writes them', () => {
+  /** The defaults of 2.11.0: no evaluation, no Box-Cox λ. */
+  const OLD = {
+    name: '', unit: 'mm', lsl: null, target: null, usl: null, confidence: 95, subgroupMode: 'size',
+    subgroupSize: 1, withinMethod: '', unbiased: true, mrSpan: 2,
+  };
+
+  test('are accepted and filled: normal distribution, λ estimated', () => {
+    const m = new State();
+    setFields(m, { params: { ...OLD } });
+    assertDeepEqual({ ...m.params }, { ...OLD, evaluation: 'normal', boxcoxLambda: null });
+    assertDeepEqual({ ...m.params }, { ...new State().params });
+  });
+  test('give the same analysis as the complete form', () => {
+    const limits = { ...OLD, lsl: 9.5, usl: 10.5 };
+    const [old, full] = [limits, { ...limits, evaluation: 'normal', boxcoxLambda: null }].map((params) => {
+      const m = make({ embeddedValues: VALS });
+      setFields(m, { params });
+      return evaluateDerived(m, data, undefined, (k) => k).analysis;
+    });
+    assertTrue(old.result !== null);
+    assertDeepEqual(old, full);
   });
 });

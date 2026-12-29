@@ -6,11 +6,11 @@
  * „referenzierte Spalte gelöscht“ und das Altprojekt mit der Übernahme alter
  * chartEdits beim Einhängen.
  */
-import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../test-utils.js';
+import { suite, test, assertEqual, assertTrue, assertDeepEqual, settle } from '../test-utils.js';
 import Alpine from '../../vendor/alpinejs/csp.js';
 import mod from '../../js/modules/probability-plot/viewmodel/viewmodel.js';
 import { State } from '../../js/modules/probability-plot/domain/model.js';
-import { installWorksheetRevisions } from '../../js/core/worksheet-data.js';
+import { installWorksheetRevisions } from '../../js/core/source.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
 import { registerWidgetDirective } from '../../js/core/widget-directive.js';
 import { WIDGETS } from '../../js/widgets/registry.js';
@@ -23,8 +23,6 @@ import { CHART_COLORS } from '../../js/core/chart/chart-colors.js';
 const ID = 'probability-plot';
 const INST = 'pp-1';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
-const flush = () => new Promise((r) => setTimeout(r, 0));
-const settle = async () => { for (let i = 0; i < 6; i++) await flush(); };
 const mounted = [];
 let prepared = false;
 let UI = null;
@@ -277,6 +275,46 @@ suite('probability-plot: Viewmodel im Browser', () => {
     assertTrue(vm.stats[0].ci.mean[0] < ci90[0], 'Intervall bei 99 % nicht breiter');
     const h2 = await mount(stored({ showStats: false }));
     assertEqual(h2.container.querySelector('[data-ref="stats-panel"]').style.display, 'none');
+  });
+
+  test('confidence level field: writes the level, names the reason without a valid interval', async () => {
+    const h = await mount(stored());
+    const vm = h.vm();
+    const field = h.container.querySelector('[data-ref="conf-level"]');
+    const note = h.container.querySelector('[data-ref="conf-level-note"]');
+    assertEqual(field.value, '95');
+    assertEqual(note.style.display, 'none');
+    const type = async (v) => {
+      field.value = v;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      field.dispatchEvent(new Event('change', { bubbles: true }));
+      await settle();
+    };
+    const noted = () => note.style.display !== 'none' && note.textContent.length > 10;
+    const at95 = vm.stats[0].ci.mean;
+    await type('90');
+    assertEqual(vm.model.confLevel, 90);
+    assertTrue(vm.stats[0].ci.mean[0] > at95[0], 'narrower interval');
+    assertEqual(noted(), false);
+    await type('100');
+    assertEqual(vm.model.confLevel, 100, 'kept: stored projects may hold it');
+    assertEqual(noted(), true);
+    await type('90');
+    await type('0');
+    assertEqual(vm.model.confLevel, 90, '0 is refused');
+    assertEqual(noted(), false);
+  });
+
+  test('switch for the statistics table', async () => {
+    const h = await mount(stored());
+    const panel = () => h.container.querySelector('[data-ref="stats-panel"]');
+    const box = h.container.querySelector('[data-ref="show-stats"]');
+    assertEqual(box.checked, true);
+    assertTrue(panel().style.display !== 'none');
+    box.click();
+    await settle();
+    assertEqual(h.vm().model.showStats, false);
+    assertEqual(panel().style.display, 'none');
   });
 
   test('legacySeries liegt nach Index über der Reihe, auch Name und Farbe; andere Datensätze leeren sie, Rückgängig holt beides', async () => {

@@ -1,0 +1,145 @@
+{
+  "algorithm_id": "normal-precise",
+  "generated_with": {
+    "scipy": "1.18.0",
+    "numpy": "2.5.1"
+  },
+  "generated_at": "2026-12-24T00:00:00Z",
+  "generator_script": "tools/fixture-generator/reference_cases.py",
+  "generator_version": "1.0.0",
+  "tolerances": {
+    "default": {
+      "relative": 1e-12,
+      "absolute": 1e-300
+    },
+    "overrides": {
+      "taylor_series": {
+        "relative": 0,
+        "absolute": 2e-15,
+        "reason": "The series around 0 is exact in absolute terms only; far tails come from normalUpperTailPrecise"
+      }
+    }
+  },
+  "test_cases": [
+    {
+      "id": "np_cdf",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.norm cdf, sf, ppf, logsf; scipy 1.18.0: values", "retrieved_at": "2026-12-24" },
+      "tier": "standard",
+      "description": "cdf at 7 points",
+      "reference": "scipy.stats.norm.cdf",
+      "inputs": {
+        "function": "cdf",
+        "x": [
+          -8,
+          -3,
+          -1,
+          0,
+          0.5,
+          1.96,
+          4
+        ]
+      },
+      "expected": {
+        "values": [
+          6.22096057427174e-16,
+          0.0013498980316300933,
+          0.15865525393145707,
+          0.5,
+          0.6914624612740131,
+          0.9750021048517795,
+          0.9999683287581669
+        ]
+      },
+      "tolerance_override": "taylor_series"
+    },
+    {
+      "id": "np_upper_tail",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.norm cdf, sf, ppf, logsf; scipy 1.18.0: values", "retrieved_at": "2026-12-24" },
+      "tier": "standard",
+      "description": "upperTail at 8 points",
+      "reference": "scipy.stats.norm.sf",
+      "inputs": {
+        "function": "upperTail",
+        "x": [
+          -2,
+          0,
+          1,
+          2.9999,
+          3.0001,
+          5,
+          10,
+          30
+        ]
+      },
+      "expected": {
+        "values": [
+          0.9772498680518208,
+          0.5,
+          0.15865525393145707,
+          0.001350341282954925,
+          0.0013494549132607172,
+          2.866515718791933e-07,
+          7.61985302416047e-24,
+          4.906713927147908e-198
+        ]
+      }
+    },
+    {
+      "id": "np_quantile",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.norm cdf, sf, ppf, logsf; scipy 1.18.0: values", "retrieved_at": "2026-12-24" },
+      "tier": "standard",
+      "description": "quantile at 7 points",
+      "reference": "scipy.stats.norm.ppf",
+      "inputs": {
+        "function": "quantile",
+        "x": [
+          1e-300,
+          1e-10,
+          0.001,
+          0.3,
+          0.8,
+          0.975,
+          0.9999
+        ]
+      },
+      "expected": {
+        "values": [
+          -37.0470962993612,
+          -6.361340902404056,
+          -3.090232306167813,
+          -0.5244005127080409,
+          0.8416212335729143,
+          1.959963984540054,
+          3.719016485455709
+        ]
+      }
+    },
+    {
+      "id": "np_ln_upper_tail",
+      "tier": "standard",
+      "description": "lnUpperTail at 6 points",
+      "reference": "scipy.stats.norm.logsf",
+      "inputs": {
+        "function": "lnUpperTail",
+        "x": [
+          -2,
+          0.5,
+          5,
+          20,
+          44.6157477319694,
+          1414.2077829910172
+        ]
+      },
+      "expected": {
+        "values": [
+          -0.023012909328963476,
+          -1.1759117615936188,
+          -15.064998393988727,
+          -203.9171553710973,
+          -1000.0,
+          -999999.9999999999
+        ]
+      }
+    }
+  ]
+}

@@ -191,7 +191,8 @@ suite('survey-builder results: same as before', () => {
       assertEqual(h.$('[data-ref="freeText"]').textContent, want.freeTextLine);
       assertDeepEqual(JSON.parse(JSON.stringify(vm.groupByOptions)), want.groupByOptions);
       assertEqual(h.$('[data-ref="groups"] .survey-builder__subtitle').textContent, want.groupsTitle);
-      assertDeepEqual(JSON.parse(JSON.stringify(vm.comparisonParts)), want.comparisonParts);
+      const added = new Set(['hasTests', 'testLine', 'base', 'p', 'testNote', 'significant', 'ci']);
+      assertDeepEqual(JSON.parse(JSON.stringify(vm.comparisonParts, (k, v) => (added.has(k) ? undefined : v))), want.comparisonParts);
       const parts = h.$$('[data-group-question-id]');
       assertDeepEqual(parts.map((p) => p.getAttribute('data-group-question-id')), want.comparisonParts.map((p) => p.questionId));
       for (const [i, part] of want.comparisonParts.entries()) {
@@ -226,6 +227,79 @@ suite('survey-builder results: same as before', () => {
     assertEqual(scatter.config.yLabel, de('kano.chartY'));
     assertTrue(asked.some((k) => /^kano\.cat[MOAIRQ]$/.test(k)), 'the module asked for its own kano.cat* texts');
     assertEqual(asked.filter((k) => k.startsWith('modules.kano')).length, 0, asked.filter((k) => k.startsWith('modules.kano')).join(','));
+  });
+});
+
+suite('survey-builder results: intervals and tests', () => {
+  /** The example with every response three times: nine per group. */
+  function tripled() {
+    const json = example({ groupBy: 'q-group' });
+    json.responses = [1, 2, 3].flatMap((k) => json.responses.map((r) => ({ ...r, id: `${r.id}-${k}`, recipientId: null, viaRecipient: false })));
+    return json;
+  }
+  const part = (h, id) => h.$(`[data-group-question-id="${id}"]`);
+
+  test('three answers per group: no p-values, the line gives the reason', async () => {
+    const h = await mount(example({ groupBy: 'q-group' }));
+    const rating = part(h, 'q-rating');
+    assertEqual(rating.querySelector('[data-ref="testLine"]').textContent, de('report.testFewGroups'));
+    assertEqual([...rating.querySelectorAll('[data-ref="test"]')].filter(shown).length, 0);
+  });
+
+  test('enough answers: a p-value per row, Holm named in the heading and in the line', async () => {
+    const h = await mount(tripled());
+    const rating = part(h, 'q-rating');
+    assertTrue(shown(rating.querySelector('thead th:last-child')), 'column shown');
+    assertTrue(rating.querySelector('thead th:last-child').textContent.includes('Holm'));
+    assertEqual(rating.querySelector('[data-ref="testLine"]').textContent, de('report.testRows', { method: de('report.testKruskal') }));
+    const row = rating.querySelector('[data-row-id="r-reaktion"]');
+    assertEqual(row.querySelector('[data-ref="p"]').textContent, '< 0,001');
+    assertEqual(row.querySelector('[data-ref="testNote"]').textContent, `${de('report.testSignificant')} · n = 18`);
+    assertTrue(/^\d,\d\d–\d,\d\d$/.test(row.querySelector('[data-ref="cellCi"]').textContent), row.textContent);
+  });
+
+  test('a question only one group saw is not tested', async () => {
+    const h = await mount(tripled());
+    assertEqual(part(h, 'q-erp').querySelector('[data-ref="testLine"]').textContent, de('report.testFewGroups'));
+  });
+
+  test('the question tables show the interval and what the shares refer to', async () => {
+    const json = example();
+    const saw = json.responses.find((r) => r.answers['q-erp']);
+    delete saw.answers['q-erp'];
+    const h = await mount(json);
+    const block = (id) => h.$(`[data-ref="blocks"] [data-question-id="${id}"]`);
+    assertEqual(block('q-group').querySelector('[data-option-id="o-handel"] [data-ref="ci"]').textContent, '12–88 %');
+    assertEqual(block('q-group').querySelector('[data-ref="shareBase"]').textContent, de('report.shareBase'));
+    assertEqual(block('q-erp').querySelector('[data-ref="shareBase"]').textContent, de('report.shareBaseSkipped', { skipped: 1 }));
+    assertTrue(/^\d,\d\d–\d,\d\d$/.test(block('q-rating').querySelector('[data-row-id="r-reaktion"] [data-ref="ci"]').textContent));
+  });
+});
+
+suite('survey-builder results: answer quality', () => {
+  /** The example whose first response rates every row with 4. */
+  function uniform() {
+    const json = example();
+    json.responses[0].answers['q-rating'] = { 'r-reaktion': 4, 'r-kompetenz': 4, 'r-doku': 4 };
+    return json;
+  }
+
+  test('one row per question with completeness and uniform ratings', async () => {
+    const h = await mount(uniform());
+    const row = [...h.$('[data-quality-id="q-rating"]').querySelectorAll('td')].map((td) => td.textContent);
+    const { checked } = h.vm().results.quality.find((q) => q.questionId === 'q-rating');
+    assertDeepEqual(row, ['Wie zufrieden sind Sie mit unserem Support?', '6', '6', '0', '0', '100 %', de('report.straightOf', { straight: 1, checked })]);
+    assertEqual(h.$('[data-quality-id="q-group"]').querySelector('td:last-child').textContent, '—');
+    const d = JSON.parse(JSON.stringify(h.vm().qualityTableExport()));
+    assertEqual(d.link.table, 'quality');
+    assertEqual(d.rows.length, h.$$('[data-quality-id]').length);
+  });
+
+  test('the response is marked in the list and stays in the evaluation', async () => {
+    const h = await mount(uniform());
+    const marks = h.$$('[data-ref="responses"] [data-ref="straight"]').filter(shown).map((s) => s.textContent);
+    assertDeepEqual(marks, [de('straightNote', { straight: 1, checked: 1 })]);
+    assertEqual(h.vm().results.n, 6);
   });
 });
 

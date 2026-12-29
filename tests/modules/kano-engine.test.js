@@ -7,6 +7,7 @@ import { suite, test, assert, assertEqual, assertAlmostEqual, assertDeepEqual } 
 import { classify, aggregate, evaluate, Q_WARN } from '../../js/engines/kano-engine.js';
 import fixtures from '../fixtures/kano/classification.json' with { type: 'json' };
 import aggFixtures from '../fixtures/kano/aggregation.json' with { type: 'json' };
+import published from '../fixtures/kano/aggregation-published.fixtures.json' with { type: 'json' };
 
 suite('kano-engine — classify', () => {
   for (const c of fixtures.test_cases) {
@@ -187,4 +188,25 @@ suite('kano-engine — Q_WARN', () => {
   test('threshold for a questionable-answer share is 10 %', () => {
     assertEqual(Q_WARN, 0.10);
   });
+});
+
+suite('kano-engine — published example', () => {
+  const tol = published.tolerances.default.absolute;
+  // Satisfaction curves of the article (equations 3 to 5) at x = 0.99, where its output reads the CS column.
+  const E = Math.E;
+  const CURVES = {
+    O: (cs, ds, x) => (cs - ds) * x + ds,
+    A: (cs, ds, x) => ((cs - ds) * Math.exp(x) - (cs - E * ds)) / (E - 1),
+    M: (cs, ds, x) => (E * cs - ds - E * (cs - ds) * Math.exp(-x)) / (E - 1),
+  };
+  for (const { id, description, inputs, expected } of published.test_cases) {
+    test(`${id}: ${description}`, () => {
+      const r = aggregate(inputs.answers.map(([f, d]) => ({ f, d, w: null })), {});
+      assertEqual(r.category, expected.category);
+      assertEqual(r.n, inputs.answers.length);
+      if (expected.ds === undefined) return;
+      assertAlmostEqual(r.ds, expected.ds, tol, 'ds');
+      assertAlmostEqual(CURVES[r.category](r.cs, r.ds, 0.99), expected.curveAt099, tol, 'cs, through the curve');
+    });
+  }
 });

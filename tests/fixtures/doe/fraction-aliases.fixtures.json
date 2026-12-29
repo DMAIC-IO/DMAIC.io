@@ -1,0 +1,213 @@
+{
+  "algorithm_id": "fraction-aliases",
+  "generated_with": {
+    "R": "4.6.2",
+    "FrF2": "2.3.5",
+    "method": "FrF2::FrF2(generators, alias.info = 3)"
+  },
+  "generator_script": "tools/fixture-generator/fraction_generators_reference.R",
+  "generator_version": "1.0.0",
+  "tolerances": {
+    "default": {
+      "relative": 0,
+      "absolute": 0
+    },
+    "overrides": {}
+  },
+  "test_cases": [
+    {
+      "id": "aliases-5-2",
+      "evidence": { "kind": "r", "source": "R package FrF2 2.3-5, FrF2(generators, alias.info = 3) (tools/fixture-generator/fraction_generators_reference.R): alias groups", "retrieved_at": "2026-12-25" },
+      "tier": "standard",
+      "description": "2^(5-2) with the generators of the planner: main effects and two-factor interactions with their aliases of up to three factors",
+      "inputs": {
+        "k": 5,
+        "p": 2
+      },
+      "expected": {
+        "groups": [
+          ["A", "BD", "CE"],
+          ["B", "AD", "CDE"],
+          ["C", "AE", "BDE"],
+          ["D", "AB", "BCE"],
+          ["E", "AC", "BCD"],
+          ["BC", "DE", "ABE", "ACD"],
+          ["BE", "CD", "ABC", "ADE"]
+        ]
+      }
+    },
+    {
+      "id": "aliases-6-2",
+      "evidence": { "kind": "r", "source": "R package FrF2 2.3-5, FrF2(generators, alias.info = 3) (tools/fixture-generator/fraction_generators_reference.R): alias groups", "retrieved_at": "2026-12-25" },
+      "tier": "standard",
+      "description": "2^(6-2) with the generators of the planner: main effects and two-factor interactions with their aliases of up to three factors",
+      "inputs": {
+        "k": 6,
+        "p": 2
+      },
+      "expected": {
+        "groups": [
+          ["A", "BCE", "BDF"],
+          ["B", "ACE", "ADF"],
+          ["C", "ABE", "DEF"],
+          ["D", "ABF", "CEF"],
+          ["E", "ABC", "CDF"],
+          ["F", "ABD", "CDE"],
+          ["AB", "CE", "DF"],
+          ["AC", "BE"],
+          ["AD", "BF"],
+          ["AE", "BC"],
+          ["AF", "BD"],
+          ["CD", "EF"],
+          ["CF", "DE"]
+        ]
+      }
+    },
+    {
+      "id": "aliases-7-3",
+      "evidence": { "kind": "r", "source": "R package FrF2 2.3-5, FrF2(generators, alias.info = 3) (tools/fixture-generator/fraction_generators_reference.R): alias groups", "retrieved_at": "2026-12-25" },
+      "tier": "standard",
+      "description": "2^(7-3) with the generators of the planner: main effects and two-factor interactions with their aliases of up to three factors",
+      "inputs": {
+        "k": 7,
+        "p": 3
+      },
+      "expected": {
+        "groups": [
+          ["A", "BCE", "BDF", "CDG", "EFG"],
+          ["B", "ACE", "ADF", "CFG", "DEG"],
+          ["C", "ABE", "ADG", "BFG", "DEF"],
+          ["D", "ABF", "ACG", "BEG", "CEF"],
+          ["E", "ABC", "AFG", "BDG", "CDF"],
+          ["F", "ABD", "AEG", "BCG", "CDE"],
+          ["G", "ACD", "AEF", "BCF", "BDE"],
+          ["AB", "CE", "DF"],
+          ["AC", "BE", "DG"],
+          ["AD", "BF", "CG"],
+          ["AE", "BC", "FG"],
+          ["AF", "BD", "EG"],
+          ["AG", "CD", "EF"],
+          ["BG", "CF", "DE"]
+        ]
+      }
+    },
+    {
+      "id": "aliases-7-4",
+      "tier": "standard",
+      "description": "2^(7-4) with the generators of the planner: main effects and two-factor interactions with their aliases of up to three factors",
+      "inputs": {
+        "k": 7,
+        "p": 4
+      },
+      "expected": {
+        "groups": [
+          ["A", "BD", "CE", "FG", "BCG", "BEF", "CDF", "DEG"],
+          ["B", "AD", "CF", "EG", "ACG", "AEF", "CDE", "DFG"],
+          ["C", "AE", "BF", "DG", "ABG", "ADF", "BDE", "EFG"],
+          ["D", "AB", "CG", "EF", "ACF", "AEG", "BCE", "BFG"],
+          ["E", "AC", "BG", "DF", "ABF", "ADG", "BCD", "CFG"],
+          ["F", "AG", "BC", "DE", "ABE", "ACD", "BDG", "CEG"],
+          ["G", "AF", "BE", "CD", "ABC", "ADE", "BDF", "CEF"]
+        ]
+      }
+    },
+    {
+      "id": "aliases-8-4",
+      "tier": "standard",
+      "description": "2^(8-4) with the generators of the planner: main effects and two-factor interactions with their aliases of up to three factors",
+      "inputs": {
+        "k": 8,
+        "p": 4
+      },
+      "expected": {
+        "groups": [
+          ["A", "BCE", "BDF", "BGH", "CDG", "CFH", "DEH", "EFG"],
+          ["B", "ACE", "ADF", "AGH", "CDH", "CFG", "DEG", "EFH"],
+          ["C", "ABE", "ADG", "AFH", "BDH", "BFG", "DEF", "EGH"],
+          ["D", "ABF", "ACG", "AEH", "BCH", "BEG", "CEF", "FGH"],
+          ["E", "ABC", "ADH", "AFG", "BDG", "BFH", "CDF", "CGH"],
+          ["F", "ABD", "ACH", "AEG", "BCG", "BEH", "CDE", "DGH"],
+          ["G", "ABH", "ACD", "AEF", "BCF", "BDE", "CEH", "DFH"],
+          ["H", "ABG", "ACF", "ADE", "BCD", "BEF", "CEG", "DFG"],
+          ["AB", "CE", "DF", "GH"],
+          ["AC", "BE", "DG", "FH"],
+          ["AD", "BF", "CG", "EH"],
+          ["AE", "BC", "DH", "FG"],
+          ["AF", "BD", "CH", "EG"],
+          ["AG", "BH", "CD", "EF"],
+          ["AH", "BG", "CF", "DE"]
+        ]
+      }
+    },
+    {
+      "id": "aliases-9-4",
+      "tier": "standard",
+      "description": "2^(9-4) with the generators of the planner: main effects and two-factor interactions with their aliases of up to three factors",
+      "inputs": {
+        "k": 9,
+        "p": 4
+      },
+      "expected": {
+        "groups": [
+          ["A", "BCF", "BDG", "BEH"],
+          ["B", "ACF", "ADG", "AEH"],
+          ["C", "ABF", "DFG", "EFH"],
+          ["D", "ABG", "CFG", "EGH"],
+          ["E", "ABH", "CFH", "DGH"],
+          ["F", "ABC", "CDG", "CEH"],
+          ["G", "ABD", "CDF", "DEH"],
+          ["H", "ABE", "CEF", "DEG"],
+          ["AB", "CF", "DG", "EH"],
+          ["AC", "BF", "DEI", "GHI"],
+          ["AD", "BG", "CEI", "FHI"],
+          ["AE", "BH", "CDI", "FGI"],
+          ["AF", "BC", "DHI", "EGI"],
+          ["AG", "BD", "CHI", "EFI"],
+          ["AH", "BE", "CGI", "DFI"],
+          ["AI", "CDE", "CGH", "DFH", "EFG"],
+          ["BI", "CDH", "CEG", "DEF", "FGH"],
+          ["CD", "FG", "AEI", "BHI"],
+          ["CE", "FH", "ADI", "BGI"],
+          ["CG", "DF", "AHI", "BEI"],
+          ["CH", "EF", "AGI", "BDI"],
+          ["CI", "ADE", "AGH", "BDH", "BEG"],
+          ["DE", "GH", "ACI", "BFI"],
+          ["DH", "EG", "AFI", "BCI"],
+          ["DI", "ACE", "AFH", "BCH", "BEF"],
+          ["EI", "ACD", "AFG", "BCG", "BDF"],
+          ["FI", "ADH", "AEG", "BDE", "BGH"],
+          ["GI", "ACH", "AEF", "BCE", "BFH"],
+          ["HI", "ACG", "ADF", "BCD", "BFG"]
+        ]
+      }
+    },
+    {
+      "id": "aliases-11-7",
+      "tier": "standard",
+      "description": "2^(11-7) with the generators of the planner: main effects and two-factor interactions with their aliases of up to three factors",
+      "inputs": {
+        "k": 11,
+        "p": 7
+      },
+      "expected": {
+        "groups": [
+          ["A", "BE", "CF", "DH", "BFG", "BHI", "BJK", "CDJ", "CEG", "DEI", "FHJ", "FIK", "GHK", "GIJ"],
+          ["B", "AE", "CG", "DI", "AFG", "AHI", "AJK", "CDK", "CEF", "DEH", "FHK", "FIJ", "GHJ", "GIK"],
+          ["C", "AF", "BG", "HJ", "IK", "ADJ", "AEG", "BDK", "BEF", "DFH", "DGI", "EHK", "EIJ"],
+          ["D", "AH", "BI", "FJ", "GK", "ACJ", "AEI", "BCK", "BEH", "CFH", "CGI", "EFK", "EGJ"],
+          ["E", "AB", "FG", "HI", "JK", "ACG", "ADI", "BCF", "BDH", "CHK", "CIJ", "DFK", "DGJ"],
+          ["F", "AC", "DJ", "EG", "ABG", "AHJ", "AIK", "BCE", "BHK", "BIJ", "CDH", "DEK", "GHI", "GJK"],
+          ["G", "BC", "DK", "EF", "ABF", "ACE", "AHK", "AIJ", "BHJ", "BIK", "CDI", "DEJ", "FHI", "FJK"],
+          ["H", "AD", "CJ", "EI", "ABI", "AFJ", "AGK", "BDE", "BFK", "BGJ", "CDF", "CEK", "FGI", "IJK"],
+          ["I", "BD", "CK", "EH", "ABH", "ADE", "AFK", "AGJ", "BFJ", "BGK", "CDG", "CEJ", "FGH", "HJK"],
+          ["J", "CH", "DF", "EK", "ABK", "ACD", "AFH", "AGI", "BFI", "BGH", "CEI", "DEG", "FGK", "HIK"],
+          ["K", "CI", "DG", "EJ", "ABJ", "AFI", "AGH", "BCD", "BFH", "BGI", "CEH", "DEF", "FGJ", "HIJ"],
+          ["AG", "BF", "CE", "HK", "IJ", "ABC", "ADK", "AEF", "BDJ", "BEG", "CFG", "CHI", "CJK", "DFI", "DGH", "EHJ", "EIK"],
+          ["AI", "BH", "DE", "FK", "GJ", "ABD", "ACK", "AEH", "BCJ", "BEI", "CFI", "CGH", "DFG", "DHI", "DJK", "EFJ", "EGK"],
+          ["AJ", "BK", "CD", "FH", "GI", "ACH", "ADF", "AEK", "BCI", "BDG", "BEJ", "CFJ", "CGK", "DHJ", "DIK", "EFI", "EGH"],
+          ["AK", "BJ", "FI", "GH", "ACI", "ADG", "AEJ", "BCH", "BDF", "BEK", "CDE", "CFK", "CGJ", "DHK", "DIJ", "EFH", "EGI"]
+        ]
+      }
+    }
+  ]
+}

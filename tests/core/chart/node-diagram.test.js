@@ -8,6 +8,7 @@
  */
 
 import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../../test-utils.js';
+import { assertRelativeTime } from '../../helpers/time-budget.js';
 import NodeDiagram, { contentBox, linkEndpoints, wavePath } from '../../../js/core/chart/types/node-diagram.js';
 import ChartManager from '../../../js/core/chart/chart-manager.js';
 
@@ -243,17 +244,13 @@ suite('node-diagram — lifecycle', () => {
     assertEqual(errors, 0);
   });
 
-  test('30-link update stays within one frame budget', () => {
+  test('50 updates of 30 links stay within the time budget', () => {
     const links = Array.from({ length: 30 }, (_, i) => ({
       from: `p${i}`, to: `c${i}`, shape: 'curve', x1: i * 10, y1: 0, x2: i * 10 + 40, y2: 80, highlight: i === 3,
     }));
     const { chart, done } = mount({ nodes: [], links, origin: 'zero', padding: 0, highlightClass: 'hl' });
-    const runs = 50;
-    const t0 = performance.now();
-    for (let i = 0; i < runs; i++) chart.update({ links });
-    const avg = (performance.now() - t0) / runs;
-    console.info(`[node-diagram] 30-link update: ${avg.toFixed(2)} ms`);
-    assertTrue(avg < 16, `avg ${avg.toFixed(2)} ms per update`);
+    // Measured: 1 to 2 × the reference work, also on a fully loaded machine.
+    assertRelativeTime('update of 30 links', 5, () => { for (let i = 0; i < 50; i++) chart.update({ links }); });
     done();
   });
 });

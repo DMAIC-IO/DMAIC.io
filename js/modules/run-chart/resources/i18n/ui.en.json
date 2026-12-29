@@ -5,6 +5,8 @@
   "whenToUse": "Look at a series over time for non-random patterns — clustering, mixtures, trends, oscillation — before building control limits.",
   "sectionData": "Data Source",
   "dataColumn": "Values Column",
+  "labelColumn": "Label column (optional)",
+  "labelColumnUnreadable": "The label column is missing or empty. The axis shows the running number.",
   "sectionSettings": "Settings",
   "alpha": "Significance Level α",
   "alphaHint": "Threshold below which a test is flagged (default 0.05).",

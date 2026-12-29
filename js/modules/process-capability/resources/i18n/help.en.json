@@ -35,8 +35,33 @@
         },
         {
           "type": "definition",
+          "term": "Stability and control charts",
+          "content": "Indices describe only a stable process. Two {{term:regelkarte|control charts}} therefore stand beside the histogram and the probability plot: individuals with moving range, or X̄ with R (up to 8 values per subgroup) or S. Their control limits use the same σ within as Cpk; with another estimator they differ slightly from the control chart module. If points lie beyond them, the line below the status bar names them; the verdict does not change. A point just outside is no proof: with 100 individual values, a stable process shows at least one such point in about 6 of 10 cases, mostly on the moving range chart. Look for the cause before relying on the figures. With Box-Cox or another distribution the charts show the same converted scale as the probability plot."
+        },
+        {
+          "type": "definition",
           "term": "Normality assumption",
-          "content": "Classic indices assume normal data. For skewed or multi-modal data, Box-Cox transformations or percentile-based nonparametric variants are used."
+          "content": "Cp, Cpk and the expected PPM assume normally distributed data. The module checks this for every result (Anderson-Darling, from 8 values on) and warns below the status bar if p is below 0.05. The probability plot below the histogram shows the deviation: if the points lie on the straight line, the assumption fits. Large samples already reject for tiny deviations; the picture then counts more than the p-value."
+        },
+        {
+          "type": "definition",
+          "term": "Choosing another distribution",
+          "content": "“Evaluation” offers the lognormal, Weibull, exponential and gamma distributions. The module fits the chosen distribution to the data and computes Pp, Ppk and PPM from its quantiles (0.135 %, median, 99.865 %; ISO 22514). The verdict then follows Ppk. There is no Cp, Cpk or confidence interval, because this method knows no spread within subgroups. For skewed data the chart editor of the histogram offers a logarithmic x axis; bars and curve then show the density per power of ten, the indices stay the same."
+        },
+        {
+          "type": "definition",
+          "term": "Box-Cox transformation",
+          "content": "Box-Cox stretches or compresses values and limits so that the values are as close to normal as possible, and then computes as usual, including subgroups, Cp, Cpk and confidence intervals. If the λ field is empty, the module estimates λ from the data."
+        },
+        {
+          "type": "definition",
+          "term": "LSL ≤ 0 as a natural bound",
+          "content": "The other distributions and Box-Cox only know values above 0. An LSL of 0, for example for roughness or waiting time, then cannot be violated and is not evaluated: Ppk or Cpk comes from the USL alone. Values ≤ 0 in the data rule these evaluations out."
+        },
+        {
+          "type": "definition",
+          "term": "Total row of a linked table",
+          "content": "If the columns come from a linked table with a total row, a new analysis calculates without the total: it is no measured value. Analyses made before this setting existed go on including it, so that their results stay the same. A hint above the result says so, and “Include the total row” switches it. With older links the app recognises the total row only after it has read the source; if the source is gone, the total counts without a hint."
         },
         {
           "type": "paragraph",
@@ -53,10 +78,10 @@
             "Get specification limits from requirements, drawings, or customer contracts.",
             "Collect data — stable, representative, at least 30 values, ideally 100+.",
             "Check stability ({{term:regelkarte|control chart}}) — only a stable process gives meaningful indices.",
-            "Check normality (histogram, probability plot, Shapiro-Wilk). If off, transform or use nonparametric method.",
+            "Check the distribution: the module tests the assumption and shows the probability plot. After a warning, look for mixed streams and outliers first, then choose a fitting distribution or Box-Cox under “Evaluation”.",
             "Define the subgroups: a fixed size (1 = individuals) or a column of subgroup IDs — a new subgroup starts whenever the ID changes. Then choose the estimator for σ within. Values must be in production order.",
             "Compute indices (Cp, Cpk, Pp, Ppk) and report with confidence intervals.",
-            "Visualize — histogram with spec limits and fitted normal curve.",
+            "Visualize — histogram with spec limits and the curve of the chosen evaluation.",
             "Interpret: capable / not capable / shift vs. spread dominating."
           ]
         }
@@ -73,7 +98,7 @@
         {
           "type": "definition",
           "term": "Non-normal data ignored",
-          "content": "A skewed distribution plugged into classical formulas yields wrong Cpk values — often worse than reality. Check the distribution first and transform if needed."
+          "content": "A skewed distribution plugged into classical formulas yields wrong values. For right-skewed data with an upper limit they often look better than reality: Weibull data with 2,700 PPM rejects show Ppk 1.29 instead of 0.91."
         },
         {
           "type": "definition",

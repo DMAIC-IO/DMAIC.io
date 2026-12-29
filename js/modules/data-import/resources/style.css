@@ -150,6 +150,59 @@
   font-size: var(--font-size-sm);
 }
 
+/* ── Texts that do not fit the type of their column ───────────── */
+
+.data-import__loss {
+  padding: var(--spacing-md);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-secondary);
+  border-left: 4px solid var(--color-warning);
+  border-radius: var(--border-radius);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+
+.data-import__loss-title {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.data-import__loss-hint,
+.data-import__loss-type {
+  color: var(--color-text-secondary);
+}
+
+.data-import__loss-list {
+  margin: var(--spacing-sm) 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: 240px;
+  overflow: auto;
+}
+
+.data-import__loss-row {
+  padding: var(--spacing-sm) 0;
+  border-top: 1px solid var(--color-border-secondary);
+}
+
+.data-import__loss-head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.data-import__loss-name {
+  font-weight: var(--font-weight-semibold);
+}
+
+.data-import__loss-choice {
+  margin-left: auto;
+}
+
+.data-import__loss-texts {
+  overflow-wrap: anywhere;
+}
+
 /* ── Preview block ────────────────────────────────────────────── */
 
 .data-import__preview-block {

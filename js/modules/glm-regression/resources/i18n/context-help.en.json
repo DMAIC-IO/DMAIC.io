@@ -17,10 +17,10 @@
       "help": "The method, section Method: auto-detect, binary logistic, Poisson or negative binomial. Auto-detect picks binomial for exactly two levels of the response, for non-negative integers negative binomial when variance/mean exceeds 2, Poisson otherwise; proportions between 0 and 1 are fitted binomially and need a column with the number of trials."
     },
     "confLevel": {
-      "help": "The confidence level as a fraction between 0 and 1; the input shows it in percent. It sets the confidence limits of the coefficients, the ratios and the prediction. α follows along: it is always 1 minus this value. A change fits again."
+      "help": "The confidence level as a fraction between 0 and 1; the input shows it in percent. It sets the confidence limits of the coefficients, the ratios and the prediction. The default is the project confidence level; it is independent of the significance level, the two are set separately. A change fits again."
     },
     "alpha": {
-      "help": "The significance level α as a fraction between 0 and 1; the input shows it in percent. The confidence level follows along: it is always 1 minus this value. A change fits again."
+      "help": "The significance level α as a fraction between 0 and 1; the input shows it in percent. It changes no number, only the highlighting: p-values below α are coloured in the coefficient table. The stars have fixed limits (0.05, 0.01 and 0.001). The default is 1 − the project confidence level; after that it is independent of the confidence level, the two are set separately."
     },
     "cutoff": {
       "help": "The classification cutoff between 0 and 1, default 0.5, on the slider in the tab ROC / classification: an observation counts as predicted 1 when its estimated probability reaches at least the cutoff. A new value only recounts the confusion table; the model is not refitted. Applies only to a binomial result."
@@ -34,8 +34,11 @@
     "modelRecord": {
       "help": "The snapshot of the saved model: family, terms, coefficients, factor ranges, model specification and training data. It stays when the data change afterwards, until the model is saved again."
     },
+    "probabilityEdits": {
+      "help": "The probability of the event per X column, tab probability, with the settings from the chart editor per column. A continuous X shows the probability as a curve with confidence limits, a categorical one a point with a confidence interval per level. A chart without changes has no entry."
+    },
     "activeTab": {
-      "help": "The tab shown: model, diagnostics, ROC / classification or prediction. ROC exists only for a binomial result; without it, model applies."
+      "help": "The tab shown: model, probability, diagnostics, ROC / classification or prediction. Probability and ROC exist only for a binomial result; without one, model applies."
     },
     "exampleWorksheetId": {
       "help": "The id of the example sheet this module was loaded from; empty when it does not come from an example."
@@ -59,7 +62,7 @@
       "help": "The terms a prediction takes, in model order, dummy terms of categorical predictors included. Empty without a result."
     },
     "effectiveTab": {
-      "help": "The tab that is shown: the chosen one, but model instead of ROC when the result is not binomial."
+      "help": "The tab that is shown: the chosen one, but model instead of probability or ROC when the result is not binomial."
     },
     "activeParams": {
       "help": "The settings that apply in the current state; the cutoff only for a binomial result."
@@ -69,18 +72,24 @@
     },
     "savedModel": {
       "help": "The saved model with id and name, as response optimization reads it: family, terms, coefficients, factor ranges, model specification and training data. Empty while no model is saved."
+    },
+    "includeTotals": {
+      "help": "Whether total rows of a linked table are included. Off in new analyses: a total is no measured value and distorts the result. On in analyses made before this setting existed, so that their results stay the same, also after another column is chosen. Takes effect only if the chosen columns come from a linked table with a total row."
+    },
+    "totalRows": {
+      "help": "Number of total rows of linked tables in the chosen columns; 0 if there are none. They are missing in the calculation while includeTotals is off."
     }
   },
   "actions": {
     "setConfLevel": {
-      "help": "Sets the confidence level as a fraction; α becomes 1 minus this value. The analysis is then recomputed.",
+      "help": "Sets the confidence level as a fraction; α stays as it is. The analysis is then recomputed.",
       "params": {
         "value": "The confidence level as a fraction strictly between 0 and 1, so 0.95 rather than 95.",
         "command": "The command as an object with value."
       }
     },
     "setAlpha": {
-      "help": "Sets the significance level α as a fraction; the confidence level becomes 1 minus this value. The analysis is then recomputed.",
+      "help": "Sets the significance level α as a fraction; the confidence level stays as it is. It only changes which p-values are highlighted.",
       "params": {
         "value": "α as a fraction strictly between 0 and 1, so 0.05 rather than 5.",
         "command": "The command as an object with value."

@@ -22,7 +22,7 @@
 import ChartBase from '../chart-base.js';
 import { h } from '../../dom.js';
 import {
-  svgEl, svgText, resolveColor, formatNum, formatPct, getChartColors, drawMarker,
+  svgEl, svgText, formatNum, formatPct, getChartColors, drawMarker,
 } from '../chart-core.js';
 
 // ── Statistical helpers (self-contained) ────────────────────────
@@ -238,9 +238,8 @@ export default class ProbabilityPlot extends ChartBase {
     if (series.length === 0) return;
 
     // ── Custom probability Y-axis ticks & grid ──
-    const styles = getComputedStyle(document.documentElement);
     const tickColor = this._textColors().secondary;
-    const gridColor = styles.getPropertyValue('--color-border').trim() || '#e0e0e0';
+    const gridColor = this._themeVars()('--color-border') || '#e0e0e0';
 
     for (const pct of PROB_TICKS) {
       const z = normalQuantile(pct / 100);
@@ -289,8 +288,8 @@ export default class ProbabilityPlot extends ChartBase {
       const zScores = positions.map(p => normalQuantile(p));
 
       const { fillColor, lineColor } = this._seriesColors(s, sIdx);
-      const markerFill = resolveColor(fillColor);
-      const lineCol = resolveColor(lineColor);
+      const markerFill = this._color(fillColor);
+      const lineCol = this._color(lineColor);
 
       // ── Reference line (fit through Q1 and Q3) ──
       const { slope, intercept } = referenceLineOf(s.values) ?? { slope: 0, intercept: 0 };
@@ -311,7 +310,7 @@ export default class ProbabilityPlot extends ChartBase {
       // ── Data points ──
       const markerR = (s.markerSize ?? this.config.markerSize ?? 8) / 2;
       const symbol = s.markerSymbol || this.config.markerSymbol || 'circle';
-      const strokeColor = resolveColor(s.markerStroke || this.config.markerStroke || 'var(--color-text-primary)');
+      const strokeColor = this._color(s.markerStroke || this.config.markerStroke || 'var(--color-text-primary)');
       const strokeW = s.markerStrokeWidth ?? this.config.markerStrokeWidth ?? 1;
 
       for (let i = 0; i < n; i++) {
@@ -347,7 +346,7 @@ export default class ProbabilityPlot extends ChartBase {
         type: 'marker',
         symbol: s.markerSymbol || this.config.markerSymbol || 'circle',
         color: fillColor,
-        stroke: s.markerStroke || this.config.markerStroke || 'var(--color-text-primary)',
+        stroke: this._color(s.markerStroke || this.config.markerStroke || 'var(--color-text-primary)'),
         strokeWidth: s.markerStrokeWidth ?? this.config.markerStrokeWidth ?? 1,
         label: s.name || `Series ${i + 1}`,
         // A series with a module key keeps its legend place and eye across renames, so does its fit line.
