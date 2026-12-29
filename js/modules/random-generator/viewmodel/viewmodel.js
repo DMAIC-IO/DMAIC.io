@@ -98,6 +98,21 @@ export default createModule({
       },
       /** @param {string} key @returns {boolean} ist `key` die gewählte Verteilung? */
       isDist(key) { return this.model.currentDist === key; },
+      /** Parameterfelder der gewählten Verteilung in Registerreihenfolge. */
+      get numericParams() {
+        const key = this.model.currentDist;
+        const dist = distOf(key);
+        if (!dist) return [];
+        return dist.params.map(({ id }) => ({
+          id,
+          key: `${key}:${id}`,
+          path: `model.params.${key}.${id}`,
+          helpKey: `modules.random-generator.fields.params.${key}.${id}.help`,
+          label: this.t(`dist.${key}.${id}.label`),
+          hint: key === 'normal' && (id === 'epsilon' || id === 'delta') ? this.t(`dist.${key}.${id}.hint`) : '',
+          inputRef: `param-${id}`,
+        }));
+      },
       get removeGlyph() { return '×'; },
 
       computed: {

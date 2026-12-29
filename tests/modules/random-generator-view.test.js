@@ -240,6 +240,30 @@ suite('random-generator: Viewmodel im Browser', () => {
     await until(() => h.field('param-mu')?.value === '2,5');
   });
 
+  test('the keyed p input binds the current distribution and its limits', async () => {
+    const h = await mount('rg-keyed', null);
+    await h.click(h.btn('bernoulli'));
+    const before = h.field('param-p');
+    assertEqual(before.getAttribute('x-field'), 'model.params[model.currentDist][p.id]');
+    await h.type('param-p', '0');
+    assertEqual(h.vm().model.params.bernoulli.p, 0);
+
+    await h.click(h.btn('geometric'));
+    const current = h.field('param-p');
+    const helpKey = 'modules.random-generator.fields.params.geometric.p.help';
+    assertTrue(current !== before);
+    assertEqual(current.closest('.field-group').querySelector('label').getAttribute('data-help-key'), helpKey);
+    assertEqual(current.getAttribute('data-help-key'), helpKey);
+    await h.type('param-p', '0');
+    assertEqual(h.vm().model.params.geometric.p, 0.3);
+    assertTrue(current.closest('.field-group').querySelector('.rg-field-error').textContent !== '');
+    await h.type('param-p', '0,4');
+    assertEqual(h.vm().model.params.geometric.p, 0.4);
+    assertTrue(await h.undo());
+    assertEqual(h.vm().model.params.geometric.p, 0.3);
+    assertEqual(h.vm().model.params.bernoulli.p, 0);
+  });
+
   test('M5: uniform a über b wird abgelehnt, die Meldung nennt die Regel', async () => {
     const h = await mount('rg-1', null);
     await h.click(h.btn('uniform'));
