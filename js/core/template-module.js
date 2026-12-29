@@ -47,7 +47,7 @@ import { closeColorPickersIn } from './color-picker.js';
  * `x-field` mit diesem Ausdruck (sonst `''`).
  * @template M, S
  * @typedef {{ model: M, state: S, t: (key: string, params?: object) => string,
- *   fieldError: (path: string) => string, moduleId: string, $refs: Record<string, HTMLElement>, $root: HTMLElement,
+ *   fieldError: (path: string, concretePath?: string) => string, moduleId: string, $refs: Record<string, HTMLElement>, $root: HTMLElement,
  *   $watch: Function, $nextTick: Function }} ViewThis
  */
 /**
@@ -924,7 +924,7 @@ export function createModule(base) {
           Object.defineProperty(comp, 'fieldError', {
             enumerable: false,
             configurable: true,
-            value: (path) => fieldErrors.message(path),
+            value: (path, concretePath) => fieldErrors.message(concretePath ?? path),
           });
         }
         if (schema) copyMembers(comp, schemaMembers(id, apiEntry, vmCommands, derivedList, derivedBulk, ownRead));

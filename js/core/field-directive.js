@@ -42,7 +42,7 @@ import { bindChoiceGroup, isChoiceGroup } from './choice-group.js';
 import { contextOf } from './model.js';
 import { parseNumber, formatNumber } from './number-format.js';
 import { clearRejection, markRejection } from './param-input.js';
-import { parseFieldPath } from './field-path.js';
+import { keyedRowMatch, parseFieldPath } from './field-path.js';
 
 export { rejectionHint, invariantHint };
 
@@ -123,8 +123,11 @@ export function registerFieldDirective(Alpine, { i18n, widgets }) {
     const { widgets, i18n } = reg;
     const ch = openChannel(Alpine, el, expression, { where: 'x-field', i18n });
     const { spec } = ch;
-    const data = Alpine.$data(el);
     const widgetName = widgetForKind(widgets, spec);
+    if (ch.isCurrent && (widgetName || el.tagName !== 'INPUT' || !['text', 'number', 'range'].includes(el.type))) {
+      throw new Error(`x-field="${expression}": dynamic object selection needs a native numeric input`);
+    }
+    const data = Alpine.$data(el);
     if (widgetName) {
       if (['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName)) {
         throw new Error(`x-field="${expression}": a ${spec.kind === 'list' ? spec.item.kind : spec.kind} field needs a host element (div), not <${el.tagName.toLowerCase()}>`);
@@ -144,7 +147,20 @@ export function registerFieldDirective(Alpine, { i18n, widgets }) {
     let liveRejected = false;
     /** @type {{ matches: () => boolean, held: boolean }|null} */
     let mergeDraft = null;
+    // Typing writes partial values live. `typing` holds the value before the
+    // input and the last one it wrote; a rejected change goes back to the first.
+    /** @type {{ before: any, written: any }|null} */
+    let typing = null;
+    const stillBound = () => {
+      if (!ch.isCurrent || ch.isCurrent()) return true;
+      typing = null;
+      mergeDraft = null;
+      liveRejected = false;
+      clearRejection(el);
+      return false;
+    };
     const show = () => {
+      if (!stillBound()) return;
       const value = ch.get(); // immer lesen: der Effect bleibt so am Feld angemeldet
       if (mergeDraft?.matches()) return;
       if (mergeDraft) { mergeDraft = null; liveRejected = false; }
@@ -163,19 +179,17 @@ export function registerFieldDirective(Alpine, { i18n, widgets }) {
     }
 
     // Die letzte Ablehnung für `fieldError(path)` der Komponente; beim Tippen entsteht keine.
+    const rejectionPath = ch.errorPath ?? expression;
     const fieldErrors = () => data._ui?.fieldErrors;
     // Die Markierung lebt so lange wie die Meldung: fällt sie weg, weil ein
     // Invariantenpartner den Wert gültig gemacht hat, fällt auch die Markierung.
     effect(() => {
       show();
       const errors = fieldErrors();
-      if (errors && !errors.message(expression)) clearRejection(el);
+      if (errors && !errors.message(rejectionPath)) clearRejection(el);
     });
-    // Typing writes partial values live. `typing` holds the value before the
-    // input and the last one it wrote; a rejected change goes back to the first.
-    /** @type {{ before: any, written: any }|null} */
-    let typing = null;
     const takeBack = () => {
+      if (!stillBound()) return;
       // Written by someone else meanwhile (undo, command, api): that value stays.
       if (!typing || Object.is(typing.before, typing.written) || !Object.is(ch.get(), typing.written)) return;
       try {
@@ -185,13 +199,14 @@ export function registerFieldDirective(Alpine, { i18n, widgets }) {
       }
     };
     const commit = (live) => {
+      if (!stillBound()) return;
       if (live && !typing) { const value = ch.get(); typing = { before: value, written: value }; }
       if (ch.set(readElement(el, spec))) {
         if (live) typing.written = ch.get();
         else typing = null;
         liveRejected = false;
         clearRejection(el);
-        fieldErrors()?.clear(expression);
+        fieldErrors()?.clear(rejectionPath);
       } else if (live) {
         liveRejected = true;
       } else {
@@ -200,7 +215,7 @@ export function registerFieldDirective(Alpine, { i18n, widgets }) {
         typing = null;
         show();
         markRejection(el, ch.rejected.message);
-        fieldErrors()?.set(expression, {
+        fieldErrors()?.set(rejectionPath, {
           message: ch.rejected.message,
           model: ch.kind === 'state' ? data.state : data.model,
           fields: ch.rejected.fields,
@@ -223,16 +238,22 @@ export function registerFieldDirective(Alpine, { i18n, widgets }) {
     };
 
     const capture = stateManager => {
+      if (!stillBound()) return null;
       const { value: text } = el;
       if (!liveRejected && !(typing && isNumeric(spec) && /[.,]\s*$/.test(text))) return null;
       const services = Alpine.$data(el)._ui?.services;
       if (services?.stateManager !== stateManager || !services.instanceId) return null;
       const { root, steps, field } = parseFieldPath(expression);
+      const initial = Alpine.$data(el);
+      const stack = Alpine.closestDataStack(el);
+      const rowMatch = ch.kind === 'item' && root !== 'model' ? keyedRowMatch(Alpine, initial.model, initial[root]) : null;
       const binding = () => {
         const scope = Alpine.$data(el);
         let parent = scope[root];
-        const keyOf = step => step.ref === undefined ? step.at : scope[step.ref];
-        const identity = [scope._ui?.instanceId, scope.model, parent, el.getAttribute('x-field'), el.type];
+        const keyOf = step => step.ref === undefined ? step.at
+          : step.ref.split('.').reduce((value, segment) => value?.[segment], scope);
+        const identity = [scope._ui?.instanceId, scope.model, rowMatch ? rowMatch(parent) : parent,
+          el.getAttribute('x-field'), el.type];
         for (const step of steps) {
           const key = step.kind === 'index' ? keyOf(step) : step.name;
           parent = parent?.[key];
@@ -242,6 +263,7 @@ export function registerFieldDirective(Alpine, { i18n, widgets }) {
         return identity;
       };
       const identity = binding();
+      if (rowMatch && !identity[2]) return null;
       const projectId = stateManager.getActiveProjectId();
       const epoch = stateManager.getProjectEpoch();
       const incarnation = stateManager.getProjectIncarnation();
@@ -249,6 +271,7 @@ export function registerFieldDirective(Alpine, { i18n, widgets }) {
       const draft = { held: true, matches: () => mergeInputs.get(el) === capture && el.isConnected
         && stateManager.getActiveProjectId() === projectId && stateManager.getProjectEpoch() === epoch
         && stateManager.getProjectIncarnation() === incarnation && !Alpine.$data(el)._ui?.isGone?.()
+        && (ch.isCurrent?.() ?? true) && Alpine.closestDataStack(el) === stack
         && binding().every((value, index) => Object.is(value, identity[index])) };
       mergeDraft = draft;
       return {
@@ -281,6 +304,7 @@ export function registerFieldDirective(Alpine, { i18n, widgets }) {
       if (live) el.removeEventListener('input', onInput);
       if (live) el.removeEventListener('blur', onBlur);
       el.removeEventListener('change', onChange);
+      if (ch.errorPath) fieldErrors()?.clear(ch.errorPath);
     });
   });
 

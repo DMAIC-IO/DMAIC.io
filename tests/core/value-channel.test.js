@@ -3,12 +3,16 @@
  */
 import Alpine from '../../vendor/alpinejs/csp.js';
 import { suite, test, assertEqual, assertTrue } from '../test-utils.js';
-import { defineModel, number } from '../../js/core/model.js';
+import { defineModel, number, object, text } from '../../js/core/model.js';
 import { openChannel, anchorHelp, isNumeric } from '../../js/core/value-channel.js';
 
 const i18n = { t: (k, p) => (p ? `${k}:${JSON.stringify(p)}` : k), getLanguage: () => 'de' };
 const Doc = defineModel({
-  fields: { n: number({ min: 0, max: 10, default: 1 }) },
+  fields: {
+    n: number({ min: 0, max: 10, default: 1 }),
+    selected: text({ default: 'wide' }),
+    params: object({ wide: number({ min: 0, default: 1 }), narrow: number({ min: 1, default: 2 }) }),
+  },
   invariants: { small: { fields: ['n'], test(m) { return m.n !== 7; } } },
 });
 const flush = () => new Promise((r) => setTimeout(r, 0));
@@ -37,6 +41,28 @@ suite('value-channel', () => {
     assertEqual(ch.rejected.message, '');
     assertEqual(ch.helpKey, 'fields.n.help');
     root.remove();
+  });
+
+  test('only dynamic channels expose a concrete error path and an active target check', async () => {
+    const { root, el, data } = await host();
+    try {
+      const opts = { where: 'x-field', i18n };
+      const staticChannel = openChannel(Alpine, el, 'model.n', opts);
+      assertEqual(Object.hasOwn(staticChannel, 'errorPath'), false);
+      assertEqual(Object.hasOwn(staticChannel, 'isCurrent'), false);
+      const wide = openChannel(Alpine, el, 'model.params[model.selected]', opts);
+      assertEqual(wide.errorPath, 'model.params.wide');
+      assertTrue(wide.isCurrent());
+      assertTrue(wide.set(0));
+      data.model.selected = 'narrow';
+      const narrow = openChannel(Alpine, el, 'model.params[model.selected]', opts);
+      assertEqual(narrow.errorPath, 'model.params.narrow');
+      assertEqual(wide.isCurrent(), false);
+      assertEqual(wide.set(1), false);
+      assertEqual(narrow.set(0), false);
+      assertEqual(wide.get(), 0);
+      assertEqual(narrow.get(), 2);
+    } finally { root.remove(); }
   });
 
   test('Ablehnung: false, Model bleibt, Meldung mit Bereich', async () => {

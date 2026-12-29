@@ -17,7 +17,7 @@ import { isReadOnlyError } from './write-guard.js';
  * Feldregel: das Wurzelfeld des Pfads).
  * @typedef {{ message: string, invariant: string|null, fields: string[] }} Rejection
  * @typedef {{ spec: object, name: string, helpKey: string, kind: 'model'|'state'|'item', get: () => any,
- *   set: (value: any) => boolean, rawSet: (value: any) => void,
+ *   isCurrent?: () => boolean, errorPath?: string, set: (value: any) => boolean, rawSet: (value: any) => void,
  *   rejected: Rejection, hint: (err: any) => string, asAuto: (fn: () => void) => void }} ValueChannel
  */
 
@@ -59,6 +59,9 @@ export function invariantHint(i18n, moduleId, name) {
  */
 export function openChannel(Alpine, el, path, { where, i18n }) {
   const target = resolveTarget(Alpine, el, path, where);
+  if (target.isCurrent && (where === 'x-set' || where === 'x-widget-value')) {
+    throw new Error(`${where}="${path}": dynamic object selection needs x-field on a numeric input`);
+  }
   const data = Alpine.$data(el);
   // Erst anlegen, wenn ein Hinweis gezeigt wird: die meisten Kanäle erleben nie eine Ablehnung.
   let rejected = null;
@@ -69,6 +72,7 @@ export function openChannel(Alpine, el, path, { where, i18n }) {
       ? invariantHint(i18n, data.moduleId, err.invariant) : rejectionHint(target.spec, i18n);
   };
   return {
+    ...(target.isCurrent && { isCurrent: target.isCurrent, errorPath: target.errorPath }),
     spec: target.spec,
     name: target.name,
     helpKey: target.helpKey,

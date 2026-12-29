@@ -8,6 +8,7 @@
  * - `model.<feld>` — Feld oder Ansichtsfeld; geschrieben über den prüfenden
  *   Setter (Invarianten gelten).
  * - `state.<feld>` — Feld des UI-State (`defineState`), vor dem Schreiben geprüft.
+ * - `model.params[model.currentDist][p.id]` — ein konkret gebundenes Zahlenfeld.
  * - `model.<liste>[i].<feld>` — Pfad statisch gegen das Schema aufgelöst;
  *   Bezeichner in Klammern werden bei jedem Lesen und Schreiben frisch aus
  *   `Alpine.$data(el)` gelesen.
@@ -30,6 +31,8 @@ const forbiddenSelectorSegment = new Set(['__proto__', 'constructor', 'prototype
  * @property {'model'|'state'|'item'} kind
  * @property {string} helpKey Anker ohne `modules.<id>.` (`fields.alpha.help`, `state.tab.help`, `fields.items.text.help`)
  * @property {string} rootField Feld des Models (bzw. des UI-State), unter dem der Pfad liegt
+ * @property {(() => boolean)=} isCurrent Gültigkeit eines dynamisch gebundenen Ziels
+ * @property {string=} errorPath Konkreter Modelpfad eines dynamischen Ziels einschließlich `model.`
  * @property {() => any} get
  * @property {(raw: any) => void} set prüft und schreibt; wirft bei Ablehnung
  */
@@ -97,13 +100,118 @@ export function keyFieldsOf(schema) {
   return out;
 }
 
-/** @param {object} spec @param {PathStep} step @param {string} where @returns {object} */
-function stepSpec(spec, step, where) {
-  if (step.kind === 'index' && spec?.kind === 'list') return spec.item;
-  if (step.kind === 'index' && spec?.kind === 'map') return spec.value;
+const propertySelector = step => step.kind === 'index' && step.ref?.includes('.');
+
+/** @param {object} spec @param {PathStep} step @returns {object|undefined} */
+function nextSpec(spec, step) {
+  if (step.kind === 'index' && !propertySelector(step)) {
+    if (spec?.kind === 'list') return spec.item;
+    if (spec?.kind === 'map') return spec.value;
+  }
   if (step.kind === 'name' && spec?.kind === 'object' && Object.hasOwn(spec.shape, step.name)) return spec.shape[step.name];
   if (step.kind === 'name' && spec?.kind === 'record' && spec.keys.includes(step.name)) return spec.value;
-  throw new Error(`${where}: ${step.kind === 'name' ? step.name : `[${step.ref ?? step.at}]`} does not match the schema`);
+  return undefined;
+}
+
+/** @param {object} spec @param {PathStep} step @param {string} where @returns {object} */
+function stepSpec(spec, step, where) {
+  const sub = nextSpec(spec, step);
+  if (!sub) throw new Error(`${where}: ${step.kind === 'name' ? step.name : `[${step.ref ?? step.at}]`} does not match the schema`);
+  return sub;
+}
+
+/** Find the first selector into a declared object, without reading any selectors from the scope. */
+function hasObjectSelector(spec, steps) {
+  for (const step of steps) {
+    if (spec?.kind === 'object' && step.kind === 'index' && step.ref !== undefined) return true;
+    spec = nextSpec(spec, step);
+    if (!spec) return false;
+  }
+  return false;
+}
+
+/** Bind an object-selector path to the model, selected keys and exact numeric leaf at mount time. */
+function dynamicTarget(scope, model, rootField, rootSpec, steps, schema, where) {
+  const data = scope();
+  const selectors = [];
+  const parts = [rootField];
+  const rowSteps = [];
+  let spec = rootSpec;
+  let schemaPath = rootField;
+  for (const step of steps) {
+    let key;
+    if (step.kind === 'index') {
+      if (spec.kind === 'object' && step.ref !== undefined) {
+        const segments = step.ref.split('.');
+        const read = data => segments.reduce((value, segment) => value?.[segment], data);
+        key = read(data);
+        if (typeof key !== 'string' || !Object.hasOwn(spec.shape, key)) {
+          throw new Error(`${where}: selected key does not match the schema`);
+        }
+        selectors.push({ read, key });
+        spec = spec.shape[key];
+        schemaPath += `.${key}`;
+      } else {
+        const kind = spec.kind;
+        spec = stepSpec(spec, step, where);
+        const read = data => kind === 'map' ? String(step.ref !== undefined ? data[step.ref] : step.at)
+          : (step.ref !== undefined ? data[step.ref] : step.at);
+        key = read(data);
+        if (kind === 'list') {
+          if (!Number.isInteger(key) || key < 0) throw new Error(`${where}: selected index does not match the schema`);
+          rowSteps.push(parts.length);
+        }
+        if (step.ref !== undefined) selectors.push({ read, key });
+        schemaPath += '[]';
+      }
+    } else {
+      key = step.name;
+      spec = stepSpec(spec, step, where);
+      schemaPath += `.${key}`;
+    }
+    parts.push(key);
+  }
+  if (spec.kind !== 'number') throw new Error(`${where}: dynamic object selection needs a number field`);
+
+  const name = parts.join('.');
+  const field = parts.pop();
+  if (keyFieldsOf(schema).get(schemaPath.slice(0, schemaPath.lastIndexOf('.')).replace(/\[\]$/, ''))?.has(field)) {
+    throw new Error(`${where}: ${field} is a list key and cannot be edited`);
+  }
+  const owner = (mountedRows) => {
+    let entry = model;
+    for (const [index, key] of parts.entries()) {
+      if (entry == null || (index > 0 && !Object.hasOwn(entry, key))) return undefined;
+      entry = entry[key];
+      const row = rowSteps.indexOf(index);
+      if (row >= 0) {
+        if (mountedRows) mountedRows.push(entry);
+        else if (!Object.is(entry, rows[row])) return undefined;
+      }
+    }
+    return entry;
+  };
+  const rows = [];
+  const mounted = owner(rows);
+  if (mounted == null || !Object.hasOwn(mounted, field)) throw new Error(`${where}: selected field is missing`);
+  const currentOwner = () => {
+    const current = scope();
+    if (!Object.is(current.model, model) || !selectors.every(({ read, key }) => Object.is(read(current), key))) return undefined;
+    const entry = owner();
+    return entry != null && Object.hasOwn(entry, field) ? entry : undefined;
+  };
+  return {
+    spec, name, kind: 'model', rootField, helpKey: `fields.${name}.help`, errorPath: `model.${name}`,
+    isCurrent: () => currentOwner() !== undefined,
+    get: () => owner()?.[field],
+    set(raw) {
+      const entry = currentOwner();
+      if (!entry) throw new Error(`${where}: field target changed`);
+      const previous = entry[field];
+      const next = checkValue(spec, name, raw, { root: model, context: contextOf(model) });
+      checkInvariantsAfter(model, rootField, () => { entry[field] = next; }, () => { entry[field] = previous; });
+    },
+  };
 }
 
 /**
@@ -133,6 +241,29 @@ function findEntry(Alpine, model, schema, target) {
 }
 
 /**
+ * Match a top-level list alias by its declared key across model rehydration.
+ * The alias must still belong to that list once Alpine refreshes the loop scope.
+ * @param {any} Alpine @param {object} model @param {object} original
+ * @returns {((entry: object) => boolean)|undefined}
+ */
+export function keyedRowMatch(Alpine, model, original) {
+  const schema = schemaOf(model);
+  const hit = schema && findEntry(Alpine, model, schema, original);
+  if (hit?.names.length !== 1) return undefined;
+  const [name] = hit.names;
+  const keys = keyFieldsOf(schema).get(name);
+  if (keys?.size !== 1) return undefined;
+  const [key] = keys;
+  const id = original[key];
+  if ((typeof id !== 'string' || !id) && typeof id !== 'number') return undefined;
+  return (entry) => {
+    if (!Object.is(entry?.[key], id)) return false;
+    const matches = model[name].filter(row => Object.is(row[key], id));
+    return matches.length === 1 && (Object.is(entry, original) || Object.is(entry, matches[0]));
+  };
+}
+
+/**
  * Das Ziel `model.<…>[schlüssel]`: ein Eintrag einer Map. Der Schlüssel wird bei
  * jedem Zugriff frisch aus dem Scope gelesen und als Text verwendet.
  * @param {() => any} scope @param {{ fields: object, view: object }} schema
@@ -152,7 +283,7 @@ function mapEntryTarget(scope, schema, steps, entryStep, where) {
     spec = stepSpec(spec, st, where);
     schemaPath += st.kind === 'index' ? '[]' : `.${st.name}`;
   }
-  if (spec?.kind !== 'map') throw new Error(`${where}: [${entryStep.ref ?? entryStep.at}] does not match the schema`);
+  if (spec?.kind !== 'map' || propertySelector(entryStep)) throw new Error(`${where}: [${entryStep.ref ?? entryStep.at}] does not match the schema`);
   const mapSpec = spec;
   const keyOf = (st) => String(st.ref !== undefined ? scope()[st.ref] : st.at);
   const checkKey = (key, keySpec, name, ctx) => checkMapKey({ key: keySpec }, name, key, ctx);
@@ -220,6 +351,14 @@ export function resolveTarget(Alpine, el, expr, directive = 'x-field') {
 
   const schema = schemaOf(data.model);
   if (!schema) throw new Error(`${where}: no defineModel model on this component`);
+  if (root === 'model' && steps.length > 0 && steps[0].kind === 'name') {
+    const [first, ...rest] = steps;
+    const all = [...rest, entryStep ?? { kind: 'name', name: String(field) }];
+    const spec = schema.fields[first.name] ?? schema.view[first.name];
+    if (all.some(step => step.kind === 'index' && step.ref !== undefined) && hasObjectSelector(spec, all)) {
+      return dynamicTarget(scope, data.model, first.name, spec, all, schema, where);
+    }
+  }
   if (entryStep) return mapEntryTarget(scope, schema, steps, entryStep, where);
 
   if (root === 'model' && steps.length === 0) {

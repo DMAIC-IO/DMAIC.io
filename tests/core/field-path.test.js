@@ -227,3 +227,57 @@ suite('resolveTarget: table()', () => {
     assertThrows(() => resolveTarget(Alpine, el, 'model.t.x.y'), /does not match the schema/);
   });
 });
+
+suite('resolveTarget: dynamic object keys', () => {
+  test('a dynamic target cannot write after its distribution changes', () => {
+    const M = defineModel({ fields: {
+      currentDist: text({ default: 'wide' }),
+      params: object({
+        wide: object({ p: number({ min: 0, max: 1, default: 0.5 }) }),
+        narrow: object({ p: number({ min: 0.1, max: 1, default: 0.4 }) }),
+      }),
+    } });
+    const model = new M();
+    const el = { data: { model, p: { id: 'p' } } };
+    const expression = 'model.params[model.currentDist][p.id]';
+    const previous = target(el, expression);
+    previous.set(0);
+    assertEqual(model.params.wide.p, 0);
+    assertEqual(previous.helpKey, 'fields.params.wide.p.help');
+    assertEqual(previous.errorPath, 'model.params.wide.p');
+    model.currentDist = 'narrow';
+    assertEqual(previous.isCurrent(), false);
+    assertThrows(() => previous.set(0.9), /field target changed/);
+    const current = target(el, expression);
+    assertThrows(() => current.set(0));
+    assertEqual(model.params.narrow.p, 0.4);
+    el.data.p.id = 'toString';
+    assertThrows(() => target(el, expression), /does not match the schema/);
+    delete el.data.p;
+    assertThrows(() => target(el, expression), /does not match the schema/);
+    el.data.p = { id: 'p' };
+    el.data.model = new M();
+    el.data.model.currentDist = 'narrow';
+    assertEqual(current.isCurrent(), false);
+  });
+
+  test('validates the concrete object leaf and rolls back if a root invariant rejects the write', () => {
+    const M = defineModel({
+      fields: { params: object({ p: object({ n: number({ default: 1 }), label: text() }) }) },
+      invariants: { cap: { fields: ['params'], test(m) { return m.params.p.n < 2; } } },
+    });
+    const model = new M();
+    const el = { data: { model, p: 'p', n: 'n', label: 'label' } };
+    const numberField = target(el, 'model.params[p].n');
+    assertEqual(numberField.name, 'params.p.n');
+    assertThrows(() => numberField.set(3), /cap/);
+    assertEqual(model.params.p.n, 1);
+    assertThrows(() => target(el, 'model.params[p][label]'), /needs a number field/);
+  });
+
+  test('dotted selectors stay exclusive to object keys', () => {
+    const { el } = mk({ p: { id: 'a', index: 0 } });
+    assertThrows(() => target(el, 'model.flat[p.id]'), /does not match the schema/);
+    assertThrows(() => target(el, 'model.items[p.index].name'), /does not match the schema/);
+  });
+});

@@ -5,6 +5,7 @@
 import { suite, test, assertEqual, assertTrue, assertThrows, assertDeepEqual } from '../test-utils.js';
 import Alpine from '../../vendor/alpinejs/csp.js';
 import { registerFieldDirective, applyAttributes, writeElement, holdProjectMergeField } from '../../js/core/field-directive.js';
+import { createFieldErrors } from '../../js/core/field-errors.js';
 import { WIDGETS } from '../../js/widgets/registry.js';
 import { defineModel, defineWidget, defineState, text, number, oneOf, boolean, list, object, command, idOf, date, time, columnRef } from '../../js/core/model.js';
 
@@ -308,21 +309,89 @@ suite('x-field — Meldung an _ui.fieldErrors', () => {
   });
 });
 
+const Dynamic = defineModel({ fields: {
+  currentDist: text({ default: 'wide' }),
+  params: object({
+    wide: object({ p: number({ min: 0, max: 1, default: 0.5 }) }),
+    narrow: object({ p: number({ min: 0.1, max: 1, default: 0.4 }) }),
+  }),
+} });
+const dynamicPath = 'model.params[model.currentDist][p.id]';
+
+async function mountDynamic(bindings = [dynamicPath], ui = {}) {
+  registerFieldDirective(Alpine, { i18n: I18N });
+  const name = `fieldDynamic${++n}`;
+  const fieldErrors = createFieldErrors(Alpine);
+  Alpine.data(name, () => ({ model: new Dynamic(), p: { id: 'p' }, moduleId: 'fx', _ui: { ...ui, fieldErrors } }));
+  const host = document.createElement('div');
+  host.innerHTML = `<div x-data="${name}">${bindings.map(path => `<input type="text" x-field="${path}">`).join('')}</div>`;
+  document.body.append(host);
+  try {
+    Alpine.initTree(host);
+    await flush();
+    return { host, vm: Alpine.$data(host.firstElementChild), inputs: [...host.querySelectorAll('input')], fieldErrors };
+  } catch (error) {
+    Alpine.destroyTree(host);
+    host.remove();
+    throw error;
+  }
+}
+
+suite('x-field — dynamic object keys', () => {
+  test('ignores stale input, change and blur before teardown and input after teardown', async () => {
+    const { host, vm, inputs: [input] } = await mountDynamic();
+    try {
+      input.focus();
+      type(input, '0,7');
+      assertEqual(vm.model.params.wide.p, 0.7);
+      type(input, '-');
+      vm.model.currentDist = 'narrow';
+      input.value = '0,9';
+      for (const event of ['input', 'change', 'blur']) input.dispatchEvent(new Event(event));
+      assertEqual(vm.model.params.wide.p, 0.7);
+      assertEqual(vm.model.params.narrow.p, 0.4);
+      vm.model.currentDist = 'wide';
+      Alpine.destroyTree(host);
+      type(input, '0,8');
+      assertEqual(vm.model.params.wide.p, 0.7);
+    } finally { host.remove(); }
+  });
+
+  test('stores and clears rejection under the concrete field path', async () => {
+    const { host, inputs: [wide, narrow], fieldErrors } = await mountDynamic([
+      dynamicPath, 'model.params.narrow[p.id]',
+    ]);
+    try {
+      const paths = ['model.params.wide.p', 'model.params.narrow.p'];
+      change(wide, '2');
+      change(narrow, '0');
+      assertTrue(fieldErrors.message(paths[0]).includes('common.inputRejected'));
+      assertTrue(fieldErrors.message(paths[1]).includes('common.inputRejected'));
+      assertEqual(fieldErrors.message(dynamicPath), '');
+      Alpine.destroyTree(wide);
+      assertEqual(fieldErrors.message(paths[0]), '');
+      assertTrue(fieldErrors.message(paths[1]).includes('common.inputRejected'));
+    } finally { host.remove(); }
+  });
+});
+
 const Plan = defineModel({
   fields: {
+    rows: list(object({ id: text(), lsl: number({ nullable: true }) })),
     items: list(object({ id: text(), text: text({ trim: true, nonEmpty: true }), due: date({ empty: true }) })),
     risks: list(object({ id: text(), actions: list(object({ id: text(), owner: text() })) })),
   },
   view: { mode: oneOf(['a', 'b']) },
-  commands: { removeItem: command({ params: { id: idOf('items') }, run({ id }) { this.items = this.items.filter((x) => x.id !== id); } }) },
+  commands: { removeRow: command({ params: { id: idOf('rows') }, run() {} }), removeItem: command({ params: { id: idOf('items') }, run({ id }) { this.items = this.items.filter((x) => x.id !== id); } }) },
 });
 
-async function mountList(html, json) {
+async function mountList(html, json, services) {
   registerFieldDirective(Alpine, { i18n: I18N });
   if (!Alpine.version) Alpine.start();
   const name = `fieldList${++n}`;
   const model = Plan.fromJSON(json);
-  Alpine.data(name, () => ({ model, moduleId: 'fl', modes: ['a', 'b'] }));
+  Alpine.data(name, () => ({ model, moduleId: 'fl', modes: ['a', 'b'],
+    ...(services && { _ui: { instanceId: services.instanceId, services: Object.freeze(services) } }) }));
   const host = document.createElement('div');
   host.innerHTML = `<div x-data="${name}">${html}</div>`;
   document.body.append(host);
@@ -334,6 +403,37 @@ async function mountList(html, json) {
 const LIST = { items: [{ id: 'a', text: 'eins', due: '' }, { id: 'b', text: 'zwei', due: '2026-03-01' }], risks: [{ id: 'r', actions: [{ id: 'x', owner: 'Ana' }] }] };
 
 suite('x-field auf Listeneinträgen', () => {
+  test('a held Control Plan draft survives merge rehydration of the same keyed row', async () => {
+    const stateManager = { getActiveProjectId: () => 'project', getProjectEpoch: () => 0,
+      getProjectIncarnation: () => 'incarnation' };
+    const { host, model, $$ } = await mountList(
+      '<template x-for="row in model.rows" :key="row.id"><input x-field="row.lsl"></template>',
+      { ...LIST, rows: [{ id: 'a', lsl: 1 }] }, { stateManager, instanceId: 'instance' });
+    try {
+      const [input] = $$('input');
+      input.focus();
+      type(input, '-');
+      const draft = holdProjectMergeField(input, stateManager);
+      assertTrue(draft.hold());
+      input.blur();
+      model.rows = [{ id: 'a', lsl: 2 }];
+      await flush();
+      draft.release();
+      assertEqual($$('input')[0], input);
+      assertEqual(input.value, '-');
+      assertEqual(model.rows[0].lsl, 2);
+
+      input.focus();
+      type(input, '-');
+      const staleRow = holdProjectMergeField(input, stateManager);
+      input.blur();
+      model.rows = [{ id: 'b', lsl: 3 }];
+      await flush();
+      staleRow.release();
+      assertEqual($$('input')[0].value, '3');
+    } finally { host.remove(); }
+  });
+
   test('Form item.<feld>: lesen, schreiben, Anker', async () => {
     const { host, model, $$ } = await mountList('<template x-for="item in model.items" :key="item.id"><input class="t" x-field="item.text"></template>', LIST);
     const [a, b] = $$('input.t');
