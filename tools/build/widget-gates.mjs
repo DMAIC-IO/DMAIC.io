@@ -13,7 +13,7 @@ import { readdirSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { viewNamesDetailOf } from './view-names.mjs';
-import { TAG, X_FOR, xForAliases } from './template-scan.mjs';
+import { TAG, X_FOR, bodyEnd, xForAliases } from './template-scan.mjs';
 import { parseFieldPath } from '../../js/core/field-path.js';
 import { WIDGET_LITERAL } from '../../js/core/widget-directive.js';
 import { renderBindingCheck } from './model-types.mjs';
@@ -24,16 +24,96 @@ const TAG_ATTR = /\s([^\s=<>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))
 const EVENT_ATTR = /^(?:@|x-on:)widget-([^.]+)(.*)$/;
 const NONLOCAL_EVENT_MODIFIER = new Set(['capture', 'window', 'document', 'away', 'outside']);
 
+const tagAttributes = (source) => [...source.matchAll(TAG_ATTR)].map(([, name, dq, sq, unquoted]) => ({
+  name: name.toLowerCase(), value: dq ?? sq ?? unquoted ?? '',
+}));
+
 /** Wirt und Attribute eines Widgets. Der gemeinsame Tag-Scan berücksichtigt Anführungszeichen. */
 function* widgetTags(text) {
   for (const tag of text.matchAll(TAG)) {
-    const attributes = [...tag[2].matchAll(TAG_ATTR)].map(([, name, dq, sq, unquoted]) => ({
-      name: name.toLowerCase(), value: dq ?? sq ?? unquoted ?? '',
-    }));
+    const attributes = tagAttributes(tag[2]);
     const widget = attributes.find(({ name }) => name === 'x-widget');
     if (widget) yield { source: tag[0], index: tag.index, name: widget.value.trim(), attributes };
   }
 }
+
+/** Vorlagen bleiben Teil des Host-Templates, auch wenn sie in einem Widget gerendert werden. */
+function* slotAwareTags(text, widgets, prefix = '', findings = []) {
+  const html = text.replace(/<!--[\s\S]*?-->/g, (comment) => ' '.repeat(comment.length));
+  // bodyEnd counts same-name tags. Mask attributes so tag-like strings
+  // inside quoted values cannot affect the nesting.
+  const structure = html.replace(TAG, (source, name) => {
+    const end = source.endsWith('/>') ? '/>' : '>';
+    return `<${name}${' '.repeat(source.length - name.length - end.length - 1)}${end}`;
+  });
+  const ancestors = [];
+  for (const tag of html.matchAll(TAG)) {
+    while (ancestors.length && ancestors.at(-1).end <= tag.index) ancestors.pop();
+    const tagName = tag[1].toLowerCase();
+    const attributes = tagAttributes(tag[2]);
+    const widget = attributes.find(({ name }) => name === 'x-widget')?.value.trim();
+    const slot = attributes.find(({ name }) => name === 'x-slot')?.value.trim();
+    const parent = ancestors.at(-1);
+    let slotValues = parent?.slotValues;
+    if (slot !== undefined) {
+      const shown = `${prefix} x-slot="${slot}":`;
+      const owner = widgets.get(parent?.widget);
+      const slots = owner?.slots ?? {};
+      if (tagName !== 'template' || parent?.widget === undefined) {
+        findings.push(`${shown} Slot muss direktes Template eines Widgets sein`);
+      } else if (owner && !Object.hasOwn(slots, slot)) {
+        findings.push(`${shown} ${parent.widget} hat kein Slot ${slot}`);
+      } else if (parent.slots.has(slot)) {
+        findings.push(`${shown} Slot ${slot} ist doppelt`);
+      } else {
+        parent.slots.add(slot);
+        slotValues = { ...slotValues, ...slots[slot]?.values };
+      }
+    }
+    const start = tag.index + tag[0].length;
+    ancestors.push({ widget, end: bodyEnd(structure, start, tagName), slots: new Set(), slotValues });
+    if (widget !== undefined) yield { name: widget, attributes, source: tag[0], index: tag.index, slotValues };
+  }
+}
+
+/**
+ * Prüft die Outlets im eigenen Template eines Widgets gegen dessen Slot-Vertrag.
+ * @param {{path: string, text: string}[]} templates
+ * @param {{name: string, slots?: Record<string, {values: Record<string, any>}>}} widget
+ * @returns {string[]}
+ */
+export function checkWidgetOutlets(templates, widget) {
+  const findings = [];
+  for (const { path, text } of templates) {
+    for (const tag of text.replace(/<!--[\s\S]*?-->/g, '').matchAll(TAG)) {
+      const attributes = tagAttributes(tag[2]);
+      const name = attributes.find((attr) => attr.name === 'x-outlet')?.value.trim();
+      const bindings = new Map(attributes.filter((attr) => attr.name.startsWith('x-outlet-'))
+        .map((attr) => [attr.name, attr.value.trim()]));
+      if (name === undefined && bindings.size === 0) continue;
+      const prefix = `template: ${path}: x-outlet="${name ?? ''}":`;
+      if (!Object.hasOwn(widget.slots ?? {}, name)) {
+        findings.push(`${prefix} ${widget.name} hat kein Slot ${name ?? ''}`);
+        continue;
+      }
+      const values = widget.slots[name].values;
+      for (const [attr, value] of bindings) {
+        if (!Object.hasOwn(values, camel(attr.slice('x-outlet-'.length)))) {
+          findings.push(`${prefix} unbekannte Bindung ${attr}`);
+        } else if (!/^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*$/.test(value)) {
+          findings.push(`${prefix} ${attr} benötigt einen Pfad`);
+        }
+      }
+      for (const [key, spec] of Object.entries(values)) {
+        if (spec.optional !== true && !bindings.has(`x-outlet-${kebab(key)}`)) {
+          findings.push(`${prefix} Pflichtwert x-outlet-${kebab(key)} fehlt`);
+        }
+      }
+    }
+  }
+  return findings;
+}
+
 /** Alle Schleifenvariablen eines Templates, auch `i` aus `(row, i) in rows`. @param {string} text @returns {Set<string>} */
 const loopAliases = (text) => new Set([...text.matchAll(X_FOR)].flatMap((m) => xForAliases(m[1])));
 const camel = (k) => k.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
@@ -112,8 +192,8 @@ export function checkWidgetBindings(templates, { widgets, schema, stateSchema, v
   const out = [];
   for (const { path, text } of templates) {
     const aliases = loopAliases(text);
-    for (const { name, attributes, source } of widgetTags(text)) {
-      const P = `template: ${path}:`;
+    const P = `template: ${path}:`;
+    for (const { name, attributes, slotValues } of slotAwareTags(text, widgets, P, out)) {
       const w = widgets.get(name);
       if (!w) { out.push(`${P} x-widget="${name}": unbekanntes Widget`); continue; }
       for (const { name: attr, value } of attributes) {
@@ -125,7 +205,8 @@ export function checkWidgetBindings(templates, { widgets, schema, stateSchema, v
         const nonlocal = modifiers.split('.').find((modifier) => NONLOCAL_EVENT_MODIFIER.has(modifier));
         if (nonlocal) out.push(`${shown} .${nonlocal} ist bei lokalen Widget-Events unzulässig`);
       }
-      const bound = new Map([...source.matchAll(ATTR)].map((m) => [m[1], m[2].trim()]));
+      const bound = new Map(attributes.filter(({ name }) => /^x-widget-[a-z][a-z0-9-]*$/.test(name))
+        .map(({ name, value }) => [name.slice('x-widget-'.length), value.trim()]));
       for (const [attr, p] of bound) {
         const shown = `x-widget-${attr}="${p}"`;
         let spec;
@@ -137,7 +218,7 @@ export function checkWidgetBindings(templates, { widgets, schema, stateSchema, v
           if (!spec) { out.push(`${P} ${shown}: ${name} hat keine Eingabe ${camel(attr)}`); continue; }
           if (isCommandProp(camel(attr), spec)) { out.push(...checkCommandLiteral(P, shown, p, commands)); continue; }
         }
-        out.push(...checkPath(P, shown, p, spec, { schema, stateSchema, viewNames, aliases }));
+        out.push(...checkPath(P, shown, p, spec, { schema, stateSchema, viewNames, aliases, slotValues }));
       }
       for (const [prop, s] of Object.entries(w.props)) {
         if (s.optional !== true && !bound.has(kebab(prop))) out.push(`${P} x-widget="${name}": Pflicht-Eingabe x-widget-${kebab(prop)} fehlt`);
@@ -171,7 +252,7 @@ function schemaHasTableField(schema) {
 }
 
 /** @returns {string[]} */
-function checkPath(P, shown, path, spec, { schema, stateSchema, viewNames, aliases }) {
+function checkPath(P, shown, path, spec, { schema, stateSchema, viewNames, aliases, slotValues }) {
   const lit = WIDGET_LITERAL.exec(path);
   if (lit) {
     if (spec.kind === 'text') return [];
@@ -180,18 +261,20 @@ function checkPath(P, shown, path, spec, { schema, stateSchema, viewNames, alias
   }
   const parts = path.split('.');
   const [head, field] = parts;
+  const fromSlot = Object.hasOwn(slotValues ?? {}, head);
   // `model.$tableRev`: Zähler des Model-Speichers (P2, markTableChanged), kein Schemafeld; nur als Zahl lesbar.
-  if (path === 'model.$tableRev' && schemaHasTableField(schema)) {
+  if (!fromSlot && path === 'model.$tableRev' && schemaHasTableField(schema)) {
     return spec.kind === 'number' ? [] : [`${P} ${shown}: model.$tableRev ist eine Zahl`];
   }
-  if (head === 'model' || head === 'state') {
-    const all = head === 'model' ? { ...(schema?.fields ?? {}), ...(schema?.view ?? {}) } : (stateSchema?.fields ?? {});
+  if (fromSlot || head === 'model' || head === 'state') {
+    const all = fromSlot ? slotValues
+      : head === 'model' ? { ...(schema?.fields ?? {}), ...(schema?.view ?? {}) } : (stateSchema?.fields ?? {});
     /** Schritte nach der Wurzel; Klammern (`[i]`, `[0]`) nur über den Pfad-Parser. */
     let steps;
     try {
-      const p = parseFieldPath(path);
+      const p = parseFieldPath(fromSlot ? `model.${path}` : path);
       steps = [...p.steps, typeof p.field === 'string' ? { kind: 'name', name: p.field } : p.field];
-    } catch { steps = parts.slice(1).map((name) => ({ kind: 'name', name })); }
+    } catch { steps = parts.slice(fromSlot ? 0 : 1).map((name) => ({ kind: 'name', name })); }
     const first = steps[0]?.kind === 'name' ? steps[0].name : field;
     let s = all[first];
     if (!s) return [`${P} ${shown}: ${first} ist weder Feld noch Ansichtsfeld`];
@@ -219,19 +302,20 @@ function checkPath(P, shown, path, spec, { schema, stateSchema, viewNames, alias
  * Templates, für die Prüfdatei (Zeile = Zeile des Attributs im Template).
  * @param {{ path: string, text: string }[]} templates
  * @param {{ getters: string[], computed: string[], data: string[] }} names
+ * @param {Map<string, any>} [widgets]
  * @returns {{ widget: string, prop: string, path: string, computed: boolean, where: string }[]}
  */
-export function collectBindings(templates, names) {
+export function collectBindings(templates, names, widgets = new Map()) {
   const known = new Set([...names.getters, ...names.computed, ...names.data]);
   const computed = new Set(names.computed);
   const out = [];
   for (const { path, text } of templates) {
     const aliases = loopAliases(text);
-    for (const { name: widget, source, index } of widgetTags(text)) {
+    for (const { name: widget, source, index, slotValues } of slotAwareTags(text, widgets)) {
       for (const m of source.matchAll(ATTR)) {
         const p = m[2].trim();
         const head = p.split('.')[0];
-        if (m[1] === 'value' || !known.has(head) || aliases.has(head)) continue;
+        if (m[1] === 'value' || !known.has(head) || aliases.has(head) || Object.hasOwn(slotValues ?? {}, head)) continue;
         const line = text.slice(0, index + m.index).split('\n').length;
         out.push({ widget, prop: camel(m[1]), path: p, computed: computed.has(head) && !names.getters.includes(head), where: `${path}:${line} x-widget-${m[1]}` });
       }
@@ -268,7 +352,7 @@ export function bindingChecks(appDir, id, widgets) {
   }
   return jobs.map(({ out, vmImport, js, templates }) => {
     const tpls = templates.map((f) => ({ path: `resources/${f}`, text: read(`resources/${f}`) }));
-    const bindings = widgets.size === 0 ? [] : collectBindings(tpls, viewNamesDetailOf(read(js), join(base, js)));
+    const bindings = widgets.size === 0 ? [] : collectBindings(tpls, viewNamesDetailOf(read(js), join(base, js)), widgets);
     if (js === 'viewmodel/viewmodel.js') {
       for (const { path, text } of tpls) {
         for (const b of asyncTaskContainers(text)) {

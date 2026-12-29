@@ -27,6 +27,7 @@ export const PREFIXES = {
   'roving.js': ['roving'],
   'tablist.js': ['tablist'],
   'widget-directive.js': ['widget'],
+  'widget-slots.js': ['outlet'],
   'choice-group.js': ['param'],
   'param-input.js': ['param'],
   'router/route-store.js': ['route'],

@@ -22,6 +22,7 @@ import { isBug, openChannel } from './value-channel.js';
 import { cloneTemplate } from './dom.js';
 import { clearRejection, markRejection } from './param-input.js';
 import { isUiCommand, runUiCommand } from './command-directives.js';
+import { collectWidgetSlots, provideWidgetSlots, registerWidgetOutlets } from './widget-slots.js';
 
 const registered = new WeakMap();
 /** Zeichenkettenliteral als gebundener Wert: `'text'` (ohne Apostroph im Inneren). */
@@ -103,14 +104,18 @@ function readableProps(props, schema) {
  * @param {HTMLElement} el Wirtselement
  * @param {string} name
  * @param {{ schema: any, mount: Function, view?: Function, template?: string }|undefined} entry
- * @param {{ valuePath: string|null, channel?: import('./value-channel.js').ValueChannel, i18n: any, effect: Function, cleanup: Function, host?: object, loadError?: string, lazy?: boolean }} opts `channel`: der schon geöffnete Wertkanal (von `x-field`)
+ * @param {{ valuePath: string|null, channel?: import('./value-channel.js').ValueChannel, i18n: any, effect: Function, cleanup: Function, host?: object, hostStack?: object[], loadError?: string, lazy?: boolean }} opts `channel`: der schon geöffnete Wertkanal (von `x-field`)
  * @returns {void}
  */
-export function mountWidget(Alpine, el, name, entry, { valuePath, channel, i18n, effect, cleanup, host = Alpine.$data(el), loadError, lazy = false }) {
+export function mountWidget(Alpine, el, name, entry, { valuePath, channel, i18n, effect, cleanup, host = Alpine.$data(el), hostStack = Alpine.closestDataStack(el), loadError, lazy = false }) {
   const where = `x-widget="${name}"`;
   const root = document.createElement('div');
   root.className = 'widget-root';
   el.append(root);
+  let disposeMount = () => {};
+  cleanup(() => {
+    try { disposeMount(); } finally { root.remove(); }
+  });
   const fail = (message) => {
     root.classList.add('widget-root--error');
     root.textContent = i18n.t('common.widget.bindError', { message });
@@ -120,6 +125,13 @@ export function mountWidget(Alpine, el, name, entry, { valuePath, channel, i18n,
   if (!entry.schema) { fail(`widget ${name} has no schema`); return; }
   if (typeof entry.mount !== 'function') { fail(`widget ${name} has no mount function`); return; }
   const { schema } = entry;
+  let templates;
+  try {
+    templates = collectWidgetSlots(el, schema);
+  } catch (error) {
+    fail(error.message);
+    return;
+  }
   const moduleWidget = TILE_WIDGET_NAME.test(name);
   const services = moduleWidget
     ? Object.freeze({ i18n: Object.freeze({ t: i18n.t.bind(i18n), getLanguage: i18n.getLanguage.bind(i18n) }) })
@@ -143,6 +155,7 @@ export function mountWidget(Alpine, el, name, entry, { valuePath, channel, i18n,
   let alive = true;
   let handle = null;
   const runners = new Set();
+  let stopProvidingSlots = () => {};
   const dispose = () => {
     for (const runner of runners) Alpine.release(runner);
     runners.clear();
@@ -151,18 +164,15 @@ export function mountWidget(Alpine, el, name, entry, { valuePath, channel, i18n,
     try {
       previous?.destroy?.();
     } finally {
+      stopProvidingSlots();
       Alpine.destroyTree(root);
       delete root._x_dataStack;
     }
   };
-  cleanup(() => {
+  disposeMount = () => {
     alive = false;
-    try {
-      dispose();
-    } finally {
-      root.remove();
-    }
-  });
+    dispose();
+  };
 
   const props = Alpine.reactive({});
   const publicProps = moduleWidget ? readableProps(props, schema.props) : props;
@@ -275,9 +285,15 @@ export function mountWidget(Alpine, el, name, entry, { valuePath, channel, i18n,
       value = { spec: ch.spec, name: ch.name, get: ch.get, set, asAuto: ch.asAuto, get rejected() { return ch.rejected; } };
     }
     const bindings = { props: publicProps, value, services, emit };
-    const data = Alpine.reactive({ ...entry.view?.(bindings), props: publicProps });
+    const view = entry.view?.(bindings) ?? {};
+    // Widget-Getter laufen im reaktiven Scope, sobald ein Outlet oder eine Bindung sie liest.
+    const data = Alpine.reactive(Object.defineProperties({}, {
+      ...Object.getOwnPropertyDescriptors(view),
+      props: { value: publicProps, enumerable: true, writable: true, configurable: true },
+    }));
     Object.defineProperty(Alpine.raw(data), '_ui', { value: { services }, enumerable: false, configurable: true });
     root._x_dataStack = [data];
+    stopProvidingSlots = provideWidgetSlots(root, { templates, schema, hostStack });
     if (entry.template) root.append(...cloneTemplate(entry.template));
     let mountEffects = 0;
     const guardedEffect = (fn, ...rest) => guarded(`${name}#${mountEffects++}`, fn, ...rest);
@@ -320,6 +336,7 @@ export function registerWidgetDirective(Alpine, { i18n, widgets, loadWidget }) {
   }
   reg = { i18n, widgets: { ...widgets }, loadWidget };
   registered.set(Alpine, reg);
+  registerWidgetOutlets(Alpine, { readPath, cloneInput, freeze: freezeProp });
   // Ein nicht-bubbelndes DOM-Event ist in der Capture-Phase weiterhin
   // beobachtbar. Deklarative Alpine-Handler reagieren nur am Event-Ziel.
   Alpine.mapAttributes(({ name, value }) => ({
@@ -330,7 +347,7 @@ export function registerWidgetDirective(Alpine, { i18n, widgets, loadWidget }) {
     const name = String(expression).trim();
     const opts = {
       valuePath: el.hasAttribute('x-widget-value') ? el.getAttribute('x-widget-value').trim() : null,
-      i18n: reg.i18n, effect, cleanup, host: Alpine.$data(el),
+      i18n: reg.i18n, effect, cleanup, host: Alpine.$data(el), hostStack: Alpine.closestDataStack(el),
     };
     const entry = Object.hasOwn(reg.widgets, name) ? reg.widgets[name] : undefined;
     if (entry || !reg.loadWidget || !TILE_WIDGET_NAME.test(name)) {

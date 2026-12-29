@@ -15,6 +15,11 @@ const probe = { alive: 0, runs: 0 };
 const hosted = [];
 
 const statList = defineWidget({ name: 'stat-list', props: { rows: list(object({ name: text(), mean: number() })), digits: number({ optional: true }) } });
+const slotFixture = defineWidget({
+  name: 'slot-fixture',
+  props: { label: text() },
+  slots: { details: { values: { row: object({ title: text() }) } }, extra: {} },
+});
 const picker = defineWidget({ name: 'pick', value: oneOf(['a', 'b', 'c']) });
 const panel = defineWidget({ name: 'panel', props: { rows: list(object({ name: text(), mean: number() })) } });
 const leaky = defineWidget({ name: 'leaky' });
@@ -63,12 +68,25 @@ const WIDGETS = {
   'stat-list': { schema: statList, mount: mountStatList },
   pick: { schema: picker, mount: mountPick },
   panel: { schema: panel, mount: () => ({ destroy() {} }), template: 'tests/panel.html', view: () => ({ label: 'panel-label' }) },
+  'slot-fixture': {
+    schema: slotFixture,
+    mount: () => ({ destroy() {} }),
+    template: 'tests/slot-fixture.html',
+    view: ({ props }) => ({
+      get selectedRow() { return props.label === 'invalid' ? { title: false } : { title: props.label }; },
+      anotherRow: { title: 'second row' },
+      label: 'widget-only label',
+      privateState: 'widget-private',
+    }),
+  },
   leaky: { schema: leaky, mount: () => ({ destroy() {} }), template: 'tests/leaky.html', view: () => ({ own: 'own' }) },
 };
 const Doc = defineModel({ view: { stripEdits: map(number({ integer: true, min: 0 }), object({ title: text({ trim: true, nonEmpty: true }) })) }, fields: { choice: oneOf(['a', 'b', 'c'], { default: 'a' }), values: list(number(), { default: [1, 2] }) } });
 
 function templates() {
   for (const [key, html] of [['tests/panel.html', '<span class="label" x-text="label"></span><div x-widget="stat-list" x-widget-rows="props.rows"></div>'],
+    ['tests/slot-fixture.html', '<div x-outlet="details" x-outlet-row="selectedRow"></div>'
+      + '<div x-outlet="details" x-outlet-row="anotherRow"></div><div x-outlet="extra"></div>'],
     ['tests/leaky.html', '<span x-text="hostOnly"></span>']]) {
     if (document.querySelector(`template[data-tpl="${key}"]`)) continue;
     const t = document.createElement('template');
@@ -145,7 +163,112 @@ async function withWidgets(extra, fn) {
 
 const ROWS = '<div x-widget="stat-list" x-widget-rows="rows"></div>';
 
+const SLOT = '<template x-slot="details"><button @click="accepted" x-text="label"></button>'
+  + '<output x-text="row.title"></output><span x-text="privateState"></span></template>';
+const slotHost = (children, binding = 'selected') => `<div x-widget="slot-fixture" x-widget-label="${binding}">${children}</div>`;
+
 suite('x-widget', () => {
+  test('Slots rendern reaktiv im Host mit separaten Werten pro Outlet und lokalem Abbau', async () => {
+    const { root, data } = await host(
+      '<button class="outside" @click="accepted"></button>'
+      + `<template x-if="show">${slotHost(SLOT)}</template>`
+      + '<template x-if="hideFirst"><div x-widget="slot-fixture" x-widget-label="other"></div></template>'
+      + slotHost(SLOT, 'other'),
+      {
+        selected: 'widget-row', other: 'other row', hideFirst: false, privateState: 'host-private',
+        acceptedCount: 0, accepted() { this.acceptedCount++; },
+      },
+    );
+    try {
+      const wraps = [...root.querySelectorAll('.widget-slot')];
+      assertEqual(wraps.length, 4);
+      assertEqual(wraps[0].querySelector('button').textContent, 'host-label');
+      assertEqual(wraps[0].querySelector('span').textContent, 'host-private');
+      assertEqual(Alpine.$data(wraps[0]).selectedRow, undefined, 'der Widget-Scope fällt nicht in den Slot durch');
+      assertEqual(wraps[0].querySelector('output').textContent, 'widget-row');
+      assertEqual(wraps[1].querySelector('output').textContent, 'second row');
+      assertTrue(Object.isFrozen(Alpine.$data(wraps[0]).row));
+      assertTrue(Alpine.$data(wraps[1]).row !== Alpine.$data(wraps[0]).row);
+      assertEqual(root.querySelector('[x-outlet="extra"]').childElementCount, 0);
+      const oldButton = wraps[0].querySelector('button');
+      oldButton.click();
+      root.querySelector('.outside').click();
+      assertEqual(data.acceptedCount, 2);
+
+      data.selected = 'updated row';
+      data.label = 'updated host';
+      await flush();
+      assertEqual(wraps[0].querySelector('button'), oldButton);
+      assertEqual(oldButton.textContent, 'updated host');
+      assertEqual(wraps[0].querySelector('output').textContent, 'updated row');
+      assertEqual(wraps[1].querySelector('output').textContent, 'second row');
+
+      data.show = false;
+      data.hideFirst = true;
+      data.label = 'surviving host';
+      await flush();
+      assertEqual(root.querySelectorAll('.widget-slot').length, 2);
+      assertEqual(oldButton.isConnected, false);
+      oldButton.click();
+      assertEqual(data.acceptedCount, 2);
+      wraps[2].querySelector('button').click();
+      assertEqual(data.acceptedCount, 3, 'der zweite Wirt reagiert weiterhin genau einmal');
+
+      const survivor = wraps[2].querySelector('button');
+      Alpine.destroyTree(root);
+      root.remove();
+      await flush();
+      survivor.click();
+      data.label = 'removed host';
+      await flush();
+      assertEqual(data.acceptedCount, 3, 'der entfernte Wirt reagiert nicht mehr');
+      assertEqual(survivor.textContent, 'surviving host');
+    } finally {
+      Alpine.destroyTree(root);
+      root.remove();
+    }
+  });
+
+  test('Slots verwerfen ungültige Werte und zeigen korrigierte Werte reaktiv', async () => {
+    const seen = await withWarnings(async () => {
+      const { root, data } = await host(slotHost(SLOT), { selected: 'invalid', privateState: 'host' });
+      try {
+        const first = root.querySelector('[x-outlet="details"]');
+        assertEqual(first.childElementCount, 0);
+        assertEqual(first.classList.contains('widget-root--error'), true);
+        data.selected = 'valid';
+        await flush();
+        assertEqual(first.querySelector('output').textContent, 'valid');
+        assertEqual(first.classList.contains('widget-root--error'), false);
+      } finally {
+        Alpine.destroyTree(root);
+        root.remove();
+      }
+    });
+    assertTrue(seen.some((message) => message.includes('details.row')));
+  });
+
+  test('Unbekannte, doppelte und falsch platzierte Host-Slots melden Bindungsfehler', async () => {
+    const invalid = [
+      ['<template x-slot="nope"></template>', 'unknown slot nope'],
+      [SLOT + SLOT, 'duplicate slot details'],
+      ['<div x-slot="details"></div>', 'must be a direct child template'],
+      ['<div>' + SLOT + '</div>', 'must be a direct child template'],
+    ];
+    const warnings = await withWarnings(async () => {
+      for (const [children, reason] of invalid) {
+        const { root } = await host(slotHost(children), { selected: 'unused' });
+        try {
+          assertTrue(root.querySelector('.widget-root--error')?.textContent.includes(reason));
+          assertEqual(root.querySelector('.widget-slot'), null);
+        } finally {
+          Alpine.destroyTree(root);
+          root.remove();
+        }
+      }
+    });
+    assertEqual(warnings.length, invalid.length);
+  });
   test('typisierte Events erreichen nur den zugehörigen Wirt', async () => {
     const schema = defineWidget({ name: 'event-test', events: { 'row-selected': object({ id: text({ trim: true }) }) } });
     const mounted = new Map();

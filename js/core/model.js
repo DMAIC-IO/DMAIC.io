@@ -1832,8 +1832,12 @@ export function defineWidget({ name, props = {}, value = null, forKind = null, e
     if (!isPlainObject(slot) || (slot.values !== undefined && !isPlainObject(slot.values))) {
       throw new Error(`defineWidget(${name}): slots.${key} must describe slot values`);
     }
-    const values = Object.fromEntries(Object.entries(slot.values ?? {}).map(([prop, s]) =>
-      [prop, field(`slots.${key}.values.${prop}`, s)]));
+    const values = Object.fromEntries(Object.entries(slot.values ?? {}).map(([prop, s]) => {
+      if (!/^[a-z][a-zA-Z0-9]*$/.test(prop) || prop === 'toJSON') {
+        throw new Error(`defineWidget(${name}): slots.${key}.values.${prop} must be a usable camelCase scope name`);
+      }
+      return [prop, field(`slots.${key}.values.${prop}`, s)];
+    }));
     return [key, Object.freeze({ values: Object.freeze(values) })];
   }));
   const w = {

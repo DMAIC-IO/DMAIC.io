@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkWidgetBindings, checkAlgoLinkLiterals, loadWidgetSchemas } from './widget-gates.mjs';
+import { checkWidgetBindings, checkWidgetOutlets, collectBindings, checkAlgoLinkLiterals, loadWidgetSchemas } from './widget-gates.mjs';
 import { defineWidget, list, map, number, object, text, oneOf, columnRef, boolean, table } from '../../js/core/model.js';
 import { parseDescriptor } from './module-gates.mjs';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -109,8 +109,7 @@ test('loadWidgetSchemas: ohne Ordner js/widgets leer', async () => {
   assert.equal(w.size, 0);
 });
 
-test('collectBindings: nur Getter/computed der obersten Ebene, Zeile des Attributs', async () => {
-  const { collectBindings } = await import('./widget-gates.mjs');
+test('collectBindings: nur Getter/computed der obersten Ebene, Zeile des Attributs', () => {
   const text = '<div>\n<div x-widget="w" x-widget-rows="stats" x-widget-config="model.cfg" x-widget-other="row.x"></div>\n</div>\n';
   const out = collectBindings([{ path: 'resources/view.html', text: text.replace('<div>\n', '<div x-for="row in rows">\n') }],
     { getters: ['rows'], computed: ['stats'], data: [] });
@@ -219,4 +218,59 @@ test('loadWidgetSchemas: lädt nur das deklarierte Schema für qualifizierte Bin
     ['template: resources/view.html: x-widget-count="model.flag": Feldart boolean passt nicht zu number']);
   assert.deepEqual(check('<div x-widget="sipoc.summary"></div>'),
     ['template: resources/view.html: x-widget="sipoc.summary": Pflicht-Eingabe x-widget-count fehlt']);
+});
+
+test('Slots gehören genau zur direkten Widget-Einbettung, ihre Bindungen zum Host', () => {
+  const parent = defineWidget({ name: 'parent', slots: { content: { values: { row: object({ title: text() }) } } } });
+  const child = defineWidget({ name: 'child', props: { title: text() }, slots: { item: {} } });
+  const check = (html) => checkWidgetBindings(tpl(html), { ...ctx, widgets: new Map([['parent', parent], ['child', child]]) });
+  assert.deepEqual(check(`<div x-widget='parent' title="a > b">
+    <template x-slot="content">
+      <div x-widget="child" x-widget-title="row.title"><template x-slot="item">
+        <div x-widget="child" x-widget-title="helper"></div>
+      </template></div>
+    </template>
+    <!-- <template x-slot="content"></template> -->
+    <span title="tag-like <div> in an attribute"></span>
+  </div><div x-widget="parent"><template x-slot="content"></template></div>`), []);
+  assert.match(check(`<div x-widget="parent"><span title="<div>"></span></div>
+    <template x-slot="content"></template>`)[0], /direktes Template/);
+  const messages = check(`<div x-widget="parent">
+    <div><template x-slot="content"></template></div>
+    <div x-slot="content"></div>
+    <template x-slot="unknown"></template>
+    <template x-slot="content"><div x-widget="child" x-widget-title="row.missing"></div></template>
+    <template x-slot="content"></template>
+  </div><div x-widget="child" x-widget-title="row.title"></div>`);
+  assert.equal(messages.length, 6);
+  assert.match(messages[0], /direktes Template/);
+  assert.match(messages[1], /direktes Template/);
+  assert.match(messages[2], /kein Slot unknown/);
+  assert.match(messages[3], /missing ist kein Feld von row/);
+  assert.match(messages[4], /Slot content ist doppelt/);
+  assert.match(messages[5], /row ist weder Getter noch computed/);
+});
+
+test('Widget-Outlets verlangen deklarierte Namen und lesbare Pfade für ihre Werte', () => {
+  const fixture = defineWidget({ name: 'fixture', slots: { content: { values: { rowTitle: text(), value: number({ optional: true }) } } } });
+  assert.deepEqual(checkWidgetOutlets(tpl(`<div x-outlet='content' title="a > b" x-outlet-row-title="current.title"></div>
+    <div x-outlet="content" x-outlet-row-title="other.title" x-outlet-value="other.value"></div>`), fixture), []);
+  const messages = checkWidgetOutlets(tpl(`<div x-outlet="unknown"></div>
+    <div x-outlet="content" x-outlet-row-title="current.title()" x-outlet-extra="extra"></div>
+    <div x-outlet="content"></div>`), fixture);
+  assert.equal(messages.length, 4);
+  assert.match(messages[0], /kein Slot unknown/);
+  assert.match(messages[1], /x-outlet-row-title benötigt einen Pfad/);
+  assert.match(messages[2], /unbekannte Bindung x-outlet-extra/);
+  assert.match(messages[3], /Pflichtwert x-outlet-row-title fehlt/);
+});
+
+test('Generierte Host-Typprüfungen berücksichtigen im Slot überschriebene Namen', () => {
+  const parent = defineWidget({ name: 'parent', slots: { content: { values: { row: object({ title: text() }) } } } });
+  const html = `<div x-widget="parent"><template x-slot="content">
+    <div x-widget="child" x-widget-title="row.title" x-widget-label="helper"></div>
+  </template></div>
+  <div x-widget="child" x-widget-title="row.title"></div>`;
+  const bindings = collectBindings(tpl(html), { getters: ['row', 'helper'], computed: [], data: [] }, new Map([['parent', parent]]));
+  assert.deepEqual(bindings.map(({ path }) => path), ['helper', 'row.title']);
 });
