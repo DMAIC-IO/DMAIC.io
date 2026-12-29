@@ -16,6 +16,7 @@
   "test_cases": [
     {
       "id": "bb_3cont_1cat2",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package rsm 2.10.5, bbd, crossed with the categorical levels; runs in any order: codedMatrix", "retrieved_at": "2026-12-29" },
       "tier": "standard",
       "description": "Box-Behnken over 3 continuous + 1 categorical (2 levels)",
       "inputs": {
@@ -344,6 +345,7 @@
     },
     {
       "id": "bb_3cont_1cat3",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package rsm 2.10.5, bbd, crossed with the categorical levels; runs in any order: codedMatrix", "retrieved_at": "2026-12-29" },
       "tier": "standard",
       "description": "Box-Behnken over 3 continuous + 1 categorical (3 levels)",
       "inputs": {
@@ -808,6 +810,7 @@
     },
     {
       "id": "bb_3cont_no_categorical",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package rsm 2.10.5, bbd, crossed with the categorical levels; runs in any order: codedMatrix", "retrieved_at": "2026-12-29" },
       "tier": "standard",
       "description": "Pure-continuous Box-Behnken (3 factors)",
       "inputs": {

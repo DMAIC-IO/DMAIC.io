@@ -16,6 +16,7 @@
   "test_cases": [
     {
       "id": "l18_1x2_7x3",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/handbook/pri/section3/pri33a.htm, table L18; columns 3/4, 5/7 and 6/8 and levels 2 and 3 of columns 3 to 8 exchanged, runs in any order: runs", "retrieved_at": "2026-12-29" },
       "tier": "standard",
       "description": "L18 default: 1 × 2-level + 7 × 3-level",
       "inputs": {

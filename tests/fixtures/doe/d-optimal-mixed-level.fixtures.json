@@ -23,6 +23,7 @@
   "test_cases": [
     {
       "id": "dopt_3factors_linear",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package AlgDesign 1.2.1.1, optFederov, best of 200 starts: dEfficiency", "retrieved_at": "2026-12-29" },
       "tier": "standard",
       "description": "D-optimal linear, 3 binary factors, 8 runs, seeded",
       "inputs": {
@@ -91,6 +92,7 @@
     },
     {
       "id": "dopt_3factors_quadratic",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package AlgDesign 1.2.1.1, optFederov, best of 200 starts: dEfficiency", "retrieved_at": "2026-12-29" },
       "tier": "standard",
       "description": "D-optimal quadratic, 3 continuous factors, 12 runs",
       "inputs": {
@@ -179,6 +181,7 @@
     },
     {
       "id": "dopt_mixed_2cont_1cat3",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package AlgDesign 1.2.1.1, optFederov, best of 200 starts: dEfficiency", "retrieved_at": "2026-12-29" },
       "tier": "standard",
       "description": "D-optimal mixed: 2 continuous + 1 categorical (3 levels), quadratic",
       "inputs": {
@@ -197,7 +200,7 @@
             true
           ],
           "seed": 123,
-          "nStarts": 3,
+          "nStarts": 10,
           "maxIter": 50
         }
       },
@@ -206,52 +209,52 @@
         [
           1,
           1,
-          -1
-        ],
-        [
-          0,
-          -1,
           1
         ],
         [
           -1,
-          1,
-          -1
-        ],
-        [
-          0,
-          1,
-          1
-        ],
-        [
-          0,
-          0,
-          -1
-        ],
-        [
-          1,
           -1,
-          -1
+          0
+        ],
+        [
+          0,
+          1,
+          0
         ],
         [
           -1,
-          -1,
-          -1
-        ],
-        [
           1,
-          0,
-          1
-        ],
-        [
-          -1,
-          0,
           1
         ],
         [
           -0.5,
+          -0.5,
+          1
+        ],
+        [
+          1,
           -1,
+          1
+        ],
+        [
+          0.5,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          0.5,
+          -1
+        ],
+        [
+          1,
+          0,
           0
+        ],
+        [
+          1,
+          1,
+          -1
         ]
       ]
     },
