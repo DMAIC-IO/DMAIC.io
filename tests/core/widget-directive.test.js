@@ -163,9 +163,10 @@ suite('x-widget', () => {
       },
     }, async () => {
       const ctx = await host(
-        '<div id="outer" x-widget="event-test" @widget-row-selected="onOuter">'
+        '<div id="outer" x-widget="event-test" @widget-row-selected.capture="onOuter">'
         + '<div id="one" x-widget="event-test" @widget-row-selected="onOne"></div></div>'
-        + '<div id="two" x-widget="event-test" x-on:widget-row-selected="onTwo"></div>',
+        + '<div id="two" x-widget="event-test" x-on:widget-row-selected="onTwo"></div>'
+        + '<div x-on:widget-row-selected.document.capture="onOuter"></div>',
         {
           received: [],
           onOne(event) { this.received.push(['one', event.detail.id]); },
@@ -177,7 +178,10 @@ suite('x-widget', () => {
         const { root, emit } = mounted.get('one');
         assertEqual(typeof emit, 'function');
         assertEqual(Alpine.$data(root).publish, emit);
+        let nativeCaptures = 0;
+        ctx.root.addEventListener('widget-row-selected', () => { nativeCaptures++; }, { capture: true, once: true });
         root.querySelector('button').click();
+        assertEqual(nativeCaptures, 1);
         assertEqual(JSON.stringify(ctx.data.received), '[["one","r1"]]');
         const warnings = await withWarnings(async () => {
           assertEqual(emit('row-selected', { id: 2 }), false);
@@ -258,6 +262,49 @@ suite('x-widget', () => {
       assertEqual(mounts, 0);
       assertEqual(element.querySelector('.widget-root'), null);
     } finally { root.remove(); }
+  });
+
+  test('Lazy-Mount mit Programmierfehler räumt Effekte und initialisierte Kinder auf', async () => {
+    const { promise: loaded, resolve: load } = Promise.withResolvers();
+    let runs = 0;
+    let childCleanups = 0;
+    let publish;
+    Alpine.directive('widget-crash-test', (_el, _binding, { cleanup }) => {
+      cleanup(() => { childCleanups++; });
+    });
+    const ctx = await host(
+      '<div x-widget="testing.failed" x-widget-n="n"></div><div class="sibling" x-text="n"></div>',
+      { n: 1 }, () => loaded,
+    );
+    try {
+      const warnings = await withWarnings(async () => {
+        load({
+          schema: defineWidget({ name: 'testing.failed', props: { n: number() }, events: { ready: text() } }),
+          mount(root, { props, effect, emit }) {
+            publish = emit;
+            effect(() => { runs += props.n; });
+            const child = document.createElement('span');
+            child.setAttribute('x-widget-crash-test', '');
+            root.append(child);
+            Alpine.initTree(child);
+            throw new TypeError('lazy mount failed');
+          },
+        });
+        await flush();
+      });
+      const failed = ctx.root.querySelector('.widget-root--error');
+      assertTrue(failed?.textContent.includes('lazy mount failed'));
+      assertEqual(warnings.length, 1);
+      assertEqual(childCleanups, 1);
+      assertEqual(runs, 1);
+      assertEqual(publish('ready', 'late'), false);
+      ctx.data.n = 2;
+      await flush();
+      assertEqual(runs, 1);
+      assertEqual(ctx.root.querySelector('.sibling').textContent, '2');
+      Alpine.destroyTree(ctx.root);
+      assertEqual(childCleanups, 1);
+    } finally { ctx.root.remove(); }
   });
 
   test('Einhängen und reaktive Eingabe (Getter)', async () => {

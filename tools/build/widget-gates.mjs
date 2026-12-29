@@ -13,17 +13,27 @@ import { readdirSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { viewNamesDetailOf } from './view-names.mjs';
-import { X_FOR, xForAliases } from './template-scan.mjs';
+import { TAG, X_FOR, xForAliases } from './template-scan.mjs';
 import { parseFieldPath } from '../../js/core/field-path.js';
 import { WIDGET_LITERAL } from '../../js/core/widget-directive.js';
 import { renderBindingCheck } from './model-types.mjs';
 import { asyncTaskContainers } from './async-task-gates.mjs';
 
-/** Ein Treffer = ein Wirts-Tag mit `x-widget`; das Tag trägt die Eingaben. */
-export const WIDGET_TAG = /<[^>]*\bx-widget\s*=\s*"([^"]*)"[^>]*>/g;
 const ATTR = /\bx-widget-([a-z][a-z0-9-]*)\s*=\s*"([^"]*)"/g;
 const TAG_ATTR = /\s([^\s=<>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
-const EVENT_ATTR = /^(?:@|x-on:)widget-([^.]+)(?:\..+)?$/;
+const EVENT_ATTR = /^(?:@|x-on:)widget-([^.]+)(.*)$/;
+const NONLOCAL_EVENT_MODIFIER = new Set(['capture', 'window', 'document', 'away', 'outside']);
+
+/** Wirt und Attribute eines Widgets. Der gemeinsame Tag-Scan berücksichtigt Anführungszeichen. */
+function* widgetTags(text) {
+  for (const tag of text.matchAll(TAG)) {
+    const attributes = [...tag[2].matchAll(TAG_ATTR)].map(([, name, dq, sq, unquoted]) => ({
+      name: name.toLowerCase(), value: dq ?? sq ?? unquoted ?? '',
+    }));
+    const widget = attributes.find(({ name }) => name === 'x-widget');
+    if (widget) yield { source: tag[0], index: tag.index, name: widget.value.trim(), attributes };
+  }
+}
 /** Alle Schleifenvariablen eines Templates, auch `i` aus `(row, i) in rows`. @param {string} text @returns {Set<string>} */
 const loopAliases = (text) => new Set([...text.matchAll(X_FOR)].flatMap((m) => xForAliases(m[1])));
 const camel = (k) => k.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
@@ -102,18 +112,20 @@ export function checkWidgetBindings(templates, { widgets, schema, stateSchema, v
   const out = [];
   for (const { path, text } of templates) {
     const aliases = loopAliases(text);
-    for (const tag of text.matchAll(WIDGET_TAG)) {
-      const name = tag[1].trim();
+    for (const { name, attributes, source } of widgetTags(text)) {
       const P = `template: ${path}:`;
       const w = widgets.get(name);
       if (!w) { out.push(`${P} x-widget="${name}": unbekanntes Widget`); continue; }
-      for (const [, attr, doubleQuoted, singleQuoted, unquoted] of tag[0].matchAll(TAG_ATTR)) {
-        const listener = EVENT_ATTR.exec(attr.toLowerCase());
-        if (listener && !Object.hasOwn(w.events ?? {}, listener[1])) {
-          out.push(`${P} ${attr}="${doubleQuoted ?? singleQuoted ?? unquoted ?? ''}": ${name} hat kein Event ${listener[1]}`);
-        }
+      for (const { name: attr, value } of attributes) {
+        const listener = EVENT_ATTR.exec(attr);
+        if (!listener) continue;
+        const [, event, modifiers] = listener;
+        const shown = `${P} ${attr}="${value}":`;
+        if (!Object.hasOwn(w.events ?? {}, event)) out.push(`${shown} ${name} hat kein Event ${event}`);
+        const nonlocal = modifiers.split('.').find((modifier) => NONLOCAL_EVENT_MODIFIER.has(modifier));
+        if (nonlocal) out.push(`${shown} .${nonlocal} ist bei lokalen Widget-Events unzulässig`);
       }
-      const bound = new Map([...tag[0].matchAll(ATTR)].map((m) => [m[1], m[2].trim()]));
+      const bound = new Map([...source.matchAll(ATTR)].map((m) => [m[1], m[2].trim()]));
       for (const [attr, p] of bound) {
         const shown = `x-widget-${attr}="${p}"`;
         let spec;
@@ -215,13 +227,12 @@ export function collectBindings(templates, names) {
   const out = [];
   for (const { path, text } of templates) {
     const aliases = loopAliases(text);
-    for (const tag of text.matchAll(WIDGET_TAG)) {
-      const widget = tag[1].trim();
-      for (const m of tag[0].matchAll(ATTR)) {
+    for (const { name: widget, source, index } of widgetTags(text)) {
+      for (const m of source.matchAll(ATTR)) {
         const p = m[2].trim();
         const head = p.split('.')[0];
         if (m[1] === 'value' || !known.has(head) || aliases.has(head)) continue;
-        const line = text.slice(0, tag.index + m.index).split('\n').length;
+        const line = text.slice(0, index + m.index).split('\n').length;
         out.push({ widget, prop: camel(m[1]), path: p, computed: computed.has(head) && !names.getters.includes(head), where: `${path}:${line} x-widget-${m[1]}` });
       }
     }
@@ -291,9 +302,9 @@ export function loadAlgoIds(appDir) {
 export function checkAlgoLinkLiterals(templates, algoIds) {
   const out = [];
   for (const { path, text } of templates) {
-    for (const tag of text.matchAll(WIDGET_TAG)) {
-      if (tag[1].trim() !== 'algo-lab-link') continue;
-      const attr = /\bx-widget-algo-id\s*=\s*"([^"]*)"/.exec(tag[0]);
+    for (const { name, source } of widgetTags(text)) {
+      if (name !== 'algo-lab-link') continue;
+      const attr = /\bx-widget-algo-id\s*=\s*"([^"]*)"/.exec(source);
       const lit = attr && WIDGET_LITERAL.exec(attr[1].trim());
       if (lit && !algoIds.has(lit[1])) out.push(`template: ${path}: x-widget-algo-id="${attr[1].trim()}": Algorithmus ${lit[1]} fehlt in algorithms/index.json`);
     }

@@ -58,6 +58,26 @@ test('prüft deklarative Widget-Events auf dem Wirt, unabhängig von DOM-Events'
     ['template: resources/view.html: x-on:widget-unknown.once="select": pick hat kein Event unknown']);
 });
 
+test('findet Widget-Listener nach einem quotierten Größerzeichen', () => {
+  const unknown = '<div x-widget="pick" title="a > b" @widget-unknown="select"></div>';
+  assert.deepEqual(checkWidgetBindings(tpl(unknown), ctx),
+    ['template: resources/view.html: @widget-unknown="select": pick hat kein Event unknown']);
+  const nonlocal = '<div title="a > b" x-widget="pick" @widget-row-selected.capture="select"></div>';
+  assert.deepEqual(checkWidgetBindings(tpl(nonlocal), ctx),
+    ['template: resources/view.html: @widget-row-selected.capture="select": .capture ist bei lokalen Widget-Events unzulässig']);
+});
+
+test('beanstandet globale Widget-Listener und erlaubt lokale Modifikatoren', () => {
+  for (const modifier of ['window', 'document', 'away', 'outside']) {
+    const listener = `x-on:widget-row-selected.${modifier}.once`;
+    assert.deepEqual(checkWidgetBindings(tpl(`<div x-widget="pick" ${listener}="select"></div>`), ctx),
+      [`template: resources/view.html: ${listener}="select": .${modifier} ist bei lokalen Widget-Events unzulässig`]);
+  }
+  assert.deepEqual(checkWidgetBindings(tpl(
+    '<div x-widget="pick" @widget-row-selected.once="select" @click.capture.window="toggle"></div>',
+  ), ctx), []);
+});
+
 test('Feldart gegen Feldart', () => {
   assert.deepEqual(checkWidgetBindings(tpl('<div x-widget="pick" x-widget-value="model.flag"></div>'), ctx),
     ['template: resources/view.html: x-widget-value="model.flag": Feldart boolean passt nicht zu oneOf']);

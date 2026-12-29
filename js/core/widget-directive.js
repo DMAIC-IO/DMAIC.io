@@ -18,7 +18,7 @@
  */
 import { checkValue, TILE_WIDGET_NAME } from './model.js';
 import { TableData } from './table-data.js';
-import { openChannel } from './value-channel.js';
+import { isBug, openChannel } from './value-channel.js';
 import { cloneTemplate } from './dom.js';
 import { clearRejection, markRejection } from './param-input.js';
 import { isUiCommand, runUiCommand } from './command-directives.js';
@@ -103,10 +103,10 @@ function readableProps(props, schema) {
  * @param {HTMLElement} el Wirtselement
  * @param {string} name
  * @param {{ schema: any, mount: Function, view?: Function, template?: string }|undefined} entry
- * @param {{ valuePath: string|null, channel?: import('./value-channel.js').ValueChannel, i18n: any, effect: Function, cleanup: Function, host?: object, loadError?: string }} opts `channel`: der schon geöffnete Wertkanal (von `x-field`)
+ * @param {{ valuePath: string|null, channel?: import('./value-channel.js').ValueChannel, i18n: any, effect: Function, cleanup: Function, host?: object, loadError?: string, lazy?: boolean }} opts `channel`: der schon geöffnete Wertkanal (von `x-field`)
  * @returns {void}
  */
-export function mountWidget(Alpine, el, name, entry, { valuePath, channel, i18n, effect, cleanup, host = Alpine.$data(el), loadError }) {
+export function mountWidget(Alpine, el, name, entry, { valuePath, channel, i18n, effect, cleanup, host = Alpine.$data(el), loadError, lazy = false }) {
   const where = `x-widget="${name}"`;
   const root = document.createElement('div');
   root.className = 'widget-root';
@@ -142,12 +142,26 @@ export function mountWidget(Alpine, el, name, entry, { valuePath, channel, i18n,
   // damit ein Abbau während des Mounts nichts zurücklässt.
   let alive = true;
   let handle = null;
+  const runners = new Set();
+  const dispose = () => {
+    for (const runner of runners) Alpine.release(runner);
+    runners.clear();
+    const previous = handle;
+    handle = null;
+    try {
+      previous?.destroy?.();
+    } finally {
+      Alpine.destroyTree(root);
+      delete root._x_dataStack;
+    }
+  };
   cleanup(() => {
     alive = false;
-    handle?.destroy?.();
-    handle = null;
-    Alpine.destroyTree(root);
-    root.remove();
+    try {
+      dispose();
+    } finally {
+      root.remove();
+    }
   });
 
   const props = Alpine.reactive({});
@@ -197,17 +211,22 @@ export function mountWidget(Alpine, el, name, entry, { valuePath, channel, i18n,
         else root.classList.add('widget-root--error');
       }
     }, ...rest);
-    // The directive utility releases its last effect. Dispose earlier effects too.
-    cleanup(() => Alpine.release(runner));
+    // Alpines Direktive gibt nur ihren letzten Effect frei.
+    if (alive && !released) runners.add(runner);
+    else Alpine.release(runner);
     return runner;
   };
   /** Mount fehlgeschlagen: Effekte stilllegen, Fehlerzustand zeigen. */
   const abort = (message) => {
     released = true;
-    handle?.destroy?.();
-    handle = null;
-    root.replaceChildren();
-    fail(message);
+    try {
+      dispose();
+    } catch (error) {
+      console.warn(`${where}: ${error?.message ?? error}`);
+    } finally {
+      root.replaceChildren();
+      fail(message);
+    }
   };
 
   for (const [p, path] of bound) {
@@ -280,8 +299,8 @@ export function mountWidget(Alpine, el, name, entry, { valuePath, channel, i18n,
     Alpine.initTree(root);
   } catch (err) {
     released = true;
-    if (err instanceof TypeError || err instanceof ReferenceError || err instanceof SyntaxError) throw err;
-    abort(String(err.message));
+    if (!lazy && isBug(err)) throw err;
+    if (alive) abort(String(err?.message ?? err));
   }
 }
 
@@ -301,6 +320,12 @@ export function registerWidgetDirective(Alpine, { i18n, widgets, loadWidget }) {
   }
   reg = { i18n, widgets: { ...widgets }, loadWidget };
   registered.set(Alpine, reg);
+  // Ein nicht-bubbelndes DOM-Event ist in der Capture-Phase weiterhin
+  // beobachtbar. Deklarative Alpine-Handler reagieren nur am Event-Ziel.
+  Alpine.mapAttributes(({ name, value }) => ({
+    name: name.startsWith('x-on:widget-') && !name.split('.').includes('self') ? `${name}.self` : name,
+    value,
+  }));
   Alpine.directive('widget', (el, { expression }, { effect, cleanup }) => {
     const name = String(expression).trim();
     const opts = {
@@ -315,7 +340,7 @@ export function registerWidgetDirective(Alpine, { i18n, widgets, loadWidget }) {
     let alive = true;
     cleanup(() => { alive = false; });
     reg.loadWidget(name).then(
-      (loaded) => { if (alive) mountWidget(Alpine, el, name, loaded, opts); },
+      (loaded) => { if (alive) mountWidget(Alpine, el, name, loaded, { ...opts, lazy: true }); },
       (err) => { if (alive) mountWidget(Alpine, el, name, undefined, { ...opts, loadError: String(err?.message ?? err) }); },
     );
   });
