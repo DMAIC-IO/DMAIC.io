@@ -62,6 +62,29 @@ function read(request) {
 function members(value) { return instanceModuleIds(value.phases); }
 
 /**
+ * Validate proposed membership before a structure can enter the store.
+ * Legacy imports can contain empty phases represented by null.
+ * @param {ProjectStructure} value
+ * @returns {Map<string, string>|null}
+ */
+function proposedMembers(value) {
+  const phases = value.phases ?? {};
+  if (typeof phases !== 'object' || Array.isArray(phases)) return null;
+  const result = new Map();
+  for (const phase of Object.values(phases)) {
+    if (phase == null) continue;
+    if (!Array.isArray(phase)) return null;
+    for (const item of phase) {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
+      const { instanceId, moduleId } = item;
+      if (typeof instanceId !== 'string' || typeof moduleId !== 'string' || result.has(instanceId)) return null;
+      result.set(instanceId, moduleId);
+    }
+  }
+  return result;
+}
+
+/**
  * Attach the revisioned records to an already opened local database.
  * @param {() => Promise<IDBDatabase>} open
  * @param {string} namespace
@@ -160,7 +183,8 @@ async function commitInTransaction(tx, namespace, request) {
   }
 
   const before = members(project.structure.value);
-  const after = request.structure ? members(request.structure.value) : before;
+  const after = request.structure ? proposedMembers(request.structure.value) : before;
+  if (!after) return { status: 'conflict' };
   const changes = new Map(request.instances.map(change => [change.instanceId, change]));
   if (changes.size !== request.instances.length) return { status: 'conflict' };
   for (const [id, moduleId] of before) {

@@ -1,35 +1,60 @@
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
 import { LocalAdapter } from '../../../js/core/storage/local-adapter.js';
 import * as contract from '../../../js/core/storage/storage-adapter.js';
-import { openDB } from '../../../js/core/idb-store.js';
+import { ANSWER_LIMIT, openDB } from '../../../js/core/idb-store.js';
+import { VERSION } from '../../../js/core/version.js';
 import { uid } from '../../../js/core/uid.js';
 
 function fixtureData() {
   const instanceIds = [uid(), uid()];
   const structure = {
     projectMeta: { name: 'Revisioned fixture', cycle: 'dmaic' },
-    phases: { define: instanceIds.map(instanceId => ({ instanceId, moduleId: 'sipoc' })) },
-    phaseAchievement: {}, phaseAchievementHistory: {}, chartEdits: {}, dashboard: null,
+    phases: { define: instanceIds.map(instanceId => ({ instanceId, moduleId: 'sipoc' })), measure: null },
+    phaseAchievement: {}, phaseAchievementHistory: {}, chartEdits: {}, dashboard: null, version: VERSION,
   };
   return { instanceIds, structure };
 }
 
-async function localFixture() {
+async function localFixture(writable = true) {
   const { instanceIds, structure } = fixtureData();
   const prefix = 'revisioned-test_' + uid() + '_';
   let abort = false;
+  let held;
   const a = new LocalAdapter(prefix, {
     async openDB() {
       const db = await openDB();
-      if (!abort) return db;
+      if (!abort && !held) return db;
       return {
         transaction(...args) {
           const tx = db.transaction(...args);
-          if (args[1] === 'readwrite') {
+          if (args[1] !== 'readwrite') return tx;
+          if (abort) {
             abort = false;
-            tx.addEventListener('success', event => {
-              if (event.target.source?.name === 'revisionedReceipts') tx.abort();
-            }, { capture: true });
+            const objectStore = tx.objectStore.bind(tx);
+            tx.objectStore = name => {
+              const store = objectStore(name);
+              if (name === 'revisionedReceipts') {
+                const add = store.add.bind(store);
+                store.add = (...args) => {
+                  const receipt = add(...args);
+                  receipt.addEventListener('success', () => tx.abort());
+                  return receipt;
+                };
+              }
+              return store;
+            };
+          }
+          if (held) {
+            const { persisted, reply } = held;
+            held = undefined;
+            Object.defineProperty(tx, 'oncomplete', {
+              set(callback) {
+                tx.addEventListener('complete', event => {
+                  persisted.release();
+                  reply.waiting.then(() => callback(event));
+                });
+              },
+            });
           }
           return tx;
         },
@@ -41,7 +66,16 @@ async function localFixture() {
   a.saveProjectMeta(projectId, structure);
   a.putModule(projectId, instanceIds[0], { n: 0, selection: 'initial' });
   await a.flush();
-  return { a, b, projectId, instanceIds, abortNext: () => { abort = true; } };
+  if (!writable) a.setProjectStatus(projectId, 'completed');
+  return {
+    a, b, projectId, instanceIds, abortNext: () => { abort = true; },
+    holdNextReply() {
+      const persisted = barrier();
+      const reply = barrier();
+      held = { persisted, reply };
+      return { persisted: persisted.waiting, release: reply.release };
+    },
+  };
 }
 
 function barrier() {
@@ -50,11 +84,11 @@ function barrier() {
   return { waiting, release };
 }
 
-function externalFixture() {
+function externalFixture(writable = true) {
   const { instanceIds, structure } = fixtureData();
   const projectId = uid();
   const project = {
-    status: 'current', projectId, incarnation: uid(), writable: true,
+    status: 'current', projectId, incarnation: uid(), writable,
     structure: { revision: uid(), value: structure },
     instances: new Map(instanceIds.map((id, i) => [
       id, { revision: uid(), value: i === 0 ? { n: 0, selection: 'initial' } : null },
@@ -63,17 +97,39 @@ function externalFixture() {
   const receipts = new Map();
   let abort = false;
   let queued = Promise.resolve();
+  let held;
   function commit(request) {
     if (receipts.has(request.operationId)) return receipts.get(request.operationId);
-    if (abort) { abort = false; return { status: 'conflict' }; }
+    if (!project.writable) return { status: 'read_only' };
+    const targets = new Set(request.instances.map(change => change.instanceId));
+    if (targets.size !== request.instances.length) return { status: 'conflict' };
     const next = structuredClone(project);
     if (request.structure) {
       if (request.structure.expectedRevision !== project.structure.revision) return { status: 'conflict' };
-      next.structure = { revision: uid(), value: request.structure.value };
+      if (JSON.stringify(project.structure.value) !== JSON.stringify(request.structure.value)) {
+        next.structure = { revision: uid(), value: request.structure.value };
+      }
     }
-    const members = new Set(next.structure.value.phases.define.map(item => item.instanceId));
+    const members = new Map();
+    for (const phase of Object.values(next.structure.value.phases)) {
+      if (phase == null) continue;
+      if (!Array.isArray(phase)) return { status: 'conflict' };
+      for (const item of phase) {
+        if (!item || typeof item !== 'object' || Array.isArray(item) || typeof item.instanceId !== 'string'
+          || typeof item.moduleId !== 'string' || members.has(item.instanceId)) {
+          return { status: 'conflict' };
+        }
+        members.set(item.instanceId, item.moduleId);
+      }
+    }
+    for (const phase of Object.values(project.structure.value.phases)) {
+      for (const item of phase ?? []) {
+        const updated = members.get(item.instanceId);
+        if (updated !== undefined && updated !== item.moduleId) return { status: 'conflict' };
+      }
+    }
     for (const id of next.instances.keys()) if (!members.has(id)) next.instances.delete(id);
-    for (const id of members) if (!next.instances.has(id)) next.instances.set(id, { revision: uid(), value: null });
+    for (const id of members.keys()) if (!next.instances.has(id)) next.instances.set(id, { revision: uid(), value: null });
     const instanceRevisions = new Map();
     const instanceViews = new Map();
     for (const change of request.instances) {
@@ -89,10 +145,10 @@ function externalFixture() {
           delete old[key];
         }
         if (value) delete value[key];
+        if (Object.hasOwn(change.view.changed, key)) view[key] = change.view.changed[key];
       }
       const revision = previous && JSON.stringify(old) === JSON.stringify(value) ? previous.revision : uid();
       if (value && change.view) {
-        Object.assign(view, change.view.changed);
         for (const key of change.view.removed) delete view[key];
         Object.assign(value, view);
       }
@@ -100,11 +156,12 @@ function externalFixture() {
       instanceRevisions.set(id, revision);
       instanceViews.set(id, value ? view : {});
     }
-    Object.assign(project, next);
     const result = {
       status: 'committed', operationId: request.operationId,
-      structureRevision: project.structure.revision, instanceRevisions, instanceViews,
+      structureRevision: next.structure.revision, instanceRevisions, instanceViews,
     };
+    if (abort) { abort = false; return { status: 'conflict' }; }
+    Object.assign(project, next);
     receipts.set(request.operationId, result);
     return result;
   }
@@ -123,14 +180,17 @@ function externalFixture() {
     }
 
     async commitProject(request) {
-      const reply = barrier();
+      const delivery = held;
+      held = undefined;
       const transaction = queued.then(() => {
         if (request.projectId !== projectId) return { status: 'missing' };
         if (request.incarnation !== project.incarnation) return { status: 'conflict' };
         return commit(structuredClone(request));
       });
-      queued = transaction.then(reply.release);
-      return structuredClone(await reply.waiting);
+      queued = transaction.then(() => { delivery?.persisted.release(); });
+      const result = await transaction;
+      if (delivery) await delivery.reply.waiting;
+      return structuredClone(result);
     }
 
     async readCommitOutcome(id, incarnation, operationId) {
@@ -140,7 +200,15 @@ function externalFixture() {
     }
   }
 
-  return { a: new ExternalAdapter(), b: new ExternalAdapter(), projectId, instanceIds, abortNext: () => { abort = true; } };
+  return {
+    a: new ExternalAdapter(), b: new ExternalAdapter(), projectId, instanceIds, abortNext: () => { abort = true; },
+    holdNextReply() {
+      const persisted = barrier();
+      const reply = barrier();
+      held = { persisted, reply };
+      return { persisted: persisted.waiting, release: reply.release };
+    },
+  };
 }
 
 function request(base, instances, structure) {
@@ -184,25 +252,28 @@ for (const [name, fixture] of [['local IDB', localFixture], ['simulated external
       assertEqual(current.instances.get(right).value.n, 3);
     });
 
-    test('recovers a lost reply after a later commit on the same target', async () => {
-      const { a, b, projectId, instanceIds: [id] } = await fixture();
+    test('recovers a held reply after a later commit on the same target', async () => {
+      const { a, b, projectId, instanceIds: [id], holdNextReply } = await fixture();
       const base = await a.readRevisionedProject(projectId);
       const first = request(base, [change(base, id, { n: 1 })]);
-      const applied = barrier();
-      const transport = async () => {
-        await a.commitProject(first);
-        applied.release();
-        return { status: 'unconfirmed' };
-      };
-      assertEqual((await transport()).status, 'unconfirmed');
-      await applied.waiting;
-      const afterFirst = await b.readRevisionedProject(projectId);
-      await b.commitProject(request(afterFirst, [change(afterFirst, id, { n: 2 })]));
-      const receipt = await b.readCommitOutcome(projectId, base.incarnation, first.operationId);
-      assertEqual(receipt.operationId, first.operationId);
-      assertEqual(receipt.instanceRevisions.get(id), afterFirst.instances.get(id).revision);
-      assertEqual((await a.commitProject(first)).instanceRevisions.get(id), receipt.instanceRevisions.get(id));
-      assertDeepEqual((await b.readRevisionedProject(projectId)).instances.get(id).value, { n: 2 });
+      const delivery = holdNextReply();
+      let replied = false;
+      const original = a.commitProject(first).then(result => { replied = true; return result; });
+      try {
+        await Promise.race([delivery.persisted, original]);
+        assertEqual(replied, false);
+        const afterFirst = await b.readRevisionedProject(projectId);
+        assertEqual((await b.commitProject(request(afterFirst, [change(afterFirst, id, { n: 2 })]))).status, 'committed');
+        const receipt = await b.readCommitOutcome(projectId, base.incarnation, first.operationId);
+        assertEqual(receipt.operationId, first.operationId);
+        assertEqual(receipt.instanceRevisions.get(id), afterFirst.instances.get(id).revision);
+        assertEqual((await a.commitProject(first)).instanceRevisions.get(id), receipt.instanceRevisions.get(id));
+        assertDeepEqual((await b.readRevisionedProject(projectId)).instances.get(id).value, { n: 2 });
+        assertEqual(replied, false);
+      } finally {
+        delivery.release();
+      }
+      assertEqual((await original).operationId, first.operationId);
     });
 
     test('rejects every target and the structure when one target is stale', async () => {
@@ -220,13 +291,59 @@ for (const [name, fixture] of [['local IDB', localFixture], ['simulated external
     });
 
     test('rolls back data and receipt when the transaction aborts', async () => {
-      const { a, b, projectId, instanceIds: [id], abortNext } = await fixture();
+      const { a, b, projectId, instanceIds: [left, right], abortNext } = await fixture();
       const base = await a.readRevisionedProject(projectId);
-      const failed = request(base, [change(base, id, { n: 3 })]);
+      const structure = { expectedRevision: base.structure.revision, value: { ...base.structure.value, dashboard: {} } };
+      const failed = request(base, [change(base, left, { n: 3 }), change(base, right, { n: 4 })], structure);
       abortNext();
       assertEqual((await a.commitProject(failed)).status, 'conflict');
-      assertDeepEqual((await b.readRevisionedProject(projectId)).instances.get(id), base.instances.get(id));
+      const current = await b.readRevisionedProject(projectId);
+      assertDeepEqual(current.structure, base.structure);
+      assertDeepEqual(current.instances.get(left), base.instances.get(left));
+      assertDeepEqual(current.instances.get(right), base.instances.get(right));
       assertEqual(await b.readCommitOutcome(projectId, base.incarnation, failed.operationId), null);
+    });
+
+    test('rejects invalid membership together with all instance writes', async () => {
+      const { a, b, projectId, instanceIds: [id] } = await fixture();
+      const base = await a.readRevisionedProject(projectId);
+      const original = base.structure.value.phases.define;
+      for (const item of [original[0], { instanceId: uid() }]) {
+        const phases = { define: original, measure: [item] };
+        const structure = { expectedRevision: base.structure.revision, value: { ...base.structure.value, phases } };
+        const invalid = request(base, [change(base, id, { n: 3 })], structure);
+        assertEqual((await a.commitProject(invalid)).status, 'conflict');
+        assertEqual(await b.readCommitOutcome(projectId, base.incarnation, invalid.operationId), null);
+      }
+      const current = await b.readRevisionedProject(projectId);
+      assertDeepEqual(current.structure, base.structure);
+      assertDeepEqual(current.instances.get(id), base.instances.get(id));
+    });
+
+    test('rejects two changes to the same target', async () => {
+      const { a, b, projectId, instanceIds: [id] } = await fixture();
+      const base = await a.readRevisionedProject(projectId);
+      const duplicate = request(base, [change(base, id, { n: 1 }), change(base, id, { n: 2 })]);
+      assertEqual((await a.commitProject(duplicate)).status, 'conflict');
+      assertDeepEqual((await b.readRevisionedProject(projectId)).instances.get(id), base.instances.get(id));
+    });
+
+    test('keeps the revision of an equivalent structure', async () => {
+      const { a, projectId } = await fixture();
+      const base = await a.readRevisionedProject(projectId);
+      const result = await a.commitProject(request(base, [], {
+        expectedRevision: base.structure.revision, value: structuredClone(base.structure.value),
+      }));
+      assertEqual(result.status, 'committed');
+      assertEqual(result.structureRevision, base.structure.revision);
+    });
+
+    test('rejects a write to a read-only project', async () => {
+      const { a, projectId, instanceIds: [id] } = await fixture(false);
+      const base = await a.readRevisionedProject(projectId);
+      assertEqual(base.writable, false);
+      assertEqual((await a.commitProject(request(base, [change(base, id, { n: 1 })]))).status, 'read_only');
+      assertDeepEqual((await a.readRevisionedProject(projectId)).instances.get(id), base.instances.get(id));
     });
 
     test('admits new members and rejects late saves to removed members', async () => {
@@ -264,3 +381,22 @@ for (const [name, fixture] of [['local IDB', localFixture], ['simulated external
     });
   });
 }
+
+suite('Revisioned adapter timeout — local IDB', () => {
+  test('returns unconfirmed when the IDB terminal event is withheld and reads the durable receipt', async () => {
+    const { a, b, projectId, instanceIds: [id], holdNextReply } = await localFixture();
+    const base = await a.readRevisionedProject(projectId);
+    const edit = request(base, [change(base, id, { n: 1 })]);
+    const delivery = holdNextReply();
+    a._limit = 50;
+    try {
+      assertEqual((await a.commitProject(edit)).status, 'unconfirmed');
+      a._limit = ANSWER_LIMIT;
+      const receipt = await b.readCommitOutcome(projectId, base.incarnation, edit.operationId);
+      assertEqual(receipt.operationId, edit.operationId);
+      assertEqual((await a.commitProject(edit)).instanceRevisions.get(id), receipt.instanceRevisions.get(id));
+    } finally {
+      delivery.release();
+    }
+  });
+});
