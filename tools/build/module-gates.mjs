@@ -1304,6 +1304,16 @@ export function checkChartBindings(templates) {
   return out;
 }
 
+/** A scope argument is an identifier or a property chain rooted in one. */
+function isSimpleScopePath(node, source) {
+  let root = node;
+  while (ts.isPropertyAccessExpression(root) && !root.questionDotToken) root = root.expression;
+  if (!ts.isIdentifier(root)) return false;
+  const path = node.getText(source);
+  return PATH_SOURCE.test(path)
+    && !path.split('.').some((part) => ['__proto__', 'constructor', 'prototype'].includes(part));
+}
+
 /**
  * A fieldError call refers to an x-field in the same template. Its optional
  * concrete path is a simple scope path and only applies to object selectors.
@@ -1333,9 +1343,7 @@ export function checkFieldErrorPaths(templates, schema = null) {
                 out.add(`template: ${path}: fieldError('${expr}'): kein x-field mit diesem Ausdruck`);
               } else if (node.arguments.length > 1) {
                 const dynamic = parsed && (schema ? dynamicFieldTargets(schema, parsed) : hasSelectorSyntax(parsed));
-                const scope = scopePath.getText(source);
-                if (node.arguments.length !== 2 || !dynamic || !PATH_SOURCE.test(scope)
-                  || scope.split('.').some((part) => ['__proto__', 'constructor', 'prototype'].includes(part))) {
+                if (node.arguments.length !== 2 || !dynamic || !isSimpleScopePath(scopePath, source)) {
                   out.add(`template: ${path}: ${node.getText(source)}: zweiter Parameter nur als einfacher Scope-Pfad einer dynamischen Objektbindung`);
                 }
               }

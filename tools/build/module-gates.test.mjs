@@ -2098,7 +2098,8 @@ test('fieldError concrete scope argument requires a dynamic object binding and s
   for (const expr of ['model.params.p', 'model.scores[p]', 'model.absent[p]']) {
     assert.equal(check(expr, `fieldError('${expr}', p.path)`).length, 1, expr);
   }
-  for (const scope of ['p.path()', 'p[path]', 'p?.path', 'p.path + suffix', 'p.constructor', 'p.path, q.path']) {
+  for (const scope of ['true', 'false', 'null', 'this', 'true.path', 'false.path', 'null.path', 'this.path',
+    'p.path()', 'p[path]', 'p?.path', 'p?.entry.path', 'p.path + suffix', 'p.constructor', 'p.path, q.path']) {
     assert.equal(check(dynamic, `fieldError('${dynamic}', ${scope})`).length, 1, scope);
   }
   assert.equal(check(dynamic, "fieldError('model.params[q]', q.path)").length, 1);
