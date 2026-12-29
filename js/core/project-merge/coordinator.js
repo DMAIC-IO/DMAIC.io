@@ -3,11 +3,13 @@ import { activeContext } from '../model.js';
 import { instanceModuleIds } from '../redact.js';
 import { committedInstanceValue } from '../storage/storage-adapter.js';
 import { uid } from '../uid.js';
-import { mergeContent } from './content.js';
+import { applyContentDelta, mergeContent } from './content.js';
 import { sameContentValue as equal } from './validate.js';
 
 /** @typedef {import('../storage/revisioned-session.js').InteractiveIntent} InteractiveIntent */
 /** @typedef {import('../storage/revisioned-session.js').StructureIntent} StructureIntent */
+/** @typedef {import('../storage/revisioned-session.js').MergeAcknowledgement} MergeAcknowledgement */
+/** @typedef {import('../storage/revisioned-session.js').RebaseMergedDraft} RebaseMergedDraft */
 /** @typedef {InteractiveIntent|StructureIntent} Intent */
 /** @typedef {import('../storage/storage-adapter.js').RevisionedProject} Snapshot */
 /** @typedef {Extract<Snapshot, {status:'current'}>} Current */
@@ -25,7 +27,7 @@ import { sameContentValue as equal } from './validate.js';
  *   intent: Intent, remote: Stand|null, moduleId: string|null, generation: object|undefined,
  *   remoteRevision: string|null, deleted: boolean, readOnly: boolean,
  *   result: Result|null, choices: Map<string, Choice>, evidence: Map<string, Conflict>,
- *   compare: ((choices: Map<string, Choice>) => Result)|null,
+ *   compare: ((choices: Map<string, Choice>) => Result)|null, rebase: RebaseMergedDraft|null,
  *   record: RecordModel|null, viewKeys: string[], mode: RecordModel['mode'],
  * }} Entry */
 /** @typedef {{entries: ReadonlyMap<string, Readonly<Pick<Entry, 'intent'|'remote'|'moduleId'|'remoteRevision'|'deleted'|'result'|'choices'>>>,
@@ -209,7 +211,7 @@ export function createProjectMerge({ stateManager, instances, moduleRegistry, ev
     /** @type {Entry} */
     const entry = { intent, remote, moduleId, generation, remoteRevision: remote?.revision ?? null,
       deleted: !remote, readOnly: current?.writable === false,
-      result: null, choices: new Map(), evidence: new Map(), compare: null, record: null, viewKeys: [], mode: null };
+      result: null, choices: new Map(), evidence: new Map(), compare: null, rebase: null, record: null, viewKeys: [], mode: null };
     if (!remote) return entry;
     if (!instance) {
       entry.compare = choices => compareStructure(intent, /** @type {Current['structure']} */ (remote), choices);
@@ -225,10 +227,12 @@ export function createProjectMerge({ stateManager, instances, moduleRegistry, ev
       entry.viewKeys = Object.keys(Model.schema.view ?? {});
       entry.mode = loaded.historyOptions?.mode ?? null;
       entry.record = instances.getRunModelRecord(key) ?? await instances.ensureModel(key);
-      entry.compare = choices => mergeContent({ moduleId, Model, base: modelBase, local: intent.local ?? modelBase,
-        remote: modelRemote, context, choices });
+      const model = { moduleId, Model, context };
+      entry.compare = choices => mergeContent({ ...model, base: modelBase, local: intent.local ?? modelBase,
+        remote: modelRemote, choices });
+      entry.rebase = (submitted, local, accepted) => local === null ? null
+        : applyContentDelta({ moduleId, Model, base: submitted ?? defaults(), local, remote: accepted ?? defaults() });
     }
-    compareEntry(entry, previous);
     return entry;
   }
 
@@ -282,7 +286,7 @@ export function createProjectMerge({ stateManager, instances, moduleRegistry, ev
             && !current.instances.has(key) && proposedMembers.has(key) && !originalMembers.has(key)) continue;
         if ('instanceId' in intent && intent.local === null && originalMembers.has(key) && !proposedMembers.has(key)) continue;
         const remote = key === STRUCTURE ? current?.structure : current?.instances.get(key);
-        if (!supplied && !previous && remote?.revision === intent.base.revision && current.writable) continue;
+        if (!supplied && !previous && !generation?.contested && remote?.revision === intent.base.revision && current.writable) continue;
         entries.set(key, await prepareEntry(flow, current, base, intent, generation, previous));
         if (!inScope(scope)) return null;
       }
@@ -290,6 +294,9 @@ export function createProjectMerge({ stateManager, instances, moduleRegistry, ev
       if ([...generations].some(([key, generation]) => generationOf(key) !== generation)) continue;
       if (base !== stateManager.getProjectMergeBase(projectId)) continue;
 
+      // A user can choose in the displayed comparison while another Model
+      // loads. Replay the current evidence synchronously before replacing it.
+      for (const [key, entry] of entries) compareEntry(entry, flow.entries.get(key));
       const wasDisplayed = flow.displayed;
       flow.entries = entries;
       flow.deleted = !current;
@@ -346,24 +353,39 @@ export function createProjectMerge({ stateManager, instances, moduleRegistry, ev
     if (!inScope(scope)) return false;
     if (base !== stateManager.getProjectMergeBase(projectId)) return finishReceipt(flow, pending, receipt);
     captureInputs();
-    if (latest.status !== 'current' || latest.incarnation !== scope.incarnation) {
-      flow.pending = null;
-      return true;
-    }
+    const current = latest.status === 'current' && latest.incarnation === scope.incarnation ? latest : null;
     const { entries, request } = pending;
-    // Publish against the compared base before accepting the post-commit
-    // snapshot. A newer Store revision owns the boundary if it already won.
+    /** @type {MergeAcknowledgement[]} */
+    const acknowledgements = [];
+    // A receipt acknowledges the submitted generation even when a later
+    // Store revision has already replaced it. Only a current receipt can
+    // publish a History boundary or supply the visible Model.
     for (const [key, entry] of entries) {
-      const committed = key === STRUCTURE ? Boolean(request.structure) : receipt.instanceRevisions.has(key);
-      const revision = key === STRUCTURE ? latest.structure.revision : latest.instances.get(key)?.revision;
-      const expected = committed ? (key === STRUCTURE ? receipt.structureRevision : receipt.instanceRevisions.get(key))
+      if (!inScope(scope)) return false;
+      const structural = key === STRUCTURE;
+      const committed = structural ? Boolean(request.structure) : receipt.instanceRevisions.has(key);
+      const expected = committed ? (structural ? receipt.structureRevision : receipt.instanceRevisions.get(key))
         : entry.remoteRevision;
-      if (revision !== expected || !inScope(scope)) continue;
-      const published = publishEntry(flow, entry, key, committed ? receipt : null, pending.scope, latest);
-      if (published || !generationOf(key)) flow.entries.delete(key);
+      const observed = structural ? current?.structure.revision : current?.instances.get(key)?.revision;
+      const matches = expected === observed;
+      if (matches) {
+        const published = publishEntry(flow, entry, key, committed ? receipt : null, pending.scope, current);
+        if (published || !generationOf(key)) flow.entries.delete(key);
+      }
+
+      if (structural && (committed || receipt.structureRevision === expected)) {
+        const intent = /** @type {StructureIntent} */ (entry.intent);
+        const value = /** @type {Current['structure']['value']} */ (entry.result.value);
+        acknowledgements.push({ kind: 'structure', intent, state: { revision: expected, value },
+          initialized: receipt.instanceRevisions });
+      } else if (!structural && (committed || request.expectedInstances?.get(key) === expected)) {
+        const intent = /** @type {InteractiveIntent} */ (entry.intent);
+        const value = committed ? committedInstanceValue(entry.result.value, entry.viewKeys, receipt, key) : entry.remote.value;
+        acknowledgements.push({ kind: 'instance', intent, state: { revision: expected, value }, rebase: entry.rebase });
+      }
     }
     if (!inScope(scope)) return false;
-    stateManager.publishMergeSnapshot(stateManager.getProjectMergeBase(projectId), latest);
+    stateManager.publishMergeSnapshot(stateManager.getProjectMergeBase(projectId), latest, undefined, acknowledgements);
     flow.pending = null;
     return true;
   }

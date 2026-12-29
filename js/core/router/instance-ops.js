@@ -74,10 +74,11 @@ export function instanceWorld(stateManager, activeCycle, completed) {
  * @param {string|null} [options.callerPhase]  Phase der aufrufenden Instanz
  *   eines Modul-Stapels (`callerPhaseAllows`)
  * @returns {string}
- * @throws {Error} wenn `canAddInstance` ablehnt; der Fehler trägt `reason`
- *   (`'completed'|'wrongPhase'|'singleton'`) und ggf. `allowedPhases`.
+ * @throws {Error} bei einer Schreibsperre oder wenn `canAddInstance` ablehnt. Der Fehler trägt `reason`
+ *   (`'conflict'|'completed'|'wrongPhase'|'singleton'`) und ggf. `allowedPhases`.
  */
 export function createInstance(stateManager, moduleRegistry, eventBus, moduleId, def, { silent = false, preserveSelection = false, phase, callerPhase = null } = {}) {
+  if (stateManager.hasProjectConflict?.()) throw projectConflict();
   // Without `phase` the main phase applies; the phase menu and the API name
   // one when a module is allowed in several.
   const cycle = moduleRegistry.getActiveCycle();
@@ -93,13 +94,16 @@ export function createInstance(stateManager, moduleRegistry, eventBus, moduleId,
 
   const instanceId = uid();
   const phases = stateManager.get(`phases.${targetPhase}`) ?? [];
-  phases.push({ instanceId, moduleId, order: phases.length, state: {} });
-  stateManager.set(`phases.${targetPhase}`, phases);
+  stateManager.set(`phases.${targetPhase}`, [...phases, { instanceId, moduleId, order: phases.length, state: {} }]);
   eventBus.emit('module:added', {
     moduleId, phase: targetPhase, instanceId, silent,
     ...(preserveSelection ? { preserveSelection: true } : {}),
   });
   return instanceId;
+}
+
+function projectConflict() {
+  return Object.assign(new Error('Project merge resolution is pending'), { ok: false, reason: 'conflict', code: 'project_conflict' });
 }
 
 /**
@@ -128,6 +132,8 @@ export function isInstanceRefusal(err) {
 export function refusalMessage(err, moduleId, t) {
   const name = () => t(`modules.${moduleId}.name`);
   switch (err.reason) {
+    case 'conflict':
+      return t('app.storage.draftConflict');
     case 'completed':
       return t('app.projectReadOnly');
     case 'singleton':
@@ -161,9 +167,10 @@ export function refusalMessage(err, moduleId, t) {
  * @param {boolean} [options.silent=false]  passed on with `module:added`
  * @returns {string} the new instanceId
  * @throws {Error} on refusal; the error carries `reason`
- *   (`'unknownInstance'|'completed'|'singleton'`)
+ *   (`'unknownInstance'|'conflict'|'completed'|'singleton'`)
  */
 export function duplicateInstance(stateManager, moduleRegistry, eventBus, instanceId, { liveState = null, copyName, silent = false }) {
+  if (stateManager.hasProjectConflict?.()) throw projectConflict();
   const phase = findInstancePhase(stateManager, instanceId);
   const items = phase ? [...(stateManager.get(`phases.${phase}`) ?? [])] : [];
   const index = items.findIndex(i => i.instanceId === instanceId);

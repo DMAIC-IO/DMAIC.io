@@ -13,6 +13,11 @@ import { committedInstanceValue } from './storage-adapter.js';
 /** @typedef {{ revision: string, value: ProjectStructure }} StructureBase */
 /** @typedef {{ projectId: string, incarnation: string, instanceId: string, base: InstanceBase, local: object|null, kind: 'edit'|'undo'|'redo' }} InteractiveIntent */
 /** @typedef {{ projectId: string, incarnation: string, base: StructureBase, local: ProjectStructure }} StructureIntent */
+/** @typedef {(submitted: object|null, local: object|null, accepted: object|null) => object|null} RebaseMergedDraft */
+/** @typedef {
+ *  {kind: 'structure', intent: StructureIntent, state: StructureBase, initialized: ReadonlyMap<string,string>}
+ *  | {kind: 'instance', intent: InteractiveIntent, state: InstanceBase, rebase: RebaseMergedDraft|null}
+ * } MergeAcknowledgement */
 /** @typedef {{ onStoreChange: (notice: import('./storage-adapter.js').StoreNotice) => Promise<void>, resolveInteractive: (intent: InteractiveIntent) => Promise<void>, resolveStructure?: (intent: StructureIntent) => Promise<void>, hasConflict?: (projectId: string) => boolean }} ProjectMerge */
 /** @template T,B @typedef {{ local: T, base: B, contested?: boolean, viewed?: boolean }} Draft */
 /** @typedef {{
@@ -232,20 +237,74 @@ export class RevisionedSession {
    */
   publishInstance(id, state, preserveDraft = false, intent) {
     const draft = this.drafts.get(id);
-    if (draft && (intent ? this.intentDrafts.get(intent) === draft && intent.base.revision === draft.base.revision
-      : !preserveDraft && draft.viewed || sameState(draft.local, state.value))) {
+    if (intent) this._acknowledgeMergedInstance(intent, state, state);
+    else if (draft && (!preserveDraft && draft.viewed || sameState(draft.local, state.value))) this.drafts.delete(id);
+    this.accept({ ...this.confirmed, instances: new Map(this.confirmed.instances).set(id, state) });
+  }
+
+  /** @param {InteractiveIntent} intent @param {InstanceBase} accepted @param {InstanceBase|null} latest
+   * @param {RebaseMergedDraft|null} [rebase]
+   */
+  _acknowledgeMergedInstance(intent, accepted, latest, rebase) {
+    const id = intent.instanceId;
+    const submitted = this.intentDrafts.get(intent);
+    const draft = this.drafts.get(id);
+    if (!submitted || !draft || submitted.base.revision !== intent.base.revision) return;
+    const moduleId = instanceModuleIds(this.confirmed.structure.value.phases).get(id);
+    const keys = this.ports.viewKeys(moduleId) ?? [];
+    if (draft === submitted) {
       this.drafts.delete(id);
-      if (intent?.kind === 'edit' && state.value && draft.local) {
-        const moduleId = instanceModuleIds(this.confirmed.structure.value.phases).get(id);
-        const view = changedView(this.ports.viewKeys(moduleId) ?? [], draft.base.value, draft.local);
-        const local = applyView(state.value, view);
-        if (!sameState(local, state.value)) {
-          this.drafts.set(id, { base: state, local, mergeView: true });
-          this._cache(id, local);
-        }
+      this.viewRetries.delete(id);
+      if (intent.kind !== 'edit' || !latest?.value || !draft.local) return;
+      const local = applyView(latest.value, changedView(keys, draft.base.value, draft.local));
+      if (!sameState(local, latest.value)) {
+        this.drafts.set(id, { base: latest, local, mergeView: true });
+        this._cache(id, local);
+      }
+    } else if (rebase && draft.base === submitted.base) {
+      // Only later edits descend from the acknowledged generation. Apply
+      // their delta to the accepted state and keep its revision as the base.
+      const content = rebase(submitted.local, draft.local, accepted.value);
+      const local = content && draft.local ? applyView(content, changedView(keys, draft.base.value, draft.local)) : content;
+      this.drafts.set(id, { ...draft, base: accepted, local, contested: true, resolution: undefined });
+      this.viewRetries.delete(id);
+      this._cache(id, local);
+    }
+  }
+
+  /** Retire a known receipt's draft without publishing that receipt as the Store's current state.
+   * @param {MergeAcknowledgement[]} acknowledgements
+   * @param {RevisionedProject} snapshot
+   */
+  acknowledgeMergeReceipt(acknowledgements, snapshot) {
+    const latest = snapshot.status === 'current' && snapshot.incarnation === this.incarnation ? snapshot : null;
+    let structureChanged = false;
+    for (const acknowledgement of acknowledgements) {
+      if (acknowledgement.kind === 'instance') {
+        const { intent, state, rebase } = acknowledgement;
+        this._acknowledgeMergedInstance(intent, state, latest?.instances.get(intent.instanceId) ?? null, rebase);
+        continue;
+      }
+      const { intent, state, initialized } = acknowledgement;
+      const generation = this.structureIntents.get(intent);
+      const current = this.structureDraft;
+      if (!generation || !current || generation.draft.base.revision !== intent.base.revision) continue;
+      if (generation.draft === current) {
+        this.structureDraft = null;
+        structureChanged = true;
+        this._discardAttachedDrafts(generation, instanceModuleIds(state.value.phases));
+      } else if (current.base === generation.draft.base) {
+        current.base = state;
+      }
+      for (const id of generation.attached.keys()) {
+        const revision = initialized.get(id);
+        const draft = this.drafts.get(id);
+        if (!revision || draft?.base.revision !== null) continue;
+        draft.base = { revision, value: null };
+        if (draft.local !== null && !latest?.instances.has(id)) this.mergeExportStructure ??= state.value;
       }
     }
-    this.accept({ ...this.confirmed, instances: new Map(this.confirmed.instances).set(id, state) });
+    return structureChanged;
   }
 
   /** Remove only the local generations compared by the user.

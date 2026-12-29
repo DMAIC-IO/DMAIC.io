@@ -2,7 +2,7 @@
  * Beispiel-Lader mit Arbeitsblatt (core/examples-registry.js): Platzhalter-Ersatz.
  */
 import { suite, test, assertEqual, assertTrue, assertRejects } from '../test-utils.js';
-import { loadExampleViaWorksheet, loadWorksheetExample } from '../../js/core/examples-registry.js';
+import { loadExampleViaWorksheet, loadWorksheetExample, provisionInstance, removeProvisionedWorksheet } from '../../js/core/examples-registry.js';
 import { defineModel, columnRef, list } from '../../js/core/model.js';
 
 const Schema = defineModel({ fields: { colRef1: columnRef(), colRefsK: list(columnRef({ nullable: false })) } });
@@ -46,6 +46,24 @@ const payload = () => ({ meta: { id: 'x' }, data: {
   colRef1: src('a'), colRefsK: [src('b')],
   sourceWorksheetData: { sheets: [{ id: 's1', name: 'S', state: { columns: [] } }] },
 } });
+
+suite('example instance structure writes', () => {
+  test('keeps new or existing worksheet entries untouched while the project has a merge conflict', () => {
+    const { mod, events } = fakeModule();
+    const context = mod._context;
+    const sm = context.stateManager;
+    const original = sm.get('phases.data');
+    const spec = { moduleId: 'worksheet', phase: 'data', state: { title: 'Source' } };
+    const id = provisionInstance(context, spec);
+    assertEqual(original.length, 0);
+    sm.hasProjectConflict = () => true;
+    assertEqual(provisionInstance(context, spec), null);
+    assertEqual(removeProvisionedWorksheet(context, id), false);
+    assertEqual(sm.get('phases.data').length, 1);
+    assertEqual(sm.getModuleState(id).title, 'Source');
+    assertEqual(events.length, 1);
+  });
+});
 
 suite('Beispiel-Lader: rewriteRefs aus dem Schema', () => {
   test('loadWorksheetExample ohne rewriteRefs nutzt rewriteColumnRefs', async () => {

@@ -920,6 +920,56 @@ suite('StateManager — project merge coordination', () => {
     assertEqual((await fx.stored()).value.note, 'saved independently');
   });
 
+  for (const newer of [false, true]) {
+    test(`a superseded merge receipt retires the submitted generation with newer input ${newer}`, async () => {
+      const fx = await historyFixture();
+      const merge = installMerge(fx);
+      const { sm, record, second, projectId, instanceId, adapter } = fx;
+      const base = (await fx.stored()).value;
+      sm.captureAgentDraft(() => sm.setModuleState(instanceId, { ...base, n: 2 }));
+      assertEqual((await commitRemote(second, projectId, instanceId, { ...base, note: 'saved elsewhere' })).status, 'committed');
+
+      const hold = Promise.withResolvers();
+      const entered = Promise.withResolvers();
+      const requests = [];
+      const commit = adapter.commitProject.bind(adapter);
+      adapter.commitProject = async (request, guard) => {
+        requests.push(request);
+        const receipt = await commit(request, guard);
+        if (requests.length === 1) {
+          entered.resolve(receipt);
+          await hold.promise;
+        }
+        return receipt;
+      };
+
+      const merging = merge.onStoreChange({ projectId, instanceIds: [instanceId], structureChanged: false });
+      try {
+        assertEqual((await entered.promise).status, 'committed');
+        const merged = (await fx.stored()).value;
+        assertDeepEqual([merged.n, merged.note], [2, 'saved elsewhere']);
+        if (newer) sm.captureAgentDraft(() => sm.setModuleState(instanceId,
+          { ...sm.getModuleState(instanceId), note: 'newer local edit' }));
+        assertEqual((await commitRemote(second, projectId, instanceId, { ...merged, n: 1 })).status, 'committed');
+      } finally {
+        hold.resolve();
+      }
+      await merging;
+      assertEqual(merge.hasConflict(projectId), false);
+      assertEqual(sm.getInteractiveIntent(projectId, instanceId), null);
+      assertEqual(requests.length, newer ? 2 : 1);
+      const fresh = (await fx.stored()).value;
+      assertDeepEqual([fresh.n, fresh.note], [1, newer ? 'newer local edit' : 'saved elsewhere']);
+      assertDeepEqual([record.model.n, record.model.note], [fresh.n, fresh.note]);
+      assertEqual(record.history.canUndo, newer);
+      if (newer) {
+        assertEqual(await fx.step('undo'), true);
+        const undone = (await fx.stored()).value;
+        assertDeepEqual([undone.n, undone.note], [1, 'saved elsewhere']);
+      }
+    });
+  }
+
   test('choosing the stored structure retires drafts attached to the rejected local addition', async () => {
     const fx = await historyFixture();
     const merge = installMerge(fx);

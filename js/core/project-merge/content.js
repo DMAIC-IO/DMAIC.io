@@ -47,7 +47,7 @@ function mergeUnit({ base, local, remote }, path, state) {
   else if (localChanged && !same(local, remote)) {
     const paths = [path];
     const id = conflictId(paths);
-    const choice = chosen(state.choices, id);
+    const choice = state.preferred ?? chosen(state.choices, id);
     state.conflicts.push({ id, paths, ...values, ...(choice && { choice }) });
     if (choice === undefined) return remote;
     if (choice === 'local') value = local;
@@ -99,8 +99,18 @@ function childSpecs(spec, { base, local, remote }, path, moduleId) {
 }
 
 function mergeField(spec, sides, path, state) {
-  if (state.moduleId === 'worksheet' && path.length === 1 && path[0] === 'sheets') {
-    return mergeSheets(sides, path, state);
+  if (state.moduleId === 'worksheet' && path.length === 1) {
+    if (path[0] === 'sheets') return mergeSheets(sides, path, state);
+    if (path[0] === 'sheetCounter') {
+      const { base, local, remote } = sides;
+      const counters = [base, local, remote];
+      // The allocator must remember IDs from both versions of the collection.
+      if (counters.every(counter => Number.isSafeInteger(counter) && counter >= 0)) {
+        const value = Math.max(...counters);
+        if (local !== base || remote !== base) state.changes.push({ path, base, local, remote, value });
+        return value;
+      }
+    }
   }
   const children = childSpecs(spec, sides, path, state.moduleId);
   if (children === null) return mergeUnit(sides, path, state);
@@ -176,6 +186,30 @@ function resolveValidation(input, candidate, state) {
 }
 
 /**
+ * @param {MergeInput} input
+ * @param {Choice} [preferred]
+ */
+function compareFields({ moduleId, Model, base, local, remote, choices }, preferred) {
+  const sides = { base, local, remote };
+  const candidate = ownEntries(remote);
+  const state = { moduleId, choices, preferred, conflicts: [], changes: [] };
+  for (const [key, spec] of Object.entries(Model.schema.fields)) {
+    put(candidate, key, mergeField(spec, sidesAt(sides, key), [key], state));
+  }
+  return { candidate, state };
+}
+
+/**
+ * Apply the later local content delta over the acknowledged Store value.
+ * The next Store comparison validates this draft and resolves invariants.
+ * @param {Omit<MergeInput, 'choices'|'context'>} delta
+ * @returns {Record<string, any>}
+ */
+export function applyContentDelta(delta) {
+  return Object.fromEntries(compareFields(delta, 'local').candidate);
+}
+
+/**
  * Compare canonical content by declared Model schema. Unresolved units use
  * their remote value for preview. Only valid, fully chosen results may commit.
  * Ordinary conflicts and changes carry actual unit values, using undefined
@@ -185,11 +219,6 @@ function resolveValidation(input, candidate, state) {
  * @returns {{value:Record<string, any>, conflicts:Conflict[], changes:Change[], valid:boolean}}
  */
 export function mergeContent({ moduleId, Model, base, local, remote, context, choices = new Map() }) {
-  const sides = { base, local, remote };
-  const candidate = ownEntries(remote);
-  const state = { moduleId, choices, conflicts: [], changes: [] };
-  for (const [key, spec] of Object.entries(Model.schema.fields)) {
-    put(candidate, key, mergeField(spec, sidesAt(sides, key), [key], state));
-  }
-  return resolveValidation({ ...sides, Model, context, choices }, candidate, state);
+  const { candidate, state } = compareFields({ moduleId, Model, base, local, remote, choices });
+  return resolveValidation({ base, local, remote, Model, context, choices }, candidate, state);
 }

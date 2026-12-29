@@ -377,10 +377,12 @@ export class StateManager {
    * @param {CurrentProject|null} base
    * @param {import('./storage/storage-adapter.js').RevisionedProject} snapshot
    * @param {string[]} [selection]
+   * @param {import('./storage/revisioned-session.js').MergeAcknowledgement[]} [acknowledgements]
    */
-  publishMergeSnapshot(base, snapshot, selection) {
+  publishMergeSnapshot(base, snapshot, selection, acknowledgements) {
     const session = this._revisioned;
     if (!session || session.confirmed !== base) return false;
+    const structureChanged = acknowledgements && session.acknowledgeMergeReceipt(acknowledgements, snapshot);
     if (snapshot.status === 'current' && snapshot.incarnation !== session.incarnation && !session.hasDrafts) {
       this._eventBus.emit('project:before-import');
       this._bindSession(this._newSession(snapshot));
@@ -392,7 +394,7 @@ export class StateManager {
         else instances.delete(id);
       }
       session.accept({ ...base, ...snapshot, instances });
-    } else session.accept(snapshot);
+    } else session.accept(snapshot, undefined, structureChanged);
     return true;
   }
 

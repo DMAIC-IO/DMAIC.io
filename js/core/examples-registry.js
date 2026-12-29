@@ -458,6 +458,7 @@ export class ExamplesRegistry {
 export function removeProvisionedWorksheet(context, instanceId) {
   if (!instanceId) return false;
   const sm = context.stateManager;
+  if (sm.isCompleted?.() || sm.hasProjectConflict?.()) return false;
   const allPhases = Object.keys(sm.get('phases') || {});
   for (const phase of allPhases) {
     const list = sm.get(`phases.${phase}`) ?? [];
@@ -491,12 +492,12 @@ export function removeProvisionedWorksheet(context, instanceId) {
 export function provisionInstance(context, { moduleId, phase, state, customName }) {
   if (!context?.stateManager || !moduleId || !phase) return null;
   const sm = context.stateManager;
+  if (sm.isCompleted?.() || sm.hasProjectConflict?.()) return null;
   const instanceId = uid();
   const list = sm.get(`phases.${phase}`) ?? [];
   const record = { instanceId, moduleId, order: list.length, state: {} };
   if (customName) record.customName = customName;
-  list.push(record);
-  sm.set(`phases.${phase}`, list);
+  sm.set(`phases.${phase}`, [...list, record]);
   sm.setModuleState(instanceId, state);
   context.eventBus?.emit?.('module:added', { moduleId, phase, instanceId, silent: true });
   return instanceId;

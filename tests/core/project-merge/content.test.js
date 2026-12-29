@@ -2,6 +2,7 @@ import { suite, test, assertDeepEqual, assertEqual } from '../../test-utils.js';
 import { defineModel, list, map, number, object, oneOf, record, text } from '../../../js/core/model.js';
 import { mergeContent } from '../../../js/core/project-merge/content.js';
 import { validateCandidate } from '../../../js/core/project-merge/validate.js';
+import { WorksheetModel } from '../../../js/modules/worksheet/domain/model.js';
 
 const Model = defineModel({
   fields: {
@@ -183,6 +184,24 @@ suite('worksheet merge', () => {
       const result = worksheet([first, second], local, [sheet('one', 'remote'), second]);
       assertDeepEqual(result.conflicts[0].paths, [['sheets']]);
     }
+  });
+
+  test('reserves the highest allocated ID when either valid version of a sheet collection is chosen', () => {
+    const base = new WorksheetModel().toJSON();
+    const local = WorksheetModel.fromJSON(base);
+    local.addSheet({ name: 'Local sheet' });
+    const remote = WorksheetModel.fromJSON(base);
+    remote.addSheet({ name: 'First stored sheet' });
+    const retired = remote.addSheet({ name: 'Second stored sheet' });
+    const input = { moduleId: 'worksheet', Model: WorksheetModel, base, local: local.toJSON(), remote: remote.toJSON() };
+    const conflicts = mergeContent(input).conflicts;
+    const selected = mergeContent({ ...input, choices: new Map(conflicts.map(unit => [unit.id, 'local'])) });
+    assertEqual(selected.valid, true);
+    assertDeepEqual(selected.value.sheets, local.toJSON().sheets);
+    assertEqual(selected.value.sheetCounter, remote.sheetCounter);
+    assertDeepEqual(conflicts.map(unit => unit.paths), [[['sheets']]]);
+    const merged = WorksheetModel.fromJSON(selected.value);
+    assertEqual(merged.addSheet({ name: 'After merge' }) === retired, false);
   });
 
   test('keeps legacy collections with missing, empty or duplicate IDs atomic', () => {

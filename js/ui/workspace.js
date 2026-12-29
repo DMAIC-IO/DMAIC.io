@@ -1040,6 +1040,17 @@ export class Workspace {
     return this._isProjectViewCurrent() && this._pending.has(instanceId);
   }
 
+  _canEditStructure() {
+    return this._isProjectViewCurrent() && !this._stateManager.isCompleted?.() && !this._stateManager.hasProjectConflict?.();
+  }
+
+  _structureWriteScope() {
+    const sm = this._stateManager;
+    const sameView = this._captureMountScope();
+    const incarnation = sm.getProjectIncarnation?.();
+    return () => this._canEditStructure() && sameView() && sm.getProjectIncarnation?.() === incarnation;
+  }
+
   /**
    * Eine Instanz entfernen — OHNE Rückfrage.
    *
@@ -1056,15 +1067,14 @@ export class Workspace {
    * @returns {Promise<boolean>} false if the removal could not be committed
    */
   async removeInstance(instanceId, isCurrentProject, canCommit, onCommit, { activateFallback = true } = {}) {
-    const refused = () => isCurrentProject?.() === false || canCommit?.() === false || this._stateManager.isCompleted();
-    if (refused()) return false;
+    const inScope = this._structureWriteScope();
+    const canRemove = () => inScope() && isCurrentProject?.() !== false && canCommit?.() !== false;
+    if (!canRemove()) return false;
     const scoped = Boolean(isCurrentProject || canCommit);
-    if (scoped) {
-      // Waiting for a mount is non-destructive. Destroying it here would
-      // irreversibly clear Undo and the live actions of a cancelled removal.
-      await this.whenInstanceReady(instanceId);
-      if (refused() || this.isPending(instanceId)) return false;
-    }
+    // Waiting for a mount keeps its Undo and live actions available if a
+    // conflict, project switch or revocation cancels the removal.
+    await this.whenInstanceReady(instanceId);
+    if (!canRemove() || this.isPending(instanceId)) return false;
 
     const phase = findInstancePhase(this._stateManager, instanceId);
     if (!phase) return false;
@@ -1076,8 +1086,7 @@ export class Workspace {
     const destroy = async () => {
       try { await instance?.destroy?.(); } catch { /* ignore destroy errors */ }
     };
-    if (!scoped) await destroy();
-    else instance?.disarmPersistence?.();
+    instance?.disarmPersistence?.();
 
     this._instances.delete(instanceId);
     this._pending.delete(instanceId);
@@ -1090,9 +1099,10 @@ export class Workspace {
     onCommit?.();
 
     // At this point no cleanup may write as the owner of the old record.
-    if (scoped) void destroy();
+    const cleanup = destroy();
     this._eventBus.emit('module:removed', { moduleId: record.moduleId, phase, instanceId });
     if (activateFallback || this._activePhase === phase) this._showPhase(phase, { activateFallback });
+    if (!scoped) await cleanup;
     return true;
   }
 
@@ -1132,7 +1142,7 @@ export class Workspace {
    *   Projekt abgeschlossen ist
    */
   async restoreInstance({ instanceId, module, phase, state, record, index }, { activateFallback = true } = {}) {
-    if (this._stateManager.isCompleted()) return false;
+    if (!this._canEditStructure()) return false;
     if (findInstancePhase(this._stateManager, instanceId)) return false;
     const items = [...(this._stateManager.get(`phases.${phase}`) ?? [])];
     const entry = record ? structuredClone(record) : { instanceId, moduleId: module, order: items.length };
@@ -1242,14 +1252,14 @@ export class Workspace {
    * @returns {Promise<void>}
    */
   async _removeModule(instanceId, moduleId) {
-    if (this._stateManager.isCompleted()) return;
+    const inScope = this._structureWriteScope();
+    if (!inScope()) return;
     const name = this._i18n.t(`modules.${moduleId}.name`);
     const confirmed = await this._dialog.confirm({
       message: this._i18n.t('workspace.removeConfirm', { name }),
       danger: true,
     });
-    if (!confirmed) return;
-    await this.removeInstance(instanceId);
+    if (confirmed && inScope()) await this.removeInstance(instanceId);
   }
 
   /**
@@ -1269,23 +1279,28 @@ export class Workspace {
    * @param {string} instanceId
    * @param {string} phase
    * @param {string|null} name — null to clear
+   * @returns {boolean}
    */
   _setCustomName(instanceId, phase, name) {
-    const instances = this._stateManager.get(`phases.${phase}`) ?? [];
-    const record = instances.find(i => i.instanceId === instanceId);
-    if (!record) return;
-    if (name) {
-      record.customName = name;
-    } else {
-      delete record.customName;
-    }
-    this._stateManager.set(`phases.${phase}`, instances);
+    if (!this._canEditStructure()) return false;
+    const path = `phases.${phase}`;
+    const instances = [...(this._stateManager.get(path) ?? [])];
+    const index = instances.findIndex(i => i.instanceId === instanceId);
+    if (index < 0) return false;
+    const record = { ...instances[index] };
+    if (name) record.customName = name;
+    else delete record.customName;
+    instances[index] = record;
+    this._stateManager.set(path, instances);
+    return true;
   }
 
   /**
    * Replace tab-name span with an inline text input for renaming.
    */
   _startTabRename(nameSpan, instanceId, moduleId, phase) {
+    const inScope = this._structureWriteScope();
+    if (!inScope()) return;
     const primaryEl = nameSpan.querySelector('.workspace__tab-name-primary');
     const currentText = primaryEl ? primaryEl.textContent : nameSpan.textContent;
     const input = document.createElement('input');
@@ -1300,17 +1315,19 @@ export class Workspace {
     const commit = () => {
       const val = input.value.trim();
       const defaultName = this._i18n.t(`modules.${moduleId}.name`);
+      const customName = val && val !== defaultName ? val : null;
+      if (!inScope() || !this._setCustomName(instanceId, phase, customName)) {
+        input.replaceWith(nameSpan);
+        return;
+      }
       let newSpan;
-
-      if (val && val !== defaultName) {
+      if (customName) {
         newSpan = h('span', { class: 'workspace__tab-name' },
           h('span', { class: 'workspace__tab-name-primary' }, val),
           h('span', { class: 'workspace__tab-subtitle' }, defaultName),
         );
-        this._setCustomName(instanceId, phase, val);
       } else {
         newSpan = h('span', { class: 'workspace__tab-name' }, defaultName);
-        this._setCustomName(instanceId, phase, null);
       }
 
       input.replaceWith(newSpan);
@@ -1352,16 +1369,16 @@ export class Workspace {
    * or move it into the current phase if it came from another one.
    */
   _reorderTab(dragged, targetInstanceId, insertBefore) {
+    if (!this._canEditStructure()) return;
     const targetPhase = this._activePhase;
 
     // If dragged from a different phase, move it first
     if (dragged.phase !== targetPhase) {
       if (!this._isPhaseAllowed(dragged.moduleId, targetPhase)) return;
-      this._moveTabToPhase(dragged, targetPhase);
-      dragged.phase = targetPhase;
+      if (!this._moveTabToPhase(dragged, targetPhase) || !this._canEditStructure()) return;
     }
 
-    const items = this._stateManager.get(`phases.${targetPhase}`) ?? [];
+    const items = [...(this._stateManager.get(`phases.${targetPhase}`) ?? [])];
     const srcIdx = items.findIndex(i => i.instanceId === dragged.instanceId);
     if (srcIdx < 0) return;
 
@@ -1385,7 +1402,7 @@ export class Workspace {
       this._eventBus.emit('phase:selected', { phase: targetPhase });
       return;
     }
-    if (!this._isPhaseAllowed(dragged.moduleId, targetPhase)) return;
+    if (!this._canEditStructure() || !this._isPhaseAllowed(dragged.moduleId, targetPhase)) return;
     this._activeInstanceId = dragged.instanceId;
     // _moveTabToPhase emits module:removed + module:added;
     // the module:added listener already triggers phase:selected → _showPhase.
@@ -1414,18 +1431,19 @@ export class Workspace {
    * Internal: remove module record from source phase and append to target phase.
    */
   _moveTabToPhase(dragged, targetPhase) {
-    const srcItems = this._stateManager.get(`phases.${dragged.phase}`) ?? [];
-    const idx = srcItems.findIndex(i => i.instanceId === dragged.instanceId);
-    if (idx < 0) return;
-
-    const [item] = srcItems.splice(idx, 1);
-    this._stateManager.set(`phases.${dragged.phase}`, srcItems);
+    if (!this._canEditStructure()) return false;
+    const phases = this._stateManager.get('phases') ?? {};
+    const source = phases[dragged.phase] ?? [];
+    const index = source.findIndex(item => item.instanceId === dragged.instanceId);
+    if (index < 0) return false;
+    this._stateManager.set('phases', {
+      ...phases,
+      [dragged.phase]: source.slice(0, index).concat(source.slice(index + 1)),
+      [targetPhase]: [...(phases[targetPhase] ?? []), source[index]],
+    });
     this._eventBus.emit('module:removed', { moduleId: dragged.moduleId, phase: dragged.phase, instanceId: dragged.instanceId });
-
-    const tgtItems = this._stateManager.get(`phases.${targetPhase}`) ?? [];
-    tgtItems.push(item);
-    this._stateManager.set(`phases.${targetPhase}`, tgtItems);
     this._eventBus.emit('module:added', { moduleId: dragged.moduleId, phase: targetPhase, instanceId: dragged.instanceId });
+    return true;
   }
 
   _subscribeEvents() {

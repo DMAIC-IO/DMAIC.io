@@ -26,7 +26,10 @@ function makeWorkspace(phases = { define: [{ instanceId: 'fw-1', moduleId: 'five
   ws._stateManager = {
     isCompleted: () => false,
     get: (path) => (path === 'phases' ? state : path.startsWith('phases.') ? state[path.slice(7)] : undefined),
-    set: (path, value) => { state[path.slice(7)] = value; },
+    set: (path, value) => {
+      if (path === 'phases') Object.assign(state, value);
+      else state[path.slice(7)] = value;
+    },
     removeModuleState: (id) => removedStates.push(id),
     setModuleState: (id, value) => savedStates.push([id, value]),
   };
@@ -61,6 +64,55 @@ suite('workspace removeInstance', () => {
     assertDeepEqual(removedStates, ['fw-1']);
     assertDeepEqual(events, [['module:removed', { moduleId: 'five-why', phase: 'define', instanceId: 'fw-1' }]]);
     assertDeepEqual(shown, ['define']);
+  });
+
+  test('refuses structural mutations while this project is conflicted even without a dialog', async () => {
+    const { ws, events, removedStates, state, shown } = makeWorkspace({
+      define: [{ instanceId: 'fw-1', moduleId: 'five-why', order: 0 },
+        { instanceId: 'fw-2', moduleId: 'five-why', order: 1 }],
+      measure: [],
+    });
+    let project = 'conflicted';
+    ws._stateManager.hasProjectConflict = () => project === 'conflicted';
+    let destroyed = false;
+    ws._instances.set('fw-1', { destroy: () => { destroyed = true; } });
+    ws._moduleRegistry = { get: () => ({}) };
+    const before = structuredClone(state);
+    ws._setCustomName('fw-1', 'define', 'too late');
+    ws._reorderTab({ instanceId: 'fw-1', moduleId: 'five-why', phase: 'define' }, 'fw-2', false);
+    ws.moveTabToPhaseAndShow({ instanceId: 'fw-1', moduleId: 'five-why', phase: 'define' }, 'measure');
+    assertEqual(await ws.removeInstance('fw-1'), false);
+    assertEqual(destroyed, false);
+    assertDeepEqual(state, before);
+    assertDeepEqual(events, []);
+    assertDeepEqual(removedStates, []);
+    assertDeepEqual(shown, []);
+    project = 'other';
+    ws._setCustomName('fw-1', 'define', 'allowed');
+    assertEqual(state.define[0].customName, 'allowed');
+    ws._reorderTab({ instanceId: 'fw-1', moduleId: 'five-why', phase: 'define' }, 'fw-2', false);
+    assertDeepEqual(state.define.map(record => record.instanceId), ['fw-2', 'fw-1']);
+    ws.moveTabToPhaseAndShow({ instanceId: 'fw-1', moduleId: 'five-why', phase: 'define' }, 'measure');
+    assertDeepEqual([state.define[0].instanceId, state.measure[0].instanceId], ['fw-2', 'fw-1']);
+  });
+
+  test('checks for a conflict raised during an ordinary removal mount wait before teardown', async () => {
+    const { ws, state, events } = makeWorkspace();
+    const { promise: preparing, resolve: finish } = Promise.withResolvers();
+    ws._pending.set('fw-1', preparing);
+    ws.whenInstanceReady = () => preparing;
+    let blocked = false;
+    let destroyed = false;
+    ws._stateManager.hasProjectConflict = () => blocked;
+    ws._instances.set('fw-1', { destroy: () => { destroyed = true; } });
+    const removing = ws.removeInstance('fw-1');
+    blocked = true;
+    ws._pending.delete('fw-1');
+    finish();
+    assertEqual(await removing, false);
+    assertEqual(destroyed, false);
+    assertEqual(state.define.length, 1);
+    assertDeepEqual(events, []);
   });
 
   test('funktioniert auch ohne gemountete Instanz', async () => {

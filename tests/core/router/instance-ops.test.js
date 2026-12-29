@@ -116,6 +116,27 @@ suite('router/instance-ops', () => {
     assertEqual(emitted[0].p.instanceId, id);
   });
 
+  test('refuses creation without changing a shared phase array in the conflicted project', () => {
+    const sm = fakeState({ measure: [] });
+    const original = sm.get('phases.measure');
+    const events = [];
+    const bus = { emit: name => events.push(name) };
+    const registry = { getActiveCycle: () => 'dmaic' };
+    const def = { phase: 'measure', cycles: { dmaic: { phase: 'measure' } } };
+    let projectId = 'conflicted';
+    sm.hasProjectConflict = () => projectId === 'conflicted';
+    let error;
+    try { createInstance(sm, registry, bus, 'fixture', def); } catch (caught) { error = caught; }
+    assertEqual(error?.reason, 'conflict');
+    assertDeepEqual(original, []);
+    assertDeepEqual(events, []);
+    projectId = 'other';
+    createInstance(sm, registry, bus, 'fixture', def);
+    assertEqual(sm.get('phases.measure').length, 1);
+    assertDeepEqual(original, []);
+    assertDeepEqual(events, ['module:added']);
+  });
+
   test('createInstance legt ein Modul ohne Zyklus-Zuordnung nach extras, nicht in seine Heimatphase', () => {
     // Das Modul trägt `phase: 'improve'`, hat aber keine `cycles.dmaic`-
     // Zuordnung. Das Anlegemenü bietet es nur unter `extras` an; die alte

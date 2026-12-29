@@ -32,7 +32,7 @@ function fixture(intent = draft(), remote = saved('Fremd'), revision = 'r2', Fix
   const commitRequests = [], receiptRequests = [], publications = [], events = [], reads = [];
   const receipts = new Map();
   let waitBeforeCommit, waitAfterCommit, failNext, unknownReceipt = false;
-  let capture, beforeDiscard;
+  let capture, beforeDiscard, loadModel;
   const records = new Map();
   const store = {
     get value() { return project.instances.get('module')?.value; },
@@ -57,6 +57,7 @@ function fixture(intent = draft(), remote = saved('Fremd'), revision = 'r2', Fix
     setUnknownReceipt(value) { unknownReceipt = value; },
     captureInput(fn) { capture = fn; },
     beforeDiscard(fn) { beforeDiscard = fn; },
+    beforeModelLoad(fn) { loadModel = fn; },
     get local() { return local.get('module'); },
     get confirmed() { return confirmed; },
     commitRequests, receipts, receiptRequests, publications, events, reads,
@@ -78,8 +79,16 @@ function fixture(intent = draft(), remote = saved('Fremd'), revision = 'r2', Fix
       }
       return copy;
     },
-    publishMergeSnapshot(base, latest, instanceIds) {
+    publishMergeSnapshot(base, latest, instanceIds, acknowledgements = []) {
       if (confirmed !== base) return false;
+      for (const { intent, state, rebase } of acknowledgements) {
+        const current = local.get(intent.instanceId);
+        if (current === intent) local.delete(intent.instanceId);
+        else if (rebase && current?.base.revision === intent.base.revision) {
+          local.set(intent.instanceId, { ...current, base: state, contested: true,
+            local: rebase(intent.local, current.local, state.value) });
+        }
+      }
       if (latest.status === 'current' && latest.incarnation === activeIncarnation && instanceIds && confirmed) {
         const instances = new Map(confirmed.instances);
         for (const id of instanceIds) {
@@ -172,7 +181,10 @@ function fixture(intent = draft(), remote = saved('Fremd'), revision = 'r2', Fix
     },
   };
   const merge = createProjectMerge({
-    stateManager, instances, moduleRegistry: { loadModule: async () => ({ Model: FixtureModel, historyOptions: { mode: 'snapshot' } }) },
+    stateManager, instances, moduleRegistry: { loadModule: async () => {
+      await loadModel?.();
+      return { Model: FixtureModel, historyOptions: { mode: 'snapshot' } };
+    } },
     eventBus: { emit: (name, data) => events.push({ name, data }) },
   });
   return { merge, store };
@@ -249,6 +261,80 @@ suite('project merge coordinator', () => {
     assertEqual(store.publications[0].after.selection, 'latest-view');
     assertEqual(store.publications[0].history.kind, 'snapshot');
     assertEqual(store.publications[0].intent === intent, true);
+  });
+
+  test('a known receipt acknowledges its exact draft after another writer reverts the commit', async () => {
+    const intent = draft();
+    const { merge, store } = fixture(intent, saved('Basis'));
+    const hold = barrier();
+    store.holdAfterCommit(hold);
+    const merging = merge.resolveInteractive(intent);
+    await hold.entered;
+    assertEqual(store.value.title, 'Lokal');
+    store.changeRemote(saved('Basis'), 'reverted-after-merge');
+    hold.release();
+    await merging;
+    assertEqual(store.value.title, 'Basis');
+    assertEqual(store.commitRequests.length, 1);
+    assertEqual(store.local, undefined);
+    assertEqual(store.publications.length, 0);
+    assertEqual(merge.hasConflict('p'), false);
+  });
+
+  test('validates a later draft delta without restoring a field previously resolved to the Store side', async () => {
+    const RangeModel = defineModel({
+      fields: { lower: number(), upper: number({ default: 10 }), note: text() },
+      invariants: { range: { fields: ['upper', 'lower'], test: model => model.lower <= model.upper } },
+    });
+    const base = new RangeModel().toJSON();
+    const local = { ...base, upper: 12, note: 'local note' };
+    const remote = { ...base, upper: 8 };
+    const intent = { ...draft(local), base: { revision: 'r1', value: base } };
+    const { merge, store } = fixture(intent, remote, 'r2', RangeModel);
+    await merge.resolveInteractive(intent);
+    const unit = merge.getConflict('p').entries.get('module').result.conflicts[0];
+    merge.choose('p', 'module', unit.id, 'remote');
+    const hold = barrier();
+    store.holdAfterCommit(hold);
+    const confirmation = merge.confirm('p');
+    try {
+      await hold.entered;
+      store.setLocal({ ...intent, local: { ...local, lower: 11 } });
+    } finally { hold.release(); }
+    await confirmation;
+    assertEqual(store.commitRequests.length, 1);
+    assertDeepEqual([store.local.local.lower, store.local.local.upper], [11, 8]);
+    const conflict = merge.getConflict('p');
+    assertEqual(conflict.canConfirm, false);
+    assertEqual(conflict.entries.get('module').result.conflicts[0].invariant, 'range');
+  });
+
+  test('installs the current choice if another entry suspends the same refresh', async () => {
+    const intent = draft();
+    const { merge, store } = fixture(intent);
+    const second = { ...draft(saved('Local second')), instanceId: 'other' };
+    store.setLocal(second);
+    store.changeRemote(saved('Remote second'), 'r2', 'other');
+    const value = structure();
+    value.phases.define.push({ instanceId: 'other', moduleId: 'fixture' });
+    store.changeStructure(value, 's2');
+    const notice = { projectId: 'p', structureChanged: true };
+    await merge.onStoreChange(notice);
+    chooseTitle(merge, 'remote');
+    const unit = merge.getConflict('p').entries.get('other').result.conflicts[0];
+    merge.choose('p', 'other', unit.id, 'local');
+    const hold = barrier();
+    let loads = 0;
+    store.beforeModelLoad(() => { if (++loads === 2) return hold.wait(); });
+    const refresh = merge.onStoreChange(notice);
+    await hold.entered;
+    chooseTitle(merge, 'local');
+    const confirm = merge.confirm('p');
+    hold.release();
+    await Promise.all([refresh, confirm]);
+    assertEqual(store.value.title, 'Lokal');
+    assertEqual(store.commitRequests.length, 1);
+    assertEqual(store.commitRequests[0].instances.some(change => change.instanceId === 'module'), true);
   });
 
   test('publishes the newer view at the confirmed merged content revision', async () => {

@@ -376,16 +376,21 @@ suite('worksheet: undo and redo a project merge', () => {
     assertDeepEqual(w.m.toJSON(), merged);
   });
 
-  test('restores collection order, active sheet and counter in both directions', () => {
+  test('restores the collection and active sheet while reserving allocated sheet IDs', () => {
     const w = setup();
     const original = w.m.toJSON();
     w.m.duplicateSheet({ id: 's1', name: 'Local copy' });
     const merged = w.m.toJSON();
     const { sheets, activeSheetId, sheetCounter } = original;
     const inverse = collectInverses(w.m, () => w.m.restoreMergedSheetCollection({ sheets, activeSheetId, sheetCounter }));
-    assertDeepEqual(w.m.toJSON(), original);
+    assertDeepEqual(w.m.toJSON(), { ...original, sheetCounter: merged.sheetCounter });
     w.m.execute(inverse[0]);
     assertDeepEqual(w.m.toJSON(), merged);
+
+    const allocatedId = merged.activeSheetId;
+    w.m.restoreMergedSheetCollection({ sheets, activeSheetId, sheetCounter });
+    assertEqual(w.m.sheets.some(sheet => sheet.id === allocatedId), false);
+    assertTrue(w.m.addSheet({ name: 'Another sheet' }) !== allocatedId);
   });
 
   test('keeps both merge history commands internal to Model execution', () => {

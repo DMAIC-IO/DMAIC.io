@@ -19,10 +19,9 @@
  * Beide Blatt-Umkehrungen tragen `activeSheetId` des Stands davor. Entfernen
  * nimmt auch `gridView[id]` mit.
  *
- * Reguläre Blattkommandos und ihre Umkehrungen halten `sheetCounter`
- * monoton (Ruling R12). Neue IDs bleiben für alte Bezüge eindeutig.
- * Die Umkehrung eines Struktur-Merges stellt den bestätigten Stand der
- * gesamten Blattsammlung samt Zähler wieder her.
+ * Blattkommandos und ihre Umkehrungen halten `sheetCounter` monoton
+ * (Ruling R12). Beim Wiederherstellen der Blattsammlung bleiben bereits
+ * vergebene IDs reserviert, damit alte Bezüge eindeutig bleiben.
  *
  * Die Vorgabenamen („Sheet 3“, „<Name> (Copy)“) sind unübersetzt; das
  * Viewmodel übergibt den übersetzten Namen über `name`.
@@ -68,6 +67,14 @@ function nextSheetId(model) {
   let n = model.sheetCounter + 1;
   while (taken.has(`sheet_${n}`)) n++;
   return { id: `sheet_${n}`, n };
+}
+
+/** @param {{id:string}[]} sheets @param {number} counter */
+function highestAllocatedSheet(sheets, counter) {
+  return sheets.reduce((highest, { id }) => {
+    const allocated = Number(/^sheet_(\d+)$/.exec(id)?.[1]);
+    return Number.isSafeInteger(allocated) ? Math.max(highest, allocated) : highest;
+  }, counter);
 }
 
 /**
@@ -269,11 +276,12 @@ export const sheetCommands = {
     },
     run({ sheets, activeSheetId, sheetCounter }) {
       requireActive(activeSheetId, sheets.map(sheet => sheet.id));
+      const occupied = highestAllocatedSheet(this.sheets, this.sheetCounter);
       recordInverse(this, { type: 'restoreMergedSheetCollection',
-        sheets: this.sheets.map(sheetJSON), activeSheetId: this.activeSheetId, sheetCounter: this.sheetCounter });
+        sheets: this.sheets.map(sheetJSON), activeSheetId: this.activeSheetId, sheetCounter: occupied });
       this.sheets = sheets;
       this.activeSheetId = activeSheetId;
-      this.sheetCounter = sheetCounter;
+      this.sheetCounter = highestAllocatedSheet(sheets, Math.max(occupied, sheetCounter));
       markTableChanged(this, sheets.find(sheet => sheet.id === activeSheetId).data);
     },
   }),
