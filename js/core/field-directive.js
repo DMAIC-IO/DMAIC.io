@@ -42,6 +42,7 @@ import { bindChoiceGroup, isChoiceGroup } from './choice-group.js';
 import { contextOf } from './model.js';
 import { parseNumber, formatNumber } from './number-format.js';
 import { clearRejection, markRejection } from './param-input.js';
+import { parseFieldPath } from './field-path.js';
 
 export { rejectionHint, invariantHint };
 
@@ -49,6 +50,16 @@ const registered = new WeakSet();
 
 /** Widget-Registry und i18n je Alpine-Instanz; spätere Aufrufe ergänzen die Widgets, die letzte i18n gilt. */
 const stateOf = new WeakMap();
+const mergeInputs = new WeakMap();
+
+/** Hold the active control's unfinished text while the project merge dialog takes focus.
+ * @param {Element|null} element
+ * @param {Pick<import('./state-manager.js').StateManager, 'getActiveProjectId'>} stateManager
+ * @returns {{hold: () => boolean, release: (discard?: boolean) => void}|null}
+ */
+export function holdProjectMergeField(element, stateManager) {
+  return mergeInputs.get(element)?.(stateManager) ?? null;
+}
 
 /** Auch von `x-param` benutzt. @param {HTMLElement} el @param {object} spec */
 export function applyAttributes(el, spec) {
@@ -131,8 +142,12 @@ export function registerFieldDirective(Alpine, { i18n, widgets }) {
     // solange das Feld den Fokus hat: eine Invariante schreibt und stellt
     // zurück, das stößt diesen Effect an und überschriebe sonst die Eingabe.
     let liveRejected = false;
+    /** @type {{ matches: () => boolean, held: boolean }|null} */
+    let mergeDraft = null;
     const show = () => {
       const value = ch.get(); // immer lesen: der Effect bleibt so am Feld angemeldet
+      if (mergeDraft?.matches()) return;
+      if (mergeDraft) { mergeDraft = null; liveRejected = false; }
       if (liveRejected && el.ownerDocument?.activeElement === el) return;
       writeElement(el, spec, value, reg.i18n.getLanguage());
     };
@@ -192,16 +207,77 @@ export function registerFieldDirective(Alpine, { i18n, widgets }) {
         });
       }
     };
-    const onInput = () => commit(true);
-    const onChange = () => commit(false);
+    const onInput = () => { mergeDraft = null; commit(true); };
+    const onChange = () => {
+      if (mergeDraft?.held) return;
+      mergeDraft = null;
+      commit(false);
+    };
     const live = el.type !== 'checkbox' && el.tagName !== 'SELECT';
     // Beim Verlassen zeigt das Feld den Model-Wert in der Sprache der App:
     // „1.234“ in de ergibt 1,234 im Model, der Effect läuft bei gleichem Wert nicht erneut.
-    const onBlur = () => { typing = null; show(); };
-    if (live) el.addEventListener('input', onInput);
-    if (live) el.addEventListener('blur', onBlur);
+    const onBlur = () => {
+      typing = null;
+      if (!mergeDraft?.held) mergeDraft = null;
+      show();
+    };
+
+    const capture = stateManager => {
+      const { value: text } = el;
+      if (!liveRejected && !(typing && isNumeric(spec) && /[.,]\s*$/.test(text))) return null;
+      const services = Alpine.$data(el)._ui?.services;
+      if (services?.stateManager !== stateManager || !services.instanceId) return null;
+      const { root, steps, field } = parseFieldPath(expression);
+      const binding = () => {
+        const scope = Alpine.$data(el);
+        let parent = scope[root];
+        const keyOf = step => step.ref === undefined ? step.at : scope[step.ref];
+        const identity = [scope._ui?.instanceId, scope.model, parent, el.getAttribute('x-field'), el.type];
+        for (const step of steps) {
+          const key = step.kind === 'index' ? keyOf(step) : step.name;
+          parent = parent?.[key];
+          if (step.kind === 'index') identity.push(key, parent);
+        }
+        if (typeof field === 'object') identity.push(keyOf(field));
+        return identity;
+      };
+      const identity = binding();
+      const projectId = stateManager.getActiveProjectId();
+      const epoch = stateManager.getProjectEpoch();
+      const incarnation = stateManager.getProjectIncarnation();
+      if (!projectId || !incarnation) return null;
+      const draft = { held: true, matches: () => mergeInputs.get(el) === capture && el.isConnected
+        && stateManager.getActiveProjectId() === projectId && stateManager.getProjectEpoch() === epoch
+        && stateManager.getProjectIncarnation() === incarnation && !Alpine.$data(el)._ui?.isGone?.()
+        && binding().every((value, index) => Object.is(value, identity[index])) };
+      mergeDraft = draft;
+      return {
+        hold() {
+          if (mergeDraft !== draft || !draft.matches()) return false;
+          draft.held = true;
+          return true;
+        },
+        release(discard = false) {
+          if (mergeDraft !== draft) return;
+          if (!draft.matches()) { mergeDraft = null; liveRejected = false; return; }
+          draft.held = false;
+          if (discard) {
+            mergeDraft = null;
+            liveRejected = false;
+            show();
+          } else if (el.value !== text) el.value = text;
+        },
+      };
+    };
+    if (live) {
+      mergeInputs.set(el, capture);
+      el.addEventListener('input', onInput);
+      el.addEventListener('blur', onBlur);
+    }
     el.addEventListener('change', onChange);
     cleanup(() => {
+      if (mergeInputs.get(el) === capture) mergeInputs.delete(el);
+      mergeDraft = null;
       if (live) el.removeEventListener('input', onInput);
       if (live) el.removeEventListener('blur', onBlur);
       el.removeEventListener('change', onChange);

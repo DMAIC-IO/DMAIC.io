@@ -1,6 +1,7 @@
 import { commandErrorText } from '../core/command-directives.js';
 import { h } from '../core/dom.js';
 import { exportAllProjects } from '../core/export-all.js';
+import { holdProjectMergeField } from '../core/field-directive.js';
 import { sameContentValue } from '../core/project-merge/validate.js';
 
 /** @typedef {ReturnType<import('../core/project-merge/coordinator.js').createProjectMerge>} Merge */
@@ -41,7 +42,13 @@ function firstDifferentIndex(local, remote, differs) {
   return -1;
 }
 
+function hasSheetData(sheet) {
+  return Number.isFinite(sheet?.data?.rowCount) && Array.isArray(sheet.data.columns) && Array.isArray(sheet.columns);
+}
+
 function sheetDifference(local, remote) {
+  if (!hasSheetData(local)) local = undefined;
+  if (!hasSheetData(remote)) remote = undefined;
   const localColumns = local?.data?.columns ?? [];
   const remoteColumns = remote?.data?.columns ?? [];
   let cell = null;
@@ -58,23 +65,27 @@ function sheetDifference(local, remote) {
     const saved = remote?.formulas?.[id] ?? {};
     const row = Object.keys({ ...own, ...saved }).find(key => own[key] !== saved[key]);
     if (row !== undefined) {
-      const column = local?.columns.find(head => head.id === id) ?? remote?.columns.find(head => head.id === id);
+      const column = local?.columns.find(head => head?.id === id) ?? remote?.columns.find(head => head?.id === id);
       formula = { id, row: Number(row), name: column?.name };
       break;
     }
   }
   const ownHeaders = local?.columns ?? [];
   const savedHeaders = remote?.columns ?? [];
-  const columnIndex = firstDifferentIndex(ownHeaders, savedHeaders, (own, saved) =>
-    Boolean(own) !== Boolean(saved) || own?.name !== saved?.name || own?.type !== saved?.type);
+  const columnIndex = firstDifferentIndex(ownHeaders, savedHeaders, (own, saved) => differingPath(own, saved) !== null);
+  const columnLeaf = differingPath(ownHeaders[columnIndex], savedHeaders[columnIndex]);
   const ownType = ownHeaders[columnIndex]?.type;
   const savedType = savedHeaders[columnIndex]?.type;
   const rowIndex = firstDifferentIndex(local?.data?.rowIds ?? [], remote?.data?.rowIds ?? [], (own, saved) => own !== saved);
-  return { cell, formula, columnIndex, showType: ownType !== savedType, rowIndex,
+  return { cell, formula, columnIndex, columnLeaf, showType: ownType !== savedType, rowIndex,
     columns: local?.columns ?? remote?.columns };
 }
 
 function comparisonEvidence(local, remote, moduleId, path) {
+  if (!moduleId && path[0] === 'structure') {
+    const [phase] = differingPath(local?.phaseAchievement ?? {}, remote?.phaseAchievement ?? {}) ?? [];
+    return phase === undefined ? null : { phase };
+  }
   if (moduleId === 'worksheet' && path[0] === 'sheets') {
     if (Array.isArray(local) && Array.isArray(remote)) {
       const index = Array.from({ length: Math.max(local.length, remote.length) }, (_, i) => i)
@@ -105,6 +116,7 @@ function createPresentation(i18n, stateManager) {
   /** @type {Translate} */
   const t = (key, params) => i18n.t(`app.projectMerge.${key}`, params);
   const number = new Intl.NumberFormat(i18n.getLanguage(), { maximumSignificantDigits: 17 });
+  const percent = new Intl.NumberFormat(i18n.getLanguage(), { style: 'percent', maximumFractionDigits: 2 });
   const translated = (key, fallback) => i18n.exists?.(key) ? i18n.t(key) : fallback;
   const moduleName = (moduleId) => translated(`modules.${moduleId}.name`, t('module'));
   const structureName = (item) => item.customName || item.title || moduleName(item.moduleId);
@@ -147,6 +159,7 @@ function createPresentation(i18n, stateManager) {
   }
 
   function sheet(value, base, evidence) {
+    if (!hasSheetData(value)) return typeof value?.name === 'string' && value.name ? value.name : t('available');
     const { name, columns, data, formulas } = value;
     const dims = t('sheetDimensions', { name, rows: number.format(data.rowCount), columns: number.format(columns.length) });
     const changes = [];
@@ -162,7 +175,7 @@ function createPresentation(i18n, stateManager) {
     if (evidence?.formula) {
       const { id, row, name } = evidence.formula;
       changes.push(t('sheetFormulaExample', {
-        column: columns.find(column => column.id === id)?.name || name || t('sheetColumnName'),
+        column: columns.find(column => column?.id === id)?.name || name || t('sheetColumnName'),
         row: number.format(row + 1), value: summarize(formulas?.[id]?.[row], undefined, null),
       }));
     }
@@ -173,7 +186,14 @@ function createPresentation(i18n, stateManager) {
       const type = column?.type;
       const typeKey = type && `type${type.charAt(0).toUpperCase()}${type.slice(1)}`;
       const label = typeKey && translated(`modules.worksheet.${typeKey}`, t(`sheetType.${type}`));
-      const description = evidence.showType && label ? t('sheetTypedColumn', { name, type: label }) : name;
+      let description = evidence.showType && label ? t('sheetTypedColumn', { name, type: label }) : name;
+      const leaf = evidence.columnLeaf;
+      if (column && leaf?.length && leaf[0] !== 'name' && leaf[0] !== 'type') {
+        const key = `app.projectMerge.sheetColumnField.${leaf.join('.')}`;
+        const field = translated(key, t('field'));
+        const detail = summarize(atPath(column, leaf), undefined, null);
+        description += ` · ${t('propertyExample', { field, value: detail })}`;
+      }
       changes.push(t('sheetColumnExample', { index: number.format(index + 1), value: column ? description : t('missing') }));
     }
     if (evidence?.rowIndex >= 0) {
@@ -219,10 +239,17 @@ function createPresentation(i18n, stateManager) {
       const items = instanceList(value);
       const summary = t('structureSummary', { name: value.projectMeta?.name ?? t('structure'),
         count: number.format(items.length), modules: shortList(items, structureName) || t('empty') });
-      if (!base) return summary;
+      const phase = evidence?.phase;
+      const progress = value.phaseAchievement?.[phase];
+      const phaseExample = phase === undefined ? null : t('propertyExample', {
+        field: translated(`phases.${phase}`, t('structureChanged.phaseAchievement')),
+        value: typeof progress === 'number' ? percent.format(progress / 100) : summarize(progress, undefined, null),
+      });
       const fields = ['projectMeta', 'phases', 'phaseAchievement', 'phaseAchievementHistory', 'chartEdits', 'dashboard'];
-      const changes = new Set(fields.filter(key => !sameContentValue(value[key], base[key]))
+      const changes = new Set(fields.filter(key => base && (phase === undefined || key !== 'phaseAchievement')
+        && !sameContentValue(value[key], base[key]))
         .map(key => t(`structureChanged.${key}`)));
+      if (phaseExample) changes.add(phaseExample);
       return changes.size ? `${summary} · ${[...changes].join(', ')}` : summary;
     }
     if (moduleId === 'worksheet' && path[0] === 'sheets') {
@@ -231,7 +258,8 @@ function createPresentation(i18n, stateManager) {
         const shown = sample ? [sample, ...value.filter(item => item !== sample)] : value;
         return t('sheetList', {
           count: number.format(value.length), sheets: shortList(shown, item =>
-            sheet(item, base?.find?.(stand => stand.id === item.id), item === sample ? evidence : evidence && {})),
+            sheet(item, Array.isArray(base) ? base.find(stand => stand?.id === item?.id) : undefined,
+              item === sample ? evidence : evidence && {})),
         });
       }
       return sheet(value, base, evidence);
@@ -272,6 +300,8 @@ export function connectProjectMergeDialog({ merge, stateManager, eventBus, dialo
   let activeId = stateManager.getActiveProjectId();
   let open = null;
   let notice = null;
+  /** @type {ReturnType<typeof holdProjectMergeField>} */
+  let inputDraft = null;
   let disposed = false;
 
   /** @param {string} projectId */
@@ -300,11 +330,16 @@ export function connectProjectMergeDialog({ merge, stateManager, eventBus, dialo
   async function resolve(method) {
     const view = open;
     if (!view || view.operation) return;
+    const draft = inputDraft;
     view.operation = method;
     view.error = null;
     render();
     try {
       await merge[method](view.id);
+      if (method === 'discard' && !merge.getConflict(view.id)) {
+        draft?.release(true);
+        if (inputDraft === draft) inputDraft = null;
+      }
     } catch (error) {
       console.error('[project-merge]', error);
       view.error = 'unavailable';
@@ -472,6 +507,11 @@ export function connectProjectMergeDialog({ merge, stateManager, eventBus, dialo
     open?.handle.close();
     paused.delete(projectId);
     const trigger = document.activeElement;
+    const focusedDraft = holdProjectMergeField(trigger, stateManager);
+    if (focusedDraft) {
+      inputDraft?.release(true);
+      inputDraft = focusedDraft;
+    } else if (!inputDraft?.hold()) inputDraft = null;
     clearNotice();
     const content = h('section', { class: 'project-merge', 'data-ref': 'project-merge' });
     const { t } = createPresentation(i18n, stateManager);
@@ -503,9 +543,16 @@ export function connectProjectMergeDialog({ merge, stateManager, eventBus, dialo
       document.removeEventListener('focusin', keepFocus);
       window.removeEventListener('keydown', cycleFocus, true);
       for (const element of background) element.inert = false;
+      const operation = open?.operation;
       open = null;
-      if (disposed || projectId !== stateManager.getActiveProjectId()) return;
+      if (disposed || projectId !== stateManager.getActiveProjectId()) {
+        inputDraft?.release(true);
+        inputDraft = null;
+        return;
+      }
       const pending = merge.getConflict(projectId);
+      inputDraft?.release(operation === 'discard' && !pending);
+      if (!pending) inputDraft = null;
       if (pending) paused.add(projectId);
       const pendingButton = pending && showNotice(projectId)?.querySelector(ref('merge-reopen'));
       const fallback = document.querySelector('.app-header__project-btn');
@@ -528,6 +575,8 @@ export function connectProjectMergeDialog({ merge, stateManager, eventBus, dialo
       activeId = id;
       clearNotice();
       open?.handle.close();
+      inputDraft?.release(true);
+      inputDraft = null;
       paused.delete(id);
     }
     const conflict = id && merge?.getConflict(id);
@@ -561,6 +610,8 @@ export function connectProjectMergeDialog({ merge, stateManager, eventBus, dialo
       eventBus.off('language:changed', changedLanguage);
       clearNotice();
       open?.handle.close();
+      inputDraft?.release(true);
+      inputDraft = null;
     },
   };
 }

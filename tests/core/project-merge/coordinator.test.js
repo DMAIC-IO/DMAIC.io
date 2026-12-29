@@ -1,6 +1,7 @@
 import { suite, test, assertDeepEqual, assertEqual } from '../../test-utils.js';
 import { defineModel, number, text } from '../../../js/core/model.js';
 import { createProjectMerge } from '../../../js/core/project-merge/coordinator.js';
+import { State as CharterModel } from '../../../js/modules/project-charter/domain/model.js';
 import { WorksheetModel } from '../../../js/modules/worksheet/domain/model.js';
 
 const Model = defineModel({ fields: { title: text(), owner: text() }, view: { selection: text() } });
@@ -201,6 +202,76 @@ function chooseTitle(merge, choice = 'local') {
 }
 
 suite('project merge coordinator', () => {
+  test('merges independent Charter header edits from a real 1.0 persisted base', async () => {
+    const charter = new CharterModel().toJSON();
+    const base = { _schema: { ...charter._schema, version: '1.0' }, problemStatement: 'Existing charter', goals: [] };
+    const local = CharterModel.fromJSON(base).toJSON();
+    local.header.area = 'Quality';
+    const remote = CharterModel.fromJSON(base).toJSON();
+    remote.header.process = 'Inspection';
+    const intent = { ...draft(local), base: { revision: 'r1', value: base } };
+    const { merge, store } = fixture(intent, remote, 'r2', CharterModel, 'project-charter');
+
+    await merge.resolveInteractive(intent);
+
+    assertEqual(merge.getConflict('p'), null);
+    assertDeepEqual(store.value.header, { ...remote.header, area: 'Quality' });
+    assertEqual(store.value.problemStatement, 'Existing charter');
+    assertEqual(store.commitRequests.length, 1);
+  });
+
+  test('adopts an equivalent legacy Store revision without writing a migration-only commit', async () => {
+    const charter = new CharterModel().toJSON();
+    const base = { _schema: { ...charter._schema, version: '1.0' }, problemStatement: 'Before' };
+    const remote = { ...base, problemStatement: 'Changed' };
+    const intent = { ...draft(CharterModel.fromJSON(remote).toJSON()), base: { revision: 'r1', value: base } };
+    const { merge, store } = fixture(intent, remote, 'r2', CharterModel, 'project-charter');
+
+    await merge.resolveInteractive(intent);
+
+    assertEqual(merge.getConflict('p'), null);
+    assertEqual(store.commitRequests.length, 0);
+    assertDeepEqual(store.publications[0].after, remote);
+  });
+
+  test('uses the migrated cell layout of a legacy worksheet as the conflict base', async () => {
+    const base = { sheets: [{ id: 'sheet_1', name: 'Measurements', state: {
+      rowCount: 1, columns: [{ id: 'width', name: 'Width', type: 'numeric', values: [1] }],
+    } }], activeSheetId: 'sheet_1', sheetCounter: 1 };
+    const local = WorksheetModel.fromJSON(base).toJSON();
+    const remote = WorksheetModel.fromJSON(base).toJSON();
+    local.sheets[0].data.columns[0][0] = 2;
+    remote.sheets[0].data.columns[0][0] = 3;
+    const intent = { ...draft(local), base: { revision: 'r1', value: base } };
+    const { merge } = fixture(intent, remote, 'r2', WorksheetModel, 'worksheet');
+
+    await merge.resolveInteractive(intent);
+
+    const unit = merge.getConflict('p').entries.get('module').result.conflicts[0];
+    assertDeepEqual(unit.paths, [['sheets', 'sheet_1']]);
+    assertDeepEqual(unit.base.data.columns, [[1]]);
+  });
+
+  test('requires a new Charter edit that fails validation to be resolved explicitly', async () => {
+    const current = new CharterModel().toJSON();
+    const base = { _schema: { ...current._schema, version: '1.0' }, problemStatement: 'Before' };
+    const local = CharterModel.fromJSON(base).toJSON();
+    local.header.area = 123;
+    const remote = CharterModel.fromJSON({ ...base, problemStatement: 'Changed' }).toJSON();
+    const intent = { ...draft(local), base: { revision: 'r1', value: base } };
+    const { merge, store } = fixture(intent, remote, 'r2', CharterModel, 'project-charter');
+
+    await merge.resolveInteractive(intent);
+
+    const conflict = merge.getConflict('p');
+    assertEqual(conflict.canConfirm, false);
+    const unit = conflict.entries.get('module').result.conflicts.find(unit => unit.error);
+    assertEqual(unit.local.header.area, 123);
+    merge.choose('p', 'module', unit.id, 'local');
+    assertEqual(merge.getConflict('p').canConfirm, false);
+    assertEqual(store.commitRequests.length, 0);
+  });
+
   test('rereads before confirming and clears a choice when its stored value changes', async () => {
     const intent = draft();
     const { merge, store } = fixture(intent);

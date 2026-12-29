@@ -4,7 +4,7 @@
  */
 import { suite, test, assertEqual, assertTrue, assertThrows, assertDeepEqual } from '../test-utils.js';
 import Alpine from '../../vendor/alpinejs/csp.js';
-import { registerFieldDirective, applyAttributes, writeElement } from '../../js/core/field-directive.js';
+import { registerFieldDirective, applyAttributes, writeElement, holdProjectMergeField } from '../../js/core/field-directive.js';
 import { WIDGETS } from '../../js/widgets/registry.js';
 import { defineModel, defineWidget, defineState, text, number, oneOf, boolean, list, object, command, idOf, date, time, columnRef } from '../../js/core/model.js';
 
@@ -28,12 +28,13 @@ const I18N = { t: (k, p) => (p ? `${k}|${p.range}` : k), getLanguage: () => 'de'
 const flush = () => new Promise(r => setTimeout(r, 0));
 
 let n = 0;
-async function mount() {
+async function mount(services) {
   registerFieldDirective(Alpine, { i18n: I18N });
   if (!Alpine.version) Alpine.start();
   const name = `fieldTest${++n}`;
   const model = new M();
-  Alpine.data(name, () => ({ model, state: Ui.create(), moduleId: 'ft' }));
+  Alpine.data(name, () => ({ model, state: Ui.create(), moduleId: 'ft',
+    ...(services && { _ui: { instanceId: services.instanceId, services: Object.freeze(services) } }) }));
   const host = document.createElement('div');
   const root = document.createElement('div');
   root.setAttribute('x-data', name);
@@ -55,7 +56,7 @@ async function mount() {
   Alpine.initTree(host);
   await flush();
   const vm = Alpine.$data(root);
-  return { model: vm.model, state: vm.state, els };
+  return { model: vm.model, state: vm.state, els, host, vm };
 }
 
 const change = (el, value) => { el.value = value; el.dispatchEvent(new Event('change')); };
@@ -101,6 +102,35 @@ suite('x-field — Attribute aus dem Schema', () => {
 });
 
 suite('x-field — Bindung', () => {
+  test('a merge draft belongs to the project activation and the exact field binding', async () => {
+    let epoch = 0;
+    const stateManager = { getActiveProjectId: () => 'project', getProjectEpoch: () => epoch,
+      getProjectIncarnation: () => 'incarnation' };
+    const fx = await mount({ stateManager, instanceId: 'instance' });
+    const input = fx.els.alphaText;
+    try {
+      input.focus();
+      type(input, '-');
+      const staleProject = holdProjectMergeField(input, stateManager);
+      input.blur();
+      epoch++;
+      fx.model.alpha = 0.1;
+      await flush();
+      staleProject.release();
+      assertEqual(input.value, '0,1');
+
+      input.focus();
+      type(input, '-');
+      const staleControl = holdProjectMergeField(input, stateManager);
+      input.blur();
+      input.setAttribute('x-field', 'model.beta');
+      fx.model.alpha = 0.2;
+      await flush();
+      staleControl.release();
+      assertEqual(input.value, '0,2');
+    } finally { fx.host.remove(); }
+  });
+
   test('Model → Feld', async () => {
     const { model, els } = await mount();
     assertEqual(els.alpha.value, '0,05');

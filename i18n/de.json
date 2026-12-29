@@ -112,6 +112,18 @@
       "exported": "Entwurf exportiert.",
       "sheetColumn": "Spalte {index}",
       "sheetColumnExample": "Spalte {index} → {value}",
+      "sheetColumnField": {
+        "shortName": "Kurzname",
+        "unit": "Einheit",
+        "role": "Spaltenrolle",
+        "roleManual": "Manuell zugewiesene Rolle",
+        "format": {
+          "decimals": "Dezimalstellen",
+          "dateFormat": "Datumsformat",
+          "timeFormat": "Zeitformat",
+          "currencySymbol": "Währungssymbol"
+        }
+      },
       "sheetTypedColumn": "{name} ({type})",
       "sheetUnnamedColumn": "Unbenannte Spalte",
       "sheetType": {

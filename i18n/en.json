@@ -112,6 +112,18 @@
       "exported": "Draft exported.",
       "sheetColumn": "Column {index}",
       "sheetColumnExample": "Column {index} → {value}",
+      "sheetColumnField": {
+        "shortName": "Short name",
+        "unit": "Unit",
+        "role": "Column role",
+        "roleManual": "Manually assigned role",
+        "format": {
+          "decimals": "Decimal places",
+          "dateFormat": "Date format",
+          "timeFormat": "Time format",
+          "currencySymbol": "Currency symbol"
+        }
+      },
       "sheetTypedColumn": "{name} ({type})",
       "sheetUnnamedColumn": "Unnamed column",
       "sheetType": {

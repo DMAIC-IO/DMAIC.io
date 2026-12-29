@@ -1,4 +1,5 @@
 import { deepFreeze } from '../deep-freeze.js';
+import { loadModel } from '../initial-model.js';
 import { activeContext } from '../model.js';
 import { instanceModuleIds } from '../redact.js';
 import { committedInstanceValue } from '../storage/storage-adapter.js';
@@ -25,7 +26,7 @@ import { sameContentValue as equal } from './validate.js';
 /** @typedef {InteractiveIntent['base']|StructureIntent['base']} Stand */
 /** @typedef {{
  *   intent: Intent, remote: Stand|null, moduleId: string|null, generation: object|undefined,
- *   remoteRevision: string|null, deleted: boolean, readOnly: boolean,
+ *   remoteRevision: string|null, remoteValue: object|null, deleted: boolean, readOnly: boolean,
  *   result: Result|null, choices: Map<string, Choice>, evidence: Map<string, Conflict>,
  *   compare: ((choices: Map<string, Choice>) => Result)|null, rebase: RebaseMergedDraft|null,
  *   record: RecordModel|null, viewKeys: string[], mode: RecordModel['mode'],
@@ -91,7 +92,7 @@ function compareEntry(entry, previous) {
 /** @param {Entry} entry @returns {PublishedHistory} */
 function historyFor(entry) {
   if (entry.mode === 'snapshot') return { kind: 'snapshot' };
-  const before = /** @type {Record<string, any>|null} */ (entry.remote?.value);
+  const before = /** @type {Record<string, any>|null} */ (entry.remoteValue);
   if (entry.mode !== 'inverse' || entry.moduleId !== 'worksheet' || !before) return { kind: 'remote' };
   const { sheets, activeSheetId, sheetCounter } = before;
   const after = entry.result.value;
@@ -173,7 +174,7 @@ export function createProjectMerge({ stateManager, instances, moduleRegistry, ev
   /** @param {Flow} flow */
   function ready(flow) {
     return flow.entries.size > 0 && !flow.deleted && [...flow.entries.values()].every(entry =>
-      !entry.deleted && entry.result?.valid && (!entry.readOnly || equal(entry.result.value, entry.remote.value)));
+      !entry.deleted && entry.result?.valid && (!entry.readOnly || equal(entry.result.value, entry.remoteValue)));
   }
 
   /** @param {string} projectId */
@@ -211,6 +212,7 @@ export function createProjectMerge({ stateManager, instances, moduleRegistry, ev
       ?? previous?.moduleId ?? instanceModuleIds(base?.structure.value.phases ?? {}).get(key) ?? null : null;
     /** @type {Entry} */
     const entry = { intent, remote, moduleId, generation, remoteRevision: remote?.revision ?? null,
+      remoteValue: remote?.value ?? null,
       deleted: !remote, readOnly: current?.writable === false,
       result: null, choices: new Map(), evidence: new Map(), compare: null, rebase: null, record: null, viewKeys: [], mode: null };
     if (!remote) return entry;
@@ -222,9 +224,13 @@ export function createProjectMerge({ stateManager, instances, moduleRegistry, ev
       const Model = loaded?.Model;
       if (!Model) throw new Error('Project merge Model unavailable');
       const context = activeContext(stateManager);
-      const defaults = () => new Model(context).toJSON();
-      const modelBase = intent.base.value ?? defaults();
-      const modelRemote = remote.value ?? defaults();
+      // Adopt saved values as a mounted instance would. The draft already uses
+      // the current schema and must still pass strict candidate validation.
+      const adopt = value => value === null ? new Model(context).toJSON()
+        : /** @type {any} */ (loadModel(Model, value, context)).toJSON();
+      const modelBase = adopt(intent.base.value);
+      const modelRemote = equal(remote.value, intent.base.value) ? modelBase : adopt(remote.value);
+      entry.remoteValue = modelRemote;
       entry.viewKeys = Object.keys(Model.schema.view ?? {});
       entry.mode = loaded.historyOptions?.mode ?? null;
       entry.record = instances.getRunModelRecord(key) ?? await instances.ensureModel(key);
@@ -232,7 +238,8 @@ export function createProjectMerge({ stateManager, instances, moduleRegistry, ev
       entry.compare = choices => mergeContent({ ...model, base: modelBase, local: intent.local ?? modelBase,
         remote: modelRemote, choices, reviewPaths: intent.reviewPaths });
       entry.rebase = (submitted, local, accepted) => local === null ? { value: null, overlaps: [] }
-        : applyContentDelta({ moduleId, Model, base: submitted ?? defaults(), local, remote: accepted ?? defaults() });
+        : applyContentDelta({ moduleId, Model, base: submitted === remote.value ? modelRemote : submitted ?? modelBase, local,
+          remote: accepted === remote.value ? modelRemote : accepted ?? modelRemote });
     }
     return entry;
   }
@@ -431,7 +438,7 @@ export function createProjectMerge({ stateManager, instances, moduleRegistry, ev
         const request = { projectId: scope.projectId, incarnation: scope.incarnation, operationId: uid(), instances: [] };
         for (const [key, entry] of entries) {
           const value = entry.result.value;
-          if (equal(value, entry.remote.value)) continue;
+          if (equal(value, entry.remoteValue)) continue;
           if (key === STRUCTURE) {
             request.structure = { expectedRevision: entry.remoteRevision,
               value: /** @type {Current['structure']['value']} */ (value) };

@@ -111,6 +111,7 @@ suite('project merge dialog', () => {
       id: String(index), paths: [path], base, local, remote,
     }));
     const stand = side => {
+      if (moduleId === null) return conflicts[0][side];
       const result = {};
       for (const { paths: [path], ...unit } of conflicts) {
         const parent = path.slice(0, -1).reduce((object, key) => (object[key] ??= {}), result);
@@ -208,6 +209,64 @@ suite('project merge dialog', () => {
       assertEqual(fx.find('merge-result').textContent.includes('row 1 from row 3'), true);
       assertEqual(fx.find('merge-local').textContent.includes('row-b'), false);
     } finally { fx.wiring.dispose(); }
+  });
+
+  test('summarizes an unreadable legacy worksheet base without throwing', async () => {
+    const base = { id: 'sheet_7', name: 'Measurements', state: { rowCount: 1 } };
+    const sheet = cell => ({ id: base.id, name: base.name, columns: [{ name: 'Width' }],
+      data: { rowCount: 1, columns: [[cell]] }, formulas: {} });
+    const fx = await setupComparison('worksheet', [{ path: ['sheets'], base: [base], local: [sheet(2)], remote: [sheet(3)] }]);
+    try {
+      assertEqual(fx.find('merge-base').textContent.includes('Measurements'), true);
+      assertEqual(fx.find('merge-local').textContent.includes('Width 1 2'), true);
+    } finally { fx.wiring.dispose(); }
+  });
+
+  async function mergeTranslations(language) {
+    const file = new URL(`../../i18n/${language}.json`, import.meta.url);
+    const dictionary = await (await fetch(file)).json();
+    const lookup = key => key.split('.').reduce((value, part) => value?.[part], dictionary);
+    return { getLanguage: () => language, exists: key => typeof lookup(key) === 'string',
+      t: (key, params = {}) => (lookup(key) ?? key).replace(/\{(\w+)\}/g, (_, name) => params[name] ?? '') };
+  }
+
+  test('shows the same phase with each version’s actual completion percentage', async () => {
+    const structure = completion => ({ projectMeta: { name: 'Project' }, phases: {},
+      phaseAchievement: { measure: 99, define: completion } });
+    for (const [language, phase] of [['de', 'Define'], ['en', 'Define']]) {
+      const i18n = await mergeTranslations(language);
+      const fx = await setupComparison(null, [{ path: ['structure'], base: structure(10),
+        local: structure(20), remote: structure(40) }], { i18n });
+      try {
+        for (const [side, percent] of [['local', 20], ['remote', 40], ['result', 40], ['base', 10]]) {
+          const preview = fx.find(`merge-${side}`).textContent;
+          assertEqual(preview.includes(phase), true);
+          assertEqual(preview.includes(String(percent)), true);
+          assertEqual(preview.includes('99'), false);
+        }
+        fx.find('merge-use-local').click();
+        assertEqual(fx.find('merge-result').textContent.includes('20'), true);
+      } finally { fx.wiring.dispose(); }
+    }
+  });
+
+  test('shows the same worksheet column and format property with each version’s value', async () => {
+    const sheet = decimals => ({ id: 'sheet_7', name: 'Measurements',
+      columns: [{ id: 'width', name: 'Width', type: 'numeric', format: { decimals, currencySymbol: '<unrelated>' } }],
+      data: { rowCount: 1, columns: [[99]] }, formulas: {} });
+    for (const [language, label] of [['de', 'Dezimalstellen'], ['en', 'Decimal places']]) {
+      const i18n = await mergeTranslations(language);
+      const fx = await setupComparison('worksheet', [{ path: ['sheets'], base: [sheet(0)],
+        local: [sheet(2)], remote: [sheet(4)] }], { i18n });
+      try {
+        for (const [side, decimals] of [['local', 2], ['remote', 4], ['result', 4], ['base', 0]]) {
+          const preview = fx.find(`merge-${side}`).textContent;
+          assertEqual(preview.includes('Width'), true);
+          assertEqual(preview.includes(`${label} → ${decimals}`), true);
+          assertEqual(preview.includes('<unrelated>'), false);
+        }
+      } finally { fx.wiring.dispose(); }
+    }
   });
 
   test('shows the changed property of a same-named list entry as text', async () => {
