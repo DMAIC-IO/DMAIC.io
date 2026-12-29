@@ -8,7 +8,7 @@ import { collectApiData, renderApiRegistryModule, readDerivedReturns } from './a
 import { readHelpTables, lookup, helpExists, helpKeys, fieldHelpSuffixes, STRUCTURE_JARGON } from './api-report.mjs';
 import { ANCHORED_PAGES } from './anchor-coverage.mjs';
 import { helpKeysInTemplates, helpKeysInPage, helpKeysInScripts, helpKeysInSharedSources,
-  BOUND_HELP_KEY_FAMILIES, anchorKeysOf, typedefHelpSuffixes } from './help-anchors.mjs';
+  BOUND_HELP_KEY_FAMILIES, anchorKeysOf, boundHelpKeysOf, typedefHelpSuffixes } from './help-anchors.mjs';
 import { TYPE_TEXT_EXEMPTIONS } from './type-text-exemptions.mjs';
 import { CONVERTED_MODULES } from './converted-modules.mjs';
 import { readViewmodelCommands } from './module-gates.mjs';
@@ -322,8 +322,8 @@ test('i18n-Tor: jeder zur Laufzeit gebundene Hilfeschlüssel löst in BEIDEN Spr
   const trees = readHelpTables(appDir);
   const problems = [];
   let checked = 0;
-  for (const { moduleId, keys } of BOUND_HELP_KEY_FAMILIES) {
-    for (const key of await keys()) {
+  for (const moduleId of new Set(BOUND_HELP_KEY_FAMILIES.map((family) => family.moduleId))) {
+    for (const key of await boundHelpKeysOf(appDir, moduleId)) {
       checked += 1;
       for (const [lang, tree] of Object.entries(trees)) {
         const text = lookup(tree, key);

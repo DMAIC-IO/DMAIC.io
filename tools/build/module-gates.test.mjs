@@ -2006,3 +2006,101 @@ test('Beschreibung: redactOnImport requires a declared redactor', () => {
   assert.deepEqual(checkDescriptor('neu',
     descriptor.replace('  redactOnImport:', "  redact: () => import('./domain/routing.js'),\n  redactOnImport:"), CTX), []);
 });
+
+test('dynamic x-field collects every numeric object leaf and checks scoped errors', () => {
+  const schema = defineModel({
+    fields: {
+      params: object({
+        a: object({ p: number(), q: number() }),
+        b: object({ p: number() }),
+      }),
+    },
+  }).schema;
+  const expr = 'model.params[model.currentDist][p.id]';
+  const view = { path: 'resources/view.html', text:
+    `<input x-field="${expr}"><span x-text="fieldError('${expr}', p.path)"></span>` };
+  const expected = ['fields.params.a.p.help', 'fields.params.a.q.help', 'fields.params.b.p.help'];
+  assert.deepEqual(checkListBindings([view], schema), { findings: [], helpKeys: expected });
+  assert.deepEqual(checkTemplateBindings([view], schema), []);
+  assert.deepEqual(checkFieldErrorPaths([view], schema), []);
+  assert.equal(checkFieldErrorPaths([{ ...view, text: view.text.replace(', p.path)', ', p.path())') }], schema).length, 1);
+});
+
+test('dynamic x-field permits missing individual branches and needs at least one complete target', () => {
+  const schema = defineModel({
+    fields: { params: object({ a: object({ p: number() }), b: object({ q: number() }) }) },
+  }).schema;
+  const check = (expr) => checkListBindings([{ path: 'resources/view.html', text: `<input x-field="${expr}">` }], schema);
+  assert.deepEqual(check('model.params[dist].q'), { findings: [], helpKeys: ['fields.params.b.q.help'] });
+  assert.match(check('model.params[dist].absent').findings[0], /kein vollständiger Zielpfad/);
+  for (const expr of ['model.params[model.pick()].p', 'model.params[p.ids[i]].p', 'model.params[dist + 1].p',
+    'model.params[model?.dist].p', 'model.params[model.constructor].p', 'model.params[dist.p']) {
+    assert.match(check(expr).findings[0], /invalid field path/);
+  }
+  assert.match(checkListBindings([{ path: 'resources/view.html', text: '<div x-set="model.params[dist + 1].p">' }], schema)
+    .findings[0], /invalid field path/);
+});
+
+test('dynamic x-field reports each reachable nonnumeric leaf and missing locale help', () => {
+  const schema = defineModel({
+    fields: { params: object({ a: object({ p: number() }), b: object({ q: text(), r: boolean() }) }) },
+  }).schema;
+  const { findings, helpKeys } = checkListBindings([{
+    path: 'resources/view.html', text: '<input x-field="model.params[dist][p.id]">',
+  }], schema);
+  assert.deepEqual(findings.map((finding) => finding.split(': ').at(-1)), [
+    'params.b.q (text) ist kein numerisches Feld', 'params.b.r (boolean) ist kein numerisches Feld',
+  ]);
+  assert.deepEqual(helpKeys, ['fields.params.a.p.help']);
+  const help = { de: { fields: { params: { help: 'Parameter', a: { p: { help: 'Wert' } } } } },
+    en: { fields: { params: { help: 'Parameters' } } } };
+  assert.deepEqual(checkContextHelp(schema, help, {}, [], helpKeys), [
+    'help: resources/i18n/context-help.en.json: fields.params.a.p.help fehlt',
+  ]);
+});
+
+test('dynamic object selections require x-field on a native numeric input', () => {
+  const schema = defineModel({ fields: { params: object({ p: number() }) } }).schema;
+  const check = (text, widgets) => checkTemplateBindings([{ path: 'resources/view.html', text }], schema, widgets);
+  for (const type of ['', ' type=text', " type='number'", ' type="range"']) {
+    assert.deepEqual(check(`<input${type} x-field="model.params[p.id]">`), []);
+  }
+  for (const host of ['div', 'textarea', 'input type="checkbox"', 'input type="email"',
+    'input :type="inputType"', 'input x-bind:type="inputType"']) {
+    assert.match(check(`<${host} x-field="model.params[p.id]">`)[0], /nativen numerischen Input/);
+  }
+  assert.match(check('<input x-set="model.params[p.id]">')[0], /brauchen x-field/);
+  assert.match(check('<input x-field="model.params[p.id]">', new Map([['number-widget', { forKind: 'number' }]]))[0],
+    /nativen numerischen Input/);
+});
+
+test('dynamic object selections protect immutable list IDs and require enumerable help paths', () => {
+  const schema = defineModel({
+    fields: { params: object({ a: object({ rows: list(object({ id: text(), amount: number() })) }) }) },
+    commands: { remove: command({ params: { id: idOf('params.a.rows') }, run() {} }) },
+  }).schema;
+  const check = (expr) => checkListBindings([{ path: 'resources/view.html', text: `<input x-field="${expr}">` }], schema);
+  assert.match(check('model.params[dist].rows[i].id').findings[0], /id ist der Schlüssel von params.a.rows/);
+  assert.match(check('model.params[dist].rows[i].amount').findings[0], /Hilfepfad hängt von einem Listenindex/);
+  assert.deepEqual(check('model.params[dist].rows[0].amount'), { findings: [], helpKeys: ['fields.params.a.rows.0.amount.help'] });
+  assert.match(check('model.params.a.rows[row.index].amount').findings[0], /passt nicht zum Schema/);
+});
+
+test('fieldError concrete scope argument requires a dynamic object binding and simple property path', () => {
+  const schema = defineModel({
+    fields: { params: object({ p: number() }), scores: map(text(), number()) },
+  }).schema;
+  const check = (expr, call) => checkFieldErrorPaths([{
+    path: 'resources/view.html', text: `<input x-field="${expr}"><span x-text="${call}"></span>`,
+  }], schema);
+  const dynamic = 'model.params[p]';
+  assert.deepEqual(check(dynamic, `fieldError('${dynamic}', p.path)`), []);
+  for (const expr of ['model.params.p', 'model.scores[p]', 'model.absent[p]']) {
+    assert.equal(check(expr, `fieldError('${expr}', p.path)`).length, 1, expr);
+  }
+  for (const scope of ['p.path()', 'p[path]', 'p?.path', 'p.path + suffix', 'p.constructor', 'p.path, q.path']) {
+    assert.equal(check(dynamic, `fieldError('${dynamic}', ${scope})`).length, 1, scope);
+  }
+  assert.equal(check(dynamic, "fieldError('model.params[q]', q.path)").length, 1);
+  assert.equal(check(dynamic, 'fieldError(p.binding, p.path)').length, 1);
+});

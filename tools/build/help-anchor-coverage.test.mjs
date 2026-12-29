@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { countHelpAnchorCoverage } from './help-anchor-coverage.mjs';
+import { anchorKeysOf, boundHelpKeysOf } from './help-anchors.mjs';
 import { collectApiData } from './api-data.mjs';
 import { APP_DIR } from './build.mjs';
 
@@ -109,4 +111,27 @@ test('eine Aktion eines Teil-Viewmodels ist über ihren Punkt-Schlüssel veranke
   const out = await run(root, { foo: { available: true,
     actions: { 'draft.addQuestion': {}, 'draft.removeQuestion': {} }, fields: {} } });
   assert.deepEqual(out.missing, ['foo: actions.draft.removeQuestion']);
+});
+
+test('random-generator counts the same concrete bound anchors in coverage and i18n', async () => {
+  const id = 'random-generator';
+  const root = fixture({ [id]: '' });
+  const base = join(root, 'js', 'modules', id);
+  mkdirSync(join(base, 'domain'));
+  mkdirSync(join(base, 'resources'));
+  const modelUrl = pathToFileURL(join(APP_DIR, 'js', 'core', 'model.js')).href;
+  writeFileSync(join(base, 'domain', 'model.js'), `
+    import { defineModel, number, object } from '${modelUrl}';
+    export const State = defineModel({ fields: { params: object({
+      a: object({ p: number(), q: number() }), b: object({ p: number() })
+    }) } });
+  `);
+  writeFileSync(join(base, 'resources', 'view.html'), '<input x-field="model.params[model.dist][p.id]">');
+  const expected = ['a.p', 'a.q', 'b.p'].map((path) => `modules.${id}.fields.params.${path}.help`);
+  assert.deepEqual(await boundHelpKeysOf(root, id), expected);
+  assert.deepEqual([...(await anchorKeysOf(root, id))], expected);
+  const fields = Object.fromEntries(['a.p', 'a.q', 'b.p', 'b.q'].map((path) => [`params.${path}`, {}]));
+  const coverage = await countHelpAnchorCoverage(root, { [id]: { available: true, fields } }, {});
+  assert.deepEqual(coverage.perModule[id], { total: 4, covered: 3, exempt: 0 });
+  assert.deepEqual(coverage.missing, [`${id}: fields.params.b.q`]);
 });

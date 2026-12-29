@@ -11,6 +11,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { asyncTaskAnchors } from './async-task-gates.mjs';
+import { checkListBindings } from './module-gates.mjs';
+import { loadModelSchema } from './model-types.mjs';
 
 /**
  * Nur das wörtliche Merkmal: `:data-help-key="col.help"` ist ein
@@ -126,7 +128,7 @@ export function helpKeysInSharedSources(appDir) {
  * (`:data-help-key="…"`) — für `helpKeysInTemplates` unsichtbar. Jede Familie
  * zählt ihre Schlüssel aus der Quelle auf, die auch die Oberfläche benutzt.
  *
- * @type {Array<{ moduleId: string, keys: () => Promise<string[]> | string[] }>}
+ * @type {Array<{ moduleId: string, keys: (appDir: string) => Promise<string[]> | string[] }>}
  */
 export const BOUND_HELP_KEY_FAMILIES = [
   {
@@ -163,7 +165,30 @@ export const BOUND_HELP_KEY_FAMILIES = [
       ];
     },
   },
+  {
+    moduleId: 'random-generator',
+    keys: async (appDir) => {
+      const base = join(appDir, 'js', 'modules', 'random-generator');
+      const path = 'resources/view.html';
+      const text = readFileSync(join(base, path), 'utf8');
+      const { schema } = await loadModelSchema(join(base, 'domain', 'model.js'));
+      return checkListBindings([{ path, text }], schema).helpKeys.map((key) => `modules.random-generator.${key}`);
+    },
+  },
 ];
+
+/**
+ * Collect runtime-bound help anchors belonging to the given module or page.
+ * @param {string} appDir
+ * @param {string} moduleId
+ * @param {typeof BOUND_HELP_KEY_FAMILIES} [families]
+ * @returns {Promise<string[]>}
+ */
+export async function boundHelpKeysOf(appDir, moduleId, families = BOUND_HELP_KEY_FAMILIES) {
+  const keys = await Promise.all(families.filter((family) => family.moduleId === moduleId)
+    .map((family) => family.keys(appDir)));
+  return keys.flat();
+}
 
 /**
  * Alle Hilfe-Anker eines Moduls: Vorlage, Modul-Skripte, geteilte Bausteine
@@ -179,10 +204,7 @@ export async function anchorKeysOf(appDir, moduleId, families = BOUND_HELP_KEY_F
   for (const [, key] of helpKeysInTemplates(appDir, moduleId)) keys.add(key);
   for (const [, key] of helpKeysInScripts(appDir, moduleId)) keys.add(key);
   for (const [, key] of helpKeysInSharedSources(appDir)) keys.add(key);
-  for (const family of families) {
-    if (family.moduleId !== moduleId) continue;
-    for (const key of await family.keys()) keys.add(key);
-  }
+  for (const key of await boundHelpKeysOf(appDir, moduleId, families)) keys.add(key);
   return keys;
 }
 

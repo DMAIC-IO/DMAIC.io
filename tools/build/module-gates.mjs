@@ -726,8 +726,34 @@ export function checkSchemaPaths(schema) {
 /** Specs, an die `x-field` binden darf: nur Felder mit Regeln. */
 export const RULE_KINDS = Object.freeze(['number', 'index', 'idOf', 'oneOf', 'date', 'time', 'phase', 'columnRef']);
 const BINDING = /\b(x-model(?:\.[\w.]+)?|x-text)\s*=\s*["']\s*model\.([A-Za-z_$][\w$]*)/g;
-/** `x-field`/`x-set` auf ein Feld der obersten Ebene (Listenpfade: checkListBindings). */
-const FIELD_BINDING = /\b(x-field|x-set)\s*=\s*(["'])\s*model\.([A-Za-z_$][\w$]*)\s*\2/g;
+const TAG_ATTR = /(?:^|\s)([^\s=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+
+/** Read the complete directive value and keep its host element for the native-input gate. */
+function* fieldBindings(text) {
+  for (const { 1: tag, 2: attrs, index: hostAt } of text.matchAll(TAG)) {
+    const attributes = [...attrs.matchAll(TAG_ATTR)];
+    for (const { 1: attr, 2: dq, 3: sq, 4: unquoted, index: attrAt } of attributes) {
+      if (attr !== 'x-field' && attr !== 'x-set') continue;
+      const expr = (dq ?? sq ?? unquoted ?? '').trim();
+      const entry = { index: hostAt + 1 + tag.length + attrAt, tag: tag.toLowerCase(), attributes, attr, expr };
+      let parsed;
+      try {
+        parsed = parseFieldPath(expr);
+      } catch (error) {
+        yield { ...entry, parsed: null, error };
+        continue;
+      }
+      yield { ...entry, parsed, error: null };
+    }
+  }
+}
+
+function isNativeNumericInput(tag, attributes) {
+  const type = attributes.find(([, name]) => name.toLowerCase() === 'type');
+  const inputType = (type?.[2] ?? type?.[3] ?? type?.[4] ?? 'text').toLowerCase();
+  return tag === 'input' && ['text', 'number', 'range'].includes(inputType)
+    && !attributes.some(([, name]) => /^(?::type|x-bind(?::type)?)(?:\.|$)/i.test(name));
+}
 
 /**
  * Getter und Methoden (nicht statisch) der Klassen in `domain/model.js`, die
@@ -769,9 +795,23 @@ export function checkTemplateBindings(files, schema, widgets = new Map(), member
   for (const { path, text } of files) {
     const hits = [
       ...[...text.matchAll(BINDING)].map((m) => ({ index: m.index, attr: m[1], name: m[2] })),
-      ...[...text.matchAll(FIELD_BINDING)].map((m) => ({ index: m.index, attr: m[1], name: m[3] })),
+      ...fieldBindings(text),
     ].sort((a, b) => a.index - b.index);
-    for (const { index, attr, name } of hits) {
+    for (const hit of hits) {
+      const { attr } = hit;
+      let name = hit.name;
+      if ('parsed' in hit) {
+        const { parsed, expr, tag, attributes } = hit;
+        if (!parsed) continue; // checkListBindings reports syntax errors for all paths.
+        if (dynamicFieldTargets(schema, parsed)) {
+          if (attr !== 'x-field' || widgetKinds.has('number') || !isNativeNumericInput(tag, attributes)) {
+            out.push(`template: ${path}: ${attr}="${expr}": dynamische Objektschlüssel brauchen x-field an einem nativen numerischen Input`);
+          }
+          continue;
+        }
+        if (parsed.root !== 'model' || parsed.steps.length !== 0 || typeof parsed.field !== 'string') continue;
+        name = parsed.field;
+      }
       const shown = `${attr}="model.${name}"`;
       const spec = all[name];
       if (!spec && members.has(name)) {
@@ -785,7 +825,7 @@ export function checkTemplateBindings(files, schema, widgets = new Map(), member
         out.push(`template: ${path}: ${shown}: ${name} (${spec.kind}) hat keine Regeln — x-model verwenden`);
       } else if (attr === 'x-field' && widgetKinds.has(spec.kind)) {
         // Ein Widget besitzt sein Wirtselement; auf einem Eingabefeld wirft x-field zur Laufzeit.
-        const tag = /^<([a-z][a-z0-9-]*)/i.exec(text.slice(text.lastIndexOf('<', index)))?.[1]?.toLowerCase();
+        const tag = hit.tag;
         if (tag === 'input' || tag === 'select' || tag === 'textarea') {
           out.push(`template: ${path}: ${shown}: ${name} (${spec.kind}) braucht ein Wirtselement (div), kein <${tag}>`);
         }
@@ -1264,25 +1304,50 @@ export function checkChartBindings(templates) {
   return out;
 }
 
-const FIELD_ERROR_CALL = /\bfieldError\(\s*'([^']*)'\s*\)/g;
-const X_FIELD_EXPR = /\bx-field\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
-
 /**
- * Gate fieldError: jedes `fieldError('<pfad>')` braucht ein `x-field="<pfad>"`
- * im selben Template — sonst bleibt die Meldung immer leer.
+ * A fieldError call refers to an x-field in the same template. Its optional
+ * concrete path is a simple scope path and only applies to object selectors.
  * @param {{ path: string, text: string }[]} templates
+ * @param {{ fields: object, view: object, commands: object } | null} [schema]
  * @returns {string[]}
  */
-export function checkFieldErrorPaths(templates) {
-  const out = [];
+export function checkFieldErrorPaths(templates, schema = null) {
+  const out = new Set();
   for (const { path, text } of templates) {
-    const bound = new Set([...text.matchAll(X_FIELD_EXPR)].map(([, dq, sq]) => (dq ?? sq).trim()));
-    const asked = new Set([...text.matchAll(FIELD_ERROR_CALL)].map((m) => m[1].trim()));
-    for (const p of asked) {
-      if (!bound.has(p)) out.push(`template: ${path}: fieldError('${p}'): kein x-field mit diesem Ausdruck`);
+    const bound = new Map([...fieldBindings(text)].filter(({ attr }) => attr === 'x-field')
+      .map(({ expr, parsed }) => [expr, parsed]));
+    for (const [, , attrs] of text.matchAll(TAG)) {
+      for (const [, , dq, sq] of attrs.matchAll(TAG_ATTR)) {
+        const value = dq ?? sq;
+        if (!value?.includes('fieldError')) continue;
+        const source = parseJs(path, value);
+        const visit = (node) => {
+          if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'fieldError') {
+            const [literal, scopePath] = node.arguments;
+            if (!literal || !ts.isStringLiteral(literal)) {
+              out.add(`template: ${path}: ${node.getText(source)}: erster Parameter muss ein literaler Pfad sein`);
+            } else {
+              const expr = literal.text.trim();
+              const parsed = bound.get(expr);
+              if (!bound.has(expr)) {
+                out.add(`template: ${path}: fieldError('${expr}'): kein x-field mit diesem Ausdruck`);
+              } else if (node.arguments.length > 1) {
+                const dynamic = parsed && (schema ? dynamicFieldTargets(schema, parsed) : hasSelectorSyntax(parsed));
+                const scope = scopePath.getText(source);
+                if (node.arguments.length !== 2 || !dynamic || !PATH_SOURCE.test(scope)
+                  || scope.split('.').some((part) => ['__proto__', 'constructor', 'prototype'].includes(part))) {
+                  out.add(`template: ${path}: ${node.getText(source)}: zweiter Parameter nur als einfacher Scope-Pfad einer dynamischen Objektbindung`);
+                }
+              }
+            }
+          }
+          ts.forEachChild(node, visit);
+        };
+        visit(source);
+      }
     }
   }
-  return out;
+  return [...out];
 }
 
 /** @param {any} obj @param {string} path @returns {any} */
@@ -1488,16 +1553,86 @@ export function checkCommandRefs(files, schema, formSchemas, vmCommands = {}) {
   return out;
 }
 
-const LIST_BINDING = /\b(x-field|x-set)\s*=\s*(?:"\s*([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*|\[[^\]"]*\])+)\s*"|'\s*([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*|\[[^\]']*\])+)\s*')/g;
 /** Quelle einer Schleife, die dieses Gate versteht: ein Pfad aus Namen. */
 const PATH_SOURCE = /^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*$/;
+
+function hasSelectorSyntax({ root, steps, field }) {
+  return root === 'model' && steps[0]?.kind === 'name'
+    && [...steps, field].some((step) => typeof step !== 'string' && step.kind === 'index' && step.ref !== undefined);
+}
+
+function nextFieldSpec(spec, step) {
+  if (step.kind === 'index' && !step.ref?.includes('.')) {
+    if (spec?.kind === 'list') return spec.item;
+    if (spec?.kind === 'map') return spec.value;
+  }
+  if (step.kind === 'name' && spec?.kind === 'object' && Object.hasOwn(spec.shape, step.name)) return spec.shape[step.name];
+  if (step.kind === 'name' && spec?.kind === 'record' && spec.keys.includes(step.name)) return spec.value;
+  return undefined;
+}
+
+const objectSelector = (spec, step) => spec?.kind === 'object' && step.kind === 'index' && step.ref !== undefined;
+
+/**
+ * Enumerate concrete numeric targets of a model path with object selectors.
+ * Return null for paths handled by the existing static, list and map gates.
+ * @param {{ fields: object, view: object, commands: object }} schema
+ * @param {ReturnType<typeof parseFieldPath>} parsed
+ * @returns {{ paths: Array<{ path: string, spec: any }>, findings: string[] } | null}
+ */
+export function dynamicFieldTargets(schema, parsed) {
+  if (!hasSelectorSyntax(parsed)) return null;
+  const [first, ...rest] = parsed.steps;
+  const { field } = parsed;
+  const steps = [...rest, typeof field === 'string' ? { kind: 'name', name: field } : field];
+  const rootSpec = schema.fields[first.name] ?? schema.view[first.name];
+  let selectorSpec = rootSpec;
+  const firstSelector = steps.findIndex((step) => {
+    if (objectSelector(selectorSpec, step)) return true;
+    selectorSpec = nextFieldSpec(selectorSpec, step);
+    return false;
+  });
+  if (firstSelector === -1) return null;
+
+  const paths = [];
+  const findings = new Set();
+  const keys = keyFieldsOf(schema);
+  const visit = (spec, index, path, schemaPath, concrete) => {
+    const step = steps[index];
+    const descend = (child, key, keyPath, childConcrete) => {
+      const childPath = `${path}.${key}`;
+      if (index + 1 < steps.length) {
+        visit(child, index + 1, childPath, keyPath, childConcrete);
+      } else if (keys.get(schemaPath.replace(/\[\]$/, ''))?.has(key)) {
+        findings.add(`${key} ist der Schlüssel von ${schemaPath.replace(/\[\]$/, '')}`);
+      } else if (child.kind !== 'number') {
+        findings.add(`${childPath} (${child.kind}) ist kein numerisches Feld`);
+      } else if (!childConcrete) {
+        findings.add(`${childPath}: der Hilfepfad hängt von einem Listenindex oder Map-Schlüssel ab`);
+      } else {
+        paths.push({ path: childPath, spec: child });
+      }
+    };
+    if (objectSelector(spec, step)) {
+      for (const [key, child] of Object.entries(spec.shape)) descend(child, key, `${schemaPath}.${key}`, concrete);
+      return;
+    }
+    const child = nextFieldSpec(spec, step);
+    if (!child) return; // A field may only exist in some branches.
+    if (step.kind === 'name') descend(child, step.name, `${schemaPath}.${step.name}`, concrete);
+    else descend(child, step.at === undefined ? '[]' : String(step.at), `${schemaPath}[]`, concrete && step.at !== undefined);
+  };
+  visit(rootSpec, 0, first.name, first.name, true);
+  if (paths.length === 0 && findings.size === 0) findings.add('kein vollständiger Zielpfad im Schema');
+  return { paths, findings: [...findings] };
+}
 
 /**
  * Gate Template ↔ Schema, Teil Listen: `x-field`/`x-set` auf Feldern in
  * Listeneinträgen — `model.<liste>[i].<feld>` und `<eintrag>.<feld>` mit
  * `<eintrag>` aus `x-for="… in model.<liste>"` (auch verschachtelt). Prüft
- * Feld gegen die Element-Spec und Schlüsselfelder (`idOf`); liefert die
- * Pflichtanker `fields.<liste>.<feld>.help`.
+ * Feld gegen die Element-Spec und Schlüsselfelder (`idOf`). Prüft auch
+ * dynamische Objektpfade und liefert die Pflichtanker aller Bindungsziele.
  * @param {{ path: string, text: string }[]} files Templates unter resources/
  * @param {{ fields: object, view: object, commands: object }} schema
  * @returns {{ findings: string[], helpKeys: string[] }}
@@ -1529,11 +1664,15 @@ export function checkListBindings(files, schema) {
       }
       if (spec?.kind === 'list' && spec.item?.kind === 'object') loops.push({ alias, at, spec, listPath });
     }
-    for (const { 1: attr, 2: dq, 3: sq, index: pos } of text.matchAll(LIST_BINDING)) {
-      const expr = dq ?? sq;
+    for (const { index: pos, attr, expr, parsed, error } of fieldBindings(text)) {
       const shown = `${attr}="${expr}"`;
-      let parsed;
-      try { parsed = parseFieldPath(expr); } catch (err) { findings.push(`template: ${path}: ${shown}: ${err.message}`); continue; }
+      if (error) { findings.push(`template: ${path}: ${shown}: ${error.message}`); continue; }
+      const leaves = dynamicFieldTargets(schema, parsed);
+      if (leaves) {
+        findings.push(...leaves.findings.map((problem) => `template: ${path}: ${shown}: ${problem}`));
+        for (const leaf of leaves.paths) helpKeys.add(`fields.${leaf.path}.help`);
+        continue;
+      }
       const { root, steps, field } = parsed;
       if (typeof field === 'object') {
         const shownIndex = `[${field.ref ?? field.at}]`;
@@ -1543,12 +1682,12 @@ export function checkListBindings(files, schema) {
           mapSpec = all[steps[0].name];
           mapPath = steps[0].name;
           for (const st of steps.slice(1)) {
-            if (st.kind === 'index' && (mapSpec?.kind === 'list' || mapSpec?.kind === 'map')) { mapSpec = mapSpec.kind === 'list' ? mapSpec.item : mapSpec.value; mapPath += '[]'; }
+            if (st.kind === 'index' && !st.ref?.includes('.') && (mapSpec?.kind === 'list' || mapSpec?.kind === 'map')) { mapSpec = mapSpec.kind === 'list' ? mapSpec.item : mapSpec.value; mapPath += '[]'; }
             else if (st.kind === 'name' && mapSpec?.kind === 'object' && Object.hasOwn(mapSpec.shape, st.name)) { mapSpec = mapSpec.shape[st.name]; mapPath += `.${st.name}`; }
             else { mapSpec = undefined; break; }
           }
         }
-        if (mapSpec?.kind !== 'map') findings.push(`template: ${path}: ${shown}: ${shownIndex} passt nicht zum Schema`);
+        if (mapSpec?.kind !== 'map' || field.ref?.includes('.')) findings.push(`template: ${path}: ${shown}: ${shownIndex} passt nicht zum Schema`);
         else helpKeys.add(`fields.${mapPath.replace(/\[\]/g, '')}.help`);
         continue;
       }
@@ -1562,7 +1701,7 @@ export function checkListBindings(files, schema) {
         let afterMap = false;
         for (const st of rest) {
           if (st.kind === 'index' && spec?.kind === 'map') { afterMap = true; break; }
-          if (st.kind === 'index' && spec?.kind === 'list') { spec = spec.item; p += '[]'; }
+          if (st.kind === 'index' && !st.ref?.includes('.') && spec?.kind === 'list') { spec = spec.item; p += '[]'; }
           else if (st.kind === 'name' && spec?.kind === 'object' && Object.hasOwn(spec.shape, st.name)) { spec = spec.shape[st.name]; p += `.${st.name}`; }
           else { spec = undefined; break; }
         }
@@ -2002,11 +2141,11 @@ export async function checkConvertedModule(appDir, id, ctx = {}) {
   out.push(...checkPickerCss(paths.includes(cssPath) ? read(cssPath) : null));
   const chartTemplates = paths.filter((p) => /^resources\/[^/]+\.html$/.test(p)).map(read);
   out.push(...checkChartBindings(chartTemplates));
-  out.push(...checkFieldErrorPaths(chartTemplates));
   out.push(...checkUiTexts(base));
   const refs = checkReferenceFile(base);
   out.push(...refs.findings, ...checkHelpFiles(base, refs.ids));
 
+  let schema = null;
   if (paths.includes('domain/model.js')) {
     const file = join(base, 'domain', 'model.js');
     const readSibling = (spec) => {
@@ -2014,7 +2153,6 @@ export async function checkConvertedModule(appDir, id, ctx = {}) {
       return existsSync(sibling) ? readFileSync(sibling, 'utf8') : null;
     };
     out.push(...checkSchemaLiteral(readFileSync(file, 'utf8'), { readSibling }));
-    let schema = null;
     try {
       ({ schema } = await loadModelSchema(file));
     } catch (err) {
@@ -2092,6 +2230,7 @@ export async function checkConvertedModule(appDir, id, ctx = {}) {
       }
     }
   }
+  out.push(...checkFieldErrorPaths(chartTemplates, schema));
   if (paths.includes('tile/settings.js')) {
     const file = join(base, 'tile', 'settings.js');
     out.push(...checkSchemaLiteral(readFileSync(file, 'utf8'), { define: 'defineSettings', file: 'tile/settings.js' }));
