@@ -11,6 +11,7 @@ import { deepFreeze } from '../../js/core/deep-freeze.js';
 import { beginDetachedGroup, endDetachedGroup } from '../../js/core/detached-history.js';
 import { createInstances } from '../../js/core/instances.js';
 import { Workspace } from '../../js/ui/workspace.js';
+import { makeRevisionedInstances } from '../helpers/instances-setup.js';
 
 /** A Model of its own per module: `createModule` names the Model after the module id. */
 const own = (M) => class extends M {};
@@ -104,6 +105,37 @@ async function mount(history, { Model = Doc, html = '<input class="f" x-model="m
 }
 
 suite('workspace model ownership', () => {
+  test('the mounted controls follow the offline cursor until the Store confirms it', async () => {
+    let fixture;
+    const { mod, data, context } = await mount(true, { beforeOpen: async ({ mod, context }) => {
+      fixture = await makeRevisionedInstances({ module: mod, moduleId: mod.Model.moduleName,
+        states: { d1: { name: 'start', n: 0 } } });
+      context.instanceId = 'd1';
+      context.stateManager = fixture.stateManager;
+      context.eventBus = fixture.bus;
+      context.modelRecord = await fixture.instances.ensureModel('d1');
+    } });
+    data().model.n = 1;
+    await flush();
+    await fixture.stateManager.flushNow();
+    const commit = fixture.adapter.commitProject.bind(fixture.adapter);
+    fixture.adapter.commitProject = async () => ({ status: 'unconfirmed' });
+    assertTrue(await mod.historyStep('undo'));
+    assertEqual(data().model.n, 0);
+    assertEqual(mod.historyCan('undo'), false);
+    assertEqual(mod.historyCan('redo'), true);
+    assertEqual(context.modelRecord.history.canRedo, false);
+    assertTrue(await mod.historyStep('redo'));
+    assertEqual(data().model.n, 1);
+    assertEqual(mod.historyCan('redo'), false);
+    fixture.adapter.commitProject = commit;
+    await fixture.stateManager.retrySaving();
+    assertEqual(context.modelRecord.draftHistory, undefined);
+    assertEqual(context.modelRecord.history.canUndo, true);
+    assertTrue(await mod.historyStep('undo'));
+    assertEqual(data().model.n, 0);
+  });
+
   test('Phasenwechsel speichert offene Tabellenänderung und erhält Historie beim verknüpften Lesen', async () => {
     const Grid = defineModel({
       fields: { cells: table() },

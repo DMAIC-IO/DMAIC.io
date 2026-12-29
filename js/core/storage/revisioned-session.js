@@ -15,7 +15,13 @@ import { committedInstanceValue } from './storage-adapter.js';
 /** @typedef {{ projectId: string, incarnation: string, base: StructureBase, local: ProjectStructure }} StructureIntent */
 /** @typedef {{ onStoreChange: (notice: import('./storage-adapter.js').StoreNotice) => Promise<void>, resolveInteractive: (intent: InteractiveIntent) => Promise<void>, resolveStructure?: (intent: StructureIntent) => Promise<void>, hasConflict?: (projectId: string) => boolean }} ProjectMerge */
 /** @template T,B @typedef {{ local: T, base: B, contested?: boolean, viewed?: boolean }} Draft */
-/** @typedef {Draft<object|null, InstanceBase>} InstanceDraft */
+/** @typedef {{
+ *   kind: 'undo'|'redo', current: () => boolean, capture: () => void,
+ *   unavailable: (expose: () => void) => boolean,
+ *   confirm: (outcome: Extract<CommitOutcome, {status: 'committed'}>, publish: () => void) => void,
+ * }} HistoryWrite */
+/** @typedef {Draft<object|null, InstanceBase> & {kind?: InteractiveIntent['kind'], history?: HistoryWrite,
+ *   hidden?: boolean, resolution?: Pick<InteractiveIntent, 'local'|'kind'>}} InstanceDraft */
 /** @typedef {Draft<ProjectStructure, StructureBase>} StructureDraft */
 /** @typedef {{ request: CommitRequest, structure: StructureDraft|null, instances: Map<string, InstanceDraft>, confirmed: CurrentProject }} Batch */
 /** @typedef {'changed'|'deleted'} StorageConflict */
@@ -62,6 +68,7 @@ export class RevisionedSession {
    *   normalize: (value: ProjectStructure) => ProjectStructure,
    *   publish: (session: RevisionedSession, structureChanged: boolean, instanceIds: string[]) => void,
    *   status: () => void,
+   *   confirmed: (session: RevisionedSession, revisions: Map<string, string>) => void,
    *   merge: () => ProjectMerge|null,
    * }} ports
    */
@@ -71,6 +78,8 @@ export class RevisionedSession {
     this.confirmed = snapshot;
     /** @type {Map<string, InstanceDraft>} */
     this.drafts = new Map();
+    /** @type {WeakMap<InteractiveIntent, InstanceDraft>} */
+    this.intentDrafts = new WeakMap();
     /** @type {Map<string, { generation: InstanceDraft, rebased: InstanceDraft }>} */
     this.viewRetries = new Map();
     /** @type {StructureDraft|null} */
@@ -116,8 +125,34 @@ export class RevisionedSession {
     if (sameState(this.cache.get(id) ?? null, value)) return;
     const draft = this.drafts.get(id);
     this.drafts.set(id, { base: draft?.base ?? this.confirmed.instances.get(id) ?? NO_INSTANCE,
-      local: value, contested: draft?.contested });
+      local: value, contested: draft?.contested, kind: draft?.hidden ? undefined : draft?.kind });
     this._cache(id, value);
+  }
+
+  /** Queue a candidate without moving the cache or the confirmed cursor.
+   * @param {string} id @param {InstanceBase} base @param {object} value @param {HistoryWrite} history
+   */
+  stageHistoryStep(id, base, value, history) {
+    this.drafts.set(id, { base, local: value, kind: history.kind, history, hidden: true });
+    return this.flush();
+  }
+
+  /** @param {string} id @param {InstanceBase} base @param {object} value @param {'undo'|'redo'} kind */
+  stageLocalHistory(id, base, value, kind) {
+    const contested = this.drafts.get(id)?.contested;
+    this.drafts.set(id, { base, local: value, kind, contested });
+    this._cache(id, value);
+    this.ports.status();
+  }
+
+  /** Keep a proposed History move associated with the contested edit it supersedes.
+   * @param {InteractiveIntent} intent
+   */
+  rememberHistoryIntent(intent) {
+    const draft = this.drafts.get(intent.instanceId);
+    if (!draft?.contested || draft.base.revision !== intent.base.revision) return;
+    draft.resolution = { local: cloneState(intent.local), kind: intent.kind };
+    this.intentDrafts.set(intent, draft);
   }
 
   /** @param {string} id @param {object|null} value */
@@ -129,10 +164,13 @@ export class RevisionedSession {
   /** @param {string} instanceId @returns {InteractiveIntent|null} */
   interactiveIntent(instanceId) {
     const draft = this.drafts.get(instanceId);
-    if (!draft) return null;
+    if (!draft || draft.hidden) return null;
     draft.viewed = true;
     const { projectId, incarnation } = this;
-    return { projectId, incarnation, instanceId, base: cloneState(draft.base), local: cloneState(draft.local), kind: 'edit' };
+    const { local, kind = 'edit' } = draft.resolution ?? draft;
+    const intent = { projectId, incarnation, instanceId, base: cloneState(draft.base), local: cloneState(local), kind };
+    this.intentDrafts.set(intent, draft);
+    return intent;
   }
 
   /** @returns {StructureIntent|null} */
@@ -157,10 +195,13 @@ export class RevisionedSession {
     this.accept({ ...this.confirmed, structure, writable, instances });
   }
 
-  /** @param {string} id @param {import('./storage-adapter.js').RevisionedInstance} state @param {boolean} [preserveDraft] */
-  publishInstance(id, state, preserveDraft = false) {
+  /** @param {string} id @param {import('./storage-adapter.js').RevisionedInstance} state
+   * @param {boolean} [preserveDraft] @param {InteractiveIntent} [intent]
+   */
+  publishInstance(id, state, preserveDraft = false, intent) {
     const draft = this.drafts.get(id);
-    if (draft && ((!preserveDraft && draft.viewed) || sameState(draft.local, state.value))) this.drafts.delete(id);
+    if (draft && (intent ? this.intentDrafts.get(intent) === draft && intent.base.revision === draft.base.revision
+      : !preserveDraft && draft.viewed || sameState(draft.local, state.value))) this.drafts.delete(id);
     this.accept({ ...this.confirmed, instances: new Map(this.confirmed.instances).set(id, state) });
   }
 
@@ -261,9 +302,43 @@ export class RevisionedSession {
         this.failing = true;
         return;
       }
-      const outcome = receipt ?? await this.adapter.commitProject(request);
+      const history = this._historyDraft(batch);
+      // On recovery, look up the exact operation first. If it never reached
+      // the Store, only the currently visible generation should be submitted.
+      if (!receipt && history && this.drafts.get(history.id) !== history.draft) {
+        this.pending = null;
+        this.failing = false;
+        continue;
+      }
+      const guard = history?.draft.hidden ? () => {
+        history.draft.history.capture();
+        return this.drafts.get(history.id) === history.draft && history.draft.history.current() ? null : 'cancelled';
+      } : undefined;
+      let outcome = receipt;
+      if (!outcome) {
+        try {
+          const refused = guard?.();
+          outcome = refused ? { status: refused } : await this.adapter.commitProject(request, guard);
+        } catch (error) {
+          if (!history) throw error;
+          outcome = { status: 'unconfirmed' };
+        }
+      }
       if (!await this._settle(batch, outcome, recovering, retriedView, interactive)) return;
     }
+  }
+
+  /** @param {Batch} batch */
+  _historyDraft(batch) {
+    if (batch.structure || batch.instances.size !== 1) return null;
+    const [id, draft] = batch.instances.entries().next().value;
+    return draft.history ? { id, draft } : null;
+  }
+
+  /** @param {Batch} batch */
+  _canFlushHistorySync(batch) {
+    const history = this._historyDraft(batch);
+    return !history || !history.draft.hidden && this.drafts.get(history.id) === history.draft;
   }
 
   flushSync() {
@@ -273,7 +348,7 @@ export class RevisionedSession {
       // transaction. Submit the same operation on this stack; its receipt
       // makes the two paths idempotent.
       const batch = this.pending ?? this._nextBatch();
-      if (!batch) return;
+      if (!batch || !this._canFlushHistorySync(batch)) return;
       this.pending = batch;
       this.unloading = batch;
       if (!this.adapter.commitProjectSync(batch.request, () => { this.unloading = null; })) {
@@ -284,7 +359,7 @@ export class RevisionedSession {
       return;
     }
     const batch = this.pending ?? this._nextBatch();
-    if (!batch) return;
+    if (!batch || !this._canFlushHistorySync(batch)) return;
     const recovering = this.pending !== null;
     this.pending = batch;
     this.unloading = batch;
@@ -313,16 +388,50 @@ export class RevisionedSession {
 
   /** @param {Batch} batch @param {CommitOutcome} outcome @param {boolean} recovering @param {Set<InstanceDraft>} retriedView */
   async _settle(batch, outcome, recovering, retriedView, interactive = true) {
-    if (outcome.status === 'unconfirmed' || outcome.status === 'conflict' && outcome.aborted) {
+    const history = this._historyDraft(batch);
+    history?.draft.history.capture();
+    const wrongReceipt = history && outcome.status === 'committed'
+      && (outcome.operationId !== batch.request.operationId || !outcome.instanceRevisions.has(history.id));
+    if (outcome.status === 'unconfirmed' || outcome.status === 'conflict' && outcome.aborted || wrongReceipt) {
       this.failing = true;
+      if (history?.draft.hidden && this.drafts.get(history.id) === history.draft) {
+        history.draft.history.unavailable(() => {
+          history.draft.hidden = false;
+          this._cache(history.id, history.draft.local);
+        });
+      }
       return false;
+    }
+    if (history && outcome.status === 'cancelled') {
+      this.pending = null;
+      this.failing = false;
+      if (this.drafts.get(history.id) === history.draft) {
+        this.drafts.delete(history.id);
+        this.accept(this.confirmed);
+      }
+      return true;
     }
     // A receipt can acknowledge an older write. A store update observed
     // during the write can also be older than or newer than this commit.
     const latest = recovering || outcome.status !== 'committed' || this.confirmed !== batch.confirmed
       ? await this.adapter.readRevisionedProject(this.projectId) : null;
-    this._finish(batch, outcome, latest);
-    if (outcome.status !== 'committed') await this._contest(batch, latest, retriedView, interactive);
+    if (latest) history?.draft.history.capture();
+    const rejected = history?.draft.hidden && outcome.status !== 'committed' && this.drafts.get(history.id) === history.draft;
+    if (rejected) this.drafts.delete(history.id);
+    const publish = () => this._finish(batch, outcome, latest);
+    if (outcome.status === 'committed') {
+      if (history) history.draft.history.confirm(outcome, publish);
+      else publish();
+      this.ports.confirmed(this, outcome.instanceRevisions);
+    } else {
+      const handoff = rejected && history.draft.history.current();
+      publish();
+      if (handoff && outcome.status === 'conflict') {
+        await this.ports.merge()?.resolveInteractive({ projectId: this.projectId, incarnation: this.incarnation,
+          instanceId: history.id, base: cloneState(history.draft.base), local: cloneState(history.draft.local), kind: history.draft.history.kind });
+      }
+      if (!history?.draft.hidden) await this._contest(batch, latest, retriedView, interactive);
+    }
     return true;
   }
 
@@ -379,7 +488,7 @@ export class RevisionedSession {
     for (const [id, saved] of batch.instances) {
       const current = this.drafts.get(id);
       if (current === saved) this.drafts.delete(id);
-      else if (current?.base === saved.base && committed.has(id)) {
+      else if (!saved.hidden && current?.base === saved.base && committed.has(id)) {
         const base = committed.get(id);
         const keys = changes.get(id)?.view?.keys ?? [];
         // An additional content edit after a view-only rebase still needs

@@ -17,7 +17,7 @@ const ACTIONS = ['keydown', 'pointerup', 'click', 'submit', 'drop'];
 /**
  * @param {HTMLElement} container
  * @param {{
- *   history: import('./module-history.js').ModuleHistory,
+ *   history: Pick<import('./module-history.js').ModuleHistory, 'begin'|'end'|'isOpen'>,
  *   settle: () => void,
  *   held: () => boolean,
  *   onClose: () => void,

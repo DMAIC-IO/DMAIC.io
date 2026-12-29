@@ -22,6 +22,9 @@
  * API an andere Instanzen; die Workspace bindet den Aufrufer.
  */
 import { createInstanceModels, resetInstanceHistory } from './instance-models.js';
+import { collectInverses, schemaOf, setHistoryMode } from './model.js';
+import { sameState } from './plain-state.js';
+import { committedInstanceValue } from './storage/storage-adapter.js';
 import { stripPaths } from './view-fields.js';
 
 /**
@@ -37,6 +40,7 @@ import { stripPaths } from './view-fields.js';
  *   hasModel: (instanceId: string) => boolean,
  *   pruneModels: () => void,
  *   restartModelHistory: (instanceId: string) => void,
+ *   applyHistoryStep: (instanceId: string, direction: 'undo'|'redo') => Promise<boolean>,
  *   list: (opts?: { modules?: string[] }) => InstanceInfo[],
  *   read: (instanceId: string, options?: object, assertScope?: () => void) => Promise<object>,
  *   readSync: (instanceId: string, options?: object) => object,
@@ -147,6 +151,9 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
   });
   eventBus?.on?.('project:imported', models.prune);
   eventBus?.on?.('project:reopened', models.prune);
+  eventBus?.on?.('state:instances-confirmed', revisions => {
+    for (const [id, revision] of revisions) models.confirmDraftHistory(id, revision);
+  });
   eventBus?.on?.('module:removed', () => queueMicrotask(models.prune));
   eventBus?.on?.('cycle:changed', models.refreshContext);
   eventBus?.on?.('settings:changed', ({ key }) => {
@@ -159,7 +166,102 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
     if (!record) return null;
     if (models.get(instanceId) !== record) throw codeError('unknown_instance');
     if (!workspace.getLiveViewmodel(instanceId)) models.remoteChanged(instanceId);
+    if (stateManager.supportsRevisionedWrites && record.history) {
+      record.stepHistory ??= async dir => models.get(instanceId) === record && applyHistoryStep(instanceId, dir);
+    }
     return record;
+  }
+
+  const historyInFlight = new Set();
+
+  /** @param {string} instanceId @param {'undo'|'redo'} direction */
+  async function applyHistoryStep(instanceId, direction) {
+    if (!stateManager.supportsRevisionedWrites || stateManager.isCompleted()) return false;
+    const record = models.get(instanceId) ?? await ensureModel(instanceId).catch(error => {
+      if (error.code === 'unknown_instance') return null;
+      throw error;
+    });
+    if (!record?.history || historyInFlight.has(record)) return false;
+    const view = record.captureHistoryInput;
+    const inScope = () => models.get(instanceId) === record && record.captureHistoryInput === view;
+    const capture = () => {
+      if (models.get(instanceId) === record && record.captureHistoryInput) stateManager.captureAgentDraft(record.captureHistoryInput);
+    };
+    historyInFlight.add(record);
+    try {
+      capture();
+      const history = record.draftHistory ?? record.history;
+      history.end();
+      const move = history.previewStep(direction);
+      if (!move || !inScope()) return false;
+      const current = () => inScope() && (record.draftHistory ?? record.history) === history
+        && history.isStepCurrent(move.token);
+      const viewKeys = Object.keys(schemaOf(record.model)?.view ?? {});
+      const visibleBefore = stateManager.getModuleState(instanceId);
+      const offline = Boolean(record.draftHistory) || await stateManager.flushHistoryInputs();
+      capture();
+      if (!current() || stateManager.isCompleted()) return false;
+      const visible = stateManager.getModuleState(instanceId);
+      if (!sameState(stripPaths(visibleBefore, viewKeys), stripPaths(visible, viewKeys))) return false;
+      const draft = stateManager.getAgentDraft(instanceId);
+      const base = draft?.base ?? stateManager.getConfirmedInstance(instanceId);
+      if (!base) return false;
+
+      const mod = moduleRegistry.getLoaded(record.moduleId);
+      let afterPublication;
+      const events = [];
+      const stagedBus = {
+        emit: (name, payload) => events.push({ name, payload }),
+        defer: (_id, callback) => { afterPublication = callback; },
+      };
+      const working = mod.loadDetached(move.kind === 'snapshot' ? JSON.parse(move.json) : visible,
+        { instanceId, stateManager, eventBus: stagedBus });
+      let inverse;
+      if (move.kind === 'inverse') {
+        inverse = [];
+        setHistoryMode(working, 'inverse');
+        collectInverses(working, () => { for (const cmd of move.cmds) working.execute(cmd); }, inverse);
+        inverse.reverse();
+      }
+      const after = working.toJSON();
+      const { projectId, incarnation } = record;
+      const intent = { projectId, incarnation, instanceId, base, local: after, kind: direction };
+      let applied = false;
+      const announce = () => {
+        if (!record.refresh) afterPublication?.(eventBus);
+        for (const { name, payload } of events) eventBus?.emit?.(name, payload);
+        eventBus?.emit?.('data:changed', `module:${instanceId}`);
+      };
+      const expose = (storeDraft) => {
+        if (!current()) return false;
+        const provisional = history.fork();
+        if (!provisional.finishStep(provisional.previewStep(direction).token, inverse) || storeDraft() === false) return false;
+        models.publishLocalHistory(record, provisional, stateManager.getModuleState(instanceId));
+        announce();
+        applied = true;
+        return true;
+      };
+      if (offline) return expose(() => stateManager.stageLocalHistory(intent));
+      if (draft?.contested) {
+        await stateManager.resolveHistoryConflict(intent);
+        return false;
+      }
+      if (draft) return false; // another local generation was staged while saving
+      await stateManager.stageHistoryStep(intent, {
+        kind: direction, current, capture, unavailable: expose,
+        confirm: (outcome, publish) => {
+          capture();
+          const revision = outcome.instanceRevisions.get(instanceId);
+          const result = committedInstanceValue(after, viewKeys, outcome, instanceId);
+          applied = models.publishHistoryStep(record, base.revision, revision, after, result,
+            () => current() && history.finishStep(move.token, inverse), publish);
+          if (applied) announce();
+        },
+      });
+      return applied;
+    } finally {
+      historyInFlight.delete(record);
+    }
   }
 
   /**
@@ -404,7 +506,7 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
     emitRunEvent: (name, payload) => eventBus?.emit?.(name, payload),
     getRunModelRecord: models.get,
     hasRunModel: (id, record) => models.get(id) === record,
-    ensureModel, releaseModel: models.release, publishCommitted: models.publishCommitted,
+    ensureModel, releaseModel: models.release, publishCommitted: models.publishCommitted, applyHistoryStep,
     hasModel: (id) => Boolean(models.get(id)), pruneModels: models.prune,
     restartModelHistory: (id) => {
       const record = models.get(id);

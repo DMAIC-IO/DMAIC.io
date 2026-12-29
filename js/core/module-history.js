@@ -11,6 +11,8 @@
  * - Umkehrung (`recordInverse(undo, redo)`): ein Schritt ist `{ undo: cmd[], redo: cmd[] }`,
  *   `undo()`/`redo()` liefern `{ kind: 'inverse', cmds }`.
  */
+import { cloneState } from './plain-state.js';
+
 /** @typedef {{ undo: object[], redo: object[] }} InverseStep */
 
 /** @param {any} v @returns {boolean} */
@@ -45,6 +47,11 @@ export class ModuleHistory {
     /** @type {string|null} */ this._current = null;
     this._open = false;
     this._dirty = false;
+    this._invalidateSteps();
+  }
+
+  _invalidateSteps() {
+    this._tokens = { undo: Symbol(), redo: Symbol() };
   }
 
   /**
@@ -52,6 +59,7 @@ export class ModuleHistory {
    * @param {string} json
    */
   reset(json) {
+    this._invalidateSteps();
     this._undo = [];
     this._redo = [];
     this._current = json;
@@ -67,6 +75,7 @@ export class ModuleHistory {
    * @param {object[]} redo Kommandos, die sie erneut ausführen
    */
   recordInverse(undo, redo) {
+    this._invalidateSteps();
     this._moved = null;
     const top = this._undo.at(-1);
     if (this._open && this._dirty && top && typeof top === 'object') {
@@ -89,6 +98,7 @@ export class ModuleHistory {
   replaceInverse(cmds) {
     const m = this._moved;
     if (!m) return;
+    this._invalidateSteps();
     m.step[m.side] = [...cmds];
   }
 
@@ -100,6 +110,7 @@ export class ModuleHistory {
   cancelMove() {
     const m = this._moved;
     if (!m) return;
+    this._invalidateSteps();
     this._moved = null;
     if (m.side === 'redo') this._undo.push(/** @type {InverseStep} */ (this._redo.pop()));
     else this._redo.push(/** @type {InverseStep} */ (this._undo.pop()));
@@ -113,6 +124,7 @@ export class ModuleHistory {
   record(json) {
     this._moved = null;
     if (json === this._current) return;
+    this._invalidateSteps();
     if (!this._open || !this._dirty) {
       this._undo.push(this._current);
       if (this._undo.length > this._depth) this._undo.shift();
@@ -134,7 +146,10 @@ export class ModuleHistory {
     const root = this._undo.length ? this._undo[0] : this._current;
     if (typeof root !== 'string' || !matchesRoot(root)
         || this._undo.some(step => typeof step !== 'string') || this._redo.some(step => typeof step !== 'string')) return false;
-    if (before !== root && this._undo.length + this._redo.length < this._depth) this._undo.unshift(before);
+    if (before !== root && this._undo.length + this._redo.length < this._depth) {
+      this._invalidateSteps();
+      this._undo.unshift(before);
+    }
     return true;
   }
 
@@ -150,6 +165,7 @@ export class ModuleHistory {
    */
   amend(json, viewKeys = []) {
     this._moved = null;
+    if (json !== this._current) this._invalidateSteps();
     if (viewKeys.length > 0 && this._current !== null && json !== this._current) this._amendViewSteps(json, viewKeys);
     this._current = json;
   }
@@ -178,6 +194,7 @@ export class ModuleHistory {
    * @param {object} before @param {object} after
    */
   carry(before, after) {
+    this._invalidateSteps();
     const patch = (/** @type {string|InverseStep} */ step) => (typeof step === 'string'
       ? JSON.stringify(withChanges(JSON.parse(step), before, after)) : step);
     this._undo = this._undo.map(patch);
@@ -202,9 +219,62 @@ export class ModuleHistory {
   /** Schließt den offenen Schritt; endet er auf dem Ausgangsstand, entsteht kein Eintrag. */
   end() {
     if (!this._open) return;
-    if (this._dirty && this._undo.at(-1) === this._current) this._undo.pop();
+    if (this._dirty && this._undo.at(-1) === this._current) {
+      this._invalidateSteps();
+      this._undo.pop();
+    }
     this._open = false;
     this._dirty = false;
+  }
+
+  /**
+   * Inspect the step that would run after closing any open edit group.
+   * @param {'undo'|'redo'} direction
+   * @returns {{token: symbol, kind: 'snapshot', json: string}|{token: symbol, kind: 'inverse', cmds: object[]}|null}
+   */
+  previewStep(direction) {
+    const stack = direction === 'undo' ? this._undo : this._redo;
+    const dropsLast = direction === 'undo' && this._open && this._dirty && stack.at(-1) === this._current;
+    const top = stack.at(dropsLast ? -2 : -1);
+    if (top == null) return null;
+    const token = this._tokens[direction];
+    return typeof top === 'string'
+      ? { token, kind: 'snapshot', json: top }
+      : { token, kind: 'inverse', cmds: cloneState(top[direction]) };
+  }
+
+  /** @param {symbol} token @returns {boolean} whether the candidate still identifies the same step */
+  isStepCurrent(token) {
+    return token === this._tokens.undo || token === this._tokens.redo;
+  }
+
+  /** @param {symbol} token @param {object[]} [cmds] @returns {boolean} */
+  finishStep(token, cmds) {
+    if (!this.isStepCurrent(token)) return false;
+    const direction = token === this._tokens.undo ? 'undo' : 'redo';
+    const result = this[direction]();
+    if (result === null) return false;
+    if (cmds && typeof result === 'object') this.replaceInverse(cmds);
+    return true;
+  }
+
+  /** Make an independent cursor for the visible offline draft. @returns {ModuleHistory} */
+  fork() {
+    const history = new ModuleHistory({ depth: this._depth });
+    history.adopt(this);
+    return history;
+  }
+
+  /** Adopt the confirmed position of a draft cursor. @param {ModuleHistory} source */
+  adopt(source) {
+    const copyStep = step => typeof step === 'string' || step === null ? step : { undo: [...step.undo], redo: [...step.redo] };
+    this._undo = source._undo.map(copyStep);
+    this._redo = source._redo.map(copyStep);
+    this._current = source._current;
+    this._open = source._open;
+    this._dirty = source._dirty;
+    this._moved = null;
+    this._invalidateSteps();
   }
 
   /**
@@ -215,6 +285,7 @@ export class ModuleHistory {
     this.end();
     this._moved = null;
     if (this._undo.length === 0) return null;
+    this._invalidateSteps();
     const top = this._undo.at(-1);
     if (typeof top === 'object' && top !== null) {
       this._redo.push(this._undo.pop());
@@ -234,6 +305,7 @@ export class ModuleHistory {
     this.end();
     this._moved = null;
     if (this._redo.length === 0) return null;
+    this._invalidateSteps();
     const top = this._redo.at(-1);
     if (typeof top === 'object' && top !== null) {
       this._undo.push(this._redo.pop());

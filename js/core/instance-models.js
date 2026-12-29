@@ -11,6 +11,8 @@ import { stripPaths } from './view-fields.js';
  *   projectId: string, incarnation: string|null, epoch: number, instanceId: string, moduleId: string,
  *   identity: symbol, model: any, history: ModuleHistory|null, mode: 'snapshot'|'inverse'|null, saved: object|null,
  *   revision: string|null, released: boolean, joinDetached: boolean,
+ *   draftHistory?: ModuleHistory, captureHistoryInput?: () => void,
+ *   stepHistory?: (direction: 'undo'|'redo') => Promise<boolean>,
  *   refresh?: (value: object|null) => void, syncHistory?: () => void,
  *   restore: (model: object, value: object|null) => void,
  * }} InstanceModel
@@ -18,6 +20,7 @@ import { stripPaths } from './view-fields.js';
 
 /** Close a step and drop history whose starting state is no longer available. @param {InstanceModel} record */
 export function resetInstanceHistory(record) {
+  record.draftHistory = undefined;
   record.history?.reset(record.mode === 'snapshot' ? JSON.stringify(record.model.toJSON()) : null);
   record.joinDetached = false;
   record.syncHistory?.();
@@ -68,10 +71,12 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
     const record = entries.get(id)?.record;
     if (record) {
       record.released = true;
+      record.draftHistory = undefined;
       record.history?.reset(null);
       record.syncHistory?.();
       record.refresh = undefined;
       record.syncHistory = undefined;
+      record.captureHistoryInput = undefined;
     }
     entries.delete(id);
   }
@@ -149,15 +154,17 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
       takeDetachedSteps(after);
       if (inverses === null) resetInstanceHistory(record);
       else if (inverses.length) {
-        record.history.begin();
-        if (joins && record.joinDetached) record.history.joinLast();
-        record.history.recordInverse([...inverses].reverse(), []);
-        record.history.end();
+        const history = record.draftHistory ?? record.history;
+        history.begin();
+        if (joins && record.joinDetached) history.joinLast();
+        history.recordInverse([...inverses].reverse(), []);
+        history.end();
         record.joinDetached = detachedGroupStarted(id);
       }
     } else if (record.history) {
-      record.history.end();
-      record.history.record(JSON.stringify(record.model.toJSON()));
+      const history = record.draftHistory ?? record.history;
+      history.end();
+      history.record(JSON.stringify(record.model.toJSON()));
     }
     record.syncHistory?.();
   }
@@ -176,15 +183,90 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
       record.saved = value;
       return;
     }
+    const previous = record.saved;
     restore(record, value);
+    if (record.draftHistory && sameContent(record, value, previous)) {
+      if (record.mode === 'snapshot') {
+        record.draftHistory.carry(previous, value);
+        record.draftHistory.amend(JSON.stringify(record.model.toJSON()));
+      }
+      return;
+    }
     resetInstanceHistory(record);
+  }
+
+  /** @param {InstanceModel} record @param {object|null} left @param {object|null} right */
+  function sameContent(record, left, right) {
+    const keys = Object.keys(schemaOf(record.model)?.view ?? {});
+    return sameState(stripPaths(left, keys), stripPaths(right, keys));
+  }
+
+  /** @param {InstanceModel} record @param {ModuleHistory} history @param {object} value */
+  function publishLocalHistory(record, history, value) {
+    record.draftHistory = history;
+    restore(record, value);
+    if (record.mode === 'snapshot') history.amend(JSON.stringify(record.model.toJSON()));
+    record.joinDetached = false;
+    record.syncHistory?.();
+  }
+
+  /** Adopt the visible provisional cursor only after its generation reached the Store.
+   * @param {string} id @param {string} revision
+   */
+  function confirmDraftHistory(id, revision) {
+    const record = get(id);
+    if (!record?.draftHistory || stateManager.getAgentDraft(id)) return;
+    const confirmed = stateManager.getConfirmedInstance(id);
+    if (confirmed?.revision !== revision || !sameContent(record, confirmed.value, record.saved)) {
+      resetInstanceHistory(record);
+      return;
+    }
+    record.history.adopt(record.draftHistory);
+    record.draftHistory = undefined;
+    if (record.mode === 'snapshot') record.history.amend(JSON.stringify(record.model.toJSON()));
+    record.syncHistory?.();
+  }
+
+  /** @param {InstanceModel} record @param {string|null} baseRevision @param {string} revision
+   * @param {object} candidate @param {object} result
+   * @param {() => boolean} finish @param {() => void} publish
+   */
+  function publishHistoryStep(record, baseRevision, revision, candidate, result, finish, publish) {
+    const id = record.instanceId;
+    if (get(id) !== record) { publish(); return false; }
+    const prior = stateManager.getConfirmedInstance(id);
+    publishing.add(id);
+    try { publish(); } finally { publishing.delete(id); }
+    if (get(id) !== record) return false;
+    const confirmed = stateManager.getConfirmedInstance(id);
+    const visible = stateManager.getModuleState(id);
+    if (confirmed?.revision !== revision || stateManager.getAgentDraft(id) || !sameContent(record, visible, result)) {
+      remoteChanged(id);
+      return false;
+    }
+    // View-only transactions can share a revision. Only move their cursor if
+    // the exact receipt still describes the visible stand.
+    const cursorMoved = (revision !== baseRevision || sameState(visible, result)) && finish();
+    if (visible !== record.saved) restore(record, visible);
+    if (cursorMoved) {
+      if (record.mode === 'snapshot') {
+        if (!sameState(candidate, visible)) record.history.carry(candidate, visible);
+        record.history.amend(JSON.stringify(record.model.toJSON()));
+      }
+      record.joinDetached = false;
+      record.syncHistory?.();
+    } else if (!record.draftHistory && !sameContent(record, prior?.value ?? null, visible)) {
+      resetInstanceHistory(record);
+    }
+    return cursorMoved;
   }
 
   /**
    * Publish an adapter-confirmed value for the exact prepared record and CAS base.
    * `beforeRevision` is null only when no confirmed instance state exists.
    * @param {{projectId: string, incarnation: string, epoch: number, instanceId: string, before: object|null,
-   *   after: object|null, revision: string, history: PublishedHistory, record: InstanceModel, beforeRevision: string|null}} change
+   *   after: object|null, revision: string, history: PublishedHistory, record: InstanceModel, beforeRevision: string|null,
+   *   intent?: import('./storage/revisioned-session.js').InteractiveIntent}} change
    */
   function publishCommitted(change) {
     const { instanceId: id, beforeRevision, revision, before, after, history: contribution } = change;
@@ -194,7 +276,19 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
     if (typeof revision !== 'string' || (beforeRevision !== null && typeof beforeRevision !== 'string')
         || typeof stateManager.getConfirmedInstance !== 'function') return false;
     const confirmed = stateManager.getConfirmedInstance(id);
+    const publish = (value) => {
+      publishing.add(id);
+      try { return stateManager.publishRevisionedInstance({ ...change, value, preserveDraft: true }); }
+      finally { publishing.delete(id); }
+    };
     if (beforeRevision === revision) {
+      if (change.intent) {
+        if (confirmed?.revision !== revision || !sameContent(record, confirmed.value, after) || !publish(confirmed.value)) return false;
+        if (get(id) !== record || stateManager.getAgentDraft(id)) return false;
+        restore(record, stateManager.getModuleState(id));
+        resetInstanceHistory(record);
+        return true;
+      }
       // The Store deliberately keeps the content revision for a view-only
       // save. Another writer can have saved a later view at that revision.
       const keys = Object.keys(schemaOf(record.model)?.view ?? {});
@@ -203,12 +297,7 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
       const view = value => keys.map(key => value?.[key]);
       if (sameState(view(confirmed.value), view(after))) return true;
       if (!sameState(view(confirmed.value), view(before)) || !sameState(stateManager.getModuleState(id), confirmed.value)) return false;
-      publishing.add(id);
-      try {
-        if (!stateManager.publishRevisionedInstance({ ...change, value: after, preserveDraft: true })) return false;
-      } finally {
-        publishing.delete(id);
-      }
+      if (!publish(after)) return false;
       if (get(id) !== record) return false;
       restore(record, stateManager.getModuleState(id));
       return true;
@@ -222,23 +311,20 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
     if (alreadyObserved ? !sameResult(confirmed.value, after) : (confirmed?.revision ?? null) !== beforeRevision) return false;
 
     const previouslyVisible = stateManager.getModuleState(id);
-    if (!alreadyObserved) {
-      publishing.add(id);
-      try {
-        if (!stateManager.publishRevisionedInstance({ ...change, value: after, preserveDraft: true })) return false;
-      } finally {
-        publishing.delete(id);
-      }
+    const result = alreadyObserved ? confirmed.value : after;
+    if (!alreadyObserved || change.intent) {
+      if (!publish(result)) return false;
       if (get(id) !== record) return false;
     }
     record.revision = revision;
-    const result = alreadyObserved ? confirmed.value : after;
     const visible = stateManager.getModuleState(id);
-    const keepsDraft = !sameResult(visible, result);
-    if (!alreadyObserved && !keepsDraft && visible !== record.saved) restore(record, visible);
+    const keepsDraft = !sameResult(visible, result) || Boolean(change.intent && stateManager.getAgentDraft(id));
+    if ((!alreadyObserved || change.intent) && !keepsDraft && visible !== record.saved) restore(record, visible);
+    const merged = Boolean(change.intent && !keepsDraft);
+    if (merged) resetInstanceHistory(record);
 
     const { history, mode } = record;
-    const newerInverseHistory = alreadyObserved && (history?.canUndo || history?.canRedo || history?.isOpen);
+    const newerInverseHistory = !merged && alreadyObserved && (history?.canUndo || history?.canRedo || history?.isOpen);
     if (mode === 'inverse' && contribution.kind === 'inverse' && (keepsDraft || newerInverseHistory)) {
       // An older inverse must not run ahead of local row operations, including
       // operations whose view has not flushed its pending draft yet.
@@ -276,5 +362,6 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
     return true;
   }
 
-  return { ensure, get, release, prune, refreshContext, detachedWrite, remoteChanged, publishCommitted };
+  return { ensure, get, release, prune, refreshContext, detachedWrite, remoteChanged, publishCommitted,
+    publishHistoryStep, publishLocalHistory, confirmDraftHistory };
 }

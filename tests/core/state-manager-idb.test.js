@@ -13,8 +13,13 @@ import { currentRevisionedDB, openRevisionedDB, REVISIONED_DB_NAME } from '../..
 import { ModuleRegistry } from '../../js/core/module-registry.js';
 import { uid } from '../../js/core/uid.js';
 import storageNotice from '../../js/startup/storage-notice.js';
+import { createInstances } from '../../js/core/instances.js';
+import { createModule } from '../../js/core/template-module.js';
+import { collectInverses, defineModel, number, text } from '../../js/core/model.js';
+import { WorksheetModel } from '../../js/modules/worksheet/domain/model.js';
+import { makeWorkspace } from '../helpers/instances-setup.js';
 
-async function revisionedFixture({ independent = false } = {}) {
+async function revisionedFixture({ independent = false, module, initial } = {}) {
   const prefix = `test-revisioned-sm-${uid()}_`;
   const projectId = uid();
   const instanceId = uid();
@@ -32,14 +37,14 @@ async function revisionedFixture({ independent = false } = {}) {
   }, doc: {
     projectMeta: { name: 'Revisioned fixture', cycle: 'dmaic' },
     phases: { define: [{ instanceId, moduleId: 'fixture' }, { instanceId: neighborId, moduleId: 'fixture' }] },
-    moduleStates: { [instanceId]: { n: 1, tab: 'first', filter: 'mine' }, [neighborId]: { n: 10 } },
+    moduleStates: { [instanceId]: initial ?? { n: 1, tab: 'first', filter: 'mine' }, [neighborId]: { n: 10 } },
   } }]);
   const adapter = new RevisionedLocalAdapter(prefix, {
     open: () => disconnected ? Promise.reject(new Error('Store offline')) : openRevisionedDB(),
     current: () => disconnected ? null : currentRevisionedDB(),
   });
   const reg = new ModuleRegistry();
-  reg.register({ id: 'fixture', phase: 'define', load: async () => ({ default: {
+  reg.register({ id: 'fixture', phase: 'define', load: async () => ({ default: module ?? {
     Model: { schema: { fields: { n: {} }, view: { tab: {}, filter: {} } } },
   } }) });
   await reg.loadModule('fixture');
@@ -49,8 +54,29 @@ async function revisionedFixture({ independent = false } = {}) {
   await adapter.ready();
   await sm.load();
   assertEqual(sm.getActiveProjectId(), projectId);
-  return { sm, second, adapter, eventBus, projectId, instanceId, neighborId,
+  return { sm, second, adapter, eventBus, projectId, instanceId, neighborId, moduleRegistry: reg,
     disconnect: (value) => { disconnected = value; }, closePeer: () => peer?.close() };
+}
+
+async function historyFixture({ worksheet = false } = {}) {
+  const Model = worksheet ? class extends WorksheetModel {} : defineModel({
+    fields: { n: number({ default: 1 }), note: text({ default: '' }) }, view: { tab: text({ default: 'first' }) },
+  });
+  const module = createModule({ Model, descriptor: { id: 'fixture', phase: 'define' }, view() { return {}; },
+    history: worksheet ? { mode: 'inverse' } : true });
+  const initial = new Model();
+  const sheet = worksheet ? initial.sheets[0] : null;
+  const column = sheet ? { sheetId: sheet.id, columnId: sheet.columns[0].id } : null;
+  const cell = (model, row, value) => model.setCells({ ...column, startRow: row, values: [value] });
+  if (worksheet) cell(initial, 0, 'original');
+  const fx = await revisionedFixture({ module, initial: initial.toJSON() });
+  const svc = createInstances({ stateManager: fx.sm, moduleRegistry: fx.moduleRegistry, eventBus: fx.eventBus,
+    workspace: makeWorkspace(), createSource: () => null });
+  const record = await svc.ensureModel(fx.instanceId);
+  const edit = fn => svc.write(fx.instanceId, fn);
+  const step = direction => svc.applyHistoryStep(fx.instanceId, direction);
+  const stored = async () => (await readCurrent(fx.second, fx.projectId)).instances.get(fx.instanceId);
+  return { ...fx, svc, record, edit, step, stored, Model, cell, column };
 }
 
 async function commitRemote(second, projectId, instanceId, value) {
@@ -376,4 +402,319 @@ suite('StateManager — revisioned persistence', () => {
     assertDeepEqual(sm.getModuleState(instanceId), { n: 4, tab: 'second', filter: 'mine' });
   });
 
+});
+
+suite('StateManager — conditional History', () => {
+  test('confirms snapshot Undo and Redo and keeps a view committed in the meantime', async () => {
+    const fx = await historyFixture();
+    await fx.edit(model => { model.n = 2; });
+    await fx.sm.flushNow();
+    const commit = fx.adapter.commitProject.bind(fx.adapter);
+    fx.adapter.commitProject = async (request, guard) => {
+      fx.adapter.commitProject = commit;
+      const base = await fx.stored();
+      const result = await fx.second.commitProject({ ...request, operationId: uid(), instances: [{
+        instanceId: fx.instanceId, expectedRevision: base.revision, value: { ...base.value, tab: 'foreign' },
+        view: { keys: ['tab'], changed: { tab: 'foreign' }, removed: [] },
+      }] });
+      assertEqual(result.instanceRevisions.get(fx.instanceId), base.revision);
+      assertEqual(fx.record.history.canRedo, false);
+      assertEqual(fx.record.model.n, 2);
+      return commit(request, guard);
+    };
+    assertEqual(await fx.step('undo'), true);
+    assertEqual(fx.record.history.canRedo, true);
+    assertDeepEqual([fx.record.model.n, fx.record.model.tab], [1, 'foreign']);
+    assertEqual(await fx.step('redo'), true);
+    const { value } = await fx.stored();
+    assertDeepEqual([value.n, value.tab], [2, 'foreign']);
+    assertEqual(fx.record.history.canRedo, false);
+  });
+
+  test('commits both directions of an ordinary worksheet step as inverse commands', async () => {
+    const fx = await historyFixture({ worksheet: true });
+    await fx.edit(model => fx.cell(model, 0, 'local'));
+    await fx.sm.flushNow();
+    assertEqual(fx.record.history.previewStep('undo').kind, 'inverse');
+    assertEqual(await fx.step('undo'), true);
+    assertEqual((await fx.stored()).value.sheets[0].data.columns[0][0], 'original');
+    assertEqual(fx.record.history.previewStep('redo').kind, 'inverse');
+    assertEqual(await fx.step('redo'), true);
+    assertEqual((await fx.stored()).value.sheets[0].data.columns[0][0], 'local');
+  });
+
+  for (const direction of ['undo', 'redo']) {
+    test(`a conflicting snapshot ${direction} passes its original base and records only the resolved local contribution`, async () => {
+      const fx = await historyFixture();
+      await fx.edit(model => { model.n = 2; });
+      await fx.sm.flushNow();
+      if (direction === 'redo') assertEqual(await fx.step('undo'), true);
+      const base = await fx.stored();
+      const next = direction === 'undo' ? 1 : 2;
+      const remote = { ...base.value, note: 'foreign' };
+      await commitRemote(fx.second, fx.projectId, fx.instanceId, remote);
+      const observed = [];
+      fx.sm.setProjectMerge({ onStoreChange: async () => {}, resolveInteractive: async intent => {
+        observed.push(intent);
+        const fresh = await fx.stored();
+        assertDeepEqual(fresh.value, remote);
+        const merged = { ...fresh.value, n: intent.local.n };
+        const receipt = await commitRemote(fx.second, fx.projectId, fx.instanceId, merged);
+        assertEqual(fx.svc.publishCommitted({ ...intent, record: fx.record, epoch: fx.record.epoch,
+          before: fresh.value, after: merged, beforeRevision: fresh.revision,
+          revision: receipt.instanceRevisions.get(fx.instanceId), history: { kind: 'snapshot' } }), true);
+      } });
+      assertEqual(await fx.step(direction), false);
+      assertEqual(observed.length, 1);
+      assertEqual(observed[0].kind, direction);
+      assertDeepEqual(observed[0].base, base);
+      assertDeepEqual([observed[0].local.n, observed[0].local.note], [next, '']);
+      assertDeepEqual([(await fx.stored()).value.n, fx.record.model.note], [next, 'foreign']);
+      assertEqual(await fx.step('undo'), true);
+      assertDeepEqual((await fx.stored()).value, remote);
+      assertEqual(await fx.step('redo'), true);
+      assertDeepEqual((await fx.stored()).value, { ...remote, n: next });
+    });
+
+    test(`a positional worksheet ${direction} never runs against rows added by a foreign writer`, async () => {
+      const fx = await historyFixture({ worksheet: true });
+      await fx.edit(model => fx.cell(model, 0, 'local'));
+      await fx.sm.flushNow();
+      if (direction === 'redo') assertEqual(await fx.step('undo'), true);
+      const base = await fx.stored();
+      const foreign = fx.Model.fromJSON(base.value);
+      foreign.addRows({ sheetId: fx.column.sheetId, count: 1, position: 0 });
+      fx.cell(foreign, 0, 'foreign');
+      await commitRemote(fx.second, fx.projectId, fx.instanceId, foreign.toJSON());
+      const next = direction === 'undo' ? 'original' : 'local';
+      const observed = [];
+      fx.sm.setProjectMerge({ onStoreChange: async () => {}, resolveInteractive: async intent => {
+        observed.push(intent);
+        const fresh = await fx.stored();
+        assertDeepEqual(fresh.value.sheets[0].data.columns[0].slice(0, 2), ['foreign', base.value.sheets[0].data.columns[0][0]]);
+        // Model the Merge port's accepted contribution on the identified row.
+        const accepted = fx.Model.fromJSON(fresh.value);
+        const inverses = [];
+        collectInverses(accepted, () => fx.cell(accepted, 1, intent.local.sheets[0].data.columns[0][0]), inverses);
+        const merged = accepted.toJSON();
+        const receipt = await commitRemote(fx.second, fx.projectId, fx.instanceId, merged);
+        assertEqual(fx.svc.publishCommitted({ ...intent, record: fx.record, epoch: fx.record.epoch,
+          before: fresh.value, after: merged, beforeRevision: fresh.revision,
+          revision: receipt.instanceRevisions.get(fx.instanceId), history: { kind: 'inverse', commands: inverses } }), true);
+      } });
+      assertEqual(await fx.step(direction), false);
+      assertEqual(observed.length, 1);
+      assertEqual(observed[0].kind, direction);
+      assertDeepEqual(observed[0].base, base);
+      assertEqual(observed[0].local.sheets[0].data.columns[0][0], next);
+      const rows = async () => (await fx.stored()).value.sheets[0].data.columns[0].slice(0, 2);
+      assertDeepEqual(await rows(), ['foreign', next]);
+      assertEqual(await fx.step('undo'), true);
+      assertDeepEqual(await rows(), ['foreign', base.value.sheets[0].data.columns[0][0]]);
+      assertEqual(await fx.step('redo'), true);
+      assertDeepEqual(await rows(), ['foreign', next]);
+    });
+  }
+
+  test('a rejected write leaves the confirmed cursor in place', async () => {
+    const fx = await historyFixture();
+    await fx.edit(model => { model.n = 2; });
+    await fx.sm.flushNow();
+    const move = fx.record.history.previewStep('undo');
+    fx.adapter.commitProject = async () => ({ status: 'read_only' });
+    assertEqual(await fx.step('undo'), false);
+    assertEqual(fx.record.history.previewStep('undo').token, move.token);
+    assertEqual(fx.record.history.canRedo, false);
+    assertEqual(fx.record.model.n, 2);
+  });
+
+  test('Undo of an unconfirmed edit keeps its conflict intent through a no-op resolution', async () => {
+    const fx = await historyFixture();
+    fx.sm._scheduleFlush = () => {}; // the History request triggers the pending edit's save
+    const base = await fx.stored();
+    await fx.edit(model => { model.n = 2; });
+    assertEqual((await commitRemote(fx.second, fx.projectId, fx.instanceId, { ...base.value, n: 9 })).status, 'committed');
+    const observed = [];
+    fx.sm.setProjectMerge({ onStoreChange: async () => {}, resolveInteractive: async intent => {
+      observed.push(intent);
+      assertDeepEqual(fx.sm.getInteractiveIntent(fx.projectId, fx.instanceId), intent);
+      assertEqual(fx.record.model.n, 2);
+      const remote = await fx.stored();
+      assertEqual(fx.svc.publishCommitted({ ...intent, intent, record: fx.record, epoch: fx.record.epoch,
+        before: remote.value, after: remote.value, beforeRevision: remote.revision,
+        revision: remote.revision, history: { kind: 'remote' } }), true);
+    } });
+    assertEqual(await fx.step('undo'), false, 'the conflicting Undo routes through the port');
+    assertEqual(observed.length, 1);
+    assertDeepEqual(observed[0].base, base);
+    assertEqual(observed[0].local.n, 1);
+    assertEqual(observed[0].kind, 'undo');
+    assertEqual(fx.record.model.n, 9);
+    assertEqual(fx.sm.getInteractiveIntent(fx.projectId, fx.instanceId), null);
+    assertEqual(fx.record.history.canRedo, false, 'the no-op resolution adds no redo step');
+  });
+
+  test('a delayed receipt does not advance the History cursor of a replacement view', async () => {
+    const fx = await historyFixture();
+    await fx.edit(model => { model.n = 2; });
+    await fx.sm.flushNow();
+    fx.record.captureHistoryInput = () => {};
+    const commit = fx.adapter.commitProject.bind(fx.adapter);
+    fx.adapter.commitProject = async (request, guard) => {
+      const outcome = await commit(request, guard);
+      fx.record.captureHistoryInput = () => {};
+      return outcome;
+    };
+    assertEqual(await fx.step('undo'), false);
+    assertEqual((await fx.stored()).value.n, 1);
+    assertEqual(fx.record.model.n, 1);
+    assertEqual(fx.record.history.canRedo, false);
+  });
+
+  test('an Undo guarded by the old incarnation cannot write into a same-ID project replacement', async () => {
+    const fx = await historyFixture();
+    await fx.edit(model => { model.n = 2; });
+    await fx.sm.flushNow();
+    const saved = await readCurrent(fx.second, fx.projectId);
+    const replacement = { ...saved.instances.get(fx.instanceId).value, n: 9 };
+    const commit = fx.adapter.commitProject.bind(fx.adapter);
+    fx.adapter.commitProject = async (request, guard) => {
+      fx.adapter.commitProject = commit;
+      await fx.second.replaceProjects([{ id: fx.projectId, doc: { ...saved.structure.value,
+        moduleStates: { [fx.instanceId]: replacement } } }]);
+      return commit(request, guard);
+    };
+    assertEqual(await fx.step('undo'), false);
+    assertDeepEqual((await fx.stored()).value, replacement);
+    assertEqual(fx.record.history.canRedo, false);
+  });
+
+  test('preserves a newer edit when a History confirmation is already in flight', async () => {
+    const fx = await historyFixture();
+    await fx.edit(model => { model.n = 2; });
+    await fx.sm.flushNow();
+    let release;
+    const allow = new Promise(resolve => { release = resolve; });
+    let ready;
+    const submitted = new Promise(resolve => { ready = resolve; });
+    const commit = fx.adapter.commitProject.bind(fx.adapter);
+    fx.adapter.commitProject = async (request, guard) => {
+      fx.adapter.commitProject = commit;
+      const outcome = await commit(request, guard);
+      ready();
+      await allow;
+      return outcome;
+    };
+    const undo = fx.step('undo');
+    await submitted;
+    try { await fx.edit(model => { model.note = 'new input'; }); } finally { release(); }
+    const latest = [];
+    fx.sm.setProjectMerge({ onStoreChange: async () => {}, resolveInteractive: async intent => { latest.push(intent); } });
+    assertEqual(await undo, false);
+    assertEqual(fx.record.model.note, 'new input');
+    assertEqual(fx.record.history.canRedo, false);
+    assertEqual((await fx.stored()).value.n, 1);
+    assertEqual(latest.length, 1);
+    assertEqual(latest[0].local.note, 'new input');
+    assertEqual(latest[0].kind, 'edit');
+  });
+
+  test('keeps an offline cursor and original revision while local edits and export continue', async () => {
+    const fx = await historyFixture();
+    await fx.edit(model => { model.n = 2; });
+    await fx.sm.flushNow();
+    const base = await fx.stored();
+    fx.disconnect(true);
+    assertEqual(await fx.step('undo'), true);
+    assertDeepEqual([fx.record.model.n, fx.record.history.canRedo, fx.record.draftHistory.canRedo], [1, false, true]);
+    await fx.edit(model => { model.n = 3; });
+    assertEqual(await fx.step('undo'), true);
+    assertEqual(await fx.step('redo'), true);
+    const intent = fx.sm.getInteractiveIntent(fx.projectId, fx.instanceId);
+    assertDeepEqual(intent.base, base);
+    assertDeepEqual([intent.local.n, intent.kind], [3, 'redo']);
+    const exported = JSON.parse(await fx.sm.exportAllJSON());
+    assertEqual(exported.projects.at(-1).moduleStates[fx.instanceId].n, 3);
+    fx.disconnect(false);
+    await fx.sm.retrySaving();
+    assertEqual((await fx.stored()).value.n, 3);
+    assertEqual(fx.record.draftHistory, undefined);
+    assertEqual(await fx.step('undo'), true);
+    assertEqual((await fx.stored()).value.n, 1);
+  });
+
+  test('Undo also works in a new local module whose membership has yet to reach the Store', async () => {
+    const fx = await historyFixture();
+    const added = uid();
+    fx.disconnect(true);
+    fx.sm.set('phases.define', [...fx.sm.get('phases.define'), { instanceId: added, moduleId: 'fixture' }]);
+    const record = await fx.svc.ensureModel(added);
+    await fx.svc.write(added, model => { model.n = 5; });
+    assertEqual(fx.sm.getConfirmedInstance(added), null);
+    assertEqual(await fx.svc.applyHistoryStep(added, 'undo'), true);
+    assertEqual(record.model.n, 1);
+    assertEqual(record.draftHistory.canRedo, true);
+    fx.disconnect(false);
+    await fx.sm.retrySaving();
+    assertEqual(record.draftHistory, undefined);
+    assertEqual(record.history.canRedo, true);
+    assertEqual(await fx.svc.applyHistoryStep(added, 'redo'), true);
+    const current = await readCurrent(fx.second, fx.projectId);
+    assertEqual(current.instances.get(added).value.n, 5);
+  });
+
+  test('recovery sends the latest visible offline history state against its original base', async () => {
+    const fx = await historyFixture();
+    await fx.edit(model => { model.n = 2; });
+    await fx.sm.flushNow();
+    const base = await fx.stored();
+    fx.disconnect(true);
+    assertEqual(await fx.step('undo'), true);
+    await fx.edit(model => { model.n = 4; });
+    const remote = { ...base.value, n: 9 };
+    await commitRemote(fx.second, fx.projectId, fx.instanceId, remote);
+    const observed = [];
+    fx.sm.setProjectMerge({ onStoreChange: async () => {}, resolveInteractive: async intent => { observed.push(intent); } });
+    fx.disconnect(false);
+    await fx.sm.retrySaving();
+    assertEqual(observed.length, 1);
+    assertEqual(observed[0].kind, 'undo');
+    assertDeepEqual(observed[0].base, base);
+    assertEqual(observed[0].local.n, 4);
+    assertEqual(fx.record.model.n, 4);
+    assertEqual((await fx.stored()).value.n, 9);
+    const fresh = await fx.stored();
+    const accepted = { ...fresh.value, n: 4, note: 'resolved' };
+    const receipt = await commitRemote(fx.second, fx.projectId, fx.instanceId, accepted);
+    assertEqual(fx.svc.publishCommitted({ ...observed[0], intent: observed[0], record: fx.record, epoch: fx.record.epoch,
+      before: fresh.value, after: accepted, beforeRevision: fresh.revision,
+      revision: receipt.instanceRevisions.get(fx.instanceId), history: { kind: 'snapshot' } }), true);
+    assertEqual(fx.record.draftHistory, undefined);
+    assertEqual(fx.sm.getInteractiveIntent(fx.projectId, fx.instanceId), null);
+    assertEqual(await fx.step('undo'), true);
+    assertDeepEqual((await fx.stored()).value, fresh.value);
+  });
+
+  test('a lost Undo response consumes the same receipt once and keeps redo available', async () => {
+    const fx = await historyFixture();
+    await fx.edit(model => { model.n = 2; });
+    await fx.sm.flushNow();
+    const commit = fx.adapter.commitProject.bind(fx.adapter);
+    fx.adapter.commitProject = async (request, guard) => {
+      fx.adapter.commitProject = commit;
+      assertEqual((await commit(request, guard)).status, 'committed');
+      return { status: 'unconfirmed' };
+    };
+    assertEqual(await fx.step('undo'), true);
+    assertEqual(fx.record.history.canRedo, false);
+    assertEqual(fx.record.draftHistory.canRedo, true);
+    await fx.sm.retrySaving();
+    const redo = fx.record.history.previewStep('redo');
+    assertEqual(fx.record.draftHistory, undefined);
+    assertEqual(fx.record.history.canUndo, false);
+    await fx.sm.retrySaving();
+    assertEqual(fx.record.history.previewStep('redo').token, redo.token);
+    assertEqual(await fx.step('redo'), true);
+    assertEqual((await fx.stored()).value.n, 2);
+  });
 });

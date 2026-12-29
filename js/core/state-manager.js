@@ -356,6 +356,46 @@ export class StateManager {
     return this._revisioned?.projectId === projectId ? this._revisioned.interactiveIntent(instanceId) : null;
   }
 
+  /** @param {import('./storage/revisioned-session.js').InteractiveIntent} intent */
+  _historySession({ projectId, incarnation, instanceId }) {
+    const session = this._revisioned;
+    return session?.projectId === projectId && session.incarnation === incarnation && !session.lifecycleConflict
+      && instanceModuleIds(this._state.phases).has(instanceId)
+      ? session : null;
+  }
+
+  /** @param {import('./storage/revisioned-session.js').InteractiveIntent} intent
+   * @param {import('./storage/revisioned-session.js').HistoryWrite} history
+   */
+  stageHistoryStep(intent, history) {
+    if (!this.getConfirmedInstance(intent.instanceId)) return;
+    return this._historySession(intent)?.stageHistoryStep(intent.instanceId, intent.base, cloneState(intent.local), history);
+  }
+
+  /** @param {import('./storage/revisioned-session.js').InteractiveIntent} intent */
+  stageLocalHistory(intent) {
+    const session = this._historySession(intent);
+    if (!session || intent.kind === 'edit') return false;
+    session.stageLocalHistory(intent.instanceId, intent.base, cloneState(intent.local), intent.kind);
+    this._scheduleFlush();
+    return true;
+  }
+
+  /** @param {import('./storage/revisioned-session.js').InteractiveIntent} intent */
+  async resolveHistoryConflict(intent) {
+    const session = this._historySession(intent);
+    if (!session) return;
+    session.rememberHistoryIntent(intent);
+    await this._projectMerge?.resolveInteractive(intent);
+  }
+
+  /** Settle edits already in the queue before choosing the base for a History step. */
+  async flushHistoryInputs() {
+    const session = this._revisioned;
+    if (session?.hasDrafts || session?.writing) await session.flush(false);
+    return session?.failing === true;
+  }
+
   /** @param {string} projectId */
   getStructureIntent(projectId) {
     return this._revisioned?.projectId === projectId ? this._revisioned.structureIntent() : null;
@@ -371,12 +411,14 @@ export class StateManager {
     return true;
   }
 
-  /** @param {{ projectId: string, incarnation: string, instanceId: string, revision: string, value: object|null, preserveDraft?: boolean }} result */
-  publishRevisionedInstance({ projectId, incarnation, instanceId, revision, value, preserveDraft }) {
+  /** @param {{ projectId: string, incarnation: string, instanceId: string, revision: string, value: object|null,
+   *   preserveDraft?: boolean, intent?: import('./storage/revisioned-session.js').InteractiveIntent }} result
+   */
+  publishRevisionedInstance({ projectId, incarnation, instanceId, revision, value, preserveDraft, intent }) {
     const session = this._revisioned;
     if (session?.projectId !== projectId || session.incarnation !== incarnation || session.lifecycleConflict
         || !instanceModuleIds(session.confirmed.structure.value.phases).has(instanceId)) return false;
-    session.publishInstance(instanceId, { revision, value: cloneState(value) }, preserveDraft);
+    session.publishInstance(instanceId, { revision, value: cloneState(value) }, preserveDraft, intent);
     return true;
   }
 
@@ -1027,7 +1069,7 @@ export class StateManager {
 
   /** @private @param {CurrentProject} snapshot */
   _newSession(snapshot) {
-    return new RevisionedSession(snapshot, this._adapter, {
+    const active = new RevisionedSession(snapshot, this._adapter, {
       viewKeys: moduleId => {
         if (!this._moduleRegistry?.get(moduleId)) return [];
         const loaded = this._moduleRegistry.getLoaded(moduleId);
@@ -1036,9 +1078,13 @@ export class StateManager {
       loadViewKeys: async moduleId => { await this._moduleRegistry.loadModule(moduleId); },
       normalize: structure => this._normalizeStructure(structure),
       publish: (session, metaChanged, instanceIds) => this._projectPublication(session, metaChanged, instanceIds),
+      confirmed: (session, revisions) => {
+        if (session === this._revisioned) this._eventBus.emit('state:instances-confirmed', revisions);
+      },
       status: () => this._reportStorageStatus(),
-      merge: () => this._projectId === snapshot.projectId ? this._projectMerge : null,
+      merge: () => this._revisioned === active ? this._projectMerge : null,
     });
+    return active;
   }
 
   /** @private @param {RevisionedSession} session @param {boolean} metaChanged @param {string[]} instanceIds */

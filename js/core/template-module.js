@@ -8,6 +8,7 @@ import { stateWithRowIds } from './dataset-ids.js';
 import { detachedGroupStarted, startsFrom, takeDetachedSteps } from './detached-history.js';
 import { ModuleHistory } from './module-history.js';
 import { trackFieldSteps } from './history-fields.js';
+import { sameState } from './plain-state.js';
 import { schemaOf, checkParams, setModelName, setCommandObserver, replaceFields, runCommand, cloneJSON, setModelContext, activeContext, setHistoryMode, collectInverses, jsonWithoutTables, schemaHasTable, tableCellCount, reservedCommandParams, reservedParamText, asAutoWrite } from './model.js';
 import { schemaApiEntry, readSchemaModel } from './api/api-schema.js';
 import { attachGesture } from './interaction/attach.js';
@@ -37,7 +38,7 @@ import { closeColorPickersIn } from './color-picker.js';
  *   source: import('./source-reader.js').Source,
  *   instances?: import('./instances.js').ModuleInstances,
  *   openDialog: (ref: string, opts?: import('./command-directives.js').DialogOptions) => Promise<void>,
- *   history: { step: (dir: 'undo'|'redo') => boolean, can: (dir: 'undo'|'redo') => boolean,
+ *   history: { step: (dir: 'undo'|'redo') => boolean|Promise<boolean>, can: (dir: 'undo'|'redo') => boolean,
  *     amend: (fn: () => void) => void }|null }} ViewContext
  */
 /**
@@ -768,7 +769,7 @@ export function createModule(base) {
       this._ownProjectEpoch = context?.stateManager?.getProjectEpoch?.();
       this._modelRecord = context.modelRecord ?? null;
       if (history) {
-        this._history = this._modelRecord ? this._modelRecord.history : new ModuleHistory(historyOptions);
+        this._history = this._modelRecord ? this._modelRecord.draftHistory ?? this._modelRecord.history : new ModuleHistory(historyOptions);
         this._historyFlags = alpine().reactive({ canUndo: false, canRedo: false });
       }
 
@@ -1039,6 +1040,7 @@ export function createModule(base) {
             if (record) {
               record.refresh = (state) => module.applyRemoteState(state, { resetHistory: false });
               record.syncHistory = () => module._syncHistoryFlags();
+              record.captureHistoryInput = () => module._captureHistoryInput();
               module._syncHistoryFlags();
             } else module._resumeHistory(this.model);
             // Effects of bindEffect still watch the component before this one.
@@ -1111,6 +1113,7 @@ export function createModule(base) {
               module._historyGroup = false;
               record.refresh = undefined;
               record.syncHistory = undefined;
+              record.captureHistoryInput = undefined;
               observeDetached(freshState, { ...context, onInverses: undefined });
             }
           }
@@ -1313,13 +1316,21 @@ export function createModule(base) {
     /**
      * Ein Schritt im Verlauf zurück oder vor.
      * @param {'undo'|'redo'} dir
-     * @returns {boolean} ob ein Stand zurückgeschrieben wurde
+     * @returns {boolean|Promise<boolean>} ob ein Stand zurückgeschrieben wurde
      */
     historyStep(dir) {
       const h = this._history;
       const live = this.getActionData()?.model;
       if (!h || !live) return false;
       if (this._context?.stateManager?.isCompleted?.() === true) return false;
+      if (this._modelRecord?.stepHistory && !this._modelRecord.released) {
+        this._historyGroup = false;
+        const context = this._context;
+        return this._modelRecord.stepHistory(dir).catch(err => {
+          context.notify?.(commandErrorText({ i18n: context.i18n, moduleId: id }, err), 'error');
+          return false;
+        });
+      }
       this._recordHistory(live);
       // undo/redo schließen einen offenen Schritt, auch den von historyBegin.
       this._historyGroup = false;
@@ -1392,6 +1403,7 @@ export function createModule(base) {
     } : undefined,
 
     _syncHistoryFlags() {
+      if (this._modelRecord) this._history = this._modelRecord.draftHistory ?? this._modelRecord.history;
       const h = this._history;
       if (!h || !this._historyFlags) return;
       this._historyFlags.canUndo = h.canUndo;
@@ -1524,8 +1536,13 @@ export function createModule(base) {
         this._resetHistory(this.getActionData()?.model ?? this._tmpl?._state);
         this._adoptDetachedSteps();
       } else this._syncHistoryFlags();
+      const module = this;
       this._fieldSteps = trackFieldSteps(this._container, {
-        history: this._history,
+        history: {
+          get isOpen() { return module._history?.isOpen ?? false; },
+          begin: () => module._history?.begin(),
+          end: () => module._history?.end(),
+        },
         settle: () => {
           const live = this.getActionData()?.model;
           if (live) this._recordHistory(live);
@@ -1533,6 +1550,16 @@ export function createModule(base) {
         held: () => this._historyGroup,
         onClose: () => this._syncHistoryFlags(),
       });
+    },
+
+    _captureHistoryInput() {
+      this.flushViews();
+      this.cancelPersist();
+      const model = this.getActionData()?.model;
+      if (!model) return;
+      this._recordHistory(model);
+      const snapshot = model.toJSON();
+      if (!sameState(this._modelRecord.saved, snapshot)) this._persist(model, snapshot);
     },
 
     /** Flush widgets and save through the shared record before the workspace detaches this view. */
@@ -1546,12 +1573,12 @@ export function createModule(base) {
       this._persist(model);
     },
 
-    _persist(model) {
+    _persist(model, state = null) {
       if (this._persistenceDisarmed || this._applyingRemote || this._modelRecord?.released) return;
       const stateManager = this._context.stateManager;
       if (this._ownProject !== stateManager.getActiveProjectId?.()
           || this._ownProjectEpoch !== stateManager.getProjectEpoch?.()) return;
-      const state = model.toJSON();
+      state ??= model.toJSON();
       if (this._remoteJson !== null && JSON.stringify(state) === this._remoteJson) return;
       this._remoteJson = null;
       stateManager.setModuleState(this._context.instanceId, state);

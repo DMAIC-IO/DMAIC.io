@@ -7,6 +7,38 @@ import { ModuleHistory } from '../../js/core/module-history.js';
 const fresh = (opts) => { const h = new ModuleHistory(opts); h.reset('a'); return h; };
 
 suite('ModuleHistory', () => {
+  test('History preview ändert den bestätigten Verlauf erst beim Abschluss', () => {
+    const history = new ModuleHistory();
+    history.reset('{"n":1}');
+    history.record('{"n":2}');
+    const move = history.previewStep('undo');
+    assertEqual(move.json, '{"n":1}');
+    assertEqual(history.previewStep('undo').json, move.json);
+    assertEqual(history.canUndo, true);
+    assertEqual(history.canRedo, false);
+    assertEqual(history.finishStep(move.token), true);
+    assertEqual(history.canUndo, false);
+    assertEqual(history.canRedo, true);
+    assertEqual(history.finishStep(move.token), false);
+    assertEqual(history.finishStep(history.previewStep('redo').token), true);
+    assertTrue(history.isCurrent('{"n":2}'));
+  });
+
+  test('a preview expires when an open inverse step gains commands', () => {
+    const h = fresh();
+    h.begin();
+    h.recordInverse([{ type: 'first' }], []);
+    const old = h.previewStep('undo');
+    h.recordInverse([{ type: 'second' }], []);
+    assertEqual(h.finishStep(old.token), false);
+    const next = h.previewStep('undo');
+    assertDeepEqual(next.cmds, [{ type: 'second' }, { type: 'first' }]);
+    next.cmds[0].type = 'changed preview';
+    assertEqual(h.previewStep('undo').cmds[0].type, 'second');
+    assertEqual(h.finishStep(next.token, [{ type: 'redo' }]), true);
+    assertDeepEqual(h.previewStep('redo').cmds, [{ type: 'redo' }]);
+  });
+
   test('nach reset gibt es nichts zurückzunehmen', () => {
     const h = fresh();
     assertEqual(h.canUndo, false);
