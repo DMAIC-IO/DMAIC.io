@@ -19,6 +19,7 @@
 
 import { suite, test, assertEqual } from '../test-utils.js';
 import { generateDesign, dOptimalDesign } from '../../js/engines/doe-planner-engine.js';
+import { buildModelMatrix, matDeterminant, matMul, matTranspose } from '../../js/engines/regression-engine.js';
 
 // ─── Mixed quadratic D-optimal: categorical column stays discrete ──
 
@@ -117,5 +118,53 @@ suite('Pure-continuous D-optimal (quadratic) — still uses 5-level grid', () =>
         if (!allowed.has(v)) throw new Error(`unexpected level ${v}`);
       }
     }
+  });
+});
+
+// ─── Coordinate exchange keeps an accepted level ──────────────────
+
+/** det(X'X) of a coded design for a list of model terms. */
+function informationDeterminant(coded, terms) {
+  const { X } = buildModelMatrix(coded, { terms });
+  return matDeterminant(matMul(matTranspose(X), X));
+}
+
+suite('D-optimal coordinate exchange — result is the optimum it searched for', () => {
+  const quadratic2 = ['M0', 'M1', 'Q0', 'Q1', 'I0_1'];
+  const quadratic3 = ['M0', 'M1', 'M2', 'Q0', 'Q1', 'Q2', 'I0_1', 'I0_2', 'I1_2'];
+  const continuous = (k) => ({ levelCounts: Array(k).fill(2), categoricalFlags: Array(k).fill(false) });
+
+  test('9 runs for the quadratic model of 2 factors are as good as the 3×3 factorial', () => {
+    const coded = dOptimalDesign(2, 9, { ...continuous(2), terms: quadratic2, seed: 7 });
+    const determinant = informationDeterminant(coded, quadratic2);
+    if (determinant < 5184 - 1e-6) throw new Error(`det(X'X) = ${determinant}, the 3×3 factorial has 5184`);
+  });
+
+  test('no change of a single coordinate improves the design', () => {
+    const coded = dOptimalDesign(3, 12, { ...continuous(3), terms: quadratic3, seed: 7, maxIter: 200 });
+    const best = informationDeterminant(coded, quadratic3);
+    for (const row of coded) {
+      for (let j = 0; j < row.length; j++) {
+        const kept = row[j];
+        for (const level of [-1, -0.5, 0, 0.5, 1]) {
+          row[j] = level;
+          const changed = informationDeterminant(coded, quadratic3);
+          if (changed > best * (1 + 1e-9)) throw new Error(`${kept} → ${level} raises det(X'X) from ${best} to ${changed}`);
+        }
+        row[j] = kept;
+      }
+    }
+  });
+
+  test('`quadratic` without a term list searches with the squares of the model', () => {
+    const coded = dOptimalDesign(2, 9, { ...continuous(2), quadratic: true, seed: 7 });
+    assertEqual(Math.round(informationDeterminant(coded, quadratic2)), 5184);
+  });
+
+  test('`quadratic` leaves out the square of a categorical factor with two levels', () => {
+    // It is 1 in every run, like the intercept: with it no design has a determinant above 0.
+    const coded = dOptimalDesign(2, 6, { levelCounts: [2, 2], categoricalFlags: [false, true], quadratic: true, seed: 7 });
+    // Best possible: -1, 0 and 1 at both levels.
+    assertEqual(Math.round(informationDeterminant(coded, ['M0', 'M1', 'Q0', 'I0_1'])), 768);
   });
 });

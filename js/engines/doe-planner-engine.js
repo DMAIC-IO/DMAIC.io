@@ -25,6 +25,7 @@ import {
   matTranspose, matMul, matInverse, matDeterminant,
   matTrace, buildModelMatrix,
 } from './regression-engine.js';
+import { quadTermId, termsFromLegacyOptions } from './doe-terms.js';
 
 /** Design types that can have hard-to-change factors. */
 export const SPLIT_PLOT_TYPES = Object.freeze(['full', 'frac', 'ccd', 'bb']);
@@ -853,22 +854,23 @@ function coordinateExchange(k, nRuns, criterion, opts = {}) {
 
       for (let i = fixedPrefix; i < nRuns; i++) {
         for (let j = 0; j < k; j++) {
-          const original = design[i][j];
+          let current = design[i][j];
 
           for (const lv of levelsPerFactor[j]) {
-            if (lv === original) continue;
+            if (lv === current) continue;
             design[i][j] = lv;
             // Reject moves that would push this row into the forbidden region.
             if (forbidden && isForbiddenRow(design[i], forbidden)) {
-              design[i][j] = original;
+              design[i][j] = current;
               continue;
             }
             const newVal = criterion(design);
             if (newVal > val) {
               val = newVal;
+              current = lv;
               improved = true;
             } else {
-              design[i][j] = original;
+              design[i][j] = current;
             }
           }
         }
@@ -884,6 +886,25 @@ function coordinateExchange(k, nRuns, criterion, opts = {}) {
   }
 
   return bestDesign;
+}
+
+/**
+ * The model terms of an optimal design: the given list, or for the option
+ * `quadratic` the full second-order model without the excluded interactions.
+ * The square of a categorical factor with two levels is left out: it is 1 in
+ * every run, like the intercept.
+ * @param {number} k
+ * @param {{ terms?: string[], quadratic?: boolean, levelCounts?: number[], categoricalFlags?: boolean[], excludedInteractions?: Array<[number, number]> }} opts
+ * @returns {string[]|null} null for main effects and two-factor interactions
+ */
+function modelTerms(k, opts) {
+  if (Array.isArray(opts.terms)) return opts.terms;
+  if (!opts.quadratic) return null;
+  const constant = new Set();
+  for (let j = 0; j < k; j++) {
+    if (opts.categoricalFlags?.[j] && (opts.levelCounts?.[j] ?? 2) <= 2) constant.add(quadTermId(j));
+  }
+  return termsFromLegacyOptions(k, true, opts.excludedInteractions).filter((id) => !constant.has(id));
 }
 
 /**
@@ -907,10 +928,10 @@ function coordinateExchange(k, nRuns, criterion, opts = {}) {
  * @returns {number[][]}
  */
 function optimalDesign(k, nRuns, criterion, opts = {}) {
-  const terms = Array.isArray(opts.terms) ? opts.terms : null;
   const excluded = opts.excludedInteractions;
   const levelCounts = opts.levelCounts;
   const categoricalFlags = opts.categoricalFlags;
+  const terms = modelTerms(k, opts);
 
   // The optimiser needs an interior-point grid whenever the model contains
   // pure quadratic terms (otherwise A² is degenerate at the ±1 vertices).
@@ -1036,7 +1057,7 @@ export function augmentOptimalDesign(existingCoded, k, addRuns, criterionType, o
   const criterion = criterionType === 'aopt' ? aCriterion
                   : criterionType === 'gopt' ? gCriterion
                   : dCriterion;
-  const terms = Array.isArray(opts.terms) ? opts.terms : null;
+  const terms = modelTerms(k, opts);
   const excluded = opts.excludedInteractions;
   const ctx = terms ? { terms } : { excluded };
   const wrapped = (coded) => criterion(coded, ctx);
