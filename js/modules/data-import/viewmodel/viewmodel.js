@@ -197,7 +197,11 @@ export default createModule({
   view(ctx) {
     /** @type {{ accepted: Source|null, candidate: Source|null, parsed: Parsed|null, parseOptions: ParseOptions|null, summary: Summary|null,
      *   rejected: FileInfo|null, controller: AbortController|null }} */
-    const live = { accepted: ctx.session.get('importSource') ?? null, candidate: null, parsed: null, parseOptions: null, summary: null, rejected: null, controller: null };
+    const live = {
+      get accepted() { return ctx.session.get('importSource') ?? null; },
+      set accepted(source) { ctx.session.set('importSource', source); },
+      candidate: null, parsed: null, parseOptions: null, summary: null, rejected: null, controller: null,
+    };
     const stateOf = vm => vm._ui.agentTransient?.('data-import', () => ({ ...live, candidate: null, controller: null })) ?? live;
     return {
       /** @returns {typeof live} */
@@ -236,7 +240,6 @@ export default createModule({
           const resetTextColumns = this.model.textColumns.length > 0;
           setFields(this.model, { file: source.info, activeSheet: 0, ...(resetTextColumns ? { textColumns: [] } : {}) });
           state.accepted = source;
-          if (state === live) ctx.session.set('importSource', source);
           state.candidate = null;
         }
         state.parsed = parsed;
@@ -274,7 +277,6 @@ export default createModule({
       acceptPreparedSource(original, prepared, attempted) {
         if (live.accepted !== original || live.candidate) return;
         live.accepted = prepared.accepted;
-        ctx.session.set('importSource', live.accepted);
         live.parsed = prepared.parsed;
         live.parseOptions = prepared.parseOptions;
         live.summary = prepared.summary;

@@ -813,7 +813,8 @@ export function createModule(base) {
       // shared module-level name causes multi-instance cross-contamination.
       // instanceId is a UUID; strip non-identifier chars so the CSP x-data parser
       // reads it as a single identifier (alpineName prefix guarantees a letter start).
-      const uniqueName = `${alpineName}_${String(context.instanceId).replace(/[^a-zA-Z0-9]/g, '')}`;
+      const mountKind = context.detached ? 'detached' : 'workspace';
+      const uniqueName = `${alpineName}_${mountKind}_${String(context.instanceId).replace(/[^a-zA-Z0-9]/g, '')}`;
       this._alpineName = uniqueName;
 
       const saved = context.stateManager.getModuleState(context.instanceId);
