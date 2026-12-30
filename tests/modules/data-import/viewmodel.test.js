@@ -45,6 +45,7 @@ async function mount(model = null) {
   const states = { 'di-1': model };
   const phases = { data: [{ instanceId: 'di-1', moduleId: 'data-import', order: 0 }] };
   const notes = [];
+  let projectConflict = false;
   const handlers = [];
   const bus = {
     on: (n, fn) => handlers.push([n, fn]),
@@ -95,6 +96,7 @@ async function mount(model = null) {
     instances: { interact },
     instanceId: 'di-1',
     stateManager: {
+      hasProjectConflict: () => projectConflict,
       get(path) {
         if (path === 'phases') return phases;
         if (path.startsWith('phases.')) return phases[path.slice(7)];
@@ -121,6 +123,7 @@ async function mount(model = null) {
   const vm = () => Alpine.$data(container.querySelector('[x-data]'));
   return {
     vm, notes, states, phases,
+    setProjectConflict: (value) => { projectConflict = value; },
     /** Einen Ablauf starten und sein Ergebnis liefern. */
     run: (name, args) => vm()._asyncTaskHost.start(name, args),
     /** Die auto-Abläufe zu Ende kommen lassen. */
@@ -131,7 +134,68 @@ async function mount(model = null) {
 const CSV = 'A;B\n1;2\n3;4\n';
 const csvOptions = (vm, over) => ({ csv: { ...vm.model.options.csv, ...over }, xlsx: { ...vm.model.options.xlsx }, aqdef: { ...vm.model.options.aqdef } });
 
+function countedCsv(name, text) {
+  const file = new File([text], name);
+  let reads = 0;
+  const stream = file.stream.bind(file);
+  file.stream = () => { reads += 1; return stream(); };
+  return { file, reads: () => reads };
+}
+
 suite('data-import: Viewmodel im Browser', () => {
+  test('a refused model write preserves the accepted file, settings and preview', async () => {
+    const h = await mount();
+    const vm = h.vm();
+    setFields(vm.model, { options: csvOptions(vm, { delimiter: 'semicolon' }) });
+    vm.handleFile(new File([CSV], 'accepted.csv'));
+    assertTrue(await h.settle());
+    vm.takeAsText({ column: 0, on: true });
+    assertTrue(await h.settle());
+    const before = vm.read();
+    const priorPreview = vm.previewColumns;
+    const priorRows = vm.previewRows;
+    const priorRevision = vm.state.previewRev;
+
+    h.setProjectConflict(true);
+    vm.handleFile(new File(['X;Y\n8;9\n'], 'candidate.csv'));
+    assertTrue(await h.settle());
+
+    const after = vm.read();
+    assertDeepEqual(after.file, before.file);
+    assertDeepEqual(after.options, before.options);
+    assertDeepEqual(after.textColumns, before.textColumns);
+    assertDeepEqual(vm.previewColumns, priorPreview);
+    assertDeepEqual(vm.previewRows, priorRows);
+    assertEqual(vm.state.previewRev, priorRevision);
+    assertTrue(Boolean(after.asyncTasks.parse.error), 'the write refusal must remain visible');
+  });
+
+  test('manual delimiter reads a new file once, including after clearing text overrides', async () => {
+    const h = await mount();
+    const vm = h.vm();
+    setFields(vm.model, { options: csvOptions(vm, { delimiter: 'comma' }) });
+    const first = countedCsv('first.csv', 'A,B\n1,2\n3,4\n');
+
+    vm.handleFile(first.file);
+    assertTrue(await h.settle());
+    assertEqual(first.reads(), 1);
+    assertEqual(vm.state.previewRev, 1);
+
+    vm.takeAsText({ column: 0, on: true });
+    assertTrue(await h.settle());
+    assertEqual(first.reads(), 2);
+    assertEqual(vm.read().asyncTasks.parse.value.sheets[0].columns[0].type, 'text');
+    const previousRevision = vm.state.previewRev;
+    const second = countedCsv('second.csv', 'X,Y\n8,9\n');
+    vm.handleFile(second.file);
+    assertTrue(await h.settle());
+    assertEqual(second.reads(), 1);
+    assertEqual(vm.state.previewRev, previousRevision + 1);
+    assertDeepEqual(vm.read().textColumns, []);
+    assertDeepEqual(vm.read().asyncTasks.parse.value.sheets[0].columns,
+      [{ name: 'X', type: 'numeric' }, { name: 'Y', type: 'numeric' }]);
+  });
+
   test('importText liest CSV ein; read() nennt die Spalten mit Typ', async () => {
     const h = await mount();
     const out = await h.run('importText', { text: CSV, format: 'csv' });

@@ -17,6 +17,8 @@ import { createModule } from '../../../core/template-module.js';
 import { asyncTask } from '../../../core/async-task.js';
 import { command, number, boolean, text, oneOf, setFields } from '../../../core/model.js';
 import { requireIndex } from '../../../core/validate.js';
+import { sameState } from '../../../core/plain-state.js';
+import { isReadOnlyError } from '../../../core/write-guard.js';
 import { ACCEPT, formatForFilename, parseImportFile } from '../../../core/parser/index.js';
 import { ImportError, importErrorText } from '../../../core/import-file.js';
 import { assertImportQuota, createImportBudget, importStorageBytes, measureImportData } from '../../../core/import-limits.js';
@@ -36,6 +38,8 @@ const SETTLE_MS = 20000;
 /** @typedef {NonNullable<import('../domain/model.types.js').StateFields['file']>} FileInfo */
 /** @typedef {{ file: File, info: FileInfo, limits?: import('../../../core/import-limits.js').ImportLimits }} Source */
 /** @typedef {import('../../../core/parser/index.js').ParseResult} Parsed */
+/** @typedef {Parameters<typeof parseImportFile>[2]} ParseOptions */
+/** @typedef {ReturnType<typeof summarize>} Summary */
 
 /**
  * Die Werte eines Auswahlfelds aus dem Schema (`options.csv.delimiter` …).
@@ -78,7 +82,7 @@ export default createModule({
       async run(_args, { signal: taskSignal, progress }) {
         // Die Optionen der akzeptierten Quelle bleiben nach einem Fehler wirksam.
         void this.state.sourceRev;
-        const { candidate, accepted, parsed: previous } = this.importSources();
+        const { candidate, accepted, parseOptions, summary } = this.importSources();
         const source = candidate ?? accepted;
         const formatId = source?.info.formatId;
         const acceptedFormat = accepted?.info.formatId;
@@ -88,9 +92,6 @@ export default createModule({
         const selectedTextColumns = this.model.textColumns.map((c) => ({ ...c }));
         const textColumns = candidate ? [] : selectedTextColumns;
         if (!source) return null;
-        const controller = new AbortController();
-        this.trackParse(controller);
-        const signal = AbortSignal.any([taskSignal, controller.signal]);
         const isText = source.info.source === 'text';
         const opts = {
           filename: source.file.name,
@@ -98,6 +99,15 @@ export default createModule({
           textColumns,
           ...(formatId === 'csv' && isText ? { encoding: 'utf-8' } : {}),
         };
+        // Clearing the previous source's text overrides can wake the effect.
+        // The accepted file has already been parsed with these empty overrides.
+        if (!candidate && sameState(parseOptions, opts)) {
+          this.setImportCancelled(false);
+          return summary;
+        }
+        const controller = new AbortController();
+        this.trackParse(controller);
+        const signal = AbortSignal.any([taskSignal, controller.signal]);
         try {
           await pause(RERUN_DELAY, signal);
           this.setImportCancelled(false);
@@ -110,16 +120,16 @@ export default createModule({
             },
           });
           signal.throwIfAborted();
-          this.acceptParse(source, parsed, Boolean(candidate));
-          return summarize(parsed);
+          return this.acceptParse(source, parsed, opts, Boolean(candidate));
         } catch (err) {
           taskSignal.throwIfAborted();
           if (controller.signal.aborted) {
             this.rejectParse(candidate, true);
-            return previous ? summarize(previous) : null;
+            return summary;
           }
           this.rejectParse(candidate, false);
           if (!formatId) throw err;
+          if (isReadOnlyError(err)) throw userError(err.message, { cause: err });
           throw parseFailure(err, this.t, this._ui.i18n.t.bind(this._ui.i18n));
         } finally {
           this.untrackParse(controller);
@@ -142,6 +152,7 @@ export default createModule({
         // Erst das Parsen abwarten: eine eben geänderte Option darf kein altes Ergebnis senden.
         if (!(await this._asyncTaskHost.settle(SETTLE_MS))) throw userError(this.t('parseTimeout'));
         signal.throwIfAborted();
+        const { accepted } = this.importSources();
         const sheet = this.shownSheet;
         if (!sheet) return null;
         if (sheet.columns.length === 0) {
@@ -157,6 +168,10 @@ export default createModule({
           throw err;
         }
         signal.throwIfAborted();
+        const current = this.importSources();
+        if (current.candidate || current.accepted !== accepted || this._asyncTasks.parse.running || this.shownSheet !== sheet) {
+          throw userError(this.t('handoverChanged'));
+        }
         let write = worksheetWrite()
           .newWorksheet({ name: sheet.name || services.i18n.t('worksheet.defaultSheetName') });
         sheet.columns.forEach((c, i) => {
@@ -179,9 +194,9 @@ export default createModule({
   },
   /** @type {import('./state.types.js').DataImportViewFn} */
   view() {
-    /** @type {{ accepted: Source|null, candidate: Source|null, parsed: Parsed|null,
+    /** @type {{ accepted: Source|null, candidate: Source|null, parsed: Parsed|null, parseOptions: ParseOptions|null, summary: Summary|null,
      *   rejected: FileInfo|null, controller: AbortController|null }} */
-    const live = { accepted: null, candidate: null, parsed: null, rejected: null, controller: null };
+    const live = { accepted: null, candidate: null, parsed: null, parseOptions: null, summary: null, rejected: null, controller: null };
     const stateOf = vm => vm._ui.agentTransient?.('data-import', () => ({ ...live, candidate: null, controller: null })) ?? live;
     return {
       /** @returns {typeof live} */
@@ -208,17 +223,26 @@ export default createModule({
       setImportCommitting(committing) {
         if (!this._ui.agentTransient) this.state.importCommitting = committing;
       },
-      /** Publish the preview and candidate metadata together. @param {Source} source @param {Parsed} parsed @param {boolean} newSource @returns {void} */
-      acceptParse(source, parsed, newSource) {
+      /**
+       * Publish the preview only after the model has accepted the candidate metadata.
+       * @param {Source} source @param {Parsed} parsed @param {ParseOptions} options @param {boolean} newSource
+       * @returns {Summary}
+       */
+      acceptParse(source, parsed, options, newSource) {
         const state = stateOf(this);
-        state.parsed = parsed;
-        state.rejected = null;
+        const summary = summarize(parsed);
         if (newSource) {
+          const resetTextColumns = this.model.textColumns.length > 0;
+          setFields(this.model, { file: source.info, activeSheet: 0, ...(resetTextColumns ? { textColumns: [] } : {}) });
           state.accepted = source;
           state.candidate = null;
-          setFields(this.model, { file: source.info, activeSheet: 0, textColumns: [] });
         }
+        state.parsed = parsed;
+        state.parseOptions = options;
+        state.summary = summary;
+        state.rejected = null;
         if (state === live) this.state.previewRev += 1;
+        return summary;
       },
       /** @param {Source|null} candidate @param {boolean} cancelled @returns {void} */
       rejectParse(candidate, cancelled) {
@@ -249,6 +273,8 @@ export default createModule({
         if (live.accepted !== original || live.candidate) return;
         live.accepted = prepared.accepted;
         live.parsed = prepared.parsed;
+        live.parseOptions = prepared.parseOptions;
+        live.summary = prepared.summary;
         live.rejected = null;
         this.state.previewRev += 1;
         if (prepared.accepted === attempted) this.state.sourceRev += 1;
@@ -294,10 +320,13 @@ export default createModule({
       get importStatusText() {
         if (this.importStage === 'preparing') return this.t('parsing');
         if (this.importStage === 'committing') return this.t('importCommitting');
+        if (this._asyncTasks.sendToWorksheet.running) return this.t('checkingQuota');
         if (this.state.importCancelled) return this.t('importCancelled');
         return this.importError ?? '';
       },
-      get importError() { return this.importStage === 'idle' ? this._asyncTasks.parse.error : null; },
+      get importError() {
+        return this.importStage === 'idle' && !this._asyncTasks.sendToWorksheet.running ? this._asyncTasks.parse.error : null;
+      },
       /** Erst nach erfolgreichem Parsing die Dateikarte ersetzen. */
       get displayedFile() {
         const error = this._asyncTasks.parse.error;

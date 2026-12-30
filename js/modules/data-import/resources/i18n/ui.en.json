@@ -40,6 +40,8 @@
   "cancelImport": "Cancel import",
   "importCommitting": "Sending data to the worksheet…",
   "importCancelled": "Import cancelled.",
+  "checkingQuota": "Checking browser storage…",
+  "handoverChanged": "The preview changed. Check the current preview and send it again.",
   "parsing": "Reading file…",
   "parseError": "Could not read file",
   "parseErrorDetail": "An error occurred while reading the file.",

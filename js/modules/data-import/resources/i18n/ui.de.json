@@ -40,6 +40,8 @@
   "cancelImport": "Import abbrechen",
   "importCommitting": "Daten werden an das Arbeitsblatt gesendet…",
   "importCancelled": "Import abgebrochen.",
+  "checkingQuota": "Verfügbarer Browserspeicher wird geprüft…",
+  "handoverChanged": "Die Vorschau hat sich geändert. Prüfen Sie die aktuelle Vorschau und senden Sie sie erneut.",
   "parsing": "Datei wird gelesen…",
   "parseError": "Datei konnte nicht gelesen werden",
   "parseErrorDetail": "Beim Einlesen ist ein Fehler aufgetreten.",
