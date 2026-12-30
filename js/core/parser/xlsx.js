@@ -60,7 +60,8 @@ function sheetPartName(bytes) {
 // SheetJS 0.20.3 matches these tags lexically and expands column formatting
 // spans even when cell styles are disabled. Check that work before XLSX.read.
 const XLML_COLUMN_TAG = /<!--[\s\S]*?-->|<(\/?)(?:[^\s?><!/:"]*:)?(table|column)(?:\s+[^<>=?"'\s]+="[^"]*?")*\s*\/?>/gi;
-const XLML_COLUMN_ATTRIBUTE = /\b(?:\w+:)?(Index|Span)=(?:"([^"]*)"|'([^']*)')/g;
+// Tokenize every attribute so quoted values are consumed before filtering names.
+const XLML_COLUMN_ATTRIBUTE = /\b((?:\w+:)?\w+)=(?:"([^"]*)"|'([^']*)')/g;
 
 /** @param {string} text @param {ImportBudget|undefined} budget */
 function checkSpreadsheetMlColumnStyles(text, budget) {
@@ -73,8 +74,12 @@ function checkSpreadsheetMlColumnStyles(text, budget) {
       width = 0;
     } else if (inTable && !closing) {
       const attributes = { Index: 1, Span: 0 };
-      for (const [, key, doubleQuoted, singleQuoted] of tag.matchAll(XLML_COLUMN_ATTRIBUTE)) {
-        attributes[key] = Number(doubleQuoted ?? singleQuoted);
+      for (const [, qualifiedName, doubleQuoted, singleQuoted] of tag.matchAll(XLML_COLUMN_ATTRIBUTE)) {
+        // SheetJS strips prefixes from ordinary attributes and keeps namespace declarations distinct.
+        const name = qualifiedName.slice(qualifiedName.indexOf(':') + 1);
+        if (!qualifiedName.startsWith('xmlns:') && (name === 'Index' || name === 'Span')) {
+          attributes[name] = Number(doubleQuoted ?? singleQuoted);
+        }
       }
       const { Index: index, Span: span } = attributes;
       if (!Number.isSafeInteger(index) || index < 1 || !Number.isSafeInteger(span) || span < 0) {

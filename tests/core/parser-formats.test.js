@@ -524,6 +524,17 @@ if (typeof window !== 'undefined') suite('Parser — bundled import worker', () 
     assertDeepEqual(result.sheets[0].columns.map(c => c.values), [['A'], [1]]);
   });
 
+  test('SpreadsheetML column notes do not change the formatting span', async () => {
+    const workbook = await xlsxBuf([['Name', 'Value'], ['A', 1]], 'xlml');
+    const xml = new TextDecoder().decode(workbook);
+    const column = `<Column ss:Index="3" ss:Span="2" ss:Width="65"
+      xmlns:review="urn:example:review" review:Note="Template uses ss:Span='3' for grouped headers"/>`;
+    const annotated = buf(xml.replace(/(<Table[^>]*>)/, `$1${column}`));
+    await expectLimit(() => load(annotated, 'xlsx', 'annotated.xls', { columns: 4 }), 'columns', 5);
+    const result = await load(annotated, 'xlsx', 'annotated.xls', { columns: 5 });
+    assertDeepEqual(result.sheets[0].columns.map(c => c.values), [['A'], [1]]);
+  });
+
   test('recognizes raw BIFF as well as compound binary XLS', async () => {
     const bytes = await xlsxBuf([['Name', 'Value'], ['A', 1]], 'biff2');
     const result = await load(bytes, 'xlsx', 'raw.xls', { rows: 2, columns: 2, cells: 4 });
