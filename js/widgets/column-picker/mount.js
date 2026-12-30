@@ -35,7 +35,13 @@ export function mount(root, { value, props, services, effect }) {
     ...(item.maxCount !== undefined ? { maxCount: item.maxCount } : {}),
     onChange: (v) => { if (!value.set(v ?? empty)) picker.syncValue(value.get() ?? empty); },
   });
-  effect(() => picker.setFilter(filterFor(props)));
+  let mounted = true;
+  effect(() => {
+    const filter = filterFor(props);
+    // Rendering also reads worksheet data. Keep those reads out of the
+    // filter effect so they cannot schedule it before its own props update.
+    queueMicrotask(() => { if (mounted) picker.setFilter(filter); });
+  });
   effect(() => picker.syncValue(value.get() ?? empty));
-  return { destroy: () => picker.destroy() };
+  return { destroy() { mounted = false; picker.destroy(); } };
 }
