@@ -45,10 +45,11 @@ const ODS_CONTENT = 'content.xml';
 // SheetJS 0.20.3 reads local ZIP names bytewise, folds case on lookup and
 // treats "Root Entry/" as its internal container prefix. Require a unique
 // relative name so its ODS and OOXML lookups see exactly the validated parts.
+/** @param {Uint8Array} bytes */
 function sheetPartName(bytes) {
   const name = String.fromCharCode(...bytes).toLowerCase();
   if (!name || name.startsWith('/') || name.startsWith('root entry/')
-      || name.includes('\\') || name.includes('//') || /[\x00-\x1f]/.test(name)
+      || name.includes('\\') || name.includes('//') || bytes.some(byte => byte < 0x20)
       || name.split('/').some(path => path === '.' || path === '..')) {
     throw new Error('Ambiguous spreadsheet package path');
   }

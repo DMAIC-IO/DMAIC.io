@@ -146,7 +146,8 @@ export function adoptProjectModels(doc, { phaseFor } = {}) {
  */
 export function countLegacyModelRecords(models) {
   let count = 0;
-  for (const record of modelRecords(models)) count++;
+  const records = modelRecords(models);
+  while (!records.next().done) count++;
   return count;
 }
 

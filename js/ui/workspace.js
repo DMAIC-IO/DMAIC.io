@@ -1161,7 +1161,7 @@ export class Workspace {
   _buildContext(instanceId, container, moduleId) {
     const i18n = this._i18n;
     const svc = this._instanceService;
-    const revisioned = this._stateManager.supportsRevisionedWrites;
+    const revisioned = this._stateManager?.supportsRevisionedWrites;
     const isCurrent = this._captureMountScope();
     // Lesen direkt; Schreiben nur als Stapel über die API, mit
     // gebundenem Aufrufer. Das Verdrahten kann später erfolgen als der Mount.
