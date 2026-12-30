@@ -337,6 +337,60 @@ suite('StateManager — revisioned persistence', () => {
     assertEqual(warned, true);
   });
 
+  test('a project import can replace the same local draft generations confirmed during preparation', async () => {
+    const { sm, second, projectId, instanceId } = await revisionedFixture();
+    const added = uid();
+    sm.set('phases.measure', [{ instanceId: added, moduleId: 'fixture' }]);
+    sm.setModuleState(added, { n: 3 });
+    sm.setModuleState(instanceId, { n: 2 });
+    const expectedProject = sm.captureProjectImport();
+    const incoming = JSON.stringify({ appVersion: VERSION, projectMeta: { name: 'Incoming project' },
+      phases: sm.get('phases'), moduleStates: { [instanceId]: { n: 99 }, [added]: { n: 42 } } });
+    await sm.flushNow();
+    const current = await readCurrent(second, projectId);
+    assertEqual(current.instances.get(instanceId).value.n, 2);
+    assertEqual(current.instances.get(added).value.n, 3);
+
+    const prepared = await prepareProjectImport({ size: incoming.length, text: async () => incoming },
+      { budget: createImportBudget({}), dependencies: { migrate: migrateToLatest } });
+    await sm.importPrepared(prepared, { expectedProject });
+    const installed = await readCurrent(second, projectId);
+    assertEqual(installed.structure.value.projectMeta.name, 'Incoming project');
+    assertEqual(installed.instances.get(instanceId).value.n, 99);
+    assertEqual(installed.instances.get(added).value.n, 42);
+  });
+
+  test('a captured local receipt does not authorize replacing a later local edit', async () => {
+    const { sm, second, projectId, instanceId } = await revisionedFixture();
+    sm.setModuleState(instanceId, { n: 2 });
+    const expectedProject = sm.captureProjectImport();
+    await sm.flushNow();
+    sm.setModuleState(instanceId, { n: 3 });
+    await sm.flushNow();
+    const incoming = JSON.stringify({ appVersion: VERSION, phases: sm.get('phases'), moduleStates: { [instanceId]: { n: 99 } } });
+    const prepared = await prepareProjectImport({ size: incoming.length, text: async () => incoming },
+      { budget: createImportBudget({}), dependencies: { migrate: migrateToLatest } });
+
+    await assertRejects(() => sm.importPrepared(prepared, { expectedProject }), /otherTab/);
+    assertEqual((await readCurrent(second, projectId)).instances.get(instanceId).value.n, 3);
+  });
+
+  test('a captured local receipt does not authorize replacing a later foreign edit', async () => {
+    const { sm, second, projectId, instanceId, neighborId, closePeer } = await revisionedFixture({ independent: true });
+    try {
+      sm.setModuleState(instanceId, { n: 2 });
+      const expectedProject = sm.captureProjectImport();
+      await sm.flushNow();
+      assertEqual((await commitRemote(second, projectId, neighborId, { n: 25 })).status, 'committed');
+      const incoming = JSON.stringify({ appVersion: VERSION, phases: sm.get('phases'), moduleStates: { [instanceId]: { n: 99 } } });
+      const prepared = await prepareProjectImport({ size: incoming.length, text: async () => incoming },
+        { budget: createImportBudget({}), dependencies: { migrate: migrateToLatest } });
+
+      await assertRejects(() => sm.importPrepared(prepared, { expectedProject }), /otherTab/);
+      assertEqual((await readCurrent(second, projectId)).instances.get(neighborId).value.n, 25);
+    } finally { closePeer(); }
+  });
+
   test('a prepared import cannot overwrite a confirmed write from another DB connection', async () => {
     const { sm, second, adapter, projectId, instanceId, closePeer } = await revisionedFixture({ independent: true });
     try {

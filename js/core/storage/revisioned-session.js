@@ -33,6 +33,8 @@ import { committedInstanceValue } from './storage-adapter.js';
 /** @typedef {Draft<ProjectStructure, StructureBase>} StructureDraft */
 /** @typedef {{ request: CommitRequest, structure: StructureDraft|null, instances: Map<string, InstanceDraft>, confirmed: CurrentProject }} Batch */
 /** @typedef {'changed'|'deleted'} StorageConflict */
+/** @typedef {import('./storage-adapter.js').ExpectedProject} ExpectedProject */
+/** @typedef {{ order: number, batch: Batch, outcome: Extract<CommitOutcome, {status: 'committed'}> }} DraftReceipt */
 
 const NO_INSTANCE = { revision: null, value: null };
 
@@ -101,6 +103,9 @@ export class RevisionedSession {
     this.confirmed = snapshot;
     /** @type {Map<string, InstanceDraft>} */
     this.drafts = new Map();
+    /** @type {WeakMap<InstanceDraft|StructureDraft, DraftReceipt>} */
+    this._draftReceipts = new WeakMap();
+    this._draftReceiptOrder = 0;
     /** @type {WeakMap<InteractiveIntent, InstanceDraft>} */
     this.intentDrafts = new WeakMap();
     /** @type {WeakMap<StructureIntent, {draft: StructureDraft, attached: Map<string, InstanceDraft>}>} */
@@ -138,6 +143,53 @@ export class RevisionedSession {
   get conflict() {
     if (this.lifecycleConflict) return this.lifecycleConflict;
     return this.structureDraft?.contested || [...this.drafts.values()].some(d => d.contested) ? 'changed' : null;
+  }
+
+  /**
+   * Advance a captured import's Store expectation only by receipts for the
+   * exact draft generations it captured. Unrelated Store revisions must keep
+   * their original CAS preconditions, even if this session already saw them.
+   * @param {ExpectedProject|undefined} expected
+   * @param {StructureDraft|null|undefined} structureDraft
+   * @param {Map<string, InstanceDraft>|undefined} drafts
+   * @returns {ExpectedProject|null}
+   */
+  importExpectation(expected, structureDraft, drafts) {
+    if (!expected || expected.incarnation !== this.incarnation || !drafts) return null;
+    if (this.structureDraft && this.structureDraft !== structureDraft) return null;
+    for (const [id, draft] of this.drafts) if (drafts.get(id) !== draft) return null;
+
+    const settled = [];
+    if (structureDraft && !this.structureDraft) settled.push(structureDraft);
+    for (const [id, draft] of drafts) if (!this.drafts.has(id)) settled.push(draft);
+    if (!settled.length) return expected;
+
+    /** @type {Set<DraftReceipt>} */
+    const receipts = new Set();
+    for (const draft of settled) {
+      const proof = this._draftReceipts.get(draft);
+      if (!proof) return null;
+      receipts.add(proof);
+    }
+
+    let { structureRevision } = expected;
+    const instanceRevisions = new Map(expected.instanceRevisions);
+    for (const { batch, outcome } of [...receipts].sort((a, b) => a.order - b.order)) {
+      const { request } = batch;
+      if (batch.structure && batch.structure !== structureDraft) return null;
+      for (const [id, generation] of batch.instances) if (generation !== drafts.get(id)) return null;
+      for (const change of request.instances) {
+        if ((instanceRevisions.get(change.instanceId) ?? null) !== change.expectedRevision) return null;
+      }
+      if (request.structure) {
+        if (request.structure.expectedRevision !== structureRevision) return null;
+        const members = instanceModuleIds(request.structure.value.phases);
+        for (const id of instanceRevisions.keys()) if (!members.has(id)) instanceRevisions.delete(id);
+        structureRevision = outcome.structureRevision;
+      } else if (outcome.structureRevision !== structureRevision) return null;
+      for (const [id, revision] of outcome.instanceRevisions) instanceRevisions.set(id, revision);
+    }
+    return { ...expected, structureRevision, instanceRevisions };
   }
 
   /** @param {ProjectStructure} value */
@@ -712,6 +764,10 @@ export class RevisionedSession {
       if (latest) this.accept(latest);
       return;
     }
+    const draftReceipt = { order: ++this._draftReceiptOrder, batch, outcome };
+    if (batch.structure) this._draftReceipts.set(batch.structure, draftReceipt);
+    for (const draft of batch.instances.values()) this._draftReceipts.set(draft, draftReceipt);
+
     const { request, confirmed } = batch;
     const prior = this.confirmed;
     const committed = new Map();

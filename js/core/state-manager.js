@@ -1909,7 +1909,6 @@ export class StateManager {
    * @param {ProjectImportOptions} options
    */
   async _storeImport(items, settings, requiredBytes, { expectedProject, signal, estimate, onCommitting }) {
-    const expectedProjects = expectedProject?.revisions ?? (this.supportsRevisionedWrites ? new Map() : undefined);
     const importedSettings = this.supportsRevisionedWrites ? settings : undefined;
     const extra = /** @type {Array<[string, string]>} */ (settings && !importedSettings
       ? [[`${this._browserPrefix}settings`, JSON.stringify(settings)]] : []);
@@ -1920,8 +1919,10 @@ export class StateManager {
     const quotaEstimate = estimate ?? globalThis.navigator?.storage?.estimate?.bind(globalThis.navigator.storage);
     await assertImportQuota(Math.max(requiredBytes, storeBytes), quotaEstimate);
     if (signal?.aborted) throw new ImportError('cancelled');
-    const beforeReplace = expectedProject && (() => this._assertProjectImportTarget(expectedProject));
-    beforeReplace?.();
+    const expected = expectedProject && this._assertProjectImportTarget(expectedProject);
+    const expectedProjects = expected ? new Map([[expectedProject.id, expected]])
+      : this.supportsRevisionedWrites ? new Map() : undefined;
+    const beforeReplace = expectedProject && (() => { this._assertProjectImportTarget(expectedProject); });
     onCommitting?.();
     try {
       await this._adapter.replaceProjects(items.map((item) => ({ ...item, renewLocalBinding: true })),
@@ -2078,15 +2079,17 @@ export class StateManager {
   }
 
   /** @private @param {ProjectImportTarget} expected */
-  _assertProjectImportTarget({ id, epoch, structureDraft, drafts }) {
+  _assertProjectImportTarget({ id, epoch, structureDraft, drafts, revisions }) {
     if (this._projectId !== id) throw new ImportError('projectChanged');
     if (!this.getProjects().some((p) => p.id === id)) throw new ImportError('projectDeleted');
     if (this.isCompleted()) throw new ImportError('projectCompleted');
     if (this.getStorageStatus().conflict || this._projectEpoch !== epoch) throw new ImportError('otherTab');
     this.flushPendingWork();
     const session = this._revisioned;
-    if (session?.structureDraft !== structureDraft || session && (session.drafts.size !== drafts?.size
-        || [...session.drafts].some(([key, draft]) => drafts?.get(key) !== draft))) throw new ImportError('otherTab');
+    if (!session && !revisions) return null;
+    const expected = session?.importExpectation(revisions?.get(id), structureDraft, drafts);
+    if (!expected) throw new ImportError('otherTab');
+    return expected;
   }
 
   /**
