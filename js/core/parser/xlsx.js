@@ -42,6 +42,7 @@ function normalize(v) {
 
 const CFB_SIGNATURE = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
 const ODS_CONTENT = 'content.xml';
+const SPREADSHEET_ML = 'urn:schemas-microsoft-com:office:spreadsheet';
 // SheetJS 0.20.3 reads local ZIP names bytewise, folds case on lookup and
 // treats "Root Entry/" as its internal container prefix. Require a unique
 // relative name so its ODS and OOXML lookups see exactly the validated parts.
@@ -56,8 +57,56 @@ function sheetPartName(bytes) {
   return name;
 }
 
+// SheetJS 0.20.3 matches these tags lexically and expands column formatting
+// spans even when cell styles are disabled. Check that work before XLSX.read.
+const XLML_COLUMN_TAG = /<!--[\s\S]*?-->|<(\/?)(?:[^\s?><!/:"]*:)?(table|column)(?:\s+[^<>=?"'\s]+="[^"]*?")*\s*\/?>/gi;
+const XLML_COLUMN_ATTRIBUTE = /\b(?:\w+:)?(Index|Span)=(?:"([^"]*)"|'([^']*)')/g;
+
+/** @param {string} text @param {ImportBudget|undefined} budget */
+function checkSpreadsheetMlColumnStyles(text, budget) {
+  let inTable = false;
+  let width = 0;
+  for (const [tag, closing, name] of text.matchAll(XLML_COLUMN_TAG)) {
+    if (!name) continue; // comment
+    if (name.toLowerCase() === 'table') {
+      inTable = !closing && !tag.endsWith('/>');
+      width = 0;
+    } else if (inTable && !closing) {
+      const attributes = { Index: 1, Span: 0 };
+      for (const [, key, doubleQuoted, singleQuoted] of tag.matchAll(XLML_COLUMN_ATTRIBUTE)) {
+        attributes[key] = Number(doubleQuoted ?? singleQuoted);
+      }
+      const { Index: index, Span: span } = attributes;
+      if (!Number.isSafeInteger(index) || index < 1 || !Number.isSafeInteger(span) || span < 0) {
+        throw new Error('Invalid SpreadsheetML column index or span');
+      }
+      width = Math.max(width, (index - 1 || width) + 1) + span;
+      budget?.check('columns', width);
+      if (!Number.isSafeInteger(width)) throw new Error('Invalid SpreadsheetML column width');
+    }
+  }
+}
+
+/** Check XML bytes and the native SpreadsheetML workbook structure. */
+function spreadsheetMlSource(buffer, header, parseXml) {
+  const [first, second, third] = header;
+  const utf16 = first === 0xff && second === 0xfe;
+  const utf8Bom = first === 0xef && second === 0xbb && third === 0xbf;
+  if (!utf16 && !utf8Bom && ![0x3c, 0x20, 0x0a, 0x0d].includes(first)) return;
+
+  const text = new TextDecoder(utf16 ? 'utf-16le' : 'utf-8', { fatal: true }).decode(buffer).trimStart();
+  if (!text.startsWith('<')) return;
+  const doc = parseXml ? parseXml(text) : globalThis.DOMParser && new DOMParser().parseFromString(text, 'application/xml');
+  const root = doc?.documentElement;
+  if (doc?.doctype || root?.localName !== 'Workbook' || root.namespaceURI !== SPREADSHEET_ML) return;
+  for (let child = root.firstChild; child; child = child.nextSibling) {
+    if (child.localName === 'Worksheet' && child.namespaceURI === SPREADSHEET_ML) return text;
+  }
+}
+
 /**
- * Confirm a spreadsheet container before passing the bytes to SheetJS.
+ * Confirm a spreadsheet container before handing it to SheetJS. For
+ * SpreadsheetML, pass the validated Unicode text to the workbook reader.
  * @param {ArrayBuffer} buffer
  * @param {string|undefined} filename
  * @param {SpreadsheetContext} context
@@ -92,6 +141,13 @@ async function verifySpreadsheet(buffer, filename, { budget, signal, parseXml })
   const cfb = CFB_SIGNATURE.every((byte, i) => byte === header[i]);
   const biff = header.length >= 4 && header[0] === 9 && [0, 2, 4, 8].includes(header[1]);
   if ((!extension || extension === 'xls') && (cfb || biff)) return;
+  if (extension === 'xls') {
+    const xml = spreadsheetMlSource(buffer, header, parseXml);
+    if (xml !== undefined) {
+      checkSpreadsheetMlColumnStyles(xml, budget);
+      return xml;
+    }
+  }
   throw new Error('Unrecognized spreadsheet container');
 }
 
@@ -107,13 +163,16 @@ async function verifySpreadsheet(buffer, filename, { budget, signal, parseXml })
  */
 export async function parseXlsx(buffer, opts = {}, context = {}) {
   const { budget } = context;
+  budget?.check('fileBytes', buffer.byteLength);
   const XLSX = await ensureXLSX();
   const hasHeader = opts.hasHeader !== false;
 
   let workbook;
   try {
-    await verifySpreadsheet(buffer, opts.filename, context);
-    workbook = XLSX.read(buffer, { type: 'array', cellDates: true });
+    // The buffer-based API also serves callers such as Kano that rely on SheetJS's format detection.
+    const xml = budget ? await verifySpreadsheet(buffer, opts.filename, context) : undefined;
+    workbook = XLSX.read(xml ?? buffer, { type: xml === undefined ? 'array' : 'string', cellDates: true });
+    if (xml !== undefined && workbook.bookType !== 'xlml') throw new Error('Invalid SpreadsheetML workbook');
   } catch (err) {
     if (err instanceof ImportError) throw err;
     throw Object.assign(new Error(`xlsx parse: ${  err.message}`), { code: 'errXlsxParse' });
@@ -127,17 +186,19 @@ export async function parseXlsx(buffer, opts = {}, context = {}) {
   const sheets = [];
   for (const name of sheetNames) {
     const sheet = workbook.Sheets[name];
-    if (!sheet?.['!ref']) continue;
-    const range = XLSX.utils.decode_range(sheet['!ref']);
-    const height = range.e.r - range.s.r + 1;
-    const width = range.e.c - range.s.c + 1;
-    if (![range.s.r, range.s.c, height, width].every(Number.isSafeInteger)
-        || range.s.r < 0 || range.s.c < 0 || height < 1 || width < 1) {
-      throw new Error('Invalid worksheet dimensions');
-    }
-    addTableShape(budget, height, width);
-    checkFieldChars(budget, name);
+    if (!sheet) continue;
+    let range;
     if (budget) {
+      if (!sheet['!ref']) continue;
+      range = XLSX.utils.decode_range(sheet['!ref']);
+      const height = range.e.r - range.s.r + 1;
+      const width = range.e.c - range.s.c + 1;
+      if (![range.s.r, range.s.c, height, width].every(Number.isSafeInteger)
+          || range.s.r < 0 || range.s.c < 0 || height < 1 || width < 1) {
+        throw new Error('Invalid worksheet dimensions');
+      }
+      addTableShape(budget, height, width);
+      checkFieldChars(budget, name);
       for (const address in sheet) {
         if (address[0] !== '!' && Object.hasOwn(sheet, address)) checkFieldChars(budget, sheet[address]?.v);
       }

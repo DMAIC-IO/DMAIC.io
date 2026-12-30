@@ -635,7 +635,7 @@ test('bundled workers are self-contained chunks, and the app knows their exact n
 
 test('runBuild writes sw.js, also in check mode, and never reports it', async () => {
   await withShadowAppDir(async (dir) => {
-    const { changed } = await runBuild(dir, { check: true });
+    const { changed, shell } = await runBuild(dir, { check: true });
     assert.ok(existsSync(join(dir, 'sw.js')), 'check mode writes sw.js');
     assert.ok(!changed.some((p) => p.endsWith('sw.js')), 'sw.js not reported stale');
     const code = readFileSync(join(dir, 'sw.js'), 'utf8');
@@ -643,7 +643,10 @@ test('runBuild writes sw.js, also in check mode, and never reports it', async ()
     const entry = html.match(/js\/app\.min\.js\?v=[0-9a-f]{8}/)[0];
     assert.ok(code.includes(entry), 'precache lists the entry index.html references');
     assert.match(code, /js\/chunks\/resampling-worker-[A-Z0-9]+\.min\.js/, 'precache lists the resampling worker');
-    assert.match(code, /js\/chunks\/import-worker-[A-Z0-9]+\.min\.js/, 'precache lists the import worker');
+    const importer = html.match(/js\/chunks\/import-worker-[A-Z0-9]+\.min\.js/)[0];
+    assert.ok(code.includes(importer), 'precache lists the exact import worker');
+    assert.ok(shell.includes(importer), 'install caches the import worker next to the entry');
+    assert.ok(!shell.some((url) => url.includes('/resampling-worker-')), 'resampling remains an optional download');
     const i18n = html.match(/name="i18n-version" content="([0-9a-f]{8})"/)[1];
     assert.ok(code.includes(`i18n/de.json?v=${i18n}`), 'precache lists i18n with the version i18n.js appends');
   });

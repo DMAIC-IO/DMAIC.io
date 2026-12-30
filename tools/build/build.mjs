@@ -262,7 +262,7 @@ export function staticClosure(metafile, entryOut = 'js/app.min.js') {
  * @param {string} appDir
  * @param {{ write?: boolean, writeOutput?: typeof writeOutputAtomic, converted?: readonly string[], entry?: string }} opts
  *   write:false → in-memory only, no file written
- * @returns {Promise<{ outfile: string, code: string, chunks: string[], metafile: object, outputFiles: object[] }>}
+ * @returns {Promise<{ outfile: string, code: string, chunks: string[], importWorkerUrl: string, metafile: object, outputFiles: object[] }>}
  */
 export async function bundleJs(appDir = APP_DIR, { write = true, writeOutput = writeOutputAtomic, converted = CONVERTED_MODULES, entry } = {}) {
   const outfile = join(appDir, 'js', 'app.min.js');
@@ -301,7 +301,7 @@ export async function bundleJs(appDir = APP_DIR, { write = true, writeOutput = w
       try { unlinkSync(p); } catch (e) { if (e.code !== 'ENOENT') throw e; }
     }
   }
-  return { outfile, code, chunks, metafile: result.metafile, outputFiles: result.outputFiles };
+  return { outfile, code, chunks, importWorkerUrl: importer.url, metafile: result.metafile, outputFiles: result.outputFiles };
 }
 
 /**
@@ -499,7 +499,7 @@ export async function runBuild(appDir = APP_DIR, {
   }
 
   // 2. JS bundle (in check mode: in-memory only — compare, do not write)
-  const { code: jsCode, chunks, outputFiles, metafile } = await bundleJs(appDir, { write: !check, converted: allConverted, entry });
+  const { code: jsCode, chunks, importWorkerUrl, outputFiles, metafile } = await bundleJs(appDir, { write: !check, converted: allConverted, entry });
   if (check) {
     for (const f of outputFiles) {
       if (!f.path.endsWith('.js')) continue;
@@ -565,6 +565,8 @@ export async function runBuild(appDir = APP_DIR, {
   //    also in check mode, never added to changed[].
   const precache = collectPrecache(appDir, { jsHref, cssHref, cssCode, chunks, i18nHash, moduleUrls: moduleResourceUrls(moduleResources) });
   const shellOutputs = staticClosure(metafile).outputs;
+  // Header JSON import is part of the shell and opens a separate worker.
+  if (importWorkerUrl) shellOutputs.add(importWorkerUrl);
   // bootKernel awaits the REST API redactor even on an empty project.
   const redactor = Object.entries(metafile.outputs)
     .find(([, output]) => output.entryPoint === 'js/modules/rest-api/domain/redact.js');
@@ -591,7 +593,7 @@ export async function runBuild(appDir = APP_DIR, {
   assertEvalFree(swCode);
   writeFileAtomicSync(join(appDir, 'sw.js'), swCode);
 
-  return { changed, moduleIds: order, moduleResources, chunks, precache };
+  return { changed, moduleIds: order, moduleResources, chunks, precache, shell };
 }
 
 /** Outputs of runBuild — changes to them must never retrigger the watcher. */

@@ -102,6 +102,14 @@ suite('Parser — JSON', () => {
 });
 
 suite('Parser — XLSX', () => {
+  test('legacy parsing keeps SheetJS workbook detection for array-buffer callers', async () => {
+    const xml = await xlsxBuf([['Name', 'Value'], ['A', 1]], 'xlml');
+    for (const data of [xml, buf('Name,Value\nA,1\n')]) {
+      const out = await parseXlsx(data, { filename: 'legacy.xls' });
+      assertDeepEqual(out.sheets[0].columns.map(column => column.values), [['A'], [1]]);
+    }
+  });
+
   test('7 Zahlen und 3 Texte: numeric', async () => {
     const rows = [['x'], [1], [2], [3], [4], [5], [6], [7], ['a'], ['b'], ['c']];
     const out = await parseXlsx(await xlsxBuf(rows), {});
@@ -425,7 +433,7 @@ suite('Parser — buffered file structure limits', () => {
       const updated = decoder.decode(parts.get(part)).replaceAll('xl/workbook.xml', 'xl/alternate.xml');
       parts.set(part, encoder.encode(updated));
     }
-    const result = await parseXlsx(storedZip(Object.fromEntries(parts)), { filename: 'alternate.xlsx' });
+    const result = await parseXlsx(storedZip(Object.fromEntries(parts)), { filename: 'alternate.xlsx' }, { budget: createImportBudget({}) });
     assertDeepEqual(result.sheets[0].columns[0].values, [1]);
   });
 
@@ -433,7 +441,7 @@ suite('Parser — buffered file structure limits', () => {
     for (const path of ['Root Entry/content.xml', '/content.xml', 'META-INF\\manifest.xml']) {
       const archive = storedZip({ [path]: Uint8Array.of(1) });
       let error;
-      try { await parseXlsx(archive, { filename: 'alias.ods' }); } catch (caught) { error = caught; }
+      try { await parseXlsx(archive, { filename: 'alias.ods' }, { budget: createImportBudget({}) }); } catch (caught) { error = caught; }
       assertEqual(error?.code, 'errXlsxParse');
       assert(error?.message.includes('Ambiguous spreadsheet package path'));
     }
@@ -443,7 +451,7 @@ suite('Parser — buffered file structure limits', () => {
     const archive = storedZip({ 'META-INF/manifest.xml': Uint8Array.of(),
       'content.xml': Uint8Array.of(1), 'CONTENT.XML': Uint8Array.of(2) });
     let error;
-    try { await parseXlsx(archive, { filename: 'duplicate.ods' }); } catch (caught) { error = caught; }
+    try { await parseXlsx(archive, { filename: 'duplicate.ods' }, { budget: createImportBudget({}) }); } catch (caught) { error = caught; }
     assertEqual(error?.code, 'errXlsxParse');
     assert(error?.message.includes('Duplicate spreadsheet package part'));
   });
@@ -481,6 +489,61 @@ if (typeof window !== 'undefined') suite('Parser — bundled import worker', () 
       assertDeepEqual(result.sheets[0].columns.map(c => c.values), [['A', 'B'], [1, 2]]);
     });
   }
+
+  test('reads SpreadsheetML 2003 XLS, including UTF-8 and UTF-16LE BOMs', async () => {
+    const data = await xlsxBuf([['Name', 'Value'], ['Größe', 1]], 'xlml');
+    const xml = new TextDecoder().decode(data);
+    const text16 = xml.replace('encoding="UTF-8"', 'encoding="UTF-16"');
+    const utf16 = new DataView(new ArrayBuffer((text16.length + 1) * 2));
+    utf16.setUint16(0, 0xfeff, true);
+    for (let i = 0; i < text16.length; i++) utf16.setUint16((i + 1) * 2, text16.charCodeAt(i), true);
+    for (const bytes of [data, buf(`\ufeff${xml}`), utf16.buffer]) {
+      const profile = { fileBytes: bytes.byteLength, rows: 2, columns: 2, cells: 4, fieldChars: 5 };
+      const result = await load(bytes, 'xlsx', 'native.xls', profile);
+      assertDeepEqual(result.sheets[0].columns.map(c => c.values), [['Größe'], [1]]);
+    }
+  });
+
+  test('checks SpreadsheetML XLS byte, padded shape and field limits', async () => {
+    const bytes = await xlsxBuf([['Name', 'Value'], ['A', null, 1]], 'xlml');
+    const cases = { fileBytes: bytes.byteLength, rows: 2, columns: 3, cells: 6, fieldChars: 5 };
+    for (const [metric, actual] of Object.entries(cases)) {
+      await expectLimit(() => load(bytes, 'xlsx', 'sparse.xls', { [metric]: actual - 1 }), metric, actual);
+    }
+    const result = await load(bytes, 'xlsx', 'sparse.xls', cases);
+    assertDeepEqual(result.sheets[0].columns[2].values, [1]);
+  });
+
+  test('checks SpreadsheetML column formatting spans before SheetJS expands them', async () => {
+    const workbook = await xlsxBuf([['Name', 'Value'], ['A', 1]], 'xlml');
+    const xml = new TextDecoder().decode(workbook);
+    const withStyles = buf(xml.replace(/(<Table[^>]*>)/,
+      '$1<Column ss:Index="3" ss:Span="2" ss:Width="65"/>'));
+    await expectLimit(() => load(withStyles, 'xlsx', 'styled.xls', { columns: 4 }), 'columns', 5);
+    const result = await load(withStyles, 'xlsx', 'styled.xls', { columns: 5 });
+    assertDeepEqual(result.sheets[0].columns.map(c => c.values), [['A'], [1]]);
+  });
+
+  test('recognizes raw BIFF as well as compound binary XLS', async () => {
+    const bytes = await xlsxBuf([['Name', 'Value'], ['A', 1]], 'biff2');
+    const result = await load(bytes, 'xlsx', 'raw.xls', { rows: 2, columns: 2, cells: 4 });
+    assertDeepEqual(result.sheets[0].columns.map(c => c.values), [['A'], [1]]);
+  });
+
+  test('rejects foreign XML and other text disguised as XLS', async () => {
+    const native = await xlsxBuf([['Name'], ['A']], 'xlml');
+    const xml = new TextDecoder().decode(native);
+    for (const [bytes, filename] of [
+      [buf(xml.replaceAll('urn:schemas-microsoft-com:office:spreadsheet', 'urn:other')), 'foreign.xls'],
+      [buf('<html><table><tr><td>A</td></tr></table></html>'), 'html.xls'],
+      [buf('A,B\n1,2'), 'text.xls'],
+      [native, 'renamed.xlsx'],
+    ]) {
+      let error;
+      try { await load(bytes, 'xlsx', filename); } catch (caught) { error = caught; }
+      assertEqual(error?.code, 'errXlsxParse');
+    }
+  });
 
   test('rejects renamed text and ZIPs without workbook parts', async () => {
     const fixtures = [buf('A,B\n1,2'), storedZip({ 'other.xml': Uint8Array.of(1) })];
