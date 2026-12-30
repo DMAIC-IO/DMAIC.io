@@ -41,11 +41,11 @@ async function readFile(file, budget, progress) {
 
 globalThis.addEventListener('message', async ({ data }) => {
   try {
-    const { file, format, opts, profile } = data;
+    const { file, format, opts, profile, projectProfiles } = data;
     const budget = createImportBudget(profile);
     const progress = (value) => globalThis.postMessage({ progress: value });
     if (format === 'project') {
-      const result = await readProjectImport(file, budget, progress);
+      const result = await readProjectImport(file, budget, progress, undefined, projectProfiles);
       globalThis.postMessage({ result });
       return;
     }

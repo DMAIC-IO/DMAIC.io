@@ -3,13 +3,14 @@ import { VERSION } from './version.js';
 import { parseVersion } from './version-utils.js';
 import { migrateToLatest } from './migrations.js';
 import { ImportError } from './import-errors.js';
-import { importStorageBytes, measureImportData } from './import-limits.js';
+import { createImportBudget, importStorageBytes, measureImportData } from './import-limits.js';
 import { instanceModuleIds } from './redact.js';
 import { countLegacyModelRecords } from './project-models.js';
 
 /** @typedef {import('./import-limits.js').ImportBudget} ImportBudget */
 /** @typedef {import('./import-limits.js').ImportLimits} ImportLimits */
 /** @typedef {import('./parser/import-worker-client.js').ImportProgress} ImportProgress */
+/** @typedef {{project: ImportLimits, all: ImportLimits}} ProjectImportProfiles */
 /** @typedef {{ data: any, multi: boolean, fileVersion: string, requiredBytes: number, profile?: ImportLimits }} PreparedProjectImport */
 /** @typedef {{ size: number, text: () => Promise<string> }} ProjectImportFile */
 
@@ -41,18 +42,22 @@ function isProject(project) {
 /**
  * Parse, check and migrate an export file.
  * @param {string} json
- * @param {{budget?: ImportBudget, migrate?: typeof migrateToLatest, sourceBytes?: number}} [options]
+ * @param {{budget?: ImportBudget, profiles?: ProjectImportProfiles, signal?: AbortSignal, migrate?: typeof migrateToLatest, sourceBytes?: number}} [options]
  * @returns {PreparedProjectImport}
  * @throws {ImportError}
  */
-export function readImportFile(json, { budget, migrate = migrateToLatest, sourceBytes = 0 } = {}) {
+export function readImportFile(json, { budget, profiles, signal, migrate = migrateToLatest, sourceBytes = 0 } = {}) {
   let data;
   try { data = JSON.parse(json); } catch (cause) { throw new ImportError('notJson', { cause }); }
+  const multi = Array.isArray(data?.projects);
+  if (profiles) {
+    budget = createImportBudget(multi ? profiles.all : profiles.project, { signal });
+    budget.check('fileBytes', sourceBytes);
+  }
   if (budget) {
     measureImportData(data, budget);
     projectRecordCount(data, budget);
   }
-  const multi = Array.isArray(data?.projects);
   // Without phases a single file is no project: it would empty the open one.
   const valid = isObject(data)
     && (data.appVersion == null || typeof data.appVersion === 'string')
@@ -108,14 +113,16 @@ export function checkPreparedProjectData(data, budget) {
  * @param {ImportBudget} budget
  * @param {(p: ImportProgress) => void} [onProgress]
  * @param {typeof migrateToLatest} [migrate]
+ * @param {ProjectImportProfiles} [profiles]
+ * @param {AbortSignal} [signal]
  * @returns {Promise<PreparedProjectImport>}
  */
-export async function readProjectImport(file, budget, onProgress, migrate) {
+export async function readProjectImport(file, budget, onProgress, migrate, profiles, signal) {
   budget.check('fileBytes', file.size);
   onProgress?.({ readBytes: 0, totalBytes: file.size });
   const json = await file.text();
   budget.check('fileBytes', file.size);
-  const result = readImportFile(json, { budget, migrate, sourceBytes: file.size });
+  const result = readImportFile(json, { budget, profiles, signal, migrate, sourceBytes: file.size });
   onProgress?.({ readBytes: file.size, totalBytes: file.size });
   return result;
 }

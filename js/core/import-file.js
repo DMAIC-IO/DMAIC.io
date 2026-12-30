@@ -39,16 +39,17 @@ export function importErrorText(err, i18n) {
  * callers that already have project text.
  * @param {ProjectImportFile} file
  * @param {{ budget: ImportBudget, signal?: AbortSignal, onProgress?: (p: ImportProgress) => void,
+ *   profiles?: import('./project-import-data.js').ProjectImportProfiles,
  *   dependencies?: { migrate: typeof import('./migrations.js').migrateToLatest } }} options
  * @returns {Promise<PreparedProjectImport>}
  */
-export async function prepareProjectImport(file, { budget, signal, onProgress, dependencies }) {
+export async function prepareProjectImport(file, { budget, signal, onProgress, profiles, dependencies }) {
   if (signal?.aborted) throw new ImportError('cancelled');
   budget.check('fileBytes', file.size);
   if (dependencies) {
-    return readProjectImport(file, createImportBudget(budget.profile, { signal }), onProgress, dependencies.migrate);
+    return readProjectImport(file, createImportBudget(budget.profile, { signal }), onProgress, dependencies.migrate, profiles, signal);
   }
-  return runImportWorker(createImportWorker(), { file, format: 'project', profile: budget.profile }, { signal, onProgress });
+  return runImportWorker(createImportWorker(), { file, format: 'project', profile: budget.profile, projectProfiles: profiles }, { signal, onProgress });
 }
 
 /**

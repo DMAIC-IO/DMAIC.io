@@ -8,6 +8,7 @@ import { createStartup } from '../core/create-startup.js';
 import { sameState } from '../core/plain-state.js';
 import { stripPaths } from '../core/view-fields.js';
 import { uid } from '../core/uid.js';
+import { overrideImportProfilesForTest } from '../core/import-limit-profiles.js';
 
 /** @typedef {import('../core/storage/storage-adapter.js').CommitRequest} CommitRequest */
 /** @typedef {import('../core/storage/storage-adapter.js').CommittedProject} CommittedProject */
@@ -201,7 +202,7 @@ export default createStartup({
     stateManager.guardModuleCache();
     window.__dmike = {
       stateManager, eventBus, moduleRegistry, i18n, themeManager, workspace, chartManager, exportReminder,
-      examplesRegistry, glossaryRegistry, shortcutRegistry, ...installProjectCommitBarrier(stateManager, eventBus, workspace),
+      examplesRegistry, glossaryRegistry, shortcutRegistry, overrideImportProfilesForTest, ...installProjectCommitBarrier(stateManager, eventBus, workspace),
       ...installProjectImportBarrier(stateManager),
     };
   },

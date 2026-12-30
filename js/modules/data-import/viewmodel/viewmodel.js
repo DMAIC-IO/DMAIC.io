@@ -21,6 +21,7 @@ import { sameState } from '../../../core/plain-state.js';
 import { isReadOnlyError } from '../../../core/write-guard.js';
 import { ACCEPT, formatForFilename, parseImportFile } from '../../../core/parser/index.js';
 import { ImportError, importErrorText } from '../../../core/import-file.js';
+import { importLimitProfile } from '../../../core/import-limit-profiles.js';
 import { assertImportQuota, createImportBudget, importStorageBytes, measureImportData } from '../../../core/import-limits.js';
 import { lossTotals, nonZero } from '../../../core/parser/type-loss.js';
 import { worksheetWrite, commitWorksheetWrite } from '../../../core/worksheet-write.js';
@@ -288,7 +289,9 @@ export default createModule({
       handleFile(file, limits) {
         if (this.state.importCommitting) return;
         const formatId = formatForFilename(file.name)?.id ?? null;
-        this.loadSource({ file, info: { name: file.name, size: file.size, formatId, source: 'file' }, limits });
+        const extension = file.name.split('.').at(-1).toLowerCase();
+        const profile = { ...importLimitProfile(`data.${extension}`), ...limits };
+        this.loadSource({ file, info: { name: file.name, size: file.size, formatId, source: 'file' }, limits: profile });
       },
       /**
        * Ein Profil wählen (setzt die CSV-Optionen auf einmal).

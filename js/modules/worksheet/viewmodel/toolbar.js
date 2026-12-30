@@ -18,6 +18,7 @@ import { hasLinkedColumns, planCsvSheet, planPaste, sheetOf } from '../domain/co
 import { lossLists, lossTotals } from '../../../core/parser/type-loss.js';
 import { activeSheetOf } from './sheets.js';
 import { createImportBudget } from '../../../core/import-limits.js';
+import { importLimitProfile } from '../../../core/import-limit-profiles.js';
 import { ImportError, importErrorText } from '../../../core/import-file.js';
 
 /** Rollen des Rasters → Kommandos (Model; `pasteClipboard`, `gridView`, `openFormulaEditor`, `exportAs`: Viewmodel). */
@@ -253,7 +254,7 @@ export function toolbarView(ctx) {
       try {
         const pending = await ctx.context.prepareInstanceImport?.();
         const parsedSheet = await prepareWorksheetImport(file, {
-          budget: budget ?? createImportBudget({}, { signal }),
+          budget: budget ?? createImportBudget(importLimitProfile(ext === 'tsv' ? 'worksheet.tsv' : 'worksheet.csv'), { signal }),
           signal,
           onProgress: (progress) => {
             if (progress.totalBytes > 0) this.state.importProgress = Math.round(100 * progress.readBytes / progress.totalBytes);

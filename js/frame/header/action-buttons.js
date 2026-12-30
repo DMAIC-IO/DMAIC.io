@@ -13,6 +13,7 @@ import { shortcutRegistry } from '../../core/shortcut-registry.js';
 import { buildExportScopeDialog } from '../../dialogs/export-scope/export-scope.js';
 import { prepareProjectImport, ImportError, importErrorText } from '../../core/import-file.js';
 import { createImportBudget } from '../../core/import-limits.js';
+import { importLimitProfile } from '../../core/import-limit-profiles.js';
 import { downloadJSON, exportAllProjects, exportStamp, notifyExported, notifyExportFailed } from '../../core/export-all.js';
 
 export { exportStamp };
@@ -22,7 +23,7 @@ export { exportStamp };
  * @param {object} ui - { dialog, notify }
  * @param {import('../../core/import-limits.js').ImportLimits} [projectImportLimits]
  */
-export function initActionButtons({ stateManager, eventBus, i18n }, { dialog, notify }, projectImportLimits = {}) {
+export function initActionButtons({ stateManager, eventBus, i18n }, { dialog, notify }, projectImportLimits) {
   initFullscreen();
   initExportImport({ stateManager, eventBus, i18n }, { dialog, notify }, projectImportLimits);
 }
@@ -152,8 +153,14 @@ function initProjectImport({ stateManager, eventBus, i18n, notify }, limits) {
     let cancelled = false;
     try {
       const expectedProject = stateManager.captureProjectImport();
+      const project = importLimitProfile('project');
+      const all = importLimitProfile('all');
+      // Both export types use .json. The worker selects the exact profile once it knows the envelope.
+      const fileBytes = project.fileBytes === undefined || all.fileBytes === undefined
+        ? undefined : Math.max(project.fileBytes, all.fileBytes);
       const prepared = await prepareProjectImport(file, {
-        budget: createImportBudget(limits, { signal }),
+        budget: createImportBudget(limits ?? { fileBytes }, { signal }),
+        profiles: limits ? undefined : { project, all },
         signal,
         onProgress: ({ readBytes, totalBytes }) => {
           if (totalBytes > 0) progress.value = readBytes * progress.max / totalBytes;
