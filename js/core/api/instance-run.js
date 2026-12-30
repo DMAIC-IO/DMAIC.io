@@ -383,7 +383,8 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
     const beforeCommit = () => {
       try {
         assertCurrent();
-        for (const id of bases.keys()) host?.flushAgentInput?.(id);
+        // Dependencies contribute expected revisions but their editors remain untouched.
+        for (const id of targets.keys()) host?.flushAgentInput?.(id);
         assertCurrent();
       } catch (err) {
         if (err?.code !== 'scope_changed' && err?.code !== 'consent_denied') guardError = err;
@@ -420,7 +421,7 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
         }
         return;
       }
-      const affected = [...bases.keys()].filter(id => stateManager.getConfirmedInstance(id));
+      const affected = [...targets.keys()].filter(id => stateManager.getConfirmedInstance(id));
       if (captureInputs && affected.length) stateManager.captureAgentDraft(() => captureInputs(affected));
       if (!sameScope()) return;
       const confirmedStructure = stateManager.getAgentStructure()?.revision;
