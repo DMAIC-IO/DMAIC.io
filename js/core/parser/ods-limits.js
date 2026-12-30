@@ -46,7 +46,8 @@ function paragraphLength(text) {
       extra += spaces - 1;
       return ' ';
     })
-    .replace(/<text:(?:tab|line-break)[^<>]*\/>/g, ' ')
+    .replace(/<text:tab[^<>]*\/>/g, '\t')
+    .replace(/<text:line-break\/>/g, '\n')
     .replace(/<[^<>]*>/g, '');
   return decodedLength(compact) + extra;
 }

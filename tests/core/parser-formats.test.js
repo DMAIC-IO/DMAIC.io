@@ -566,6 +566,18 @@ if (typeof window !== 'undefined') suite('Parser — bundled import worker', () 
     assertDeepEqual(sheets[0].columns[0].values, ['A   B\nC']);
   });
 
+  test('ODS line-break spellings match SheetJS at the inclusive field limit', async () => {
+    for (const [markup, expected] of [['<text:line-break/>', 'A\nBC'], ['<text:line-break />', 'ABC']]) {
+      const archive = odsArchive(`<table:table-row><table:table-cell office:value-type="string">
+        <text:p>A${markup}BC</text:p></table:table-cell></table:table-row>`);
+      const { sheets } = await load(archive, 'xlsx', 'text.ods', { fieldChars: expected.length }, { hasHeader: false });
+      assertDeepEqual(sheets[0].columns[0].values, [expected]);
+      await expectLimit(() => load(archive, 'xlsx', 'text.ods', {
+        fieldChars: expected.length - 1,
+      }), 'fieldChars', expected.length);
+    }
+  });
+
   test('ODS preflight accepts BOM-marked UTF-16 content in both byte orders', async () => {
     const rows = `<table:table-row><table:table-cell office:value-type="float" office:value="5"></table:table-cell></table:table-row>`;
     for (const littleEndian of [true, false]) {
