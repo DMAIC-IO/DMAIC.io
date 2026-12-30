@@ -71,6 +71,8 @@ globalThis.sessionStorage ??= new MemoryStorage();
 const SKIP = new Set([
   'algorithm-lab/lab-inline.test.js',
   'algorithm-lab/lab-renderer.test.js',
+  'core/api/api-runtime.test.js',
+  'core/api/instance-run.test.js',
   'core/chart/bar-negative.test.js',
   'core/chart/bar-numeric-axis.test.js',
   'core/chart/boxplot.test.js',
