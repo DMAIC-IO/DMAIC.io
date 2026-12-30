@@ -134,13 +134,15 @@ suite('CSV-Parser — parseCsvText', () => {
 });
 
 function byteStreamFile(bytes) {
-  const stream = new ReadableStream({
-    start(controller) {
-      for (const byte of bytes) controller.enqueue(Uint8Array.of(byte));
-      controller.close();
-    },
-  });
-  return { size: bytes.length, stream: () => stream };
+  return {
+    size: bytes.length,
+    stream: () => new ReadableStream({
+      start(controller) {
+        for (const byte of bytes) controller.enqueue(Uint8Array.of(byte));
+        controller.close();
+      },
+    }),
+  };
 }
 
 suite('CSV-Parser — streaming file', () => {
@@ -311,6 +313,62 @@ suite('CSV-Parser — streamed options and limits', () => {
     assertEqual(reads, 1);
     assertEqual(cancelled, true);
     assertEqual(stream.locked, false);
+  });
+
+  test('auto detection rereads single-column files and reports distinct bytes once', async () => {
+    const bytes = encode('A\n' + 'word\n'.repeat(100));
+    const blob = new Blob([bytes]);
+    let opened = 0;
+    const file = {
+      size: blob.size,
+      stream() { opened++; return blob.stream(); },
+    };
+    const seen = [];
+    const result = await parseCsvFile(file, {}, {
+      budget: createImportBudget({ fileBytes: blob.size, rows: 100, columns: 1, cells: 100, fieldChars: 4 }),
+      onProgress: ({ readBytes }) => seen.push(readBytes),
+    });
+    assertEqual(opened, 2);
+    assertDeepEqual(seen, [blob.size]);
+    assertDeepEqual(result, await parseCsv(bytes.buffer));
+  });
+
+  test('large whitespace after a potential closing quote stays outside the field budget', async () => {
+    const padding = ' '.repeat(1024 * 1024);
+    const file = new Blob(['A\n"x"', padding, '\n']);
+    const budget = createImportBudget({ fileBytes: file.size, fieldChars: 2 });
+    let fieldChecks = 0;
+    const result = await parseCsvFile(file, { delimiter: 'comma' }, {
+      budget: {
+        add: budget.add,
+        check(metric, value) {
+          if (metric === 'fieldChars') fieldChecks++;
+          budget.check(metric, value);
+        },
+      },
+    });
+    assertDeepEqual(result.sheets[0].columns[0].values, ['x']);
+    assertEqual(fieldChecks < 10, true);
+
+    const malformed = new Blob(['A\n"x"', padding, 'junk\n']);
+    await expectError(parseCsvFile(malformed, { delimiter: 'comma' }, {
+      budget: createImportBudget({ fieldChars: 2 }),
+    }), 'limitExceeded', { metric: 'fieldChars', limit: 2, actual: 3 });
+  });
+
+  test('a timer can cancel even when all stream chunks are already queued', async () => {
+    const abort = new AbortController();
+    const file = byteStreamFile(encode('A\n' + 'data\n'.repeat(100)));
+    let chunks = 0;
+    const result = parseCsvFile(file, { delimiter: 'comma' }, {
+      budget: createImportBudget({}),
+      signal: abort.signal,
+      onProgress() {
+        if (++chunks === 1) setTimeout(() => abort.abort(), 0);
+      },
+    });
+    await expectError(result, 'cancelled');
+    assertEqual(chunks, 1);
   });
 
   test('known separator survives an empty initial decoder output and doubled line breaks', async () => {

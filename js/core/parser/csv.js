@@ -245,81 +245,92 @@ function csvDecoder(encoding) {
 }
 
 /**
- * Follow the boundaries of quoted fields without accumulating an oversized
- * record. Papa still tokenizes complete records and supplies the field values.
- * During delimiter detection a rejected candidate retains only its sample widths.
+ * Follow CSV record boundaries in a file chunk. A detection scanner stores
+ * widths only. A table scanner supplies complete records to Papa.
  * @param {string} delimiter
- * @param {CsvOptions} opts
- * @param {ImportBudget} budget
- * @param {boolean} probing
+ * @param {CsvOptions} [opts]
+ * @param {ImportBudget} [budget]
  */
-function recordScanner(delimiter, opts, budget, probing) {
-  const parser = new Papa.Parser({ delimiter, newline: '\n' });
+function recordScanner(delimiter, opts, budget) {
+  const parser = budget ? new Papa.Parser({ delimiter, newline: '\n' }) : null;
   /** @type {string[][]} */
   const rows = [];
   /** @type {number[]} */
   const widths = [];
   /** @type {string[]} */
   let parts = [];
-  /** @type {ImportError|null} */
-  let failure = null;
   let maxWidth = 0;
-  let header = opts.hasHeader !== false;
+  let header = opts?.hasHeader !== false;
   let width = 1;
   let chars = 0;
   let fieldStart = true;
   let quoted = false;
   let closing = false;
   let padding = 0;
+  let paddingText = '';
+  /** @type {ImportError|null} */
+  let paddingFailure = null;
   let nonblank = false;
   let carry = '';
 
-  /** @param {import('../import-limits.js').ImportMetric} metric @param {number} actual */
-  function check(metric, actual) {
-    if (failure) return;
-    try {
-      budget.check(metric, actual);
-    } catch (error) {
-      if (!probing || !(error instanceof ImportError) || error.code !== 'limitExceeded') throw error;
-      failure = error;
-      parts = [];
-      rows.length = 0;
-    }
-  }
-
   /** @param {number} count @param {number} columns */
   function checkTable(count, columns) {
-    check('rows', count);
-    check('columns', columns);
-    check('cells', count * columns);
+    budget.check('rows', count);
+    budget.check('columns', columns);
+    budget.check('cells', count * columns);
   }
 
   /** @param {string} ch @param {number} [extra] */
   function fieldChar(ch, extra = 0) {
     chars += 1 + extra;
-    check('fieldChars', chars);
+    budget?.check('fieldChars', chars);
     nonblank ||= ch.trim() !== '';
+  }
+
+  /** @param {string} ch */
+  function appendPadding(ch) {
+    padding++;
+    if (!budget || paddingFailure) return;
+    try {
+      budget.check('fieldChars', chars + 1 + padding);
+      paddingText += ch;
+    } catch (error) {
+      if (!(error instanceof ImportError) || error.code !== 'limitExceeded') throw error;
+      paddingFailure = error;
+      paddingText = '';
+    }
+  }
+
+  function clearPadding() {
+    padding = 0;
+    paddingText = '';
+    paddingFailure = null;
+  }
+
+  function keepPadding() {
+    if (paddingFailure) throw paddingFailure;
+    if (paddingText) parts.push(paddingText);
+    nonblank = true;
   }
 
   function endField() {
     quoted = closing = false;
-    padding = chars = 0;
+    chars = 0;
+    clearPadding();
     fieldStart = true;
   }
 
   function endRecord() {
-    const sampled = widths.length < DETECT_SAMPLE;
-    if (failure) {
-      if (sampled && (width > 1 || nonblank)) widths.push(width);
+    if (!parser) {
+      if (width > 1 || nonblank) widths.push(width);
     } else {
       const row = parser.parse(parts.join('')).data[0];
       if (row && !isBlank(row)) {
-        if (sampled) widths.push(row.length);
         if (!rows.length) header = canBeHeader(row, opts);
-        for (const cell of row) check('fieldChars', cell.length);
+        for (const cell of row) budget.check('fieldChars', cell.length);
         maxWidth = Math.max(maxWidth, row.length);
         checkTable(rows.length + 1 - Number(header), maxWidth);
-        if (!failure) rows.push(row);
+        rows.push(row);
       }
     }
     parts = [];
@@ -330,7 +341,7 @@ function recordScanner(delimiter, opts, budget, probing) {
 
   /** @param {string} chunk @param {boolean} [eof] */
   function scan(chunk, eof = false) {
-    if (failure && widths.length >= DETECT_SAMPLE) return;
+    if (!parser && widths.length >= DETECT_SAMPLE) return;
     const text = carry + chunk;
     carry = '';
     let start = 0;
@@ -360,14 +371,17 @@ function recordScanner(delimiter, opts, budget, probing) {
         }
         if (!separator && ch !== '\n') {
           if (ch.trim() === '') {
-            padding++;
+            if (parser && start < i) parts.push(text.slice(start, i));
+            appendPadding(ch);
+            start = i + 1;
           } else {
-            // A malformed closing quote is data. After whitespace this
-            // character can itself be the next closing quote.
+            // A malformed closing quote and the following whitespace are
+            // data. The next quote can still terminate the field.
+            if (padding) keepPadding();
             const nextQuote = ch === '"';
             fieldChar('"', padding + Number(!nextQuote));
             closing = nextQuote;
-            padding = 0;
+            clearPadding();
           }
           i++;
           continue;
@@ -375,14 +389,14 @@ function recordScanner(delimiter, opts, budget, probing) {
       }
       if (separator) {
         width++;
-        checkTable(rows.length + 1 - Number(header), Math.max(width, maxWidth));
+        if (parser) checkTable(rows.length + 1 - Number(header), Math.max(width, maxWidth));
         endField();
         i += delimiter.length;
       } else if (ch === '\n') {
         i++;
-        if (!failure) parts.push(text.slice(start, i));
+        if (parser) parts.push(text.slice(start, i));
         endRecord();
-        if (failure && widths.length >= DETECT_SAMPLE) return;
+        if (!parser && widths.length >= DETECT_SAMPLE) return;
         start = i;
       } else {
         if (fieldStart && ch === '"') quoted = true;
@@ -391,90 +405,67 @@ function recordScanner(delimiter, opts, budget, probing) {
         i++;
       }
     }
-    if (!failure && start < i) parts.push(text.slice(start, i));
-    if (eof) endRecord();
+    if (parser && start < i) parts.push(text.slice(start, i));
+    if (eof) {
+      if (padding) keepPadding();
+      endRecord();
+    }
   }
 
   return {
     delimiter, widths, scan,
-    get failure() { return failure; },
-    select() {
-      if (failure) throw failure;
-      probing = false;
-    },
     result() {
+      scan('', true);
       const hasHeader = header && (opts.hasHeader !== 'auto' || rows.length > 1);
       checkTable(rows.length - Number(hasHeader && rows.length > 0), maxWidth);
-      if (failure) throw failure;
       return toCsvSheet(rows, maxWidth, opts);
     },
   };
 }
 
 /**
- * Try the legacy delimiter candidates on complete records. An earlier
- * consistent sample wins once the preceding candidates can no longer tie it.
- * @param {string|null} delimiter @param {CsvOptions} opts @param {ImportBudget} budget
+ * Evaluate the legacy delimiter candidates using at most ten record widths
+ * per candidate. An earlier consistent sample wins once the preceding
+ * candidates can no longer tie it.
+ * @param {string|null} known
  */
-function delimitedRecords(delimiter, opts, budget) {
-  const fallback = '\u001F';
-  let selected = delimiter
-    ? recordScanner(Papa.BAD_DELIMITERS.includes(delimiter) ? ',' : delimiter, opts, budget, false)
-    : null;
-  let candidates = selected ? [] : [...CANDIDATES, fallback].map(key => recordScanner(key, opts, budget, true));
+function delimiterProbe(known) {
+  const candidates = known ? [] : CANDIDATES.map(key => recordScanner(key));
   const seen = new Set();
+  let detected = known;
 
-  /** @param {ReturnType<typeof recordScanner>} candidate */
-  function pick(candidate) {
-    candidate.select();
-    selected = candidate;
-    candidates = [];
-  }
-
-  /** @param {string} text */
-  function scan(text) {
-    if (selected) {
-      selected.scan(text);
-      return;
-    }
-    for (const c of CANDIDATES) if (text.includes(c)) seen.add(c);
-    for (const candidate of candidates) candidate.scan(text);
-
-    let canTie = true;
-    const samples = candidates.slice(0, CANDIDATES.length);
-    for (const candidate of samples) {
-      const { widths } = candidate;
-      if (widths[0] >= 2 && widths.every(width => width === widths[0])) {
-        if (canTie && widths.length === DETECT_SAMPLE) {
-          pick(candidate);
-          return;
-        }
-        canTie = false;
-      } else if (widths.length === 0) {
-        canTie = false;
-      }
-    }
-    if (samples.every(c => c.widths.length === DETECT_SAMPLE)) {
-      const best = bestDelimiter(samples);
-      if (best || seen.size === CANDIDATES.length) {
-        pick(best ?? candidates[CANDIDATES.length]);
-        return;
-      }
-    }
-    if (candidates.every(c => c.failure)) throw (bestDelimiter(samples) ?? candidates[0]).failure;
+  function fallback() {
+    return CANDIDATES.find(c => !seen.has(c)) ?? '\u001F';
   }
 
   return {
-    scan,
-    finish() {
-      if (selected) {
-        selected.scan('', true);
-        return selected.result();
+    get detected() { return detected; },
+    /** @param {string} text */
+    scan(text) {
+      if (detected) return;
+      for (const c of CANDIDATES) if (text.includes(c)) seen.add(c);
+      for (const candidate of candidates) candidate.scan(text);
+
+      let canTie = true;
+      for (const { delimiter, widths } of candidates) {
+        if (widths[0] >= 2 && widths.every(width => width === widths[0])) {
+          if (canTie && widths.length === DETECT_SAMPLE) {
+            detected = delimiter;
+            return;
+          }
+          canTie = false;
+        } else if (widths.length === 0) {
+          canTie = false;
+        }
       }
+      if (candidates.every(c => c.widths.length === DETECT_SAMPLE)) {
+        detected = bestDelimiter(candidates)?.delimiter ?? (seen.size === CANDIDATES.length ? fallback() : null);
+      }
+    },
+    finish() {
+      if (detected) return detected;
       for (const candidate of candidates) candidate.scan('', true);
-      const best = bestDelimiter(candidates.slice(0, CANDIDATES.length));
-      const firstAbsent = CANDIDATES.findIndex(c => !seen.has(c));
-      return (best ?? candidates[firstAbsent < 0 ? CANDIDATES.length : firstAbsent]).result();
+      return bestDelimiter(candidates)?.delimiter ?? fallback();
     },
   };
 }
@@ -508,19 +499,23 @@ function couldBeSepPrefix(prefix) {
   return /^sep=.\r?$/i.test(text) && !text.includes('\n');
 }
 
-/** @param {CsvOptions} opts @param {ImportBudget} budget */
-function csvFileScanner(opts, budget) {
+/**
+ * @template Result
+ * @param {CsvOptions} opts
+ * @param {(delimiter: string|null) => { scan(text: string): void, finish(): Result, detected?: string|null }} prepare
+ */
+function csvFileScanner(opts, prepare) {
   let skip = skippedRows(opts);
   let delimiter = explicitDelimiter(opts);
   let pendingCR = false;
   let boms = 2; // parseCsv and parseCsvText each strip a leading BOM.
   let nonblank = false;
   let recordBoms = 2; // readCsvRecords and Papa's string entry point each strip one.
-  /** @type {ReturnType<typeof delimitedRecords>|undefined} */
+  /** @type {ReturnType<typeof prepare>|undefined} */
   let records;
 
   const startRecords = sepPrefix((text, sep) => {
-    records ??= delimitedRecords(delimiter || sep, opts, budget);
+    records ??= prepare(delimiter || sep);
     while (recordBoms > 0 && text.charCodeAt(0) === 0xfeff) {
       recordBoms--;
       text = text.slice(1);
@@ -551,6 +546,7 @@ function csvFileScanner(opts, budget) {
   });
 
   return {
+    get detected() { return records?.detected; },
     /** @param {string} text */
     scan(text) {
       while (boms > 0 && text.charCodeAt(0) === 0xfeff) {
@@ -586,28 +582,67 @@ export async function parseCsvFile(file, opts = {}, { budget, signal, onProgress
 
   checkAborted();
   budget.check('fileBytes', file.size);
-  const decoder = csvDecoder(opts.encoding);
-  const parser = csvFileScanner(opts, budget);
-  const reader = file.stream().getReader();
-  const cancel = () => reader.cancel().catch(() => {});
-  let readBytes = 0;
-  signal?.addEventListener('abort', cancel, { once: true });
-  try {
-    while (true) {
+  let highWater = 0;
+  /** @param {{ scan(text: string): void, detected?: string|null }} scanner */
+  async function read(scanner) {
+    checkAborted();
+    const decoder = csvDecoder(opts.encoding);
+    const reader = file.stream().getReader();
+    const cancel = () => reader.cancel().catch(() => {});
+    signal?.addEventListener('abort', cancel, { once: true });
+    let readBytes = 0;
+    let nextYield = performance.now() + 16;
+    let firstChunk = true;
+
+    async function yieldToBrowser() {
+      await new Promise(resolve => setTimeout(resolve, 0));
       checkAborted();
-      const { value, done } = await reader.read();
-      checkAborted();
-      if (done) break;
-      budget.add('fileBytes', value.byteLength);
-      parser.scan(decoder.decode(value, { stream: true }));
-      readBytes += value.byteLength;
-      onProgress?.({ readBytes, totalBytes: file.size });
+      nextYield = performance.now() + 16;
     }
-    parser.scan(decoder.decode());
-    return parser.finish();
-  } finally {
-    signal?.removeEventListener('abort', cancel);
-    await cancel();
-    reader.releaseLock();
+
+    try {
+      while (true) {
+        checkAborted();
+        const { value, done } = await reader.read();
+        checkAborted();
+        if (done) break;
+        readBytes += value.byteLength;
+        if (readBytes > highWater) budget.add('fileBytes', readBytes - highWater);
+        // Browser File streams usually supply 64 KiB chunks. Limit individual
+        // decoder and scanner calls for sources that produce larger chunks.
+        for (let offset = 0; offset < value.length; offset += 64 * 1024) {
+          scanner.scan(decoder.decode(value.subarray(offset, offset + 64 * 1024), { stream: true }));
+          if (performance.now() >= nextYield) await yieldToBrowser();
+          if (scanner.detected) break;
+        }
+        if (readBytes > highWater) {
+          highWater = readBytes;
+          onProgress?.({ readBytes, totalBytes: file.size });
+        }
+        checkAborted();
+        if (firstChunk || performance.now() >= nextYield) await yieldToBrowser();
+        firstChunk = false;
+        if (scanner.detected) return;
+      }
+      scanner.scan(decoder.decode());
+      await yieldToBrowser();
+    } finally {
+      signal?.removeEventListener('abort', cancel);
+      await cancel();
+      reader.releaseLock();
+    }
   }
+
+  let delimiter = explicitDelimiter(opts);
+  if (!delimiter) {
+    const probe = csvFileScanner(opts, delimiterProbe);
+    await read(probe);
+    delimiter = probe.detected ?? probe.finish();
+  }
+  const output = csvFileScanner({ ...opts, delimiter }, key => {
+    const scanner = recordScanner(Papa.BAD_DELIMITERS.includes(key) ? ',' : key, opts, budget);
+    return { scan: scanner.scan, finish: scanner.result };
+  });
+  await read(output);
+  return output.finish();
 }
