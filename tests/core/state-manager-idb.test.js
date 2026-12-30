@@ -507,6 +507,64 @@ suite('StateManager — revisioned persistence', () => {
     assertEqual(reopened.get('settings.theme'), 'dark');
   });
 
+  for (const clear of [false, true]) {
+    test(`a peer’s first settings save preserves imported values (${clear ? 'cleared local settings' : 'absent local settings'})`, async () => {
+      const { sm, adapter, second } = await revisionedFixture();
+      const prefix = adapter.getBrowserPrefix();
+      const key = `${prefix}settings`;
+      if (clear) localStorage.setItem(key, JSON.stringify({ language: 'de', theme: 'light', confidenceLevel: 95 }));
+      else assertEqual(localStorage.getItem(key), null);
+      const peer = new StateManager(new EventBus(), second);
+      await peer.load();
+      assertEqual(peer.get('settings.confidenceLevel'), 95);
+
+      await sm.importAllJSON(JSON.stringify({ appVersion: VERSION, projects: [],
+        settings: { language: 'de', theme: 'dark', confidenceLevel: 99,
+          glossary: { inlineLinksEnabled: true, showExamples: true } } }));
+      if (clear) localStorage.removeItem(key);
+      peer.set('settings.language', 'en');
+      peer.set('settings.glossary.inlineLinksEnabled', false);
+      peer.save();
+
+      const reloaded = new StateManager(new EventBus(), new RevisionedLocalAdapter(prefix));
+      await reloaded.load();
+      assertEqual(reloaded.get('settings.language'), 'en');
+      assertEqual(reloaded.get('settings.theme'), 'dark');
+      assertEqual(reloaded.get('settings.confidenceLevel'), 99);
+      assertDeepEqual(reloaded.get('settings.glossary'), { inlineLinksEnabled: false, showExamples: true });
+    });
+  }
+
+  test('a new IndexedDB settings receipt takes effect when a higher old browser stamp survives', async () => {
+    const { sm, adapter } = await revisionedFixture();
+    const prefix = adapter.getBrowserPrefix();
+    const key = `${prefix}settings`;
+    const importSettings = (state, settings) => state.importAllJSON(JSON.stringify({ appVersion: VERSION,
+      settings, projects: [] }));
+    await importSettings(sm, { theme: 'light', confidenceLevel: 98 });
+    await importSettings(sm, { theme: 'dark', confidenceLevel: 99 });
+    sm.save();
+    const oldBrowserSettings = JSON.parse(localStorage.getItem(key));
+    assertEqual(oldBrowserSettings.theme, 'dark');
+
+    // Reset only this fixture’s authoritative IndexedDB namespace metadata.
+    // The same localStorage key and the fixture project remain available.
+    const db = await openRevisionedDB();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction('revisionedProjects', 'readwrite');
+      tx.objectStore('revisionedProjects').delete([prefix]);
+      tx.oncomplete = resolve;
+      tx.onabort = () => reject(tx.error);
+    });
+    const newStore = new StateManager(new EventBus(), new RevisionedLocalAdapter(prefix));
+    await newStore.load();
+    await importSettings(newStore, { theme: 'light', confidenceLevel: 97 });
+    const reopened = new StateManager(new EventBus(), new RevisionedLocalAdapter(prefix));
+    await reopened.load();
+    assertEqual(reopened.get('settings.theme'), 'light');
+    assertEqual(reopened.get('settings.confidenceLevel'), 97);
+  });
+
   test('accepts and stores one migrated file after the final quota check', async () => {
     const { sm, adapter, instanceId } = await revisionedFixture();
     const expectedProject = sm.captureProjectImport();

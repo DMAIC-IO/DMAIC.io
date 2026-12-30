@@ -353,7 +353,7 @@ suite('core/cross-version-import — revisioned startup', () => {
         projectMeta: { name: 'Updated' },
         phases: { define: [{ instanceId: 'new', moduleId: 'sipoc' }] },
         moduleStates: { new: { value: 42 } },
-      } }], undefined, { settings: { value: { language: 'en', theme: 'light' }, readBrowser: () => before } });
+      } }], undefined, { settings: { value: { language: 'en', theme: 'light' }, readBrowser: () => ({ value: before }) } });
       seed(`${prefix}settings`, { language: 'de', theme: 'dark' });
       const source = (await findOtherVersions()).find(v => v.versionMM === mm);
       assertTrue(source?.revisioned, 'authoritative DB can be discovered without a browser registry cache');

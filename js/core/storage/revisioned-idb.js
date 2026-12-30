@@ -278,7 +278,8 @@ export function createRevisionedStore(open, namespace, limit = () => ANSWER_LIMI
 
     /**
      * @param {ProjectReplacement[]} items @param {ExpectedProjects} [expected]
-     * @param {{ beforeReplace?: () => void, settings?: { value: object, readBrowser: () => (object|null) } }} [options]
+     * @param {{ beforeReplace?: () => void, settings?: { value: object,
+     *   readBrowser: () => ReturnType<typeof import('./revisioned-settings.js').readBrowserSettings> } }} [options]
      * @returns {Promise<ImportedSettings|null>}
      */
     replace(items, expected, { beforeReplace, settings } = {}) {
@@ -288,10 +289,15 @@ export function createRevisionedStore(open, namespace, limit = () => ANSWER_LIMI
         const meta = await read(store.get(namespaceKey)) ?? {};
         const installed = await install(tx, namespace, items, expected, false);
         beforeReplace?.();
+        const browser = settings?.readBrowser();
+        const previous = meta.settingsImport;
         const settingsImport = settings && {
-          revision: (meta.settingsImport?.revision ?? 0) + 1,
+          id: uid(),
+          lineage: previous?.lineage ?? uid(),
+          revision: (previous?.revision ?? 0) + 1,
           value: settings.value,
-          browserBase: settings.readBrowser(),
+          browserBase: browser.value,
+          browserEdits: browser.edits,
         };
         if (settingsImport || installed.length) store.put({
           ...meta,

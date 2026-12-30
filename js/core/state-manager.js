@@ -1899,7 +1899,7 @@ export class StateManager {
       ? [[`${this._browserPrefix}settings`, JSON.stringify(settings)]] : []);
     const records = items.reduce((total, { doc }) => total + 1 + Object.keys(doc.moduleStates ?? {}).length
       + instanceModuleIds(doc.phases).size, settings ? 1 : 0);
-    const browserBase = importedSettings ? readBrowserSettings(this._browserPrefix).value : null;
+    const browserBase = importedSettings ? readBrowserSettings(this._browserPrefix) : null;
     const storeBytes = importStorageBytes(measureImportData({ items, settings, browserBase }), { records });
     const quotaEstimate = estimate ?? globalThis.navigator?.storage?.estimate?.bind(globalThis.navigator.storage);
     await assertImportQuota(Math.max(requiredBytes, storeBytes), quotaEstimate);

@@ -64,7 +64,8 @@ export function committedInstanceValue(value, viewKeys, outcome, instanceId) {
 const NI = (name) => { throw new Error(`StorageAdapter.${name}() not implemented`); };
 
 /**
- * @typedef {{ revision: number, value: object, browserBase: object|null }} ImportedSettings
+ * @typedef {{ id?: string, lineage?: string, revision: number, value: object, browserBase: object|null,
+ *   browserEdits?: Record<string, string> }} ImportedSettings
  * @typedef {{ expectedProjects?: ExpectedProjects, beforeReplace?: () => void, importedSettings?: object }} ReplaceOptions
  */
 

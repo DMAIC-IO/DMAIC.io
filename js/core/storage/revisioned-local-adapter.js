@@ -124,7 +124,7 @@ export class RevisionedLocalAdapter extends StorageAdapter {
   async _refreshEntries() {
     const { entries, settingsImport } = await this._store.registry();
     this._entries = entries;
-    if (settingsImport && settingsImport.revision >= (this._settingsImport?.revision ?? 0)) this._settingsImport = settingsImport;
+    this._settingsImport = settingsImport;
     writeItem(`${this._P}projects`, JSON.stringify(this._entries));
   }
 
@@ -567,7 +567,7 @@ export class RevisionedLocalAdapter extends StorageAdapter {
       await this._changeLifecycle(async () => {
         const settingsImport = await this._store.replace(items, expectedProjects, {
           beforeReplace,
-          settings: importedSettings && { value: importedSettings, readBrowser: () => readBrowserSettings(this._P).value },
+          settings: importedSettings && { value: importedSettings, readBrowser: () => readBrowserSettings(this._P) },
         });
         if (settingsImport) this._settingsImport = settingsImport;
         // Generic caller metadata may mirror a committed change. Imported
