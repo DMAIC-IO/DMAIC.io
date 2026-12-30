@@ -60,6 +60,6 @@ export const UiState = defineState({
   drop: [
     'renamingSheetId', 'renameDraft', 'tabMenu', 'exportOpen', 'formulaTarget', 'formulaText',
     'formulaMenu', 'formulaMenuTop', 'formulaMenuLeft', 'liveSelectionSheetId', 'liveSelection',
-    'projectCompleted', 'roleDraft', 'lossDraft',
+    'projectCompleted', 'roleDraft', 'lossDraft', 'importStage', 'importProgress', 'importCancelled',
   ],
 });
