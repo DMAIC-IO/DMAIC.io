@@ -96,7 +96,7 @@ test('Beschreibung: tileWidgets verlangt lokale Kinds, eindeutige Namen, Schema 
   assert.match(invalid[1], /tileWidgets.*42/);
   assert.match(invalid[2], /tileWidgets.*summary-schema\.js.*fehlt/);
   assert.match(invalid[3], /tileWidgets.*summary.*doppelt/);
-  assert.match(checkDescriptor('neu', valid.replace(/^  tile:.*\n/m, ''), CTX)[0], /tileWidgets.*tile-Lader fehlt/);
+  assert.match(checkDescriptor('neu', valid.replace(/^ {2}tile:.*\n/m, ''), CTX)[0], /tileWidgets.*tile-Lader fehlt/);
 });
 
 test('parseDescriptor: Literale und Lader', () => {

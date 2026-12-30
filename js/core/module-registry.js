@@ -16,7 +16,7 @@ import { DEFAULT_CYCLE } from './cycles/cycles.js';
 import { allowedPhasesFor } from './router/instance-ops.js';
 import { h } from './dom.js';
 import { icon } from './icon.js';
-import { lazyChunk, loadChunk } from './chunks.js';
+import { lazyChunk } from './chunks.js';
 
 /**
  * @typedef {object} TileWidgetDefinition

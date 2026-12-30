@@ -58,7 +58,7 @@ function loopAliases(expression) {
   const names = loopNames(expression);
   if (!names) return [];
   const [, item, index = '', collection = ''] = names;
-  const bindings = item.trim().replace(/^[{\[]|[}\]]$/g, '').split(',');
+  const bindings = item.trim().replace(/^[{[]|[}\]]$/g, '').split(',');
   return [...bindings, index, collection].map((name) => name.trim()).filter((name) => IDENTIFIER.test(name));
 }
 
