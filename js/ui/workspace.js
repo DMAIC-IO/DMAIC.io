@@ -1161,6 +1161,8 @@ export class Workspace {
   _buildContext(instanceId, container, moduleId) {
     const i18n = this._i18n;
     const svc = this._instanceService;
+    const revisioned = this._stateManager.supportsRevisionedWrites;
+    const isCurrent = this._captureMountScope();
     // Lesen direkt; Schreiben nur als Stapel über die API, mit
     // gebundenem Aufrufer. Das Verdrahten kann später erfolgen als der Mount.
     const interact = (stack, { quiet = false } = {}) => this._interactAs(stack, { instanceId, moduleId, ...(quiet ? { quiet } : {}) });
@@ -1176,11 +1178,13 @@ export class Workspace {
       [EXAMPLE_CHANNEL]: exampleChannel,
       instanceId,
       instances: svc ? Object.freeze({ list: svc.list, read: svc.read, readSync: svc.readSync, interact }) : undefined,
-      prepareInstanceImport: this._stateManager.supportsRevisionedWrites ? async () => {
-        const record = svc?.getRunModelRecord(instanceId);
+      async prepareInstanceImport() {
+        if (!revisioned) return null;
+        if (!isCurrent()) throw new ImportError('projectChanged');
+        const record = this.modelRecord;
         if (!record?.prepareImport) throw new ImportError('notStored');
         return record.prepareImport();
-      } : undefined,
+      },
       eventBus: this._eventBus,
       stateManager: this._stateManager,
       i18n: this._i18n,

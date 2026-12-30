@@ -411,62 +411,65 @@ suite('StateManager — revisioned persistence', () => {
     const key = `${prefix}settings`;
     const before = JSON.stringify({ language: 'en', theme: 'dark' });
     localStorage.setItem(key, before);
-    const setItem = Storage.prototype.setItem;
     const put = IDBObjectStore.prototype.put;
     let projectWrite = false;
+    let failed = false;
     IDBObjectStore.prototype.put = function (value, key) {
       if (value?.entry?.name === 'Incoming project') projectWrite = true;
+      if (value?.settingsImport?.value.theme === 'light') {
+        failed = true;
+        throw new DOMException('Settings write failed', 'QuotaExceededError');
+      }
       return put.call(this, value, key);
-    };
-    Storage.prototype.setItem = function (key, value) {
-      if (key === `${prefix}settings`) throw new DOMException('Settings write failed', 'QuotaExceededError');
-      return setItem.call(this, key, value);
     };
     try {
       const incoming = JSON.stringify({ appVersion: VERSION, settings: { language: 'de', theme: 'light' },
         projects: [{ projectMeta: { name: 'Incoming project' }, phases: {} }] });
       await assertRejects(() => sm.importAllJSON(incoming), /notStored/);
+      assertEqual(failed, true);
       assertEqual(projectWrite, true, 'the project write started before settings failed');
     } finally {
-      Storage.prototype.setItem = setItem;
       IDBObjectStore.prototype.put = put;
     }
     const reloaded = new StateManager(new EventBus(), new RevisionedLocalAdapter(prefix));
     await reloaded.load();
     assertDeepEqual(reloaded.getProjects().map(({ id }) => id), [projectId]);
     assertEqual(reloaded.get('settings.language'), 'en');
+    assertEqual(reloaded.get('settings.theme'), 'dark');
     assertEqual(localStorage.getItem(key), before);
   });
 
-  test('an IndexedDB rollback after writing settings restores both stores', async () => {
-    const { sm, adapter, projectId, instanceId } = await revisionedFixture();
+  test('an IndexedDB rollback never exposes imported settings to a concurrent settings save', async () => {
+    const { sm, adapter, second, projectId, instanceId } = await revisionedFixture();
     const prefix = adapter.getBrowserPrefix();
     const settingsKey = `${prefix}settings`;
-    const before = JSON.stringify({ language: 'en', theme: 'dark' });
-    localStorage.setItem(settingsKey, before);
+    const before = { language: 'en', theme: 'dark' };
+    localStorage.setItem(settingsKey, JSON.stringify(before));
+    const peer = new StateManager(new EventBus(), second);
+    await peer.load();
     const put = IDBObjectStore.prototype.put;
-    const setItem = Storage.prototype.setItem;
-    let tx;
     let failed = false;
+    let browserDuringCommit;
     IDBObjectStore.prototype.put = function (value, key) {
-      if (value?.value?.n === 99) tx = this.transaction;
-      return put.call(this, value, key);
-    };
-    Storage.prototype.setItem = function (key, value) {
-      const result = setItem.call(this, key, value);
-      if (key === settingsKey && tx && !failed) {
-        failed = true;
-        tx.abort();
+      const request = put.call(this, value, key);
+      if (value?.settingsImport?.value.theme === 'light') {
+        request.addEventListener('success', () => {
+          browserDuringCommit = JSON.parse(localStorage.getItem(settingsKey));
+          peer.set('settings.language', 'de');
+          peer.save();
+          failed = true;
+          this.transaction.abort();
+        });
       }
-      return result;
+      return request;
     };
     const incoming = JSON.stringify({ appVersion: VERSION, projectMeta: { name: 'Incoming project' },
-      phases: sm.get('phases'), moduleStates: { [instanceId]: { n: 99 } }, settings: { language: 'de' } });
+      phases: sm.get('phases'), moduleStates: { [instanceId]: { n: 99 } }, settings: { language: 'en', theme: 'light' } });
     try {
       await assertRejects(() => sm.importJSON(incoming), /notStored/);
       assertEqual(failed, true);
+      assertDeepEqual(browserDuringCommit, before);
     } finally {
-      Storage.prototype.setItem = setItem;
       IDBObjectStore.prototype.put = put;
     }
     const reloaded = new StateManager(new EventBus(), new RevisionedLocalAdapter(prefix));
@@ -474,7 +477,34 @@ suite('StateManager — revisioned persistence', () => {
     assertEqual(reloaded.getActiveProjectId(), projectId);
     assertEqual(reloaded.getModuleState(instanceId).n, 1);
     assertEqual(reloaded.get('projectMeta.name'), 'Revisioned fixture');
-    assertEqual(localStorage.getItem(settingsKey), before);
+    assertEqual(reloaded.get('settings.language'), 'de');
+    assertEqual(reloaded.get('settings.theme'), 'dark');
+  });
+
+  test('a settings edit by a tab without the import receipt combines with the committed import', async () => {
+    const { sm, adapter, second, projectId } = await revisionedFixture();
+    const prefix = adapter.getBrowserPrefix();
+    const key = `${prefix}settings`;
+    localStorage.setItem(key, JSON.stringify({ language: 'en', theme: 'dark' }));
+    const peer = new StateManager(new EventBus(), second);
+    await peer.load();
+    await sm.importAllJSON(JSON.stringify({ appVersion: VERSION, settings: { language: 'en', theme: 'light' },
+      projects: [{ projectMeta: { name: 'Incoming project' }, phases: {} }] }));
+    assertEqual(peer.get('settings.theme'), 'dark', 'the other tab has not refreshed since the import');
+    peer.set('settings.language', 'de');
+    peer.save();
+    const reloaded = new StateManager(new EventBus(), new RevisionedLocalAdapter(prefix));
+    await reloaded.load();
+    assertEqual(reloaded.getActiveProjectId(), projectId);
+    assertEqual(reloaded.getProjects().some(({ name }) => name === 'Incoming project'), true);
+    assertEqual(reloaded.get('settings.language'), 'de');
+    assertEqual(reloaded.get('settings.theme'), 'light');
+    reloaded.set('settings.theme', 'dark');
+    reloaded.save();
+    const reopened = new StateManager(new EventBus(), new RevisionedLocalAdapter(prefix));
+    await reopened.load();
+    assertEqual(reopened.get('settings.language'), 'de');
+    assertEqual(reopened.get('settings.theme'), 'dark');
   });
 
   test('accepts and stores one migrated file after the final quota check', async () => {

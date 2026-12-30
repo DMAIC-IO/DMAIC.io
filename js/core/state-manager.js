@@ -32,6 +32,7 @@ import { idbDeleteAllForProject } from './idb-store.js';
 import { LocalAdapter } from './storage/local-adapter.js';
 import { RevisionedSession } from './storage/revisioned-session.js';
 import { readItem, writeItem, storageKeys } from './storage/local-store.js';
+import { readBrowserSettings } from './storage/revisioned-settings.js';
 import { mergeSettings } from './storage/merge-settings.js';
 import { deepFreeze } from './deep-freeze.js';
 import {
@@ -933,19 +934,23 @@ export class StateManager {
   _loadBrowserSettings() {
     if (this._settingsFailed) return;
     try {
-      const settings = readItem(`${this._browserPrefix}settings`);
-      if (settings) this._state.settings = JSON.parse(settings);
+      const adapterSettings = this._adapter.readBrowserSettings?.();
+      const settings = adapterSettings === undefined ? JSON.parse(readItem(`${this._browserPrefix}settings`)) : adapterSettings;
+      if (settings) this._state.settings = settings;
     } catch { /* unreadable metadata; keep the settings already in memory */ }
     this._settingsBase = copy(this._state.settings);
   }
 
   /** @private */
   _saveSettings() {
-    const key = `${this._browserPrefix}settings`;
-    let stored = null;
-    try { stored = JSON.parse(readItem(key)); } catch { /* unreadable: replaced */ }
     const { settings } = this._state;
-    const ok = writeItem(key, JSON.stringify(mergeSettings(this._settingsBase, settings, stored)));
+    let ok = this._adapter.writeBrowserSettings?.(this._settingsBase, settings);
+    if (ok === undefined) {
+      const key = `${this._browserPrefix}settings`;
+      let stored = null;
+      try { stored = JSON.parse(readItem(key)); } catch { /* unreadable: replaced */ }
+      ok = writeItem(key, JSON.stringify(mergeSettings(this._settingsBase, settings, stored)));
+    }
     if (ok) this._settingsBase = copy(settings);
     this._settingsFailed = !ok;
     this._reportStorageStatus();
@@ -1078,6 +1083,7 @@ export class StateManager {
         this._loadBrowserSettings();
         try {
           await this._adapter.readyRevisionedRegistry();
+          this._loadBrowserSettings();
         } catch {
           this._revisionedReadFailed = true;
           this._reportStorageStatus();
@@ -1888,11 +1894,13 @@ export class StateManager {
    */
   async _storeImport(items, settings, requiredBytes, { expectedProject, signal, estimate, onCommitting }) {
     const expectedProjects = expectedProject?.revisions ?? (this.supportsRevisionedWrites ? new Map() : undefined);
-    const extra = /** @type {Array<[string, string]>} */ (settings
+    const importedSettings = this.supportsRevisionedWrites ? settings : undefined;
+    const extra = /** @type {Array<[string, string]>} */ (settings && !importedSettings
       ? [[`${this._browserPrefix}settings`, JSON.stringify(settings)]] : []);
     const records = items.reduce((total, { doc }) => total + 1 + Object.keys(doc.moduleStates ?? {}).length
-      + instanceModuleIds(doc.phases).size, extra.length);
-    const storeBytes = importStorageBytes(measureImportData({ items, extra }), { records });
+      + instanceModuleIds(doc.phases).size, settings ? 1 : 0);
+    const browserBase = importedSettings ? readBrowserSettings(this._browserPrefix).value : null;
+    const storeBytes = importStorageBytes(measureImportData({ items, settings, browserBase }), { records });
     const quotaEstimate = estimate ?? globalThis.navigator?.storage?.estimate?.bind(globalThis.navigator.storage);
     await assertImportQuota(Math.max(requiredBytes, storeBytes), quotaEstimate);
     if (signal?.aborted) throw new ImportError('cancelled');
@@ -1901,7 +1909,7 @@ export class StateManager {
     onCommitting?.();
     try {
       await this._adapter.replaceProjects(items.map((item) => ({ ...item, renewLocalBinding: true })),
-        extra, { expectedProjects, beforeReplace });
+        extra, { expectedProjects, beforeReplace, importedSettings });
     } catch (cause) {
       if (cause instanceof ImportError) throw cause;
       if (cause?.code === 'projectCompleted' || cause?.code === 'otherTab') throw new ImportError(cause.code, { cause });

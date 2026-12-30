@@ -20,6 +20,7 @@
 import { readItem, storageKeys, writeAll } from './storage/local-store.js';
 import { openLegacyDB, openRevisionedSourceDB, REVISIONED_PREFIX } from './idb-store.js';
 import { createRevisionedStore, revisionedProjectDoc } from './storage/revisioned-idb.js';
+import { readRevisionedSettings } from './storage/revisioned-settings.js';
 import { ImportError } from './import-file.js';
 import { DEFAULT_CYCLE, getPhaseIds } from './cycles/cycles.js';
 import { migrateToLatest } from './migrations.js';
@@ -137,22 +138,17 @@ function _isOlder(mm) { return compareVersions(`${mm}.0`, `${CURRENT_MM}.0`) < 0
 export async function buildSnapshotFromVersion(selected) {
   const source = _selectedStorage(selected);
   if (!source.revisioned) return _buildSnapshot(source);
-  const projects = await _withRevisionedSource(source, async store => {
-    const entries = await store.list();
+  const snapshot = await _withRevisionedSource(source, async store => {
+    const { entries, settingsImport } = await store.registry();
     const projects = await Promise.all(entries.map(async ({ id }) => {
       const current = await store.read(id);
       if (current.status !== 'current') return null;
       return { ...revisionedProjectDoc(current), id, status: current.writable ? 'active' : 'completed' };
     }));
-    return projects.filter(Boolean);
+    return { projects: projects.filter(Boolean), settings: readRevisionedSettings(source.lsPrefix, settingsImport).value ?? {} };
   });
-  if (!projects?.length) throw new ImportError('notExport');
-  return {
-    appVersion: `${source.versionMM}.0`,
-    exportedAt: new Date().toISOString(),
-    settings: _readJSON(`${source.lsPrefix}settings`, {}),
-    projects,
-  };
+  if (!snapshot?.projects.length) throw new ImportError('notExport');
+  return { appVersion: `${source.versionMM}.0`, exportedAt: new Date().toISOString(), ...snapshot };
 }
 
 /**

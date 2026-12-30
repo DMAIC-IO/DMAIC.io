@@ -63,7 +63,10 @@ export function committedInstanceValue(value, viewKeys, outcome, instanceId) {
 
 const NI = (name) => { throw new Error(`StorageAdapter.${name}() not implemented`); };
 
-/** @typedef {{ expectedProjects?: ExpectedProjects, beforeReplace?: () => void }} ReplaceOptions */
+/**
+ * @typedef {{ revision: number, value: object, browserBase: object|null }} ImportedSettings
+ * @typedef {{ expectedProjects?: ExpectedProjects, beforeReplace?: () => void, importedSettings?: object }} ReplaceOptions
+ */
 
 /**
  * Abstract persistence + project-registry seam. Exactly one concrete adapter
@@ -81,6 +84,12 @@ export class StorageAdapter {
 
   /** @returns {string|undefined} namespace for global browser metadata */
   getBrowserPrefix() { return undefined; }
+
+  /** @returns {object|null|undefined} browser settings, or undefined for the legacy storage path */
+  readBrowserSettings() { return undefined; }
+
+  /** @param {object} _base @param {object} _value @returns {boolean|undefined} undefined for the legacy storage path */
+  writeBrowserSettings(_base, _value) { return undefined; }
 
   /** Await the authoritative registry before deciding whether to create a project. */
   async readyRevisionedRegistry() { await this.ready(); }

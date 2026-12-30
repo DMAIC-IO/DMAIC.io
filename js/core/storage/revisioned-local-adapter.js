@@ -4,6 +4,7 @@ import { cloneState, sameState } from '../plain-state.js';
 import { instanceModuleIds } from '../redact.js';
 import { uid } from '../uid.js';
 import { projectMetadataKey, readItem, readProjectRoute, storageKeys, writeAll, writeItem, writeProjectRoute } from './local-store.js';
+import { readBrowserSettings, readRevisionedSettings, writeRevisionedSettings } from './revisioned-settings.js';
 import { createRevisionedStore, revisionedProjectDoc } from './revisioned-idb.js';
 import { StorageAdapter, committedInstanceValue, projectStructure } from './storage-adapter.js';
 
@@ -16,6 +17,7 @@ import { StorageAdapter, committedInstanceValue, projectStructure } from './stor
 /** @typedef {import('./storage-adapter.js').CommittedProject} CommittedProject */
 /** @typedef {import('./storage-adapter.js').ExpectedProjects} ExpectedProjects */
 /** @typedef {import('./storage-adapter.js').ReplaceOptions} ReplaceOptions */
+/** @typedef {import('./storage-adapter.js').ImportedSettings} ImportedSettings */
 /** @typedef {import('./storage-adapter.js').StoreNotice} StoreNotice */
 /** @typedef {Extract<import('./storage-adapter.js').RevisionedProject, {status: 'current'}>} CurrentProject */
 /** @typedef {{ structure?: ProjectStructure, values: Map<string, object|null>, base?: CurrentProject, projection?: ProjectStructure, request?: CommitRequest, next?: Pending }} Pending */
@@ -58,6 +60,8 @@ export class RevisionedLocalAdapter extends StorageAdapter {
     this._ready = null;
     /** @type {ProjectEntry[]} */
     this._entries = [];
+    /** @type {ImportedSettings|null} */
+    this._settingsImport = null;
     try {
       const entries = JSON.parse(readItem(`${prefix}projects`) ?? '[]');
       if (Array.isArray(entries)) this._entries = entries;
@@ -86,6 +90,8 @@ export class RevisionedLocalAdapter extends StorageAdapter {
     this._unreadable = new Set();
     /** @type {Set<() => void>} */
     this._statusListeners = new Set();
+    /** @type {Array<[string, string]>} */
+    this._browserWrites = [];
     this._lifecycle = Promise.resolve();
     this._flushing = Promise.resolve();
     void this.ready();
@@ -116,9 +122,17 @@ export class RevisionedLocalAdapter extends StorageAdapter {
 
   /** @private */
   async _refreshEntries() {
-    this._entries = await this._store.list();
+    const { entries, settingsImport } = await this._store.registry();
+    this._entries = entries;
+    if (settingsImport && settingsImport.revision >= (this._settingsImport?.revision ?? 0)) this._settingsImport = settingsImport;
     writeItem(`${this._P}projects`, JSON.stringify(this._entries));
   }
+
+  /** @override */
+  readBrowserSettings() { return readRevisionedSettings(this._P, this._settingsImport).value; }
+
+  /** @override */
+  writeBrowserSettings(base, value) { return writeRevisionedSettings(this._P, this._settingsImport, base, value); }
 
   /** @override */
   listProjects() {
@@ -535,26 +549,31 @@ export class RevisionedLocalAdapter extends StorageAdapter {
   }
 
   /** @override */
-  async retry() { await this.flush(); }
+  async retry() { await this.flush(); this._writeBrowserMetadata(); }
+
+  /** @private */
+  _writeBrowserMetadata() {
+    try { writeAll(this._browserWrites); this._browserWrites = []; } catch { /* keep metadata for retry */ }
+    this._fail('metadata', this._browserWrites.length > 0);
+  }
 
   /** @override @param {ProjectReplacement[]} items @param {Array<[string, string]>} [extra] @param {ReplaceOptions} [options] */
-  async replaceProjects(items, extra = [], { expectedProjects, beforeReplace } = {}) {
+  async replaceProjects(items, extra = [], { expectedProjects, beforeReplace, importedSettings } = {}) {
     // Freeze the set of old drafts now. A generation entered during the
     // replacement must keep its old base and encounter the incarnation check.
     const pendingBefore = new Map(items.map(item => [item.id, this._pending.get(item.id)]));
     for (const { id } of items) this._replacing.set(id, (this._replacing.get(id) ?? 0) + 1);
     try {
       await this._changeLifecycle(async () => {
-        let undo = () => {};
-        try {
-          await this._store.replace(items, expectedProjects, () => {
-            beforeReplace?.();
-            undo = writeAll(extra);
-          });
-        } catch (error) {
-          undo();
-          throw error;
-        }
+        const settingsImport = await this._store.replace(items, expectedProjects, {
+          beforeReplace,
+          settings: importedSettings && { value: importedSettings, readBrowser: () => readBrowserSettings(this._P).value },
+        });
+        if (settingsImport) this._settingsImport = settingsImport;
+        // Generic caller metadata may mirror a committed change. Imported
+        // settings are authoritative in IndexedDB and never written here.
+        this._browserWrites.push(...extra);
+        this._writeBrowserMetadata();
         for (const { id } of items) {
           const previous = pendingBefore.get(id);
           const pending = this._pending.get(id);

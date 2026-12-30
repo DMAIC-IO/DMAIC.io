@@ -347,17 +347,21 @@ suite('core/cross-version-import — revisioned startup', () => {
       await store.create(existing, { projectMeta: { name: existing.name } });
       assertEqual((await pickTakeoverSource()).revisioned, undefined, 'legacy content beats a revisioned placeholder');
 
+      const before = { language: 'en', theme: 'dark' };
+      seed(`${prefix}settings`, before);
       await store.replace([{ id: existing.id, entry: existing, doc: {
         projectMeta: { name: 'Updated' },
         phases: { define: [{ instanceId: 'new', moduleId: 'sipoc' }] },
         moduleStates: { new: { value: 42 } },
-      } }]);
+      } }], undefined, { settings: { value: { language: 'en', theme: 'light' }, readBrowser: () => before } });
+      seed(`${prefix}settings`, { language: 'de', theme: 'dark' });
       const source = (await findOtherVersions()).find(v => v.versionMM === mm);
       assertTrue(source?.revisioned, 'authoritative DB can be discovered without a browser registry cache');
       assertEqual(source.projectCount, 1);
       const snapshot = await buildSnapshotFromVersion(source);
       assertEqual(snapshot.projects[0].projectMeta.name, 'Updated');
       assertDeepEqual(snapshot.projects[0].moduleStates.new, { value: 42 });
+      assertDeepEqual(snapshot.settings, { language: 'de', theme: 'light' });
       let imported;
       const adapter = { replaceProjects: async items => { imported = items; } };
       await importFromVersion(source, new StateManager(new EventBus(), /** @type {any} */ (adapter)));

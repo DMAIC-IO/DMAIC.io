@@ -13,7 +13,8 @@ const [projects, instances, receipts] = REVISIONED_STORES;
 /** @typedef {import('./storage-adapter.js').ExpectedProjects} ExpectedProjects */
 /** @typedef {import('./storage-adapter.js').CommitOutcome} CommitOutcome */
 /** @typedef {{ incarnation: string, writable: boolean, structure: { revision: string, value: ProjectStructure }, entry?: ProjectEntry, unassignedStates?: Record<string, object>, deleted?: boolean }} ProjectRecord */
-/** @typedef {{ order?: string[], migration?: Array<[string, string]> }} NamespaceRecord */
+/** @typedef {import('./storage-adapter.js').ImportedSettings} ImportedSettings */
+/** @typedef {{ order?: string[], migration?: Array<[string, string]>, settingsImport?: ImportedSettings }} NamespaceRecord */
 
 /**
  * Rebuild the export-shaped project from one confirmed store snapshot.
@@ -130,6 +131,19 @@ export function createRevisionedStore(open, namespace, limit = () => ANSWER_LIMI
   /** @param {string} id */
   const projectKey = id => [namespace, id];
 
+  function registry() {
+    return run('readonly', async tx => {
+      const store = tx.objectStore(projects);
+      const [meta, records] = await Promise.all([
+        read(store.get(namespaceKey)), read(store.getAll(projectRange(namespace))),
+      ]);
+      const entries = records.filter(record => !record.deleted && record.entry).map(record => record.entry);
+      const order = new Map((meta?.order ?? []).map((id, index) => [id, index]));
+      entries.sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity));
+      return { entries, settingsImport: meta?.settingsImport ?? null };
+    });
+  }
+
   return {
     /**
      * Read the structure and selected instance states at the same instant.
@@ -218,18 +232,9 @@ export function createRevisionedStore(open, namespace, limit = () => ANSWER_LIMI
       return true;
     },
 
+    registry,
     /** @returns {Promise<ProjectEntry[]>} */
-    list() {
-      return run('readonly', async tx => {
-        const store = tx.objectStore(projects);
-        const [meta, records] = await Promise.all([
-          read(store.get(namespaceKey)), read(store.getAll(projectRange(namespace))),
-        ]);
-        const entries = records.filter(record => !record.deleted && record.entry).map(record => record.entry);
-        const order = new Map((meta?.order ?? []).map((id, index) => [id, index]));
-        return entries.sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity));
-      });
-    },
+    async list() { return (await registry()).entries; },
 
     /** @param {ProjectEntry} entry @param {ProjectStructure} value */
     create(entry, value) {
@@ -273,15 +278,27 @@ export function createRevisionedStore(open, namespace, limit = () => ANSWER_LIMI
 
     /**
      * @param {ProjectReplacement[]} items @param {ExpectedProjects} [expected]
-     * @param {() => void} [afterWrites] runs while the transaction can still roll back
+     * @param {{ beforeReplace?: () => void, settings?: { value: object, readBrowser: () => (object|null) } }} [options]
+     * @returns {Promise<ImportedSettings|null>}
      */
-    replace(items, expected, afterWrites) {
+    replace(items, expected, { beforeReplace, settings } = {}) {
       return run('readwrite', async tx => {
         const store = tx.objectStore(projects);
-        const meta = await read(store.get(namespaceKey));
+        /** @type {NamespaceRecord} */
+        const meta = await read(store.get(namespaceKey)) ?? {};
         const installed = await install(tx, namespace, items, expected, false);
-        if (installed.length) store.put({ ...meta, order: [...meta?.order ?? [], ...installed] }, namespaceKey);
-        afterWrites?.();
+        beforeReplace?.();
+        const settingsImport = settings && {
+          revision: (meta.settingsImport?.revision ?? 0) + 1,
+          value: settings.value,
+          browserBase: settings.readBrowser(),
+        };
+        if (settingsImport || installed.length) store.put({
+          ...meta,
+          order: [...meta.order ?? [], ...installed],
+          ...(settingsImport && { settingsImport }),
+        }, namespaceKey);
+        return settingsImport ?? null;
       }, true);
     },
 
