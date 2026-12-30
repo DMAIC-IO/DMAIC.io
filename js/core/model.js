@@ -1627,10 +1627,20 @@ export function stateSchemaOf(x) {
  * `defineModel`, ohne `index`/`idOf` (Pfade zeigen ins Model). `create()`
  * liefert ein schlichtes Objekt mit den Vorgabewerten; geprüft wird an der
  * Eingabegrenze (`x-field`), nicht beim Schreiben. Nichts wird gespeichert.
+ *
+ * `keep` names the fields that survive a tab or phase switch within the
+ * session (`core/session-state.js`): whatever the user would have to set
+ * again. `drop` names the others: previews, open menus, drafts of a dialog.
  * @param {Record<string, object>} fields
- * @returns {Readonly<{ schema: Readonly<{ fields: Readonly<Record<string, object>> }>, create: () => Record<string, any> }>}
+ * @param {{ keep?: string[], drop?: string[] }} [classes]
+ * @returns {Readonly<{ schema: Readonly<{ fields: Readonly<Record<string, object>> }>, create: () => Record<string, any>,
+ *   keep: readonly string[], unclassified: readonly string[] }>}
  */
-export function defineState(fields) {
+export function defineState(fields, { keep = [], drop = [] } = {}) {
+  for (const name of [...keep, ...drop]) {
+    if (!Object.hasOwn(fields, name)) throw new Error(`defineState: ${name} is not a field`);
+    if (keep.includes(name) && drop.includes(name)) throw new Error(`defineState: ${name} is in keep and in drop`);
+  }
   for (const [name, s] of Object.entries(fields)) {
     if (typeof s.default === 'function') throw new Error(`state field ${name}: default must not be a function`);
     if (name === '_schema') throw new Error(`defineState: ${name} is a reserved name`);
@@ -1640,6 +1650,8 @@ export function defineState(fields) {
   STATE_SCHEMAS.add(schema);
   return Object.freeze({
     schema,
+    keep: Object.freeze([...keep]),
+    unclassified: Object.freeze(Object.keys(fields).filter((name) => !keep.includes(name) && !drop.includes(name))),
     create() {
       const state = {};
       for (const [k, s] of Object.entries(schema.fields)) state[k] = defaultOf(s);

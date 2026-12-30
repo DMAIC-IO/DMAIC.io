@@ -11,4 +11,6 @@ export const UiState = defineState({
   sourceId: text({ nullable: true }),
   /** Keys of the checked entries of the chosen source. */
   picked: list(text()),
+}, {
+  drop: ['sources', 'sourceId', 'picked'],
 });

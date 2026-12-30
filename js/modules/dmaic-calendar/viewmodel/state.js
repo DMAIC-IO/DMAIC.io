@@ -24,4 +24,7 @@ export const UiState = defineState({
       time: text({ optional: true }), duration: number({ integer: true, optional: true }),
     })),
   })),
+}, {
+  keep: ['viewYear', 'viewMonth', 'weekStart', 'phaseFilter'],
+  drop: ['drawPreview', 'movePreview', 'resizePreview', 'todoReads'],
 });

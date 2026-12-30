@@ -165,7 +165,7 @@ suite('createModule mit view(ctx) und State', () => {
 
   test('ctx: Kontextdienste und Kennungen, kein module', async () => {
     const { context, notified } = await mount();
-    assertDeepEqual(Object.keys(seenCtx).sort(), ['context', 'cssVars', 'dialog', 'eventBus', 'history', 'i18n', 'instanceId', 'instances', 'moduleId', 'notify', 'openDialog', 'source']);
+    assertDeepEqual(Object.keys(seenCtx).sort(), ['context', 'cssVars', 'dialog', 'eventBus', 'history', 'i18n', 'instanceId', 'instances', 'moduleId', 'notify', 'openDialog', 'restored', 'session', 'source']);
     assertEqual(seenCtx.context, context);
     assertEqual(seenCtx.instances, context.instances);
     assertEqual(seenCtx.dialog, context.dialog);

@@ -15,6 +15,23 @@ import { stripPatch } from '../../js/core/version-utils.js';
 // MAJOR.MINOR bumps without edits.
 const LS_PREFIX = `dmike_v${stripPatch(VERSION)}_`;
 
+suite('StateManager — project:deleted', () => {
+  test('is reported for a deleted project, not for a refused deletion', async () => {
+    const bus = new EventBus();
+    const sm = new StateManager(bus);
+    const seen = [];
+    bus.on('project:deleted', ({ projectId }) => seen.push(projectId));
+    await sm.load();
+    const keep = sm.createProject('__kept__', 'dmaic');
+    const id = sm.createProject('__deleted__', 'dmaic');
+    await sm.switchProject(keep);
+    await sm.deleteProject('no-such-project');
+    await sm.deleteProject(id);
+    assertDeepEqual(seen, [id]);
+    await sm.deleteProject(keep);
+  });
+});
+
 suite('StateManager', () => {
   test('get/set: dot-path write and read', () => {
     const sm = new StateManager(new EventBus());

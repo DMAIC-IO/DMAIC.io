@@ -9,4 +9,6 @@ import { defineState, text, boolean, map } from '../../../core/model.js';
 export const UiState = defineState({
   predictInputs: map(text(), text(), { default: {} }),
   predictShown: boolean(),
+}, {
+  keep: ['predictInputs', 'predictShown'],
 });

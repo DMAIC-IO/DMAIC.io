@@ -9,4 +9,6 @@ import { defineState, oneOf, number, object, boolean } from '../../../core/model
 export const UiState = defineState({
   hasCalendar: boolean(),
   dropPreview: object({ group: oneOf(['todos']), index: number({ integer: true, min: 0 }) }, { nullable: true }),
+}, {
+  drop: ['hasCalendar', 'dropPreview'],
 });

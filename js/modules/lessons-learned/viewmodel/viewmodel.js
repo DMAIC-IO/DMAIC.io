@@ -130,6 +130,8 @@ export default createModule({
         const open = this.state.openCards;
         if (open.some((id) => !ids.has(id))) this.state.openCards = open.filter((id) => ids.has(id));
       },
+      /** Der Stand hat sich geändert, während die Ansicht weg war. */
+      dropStaleState() { this.dropStaleCards(); },
       /** @param {Lesson} l @returns {string} */
       cardClass(l) { return this.isOpen(l) ? 'll__card--open' : ''; },
       /** @param {Lesson} l @returns {'true'|'false'} */

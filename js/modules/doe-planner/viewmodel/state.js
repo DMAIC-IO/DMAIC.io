@@ -11,4 +11,6 @@ export const UiState = defineState({
   termGroupExpanded: list(number({ integer: true })),
   forbiddenDraft: list(number({ nullable: true })),
   augmentRuns: number({ integer: true, min: 1, max: 200, default: 4 }),
+}, {
+  keep: ['termGroupExpanded', 'forbiddenDraft', 'augmentRuns'],
 });

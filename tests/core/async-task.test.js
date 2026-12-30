@@ -374,6 +374,46 @@ suite('asyncTask: auto', () => {
   });
 });
 
+suite('asyncTask: hasManualRun', () => {
+  test('true from the start of a manual run to its end, however it ends', async () => {
+    const gate = deferred();
+    const { host } = setup({ calc: asyncTask({ async run(_a, { signal }) { await waitFor(gate, signal); return 1; } }) });
+    assertEqual(host.hasManualRun(), false);
+    const cancelled = host.start('calc');
+    assertEqual(host.hasManualRun(), true);
+    host.cancel('calc');
+    assertEqual(host.hasManualRun(), false);
+    await cancelled;
+    const done = host.start('calc');
+    gate.resolve();
+    await done;
+    assertEqual(host.hasManualRun(), false);
+    void host.start('calc');
+    host.release();
+    assertEqual(host.hasManualRun(), false);
+  });
+  test('ignores auto runs', async () => {
+    const gate = deferred();
+    const { vm, host } = setup({ live: asyncTask({ auto: true, async run() { await gate.promise; return 1; } }) });
+    await flush();
+    assertEqual(vm._asyncTasks.live.running, true);
+    assertEqual(host.hasManualRun(), false);
+    host.release();
+    gate.resolve();
+  });
+  test('is reactive', async () => {
+    const gate = deferred();
+    const { host, rx } = setup({ calc: asyncTask({ async run() { await gate.promise; } }) });
+    const seen = [];
+    rx.effect(() => { seen.push(host.hasManualRun()); });
+    const p = host.start('calc');
+    await flush();
+    gate.resolve();
+    await p; await flush();
+    assertDeepEqual(seen, [false, true, false]);
+  });
+});
+
 suite('asyncTask: Abbau', () => {
   test('release bricht ab, verwirft späte Ergebnisse, gibt Beobachter frei', async () => {
     const gate = deferred();

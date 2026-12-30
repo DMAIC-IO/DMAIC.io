@@ -22,4 +22,7 @@ export const UiState = defineState({
   lightbox: object({ scope: text(), id: number() }, { nullable: true }),
   linkCause: text({ nullable: true }),
   dragPreview: object({ kind: text(), index: number(), ids: list(number()) }, { nullable: true }),
+}, {
+  keep: ['tab', 'collapsed', 'filter', 'compareSnapId', 'paretoSnapId', 'trendVisible', 'trendEdits'],
+  drop: ['lightbox', 'linkCause', 'dragPreview'],
 });

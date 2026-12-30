@@ -89,11 +89,10 @@ suite('workspace live viewmodels', () => {
     const ws = makePhaseWorkspace(phases);
     const vm = { model: { n: 1 } };
     ws._instances.set('d1', { getActionData: () => vm, getState: () => null });
-    const container = { style: {}, dataset: {}, isConnected: true };
+    const container = { style: {}, dataset: {}, isConnected: true, contains: () => false, remove() { this.isConnected = false; } };
     ws._containers.set('d1', container);
     ws._showPhase('define');
     assertEqual(ws.getLiveViewmodel('d1'), vm);
-    container.isConnected = false;            // `_moduleArea.replaceChildren()` löst die Hülle
     ws._showPhase('measure');
     assertEqual(ws._activePhase, 'measure');
     assertEqual(ws.getLiveViewmodel('d1'), null);

@@ -10,4 +10,6 @@ export const UiState = defineState({
   timerLeft: number({ min: 0, default: 0 }),
   /** the timer is running */
   timerRunning: boolean(),
+}, {
+  drop: ['timerLeft', 'timerRunning'],
 });

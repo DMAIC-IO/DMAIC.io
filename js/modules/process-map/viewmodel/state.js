@@ -18,4 +18,6 @@ export const UiState = defineState({
     processPreview: list(text()),
   })),
   importPick: text({ nullable: true }),
+}, {
+  drop: ['chainPreview', 'substepPreview', 'ioPreview', 'sipocAvailable', 'importOptions', 'importPick'],
 });

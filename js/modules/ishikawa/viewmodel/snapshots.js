@@ -38,11 +38,20 @@ export const snapshotsView = (ctx) => {
     afterSnapshotCommand(e) {
       if (e?.instanceId !== ctx.instanceId) return;
       if (e.command === 'loadSnapshot') this.state.collapsed = [];
-      else if (e.command === 'removeSnapshot') {
-        const id = e.args?.snapshotId;
-        if (this.state.compareSnapId === id) this.state.compareSnapId = null;
-        if (this.state.paretoSnapId === id) this.state.paretoSnapId = null;
-      }
+      else if (e.command === 'removeSnapshot') this.dropStaleSnapshots();
+    },
+
+    /** Vergleich und Pareto-Quelle auf einem gelöschten Snapshot enden. */
+    dropStaleSnapshots() {
+      const ids = new Set(this.model.snapshots.map((/** @type {{ id: number }} */ s) => s.id));
+      if (this.state.compareSnapId !== null && !ids.has(this.state.compareSnapId)) this.state.compareSnapId = null;
+      if (this.state.paretoSnapId !== null && !ids.has(this.state.paretoSnapId)) this.state.paretoSnapId = null;
+    },
+
+    /** Der Stand hat sich geändert, während die Ansicht weg war. */
+    dropStaleState() {
+      this.dropStaleRows();
+      this.dropStaleSnapshots();
     },
 
     // ── Liste ─────────────────────────────────────────────────

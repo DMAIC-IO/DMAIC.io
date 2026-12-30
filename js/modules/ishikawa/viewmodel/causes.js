@@ -75,10 +75,13 @@ export const causesView = (ctx) => {
     afterCommand(e) {
       if (e?.instanceId !== ctx.instanceId) return;
       if (e.command === 'addSubRow') this.afterAddSubRow(e.args?.parentId);
-      else if (e.command === 'removeRow') {
-        const ids = new Set(this.model.rows.map((r) => r.id));
-        this.state.collapsed = this.state.collapsed.filter((id) => ids.has(id));
-      }
+      else if (e.command === 'removeRow') this.dropStaleRows();
+    },
+
+    /** Eingeklappte Zeilen, die es nicht mehr gibt, entfallen. */
+    dropStaleRows() {
+      const ids = new Set(this.model.rows.map((r) => r.id));
+      this.state.collapsed = this.state.collapsed.filter((id) => ids.has(id));
     },
 
     /** Den Elternknoten einer neuen Unterursache aufklappen. @param {number} parentId */

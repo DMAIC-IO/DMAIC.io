@@ -224,6 +224,7 @@
     },
     {
       "id": "frac_3m1",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package rsm 2.10.5, ccd, bbd; FrF2 2.3.3 FrF2; runs in any order: codedMatrix, runCount, factorCount, resolution", "retrieved_at": "2026-12-29" },
       "tier": "standard",
       "description": "Half fraction 2^(3-1) — Res III, 4 runs",
       "inputs": {
@@ -262,6 +263,7 @@
     },
     {
       "id": "frac_4m1",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package rsm 2.10.5, ccd, bbd; FrF2 2.3.3 FrF2; runs in any order: codedMatrix, runCount, factorCount, resolution", "retrieved_at": "2026-12-29" },
       "tier": "standard",
       "description": "Half fraction 2^(4-1) — Res IV, 8 runs",
       "inputs": {
@@ -328,6 +330,7 @@
     },
     {
       "id": "frac_5m1",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package rsm 2.10.5, ccd, bbd; FrF2 2.3.3 FrF2; runs in any order: codedMatrix, runCount, factorCount, resolution", "retrieved_at": "2026-12-29" },
       "tier": "standard",
       "description": "Half fraction 2^(5-1) — Res V, 16 runs",
       "inputs": {

@@ -31,4 +31,6 @@ export const UiState = defineState({
       acknowledged: boolean(),
     })),
   })),
+}, {
+  drop: ['loaded', 'charts', 'fmeaLoaded', 'fmeas', 'fmeaReads', 'chartReads'],
 });

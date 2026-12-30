@@ -8,4 +8,6 @@ import { defineState, boolean } from '../../../core/model.js';
 
 export const UiState = defineState({
   nddCollapsed: boolean(),
+}, {
+  keep: ['nddCollapsed'],
 });

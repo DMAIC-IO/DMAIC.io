@@ -1,8 +1,8 @@
 /**
  * D.Mike — Brainwriting: timer of a round (view part).
  *
- * The timers live here per instance and outlast the component, so another tab
- * or phase does not stop the clock; a reload does. Nothing reaches the model.
+ * The timers live here per instance and outlast the component, so another tab,
+ * phase or project does not stop the clock; a reload does. Nothing reaches the model.
  */
 import { clockText, freshTimer, leftMs, pause, start } from '../domain/timer.js';
 
@@ -15,11 +15,14 @@ const timers = new Map();
 /** @type {import('../../../core/template-module.js').ViewFn<import('../domain/model.types.js').StateModel, { timerLeft: number, timerRunning: boolean }>} */
 export const timerView = (ctx) => {
   /** @type {ReturnType<typeof setInterval>|null} */
-  let tick = null;
-  const stop = () => { if (tick !== null) clearInterval(tick); tick = null; };
+  let handle = null;
+  const stop = () => { if (handle !== null) clearInterval(handle); handle = null; };
   return {
-    init() { this.showTimer(); },
+    init() { this.tick(); },
     destroy() { stop(); },
+
+    /** The clock ticks in this view: it stays in the DOM until the time is up. */
+    keepMounted() { return this.state.timerRunning; },
 
     get timerText() { return clockText(this.state.timerLeft); },
     get isTimeUp() { return this.state.timerLeft === 0; },
@@ -35,9 +38,11 @@ export const timerView = (ctx) => {
       this.state.timerLeft = leftMs(timer, now);
       this.state.timerRunning = timer.endsAt !== null;
       if (!this.state.timerRunning) stop();
-      else tick ??= setInterval(() => { if (this.showTimer()) ctx.notify(this.t('timeUp'), 'info'); }, TICK_MS);
+      else handle ??= setInterval(() => { this.tick(); }, TICK_MS);
       return ranOut;
     },
+    /** Show the time and announce the end, also one that passed while there was no view. */
+    tick() { if (this.showTimer()) ctx.notify(this.t('timeUp'), 'info'); },
     /** Start the timer or hold it. */
     toggleTimer() {
       const timer = timers.get(ctx.instanceId) ?? freshTimer();

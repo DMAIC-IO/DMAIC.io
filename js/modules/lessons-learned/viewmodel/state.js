@@ -10,4 +10,6 @@ export const UiState = defineState({
   filter: oneOf(['all', 'success', 'problem', 'improve'], { default: 'all' }),
   search: text(),
   openCards: list(text()),
+}, {
+  keep: ['filter', 'search', 'openCards'],
 });

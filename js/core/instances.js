@@ -25,6 +25,7 @@ import { createInstanceModels, resetInstanceHistory } from './instance-models.js
 import { collectInverses, schemaOf, setHistoryMode } from './model.js';
 import { sameState } from './plain-state.js';
 import { committedInstanceValue } from './storage/storage-adapter.js';
+import { rememberDetachedState } from './detached-history.js';
 import { stripPaths } from './view-fields.js';
 import { ImportError, importCommitError } from './import-file.js';
 import { assertImportQuota, importStorageBytes, measureImportData } from './import-limits.js';
@@ -566,8 +567,10 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
     assertScope?.();
     stateManager.setModuleState(instanceId, model.toJSON());
     // For the undo history of the instance, once it is opened.
+    const now = stateManager.getModuleState(instanceId);
     const traced = model.$contentWrites - writes === covered;
-    models.detachedWrite(instanceId, saved, stateManager.getModuleState(instanceId), traced ? inverses : null);
+    if (m.snapshotHistory && !models.get(instanceId)) rememberDetachedState(instanceId, saved, now);
+    else models.detachedWrite(instanceId, saved, now, traced ? inverses : null);
     return { mounted: false, result };
   }
 

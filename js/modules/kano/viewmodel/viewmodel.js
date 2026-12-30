@@ -19,6 +19,7 @@
 import { createModule } from '../../../core/template-module.js';
 import { runUiCommand } from '../../../core/command-directives.js';
 import { asyncTask } from '../../../core/async-task.js';
+import { userError } from '../../../core/user-error.js';
 import { formatNumber } from '../../../core/number-format.js';
 import { applyEdits, ownedKeys } from '../../../widgets/chart-edits.js';
 import scatterChart from '../../../widgets/scatter-chart/schema.js';
@@ -69,6 +70,18 @@ const sourceOf = (vm) => effectiveSourceId({
   unlinked: vm.state.unlinked,
 });
 
+/**
+ * Why nothing can be taken from the tree, judged by the trees last read.
+ * @param {any} vm @returns {string|null}
+ */
+function syncProblem(vm) {
+  if (vm.hasNoTree) return vm.t('sourceNone');
+  if (vm.sourceId === null) return vm.t('syncDetached');
+  if (vm.activeTree === null) return vm.t('sourceHint.unknownTree');
+  if (!vm.hasPending) return vm.t('syncClean');
+  return null;
+}
+
 export default createModule({
   descriptor,
   Model: State,
@@ -96,20 +109,23 @@ export default createModule({
   },
   asyncTasks: {
     applySync: asyncTask({
-      /** @returns {string|null} der Grund, warum nicht übernommen werden kann */
-      blocked() {
-        if (this.hasNoTree) return this.t('sourceNone');
-        if (this.sourceId === null) return this.t('syncDetached');
-        if (this.activeTree === null) return this.t('sourceHint.unknownTree');
-        if (!this.hasPending) return this.t('syncClean');
-        return null;
-      },
+      /** Before the trees are read nothing is known; the run waits for them and judges then. @returns {string|null} */
+      blocked() { return this.state.treesRead ? syncProblem(this) : null; },
       /**
        * Den verknüpften Baum frisch lesen und die Merkmale der eingestellten
        * Ebene übernehmen (ein Verlaufsschritt).
        * @returns {Promise<number>} die Zahl der Merkmale
        */
-      async run() {
+      async run(_args, { signal }) {
+        if (!this.state.treesRead) {
+          // An API client may start the run while the view is still being built.
+          while (!this.state.treesRead) {
+            await this.loadTrees();
+            signal.throwIfAborted();
+          }
+          const problem = syncProblem(this);
+          if (problem !== null) throw userError(problem);
+        }
         const instanceId = /** @type {string} */ (sourceOf(this));
         const level = this.model.source.level;
         const model = this.model;
@@ -168,6 +184,7 @@ export default createModule({
           .catch((err) => { console.warn('[kano] reading voc-ctx-tree failed', inst.instanceId, err); return null; })));
         if (seq !== readSeq) return;
         this.state.trees = reads.filter((r) => r !== null);
+        this.state.treesRead = true;
       },
       /** Kein Baum im Projekt. */
       get hasNoTree() { return this.state.trees.length === 0; },

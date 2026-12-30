@@ -43,6 +43,13 @@ const listOr = (v) => (Array.isArray(v) ? v : []);
 /** Die Wunschfunktionen und ihre Texte. */
 const KIND_LABELS = Object.freeze({ max: 'goalMax', min: 'goalMin', target: 'goalTarget' });
 
+/** Achsen und Fixwerte des Konturdiagramms auf die Vorgabe. @param {import('./state.types.js').UiState} state */
+const resetContour = (state) => {
+  state.contourXId = null;
+  state.contourYId = null;
+  state.contourFixings = {};
+};
+
 export default createModule({
   descriptor,
   Model: State,
@@ -100,9 +107,7 @@ export default createModule({
           throw userError(failText, { cause: err });
         }
         const optimization = model.optimization;
-        this.state.contourXId = null;
-        this.state.contourYId = null;
-        this.state.contourFixings = {};
+        resetContour(this.state);
         notify(this.t('optimizeSuccess', { D: formatNumber(optimization.result.D, lang, { decimals: 3 }) }), 'success');
         return optimization.result.D;
       },
@@ -119,6 +124,9 @@ export default createModule({
         this.$watch(() => listOr(this.unreadOwners).join(','), () => this.loadOwners());
         this.loadOwners();
       },
+
+      /** Ein anderes Optimum kam, während die Ansicht weg war: die Achsen gelten nicht mehr. */
+      dropStaleState() { resetContour(this.state); },
 
       /** Je ungelesenem Besitzer das Modul einmal laden. */
       loadOwners() {

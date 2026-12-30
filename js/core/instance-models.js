@@ -1,4 +1,4 @@
-import { detachedGroupStarted, rememberDetachedWrite, takeDetachedSteps } from './detached-history.js';
+import { detachedGroupStarted, rememberDetachedWrite, takeDetachedStates, takeDetachedSteps } from './detached-history.js';
 import { ModuleHistory } from './module-history.js';
 import { activeContext, replaceFields, schemaOf, setModelContext } from './model.js';
 import { loadModel } from './initial-model.js';
@@ -171,6 +171,15 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
             if (!sameState(remembered.saved, saved)) cursor.carry(remembered.saved, saved);
             cursor.amend(JSON.stringify(model.toJSON()));
           }
+        }
+      }
+      if (mode === 'snapshot') {
+        const chain = takeDetachedStates(saved);
+        if (chain?.states.length) {
+          const [oldest, ...remaining] = chain.states;
+          history.reset(JSON.stringify(oldest));
+          for (const state of remaining) history.record(JSON.stringify(state));
+          history.record(JSON.stringify(model.toJSON()));
         }
       }
       if (mode === 'inverse') {

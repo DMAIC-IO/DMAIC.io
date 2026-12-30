@@ -92,6 +92,9 @@ export default createModule({
         onCommand = null;
       },
 
+      /** The timers live in this view: it stays in the DOM while a schedule is on. */
+      keepMounted() { return scheduleEntries(this.model.endpoints).length > 0; },
+
       // ─── Zeitgeber ─────────────────────────────────────────
       /** Zeitgeber mit den eingeschalteten Zeitplänen abgleichen; `runs` folgt. */
       syncTimers() {
@@ -144,6 +147,8 @@ export default createModule({
           this.state.responses = this.state.responses.filter((r) => ids.has(r.endpointId));
         }
       },
+      /** Der Stand hat sich geändert, während die Ansicht weg war. */
+      dropStaleState() { this.dropRemoved(); },
       /**
        * Nach `addEndpoint` dieser Instanz das Namensfeld fokussieren.
        * @param {{ instanceId?: string, command?: string, result?: any }} e

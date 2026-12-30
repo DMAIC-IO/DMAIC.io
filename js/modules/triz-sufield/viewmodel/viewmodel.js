@@ -155,13 +155,13 @@ export default createModule({
        * empfohlenen Klassen offen. Nur UI-State: gespeichert wird erst durch
        * das Auf- oder Zuklappen. Ändert sich der gespeicherte Stand auf
        * anderem Weg (API-Client, Rückgängig, Stand von außen), entfällt die
-       * Vorbelegung bis zum nächsten Einhängen (Neuladen, Sprachwechsel,
-       * Laden): die Anzeige zeigt dann genau
+       * Vorbelegung bis zum nächsten Laden (Neuladen der Seite, Import,
+       * Beispiel): die Anzeige zeigt dann genau
        * den gespeicherten Stand, auch wenn er leer wird. Ein Aufruf von
        * `setExpandedClasses` zählt auch, wenn er den Stand nicht ändert.
        */
       init() {
-        this.state.autoOpen = this.model.expandedClasses.length ? [] : [...this.diagnosis.suggestedClasses];
+        if (!ctx.restored) this.state.autoOpen = this.model.expandedClasses.length ? [] : [...this.diagnosis.suggestedClasses];
         const drop = () => { if (this.state.autoOpen.length) this.state.autoOpen = []; };
         this.$watch(() => this.model.expandedClasses.join(','), drop);
         onCommand = (e) => {
@@ -169,6 +169,9 @@ export default createModule({
         };
         ctx.eventBus?.on?.('command:executed', onCommand);
       },
+
+      /** Ein anderswo gespeicherter Aufklappstand ersetzt die Vorbelegung. */
+      dropStaleState() { if (this.model.expandedClasses.length) this.state.autoOpen = []; },
 
       /** Meldet den Beobachter der Kommandos ab. */
       destroy() {

@@ -8,4 +8,6 @@ import { defineState, boolean } from '../../../core/model.js';
 
 export const UiState = defineState({
   shown: boolean({ default: false }),
+}, {
+  keep: ['shown'],
 });

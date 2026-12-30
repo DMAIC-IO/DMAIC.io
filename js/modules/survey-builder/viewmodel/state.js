@@ -31,4 +31,11 @@ export const UiState = defineState({
   nodeTrees: list(unchecked()),
   nodeLevel: oneOf(['need', 'driver', 'req']),
   pickedNodes: list(text()),
+}, {
+  keep: ['selectedSectionId', 'expandedResponses', 'rankingOpen'],
+  drop: [
+    'conditionDraft', 'conditionMode', 'drag', 'vocSelected', 'needSelected', 'kanoRev', 'hasStakeholders',
+    'stakeholders', 'pickedStakeholders', 'hasTrees', 'nodesOpen', 'nodeQuestionId', 'nodeTrees',
+    'nodeLevel', 'pickedNodes',
+  ],
 });

@@ -56,6 +56,14 @@ export const outlineView = (ctx) => {
       else if (e.command === 'addQuestion') this.state.selectedSectionId = null;
     },
 
+    /** The saved state changed while the view was away: what no longer exists is neither selected nor open. */
+    dropStaleState() {
+      const { sections } = this.model.survey;
+      if (!sections.some((/** @type {Section} */ s) => s.id === this.state.selectedSectionId)) this.state.selectedSectionId = null;
+      const ids = new Set(this.model.responses.map((/** @type {{ id: string }} */ r) => r.id));
+      this.state.expandedResponses = this.state.expandedResponses.filter((/** @type {string} */ id) => ids.has(id));
+    },
+
     // ── Tabs ──────────────────────────────────────────────────
 
     /** @param {string} tab @returns {boolean} */

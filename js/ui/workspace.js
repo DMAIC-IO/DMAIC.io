@@ -16,6 +16,7 @@ import { describeElement } from '../core/context-help.js';
 import { findInstancePhase, duplicateInstance } from '../core/router/instance-ops.js';
 import { shortcutRegistry } from '../core/shortcut-registry.js';
 import { EXAMPLE_CHANNEL } from '../core/example-channel.js';
+import { createSessionEntry, createSessionStore } from '../core/session-state.js';
 
 /**
  * Obergrenze für `whenInstanceReady`. Großzügig: ein Einhängen lädt einen
@@ -128,6 +129,10 @@ export class Workspace {
     this._pending = new Map();
     /** @type {Set<string>} Instanzen, deren Stand ein Import im Speicher ersetzte (`_discardLiveStates`) */
     this._storeNewer = new Set();
+    /** @type {Map<string, () => void>} hidden busy instance → stop waiting for its end (`_release`) */
+    this._idleWaits = new Map();
+    /** What the views leave behind for their return; outlives `reset()`, not the page. */
+    this._sessions = createSessionStore();
     /** @type {object|null} router instance (set via setRouter) */
     this._router = null;
     /** @type {import('../core/instances.js').InstancesService|null} (set via setInstances) */
@@ -264,9 +269,15 @@ export class Workspace {
     this._instanceService?.pruneModels();
     this._mountGeneration = (this._mountGeneration ?? 0) + 1;
     this._resetting = true;
+    for (const id of [...(this._idleWaits?.keys() ?? [])]) this._stopIdleWait(id);
     for (const [, instance] of this._instances) {
-      try { await instance?.destroy?.(); } catch { /* ignore module destroy errors */ }
+      try {
+        instance?.captureScroll?.();
+        await instance?.destroy?.();
+      } catch { /* ignore module destroy errors */ }
     }
+    // An import replaced their states: what the views left belongs to the old ones.
+    for (const id of this._storeNewer ?? []) this._dropSession(id);
     this._instances.clear();
     this._containers.clear();
     this._pending.clear();
@@ -297,39 +308,29 @@ export class Workspace {
   // ─── Internal ───────────────────────────────────────────────
 
   _showPhase(phase, { activateFallback = true } = {}) {
-    // Persist all live module states before switching phase
-    this._persistAllModuleStates();
-
-    this._activePhase = phase;
     const instances = this._stateManager.get(`phases.${phase}`) ?? [];
-
-    this._tabsEl.replaceChildren();
-
-    // Detach ALL children from moduleArea (module containers + empty-state div)
-    // without destroying them. replaceChildren() severs the parent-child link
-    // but keeps the nodes — with their content and event listeners — alive in
-    // memory. This avoids the stale-empty-state and wrong-phase-container bugs.
-    this._moduleArea.replaceChildren();
-
-    instances.forEach(({ instanceId, moduleId }) => {
-      this._renderTab(instanceId, moduleId, phase);
-      // Re-attach the container for this instance if it already exists.
-      // New instances get their container in _instantiateModule.
-      const existing = this._containers.get(instanceId);
-      if (existing) {
-        if (existing.style.display !== 'none') {
-          existing.dataset.displayStyle = existing.style.display;
-        }
-        existing.style.display = 'none';
-        this._moduleArea.append(existing);
-      }
-    });
-
     // Keep the previously active tab if it still belongs to this phase,
     // otherwise reopen the module last used in this phase, otherwise the
     // first tab.
-    const ids = instances.map(i => i.instanceId);
-    if (ids.length === 0 || (!activateFallback && !ids.includes(this._activeInstanceId))) {
+    const ids = instances.map((i) => i.instanceId);
+    const remembered = this._lastActiveByPhase.get(phase);
+    const keepId = ids.includes(this._activeInstanceId) ? this._activeInstanceId
+      : !activateFallback ? undefined
+      : ids.includes(remembered) ? remembered
+      : ids[0];
+    // The view that stays is not touched: taken out and put back it would be
+    // built anew and lose its scroll positions.
+    this._releaseAllBut(keepId);
+
+    this._activePhase = phase;
+
+    this._tabsEl.replaceChildren();
+
+    this._removeEmptyState();
+
+    instances.forEach(({ instanceId, moduleId }) => this._renderTab(instanceId, moduleId, phase));
+
+    if (keepId === undefined) {
       this._actionEffectDisposers.forEach((dispose) => { try { dispose(); } catch { /* noop */ } });
       this._actionEffectDisposers = [];
       this._actionsEl.replaceChildren();
@@ -341,10 +342,6 @@ export class Workspace {
       this._eventBus.emit('module:deactivated', { phase });
       return;
     }
-    const remembered = this._lastActiveByPhase.get(phase);
-    const keepId = ids.includes(this._activeInstanceId) ? this._activeInstanceId
-      : ids.includes(remembered) ? remembered
-      : ids[0];
     this._activateTab(keepId);
   }
 
@@ -682,20 +679,8 @@ export class Workspace {
 
   async _activateTab(instanceId) {
     if (!this._isProjectViewCurrent()) return;
-    // Persist all live module states so other modules can read them
-    this._persistAllModuleStates();
-
-    // Hide all module containers — preserve original display value
-    this._containers.forEach((el, id) => {
-      if (id === instanceId) {
-        el.style.display = el.dataset.displayStyle || '';
-      } else {
-        if (el.style.display !== 'none') {
-          el.dataset.displayStyle = el.style.display;
-        }
-        el.style.display = 'none';
-      }
-    });
+    // Saves all live module states, so other modules can read them.
+    this._releaseAllBut(instanceId);
 
     // Update tab active state
     this._tabsEl.querySelectorAll('.workspace__tab').forEach(tab => {
@@ -707,7 +692,8 @@ export class Workspace {
 
     // A silent add can leave the empty view in place until the first tab is
     // selected. Detach just that placeholder, not the cached module views.
-    this._moduleArea.querySelectorAll(':scope > .workspace__empty').forEach(view => view.remove());
+    this._removeEmptyState();
+    this._showContainer(instanceId);
 
     // Instantiate module if not yet done. Zwei konkurrierende
     // `_activateTab`-Läufe für dieselbe neue Instanz dürfen KEINE zweite
@@ -730,6 +716,80 @@ export class Workspace {
     this._eventBus.emit('module:activated', { instanceId, by: 'workspace' });
 
     this._renderActions();
+  }
+
+  /**
+   * The user leaves these views. The only place that detaches a container of a
+   * living instance: an open edit ends as on any other blur, the states are
+   * saved, then a busy view is hidden until it is done, one that is still
+   * mounting until its mount ends (`_ensureInstantiated`), and every other one
+   * leaves the DOM (Alpine tears its component down).
+   * @param {string[]} instanceIds
+   */
+  _release(instanceIds) {
+    const focused = this._moduleArea.ownerDocument?.activeElement;
+    if (focused && instanceIds.some((id) => this._containers.get(id)?.contains(focused))) /** @type {HTMLElement} */ (focused).blur();
+    this._persistAllModuleStates();
+    for (const id of instanceIds) {
+      const container = this._containers.get(id);
+      const instance = this._instances.get(id);
+      if (!container) continue;
+      // Hidden or detached, the elements have no scroll position any more.
+      instance?.captureScroll?.();
+      if (this._pending.has(id)) {
+        this._hideContainer(container);
+        continue;
+      }
+      if (instance?.isBusy?.()) {
+        this._hideContainer(container);
+        if (!this._idleWaits.has(id)) {
+          this._idleWaits.set(id, instance.onIdle(() => {
+            this._idleWaits.delete(id);
+            this._release([id]);
+          }));
+        }
+        continue;
+      }
+      this._stopIdleWait(id);
+      container.remove();
+    }
+  }
+
+  /** @param {string|undefined} instanceId the one view that stays */
+  _releaseAllBut(instanceId) {
+    this._release([...this._containers.keys()].filter((id) => id !== instanceId));
+  }
+
+  /**
+   * Show the container of an instance if it has one already. Attaching a
+   * released one makes Alpine build its component from the saved state.
+   * @param {string} instanceId
+   */
+  _showContainer(instanceId) {
+    this._stopIdleWait(instanceId);
+    const container = this._containers.get(instanceId);
+    if (!container) return;
+    container.style.display = container.dataset.displayStyle || '';
+    if (container.parentElement !== this._moduleArea) this._moduleArea.append(container);
+  }
+
+  /**
+   * The instance is shown again or goes for good: do not release it any more.
+   * @param {string} instanceId
+   */
+  _stopIdleWait(instanceId) {
+    this._idleWaits?.get(instanceId)?.();
+    this._idleWaits?.delete(instanceId);
+  }
+
+  /** @param {HTMLElement} el hidden; its own display value comes back in `_showContainer` */
+  _hideContainer(el) {
+    if (el.style.display !== 'none') el.dataset.displayStyle = el.style.display;
+    el.style.display = 'none';
+  }
+
+  _removeEmptyState() {
+    this._moduleArea.querySelectorAll(':scope > .workspace__empty').forEach((view) => view.remove());
   }
 
   /**
@@ -803,7 +863,10 @@ export class Workspace {
     // `_pending.set` synchron durch, und `_pending` trägt den Eintrag schon,
     // wenn der auslösende Aufrufstapel (z. B. `createInstance`) zurückkommt.
     const promise = this._instantiateModule(instanceId).finally(() => {
-      if (this._pending.get(instanceId) === promise) this._pending.delete(instanceId);
+      if (this._pending.get(instanceId) !== promise) return;
+      this._pending.delete(instanceId);
+      // The user has moved on meanwhile.
+      if (this._activeInstanceId !== instanceId) this._release([instanceId]);
     });
     this._pending.set(instanceId, promise);
     return promise;
@@ -1002,8 +1065,9 @@ export class Workspace {
 
   /**
    * Das lebende Viewmodel einer Instanz, oder null, wenn sie nicht gemountet
-   * ist. Gemountet heißt: ihre Hülle hängt im Dokument. Eine Instanz einer
-   * anderen Phase ist es nicht — `_showPhase` löst ihre Hülle, und Alpine
+   * ist. Gemountet heißt: ihre Hülle hängt im Dokument. Eine Instanz eines
+   * anderen Reiters ist es nur, solange sie beschäftigt ist — sonst löst
+   * `_release` ihre Hülle, und Alpine
    * räumt die Komponente dabei ab (`$data` bliebe ein leerer Proxy). Beim
    * Wiedereinhängen lädt das Modul den gespeicherten Stand neu; bis dahin ist
    * der gespeicherte Stand der Besitzer. Synchron, ohne Warten — wer eine
@@ -1083,6 +1147,7 @@ export class Workspace {
     const record = items.find(i => i.instanceId === instanceId);
     if (!record) return false;
 
+    this._stopIdleWait(instanceId);
     const instance = this._instances.get(instanceId);
     const destroy = async () => {
       try { await instance?.destroy?.(); } catch { /* ignore destroy errors */ }
@@ -1097,6 +1162,8 @@ export class Workspace {
     this._stateManager.set(`phases.${phase}`, items.filter(i => i.instanceId !== instanceId));
     this._instanceService?.releaseModel(this._stateManager.getActiveProjectId?.(), instanceId);
     this._stateManager.removeModuleState(instanceId);
+    // A later destroy() writes into an entry nobody finds any more.
+    this._dropSession(instanceId);
     onCommit?.();
 
     // At this point no cleanup may write as the owner of the old record.
@@ -1158,6 +1225,14 @@ export class Workspace {
     return true;
   }
 
+  /**
+   * Forget what the views of an instance of the shown project left behind.
+   * @param {string} instanceId
+   */
+  _dropSession(instanceId) {
+    this._sessions?.drop(this._builtFor, instanceId);
+  }
+
   _buildContext(instanceId, container, moduleId) {
     const i18n = this._i18n;
     const svc = this._instanceService;
@@ -1177,6 +1252,7 @@ export class Workspace {
     return {
       [EXAMPLE_CHANNEL]: exampleChannel,
       instanceId,
+      session: this._sessions?.of(this._builtFor, instanceId),
       instances: svc ? Object.freeze({ list: svc.list, read: svc.read, readSync: svc.readSync, interact }) : undefined,
       async prepareInstanceImport() {
         if (!revisioned) return null;
@@ -1227,11 +1303,14 @@ export class Workspace {
     //    Map offers its SIPOC import to a fresh instance) is not covered by the
     //    two hooks above: its modal would survive the seed and block the page.
     //    Such modules check this flag and stay silent.
+    // It is about to get another state: what a view of the instance left is void.
+    this._dropSession(instanceId);
     const context = {
       ...this._buildContext(instanceId, container, moduleId),
       notify: () => {},
       dialog: { ...this._dialog, confirm: async () => true },
       detached: true,
+      session: createSessionEntry(),
       ...extraContext,
     };
     try {
@@ -1515,6 +1594,7 @@ export class Workspace {
       this._persistAllModuleStates();
     });
     this._eventBus.on('project:before-import', () => this._discardLiveStates());
+    this._eventBus.on('project:deleted', ({ projectId }) => this._sessions.dropProject(projectId));
     this._eventBus.on('state:remote-changed', ({ instanceIds, metaChanged }) => {
       for (const instanceId of instanceIds) {
         if (this._instanceService?.hasModel(instanceId)) continue;

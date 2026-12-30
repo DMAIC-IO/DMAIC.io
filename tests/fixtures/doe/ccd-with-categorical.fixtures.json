@@ -23,6 +23,7 @@
   "test_cases": [
     {
       "id": "ccd_2cont_1cat2",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package rsm 2.10.5, ccd, crossed with the categorical levels; runs in any order: codedMatrix", "retrieved_at": "2026-12-29" },
       "tier": "standard",
       "description": "CCD over 2 continuous × 1 categorical (2 levels) → 2 × N_CCD(2) runs",
       "inputs": {
@@ -251,6 +252,7 @@
     },
     {
       "id": "ccd_2cont_1cat3",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package rsm 2.10.5, ccd, crossed with the categorical levels; runs in any order: codedMatrix", "retrieved_at": "2026-12-29" },
       "tier": "standard",
       "description": "CCD over 2 continuous × 1 categorical (3 levels) → 3 × N_CCD(2) runs",
       "inputs": {
@@ -568,6 +570,7 @@
     },
     {
       "id": "ccd_3cont_face_centered",
+      "evidence": { "kind": "r", "source": "R 4.4.1 package rsm 2.10.5, ccd, crossed with the categorical levels; runs in any order: codedMatrix", "retrieved_at": "2026-12-29" },
       "tier": "standard",
       "description": "CCD face-centered over 3 continuous + 1 categorical (2 levels)",
       "inputs": {

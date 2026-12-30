@@ -12,4 +12,6 @@ export const UiState = defineState({
   contourXId: text({ nullable: true }),
   contourYId: text({ nullable: true }),
   contourFixings: map(text(), text(), { default: {} }),
+}, {
+  keep: ['contourXId', 'contourYId', 'contourFixings'],
 });

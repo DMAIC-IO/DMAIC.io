@@ -4,6 +4,7 @@
 /**
  * @typedef {object} UiState
  * @property {{ instanceId: string, name: string, vocs: any[] }[]} trees
+ * @property {boolean} treesRead
  * @property {boolean} unlinked
  * @property {string|null} renamingRespondentId
  * @property {string} renameDraft

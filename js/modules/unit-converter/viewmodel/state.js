@@ -8,4 +8,6 @@ import { defineState, number } from '../../../core/model.js';
 
 export const UiState = defineState({
   now: number(),
+}, {
+  drop: ['now'],
 });

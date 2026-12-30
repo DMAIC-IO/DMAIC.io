@@ -7,4 +7,6 @@ import { defineState, boolean } from '../../../core/model.js';
 
 export const UiState = defineState({
   nelsonCollapsed: boolean(),
+}, {
+  keep: ['nelsonCollapsed'],
 });

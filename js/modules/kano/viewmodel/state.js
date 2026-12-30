@@ -12,6 +12,8 @@ import { defineState, list, object, text, boolean, number, oneOf, unchecked } fr
 
 export const UiState = defineState({
   trees: list(object({ instanceId: text(), name: text(), vocs: list(unchecked()) })),
+  /** the trees have been read since the view was built */
+  treesRead: boolean(),
   unlinked: boolean(),
   renamingRespondentId: text({ nullable: true }),
   renameDraft: text(),
@@ -35,4 +37,11 @@ export const UiState = defineState({
   importExisting: oneOf(['skip', 'replace', 'add']),
   /** counts the computations of the plan; 0 without a dialog */
   importRev: number(),
+}, {
+  keep: ['unlinked'],
+  drop: [
+    'trees', 'treesRead', 'renamingRespondentId', 'renameDraft', 'importFile', 'importSheets', 'importSheet',
+    'importColumns', 'importRespondent', 'importFeatures', 'importGuessed', 'importTexts', 'importExisting',
+    'importRev',
+  ],
 });

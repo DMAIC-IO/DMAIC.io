@@ -1633,6 +1633,7 @@ export class StateManager {
     // Adapter removes per-project storage (localStorage + IDB) and the
     // registry entry, and drains its pending writes for this project.
     await this._withinLimit(this._adapter.deleteProject(projectId));
+    this._eventBus.emit('project:deleted', { projectId });
 
     this._eventBus.emit('project:deleted', { projectId });
     return true;

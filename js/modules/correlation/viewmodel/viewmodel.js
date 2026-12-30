@@ -74,7 +74,7 @@ export default createModule({
        * Methodenwechsel.
        */
       init() {
-        this.state.stateSig = sigOf(this.model);
+        touch(this);
         this.$watch(() => sigOf(this.model), () => touch(this));
         this.$watch(() => this.model.matrixMethod, () => { this.state.selectedPair = null; });
       },

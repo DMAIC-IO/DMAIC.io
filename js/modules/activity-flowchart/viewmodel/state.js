@@ -14,4 +14,6 @@ export const UiState = defineState({
   pickBand: text({ nullable: true }),
   importOptions: list(object({ instanceId: text(), moduleId: oneOf(['process-map', 'sipoc']), label: text() })),
   importPick: text({ nullable: true }),
+}, {
+  drop: ['flowPreview', 'substepPreview', 'insertMenu', 'pickBand', 'importOptions', 'importPick'],
 });

@@ -15,4 +15,8 @@ export const UiState = defineState({
   collapsedPairs: list(text(), { default: [] }),
   allCollapsed: boolean({ default: false }),
   stateSig: text({ default: '' }),
+}, {
+  // stateSig comes along: it tells the return whether the column choice is still the same.
+  keep: ['selectedPair', 'collapsedPairs', 'allCollapsed', 'stateSig'],
+  drop: ['hoverRow', 'hoverCol'],
 });

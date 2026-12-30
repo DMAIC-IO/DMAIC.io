@@ -505,6 +505,12 @@ function handleMutations(records) {
   const places = new Set();
   for (const record of records) {
     if (record.type !== 'childList') continue;
+    // `el.textContent = ''` takes the button away and inserts no node at all.
+    const target = /** @type {Element} */ (record.target);
+    if (target.isConnected && target.matches?.(ANCHOR_SELECTOR)
+      && [...record.removedNodes].some((n) => /** @type {Element} */ (n).classList?.contains('context-help__btn'))) {
+      places.add(target);
+    }
     for (const node of record.addedNodes) {
       if (node.nodeType !== 1) {
         // Ein Textknoten statt eines Elements — das ist der Abdruck von
