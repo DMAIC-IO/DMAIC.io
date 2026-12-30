@@ -40,8 +40,8 @@ function changedPaths(before, after, parent = []) {
     const prior = Object.hasOwn(before, key) ? before[key] : undefined;
     const value = Object.hasOwn(after, key) ? after[key] : undefined;
     const path = [...parent, key];
-    if (isObject(value) && (prior === undefined || isObject(prior))) {
-      for (const nested of changedPaths(prior ?? {}, value, path)) paths.push(nested);
+    if (isObject(value) && (isObject(prior) || Object.keys(value).length)) {
+      for (const nested of changedPaths(isObject(prior) ? prior : {}, value, path)) paths.push(nested);
     } else if (JSON.stringify(prior) !== JSON.stringify(value)) {
       paths.push(path);
     }
@@ -59,7 +59,13 @@ function applyEdit(target, source, [key, ...tail]) {
     const next = applyEdit(hasTarget ? out[key] : {}, from, tail);
     return hasTarget || Object.keys(next).length ? { ...out, [key]: next } : out;
   }
-  if (hasValue) return { ...out, [key]: source[key] };
+  if (hasValue) {
+    const value = source[key];
+    // An empty object initializes a missing branch. It leaves concurrent
+    // entries in an existing object alone.
+    if (isObject(value) && !Object.keys(value).length && Object.hasOwn(out, key) && isObject(out[key])) return out;
+    return { ...out, [key]: value };
+  }
   delete out[key];
   return out;
 }
@@ -105,8 +111,8 @@ export function readRevisionedSettings(namespace, imported) {
  */
 export function writeRevisionedSettings(namespace, imported, base, value) {
   const { id, lineage, revision, edits, value: stored } = readRevisionedSettings(namespace, imported);
-  const settings = mergeSettings(base, value, stored);
   const paths = changedPaths(base, value);
+  const settings = stored === null ? value : paths.reduce((current, path) => applyEdit(current, value, path), stored);
   const nextEdits = { ...edits };
   if (paths.length) {
     const edit = uid();

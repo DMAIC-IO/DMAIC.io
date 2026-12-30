@@ -507,6 +507,49 @@ suite('StateManager — revisioned persistence', () => {
     assertEqual(reopened.get('settings.theme'), 'dark');
   });
 
+  test('a stale FMEA edit preserves removals after the imported settings reach browser storage', async () => {
+    const { sm, adapter, second } = await revisionedFixture();
+    const prefix = adapter.getBrowserPrefix();
+    const key = `${prefix}settings`;
+    localStorage.setItem(key, JSON.stringify({ language: 'de', fmea: { defaultMethod: 'rpn', defaultType: 'design' } }));
+    const peer = new StateManager(new EventBus(), second);
+    await peer.load();
+
+    await sm.importAllJSON(JSON.stringify({ appVersion: VERSION, projects: [], settings: { language: 'en' } }));
+    sm.save();
+    const materialized = JSON.parse(localStorage.getItem(key));
+    assertEqual(materialized.language, 'en');
+    assertEqual(materialized.fmea, undefined);
+    assertEqual(peer.get('settings.fmea.defaultType'), 'design');
+
+    peer.set('settings.fmea.defaultMethod', 'ap');
+    peer.save();
+    const reloaded = new StateManager(new EventBus(), new RevisionedLocalAdapter(prefix));
+    await reloaded.load();
+    assertEqual(reloaded.get('settings.language'), 'en');
+    assertDeepEqual(reloaded.get('settings.fmea'), { defaultMethod: 'ap' });
+  });
+
+  test('ordinary settings saves preserve object, array, and removal semantics', async () => {
+    const { sm, adapter } = await revisionedFixture();
+    const prefix = adapter.getBrowserPrefix();
+    const key = `${prefix}settings`;
+    localStorage.setItem(key, JSON.stringify({ language: 'de', theme: 'dark', fmea: null, chartColors: ['#ffffff'] }));
+    await sm.load();
+    sm.set('settings.fmea', { defaultMethod: 'ap' });
+    sm.set('settings.shortcuts', {});
+    sm.set('settings.chartColors', []);
+    sm.set('settings.theme', undefined);
+    sm.save();
+
+    const reloaded = new StateManager(new EventBus(), new RevisionedLocalAdapter(prefix));
+    await reloaded.load();
+    assertDeepEqual(reloaded.get('settings.fmea'), { defaultMethod: 'ap' });
+    assertDeepEqual(reloaded.get('settings.shortcuts'), {});
+    assertDeepEqual(reloaded.get('settings.chartColors'), []);
+    assertEqual(reloaded.get('settings.theme'), undefined);
+  });
+
   for (const clear of [false, true]) {
     test(`a peer’s first settings save preserves imported values (${clear ? 'cleared local settings' : 'absent local settings'})`, async () => {
       const { sm, adapter, second } = await revisionedFixture();
