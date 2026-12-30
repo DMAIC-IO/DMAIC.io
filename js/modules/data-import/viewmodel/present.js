@@ -7,6 +7,7 @@
  */
 import { userError } from '../../../core/user-error.js';
 import { ChunkLoadError } from '../../../core/chunks.js';
+import { ImportError, importErrorText } from '../../../core/import-file.js';
 import { lossLists } from '../../../core/parser/type-loss.js';
 
 /** Wartezeit vor dem Parsen: eine schnelle Folge von Änderungen parst einmal. */
@@ -61,11 +62,12 @@ export function fmtBytes(n) {
  * allgemeine Satz `parseErrorDetail`.
  * @param {*} err der geworfene Wert
  * @param {Translate} t Übersetzer des Moduls
- * @param {(key: string) => string} tApp Übersetzer der App
+ * @param {Translate} tApp Übersetzer der App
  * @returns {string}
  */
 export function parseErrorMessage(err, t, tApp) {
   if (err instanceof ChunkLoadError) return tApp('app.chunkLoadFailed');
+  if (err instanceof ImportError) return importErrorText(err, { t: tApp });
   const code = err && err.code;
   if (code) return t(code);
   return t('parseErrorDetail');
@@ -75,7 +77,7 @@ export function parseErrorMessage(err, t, tApp) {
  * The error a parse ends with: translated for the user, precise for API clients.
  * @param {*} err der geworfene Wert
  * @param {Translate} t Übersetzer des Moduls
- * @param {(key: string) => string} tApp Übersetzer der App
+ * @param {Translate} tApp Übersetzer der App
  * @returns {Error}
  */
 export const parseFailure = (err, t, tApp) => userError(parseErrorMessage(err, t, tApp), { cause: err, message: err?.message || String(err) });

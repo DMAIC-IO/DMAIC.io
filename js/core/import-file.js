@@ -24,7 +24,13 @@ export { readImportFile } from './project-import-data.js';
  * @returns {string} the translated reason
  */
 export function importErrorText(err, i18n) {
-  if (err instanceof ImportError) return i18n.t(`app.importError.${err.code}`, err.params);
+  if (err instanceof ImportError) {
+    const key = `app.importError.${err.code}`;
+    if (err.code === 'limitExceeded' && 'metric' in err.params) {
+      return i18n.t(key, { ...err.params, metric: i18n.t(`app.importMetric.${err.params.metric}`) });
+    }
+    return i18n.t(key, err.params);
+  }
   return i18n.t('app.importError.notExport');
 }
 

@@ -1,7 +1,7 @@
 /**
  * D.Mike — Datenimport: Viewmodel.
  *
- * Die Bytes der gewählten Quelle und das volle Parse-Ergebnis leben in der
+ * Die gewählte File-Quelle und das volle Parse-Ergebnis leben in der
  * Closure des `view`-Blocks, nicht im Zustand. Der auto-Lauf `parse` liest
  * Quelle, Zähler `sourceRev` und die Optionen des aktiven Formats, wartet
  * abbrechbar und parst; sein Wert ist die Zusammenfassung ohne Werte. Die
@@ -17,7 +17,9 @@ import { createModule } from '../../../core/template-module.js';
 import { asyncTask } from '../../../core/async-task.js';
 import { command, number, boolean, text, oneOf, setFields } from '../../../core/model.js';
 import { requireIndex } from '../../../core/validate.js';
-import { FORMATS, ACCEPT, formatForFilename } from '../../../core/parser/index.js';
+import { ACCEPT, formatForFilename, parseImportFile } from '../../../core/parser/index.js';
+import { ImportError, importErrorText } from '../../../core/import-file.js';
+import { assertImportQuota, createImportBudget, importStorageBytes, measureImportData } from '../../../core/import-limits.js';
 import { lossTotals, nonZero } from '../../../core/parser/type-loss.js';
 import { worksheetWrite, commitWorksheetWrite } from '../../../core/worksheet-write.js';
 import descriptor from '../module.js';
@@ -30,6 +32,10 @@ import {
 
 /** Frist, in der `importText` und `sendToWorksheet` auf das Ende des Parsens warten. */
 const SETTLE_MS = 20000;
+
+/** @typedef {NonNullable<import('../domain/model.types.js').StateFields['file']>} FileInfo */
+/** @typedef {{ file: File, info: FileInfo, limits?: import('../../../core/import-limits.js').ImportLimits }} Source */
+/** @typedef {import('../../../core/parser/index.js').ParseResult} Parsed */
 
 /**
  * Die Werte eines Auswahlfelds aus dem Schema (`options.csv.delimiter` …).
@@ -50,7 +56,7 @@ export default createModule({
     selectSheet: command({
       params: { index: number({ integer: true, min: 0 }) },
       run({ index }) {
-        requireIndex('index', index, this.parse?.sheets.length ?? 0, { existing: true });
+        requireIndex('index', index, this.sheets.length, { existing: true });
         setFields(this.model, { activeSheet: index });
       },
     }),
@@ -58,8 +64,8 @@ export default createModule({
     takeAsText: command({
       params: { column: number({ integer: true, min: 0 }), on: boolean() },
       run({ column, on }) {
-        const sheet = clampSheet(this.model.activeSheet, this.parse?.sheets.length ?? 0);
-        const columns = this.parse?.sheets[sheet]?.columns ?? [];
+        const sheet = clampSheet(this.model.activeSheet, this.sheets.length);
+        const columns = this.sheets[sheet]?.columns ?? [];
         requireIndex('column', column, columns.length, { existing: true });
         const others = this.model.textColumns.filter((c) => c.sheet !== sheet || c.column !== column).map((c) => ({ ...c }));
         setFields(this.model, { textColumns: on ? [...others, { sheet, column, name: columns[column].name }] : others });
@@ -69,51 +75,64 @@ export default createModule({
   asyncTasks: {
     parse: asyncTask({
       auto: true,
-      async run(_args, { signal }) {
-        // Stand vor dem ersten await: Quelle, Datei und nur die Optionen des aktiven Formats.
+      async run(_args, { signal: taskSignal, progress }) {
+        // Die Optionen der akzeptierten Quelle bleiben nach einem Fehler wirksam.
         void this.state.sourceRev;
-        const file = this.model.file ? { ...this.model.file } : null;
-        const formatId = file?.formatId ?? null;
-        const own = formatId ? this.model.options[formatId] : null;
-        const options = own ? { ...own } : {};
-        const textColumns = this.model.textColumns.map((c) => ({ ...c }));
-        const source = this.sourceOf();
-        if (!source || !file) {
-          this.keepParsed(null);
-          return null;
-        }
-        await pause(RERUN_DELAY, signal);
-        const tApp = (key) => this._ui.i18n.t(key);
-        if (source.error) throw parseFailure(source.error, this.t, tApp);
-        const fmt = FORMATS.find((f) => f.id === formatId);
-        if (!fmt) throw userError(this.t('format_unknown'));
-        const isText = file.source === 'text';
+        const { candidate, accepted, parsed: previous } = this.importSources();
+        const source = candidate ?? accepted;
+        const formatId = source?.info.formatId;
+        const acceptedFormat = accepted?.info.formatId;
+        const optionsFor = id => id ? { ...this.model.options[id] } : {};
+        const acceptedOptions = optionsFor(acceptedFormat);
+        const options = formatId === acceptedFormat ? acceptedOptions : optionsFor(formatId);
+        const selectedTextColumns = this.model.textColumns.map((c) => ({ ...c }));
+        const textColumns = candidate ? [] : selectedTextColumns;
+        if (!source) return null;
+        const controller = new AbortController();
+        this.trackParse(controller);
+        const signal = AbortSignal.any([taskSignal, controller.signal]);
+        const isText = source.info.source === 'text';
         const opts = {
-          filename: isText ? `text.${fmt.id}` : file.name,
+          filename: source.file.name,
           ...options,
           textColumns,
-          ...(fmt.id === 'csv' && isText ? { encoding: 'utf-8' } : {}),
+          ...(formatId === 'csv' && isText ? { encoding: 'utf-8' } : {}),
         };
-        let parsed;
         try {
-          parsed = await fmt.parse(source.buffer, opts);
-        } catch (err) {
+          await pause(RERUN_DELAY, signal);
+          this.setImportCancelled(false);
+          if (!formatId) throw userError(this.t('format_unknown'));
+          const parsed = await parseImportFile(source.file, formatId, opts, {
+            budget: createImportBudget(source.limits ?? {}, { signal }),
+            signal,
+            onProgress: ({ readBytes, totalBytes }) => {
+              if (totalBytes > 0) progress(readBytes / totalBytes);
+            },
+          });
           signal.throwIfAborted();
-          this.keepParsed(null);
-          throw parseFailure(err, this.t, tApp);
+          this.acceptParse(source, parsed, Boolean(candidate));
+          return summarize(parsed);
+        } catch (err) {
+          taskSignal.throwIfAborted();
+          if (controller.signal.aborted) {
+            this.rejectParse(candidate, true);
+            return previous ? summarize(previous) : null;
+          }
+          this.rejectParse(candidate, false);
+          if (!formatId) throw err;
+          throw parseFailure(err, this.t, this._ui.i18n.t.bind(this._ui.i18n));
+        } finally {
+          this.untrackParse(controller);
         }
-        // Ein abgelöster Lauf darf sein Ergebnis nicht mehr zeigen.
-        signal.throwIfAborted();
-        this.keepParsed(parsed);
-        return summarize(parsed);
       },
     }),
     importText: asyncTask({
       params: { text: text(), format: oneOf(['csv', 'json']) },
       async run({ text: content, format }) {
-        const buffer = new TextEncoder().encode(content).buffer;
-        this.loadSource({ buffer }, { name: this.t('textInputName'), size: buffer.byteLength, formatId: format, source: 'text' });
+        const file = new File([content], `text.${format}`);
+        this.loadSource({ file, info: { name: this.t('textInputName'), size: file.size, formatId: format, source: 'text' } });
         if (!(await this._asyncTaskHost.settle(SETTLE_MS))) throw userError(this.t('parseTimeout'));
+        if (this.importSources().accepted?.file !== file) return null;
         const summary = this.parse;
         return summary ? { sheets: summary.sheets.length, ...nonZero(lossTotals(summary.sheets.flatMap((s) => s.columns))) } : null;
       },
@@ -130,12 +149,26 @@ export default createModule({
           return null;
         }
         const services = this._ui.services;
+        try {
+          const storage = globalThis.navigator?.storage;
+          await assertImportQuota(importStorageBytes(measureImportData(sheet)), storage?.estimate?.bind(storage));
+        } catch (err) {
+          if (err instanceof ImportError) throw userError(importErrorText(err, this._ui.i18n), { cause: err });
+          throw err;
+        }
+        signal.throwIfAborted();
         let write = worksheetWrite()
           .newWorksheet({ name: sheet.name || services.i18n.t('worksheet.defaultSheetName') });
         sheet.columns.forEach((c, i) => {
           write = write.column({ name: c.name || c.shortName || `C${i + 1}`, type: c.type, values: c.values, format: c.format });
         });
-        const { instanceId } = await commitWorksheetWrite(services, write.build());
+        this.setImportCommitting(true);
+        let instanceId;
+        try {
+          ({ instanceId } = await commitWorksheetWrite(services, write.build()));
+        } finally {
+          this.setImportCommitting(false);
+        }
         const totals = lossTotals(sheet.columns);
         const count = sheet.columns.length;
         if (totals.lost + totals.changed > 0) this._ui.notify(this.t('sentWithLoss', { count, ...totals }), 'warning');
@@ -146,59 +179,90 @@ export default createModule({
   },
   /** @type {import('./state.types.js').DataImportViewFn} */
   view() {
-    /** @type {{ source: { buffer: ArrayBuffer|null, error?: unknown }|null,
-     *   parsed: import('../../../core/parser/index.js').ParseResult|null }} */
-    const live = { source: null, parsed: null };
-    const stateOf = vm => vm._ui.agentTransient?.('data-import', () => ({ ...live })) ?? live;
+    /** @type {{ accepted: Source|null, candidate: Source|null, parsed: Parsed|null,
+     *   rejected: FileInfo|null, controller: AbortController|null }} */
+    const live = { accepted: null, candidate: null, parsed: null, rejected: null, controller: null };
+    const stateOf = vm => vm._ui.agentTransient?.('data-import', () => ({ ...live, candidate: null, controller: null })) ?? live;
     return {
-      /** Die Quelle des Laufs `parse`. @returns {{ buffer: ArrayBuffer|null, error?: unknown }|null} */
-      sourceOf() { return stateOf(this).source; },
-      /** Das volle Ergebnis des Laufs `parse` behalten. @param {any} next @returns {void} */
-      keepParsed(next) { stateOf(this).parsed = next; },
-      /**
-       * Eine neue Quelle übernehmen: Beschreibung ins Model, erstes Blatt, keine Spalte als Text, Lauf neu.
-       * @param {{ buffer: ArrayBuffer|null, error?: unknown }} next
-       * @param {{ name: string, size: number, formatId: any, source: 'file'|'text' }} file
-       * @returns {void}
-       */
-      loadSource(next, file) {
+      /** @returns {typeof live} */
+      importSources() { return stateOf(this); },
+      /** @param {AbortController} controller @returns {void} */
+      trackParse(controller) { stateOf(this).controller = controller; },
+      /** @param {AbortController} controller @returns {void} */
+      untrackParse(controller) {
         const state = stateOf(this);
-        state.source = next;
-        state.parsed = null;
-        setFields(this.model, { file, activeSheet: 0, textColumns: [] });
+        if (state.controller === controller) state.controller = null;
+      },
+      /** @param {Event} event @returns {void} */
+      cancelImport(event) {
+        live.controller?.abort();
+        const root = /** @type {Element|null} */ (event.currentTarget)?.closest('.data-import');
+        const picker = /** @type {HTMLElement|null} */ (root?.querySelector('[data-file-drop-open]'));
+        picker?.focus();
+      },
+      /** @param {boolean} cancelled @returns {void} */
+      setImportCancelled(cancelled) {
+        if (!this._ui.agentTransient) this.state.importCancelled = cancelled;
+      },
+      /** @param {boolean} committing @returns {void} */
+      setImportCommitting(committing) {
+        if (!this._ui.agentTransient) this.state.importCommitting = committing;
+      },
+      /** Publish the preview and candidate metadata together. @param {Source} source @param {Parsed} parsed @param {boolean} newSource @returns {void} */
+      acceptParse(source, parsed, newSource) {
+        const state = stateOf(this);
+        state.parsed = parsed;
+        state.rejected = null;
+        if (newSource) {
+          state.accepted = source;
+          state.candidate = null;
+          setFields(this.model, { file: source.info, activeSheet: 0, textColumns: [] });
+        }
+        if (state === live) this.state.previewRev += 1;
+      },
+      /** @param {Source|null} candidate @param {boolean} cancelled @returns {void} */
+      rejectParse(candidate, cancelled) {
+        const state = stateOf(this);
+        if (candidate) {
+          state.candidate = null;
+          state.rejected = cancelled ? null : candidate.info;
+        }
+        this.setImportCancelled(cancelled);
+      },
+      /** @param {Source} next @returns {void} */
+      loadSource(next) {
+        const state = stateOf(this);
+        state.candidate = next;
         if (state === live) {
-          this.state.sourceRev = this.state.sourceRev + 1;
+          this.state.sourceRev += 1;
           return;
         }
-        const original = live.source;
-        this._ui.afterAgentCommit('data-import', vm => vm.acceptPreparedSource(original, state));
+        const original = live.accepted;
+        this._ui.afterAgentCommit('data-import', vm => vm.acceptPreparedSource(original, state, next));
       },
       /**
        * Die bestätigte Eingabe in die tatsächlich eingehängte Ansicht übernehmen.
-       * @param {typeof live.source} original @param {typeof live} prepared
+       * @param {Source|null} original @param {typeof live} prepared @param {Source} attempted
        * @returns {Promise<boolean>|undefined}
        */
-      acceptPreparedSource(original, prepared) {
-        if (live.source !== original) return;
-        live.source = prepared.source;
+      acceptPreparedSource(original, prepared, attempted) {
+        if (live.accepted !== original || live.candidate) return;
+        live.accepted = prepared.accepted;
         live.parsed = prepared.parsed;
-        this.state.sourceRev = this.state.sourceRev + 1;
+        live.rejected = null;
+        this.state.previewRev += 1;
+        if (prepared.accepted === attempted) this.state.sourceRev += 1;
+        else this.loadSource(attempted);
         return this._asyncTaskHost.settle(SETTLE_MS);
       },
       /**
        * Eine gewählte oder abgelegte Datei einlesen.
-       * @param {File} file @returns {Promise<void>}
+       * @param {File} file @param {Source['limits']} [limits] @returns {void}
        */
-      async handleFile(file) {
-        const fmt = formatForFilename(file.name);
-        /** @type {{ buffer: ArrayBuffer|null, error?: unknown }} */
-        let next;
-        try {
-          next = { buffer: fmt ? await file.arrayBuffer() : null };
-        } catch (error) {
-          next = { buffer: null, error };
-        }
-        this.loadSource(next, { name: file.name, size: file.size, formatId: fmt ? fmt.id : null, source: 'file' });
+      handleFile(file, limits) {
+        if (this.state.importCommitting) return;
+        const formatId = formatForFilename(file.name)?.id ?? null;
+        this.loadSource({ file, info: { name: file.name, size: file.size, formatId, source: 'file' }, limits });
       },
       /**
        * Ein Profil wählen (setzt die CSV-Optionen auf einmal).
@@ -222,16 +286,36 @@ export default createModule({
        */
       shows(path) { return this.activeParams.includes(path); },
 
+      get importStage() {
+        if (this.state.importCommitting) return 'committing';
+        return this._asyncTasks.parse.running ? 'preparing' : 'idle';
+      },
+      get importProgress() { return this._asyncTasks.parse.progress === null ? null : Math.round(100 * this._asyncTasks.parse.progress); },
+      get importStatusText() {
+        if (this.importStage === 'preparing') return this.t('parsing');
+        if (this.importStage === 'committing') return this.t('importCommitting');
+        if (this.state.importCancelled) return this.t('importCancelled');
+        return this.importError ?? '';
+      },
+      get importError() { return this.importStage === 'idle' ? this._asyncTasks.parse.error : null; },
+      /** Erst nach erfolgreichem Parsing die Dateikarte ersetzen. */
+      get displayedFile() {
+        const error = this._asyncTasks.parse.error;
+        return this.model.file ?? (error ? stateOf(this).rejected : null);
+      },
       /** Format der Quelle, für die Dateikarte. */
       get formatLabel() {
-        const id = this.model.file?.formatId;
+        const id = this.displayedFile?.formatId;
         return id ? this.t(`format_${id}`) : this.t('format_unknown');
       },
       /** Größe der Quelle, für die Dateikarte. */
-      get fileSizeText() { return this.model.file ? fmtBytes(this.model.file.size) : ''; },
+      get fileSizeText() { return this.displayedFile ? fmtBytes(this.displayedFile.size) : ''; },
 
       /** Die Blätter des letzten Laufs mit Werten; leer ohne Ergebnis. */
-      get sheets() { return this.parse ? stateOf(this).parsed?.sheets ?? [] : []; },
+      get sheets() {
+        void this.state.previewRev;
+        return stateOf(this).parsed?.sheets ?? [];
+      },
       /** Nummer des gezeigten Blatts, -1 ohne Blätter. */
       get shownIndex() { return clampSheet(this.model.activeSheet, this.sheets.length); },
       /** Das gezeigte Blatt mit Werten, oder null. */

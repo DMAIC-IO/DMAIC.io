@@ -7,7 +7,7 @@
  * Rollenbestätigung vor dem Diagrammvorschlag und die Spalten der Rückfrage
  * vor einem Import oder Einfügen, bei dem Texte wegfallen.
  */
-import { defineState, text, number, boolean, object, list } from '../../../core/model.js';
+import { defineState, text, number, boolean, oneOf, object, list } from '../../../core/model.js';
 
 const cellTarget = object({
   sheetId: text(), columnId: text(), row: number({ integer: true, min: 0 }),
@@ -24,6 +24,9 @@ export const UiState = defineState({
   tabMenu: object({ sheetId: text(), x: point(), y: point() }, { nullable: true }),
   /** Exportmenü der Werkzeugleiste offen. */
   exportOpen: boolean(),
+  importStage: oneOf(['idle', 'preparing', 'committing'], { default: 'idle' }),
+  importProgress: number({ min: 0, max: 100, nullable: true }),
+  importCancelled: boolean(),
   /** Zielzelle des offenen Formel-Editors. */
   formulaTarget: cellTarget,
   /** Text im Formel-Editor. */

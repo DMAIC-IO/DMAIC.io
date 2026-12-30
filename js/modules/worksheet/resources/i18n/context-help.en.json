@@ -35,6 +35,8 @@
     }
   },
   "actions": {
+    "importProgress": {"help": "Shows how much of the file has been read."},
+    "cancelImport": {"help": "Stops reading the file and keeps the last accepted data."},
     "setCells": {
       "help": "Writes a block of values into one column, downwards from a row. Type detection, locks and undo as with cell entry. Values only: a formula such as =C1*2 is written as text, not evaluated — formulas are written with setFormula. A plain value written into a formula cell OVERWRITES the formula — read().formulas says which cells are computed; undo restores value and formula.",
       "params": {

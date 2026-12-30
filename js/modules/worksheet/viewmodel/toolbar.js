@@ -101,6 +101,8 @@ export function toolbarView(ctx) {
    * stands: its rows and its answer belong to one import or paste.
    */
   let lossAsked = false;
+  /** @type {AbortController|null} */
+  let importController = null;
   /** @type {(() => void)|null} */
   let onStatus = null;
   return {
@@ -119,6 +121,7 @@ export function toolbarView(ctx) {
       onStatus = null;
       roleApi?.cancel();
       roleApi = null;
+      this.cancelImport();
       lossApi?.cancel();
       lossApi = null;
     },
@@ -209,6 +212,17 @@ export function toolbarView(ctx) {
     /** `aria-expanded` des Exportknopfs. */
     get exportExpanded() { return this.state.exportOpen ? 'true' : 'false'; },
 
+    get importStatusText() {
+      if (this.state.importStage === 'preparing') return this.t('importPreparing');
+      if (this.state.importStage === 'committing') return this.t('importCommitting');
+      return this.state.importCancelled ? this.t('importCancelled') : '';
+    },
+
+    cancelImport() {
+      if (this.state.importStage !== 'preparing') return;
+      importController?.abort();
+    },
+
     /**
      * Gewählte oder abgelegte Datei: CSV/TSV ersetzt den Inhalt des aktiven
      * Blatts. When the type of a column drops or changes texts, it asks
@@ -219,34 +233,68 @@ export function toolbarView(ctx) {
      *   onCommitting?: () => void }} [options]
      * @returns {Promise<void>}
      */
-    async importFile(file, { budget, signal, onProgress, onCommitting } = {}) {
+    async importFile(file, { budget, signal: ownerSignal, onProgress, onCommitting } = {}) {
+      if (importController) return;
       const { kind, ext } = importKind(file?.name);
       if (kind !== 'csv') {
         ctx.notify(this.t('importUnsupported', { ext }), 'error');
         return;
       }
       const sheetId = activeSheetOf(this).id;
-      let out;
+      importController = new AbortController();
+      const signal = ownerSignal ? AbortSignal.any([ownerSignal, importController.signal]) : importController.signal;
+      this.state.importStage = 'preparing';
+      this.state.importProgress = null;
+      this.state.importCancelled = false;
+      const startCommit = () => {
+        this.state.importStage = 'committing';
+        onCommitting?.();
+      };
       try {
         const pending = await ctx.context.prepareInstanceImport?.();
-        const parsedSheet = await prepareWorksheetImport(file, { budget: budget ?? createImportBudget({}, { signal }), signal, onProgress });
+        const parsedSheet = await prepareWorksheetImport(file, {
+          budget: budget ?? createImportBudget({}, { signal }),
+          signal,
+          onProgress: (progress) => {
+            if (progress.totalBytes > 0) this.state.importProgress = Math.round(100 * progress.readBytes / progress.totalBytes);
+            onProgress?.(progress);
+          },
+        });
         const { losses } = planCsvSheet(sheetOf(pending?.value ?? this.model, sheetId), { parsedSheet });
         if (losses.length > 0 && lossAsked) {
           ctx.notify(this.t('lossOpen'), 'error');
           return;
         }
-        const textColumns = await this.askLosses(losses, this.t('lossImport'));
-        if (!textColumns) return;
+        const textColumns = await this.askLosses(losses, this.t('lossImport'), signal);
+        if (!textColumns || signal.aborted) {
+          this.state.importCancelled = true;
+          return;
+        }
         const run = model => model.importParsedCsv({ sheetId, parsedSheet, textColumns });
-        out = pending ? await pending.commit(run, { sourceBytes: file.size, signal, onCommitting }) : run(this.model);
+        let out;
+        if (pending) {
+          out = await pending.commit(run, { sourceBytes: file.size, signal, onCommitting: startCommit });
+        } else {
+          startCommit();
+          out = run(this.model);
+        }
+        const done = { name: file.name, cols: out.columns, rows: out.rows };
+        if (out.losses) ctx.notify(this.t('importDoneWithLoss', { ...done, ...lossTotals(out.losses) }), 'warning');
+        else ctx.notify(this.t('importDone', done), 'success');
       } catch (err) {
-        console.warn('[worksheet] import', err);
-        ctx.notify(err instanceof ImportError ? importErrorText(err, ctx.i18n) : this.t('importFailed'), 'error');
-        return;
+        if (this.state.importStage === 'preparing' && (signal.aborted || (err instanceof ImportError && err.code === 'cancelled'))) {
+          this.state.importCancelled = true;
+        } else {
+          console.warn('[worksheet] import', err);
+          ctx.notify(err instanceof ImportError ? importErrorText(err, ctx.i18n) : this.t('importFailed'), 'error');
+        }
+      } finally {
+        const focused = document.activeElement;
+        const restoreFocus = focused?.hasAttribute('data-import-cancel') && this.$root?.contains(focused);
+        importController = null;
+        this.state.importStage = 'idle';
+        if (restoreFocus) this.$nextTick(() => this.$root?.querySelector('[data-action="import"]')?.focus());
       }
-      const done = { name: file.name, cols: out.columns, rows: out.rows };
-      if (out.losses) ctx.notify(this.t('importDoneWithLoss', { ...done, ...lossTotals(out.losses) }), 'warning');
-      else ctx.notify(this.t('importDone', done), 'success');
     },
 
     /**
@@ -299,9 +347,10 @@ export function toolbarView(ctx) {
      * caller checks `lossAsked` first: one question at a time.
      * @param {import('../domain/commands-cells.js').ColumnLoss[]} losses
      * @param {string} confirmLabel
+     * @param {AbortSignal} [signal]
      * @returns {Promise<number[]|null>} positions of the columns taken as text; `null`: cancelled
      */
-    async askLosses(losses, confirmLabel) {
+    async askLosses(losses, confirmLabel, signal) {
       if (losses.length === 0) return [];
       lossAsked = true;
       const lang = this._ui.i18n.getLanguage();
@@ -317,19 +366,23 @@ export function toolbarView(ctx) {
         };
       });
       let ok;
+      const closeQuestion = () => lossApi?.cancel();
+      signal?.addEventListener('abort', closeQuestion, { once: true });
       try {
         await this.$nextTick();
-        ok = await ctx.dialog.form({
+        if (!signal?.aborted) ok = await ctx.dialog.form({
           title: this.t('lossTitle'),
           content: this.$refs.lossForm,
           confirmLabel,
           cancelLabel: ctx.i18n.t('common.cancel'),
           onMount: (/** @type {HTMLElement} */ body, /** @type {any} */ dialogApi) => {
             lossApi = dialogApi ?? null;
+            if (signal?.aborted) closeQuestion();
             this.$nextTick(() => /** @type {HTMLElement|null} */ (body.querySelector('input'))?.focus());
           },
         });
       } finally {
+        signal?.removeEventListener('abort', closeQuestion);
         lossApi = null;
         lossAsked = false;
       }

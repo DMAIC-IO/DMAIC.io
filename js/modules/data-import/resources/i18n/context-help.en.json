@@ -72,6 +72,8 @@
     }
   },
   "actions": {
+    "importProgress": {"help": "Shows how much of the file has been read."},
+    "cancelImport": {"help": "Stops reading the file and keeps the last accepted data."},
     "applyPreset": {
       "help": "Chooses an export profile: sets delimiter, encoding, skipped rows and header row of the CSV options at once; the source is read again.",
       "params": {

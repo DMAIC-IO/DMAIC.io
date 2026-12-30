@@ -4,6 +4,9 @@
 /**
  * @typedef {object} UiState
  * @property {number} sourceRev
+ * @property {number} previewRev
+ * @property {boolean} importCancelled
+ * @property {boolean} importCommitting
  */
 
 /**

@@ -7,6 +7,9 @@
  * @property {string} renameDraft
  * @property {{ sheetId: string, x: number, y: number }|null} tabMenu
  * @property {boolean} exportOpen
+ * @property {'idle'|'preparing'|'committing'} importStage
+ * @property {number|null} importProgress
+ * @property {boolean} importCancelled
  * @property {{ sheetId: string, columnId: string, row: number }|null} formulaTarget
  * @property {string} formulaText
  * @property {string|null} formulaMenu

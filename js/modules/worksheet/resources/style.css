@@ -28,6 +28,15 @@
   flex-shrink: 0;
 }
 
+.worksheet__import-feedback--active {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-xs) var(--spacing-m);
+  background: var(--color-bg-secondary);
+  border-bottom: var(--border-width) solid var(--color-border-primary);
+}
+
 /* Werkzeugleiste: Kern-Rolle ghost, hier nur Lage und Maß. */
 .worksheet-toolbar .toolbar__btn {
   gap: var(--spacing-s);

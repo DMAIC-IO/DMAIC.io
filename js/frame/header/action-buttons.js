@@ -11,16 +11,20 @@ import { stripPatch }      from '../../core/version-utils.js';
 import { VERSION }         from '../../core/version.js';
 import { shortcutRegistry } from '../../core/shortcut-registry.js';
 import { buildExportScopeDialog } from '../../dialogs/export-scope/export-scope.js';
-import { prepareProjectImport, importErrorText } from '../../core/import-file.js';
+import { prepareProjectImport, ImportError, importErrorText } from '../../core/import-file.js';
 import { createImportBudget } from '../../core/import-limits.js';
 import { downloadJSON, exportAllProjects, exportStamp, notifyExported, notifyExportFailed } from '../../core/export-all.js';
 
 export { exportStamp };
 
-/** @param {object} kernel - { stateManager, eventBus, i18n }  @param {object} ui - { dialog, notify } */
-export function initActionButtons({ stateManager, eventBus, i18n }, { dialog, notify }) {
+/**
+ * @param {object} kernel - { stateManager, eventBus, i18n }
+ * @param {object} ui - { dialog, notify }
+ * @param {import('../../core/import-limits.js').ImportLimits} [projectImportLimits]
+ */
+export function initActionButtons({ stateManager, eventBus, i18n }, { dialog, notify }, projectImportLimits = {}) {
   initFullscreen();
-  initExportImport({ stateManager, eventBus, i18n }, { dialog, notify });
+  initExportImport({ stateManager, eventBus, i18n }, { dialog, notify }, projectImportLimits);
 }
 
 function initFullscreen() {
@@ -46,11 +50,8 @@ function initFullscreen() {
   document.addEventListener('fullscreenchange', updateIcon);
 }
 
-function initExportImport({ stateManager, eventBus, i18n }, { dialog, notify }) {
+function initExportImport({ stateManager, eventBus, i18n }, { dialog, notify }, projectImportLimits) {
   const exportBtn = document.getElementById('export-btn');
-  const importBtn = document.getElementById('import-btn');
-  const importInput = /** @type {HTMLInputElement|null} */ (document.getElementById('import-file-input'));
-
   const exportScopeDialog = buildExportScopeDialog({ i18n, eventBus });
 
   exportBtn?.addEventListener('click', async () => {
@@ -92,19 +93,81 @@ function initExportImport({ stateManager, eventBus, i18n }, { dialog, notify }) 
     notifyExported({ stateManager, i18n, notify });
   });
 
-  importBtn?.addEventListener('click', () => importInput?.click());
+  initProjectImport({ stateManager, eventBus, i18n, notify }, projectImportLimits);
 
-  importInput?.addEventListener('change', async () => {
-    const file = importInput.files[0];
-    if (!file) return;
+  // Ctrl+S — export all projects as JSON (configurable via shortcut registry)
+  document.addEventListener('keydown', async (e) => {
+    if (shortcutRegistry.matches(e, 'global.exportProject')) {
+      e.preventDefault();
+      await exportAllProjects({ stateManager, eventBus, i18n, notify });
+    }
+  });
+}
+
+function initProjectImport({ stateManager, eventBus, i18n, notify }, limits) {
+  const importBtn = /** @type {HTMLButtonElement|null} */ (document.getElementById('import-btn'));
+  const input = /** @type {HTMLInputElement|null} */ (document.getElementById('import-file-input'));
+  const progress = /** @type {HTMLProgressElement|null} */ (document.getElementById('project-import-progress'));
+  const cancel = /** @type {HTMLButtonElement|null} */ (document.getElementById('project-import-cancel'));
+  const controls = document.getElementById('project-import-controls');
+  const status = document.getElementById('project-import-status');
+  if (!input || !importBtn || !progress || !cancel || !controls || !status) return;
+  /** @type {'idle'|'preparing'|'committing'} */
+  let stage = 'idle';
+  /** @type {AbortController|null} */
+  let current = null;
+  let statusKey = '';
+
+  function renderStatus() {
+    status.textContent = statusKey ? i18n.t(statusKey) : '';
+  }
+
+  function showStage(next, key = '') {
+    const restoreFocus = document.activeElement === cancel && next === 'idle';
+    stage = next;
+    statusKey = key;
+    controls.hidden = next === 'idle';
+    cancel.hidden = next !== 'preparing';
+    importBtn.disabled = next !== 'idle';
+    status.classList.toggle('dmike-sr-only', next === 'idle');
+    status.parentElement.classList.toggle('import-feedback--active', next !== 'idle');
+    if (restoreFocus) importBtn.focus();
+    renderStatus();
+  }
+
+  eventBus.on('language:changed', renderStatus);
+  importBtn.addEventListener('click', () => input.click());
+  cancel.addEventListener('click', () => { if (stage === 'preparing') current?.abort(); });
+
+  input.addEventListener('change', async () => {
+    const file = input.files[0];
+    input.value = '';
+    if (!file || stage !== 'idle') return;
+    const controller = new AbortController();
+    current = controller;
+    const { signal } = controller;
+    progress.removeAttribute('value');
+    showStage('preparing', 'app.importPreparing');
+    let completed = false;
+    let cancelled = false;
     try {
       const expectedProject = stateManager.captureProjectImport();
-      const prepared = await prepareProjectImport(file, { budget: createImportBudget({}) });
+      const prepared = await prepareProjectImport(file, {
+        budget: createImportBudget(limits, { signal }),
+        signal,
+        onProgress: ({ readBytes, totalBytes }) => {
+          if (totalBytes > 0) progress.value = readBytes * progress.max / totalBytes;
+        },
+      });
       const { data, multi, fileVersion } = prepared;
       const sourceMM = stripPatch(fileVersion);
       const targetMM = stripPatch(VERSION);
       const migrated = sourceMM !== targetMM;
-      await stateManager.importPrepared(prepared, { expectedProject });
+      await stateManager.importPrepared(prepared, {
+        expectedProject,
+        signal,
+        onCommitting: () => showStage('committing', 'app.importCommitting'),
+      });
       if (multi) {
         notify(i18n.t('app.importAllSuccess', { count: data.projects.length }), 'success');
       } else {
@@ -116,19 +179,18 @@ function initExportImport({ stateManager, eventBus, i18n }, { dialog, notify }) 
           sessionStorage.setItem('dmike_import_migrated', JSON.stringify({ from: sourceMM, to: targetMM }));
         } catch { /* only the notice is missing */ }
       }
+      completed = true;
       setTimeout(() => location.reload(), 800);
     } catch (err) {
-      console.error('[import]', err);
-      notify(importErrorText(err, i18n), 'error');
-    }
-    importInput.value = '';
-  });
-
-  // Ctrl+S — export all projects as JSON (configurable via shortcut registry)
-  document.addEventListener('keydown', async (e) => {
-    if (shortcutRegistry.matches(e, 'global.exportProject')) {
-      e.preventDefault();
-      await exportAllProjects({ stateManager, eventBus, i18n, notify });
+      cancelled = err instanceof ImportError && err.code === 'cancelled';
+      if (!cancelled) {
+        console.error('[import]', err);
+        notify(importErrorText(err, i18n), 'error');
+      }
+    } finally {
+      current = null;
+      if (!completed) showStage('idle', cancelled ? 'app.importError.cancelled' : '');
+      if (cancelled) notify(i18n.t('app.importError.cancelled'), 'warning');
     }
   });
 }

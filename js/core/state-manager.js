@@ -244,6 +244,22 @@ export class StateManager {
     adapter.commitProject = (request, beforeCommit) => wrap(request, () => commit(request, beforeCommit));
   }
 
+  /**
+   * Intercept imports immediately before the adapter starts the replacement transaction.
+   * @param {(replace: () => Promise<void>) => Promise<void>} wrap
+   */
+  interceptProjectImportForTests(wrap) {
+    if (new URLSearchParams(location.search).get('e2e') !== '1') {
+      throw new Error('Project import interception requires ?e2e=1');
+    }
+    const adapter = this._adapter;
+    const replace = adapter.replaceProjects.bind(adapter);
+    adapter.replaceProjects = (items, extra, options) => {
+      const commit = () => replace(items, extra, options);
+      return items.some(item => item.renewLocalBinding) ? wrap(commit) : commit();
+    };
+  }
+
   /** @param {string} projectId @param {string} incarnation @param {string} operationId */
   readCommitOutcome(projectId, incarnation, operationId) {
     return this._adapter.readCommitOutcome(projectId, incarnation, operationId);

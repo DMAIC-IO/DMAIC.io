@@ -26,7 +26,8 @@
     </button>
     <div class="toolbar__sep"></div>
     <button type="button" class="btn btn--ghost toolbar__btn toolbar__btn--accent" data-action="import" data-file-drop-open
-            data-help-key="modules.worksheet.actions.importFile.help" :title="t('importFile')">
+            data-help-key="modules.worksheet.actions.importFile.help" :title="t('importFile')"
+            :disabled="state.importStage !== 'idle'">
       <span class="icon icon--sm" data-icon="action.upload" aria-hidden="true"></span>
       <span x-text="t('import')"></span>
     </button>
@@ -66,6 +67,20 @@
       <span x-text="t('suggestChart')"></span>
     </button>
     <div class="toolbar__spacer"></div>
+  </div>
+
+  <div class="import-feedback worksheet__import-feedback"
+       :class="importStatusText ? 'worksheet__import-feedback--active' : ''">
+    <span role="status" :aria-label="t('importStatus')" x-text="importStatusText"></span>
+    <template x-if="state.importStage !== 'idle'">
+      <div class="import-feedback__controls">
+        <progress max="100" :value="state.importProgress" :aria-label="t('importProgress')"
+                  data-help-key="modules.worksheet.actions.importProgress.help"></progress>
+        <button type="button" class="btn btn--ghost" x-show="state.importStage === 'preparing'"
+                data-import-cancel data-help-key="modules.worksheet.actions.cancelImport.help"
+                @click="cancelImport()" x-text="t('cancelImport')"></button>
+      </div>
+    </template>
   </div>
 
   <!-- ═══ Raster des aktiven Blatts (Widget datagrid über table()) ═══ -->

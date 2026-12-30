@@ -802,6 +802,18 @@ select.input {
   border: 0;
 }
 
+/* ===== Import feedback ===== */
+.import-feedback__controls:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.import-feedback progress {
+  inline-size: 7rem;
+  accent-color: var(--color-accent);
+}
+
 /* ===== Tables ===== */
 
 /* Global table style for all module tables outside of DataGrid.

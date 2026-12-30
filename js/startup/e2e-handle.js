@@ -161,6 +161,34 @@ function installProjectCommitBarrier(stateManager, eventBus, workspace) {
   };
 }
 
+/** @param {import('../core/state-manager.js').StateManager} stateManager */
+function installProjectImportBarrier(stateManager) {
+  /** @type {{ arrived: CommitSignal, release: CommitSignal }|null} */
+  let gate = null;
+  stateManager.interceptProjectImportForTests(async (replace) => {
+    const waiting = gate;
+    if (waiting) {
+      waiting.arrived.settle(true);
+      // The Store hasn't taken a transaction lock, so the second tab can save.
+      await waiting.release.promise;
+    }
+    return replace();
+  });
+  return {
+    holdNextProjectImport() {
+      if (gate) throw new Error('Release the previous import barrier first');
+      gate = { arrived: commitSignal(), release: commitSignal() };
+    },
+    waitForHeldProjectImport() { return gate?.arrived.promise ?? false; },
+    releaseHeldProjectImport() {
+      const waiting = gate;
+      gate = null;
+      waiting?.arrived.settle(false);
+      waiting?.release.settle(true);
+    },
+  };
+}
+
 export default createStartup({
   id: 'e2e-handle',
 
@@ -174,6 +202,7 @@ export default createStartup({
     window.__dmike = {
       stateManager, eventBus, moduleRegistry, i18n, themeManager, workspace, chartManager, exportReminder,
       examplesRegistry, glossaryRegistry, shortcutRegistry, ...installProjectCommitBarrier(stateManager, eventBus, workspace),
+      ...installProjectImportBarrier(stateManager),
     };
   },
 });

@@ -12,6 +12,16 @@
   overflow: auto;
 }
 
+.data-import > .import-feedback:not(.data-import__feedback--active) {
+  display: contents;
+}
+
+.data-import__feedback--active {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
 /* ── Empty state / dropzone ───────────────────────────────────── */
 
 .data-import__empty {

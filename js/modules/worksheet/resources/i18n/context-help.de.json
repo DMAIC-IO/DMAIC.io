@@ -35,6 +35,8 @@
     }
   },
   "actions": {
+    "importProgress": {"help": "Zeigt, wie viel von der Datei bereits gelesen wurde."},
+    "cancelImport": {"help": "Beendet das Lesen der Datei. Die zuletzt übernommenen Daten bleiben erhalten."},
     "setCells": {
       "help": "Schreibt einen Block von Werten in eine Spalte, von einer Zeile an abwärts. Typerkennung, Sperren und Rückgängig wie bei der Zelleingabe. Nur Werte: eine Formel wie =C1*2 wird als Text geschrieben, nicht berechnet — Formeln schreibt setFormula. Ein einfacher Wert in eine Formelzelle ÜBERSCHREIBT die Formel — read().formulas sagt, welche Zellen gerechnet sind; Rückgängig stellt Wert und Formel wieder her.",
       "params": {

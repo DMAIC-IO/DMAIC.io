@@ -1,7 +1,20 @@
 <div class="module-container data-import" x-data="dataImport" x-file-drop="handleFile" :data-file-drop-accept="accept">
   <!-- data-help-key="" an Auswahlfeldern, Eingaben und Reitern ist gewollt: die Hilfe hängt an der Beschriftung daneben bzw. an der Reiterleiste, der automatische Schlüssel ergäbe doppelte Fragezeichen. -->
+  <div class="import-feedback"
+       :class="importStatusText && !importError ? 'data-import__feedback--active' : ''">
+    <span role="status" :aria-label="t('importStatus')" x-text="importStatusText"
+          :class="!importStatusText || importError ? 'dmike-sr-only' : ''"></span>
+    <template x-if="importStage === 'preparing'">
+      <div class="import-feedback__controls">
+        <progress max="100" :value="importProgress" :aria-label="t('importProgress')"
+                  data-help-key="modules.data-import.actions.importProgress.help"></progress>
+        <button class="btn btn--ghost" type="button" @click="cancelImport($event)"
+                data-help-key="modules.data-import.actions.cancelImport.help" x-text="t('cancelImport')"></button>
+      </div>
+    </template>
+  </div>
   <!-- ── Empty state ───────────────────────────────────────────── -->
-  <template x-if="!model.file">
+  <template x-if="!displayedFile">
     <div class="data-import__empty">
       <div class="data-import__dropzone" data-ref="dropzone" data-file-drop-open tabindex="0" role="button">
         <div class="data-import__dropzone-icon" aria-hidden="true">
@@ -15,13 +28,13 @@
   </template>
 
   <!-- ── Loaded state ──────────────────────────────────────────── -->
-  <template x-if="model.file">
+  <template x-if="displayedFile">
     <div class="data-import__loaded">
       <div class="data-import__file-card">
         <div class="data-import__file-info">
           <div class="data-import__file-row">
             <span class="data-import__file-label" data-help-key="modules.data-import.fields.file.name.help" x-text="t('fileName') + ':'"></span>
-            <span class="data-import__file-value" x-text="model.file.name"></span>
+            <span class="data-import__file-value" x-text="displayedFile.name"></span>
           </div>
           <div class="data-import__file-row">
             <span class="data-import__file-label" data-help-key="modules.data-import.fields.file.formatId.help" x-text="t('fileType') + ':'"></span>
@@ -126,24 +139,12 @@
         </section>
       </template>
 
-      <!-- Ergebnis: Lauf / Fehler / keine Datei / Vorschau -->
       <div class="data-import__result" x-async-task="parse">
-        <template x-if="asyncTasks.parse.running">
-          <div class="data-import__status" x-text="t('parsing')"></div>
-        </template>
-
-        <template x-if="!asyncTasks.parse.running && asyncTasks.parse.error">
-          <div class="data-import__error">
-            <strong x-text="t('parseError')"></strong>
-            <div class="data-import__error-detail" x-text="asyncTasks.parse.error"></div>
-          </div>
-        </template>
-
-        <template x-if="!asyncTasks.parse.running && !asyncTasks.parse.error && !parse">
+        <template x-if="importStage === 'idle' && !importError && !sheets.length">
           <div class="data-import__status" x-text="t('noFile')"></div>
         </template>
 
-        <template x-if="!asyncTasks.parse.running && !asyncTasks.parse.error && parse">
+        <template x-if="sheets.length > 0">
           <div class="data-import__preview-block">
             <div class="data-import__preview-header">
               <span class="data-import__preview-title" x-text="t('preview')"></span>
@@ -197,7 +198,8 @@
             </template>
 
             <div class="data-import__send-row" x-async-task="sendToWorksheet">
-              <button class="dmike-btn-run" data-action="send" type="button" x-async-task-start>
+              <button class="dmike-btn-run" data-action="send" type="button" x-async-task-start
+                      x-show="importStage !== 'preparing'">
                 <span class="icon icon--sm" data-icon="action.send-to" aria-hidden="true"></span>
                 <span x-text="t('sendToWorksheet')"></span>
               </button>
@@ -205,6 +207,12 @@
           </div>
         </template>
       </div>
+    </div>
+  </template>
+  <template x-if="importError">
+    <div class="data-import__error">
+      <strong x-text="t('parseError')"></strong>
+      <div class="data-import__error-detail" x-text="importError"></div>
     </div>
   </template>
 </div>

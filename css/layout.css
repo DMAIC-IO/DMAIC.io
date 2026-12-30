@@ -712,9 +712,28 @@ html.is-nightly body {
 }
 
 .app-header__actions {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--spacing-xs);
+}
+
+#project-import-feedback {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+}
+
+#project-import-feedback.import-feedback--active {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-xs) var(--spacing-md);
+  background: var(--color-bg-primary);
+  border: var(--border-width) solid var(--color-border-primary);
+  border-radius: var(--border-radius-sm);
+  box-shadow: var(--shadow-sm);
+  white-space: nowrap;
 }
 
 /* ===== DMAIC Tiles (inline header pills with hamburger menus) ===== */

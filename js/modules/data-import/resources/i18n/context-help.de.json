@@ -72,6 +72,8 @@
     }
   },
   "actions": {
+    "importProgress": {"help": "Zeigt, wie viel von der Datei bereits gelesen wurde."},
+    "cancelImport": {"help": "Beendet das Lesen der Datei. Die zuletzt übernommenen Daten bleiben erhalten."},
     "applyPreset": {
       "help": "Wählt ein Exportprofil: setzt Trennzeichen, Zeichensatz, übersprungene Zeilen und Spaltenüberschriften der CSV-Optionen auf einmal; die Quelle wird neu eingelesen.",
       "params": {
