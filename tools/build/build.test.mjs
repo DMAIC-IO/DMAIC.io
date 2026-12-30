@@ -43,7 +43,7 @@ function copySources() {
 const SOURCE_DIR = copySources();
 after(() => rmSync(SOURCE_DIR, { recursive: true, force: true }));
 
-const { bundleJs, bundleResamplingWorker, assertEvalFree, readCssLinks, bundleCss, hash8, rewriteBlock, buildStylesBlock, buildScriptsBlock, buildChunkManifestBlock, staticClosure, writeOutputAtomic, runBuild, isWatchedSource, watchSourceTree } =
+const { bundleJs, bundleResamplingWorker, bundleImportWorker, assertEvalFree, readCssLinks, bundleCss, hash8, rewriteBlock, buildStylesBlock, buildScriptsBlock, buildChunkManifestBlock, staticClosure, writeOutputAtomic, runBuild, isWatchedSource, watchSourceTree } =
   await import(pathToFileURL(join(SOURCE_DIR, 'tools', 'build', 'build.mjs')).href);
 
 test('assertEvalFree throws on eval', () => {
@@ -618,16 +618,19 @@ test('entry static closure: modules split off, no heavy dependency', async () =>
   for (const frag of HEAVY_INPUTS) assert.equal(has(frag), false, `${frag} in entry closure`);
 });
 
-test('the resampling worker is a self-contained chunk, and the app knows its exact name', async () => {
-  const worker = await bundleResamplingWorker(APP_DIR);
-  assert.match(worker.url, /^js\/chunks\/resampling-worker-[A-Z0-9]+\.min\.js$/);
+test('bundled workers are self-contained chunks, and the app knows their exact names', async () => {
+  const [resampling, importer] = await Promise.all([bundleResamplingWorker(APP_DIR), bundleImportWorker(APP_DIR)]);
+  assert.match(resampling.url, /^js\/chunks\/resampling-worker-[A-Z0-9]+\.min\.js$/);
+  assert.match(importer.url, /^js\/chunks\/import-worker-[A-Z0-9]+\.min\.js$/);
   const { outputFiles, chunks } = await bundleJs(APP_DIR, { write: false });
-  assert.ok(chunks.includes(worker.url), 'a chunk: written, cleaned up and precached like the others');
-  const script = outputFiles.find((f) => f.path === join(APP_DIR, worker.url)).text;
-  assert.doesNotMatch(script, /\bimport\s*[("'{*]|\bexport\s*[{*]/, 'a classic script without imports');
-  const users = outputFiles.filter((f) => f.path.endsWith('.js') && f.text.includes(worker.url));
-  assert.ok(users.length > 0, 'the policy names the worker');
-  assert.ok(!outputFiles.some((f) => f.path.endsWith('.js') && f.text.includes('BUILD_RESAMPLING_WORKER_URL')), 'the placeholder is filled in');
+  for (const worker of [resampling, importer]) {
+    assert.ok(chunks.includes(worker.url), 'a chunk: written, cleaned up and precached like the others');
+    const script = outputFiles.find((f) => f.path === join(APP_DIR, worker.url)).text;
+    assert.doesNotMatch(script, /\bimport\s*[("'{*]|\bexport\s*[{*]/, 'a classic script without imports');
+    const users = outputFiles.filter((f) => f.path.endsWith('.js') && f.text.includes(worker.url));
+    assert.ok(users.length > 0, 'the policy names the worker');
+  }
+  assert.ok(!outputFiles.some((f) => f.path.endsWith('.js') && /BUILD_(RESAMPLING|IMPORT)_WORKER_URL/.test(f.text)), 'the placeholders are filled in');
 });
 
 test('runBuild writes sw.js, also in check mode, and never reports it', async () => {
@@ -640,6 +643,7 @@ test('runBuild writes sw.js, also in check mode, and never reports it', async ()
     const entry = html.match(/js\/app\.min\.js\?v=[0-9a-f]{8}/)[0];
     assert.ok(code.includes(entry), 'precache lists the entry index.html references');
     assert.match(code, /js\/chunks\/resampling-worker-[A-Z0-9]+\.min\.js/, 'precache lists the resampling worker');
+    assert.match(code, /js\/chunks\/import-worker-[A-Z0-9]+\.min\.js/, 'precache lists the import worker');
     const i18n = html.match(/name="i18n-version" content="([0-9a-f]{8})"/)[1];
     assert.ok(code.includes(`i18n/de.json?v=${i18n}`), 'precache lists i18n with the version i18n.js appends');
   });
@@ -648,6 +652,7 @@ test('runBuild writes sw.js, also in check mode, and never reports it', async ()
 test('isWatchedSource rebuilds on worker sources, never on sw.js itself', () => {
   assert.equal(isWatchedSource(join('js', 'sw', 'strategy.js')), true);
   assert.equal(isWatchedSource(join('js', 'engines', 'resampling-worker.js')), true);
+  assert.equal(isWatchedSource(join('js', 'core', 'parser', 'import-worker.js')), true);
   assert.equal(isWatchedSource('sw.js'), false);
 });
 

@@ -5,11 +5,14 @@
  * (`null`, wenn es keine gibt) und die Parsefunktion.
  */
 import { object, oneOf, boolean } from '../model.js';
+import { ImportError } from '../import-errors.js';
+import { IMPORT_WORKER_URL, scriptUrl } from '../service-worker.js';
 import { parseCsv, parseCsvFile, CSV_OPTIONS } from './csv.js';
 import { parseMpx } from './mpx.js';
 import { parseXlsx } from './xlsx.js';
 import { parseJson } from './json.js';
 import { parseAqdef } from './aqdef.js';
+import { runImportWorker } from './import-worker-client.js';
 
 /**
  * Ergebnis eines Parsers.
@@ -72,4 +75,29 @@ export function formatForFilename(name) {
   if (!m) return null;
   const ext = m[1].toLowerCase();
   return FORMATS.find(f => f.extensions.includes(ext)) || null;
+}
+
+/**
+ * Prepare a table from a file, using streaming CSV or a single-use worker for
+ * the formats that need to materialize their input.
+ * @param {File} file
+ * @param {Format|Format['id']} format registry entry or ID
+ * @param {Parameters<typeof parseCsvFile>[1]} opts
+ * @param {Parameters<typeof parseCsvFile>[2]} context
+ * @returns {Promise<ParseResult>}
+ */
+export async function parseImportFile(file, format, opts = {}, { budget, signal, onProgress }) {
+  if (signal?.aborted) throw new ImportError('cancelled');
+  budget.check('fileBytes', file.size);
+  const id = typeof format === 'string' ? format : format.id;
+  const entry = FORMATS.find(f => f.id === id);
+  if (!entry) throw new Error('Unknown import format');
+  const options = { ...opts, filename: opts.filename ?? file.name };
+  if (entry.parseFile) return entry.parseFile(file, options, { budget, signal, onProgress });
+  const { filename, hasHeader, encoding, detectTypes } = options;
+  const textColumns = options.textColumns?.map(({ sheet, column, name }) => ({ sheet, column, name }));
+  if (!IMPORT_WORKER_URL || typeof Worker !== 'function') throw new Error('The import worker is unavailable');
+  const worker = new Worker(scriptUrl(IMPORT_WORKER_URL, globalThis.trustedTypes));
+  return runImportWorker(worker, { file, format: id, opts: { filename, hasHeader, encoding, detectTypes, textColumns },
+    profile: budget.profile }, { signal, onProgress });
 }

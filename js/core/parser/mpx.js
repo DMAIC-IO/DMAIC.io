@@ -23,20 +23,30 @@
  * (`numeric` or `text`); they are not re-detected.
  */
 
+import { ImportError } from '../import-errors.js';
 import { readZip, bytesToText } from './zip.js';
+import { addTableShape, checkFieldChars } from './table-limits.js';
+
+/** @typedef {{ budget?: import('./table-limits.js').ImportBudget, signal?: AbortSignal, parseXml?: (text: string) => any }} MpxContext */
 
 /**
  * Parse a Minitab .mpx file from an ArrayBuffer.
  * @param {ArrayBuffer} buffer
  * @param {{ textColumns?: import('./column-types.js').TextColumn[] }} [opts] `textColumns`: columns taken as text
+ * @param {MpxContext} [context]
  * @returns {Promise<import('./index.js').ParseResult>}
  */
-export async function parseMpx(buffer, opts = {}) {
-  const parsed = await readMpx(buffer);
+export async function parseMpx(buffer, opts = {}, context = {}) {
+  const parsed = await readMpx(buffer, context);
   for (const { sheet, column, name } of opts.textColumns ?? []) {
     const col = parsed.sheets[sheet]?.columns[column];
     if (!col || (col.name || col.shortName) !== name || col.type === 'text') continue;
-    Object.assign(col, { detected: col.type, type: 'text', values: col.values.map(v => (v == null ? null : String(v))) });
+    const values = col.values.map(v => {
+      const text = v == null ? null : String(v);
+      checkFieldChars(context.budget, text);
+      return text;
+    });
+    Object.assign(col, { detected: col.type, type: 'text', values });
   }
   return parsed;
 }
@@ -44,20 +54,20 @@ export async function parseMpx(buffer, opts = {}) {
 /**
  * The sheets of the file, with the column types it names.
  * @param {ArrayBuffer} buffer
+ * @param {MpxContext} context
  * @returns {Promise<import('./index.js').ParseResult>}
  */
-async function readMpx(buffer) {
+async function readMpx(buffer, { budget, signal, parseXml }) {
   let entries;
   try {
-    entries = await readZip(buffer);
+    entries = await readZip(buffer, { budget, signal });
   } catch (err) {
-    const e = new Error(`zip: ${  err.message}`);
-    e.code = 'errZip';
-    throw e;
+    if (err instanceof ImportError) throw err;
+    throw Object.assign(new Error(`zip: ${  err.message}`), { code: 'errZip' });
   }
 
   // Prefer the JSON layout when present (Minitab 21+ writes only this).
-  const jsonSheets = _tryParseJsonMpx(entries);
+  const jsonSheets = _tryParseJsonMpx(entries, budget);
   if (jsonSheets && jsonSheets.length > 0) {
     return { format: 'mpx', sheets: jsonSheets };
   }
@@ -69,21 +79,20 @@ async function readMpx(buffer) {
   for (const [path, bytes] of entries) {
     if (!_looksLikeWorksheetXml(path)) continue;
     const xml = bytesToText(bytes);
-    const doc = _parseXml(xml);
+    const doc = _parseXml(xml, parseXml);
     if (!doc) continue;
 
-    const parsedSheets = _extractSheets(doc, path);
+    const parsedSheets = _extractSheets(doc, path, budget);
     for (const sheet of parsedSheets) {
       if (sheet.columns.length === 0) continue;
       if (!sheet.name) sheet.name = `Worksheet ${++sheetCounter}`;
+      checkFieldChars(budget, sheet.name);
       sheets.push(sheet);
     }
   }
 
   if (sheets.length === 0) {
-    const e = new Error('No recognizable Minitab worksheet data found.');
-    e.code = 'errMpxStructure';
-    throw e;
+    throw Object.assign(new Error('No recognizable Minitab worksheet data found.'), { code: 'errMpxStructure' });
   }
 
   return { format: 'mpx', sheets };
@@ -97,7 +106,7 @@ async function readMpx(buffer) {
  * expected JSON files.
  * @param {Map<string,Uint8Array>} entries
  */
-function _tryParseJsonMpx(entries) {
+function _tryParseJsonMpx(entries, budget) {
   const sheetPaths = [];
   for (const path of entries.keys()) {
     if (/^sheets\/\d+\/sheet\.json$/i.test(path)) sheetPaths.push(path);
@@ -135,13 +144,14 @@ function _tryParseJsonMpx(entries) {
     const json = _parseJsonEntry(entries.get(path));
     if (!json) continue;
 
-    const sheet = _buildJsonSheet(json, entries);
+    const sheet = _buildJsonSheet(json, entries, budget);
     if (!sheet || sheet.columns.length === 0) continue;
 
     if (!sheet.name) {
       const baseKey = path.replace(/\.json$/i, '');
       sheet.name = nameByUriBase.get(baseKey) || `Worksheet ${i + 1}`;
     }
+    checkFieldChars(budget, sheet.name);
     sheets.push(sheet);
   }
   return sheets;
@@ -160,12 +170,22 @@ function _parseJsonEntry(bytes) {
  * Build one sheet from a parsed `sheet.json`. Columns reference blob entries
  * via URIs like `/blobs/blob1?size=1000`.
  */
-function _buildJsonSheet(sheetJson, entries) {
+function _buildJsonSheet(sheetJson, entries, budget) {
   const data = sheetJson?.Data;
   if (!data || !Array.isArray(data.Columns)) return null;
 
   const sheetName = (data.PrivateTitle || data.Name || '').toString().trim();
   const columns = [];
+  let height = 0;
+  let reserved = 0;
+  function reserve(length, width) {
+    height = Math.max(height, length);
+    budget?.check('rows', height);
+    budget?.check('columns', width);
+    const cells = height * width;
+    budget?.add('cells', cells - reserved);
+    reserved = cells;
+  }
 
   for (let i = 0; i < data.Columns.length; i++) {
     const col = data.Columns[i];
@@ -174,15 +194,22 @@ function _buildJsonSheet(sheetJson, entries) {
     if (!body || !varBody) continue;
 
     const colName = (body.Name || '').toString().trim() || `C${i + 1}`;
-    const cellCt = Number.isFinite(varBody.CellCt) ? varBody.CellCt : 0;
+    checkFieldChars(budget, colName);
+    const cellCt = Number.isFinite(varBody.CellCt) ? Math.max(0, Math.ceil(varBody.CellCt)) : 0;
 
     let type, values;
     if (varBody.HasTextData && typeof varBody.TextData === 'string') {
       type = 'text';
-      values = _readTextBlob(entries, varBody.TextData, cellCt);
+      reserve(cellCt, columns.length + 1);
+      values = _readTextBlob(entries, varBody.TextData, cellCt, (count, value) => {
+        reserve(count, columns.length + 1);
+        checkFieldChars(budget, value);
+      });
     } else if (varBody.HasNumericData && typeof varBody.NumericData === 'string') {
       type = 'numeric';
-      values = _readNumericBlob(entries, varBody.NumericData, cellCt);
+      const bytes = entries.get(_resolveBlobPath(varBody.NumericData));
+      reserve(cellCt || Math.floor((bytes?.byteLength ?? 0) / 8), columns.length + 1);
+      values = _readNumericBlob(bytes, cellCt);
     } else {
       // Unknown variable type (e.g. date/time, formula). Skip — keeping the
       // surrounding columns intact is more useful than failing the import.
@@ -230,9 +257,7 @@ function _trailingNullCutoff(columns) {
  * Decode a numeric blob: a contiguous array of IEEE-754 Float64 values,
  * little-endian. The blob URI looks like `/blobs/blob2?size=1000`.
  */
-function _readNumericBlob(entries, uri, cellCt) {
-  const path = _resolveBlobPath(uri);
-  const bytes = path ? entries.get(path) : null;
+function _readNumericBlob(bytes, cellCt) {
   if (!bytes) return new Array(cellCt).fill(null);
 
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -263,7 +288,7 @@ function _isMissingNumeric(v) {
  * Decode a text blob: UTF-16 LE strings (with a BOM at the start), each cell
  * terminated by U+0000. The blob URI looks like `/blobs/blob1?size=1000`.
  */
-function _readTextBlob(entries, uri, cellCt) {
+function _readTextBlob(entries, uri, cellCt, inspect) {
   const path = _resolveBlobPath(uri);
   const bytes = path ? entries.get(path) : null;
   if (!bytes) return new Array(cellCt).fill(null);
@@ -284,6 +309,7 @@ function _readTextBlob(entries, uri, cellCt) {
     if (bytes[i] === 0 && bytes[i + 1] === 0) {
       const chunk = bytes.subarray(start, i);
       const s = chunk.byteLength > 0 ? decoder.decode(chunk) : '';
+      inspect(out.length + 1, s);
       out.push(s === '' ? null : s);
       start = i + 2;
       if (cellCt > 0 && out.length >= cellCt) break;
@@ -291,8 +317,11 @@ function _readTextBlob(entries, uri, cellCt) {
   }
   if (start < bytes.length && (cellCt <= 0 || out.length < cellCt)) {
     // eslint-disable-next-line no-control-regex -- strip trailing NUL padding from decoded MPX bytes
-    const tail = decoder.decode(bytes.subarray(start)).replace(/ +$/, '');
-    if (tail !== '') out.push(tail);
+    const tail = decoder.decode(bytes.subarray(start)).replace(/\u0000+$/, '');
+    if (tail !== '') {
+      inspect(out.length + 1, tail);
+      out.push(tail);
+    }
   }
   while (cellCt > 0 && out.length < cellCt) out.push(null);
   return out;
@@ -329,11 +358,12 @@ function _looksLikeWorksheetXml(path) {
 
 // ─── XML parsing ──────────────────────────────────────────────────
 
-function _parseXml(text) {
+function _parseXml(text, parseXml) {
   try {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(text, 'application/xml');
-    if (doc.querySelector('parsererror')) return null;
+    const doc = parseXml
+      ? parseXml(text)
+      : new DOMParser().parseFromString(text, 'application/xml');
+    if (doc.getElementsByTagNameNS('*', 'parsererror').length > 0) return null;
     return doc;
   } catch {
     return null;
@@ -346,13 +376,13 @@ function _parseXml(text) {
  * Try each strategy on the document and return the first non-empty result.
  * @returns {Array<{name:string, columns:Array, rowCount:number}>}
  */
-function _extractSheets(doc, path) {
+function _extractSheets(doc, path, budget) {
   const results = [];
 
   // Strategy 1 — element-per-column with <Value> children
   const colNodes = _findColumnElements(doc);
   if (colNodes.length > 0) {
-    const sheet = _buildSheetFromColumnElements(colNodes, doc, path);
+    const sheet = _buildSheetFromColumnElements(colNodes, doc, path, budget);
     if (sheet.columns.length > 0) results.push(sheet);
     return results;
   }
@@ -360,7 +390,7 @@ function _extractSheets(doc, path) {
   // Strategy 2 — OOXML-style sheetData / row / c structure
   const rowNodes = _findRowElements(doc);
   if (rowNodes.length > 0) {
-    const sheet = _buildSheetFromRows(rowNodes, doc, path);
+    const sheet = _buildSheetFromRows(rowNodes, doc, path, budget);
     if (sheet.columns.length > 0) results.push(sheet);
     return results;
   }
@@ -368,7 +398,7 @@ function _extractSheets(doc, path) {
   // Strategy 3 — flat <Cell> elements with row/column indices
   const cellNodes = _findIndexedCells(doc);
   if (cellNodes.length > 0) {
-    const sheet = _buildSheetFromIndexedCells(cellNodes, doc, path);
+    const sheet = _buildSheetFromIndexedCells(cellNodes, doc, path, budget);
     if (sheet.columns.length > 0) results.push(sheet);
     return results;
   }
@@ -398,7 +428,7 @@ function _sheetNameFromDoc(doc, path) {
   const candidates = ['Worksheet', 'worksheet', 'Sheet', 'sheet', 'WorksheetName', 'Name'];
   for (const tag of candidates) {
     const nodes = doc.getElementsByTagName(tag);
-    for (const n of nodes) {
+    for (const n of Array.from(nodes)) {
       const name = _attr(n, 'Name', 'name', 'Title', 'title');
       if (name) return name;
     }
@@ -458,7 +488,7 @@ function _findColumnElements(doc) {
   const out = [];
   for (const tag of tags) {
     const nodes = doc.getElementsByTagName(tag);
-    for (const n of nodes) {
+    for (const n of Array.from(nodes)) {
       // Require at least one direct child element that holds a value.
       // Otherwise we'd grab metadata <Column ...> markers from Project.xml.
       if (!_hasValueChildren(n)) continue;
@@ -470,27 +500,39 @@ function _findColumnElements(doc) {
   return out;
 }
 
+function _children(el) {
+  return Array.from(el.childNodes).filter(node => node.nodeType === 1);
+}
+
 function _hasValueChildren(el) {
-  for (const child of el.children) {
+  for (const child of _children(el)) {
     const ln = _localName(child);
     if (/^(value|v|cell|item|datum|d)$/.test(ln)) return true;
   }
   return false;
 }
 
-function _buildSheetFromColumnElements(colNodes, doc, path) {
+function _buildSheetFromColumnElements(colNodes, doc, path, budget) {
+  /** @type {Array<{name: string, shortName: string, type: string, values: Array<string|number|null>}>} */
   const columns = [];
+  budget?.check('columns', colNodes.length);
   for (let i = 0; i < colNodes.length; i++) {
     const node = colNodes[i];
     const nameAttr = _attr(node, 'Name', 'name', 'Title', 'title', 'Label', 'label');
     const typeAttr = _attr(node, 'Type', 'type', 'DataType', 'dataType');
     const shortAttr = _attr(node, 'ShortName', 'shortName', 'Id', 'id', 'Ref', 'ref');
 
+    checkFieldChars(budget, nameAttr);
+    checkFieldChars(budget, shortAttr);
     const rawValues = [];
-    for (const child of node.children) {
+    for (const child of _children(node)) {
       const ln = _localName(child);
       if (/^(value|v|cell|item|datum|d)$/.test(ln)) {
-        rawValues.push(child.textContent ?? '');
+        const text = child.textContent ?? '';
+        checkFieldChars(budget, text);
+        budget?.check('rows', rawValues.length + 1);
+        budget?.check('cells', (rawValues.length + 1) * colNodes.length);
+        rawValues.push(text);
       }
     }
     const hintedType = _typeFromHint(typeAttr);
@@ -507,6 +549,7 @@ function _buildSheetFromColumnElements(colNodes, doc, path) {
     });
   }
   const rowCount = columns.reduce((m, c) => Math.max(m, c.values.length), 0);
+  addTableShape(budget, rowCount, columns.length);
   for (const c of columns) while (c.values.length < rowCount) c.values.push(null);
 
   return { name: _sheetNameFromDoc(doc, path), columns, rowCount };
@@ -525,20 +568,25 @@ function _findRowElements(doc) {
   return [];
 }
 
-function _buildSheetFromRows(rowNodes, doc, path) {
+function _buildSheetFromRows(rowNodes, doc, path, budget) {
   /** @type {Array<Array<string|null>>} */
   const grid = [];
   for (const row of rowNodes) {
     const rowVals = [];
-    for (const cell of row.children) {
+    for (const cell of _children(row)) {
       const ln = _localName(cell);
       if (!/^(c|cell|td|column|d)$/.test(ln)) continue;
       // OOXML <c><v>1.5</v></c>; otherwise text content.
-      const v = cell.querySelector(':scope > v, :scope > V, :scope > Value, :scope > value');
+      const v = _children(cell).find(child => ['v', 'V', 'Value', 'value'].includes(child.nodeName));
       const text = v ? v.textContent : cell.textContent;
+      checkFieldChars(budget, text);
+      budget?.check('columns', rowVals.length + 1);
       rowVals.push(_trim(text));
     }
-    if (rowVals.length > 0) grid.push(rowVals);
+    if (rowVals.length > 0) {
+      budget?.check('rows', grid.length + 1);
+      grid.push(rowVals);
+    }
   }
   if (grid.length === 0) return { name: '', columns: [], rowCount: 0 };
 
@@ -552,6 +600,7 @@ function _buildSheetFromRows(rowNodes, doc, path) {
 
   const dataRows = headerLooksLikeHeader ? grid.slice(1) : grid;
   const headers = headerLooksLikeHeader ? headerCandidate : null;
+  addTableShape(budget, dataRows.length, colCount);
 
   const columns = [];
   for (let i = 0; i < colCount; i++) {
@@ -579,16 +628,20 @@ function _findIndexedCells(doc) {
   if (cells.length === 0) return [];
   // Need cells with row+column indices for this strategy.
   const valid = [];
-  for (const c of cells) {
+  for (const c of Array.from(cells)) {
     const r = _attr(c, 'RowIndex', 'rowIndex', 'Row', 'row', 'r');
     const ci = _attr(c, 'ColumnIndex', 'columnIndex', 'Column', 'column', 'c');
     if (r == null || ci == null) continue;
-    valid.push({ el: c, row: parseInt(r, 10), col: parseInt(ci, 10) });
+    const row = parseInt(r, 10);
+    const col = parseInt(ci, 10);
+    if (Number.isSafeInteger(row) && row >= 0 && Number.isSafeInteger(col) && col >= 0) {
+      valid.push({ el: c, row, col });
+    }
   }
   return valid;
 }
 
-function _buildSheetFromIndexedCells(cells, doc, path) {
+function _buildSheetFromIndexedCells(cells, doc, path, budget) {
   let maxRow = 0, maxCol = 0;
   for (const { row, col } of cells) {
     if (row > maxRow) maxRow = row;
@@ -596,10 +649,13 @@ function _buildSheetFromIndexedCells(cells, doc, path) {
   }
   const cols = maxCol + 1;
   const rows = maxRow + 1;
+  addTableShape(budget, rows, cols);
   /** @type {string[][]} */
   const grid = Array.from({ length: rows }, () => new Array(cols).fill(''));
   for (const { el, row, col } of cells) {
-    grid[row][col] = _trim(el.textContent);
+    const text = el.textContent;
+    checkFieldChars(budget, text);
+    grid[row][col] = _trim(text);
   }
   const columns = [];
   for (let i = 0; i < cols; i++) {

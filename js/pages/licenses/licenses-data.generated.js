@@ -7,6 +7,12 @@ export const LICENSES = [
     "url": "https://github.com/alpinejs/alpine"
   },
   {
+    "name": "@xmldom/xmldom",
+    "version": "0.9.12",
+    "license": "MIT",
+    "url": "https://github.com/xmldom/xmldom"
+  },
+  {
     "name": "katex",
     "version": "0.19.1",
     "license": "MIT",

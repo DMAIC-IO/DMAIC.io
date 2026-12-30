@@ -22,7 +22,11 @@
  * Output: see `ParseResult` in index.js.
  */
 
+import { ImportError } from '../import-errors.js';
 import { typeFileColumn } from './column-types.js';
+import { addTableShape, checkFieldChars } from './table-limits.js';
+
+/** @typedef {import('./table-limits.js').ImportBudget} ImportBudget */
 
 const NDJSON_EXTS = new Set(['ndjson', 'jsonl']);
 
@@ -43,32 +47,63 @@ function decodeUtf8(buffer) {
   return s.charCodeAt(0) === 0xfeff ? s.slice(1) : s;
 }
 
-/** Stringify everything except null/undefined; booleans become "true"/"false". */
-function toText(values) {
-  return values.map((v) => {
-    if (v === null || v === undefined) return null;
-    if (typeof v === 'string') return v === '' ? null : v;
-    if (typeof v === 'number' || typeof v === 'boolean') return String(v);
-    return JSON.stringify(v);
-  });
+/** Convert a JSON cell before type detection. */
+function prepareCell(value, budget) {
+  if (value == null || value === '') return null;
+  if (typeof value === 'number') return value;
+  const cell = typeof value === 'object' ? JSON.stringify(value) : String(value);
+  checkFieldChars(budget, cell);
+  return cell;
+}
+
+/** Check nested JSON fields before serializing them as cells. */
+function checkJsonShape(root, budget) {
+  if (!budget || (budget.profile.depth === undefined && budget.profile.fieldChars === undefined)) return;
+  function* children(value) {
+    if (Array.isArray(value)) {
+      yield* value;
+      return;
+    }
+    for (const key of Object.keys(value)) {
+      checkFieldChars(budget, key);
+      yield value[key];
+    }
+  }
+  const stack = [[root][Symbol.iterator]()];
+  while (stack.length > 0) {
+    const next = stack.at(-1).next();
+    if (next.done) {
+      stack.pop();
+      continue;
+    }
+    const value = next.value;
+    budget.check('depth', stack.length);
+    checkFieldChars(budget, value);
+    if (value && typeof value === 'object') stack.push(children(value));
+  }
 }
 
 /** Records-array → column dictionary preserving first-record key order. */
-function recordsToColumns(records) {
+function recordsToColumns(records, budget) {
+  budget?.check('rows', records.length);
   const colOrder = [];
   const colSeen = new Set();
   for (const rec of records) {
     if (!rec || typeof rec !== 'object' || Array.isArray(rec)) continue;
     for (const k of Object.keys(rec)) {
-      if (!colSeen.has(k)) { colSeen.add(k); colOrder.push(k); }
+      if (colSeen.has(k)) continue;
+      budget?.check('columns', colOrder.length + 1);
+      checkFieldChars(budget, k);
+      colSeen.add(k);
+      colOrder.push(k);
     }
   }
+  addTableShape(budget, records.length, colOrder.length);
   return colOrder.map((name) => ({
     name,
     values: records.map((rec) => {
       if (!rec || typeof rec !== 'object' || Array.isArray(rec)) return null;
-      const v = rec[name];
-      return v === undefined ? null : v;
+      return Object.hasOwn(rec, name) ? prepareCell(rec[name], budget) : null;
     }),
   }));
 }
@@ -81,33 +116,36 @@ function isColumnOrientedObject(obj) {
   return keys.every((k) => Array.isArray(obj[k]));
 }
 
-function columnObjectToColumns(obj) {
+function columnObjectToColumns(obj, budget) {
   const keys = Object.keys(obj);
   const maxLen = keys.reduce((m, k) => Math.max(m, obj[k].length), 0);
+  addTableShape(budget, maxLen, keys.length);
   return keys.map((name) => {
+    checkFieldChars(budget, name);
     const arr = obj[name];
     const values = new Array(maxLen);
-    for (let i = 0; i < maxLen; i++) values[i] = i < arr.length ? arr[i] : null;
+    for (let i = 0; i < maxLen; i++) values[i] = prepareCell(arr[i], budget);
     return { name, values };
   });
 }
 
 /** Try to interpret a parsed JSON value as a tabular dataset → columns. */
-function interpretJson(parsed) {
+function interpretJson(parsed, budget) {
+  checkJsonShape(parsed, budget);
   if (Array.isArray(parsed)) {
-    return recordsToColumns(parsed);
+    return recordsToColumns(parsed, budget);
   }
   if (parsed && typeof parsed === 'object') {
     for (const key of ['data', 'rows', 'records']) {
-      if (Array.isArray(parsed[key])) return recordsToColumns(parsed[key]);
+      if (Array.isArray(parsed[key])) return recordsToColumns(parsed[key], budget);
     }
-    if (isColumnOrientedObject(parsed)) return columnObjectToColumns(parsed);
+    if (isColumnOrientedObject(parsed)) return columnObjectToColumns(parsed, budget);
   }
   return null;
 }
 
 /** Parse NDJSON: one record per non-empty line. */
-function parseNdjson(text) {
+function parseNdjson(text, budget) {
   const records = [];
   const lines = text.split(/\r?\n/);
   for (const line of lines) {
@@ -117,10 +155,10 @@ function parseNdjson(text) {
     try {
       rec = JSON.parse(trimmed);
     } catch (err) {
-      const e = new Error(`Invalid NDJSON line: ${  err.message}`);
-      e.code = 'errJsonParse';
-      throw e;
+      throw Object.assign(new Error(`Invalid NDJSON line: ${  err.message}`), { code: 'errJsonParse' });
     }
+    budget?.check('rows', records.length + 1);
+    checkJsonShape(rec, budget);
     records.push(rec);
   }
   return records;
@@ -128,33 +166,22 @@ function parseNdjson(text) {
 
 /** Final assembly: typed columns with shortName + rowCount. */
 function finalize(rawColumns, opts) {
-  const maxLen = rawColumns.reduce((m, c) => Math.max(m, c.values.length), 0);
   return rawColumns.map((col, i) => {
-    const padded = col.values.length === maxLen
-      ? col.values
-      : col.values.concat(new Array(maxLen - col.values.length).fill(null));
-    const norm = padded.map((v) => {
-      if (v === null || v === undefined) return null;
-      if (typeof v === 'string') return v === '' ? null : v;
-      return v;
-    });
-    const prepared = norm.map(v => (typeof v === 'number' || v === null ? v : toText([v])[0]));
     const name = col.name || `C${i + 1}`;
-    return { name, shortName: `C${i + 1}`, ...typeFileColumn(prepared, { sheet: 0, column: i, name }, opts) };
+    return { name, shortName: `C${i + 1}`, ...typeFileColumn(col.values, { sheet: 0, column: i, name }, opts) };
   });
 }
 
 /**
  * @param {ArrayBuffer} buffer
  * @param {{filename?:string, detectTypes?:boolean, textColumns?:import('./column-types.js').TextColumn[]}} [opts] `textColumns`: columns taken as text
+ * @param {{ budget?: ImportBudget }} [context]
  * @returns {Promise<import('./index.js').ParseResult>}
  */
-export async function parseJson(buffer, opts = {}) {
+export async function parseJson(buffer, opts = {}, { budget } = {}) {
   const text = decodeUtf8(buffer).trim();
   if (!text) {
-    const e = new Error('Empty JSON file');
-    e.code = 'errJsonEmpty';
-    throw e;
+    throw Object.assign(new Error('Empty JSON file'), { code: 'errJsonEmpty' });
   }
 
   const ext = extOf(opts.filename);
@@ -163,34 +190,30 @@ export async function parseJson(buffer, opts = {}) {
   let columns;
 
   if (ndjsonByExt) {
-    columns = recordsToColumns(parseNdjson(text));
+    columns = recordsToColumns(parseNdjson(text, budget), budget);
   } else {
-    let parsed;
     try {
-      parsed = JSON.parse(text);
-      columns = interpretJson(parsed);
-    } catch {
+      columns = interpretJson(JSON.parse(text), budget);
+    } catch (err) {
+      if (!(err instanceof SyntaxError)) throw err;
       // Fall through to NDJSON heuristic — first non-blank line must parse.
       try {
-        columns = recordsToColumns(parseNdjson(text));
-      } catch {
+        columns = recordsToColumns(parseNdjson(text, budget), budget);
+      } catch (err) {
+        if (err instanceof ImportError) throw err;
         columns = null;
       }
     }
   }
 
   if (!columns || columns.length === 0) {
-    const e = new Error('No tabular data recognized');
-    e.code = 'errJsonStructure';
-    throw e;
+    throw Object.assign(new Error('No tabular data recognized'), { code: 'errJsonStructure' });
   }
 
   const finalized = finalize(columns, opts);
   const rowCount = finalized[0]?.values.length ?? 0;
   if (rowCount === 0) {
-    const e = new Error('No data rows');
-    e.code = 'errJsonEmpty';
-    throw e;
+    throw Object.assign(new Error('No data rows'), { code: 'errJsonEmpty' });
   }
 
   return {

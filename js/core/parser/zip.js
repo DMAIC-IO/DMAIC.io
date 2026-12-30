@@ -1,129 +1,175 @@
 /**
- * D.Mike — Minimal ZIP reader (core/parser/zip.js)
- *
- * Browser-native ZIP archive reader. Uses DecompressionStream('deflate-raw')
- * for compressed entries (Method 8, the only widely used method besides STORED).
- * No external dependencies — built specifically for OPC-style archives like
- * Minitab .mpx and Office .xlsx, where every entry is a small XML/text file.
- *
- * Supports:
- *   - Method 0 (STORED, no compression)
- *   - Method 8 (DEFLATE)
- *
- * Does NOT support: encrypted archives, ZIP64, multi-disk archives. For an
- * MPX project file these limits are irrelevant.
+ * Minimal ZIP reader for the STORED and DEFLATE entries used in spreadsheets.
+ * ZIP64, encryption and split archives are unsupported.
  */
+import { ImportError } from '../import-errors.js';
 
-const SIG_LFH      = 0x04034b50; // local file header
-const SIG_CD       = 0x02014b50; // central directory entry
-const SIG_EOCD     = 0x06054b50; // end of central directory record
-const SIG_EOCD64   = 0x06064b50; // ZIP64 EOCD (rejected)
+const SIG_LFH = 0x04034b50;
+const SIG_CD = 0x02014b50;
+const SIG_EOCD = 0x06054b50;
+const SIG_DESCRIPTOR = 0x08074b50;
+
+/** @typedef {ReturnType<import('../import-limits.js').createImportBudget>} ImportBudget */
 
 /**
- * Read a ZIP archive from an ArrayBuffer.
+ * Read a ZIP archive. With `collect: false`, verify each entry and report its
+ * name without retaining a copy of the expanded bytes.
  * @param {ArrayBuffer} buffer
- * @returns {Promise<Map<string, Uint8Array>>}
- *   Map from entry path to decompressed bytes.
+ * @param {{ budget?: ImportBudget, signal?: AbortSignal, collect?: boolean, select?: (name: string) => boolean, onEntry?: (name: string) => void }} [options]
+ * @returns {Promise<Map<string, Uint8Array>>} map from file names to expanded bytes
  */
-export async function readZip(buffer) {
+export async function readZip(buffer, { budget, signal, collect = true, select, onEntry } = {}) {
+  checkAborted(signal);
   const view = new DataView(buffer);
   const bytes = new Uint8Array(buffer);
-
-  const eocd = _findEOCD(view, bytes);
-  if (!eocd) throw new Error('zip: end-of-central-directory record not found');
-
+  const end = findEnd(view);
   const entries = new Map();
-  let offset = eocd.cdOffset;
-  for (let i = 0; i < eocd.totalEntries; i++) {
-    if (offset + 46 > bytes.length) throw new Error('zip: truncated central directory');
-    if (view.getUint32(offset, true) !== SIG_CD) {
-      throw new Error(`zip: bad central-directory signature at ${  offset}`);
+  let offset = end.start;
+  for (let i = 0; i < end.count; i++) {
+    checkAborted(signal);
+    if (offset + 46 > end.offset || view.getUint32(offset, true) !== SIG_CD) {
+      throw new Error('zip: invalid central directory entry');
     }
-    const method      = view.getUint16(offset + 10, true);
-    const compSize    = view.getUint32(offset + 20, true);
-    const uncompSize  = view.getUint32(offset + 24, true);
-    const nameLen     = view.getUint16(offset + 28, true);
-    const extraLen    = view.getUint16(offset + 30, true);
-    const commentLen  = view.getUint16(offset + 32, true);
+    const flags = view.getUint16(offset + 8, true);
+    const method = view.getUint16(offset + 10, true);
+    const compSize = view.getUint32(offset + 20, true);
+    const uncompSize = view.getUint32(offset + 24, true);
+    const nameLen = view.getUint16(offset + 28, true);
+    const extraLen = view.getUint16(offset + 30, true);
+    const commentLen = view.getUint16(offset + 32, true);
+    const disk = view.getUint16(offset + 34, true);
     const localOffset = view.getUint32(offset + 42, true);
-    const rawName     = _readUtf8(bytes, offset + 46, nameLen);
-    // Some producers (e.g. Minitab .mpx) prefix every entry with a leading
-    // slash. Strip it so downstream consumers can look entries up by their
-    // natural relative path.
-    const name = rawName.replace(/^\/+/, '');
-
-    // Skip directory entries (path ending in /) and the root entry (now empty).
-    const isDir = name === '' || name.endsWith('/');
-    if (!isDir) {
-      const data = await _extract(view, bytes, localOffset, method, compSize, uncompSize);
-      entries.set(name, data);
+    const nameOffset = offset + 46;
+    offset = nameOffset + nameLen + extraLen + commentLen;
+    if (offset > end.offset || disk !== 0 || flags & 0x2041) throw new Error('zip: unsupported or truncated entry');
+    validateExtra(view, nameOffset + nameLen, extraLen);
+    const rawName = bytes.subarray(nameOffset, nameOffset + nameLen);
+    // Minitab sometimes prefixes every entry with a slash.
+    const name = bytesToText(rawName).replace(/^\/+/, '');
+    const compressed = localData(view, bytes, end.start, { localOffset, flags, method, rawName, compSize, uncompSize });
+    const keep = collect && name !== '' && !name.endsWith('/') && (!select || select(name));
+    let entryBytes = 0;
+    const measure = (size) => {
+      entryBytes += size;
+      budget?.check('entryBytes', entryBytes);
+      budget?.add('expandedBytes', size);
+      // A second ZIP reader may allocate according to the header. Require it
+      // to describe the same data we measured, after checking the actual bytes.
+      if (entryBytes > uncompSize) throw new Error('zip: uncompressed size mismatch');
+    };
+    let data;
+    if (method === 0) {
+      measure(compressed.byteLength);
+      if (keep && entryBytes === uncompSize) data = new Uint8Array(compressed);
+    } else if (method === 8) {
+      data = await inflateRaw(compressed, keep, measure, signal);
+    } else {
+      throw new Error(`zip: unsupported compression method ${method}`);
     }
-
-    offset += 46 + nameLen + extraLen + commentLen;
+    if (entryBytes !== uncompSize) throw new Error('zip: uncompressed size mismatch');
+    if (keep) entries.set(name, data);
+    onEntry?.(name);
   }
-
+  if (offset !== end.offset) throw new Error('zip: central directory size mismatch');
   return entries;
 }
 
-/** Decode a ZIP entry: read its local file header, decompress, return bytes. */
-async function _extract(view, bytes, localOffset, method, compSize, uncompSize) {
-  if (localOffset + 30 > bytes.length) throw new Error('zip: truncated local header');
-  if (view.getUint32(localOffset, true) !== SIG_LFH) {
-    throw new Error('zip: bad local-header signature');
-  }
-  const nameLen  = view.getUint16(localOffset + 26, true);
-  const extraLen = view.getUint16(localOffset + 28, true);
-  const dataStart = localOffset + 30 + nameLen + extraLen;
-  const compressed = bytes.subarray(dataStart, dataStart + compSize);
-
-  if (method === 0) {
-    return new Uint8Array(compressed); // copy out of the parent buffer
-  }
-  if (method === 8) {
-    return await _inflateRaw(compressed, uncompSize);
-  }
-  throw new Error(`zip: unsupported compression method ${  method}`);
+function checkAborted(signal) {
+  if (signal?.aborted) throw new ImportError('cancelled');
 }
 
-/** Inflate a raw DEFLATE stream into a Uint8Array. */
-async function _inflateRaw(compressed, expectedSize) {
-  const ds = new DecompressionStream('deflate-raw');
-  const stream = new Blob([compressed]).stream().pipeThrough(ds);
-  const buf = await new Response(stream).arrayBuffer();
-  const out = new Uint8Array(buf);
-  if (expectedSize > 0 && out.length !== expectedSize) {
-    // Length mismatch is suspicious but not fatal; leave the decision to the caller.
+/** Match the local header and its optional descriptor to the central directory. */
+function localData(view, bytes, end, { localOffset, flags, method, rawName, compSize, uncompSize }) {
+  if (localOffset + 30 > end || view.getUint32(localOffset, true) !== SIG_LFH) {
+    throw new Error('zip: invalid local file header');
   }
-  return out;
-}
-
-/**
- * Locate the End-Of-Central-Directory record by scanning backwards from the
- * file end. The record is at most 22 + 65535 bytes long (comment max).
- */
-function _findEOCD(view, bytes) {
-  const minOffset = Math.max(0, bytes.length - (22 + 65535));
-  for (let i = bytes.length - 22; i >= minOffset; i--) {
-    if (view.getUint32(i, true) === SIG_EOCD) {
-      const totalEntries = view.getUint16(i + 10, true);
-      const cdSize       = view.getUint32(i + 12, true);
-      const cdOffset     = view.getUint32(i + 16, true);
-      // ZIP64 detection: entry counts of 0xFFFF / 0xFFFFFFFF are sentinels.
-      if (totalEntries === 0xFFFF || cdSize === 0xFFFFFFFF || cdOffset === 0xFFFFFFFF) {
-        throw new Error('zip: ZIP64 archives are not supported');
-      }
-      return { totalEntries, cdSize, cdOffset };
-    }
-    if (view.getUint32(i, true) === SIG_EOCD64) {
-      throw new Error('zip: ZIP64 archives are not supported');
+  const nameLength = view.getUint16(localOffset + 26, true);
+  const extraLength = view.getUint16(localOffset + 28, true);
+  const nameStart = localOffset + 30;
+  const dataStart = nameStart + nameLength + extraLength;
+  const dataEnd = dataStart + compSize;
+  if (dataEnd > end || nameLength !== rawName.length || rawName.some((b, i) => b !== bytes[nameStart + i])
+      || view.getUint16(localOffset + 6, true) !== flags || view.getUint16(localOffset + 8, true) !== method) {
+    throw new Error('zip: local file header mismatch');
+  }
+  validateExtra(view, nameStart + nameLength, extraLength);
+  const localComp = view.getUint32(localOffset + 18, true);
+  const localUncomp = view.getUint32(localOffset + 22, true);
+  const descriptor = (flags & 8) !== 0;
+  if ((localComp !== compSize && !(descriptor && localComp === 0))
+      || (localUncomp !== uncompSize && !(descriptor && localUncomp === 0))) {
+    throw new Error('zip: local file size mismatch');
+  }
+  if (descriptor) {
+    let at = dataEnd;
+    if (at + 12 > end) throw new Error('zip: truncated data descriptor');
+    if (view.getUint32(at, true) === SIG_DESCRIPTOR) at += 4;
+    if (at + 12 > end || view.getUint32(at + 4, true) !== compSize || view.getUint32(at + 8, true) !== uncompSize) {
+      throw new Error('zip: data descriptor mismatch');
     }
   }
-  return null;
+  return bytes.subarray(dataStart, dataEnd);
 }
 
-/** UTF-8 decoder for ZIP entry names. */
-function _readUtf8(bytes, offset, length) {
-  return new TextDecoder('utf-8').decode(bytes.subarray(offset, offset + length));
+function validateExtra(view, start, length) {
+  const end = start + length;
+  for (let at = start; at < end;) {
+    if (at + 4 > end) throw new Error('zip: truncated extra field');
+    if (view.getUint16(at, true) === 1) throw new Error('zip: ZIP64 archives are not supported');
+    at += 4 + view.getUint16(at + 2, true);
+    if (at > end) throw new Error('zip: truncated extra field');
+  }
+}
+
+/** Measure each output chunk before retaining it. */
+async function inflateRaw(compressed, collect, measure, signal) {
+  const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  const reader = stream.getReader();
+  const cancel = () => reader.cancel().catch(() => {});
+  signal?.addEventListener('abort', cancel, { once: true });
+  const chunks = [];
+  let total = 0;
+  try {
+    for (;;) {
+      checkAborted(signal);
+      const { value, done } = await reader.read();
+      checkAborted(signal);
+      if (done) break;
+      measure(value.byteLength);
+      total += value.byteLength;
+      if (collect) chunks.push(value);
+    }
+  } finally {
+    signal?.removeEventListener('abort', cancel);
+    await cancel();
+    reader.releaseLock();
+  }
+  if (!collect) return;
+  if (chunks.length === 1) return chunks[0];
+  const data = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    data.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return data;
+}
+
+/** Locate the last end-of-central-directory record used by spreadsheet readers. */
+function findEnd(view) {
+  const end = view.byteLength;
+  for (let offset = end - 4; offset >= Math.max(0, end - 22 - 65535); offset--) {
+    if (view.getUint32(offset, true) !== SIG_EOCD) continue;
+    if (offset + 22 > end || offset + 22 + view.getUint16(offset + 20, true) !== end) break;
+    const count = view.getUint16(offset + 10, true);
+    const size = view.getUint32(offset + 12, true);
+    const start = view.getUint32(offset + 16, true);
+    if (count === 0xffff || view.getUint16(offset + 4, true) !== 0
+        || view.getUint16(offset + 6, true) !== 0 || view.getUint16(offset + 8, true) !== count
+        || start + size !== offset) throw new Error('zip: unsupported central directory');
+    return { offset, start, count };
+  }
+  throw new Error('zip: end-of-central-directory record not found');
 }
 
 /** Decode raw bytes as UTF-8 text. */

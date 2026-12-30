@@ -91,24 +91,31 @@ suite('waitForOfflineWorker', () => {
   }
 });
 
-suite('the resampling worker behind the dmaic-sw policy', () => {
+suite('bundled workers behind the dmaic-sw policy', () => {
   const WORKER = 'js/chunks/resampling-worker-ABCD1234.min.js';
+  const IMPORTER = 'js/chunks/import-worker-DED01234.min.js';
   /** The module as the build delivers it, with the name of the worker bundle. */
   const bundled = async () => {
     globalThis.BUILD_RESAMPLING_WORKER_URL = WORKER;
-    try { return await import('../../js/core/service-worker.js?bundled'); } finally { delete globalThis.BUILD_RESAMPLING_WORKER_URL; }
+    globalThis.BUILD_IMPORT_WORKER_URL = IMPORTER;
+    try { return await import('../../js/core/service-worker.js?bundled'); } finally {
+      delete globalThis.BUILD_RESAMPLING_WORKER_URL;
+      delete globalThis.BUILD_IMPORT_WORKER_URL;
+    }
   };
   const factory = () => ({ createPolicy: (name, rules) => ({ createScriptURL: (url) => ({ trusted: rules.createScriptURL(url) }) }) });
   const refused = (fn) => { try { fn(); } catch (err) { return err instanceof TypeError; } return false; };
 
-  test('the policy lets exactly the built worker and sw.js through', async () => {
+  test('the policy lets exactly the built workers and sw.js through', async () => {
     const m = await bundled();
     const tt = factory();
     assertEqual(m.RESAMPLING_WORKER_URL, WORKER);
+    assertEqual(m.IMPORT_WORKER_URL, IMPORTER);
+    assertDeepEqual(m.scriptUrl(IMPORTER, tt), { trusted: IMPORTER });
     assertDeepEqual(m.scriptUrl(WORKER, tt), { trusted: WORKER });
     assertDeepEqual(m.scriptUrl('sw.js', tt), { trusted: 'sw.js' });
     for (const url of ['', 'evil.js', `/${WORKER}`, `${WORKER}?x`, `https://evil.example/${WORKER}`, 'blob:x', 'data:text/javascript,1',
-      'js/chunks/resampling-worker-FFFFFFFF.min.js', 'js/app.min.js']) {
+      'js/chunks/resampling-worker-FFFFFFFF.min.js', 'js/chunks/import-worker-FFFFFFFF.min.js', 'js/app.min.js']) {
       assert(refused(() => m.scriptUrl(url, tt)), `refuses ${url}`);
     }
   });

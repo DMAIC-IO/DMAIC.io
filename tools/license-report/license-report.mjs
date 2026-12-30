@@ -7,9 +7,9 @@
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** The six libraries bundled into the shipped app (package.json dependencies). */
+/** The runtime libraries bundled into the shipped app (package.json dependencies). */
 export const RUNTIME_DEPS = [
-  '@alpinejs/csp', 'katex', 'opentype.js', 'papaparse', 'prismjs', 'xlsx',
+  '@alpinejs/csp', '@xmldom/xmldom', 'katex', 'opentype.js', 'papaparse', 'prismjs', 'xlsx',
 ];
 
 /**

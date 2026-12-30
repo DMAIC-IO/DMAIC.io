@@ -1,7 +1,7 @@
 /**
  * Tests für die Parser in core/parser/ und das Formatregister: CSV-Byteweg
  * (Trennzeichenerkennung, deutsches Zahlenformat), Typregel in JSON, XLSX und
- * AQDEF, Registerinhalt. DOM-frei.
+ * AQDEF, Formatregister, Importgrenzen und den gebündelten Worker.
  */
 import { suite, test, assert, assertEqual, assertDeepEqual } from '../test-utils.js';
 import { parseCsv } from '../../js/core/parser/csv.js';
@@ -9,8 +9,11 @@ import { parseJson } from '../../js/core/parser/json.js';
 import { parseXlsx } from '../../js/core/parser/xlsx.js';
 import { parseMpx } from '../../js/core/parser/mpx.js';
 import { parseAqdef } from '../../js/core/parser/aqdef.js';
-import { FORMATS, ACCEPT, TEXT_FORMATS, formatForFilename } from '../../js/core/parser/index.js';
+import { FORMATS, ACCEPT, TEXT_FORMATS, formatForFilename, parseImportFile } from '../../js/core/parser/index.js';
 import { ensureXLSX } from '../../js/core/export-utils.js';
+import { createImportBudget } from '../../js/core/import-limits.js';
+import { readZip } from '../../js/core/parser/zip.js';
+import { runImportWorker } from '../../js/core/parser/import-worker-client.js';
 
 const buf = (s) => new TextEncoder().encode(s).buffer;
 
@@ -52,11 +55,13 @@ suite('Parser — parseCsv', () => {
   });
 });
 
-const xlsxBuf = async (rows) => {
+const xlsxBuf = async (rows, bookType = 'xlsx', range) => {
   const XLSX = await ensureXLSX();
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'S1');
-  const out = XLSX.write(wb, { type: 'array', bookType: 'xlsx' });
+  const sheet = XLSX.utils.aoa_to_sheet(rows);
+  if (range) sheet['!ref'] = range;
+  XLSX.utils.book_append_sheet(wb, sheet, 'S1');
+  const out = XLSX.write(wb, { type: 'array', bookType, compression: true });
   return out instanceof ArrayBuffer ? out : new Uint8Array(out).buffer;
 };
 
@@ -149,6 +154,67 @@ function storedZip(files) {
   for (const c of all) { out.set(c, p); p += c.length; }
   return out.buffer;
 }
+
+async function expectLimit(run, metric, actual) {
+  let error;
+  try { await run(); } catch (caught) { error = caught; }
+  assertEqual(error?.code, 'limitExceeded');
+  assertEqual(error?.params?.metric, metric);
+  assertEqual(error?.params?.actual, actual);
+}
+
+suite('Parser — ZIP limits', () => {
+  test('stored entry counts its actual bytes even without collecting', async () => {
+    const archive = storedZip({ 'sheet.xml': Uint8Array.of(1, 2, 3, 4) });
+    await expectLimit(() => readZip(archive, {
+      budget: createImportBudget({ entryBytes: 3 }), collect: false,
+    }), 'entryBytes', 4);
+  });
+
+  test('inflation checks chunks instead of trusting the declared size', async () => {
+    const archive = storedZip({ 'sheet.xml': Uint8Array.of(1, 2, 3, 4) });
+    const view = new DataView(archive);
+    view.setUint16(8, 8, true);
+    view.setUint16(view.getUint32(archive.byteLength - 6, true) + 10, 8, true);
+    const inflate = globalThis.DecompressionStream;
+    try {
+      globalThis.DecompressionStream = /** @type {any} */ (function () {
+        return new TransformStream({
+          transform(chunk, controller) {
+            controller.enqueue(Uint8Array.of(1, 2, 3));
+            controller.enqueue(Uint8Array.of(4, 5, 6));
+          },
+        });
+      });
+      await expectLimit(() => readZip(archive, {
+        budget: createImportBudget({ entryBytes: 4 }),
+      }), 'entryBytes', 6);
+    } finally {
+      globalThis.DecompressionStream = inflate;
+    }
+  });
+
+  test('cumulative expanded budget counts two individually allowed entries', async () => {
+    const bytes = Uint8Array.of(1, 2, 3, 4);
+    const archive = storedZip({ 'one.xml': bytes, 'two.xml': bytes });
+    await expectLimit(() => readZip(archive, {
+      budget: createImportBudget({ entryBytes: 4, expandedBytes: 7 }), collect: false,
+    }), 'expandedBytes', 8);
+  });
+
+  test('verification retains no entry bytes and rejects an incorrect stored size', async () => {
+    const archive = storedZip({ 'sheet.xml': Uint8Array.of(1, 2, 3, 4) });
+    assertEqual((await readZip(archive, {
+      budget: createImportBudget({ entryBytes: 4, expandedBytes: 4 }), collect: false,
+    })).size, 0);
+    const view = new DataView(archive);
+    view.setUint32(22, 4000, true);
+    view.setUint32(view.getUint32(archive.byteLength - 6, true) + 24, 4000, true);
+    let error;
+    try { await readZip(archive); } catch (caught) { error = caught; }
+    assertEqual(error?.message, 'zip: uncompressed size mismatch');
+  });
+});
 
 const utf16Blob = (cells) => {
   const u = new Uint16Array(1 + cells.reduce((n, c) => n + c.length + 1, 0));
@@ -278,4 +344,181 @@ suite('Parser — texts that do not fit the type of their column', () => {
       }
     });
   }
+});
+
+
+suite('Parser — buffered file structure limits', () => {
+  test('file size is rejected before opening a worker or reading', async () => {
+    const file = new File(['[{}]'], 'data.json');
+    await expectLimit(() => parseImportFile(file, 'json', {}, {
+      budget: createImportBudget({ fileBytes: 3 }),
+    }), 'fileBytes', 4);
+  });
+
+  test('the file entry delegates TSV to the streaming CSV parser', async () => {
+    const file = new File(['A\tB\n1\t2\n'], 'data.tsv');
+    const result = await parseImportFile(file, formatForFilename(file.name), {}, {
+      budget: createImportBudget({ rows: 1, columns: 2, cells: 2 }),
+    });
+    assertDeepEqual(result.sheets[0].columns.map(c => c.values), [[1], [2]]);
+  });
+
+  test('sparse JSON records and unequal columns count padding', async () => {
+    for (const data of ['[{"A":1},{"B":2}]', '{"A":[1,2],"B":[3]}']) {
+      await expectLimit(() => parseJson(buf(data), {}, {
+        budget: createImportBudget({ cells: 3 }),
+      }), 'cells', 4);
+    }
+  });
+
+  test('NDJSON depth and serialized JSON cell length are checked', async () => {
+    await expectLimit(() => parseJson(buf('{"value":{"deep":1}}\n'), { filename: 'data.jsonl' }, {
+      budget: createImportBudget({ depth: 2 }),
+    }), 'depth', 3);
+    await expectLimit(() => parseJson(buf('[{"x":{"y":1}}]'), {}, {
+      budget: createImportBudget({ fieldChars: 6 }),
+    }), 'fieldChars', 7);
+  });
+
+  test('AQDEF checks the padded rectangle and cell text', async () => {
+    const text = 'K2002/1 A\nK2002/2 B\nK0001/1 1\nK0001/1 2\nK0001/2 10';
+    await expectLimit(() => parseAqdef(buf(text), {}, { budget: createImportBudget({ cells: 3 }) }), 'cells', 4);
+    await expectLimit(() => parseAqdef(buf(text), {}, { budget: createImportBudget({ fieldChars: 1 }) }), 'fieldChars', 2);
+  });
+
+  test('SheetJS checks the sparse sheet rectangle before copying it', async () => {
+    const workbook = await xlsxBuf([['A'], [1]], 'xlsx', 'A1:C3');
+    await expectLimit(() => parseXlsx(workbook, {}, { budget: createImportBudget({ cells: 8 }) }), 'cells', 9);
+  });
+
+  test('rejects ambiguous duplicate names in a spreadsheet package', async () => {
+    const archive = storedZip({ 'META-INF/manifest.xml': Uint8Array.of(),
+      'content.xml': Uint8Array.of(1), 'CONTENT.XML': Uint8Array.of(2) });
+    let error;
+    try { await parseXlsx(archive, { filename: 'duplicate.ods' }); } catch (caught) { error = caught; }
+    assertEqual(error?.code, 'errXlsxParse');
+    assert(error?.message.includes('Duplicate spreadsheet package part'));
+  });
+
+  test('MPX checks declared cell padding before reading a blob', async () => {
+    const sheet = { Data: { Columns: [{ WorksheetVarBody: {
+      VarData: { VarDataBody: { CellCt: 10, HasNumericData: true, NumericData: '/blobs/missing' } },
+    } }] } };
+    const zip = storedZip({ 'sheets/1/sheet.json': new TextEncoder().encode(JSON.stringify(sheet)) });
+    await expectLimit(() => parseMpx(zip, {}, { budget: createImportBudget({ cells: 9 }) }), 'cells', 10);
+  });
+});
+
+if (typeof window !== 'undefined') suite('Parser — bundled import worker', () => {
+  let workerUrl;
+  async function openWorker() {
+    if (!workerUrl) {
+      const app = new URL('../', location.href);
+      const html = await (await fetch(app)).text();
+      const name = html.match(/js\/chunks\/import-worker-[A-Z0-9]+\.min\.js/)?.[0];
+      assert(name, 'the built shell lists the import worker');
+      workerUrl = new URL(name, app);
+    }
+    return new Worker(workerUrl);
+  }
+  async function load(data, format, filename, profile = {}, options = {}) {
+    const file = new File([data], filename);
+    return runImportWorker(await openWorker(), { file, format, opts: { filename, ...options }, profile });
+  }
+
+  for (const format of ['xlsx', 'xlsm', 'xls', 'ods']) {
+    test(`reads a native ${format} workbook`, async () => {
+      const data = await xlsxBuf([['Name', 'Value'], ['A', 1], ['B', 2]], format);
+      const result = await load(data, 'xlsx', `fixture.${format}`);
+      assertDeepEqual(result.sheets[0].columns.map(c => c.values), [['A', 'B'], [1, 2]]);
+    });
+  }
+
+  test('rejects renamed text and ZIPs without workbook parts', async () => {
+    const fixtures = [buf('A,B\n1,2'), storedZip({ 'other.xml': Uint8Array.of(1) })];
+    for (const data of fixtures) {
+      let error;
+      try { await load(data, 'xlsx', 'bad.xlsx'); } catch (caught) { error = caught; }
+      assertEqual(error?.code, 'errXlsxParse');
+    }
+  });
+
+  for (const ext of ['json', 'ndjson', 'jsonl', 'dfq', 'dfd', 'dfx']) {
+    test(`reads tabular ${ext}`, async () => {
+      const json = ext.includes('json');
+      const lines = '{"Value":1}\n{"Value":2}';
+      const data = json ? (ext === 'json' ? '[{"Value":1},{"Value":2}]' : lines)
+        : 'K0100 1\nK2002/1 Value\nK0001/1 1\nK0001/1 2';
+      const result = await load(data, json ? 'json' : 'aqdef', `fixture.${ext}`);
+      assertDeepEqual(result.sheets[0].columns[0].values, [1, 2]);
+    });
+  }
+
+  test('reads modern and all three legacy MPX shapes in the worker', async () => {
+    const enc = new TextEncoder();
+    const json = { Data: { Columns: [{ WorksheetVarBody: {
+      VarData: { VarDataBody: { CellCt: 1, HasTextData: true, TextData: '/blobs/blob1' } },
+    } }] } };
+    const modern = await load(storedZip({
+      'sheets/1/sheet.json': enc.encode(JSON.stringify(json)), 'blobs/blob1': utf16Blob(['A & B']),
+    }), 'mpx', 'fixture.mpx');
+    assertDeepEqual(modern.sheets[0].columns[0].values, ['A & B']);
+    const cases = [
+      '<Column Name="Data"><Value>A &amp; B</Value></Column>',
+      '<row><c><v>A &amp; B</v></c></row>',
+      '<Cell RowIndex="0" ColumnIndex="0">A &amp; B</Cell>',
+    ];
+    for (const body of cases) {
+      const archive = storedZip({ 'first.xml': enc.encode('<broken>'),
+        'sheet.xml': enc.encode(`<Worksheet Name="Legacy">${body}</Worksheet>`) });
+      const out = await load(archive, 'mpx', 'fixture.mpx');
+      assertEqual(out.sheets[0].name, 'Legacy');
+      assertDeepEqual(out.sheets[0].columns[0].values, ['A & B']);
+    }
+  });
+
+  test('checks repeated ODS cells before SheetJS materializes them', async () => {
+    const xml = `<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+      xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0">
+      <office:body><office:spreadsheet><table:table table:name="S1">
+      <table:table-row table:number-rows-repeated="8">
+      <table:table-cell table:number-columns-repeated="3" office:value-type="float" office:value="1"></table:table-cell>
+      </table:table-row></table:table></office:spreadsheet></office:body></office:document-content>`;
+    const archive = storedZip({ 'META-INF/manifest.xml': Uint8Array.of(), 'content.xml': new TextEncoder().encode(xml) });
+    await expectLimit(() => load(archive, 'xlsx', 'data.ods', { cells: 23 }), 'cells', 24);
+  });
+
+  test('legacy MPX cannot read external entities', async () => {
+    const xml = '<!DOCTYPE Worksheet [<!ENTITY remote SYSTEM "https://example.invalid/xml">]>'
+      + '<Worksheet><Column><Value>&remote;</Value></Column></Worksheet>';
+    let error;
+    try { await load(storedZip({ 'sheet.xml': new TextEncoder().encode(xml) }), 'mpx', 'fixture.mpx'); }
+    catch (caught) { error = caught; }
+    assertEqual(error?.code, 'errMpxStructure');
+  });
+
+  test('reports actual archive limits through the worker', async () => {
+    const data = storedZip({ 'sheet.xml': Uint8Array.of(1, 2, 3, 4) });
+    await expectLimit(() => load(data, 'xlsx', 'data.xlsx', { expandedBytes: 3 }), 'expandedBytes', 4);
+  });
+
+  test('reports progress and terminates the worker after cancellation', async () => {
+    const file = new File(['[{"A":1}]'], 'data.json');
+    const controller = new AbortController();
+    const worker = await openWorker();
+    const terminate = worker.terminate.bind(worker);
+    let terminated = false;
+    worker.terminate = () => { terminated = true; terminate(); };
+    let progress;
+    let error;
+    try {
+      await runImportWorker(worker, { file, format: 'json', opts: {}, profile: {} }, {
+        signal: controller.signal,
+        onProgress: (value) => { progress = value; controller.abort(); },
+      });
+    } catch (caught) { error = caught; }
+    assertDeepEqual(progress, { readBytes: file.size, totalBytes: file.size });
+    assertEqual(error?.code, 'cancelled');
+    assert(terminated);
+  });
 });

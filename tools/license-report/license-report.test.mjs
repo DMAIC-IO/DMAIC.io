@@ -9,16 +9,16 @@ import {
 
 const APP_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-test('RUNTIME_DEPS is exactly the six shipped runtime deps', () => {
+test('RUNTIME_DEPS is exactly the shipped runtime deps', () => {
   assert.deepEqual(
     [...RUNTIME_DEPS].sort(),
-    ['@alpinejs/csp', 'katex', 'opentype.js', 'papaparse', 'prismjs', 'xlsx'],
+    ['@alpinejs/csp', '@xmldom/xmldom', 'katex', 'opentype.js', 'papaparse', 'prismjs', 'xlsx'],
   );
 });
 
-test('collectLicenseData captures all six deps, sorted, with text', async () => {
+test('collectLicenseData captures all runtime dependencies, sorted, with text', async () => {
   const entries = await collectLicenseData(APP_DIR);
-  assert.equal(entries.length, 6);
+  assert.equal(entries.length, RUNTIME_DEPS.length);
   const names = entries.map(e => e.name);
   assert.deepEqual(names, [...names].sort(), 'entries sorted by name');
   for (const e of entries) {
@@ -71,9 +71,9 @@ test('renderLicenseText output contains SIL OFL text and KaTeX font attribution'
   assert.match(txt, /KaTeX/, 'must contain KaTeX');
 });
 
-test('collectLicenseData still returns exactly 6 entries (fonts must not leak into page data)', async () => {
+test('collectLicenseData includes only runtime packages in page data', async () => {
   const entries = await collectLicenseData(APP_DIR);
-  assert.equal(entries.length, 6, 'exactly six npm entries — no font attribution');
+  assert.deepEqual(entries.map(entry => entry.name).sort(), [...RUNTIME_DEPS].sort());
 });
 
 test('renderLicenseDataModule output does not contain OFL or OPEN FONT text', () => {

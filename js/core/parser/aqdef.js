@@ -31,6 +31,9 @@
  */
 
 import { typeFileColumn } from './column-types.js';
+import { addTableShape, checkFieldChars } from './table-limits.js';
+
+/** @typedef {import('./table-limits.js').ImportBudget} ImportBudget */
 
 /** Decode buffer with fallback. */
 function decode(buffer, encoding) {
@@ -90,9 +93,10 @@ function splitRow(line, delim) {
  * @param {ArrayBuffer} buffer
  * @param {{filename?:string, encoding?:string, detectTypes?:boolean, textColumns?:import('./column-types.js').TextColumn[]}} [opts]
  *   `textColumns`: columns taken as text
+ * @param {{ budget?: ImportBudget }} [context]
  * @returns {Promise<import('./index.js').ParseResult>}
  */
-export async function parseAqdef(buffer, opts = {}) {
+export async function parseAqdef(buffer, opts = {}, { budget } = {}) {
   // AQDEF is conventionally Windows-1252; allow override and handle UTF-8 BOM.
   const requested = opts.encoding || 'windows-1252';
   const head = new Uint8Array(buffer.slice(0, 3));
@@ -100,9 +104,7 @@ export async function parseAqdef(buffer, opts = {}) {
   const encoding = hasUtf8Bom ? 'utf-8' : requested;
   const text = stripBom(decode(buffer, encoding));
   if (!text.trim()) {
-    const e = new Error('Empty AQDEF file');
-    e.code = 'errAqdefEmpty';
-    throw e;
+    throw Object.assign(new Error('Empty AQDEF file'), { code: 'errAqdefEmpty' });
   }
 
   const lines = text.split(/\r?\n/);
@@ -110,9 +112,22 @@ export async function parseAqdef(buffer, opts = {}) {
   // Pass 1 — collect K-key metadata + verbose K0001/K0002 values.
   /** @type {Map<number, {name:string, code:string, values:Array}>} */
   const chars = new Map();
+  let maxLen = 0;
   const ensureChar = (idx) => {
-    if (!chars.has(idx)) chars.set(idx, { name: '', code: '', values: [] });
+    if (!chars.has(idx)) {
+      budget?.check('columns', chars.size + 1);
+      budget?.check('cells', (chars.size + 1) * maxLen);
+      chars.set(idx, { name: '', code: '', values: [] });
+    }
     return chars.get(idx);
+  };
+  const addValue = (idx, raw) => {
+    const { values } = ensureChar(idx);
+    maxLen = Math.max(maxLen, values.length + 1);
+    budget?.check('rows', maxLen);
+    budget?.check('cells', maxLen * chars.size);
+    checkFieldChars(budget, raw);
+    values.push(parseNumber(raw) ?? (raw || null));
   };
   let declaredCount = 0;
   let partDescription = '';
@@ -135,6 +150,7 @@ export async function parseAqdef(buffer, opts = {}) {
     const key = m[1];
     const idx = m[2] ? parseInt(m[2], 10) : 0;
     const value = m[3].trim();
+    checkFieldChars(budget, value);
 
     switch (key) {
       case '0100':
@@ -154,10 +170,7 @@ export async function parseAqdef(buffer, opts = {}) {
         break;
       case '0001':  // single variable value
       case '0002':  // attribute / count value
-        if (idx > 0) {
-          const num = parseNumber(value);
-          ensureChar(idx).values.push(num !== null ? num : value);
-        }
+        if (idx > 0) addValue(idx, value);
         break;
       default:
         // K2101 nominal, K2110/2111 spec limits, K2142 unit etc. — informational
@@ -179,6 +192,7 @@ export async function parseAqdef(buffer, opts = {}) {
   if (expected > 0 && dataLines.length > 0) {
     const delim = pickDelimiter(dataLines, expected);
     if (delim !== null) {
+      budget?.check('columns', expected);
       // Ensure all expected characteristics exist (data may use 1..expected).
       for (let i = 1; i <= expected; i++) ensureChar(i);
       for (const line of dataLines) {
@@ -186,23 +200,19 @@ export async function parseAqdef(buffer, opts = {}) {
         const parts = splitRow(line, delim);
         if (parts.length !== expected) continue;
         for (let i = 0; i < expected; i++) {
-          const raw = parts[i].trim();
-          const num = parseNumber(raw);
-          ensureChar(i + 1).values.push(num !== null ? num : raw || null);
+          addValue(i + 1, parts[i].trim());
         }
       }
     }
   }
 
   if (chars.size === 0) {
-    const e = new Error('No AQDEF characteristics found');
-    e.code = 'errAqdefStructure';
-    throw e;
+    throw Object.assign(new Error('No AQDEF characteristics found'), { code: 'errAqdefStructure' });
   }
 
   // Build columns in characteristic-index order.
   const sortedIdx = [...chars.keys()].sort((a, b) => a - b);
-  const maxLen = sortedIdx.reduce((m, i) => Math.max(m, chars.get(i).values.length), 0);
+  addTableShape(budget, maxLen, sortedIdx.length);
 
   const columns = sortedIdx.map((idx, colPos) => {
     const c = chars.get(idx);
@@ -214,9 +224,7 @@ export async function parseAqdef(buffer, opts = {}) {
   });
 
   if (maxLen === 0) {
-    const e = new Error('AQDEF has metadata but no values');
-    e.code = 'errAqdefEmpty';
-    throw e;
+    throw Object.assign(new Error('AQDEF has metadata but no values'), { code: 'errAqdefEmpty' });
   }
 
   const sheetName = partDescription || partCharge || basename(opts.filename);

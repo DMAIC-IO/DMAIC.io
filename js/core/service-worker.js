@@ -5,7 +5,7 @@
  * the user downloads them using the footer action.
  */
 
-/* global BUILD_RESAMPLING_WORKER_URL */
+/* global BUILD_RESAMPLING_WORKER_URL, BUILD_IMPORT_WORKER_URL */
 
 const SW_URL = 'sw.js';
 
@@ -16,12 +16,16 @@ const SW_URL = 'sw.js';
  */
 export const RESAMPLING_WORKER_URL = typeof BUILD_RESAMPLING_WORKER_URL === 'string' ? BUILD_RESAMPLING_WORKER_URL : '';
 
+/** The exact hash-named import worker emitted by the build. */
+export const IMPORT_WORKER_URL = typeof BUILD_IMPORT_WORKER_URL === 'string' ? BUILD_IMPORT_WORKER_URL : '';
+
+const SCRIPT_URLS = new Set([SW_URL, RESAMPLING_WORKER_URL, IMPORT_WORKER_URL].filter(Boolean));
+
 /**
  * The CSP enforces Trusted Types (`require-trusted-types-for 'script'`), and
  * register() and new Worker() are script-URL sinks. The CSP allows exactly one
- * policy, `dmaic-sw`, and it lets nothing through but sw.js and the bundled
- * resampling worker. One policy per Trusted Types factory: a second
- * createPolicy with the same name would throw.
+ * policy, `dmaic-sw`, to allow sw.js and the exact names of the bundled workers.
+ * The policy is created once per Trusted Types factory.
  */
 let swPolicy = null;
 
@@ -36,7 +40,7 @@ export function scriptUrl(url, tt) {
       tt,
       policy: tt.createPolicy('dmaic-sw', {
         createScriptURL: (value) => {
-          if (value !== SW_URL && (value === '' || value !== RESAMPLING_WORKER_URL)) throw new TypeError(`dmaic-sw refuses ${value}`);
+          if (!SCRIPT_URLS.has(value)) throw new TypeError(`dmaic-sw refuses ${value}`);
           return value;
         },
       }),

@@ -11,6 +11,7 @@ import { ImportError } from './import-errors.js';
  * @param {{ signal?: AbortSignal }} [options]
  */
 export function createImportBudget(limits, { signal } = {}) {
+  const profile = Object.freeze({ ...limits });
   /** @type {ImportLimits} */
   const totals = {};
 
@@ -20,13 +21,14 @@ export function createImportBudget(limits, { signal } = {}) {
    */
   function check(metric, actual) {
     if (signal?.aborted) throw new ImportError('cancelled');
-    const limit = limits[metric];
+    const limit = profile[metric];
     if (limit !== undefined && actual > limit) {
       throw new ImportError('limitExceeded', { params: { metric, limit, actual } });
     }
   }
 
   return {
+    profile,
     check,
     /**
      * @param {ImportMetric} metric
