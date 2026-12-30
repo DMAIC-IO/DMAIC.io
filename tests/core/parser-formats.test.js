@@ -380,6 +380,28 @@ suite('Parser — buffered file structure limits', () => {
     }), 'fieldChars', 7);
   });
 
+  test('a serialized JSON cell is sized before JSON.stringify allocates it', async () => {
+    const source = '[{"x":["a","b"]}]';
+    const original = JSON.stringify;
+    try {
+      JSON.stringify = (value, ...args) => {
+        if (Array.isArray(value) && value[0] === 'a') throw new Error('serializing rejected cell');
+        return original(value, ...args);
+      };
+      await expectLimit(() => parseJson(buf(source), {}, {
+        budget: createImportBudget({ fieldChars: 8 }),
+      }), 'fieldChars', 9);
+    } finally {
+      JSON.stringify = original;
+    }
+  });
+
+  test('AQDEF preserves verbose empty measurements and compact missing values', async () => {
+    const file = 'K0100 2\nK0001/1 \nK0002/1 \nK0001/2 4\n2;\n';
+    const { sheets } = await parseAqdef(buf(file), { detectTypes: false });
+    assertDeepEqual(sheets[0].columns.map(column => column.values), [['', '', 2], [4, null, null]]);
+  });
+
   test('AQDEF checks the padded rectangle and cell text', async () => {
     const text = 'K2002/1 A\nK2002/2 B\nK0001/1 1\nK0001/1 2\nK0001/2 10';
     await expectLimit(() => parseAqdef(buf(text), {}, { budget: createImportBudget({ cells: 3 }) }), 'cells', 4);
@@ -389,6 +411,32 @@ suite('Parser — buffered file structure limits', () => {
   test('SheetJS checks the sparse sheet rectangle before copying it', async () => {
     const workbook = await xlsxBuf([['A'], [1]], 'xlsx', 'A1:C3');
     await expectLimit(() => parseXlsx(workbook, {}, { budget: createImportBudget({ cells: 8 }) }), 'cells', 9);
+  });
+
+  test('follows the OOXML content-type manifest to a nonstandard workbook part', async () => {
+    const decoder = new TextDecoder();
+    const encoder = new TextEncoder();
+    const parts = await readZip(await xlsxBuf([['A'], [1]]));
+    parts.set('xl/alternate.xml', parts.get('xl/workbook.xml'));
+    parts.set('xl/_rels/alternate.xml.rels', parts.get('xl/_rels/workbook.xml.rels'));
+    parts.delete('xl/workbook.xml');
+    parts.delete('xl/_rels/workbook.xml.rels');
+    for (const part of ['[Content_Types].xml', '_rels/.rels']) {
+      const updated = decoder.decode(parts.get(part)).replaceAll('xl/workbook.xml', 'xl/alternate.xml');
+      parts.set(part, encoder.encode(updated));
+    }
+    const result = await parseXlsx(storedZip(Object.fromEntries(parts)), { filename: 'alternate.xlsx' });
+    assertDeepEqual(result.sheets[0].columns[0].values, [1]);
+  });
+
+  test('rejects non-relative spreadsheet part aliases', async () => {
+    for (const path of ['Root Entry/content.xml', '/content.xml', 'META-INF\\manifest.xml']) {
+      const archive = storedZip({ [path]: Uint8Array.of(1) });
+      let error;
+      try { await parseXlsx(archive, { filename: 'alias.ods' }); } catch (caught) { error = caught; }
+      assertEqual(error?.code, 'errXlsxParse');
+      assert(error?.message.includes('Ambiguous spreadsheet package path'));
+    }
   });
 
   test('rejects ambiguous duplicate names in a spreadsheet package', async () => {
@@ -474,6 +522,62 @@ if (typeof window !== 'undefined') suite('Parser — bundled import worker', () 
       const out = await load(archive, 'mpx', 'fixture.mpx');
       assertEqual(out.sheets[0].name, 'Legacy');
       assertDeepEqual(out.sheets[0].columns[0].values, ['A & B']);
+    }
+  });
+
+  test('counts MPX XML cells across column and row layouts', async () => {
+    const encode = (xml) => new TextEncoder().encode(`<Worksheet>${xml}</Worksheet>`);
+    const archive = storedZip({
+      'first.xml': encode('<Column><Value>1</Value><Value>2</Value></Column>'),
+      'second.xml': encode('<row><c>3</c></row><row><c>4</c></row>'),
+    });
+    await expectLimit(() => load(archive, 'mpx', 'data.mpx', { cells: 3 }), 'cells', 4);
+    assertEqual((await load(archive, 'mpx', 'data.mpx', { cells: 4 })).sheets.length, 2);
+  });
+
+  function odsArchive(rows, encode = (xml) => new TextEncoder().encode(xml)) {
+    const xml = `<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+      xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+      xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:custom="urn:custom">
+      <office:body><office:spreadsheet><table:table table:name="S1">${rows}
+      </table:table></office:spreadsheet></office:body></office:document-content>`;
+    return storedZip({ 'META-INF/manifest.xml': Uint8Array.of(), 'content.xml': encode(xml),
+      'styles.xml': new TextEncoder().encode('<office:document-styles xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"/>') });
+  }
+
+  test('ODS follows SheetJS repeat aliases and accepts blank tails', async () => {
+    const rows = `<table:table-row custom:NUMBER-ROWS-REPEATED="2">
+      <table:table-cell custom:NUMBER-COLUMNS-REPEATED="2" office:value-type="float" office:value="1"></table:table-cell>
+      </table:table-row><table:table-row table:number-rows-repeated="9">
+      <table:table-cell table:number-columns-repeated="7"/></table:table-row>`;
+    const archive = odsArchive(rows);
+    await expectLimit(() => load(archive, 'xlsx', 'repeat.ods', { cells: 3 }), 'cells', 4);
+    const { sheets } = await load(archive, 'xlsx', 'repeat.ods', { rows: 2, columns: 2, cells: 4 }, { hasHeader: false });
+    // SheetJS copies two cells per row internally, but its public range ends
+    // at the last explicitly positioned cell.
+    assertDeepEqual(sheets[0].columns.map(col => col.values), [[1, 1]]);
+  });
+
+  test('ODS counts expanded paragraph text and newlines before SheetJS reads it', async () => {
+    const archive = odsArchive(`<table:table-row><table:table-cell office:value-type="string">
+      <text:p>A<text:s text:c="3"/>B</text:p><text:p>C</text:p></table:table-cell></table:table-row>`);
+    await expectLimit(() => load(archive, 'xlsx', 'text.ods', { fieldChars: 6 }), 'fieldChars', 7);
+    const { sheets } = await load(archive, 'xlsx', 'text.ods', { fieldChars: 7 }, { hasHeader: false });
+    assertDeepEqual(sheets[0].columns[0].values, ['A   B\nC']);
+  });
+
+  test('ODS preflight accepts BOM-marked UTF-16 content in both byte orders', async () => {
+    const rows = `<table:table-row><table:table-cell office:value-type="float" office:value="5"></table:table-cell></table:table-row>`;
+    for (const littleEndian of [true, false]) {
+      const archive = odsArchive(rows, (xml) => {
+        const bytes = new Uint8Array((xml.length + 1) * 2);
+        const view = new DataView(bytes.buffer);
+        view.setUint16(0, 0xfeff, littleEndian);
+        for (let i = 0; i < xml.length; i++) view.setUint16(2 + i * 2, xml.charCodeAt(i), littleEndian);
+        return bytes;
+      });
+      const { sheets } = await load(archive, 'xlsx', 'wide-chars.ods', { cells: 1 }, { hasHeader: false });
+      assertDeepEqual(sheets[0].columns[0].values, [5]);
     }
   });
 

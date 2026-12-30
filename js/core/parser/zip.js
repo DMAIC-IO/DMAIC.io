@@ -15,7 +15,7 @@ const SIG_DESCRIPTOR = 0x08074b50;
  * Read a ZIP archive. With `collect: false`, verify each entry and report its
  * name without retaining a copy of the expanded bytes.
  * @param {ArrayBuffer} buffer
- * @param {{ budget?: ImportBudget, signal?: AbortSignal, collect?: boolean, select?: (name: string) => boolean, onEntry?: (name: string) => void }} [options]
+ * @param {{ budget?: ImportBudget, signal?: AbortSignal, collect?: boolean, select?: (name: string, rawName: Uint8Array) => boolean, onEntry?: (name: string, rawName: Uint8Array) => void }} [options]
  * @returns {Promise<Map<string, Uint8Array>>} map from file names to expanded bytes
  */
 export async function readZip(buffer, { budget, signal, collect = true, select, onEntry } = {}) {
@@ -47,7 +47,7 @@ export async function readZip(buffer, { budget, signal, collect = true, select, 
     // Minitab sometimes prefixes every entry with a slash.
     const name = bytesToText(rawName).replace(/^\/+/, '');
     const compressed = localData(view, bytes, end.start, { localOffset, flags, method, rawName, compSize, uncompSize });
-    const keep = collect && name !== '' && !name.endsWith('/') && (!select || select(name));
+    const keep = collect && name !== '' && !name.endsWith('/') && (!select || select(name, rawName));
     let entryBytes = 0;
     const measure = (size) => {
       entryBytes += size;
@@ -68,7 +68,7 @@ export async function readZip(buffer, { budget, signal, collect = true, select, 
     }
     if (entryBytes !== uncompSize) throw new Error('zip: uncompressed size mismatch');
     if (keep) entries.set(name, data);
-    onEntry?.(name);
+    onEntry?.(name, rawName);
   }
   if (offset !== end.offset) throw new Error('zip: central directory size mismatch');
   return entries;

@@ -25,7 +25,7 @@
 
 import { ImportError } from '../import-errors.js';
 import { readZip, bytesToText } from './zip.js';
-import { addTableShape, checkFieldChars } from './table-limits.js';
+import { addTableShape, checkFieldChars, reserveTableShape } from './table-limits.js';
 
 /** @typedef {{ budget?: import('./table-limits.js').ImportBudget, signal?: AbortSignal, parseXml?: (text: string) => any }} MpxContext */
 
@@ -177,14 +177,10 @@ function _buildJsonSheet(sheetJson, entries, budget) {
   const sheetName = (data.PrivateTitle || data.Name || '').toString().trim();
   const columns = [];
   let height = 0;
-  let reserved = 0;
+  const reserveShape = reserveTableShape(budget);
   function reserve(length, width) {
     height = Math.max(height, length);
-    budget?.check('rows', height);
-    budget?.check('columns', width);
-    const cells = height * width;
-    budget?.add('cells', cells - reserved);
-    reserved = cells;
+    reserveShape(height, width);
   }
 
   for (let i = 0; i < data.Columns.length; i++) {
@@ -515,7 +511,9 @@ function _hasValueChildren(el) {
 function _buildSheetFromColumnElements(colNodes, doc, path, budget) {
   /** @type {Array<{name: string, shortName: string, type: string, values: Array<string|number|null>}>} */
   const columns = [];
-  budget?.check('columns', colNodes.length);
+  const reserve = reserveTableShape(budget);
+  let rowCount = 0;
+  reserve(0, colNodes.length);
   for (let i = 0; i < colNodes.length; i++) {
     const node = colNodes[i];
     const nameAttr = _attr(node, 'Name', 'name', 'Title', 'title', 'Label', 'label');
@@ -528,10 +526,10 @@ function _buildSheetFromColumnElements(colNodes, doc, path, budget) {
     for (const child of _children(node)) {
       const ln = _localName(child);
       if (/^(value|v|cell|item|datum|d)$/.test(ln)) {
+        rowCount = Math.max(rowCount, rawValues.length + 1);
+        reserve(rowCount, colNodes.length);
         const text = child.textContent ?? '';
         checkFieldChars(budget, text);
-        budget?.check('rows', rawValues.length + 1);
-        budget?.check('cells', (rawValues.length + 1) * colNodes.length);
         rawValues.push(text);
       }
     }
@@ -548,8 +546,6 @@ function _buildSheetFromColumnElements(colNodes, doc, path, budget) {
         : values.map(v => typeof v === 'number' ? v : (v == null ? null : _toNumber(v))),
     });
   }
-  const rowCount = columns.reduce((m, c) => Math.max(m, c.values.length), 0);
-  addTableShape(budget, rowCount, columns.length);
   for (const c of columns) while (c.values.length < rowCount) c.values.push(null);
 
   return { name: _sheetNameFromDoc(doc, path), columns, rowCount };
@@ -571,26 +567,25 @@ function _findRowElements(doc) {
 function _buildSheetFromRows(rowNodes, doc, path, budget) {
   /** @type {Array<Array<string|null>>} */
   const grid = [];
+  const reserve = reserveTableShape(budget);
+  let colCount = 0;
   for (const row of rowNodes) {
     const rowVals = [];
     for (const cell of _children(row)) {
       const ln = _localName(cell);
       if (!/^(c|cell|td|column|d)$/.test(ln)) continue;
+      colCount = Math.max(colCount, rowVals.length + 1);
+      reserve(grid.length + 1, colCount);
       // OOXML <c><v>1.5</v></c>; otherwise text content.
       const v = _children(cell).find(child => ['v', 'V', 'Value', 'value'].includes(child.nodeName));
       const text = v ? v.textContent : cell.textContent;
       checkFieldChars(budget, text);
-      budget?.check('columns', rowVals.length + 1);
       rowVals.push(_trim(text));
     }
-    if (rowVals.length > 0) {
-      budget?.check('rows', grid.length + 1);
-      grid.push(rowVals);
-    }
+    if (rowVals.length > 0) grid.push(rowVals);
   }
   if (grid.length === 0) return { name: '', columns: [], rowCount: 0 };
 
-  const colCount = grid.reduce((m, r) => Math.max(m, r.length), 0);
   // Try to detect a header row: first row consists entirely of non-numeric strings
   // and no other row matches it as a header (heuristic).
   const headerCandidate = grid[0];
@@ -600,7 +595,6 @@ function _buildSheetFromRows(rowNodes, doc, path, budget) {
 
   const dataRows = headerLooksLikeHeader ? grid.slice(1) : grid;
   const headers = headerLooksLikeHeader ? headerCandidate : null;
-  addTableShape(budget, dataRows.length, colCount);
 
   const columns = [];
   for (let i = 0; i < colCount; i++) {

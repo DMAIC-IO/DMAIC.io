@@ -127,7 +127,7 @@ export async function parseAqdef(buffer, opts = {}, { budget } = {}) {
     budget?.check('rows', maxLen);
     budget?.check('cells', maxLen * chars.size);
     checkFieldChars(budget, raw);
-    values.push(parseNumber(raw) ?? (raw || null));
+    values.push(parseNumber(raw) ?? raw);
   };
   let declaredCount = 0;
   let partDescription = '';
@@ -200,7 +200,7 @@ export async function parseAqdef(buffer, opts = {}, { budget } = {}) {
         const parts = splitRow(line, delim);
         if (parts.length !== expected) continue;
         for (let i = 0; i < expected; i++) {
-          addValue(i + 1, parts[i].trim());
+          addValue(i + 1, parts[i].trim() || null);
         }
       }
     }

@@ -21,3 +21,20 @@ export function addTableShape(budget, rows, columns) {
 export function checkFieldChars(budget, value) {
   if (typeof value === 'string') budget?.check('fieldChars', value.length);
 }
+
+/**
+ * Charge the growing sheet rectangle before allocating its cells. Each growth
+ * contributes to the same workbook-wide total as previously prepared sheets.
+ * @param {ImportBudget|undefined} budget
+ * @returns {(rows: number, columns: number) => void}
+ */
+export function reserveTableShape(budget) {
+  let cells = 0;
+  return (rows, columns) => {
+    budget?.check('rows', rows);
+    budget?.check('columns', columns);
+    const next = rows * columns;
+    budget?.add('cells', next - cells);
+    cells = next;
+  };
+}

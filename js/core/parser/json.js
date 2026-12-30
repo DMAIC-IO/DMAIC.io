@@ -29,6 +29,7 @@ import { addTableShape, checkFieldChars } from './table-limits.js';
 /** @typedef {import('./table-limits.js').ImportBudget} ImportBudget */
 
 const NDJSON_EXTS = new Set(['ndjson', 'jsonl']);
+const SHORT_JSON_ESCAPES = new Set([8, 9, 10, 12, 13, 34, 92]);
 
 function filenameStem(filename) {
   if (!filename) return 'Sheet 1';
@@ -47,10 +48,61 @@ function decodeUtf8(buffer) {
   return s.charCodeAt(0) === 0xfeff ? s.slice(1) : s;
 }
 
+/** Number of UTF-16 code units in a quoted JSON string, including escapes. */
+function quotedLength(text) {
+  let length = 2;
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    if (SHORT_JSON_ESCAPES.has(code)) {
+      length += 2;
+    } else if (code < 32 || (code >= 0xd800 && code <= 0xdfff)) {
+      const next = text.charCodeAt(i + 1);
+      if (code <= 0xdbff && code >= 0xd800 && next >= 0xdc00 && next <= 0xdfff) {
+        length += 2;
+        i++;
+      } else {
+        length += 6;
+      }
+    } else {
+      length++;
+    }
+  }
+  return length;
+}
+
+/** Measure JSON.stringify's output without building the serialized field. */
+function serializedLength(root) {
+  let length = 0;
+  function* children(value) {
+    const keys = Object.keys(value);
+    length += 2 + Math.max(0, keys.length - 1);
+    for (const key of keys) {
+      if (!Array.isArray(value)) length += quotedLength(key) + 1;
+      yield value[key];
+    }
+  }
+  const stack = [[root][Symbol.iterator]()];
+  while (stack.length > 0) {
+    const next = stack.at(-1).next();
+    if (next.done) {
+      stack.pop();
+      continue;
+    }
+    const value = next.value;
+    if (typeof value === 'string') length += quotedLength(value);
+    else if (value && typeof value === 'object') stack.push(children(value));
+    else length += value === null || typeof value === 'number' && !Number.isFinite(value) ? 4 : String(value).length;
+  }
+  return length;
+}
+
 /** Convert a JSON cell before type detection. */
 function prepareCell(value, budget) {
   if (value == null || value === '') return null;
   if (typeof value === 'number') return value;
+  if (typeof value === 'object' && budget?.profile.fieldChars !== undefined) {
+    budget.check('fieldChars', serializedLength(value));
+  }
   const cell = typeof value === 'object' ? JSON.stringify(value) : String(value);
   checkFieldChars(budget, cell);
   return cell;
