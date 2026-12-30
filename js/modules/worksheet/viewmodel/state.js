@@ -5,7 +5,8 @@
  * eines Reiters, Kontextmenü der Reiter, Exportmenü der Werkzeugleiste,
  * Entwurf des Formel-Editors samt offenem Funktionsmenü, die Zeilen der
  * Rollenbestätigung vor dem Diagrammvorschlag und die Spalten der Rückfrage
- * vor einem Import oder Einfügen, bei dem Texte wegfallen.
+ * vor einem Import oder Einfügen, bei dem Texte wegfallen, sowie die Blätter
+ * einer Datei, aus denen der Import wählen lässt.
  */
 import { defineState, text, number, boolean, oneOf, object, list } from '../../../core/model.js';
 
@@ -56,10 +57,15 @@ export const UiState = defineState({
   lossDraft: list(object({
     column: number(), name: text(), typeLabel: text(), lost: text(), changed: text(), asText: boolean(),
   })),
+  /** Sheets of a file with more than one, for the question which to import. */
+  sheetDraft: list(object({ value: text(), label: text() })),
+  /** The sheet picked in that question (`value` of its entry). */
+  sheetPicked: text(),
 }, {
   drop: [
     'renamingSheetId', 'renameDraft', 'tabMenu', 'exportOpen', 'formulaTarget', 'formulaText',
     'formulaMenu', 'formulaMenuTop', 'formulaMenuLeft', 'liveSelectionSheetId', 'liveSelection',
-    'projectCompleted', 'roleDraft', 'lossDraft', 'importStage', 'importProgress', 'importCancelled',
+    'projectCompleted', 'roleDraft', 'lossDraft', 'sheetDraft', 'sheetPicked',
+    'importStage', 'importProgress', 'importCancelled',
   ],
 });

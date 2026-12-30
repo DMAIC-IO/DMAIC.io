@@ -74,12 +74,12 @@
         "command": "Das Kommando als ein Objekt mit sheetId, csvText und textColumns."
       }
     },
-    "importParsedCsv": {
-      "help": "Übernimmt eine bereits gelesene CSV- oder TSV-Tabelle in das Arbeitsblatt.",
+    "importColumns": {
+      "help": "Ersetzt den Inhalt des Blatts durch Spalten mit bekanntem Typ, etwa die einer Datei. Formeln fallen weg, die Spalten bekommen neue ids; der Schritt ist über Rückgängig umkehrbar. Eine kürzere Spalte wird mit leeren Zellen aufgefüllt. Liefert die Zahl der Spalten und Zeilen.",
       "params": {
-        "sheetId": "ID des Zielblatts.",
-        "parsedSheet": "Vorbereitete Tabelle aus dem Dateiimport.",
-        "textColumns": "Spaltenpositionen ab null, die den Originaltext behalten."
+        "sheetId": "Die id des Blatts; die Liste steht im Lesezustand unter sheets. Ein inaktives Blatt wird beschrieben, ohne es sichtbar zu machen.",
+        "columns": "Die Spalten von links nach rechts, je { name?, type, values, format? }, mindestens eine mit einem Wert. type ist ein Spaltentyp; jeder Wert muss dazu passen (Zahlen in Zahlenspalten) oder null sein, sonst wird nichts geschrieben.",
+        "command": "Das Kommando als ein Objekt mit sheetId und columns."
       }
     },
     "pasteBlock": {
@@ -414,7 +414,7 @@
       "help": "Leert die Zellen der Auswahl im Raster (wie Entf). Gesperrte Spalten lehnen ab."
     },
     "importFile": {
-      "help": "Ersetzt den Inhalt des aktiven Blatts durch eine CSV- oder TSV-Datei, gewählt oder auf das Arbeitsblatt gezogen. Trennzeichen und Kopfzeile werden erkannt; Rückgängig stellt den alten Inhalt wieder her."
+      "help": "Ersetzt den Inhalt des aktiven Blatts durch eine Datei, gewählt oder auf das Arbeitsblatt gezogen: CSV, TSV, TXT, Excel, ODS, JSON, Minitab (.mpx) oder Q-DAS (.dfq, .dfd). Hat die Datei mehrere Blätter, wählen Sie eines aus. Die erste Zeile gilt als Kopfzeile, bei CSV wird sie erkannt; andere Einstellungen bietet das Modul Datenimport. Rückgängig stellt den alten Inhalt wieder her."
     },
     "read": {
       "help": "Liefert Blattverzeichnis, die Blatt-id und Spaltenköpfe; die Zeilen kommen nur auf Nachfrage über options.fields = ['rows'].",

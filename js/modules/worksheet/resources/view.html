@@ -1,5 +1,5 @@
 <section class="worksheet worksheet-module" x-data="worksheet"
-         x-file-drop="importFile" data-file-drop-accept=".csv,.tsv">
+         x-file-drop="importFile" :data-file-drop-accept="importAccept">
 
   <!-- ═══ Werkzeugleiste ═══ -->
   <div class="worksheet-toolbar">
@@ -228,6 +228,17 @@
           </div>
         </template>
       </div>
+    </div>
+
+    <div class="worksheet-sheet-choice" x-ref="sheetForm">
+      <label class="worksheet-sheet-choice__field">
+        <span data-help-key="modules.worksheet.actions.importFile.help" x-text="t('importSheetLabel')"></span>
+        <select class="worksheet-role-confirm__select" @change="onSheetPicked($event)">
+          <template x-for="opt in state.sheetDraft" :key="opt.value">
+            <option :value="opt.value" x-text="opt.label" :selected="opt.value === state.sheetPicked"></option>
+          </template>
+        </select>
+      </label>
     </div>
 
     <div class="worksheet-loss" x-ref="lossForm">

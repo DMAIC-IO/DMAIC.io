@@ -39236,6 +39236,31 @@ export const API_REGISTRY = {
           }
         }
       },
+      "importColumns": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "{ columns: number, rows: number }",
+        "help": "",
+        "keysOf": "importColumns",
+        "keysHelp": "actions.importColumns.params",
+        "keys": {
+          "sheetId": {
+            "type": "string",
+            "help": ""
+          },
+          "columns": {
+            "type": "Array<{ name?: string, type: 'numeric'|'text'|'date'|'time'|'currency'|'percent'|'binary', values: Array<number|string|boolean|null>, format?: { decimals?: number, dateFormat?: 'dd.MM.yyyy'|'yyyy-MM-dd'|'dd/MM/yyyy'|'MM/dd/yyyy'|'d. MMMM yyyy', timeFormat?: 'HH:mm'|'HH:mm:ss', currencySymbol?: string } }>",
+            "help": ""
+          }
+        }
+      },
       "pasteBlock": {
         "target": "model",
         "params": [

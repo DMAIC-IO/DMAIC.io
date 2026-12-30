@@ -2,7 +2,7 @@
  * D.Mike — Arbeitsblatt: Kommandos für Zellen und Formeln (domain/commands-cells.js)
  *
  * `setCells`, `setFormula`, `writeColumns`, `importCsv` (heutige API-
- * aktionen, Gründe und Meldungen wörtlich aus `worksheet.js`) und die
+ * aktionen, Gründe und Meldungen wörtlich aus `worksheet.js`), `importColumns` und die
  * Kommandos des Rasters `pasteBlock`, `fillRange`, `clearRange`, `moveCells`.
  *
  * Jedes Kommando prüft alles, bevor es schreibt (ganz oder gar nicht), und
@@ -35,7 +35,7 @@ import { inferRole, defaultRoleForType } from '../../../core/datagrid/datagrid-r
 import { uid } from '../../../core/uid.js';
 import { readLink } from '../../../core/table-link/link-meta.js';
 import { freshRowIds } from '../../../core/datagrid/table/ops.js';
-import { COLUMN_SHAPE, LOSS_SHAPE, fitsType } from './columns.js';
+import { COLUMN_SHAPE, IMPORT_COLUMN_SHAPE, LOSS_SHAPE, fitsType } from './columns.js';
 
 /**
  * @typedef {{ index: number, head?: any, start?: number, values?: any[], formulas?: Record<string, string|null> }} ColumnChange
@@ -579,6 +579,30 @@ function requireTextColumns(positions, count) {
 }
 
 /**
+ * The change that replaces the content of a sheet: new columns with new ids, no formulas.
+ * @param {any} sheet
+ * @param {Array<{ name: string, type: string, values: any[], format: object }>} columns
+ * @param {number} rows
+ * @returns {Change}
+ */
+function replaceContent(sheet, columns, rows) {
+  const cols = columns.map(({ name, type, values: cells, format }, i) => {
+    const values = padded(cells, rows);
+    const head = {
+      id: uid(), name, shortName: `C${i + 1}`, type, unit: null,
+      role: inferRole({ type, values }), roleManual: false, format: { ...format }, meta: null,
+    };
+    /** @type {ColumnChange} */ const e = { index: i, head, start: 0, values };
+    if (i < sheet.columns.length) {
+      const fs = clearFormulasIn(sheet.formulas[sheet.columns[i].id], 0, rows - 1);
+      if (fs) e.formulas = fs;
+    }
+    return e;
+  });
+  return { rowCount: rows, columnCount: cols.length, cols };
+}
+
+/**
  * What `importCsv` would write into the sheet. Changes nothing.
  * @param {any} sheet @param {{ csvText: string, textColumns?: number[] }} args
  * @returns {Plan}
@@ -592,49 +616,18 @@ export function planCsv(sheet, { csvText, textColumns = [] }) {
     if (e && /** @type {any} */ (e).code === 'errCsvEmpty') return { change: null, columns: 0, rows: 0, losses: [] };
     throw e;
   }
-  return planCsvSheet(sheet, { parsedSheet: parsed, textColumns });
-}
-
-/**
- * What a prepared, untyped CSV sheet would write, without changing the model.
- * @param {any} sheet
- * @param {{ parsedSheet: import('../../../core/parser/index.js').ParseResult['sheets'][number]|null,
- *   textColumns?: number[] }} args
- * @returns {Plan}
- */
-export function planCsvSheet(sheet, { parsedSheet, textColumns = [] }) {
-  requireFreeRows(sheet);
-  if (!parsedSheet) return { change: null, columns: 0, rows: 0, losses: [] };
-  requireTextColumns(textColumns, parsedSheet.columns.length);
-  const rows = parsedSheet.columns.reduce((n, c) => Math.max(n, c.values.length), 0);
-  const oldCols = sheet.columns.length;
+  requireTextColumns(textColumns, parsed.columns.length);
+  const rows = parsed.columns.reduce((n, c) => Math.max(n, c.values.length), 0);
   /** @type {ColumnLoss[]} */ const losses = [];
-  const cols = parsedSheet.columns.map((c, i) => {
+  const columns = parsed.columns.map((c, i) => {
     const asText = textColumns.includes(i);
     const typed = detectColumnType(c.values, { asText });
-    const values = padded((typed?.values ?? c.values).map((v) => (isCell(v) ? v : null)), rows);
+    const values = (typed?.values ?? c.values).map((v) => (isCell(v) ? v : null));
     const type = asText ? 'text' : (typed && values.some((v) => v !== null) ? typed.type : 'numeric');
-    const head = {
-      id: uid(), name: c.name ?? '', shortName: c.shortName || `C${i + 1}`, type, unit: null,
-      role: inferRole({ type, values }), roleManual: false, format: { ...(typed?.format ?? {}) }, meta: null,
-    };
-    losses.push(...lossOf(i, head, typed));
-    /** @type {ColumnChange} */ const e = { index: i, head, start: 0, values };
-    if (i < oldCols) {
-      const fs = clearFormulasIn(sheet.formulas[sheet.columns[i].id], 0, rows - 1);
-      if (fs) e.formulas = fs;
-    }
-    return e;
+    losses.push(...lossOf(i, c, typed));
+    return { name: c.name ?? '', type, values, format: typed?.format ?? {} };
   });
-  return { change: { rowCount: rows, columnCount: cols.length, cols }, columns: cols.length, rows: parsedSheet.rowCount, losses };
-}
-
-/** @param {any} model @param {any} sheet @param {Plan} plan */
-function commitCsv(model, sheet, { change, columns, rows, losses }) {
-  if (!change) return { columns: 0, rows: 0 };
-  for (const e of change.cols) checkValue(HEAD_SPEC, `columns[${e.index}]`, e.head);
-  commit(model, sheet, change, undefined, { rowWrite: true });
-  return { columns, rows, ...(losses.length > 0 ? { losses } : {}) };
+  return { change: replaceContent(sheet, columns, rows), columns: columns.length, rows: parsed.rowCount, losses };
 }
 
 /**
@@ -882,18 +875,36 @@ export const cellCommands = {
     returns: object({ columns: number(), rows: number(), losses: list(object(LOSS_SHAPE), { optional: true }) }),
     run({ sheetId, csvText, textColumns }) {
       const sheet = sheetOf(this, sheetId);
-      return commitCsv(this, sheet, planCsv(sheet, { csvText, textColumns }));
+      const { change, columns, rows, losses } = planCsv(sheet, { csvText, textColumns });
+      if (!change) return { columns: 0, rows: 0 };
+      for (const e of change.cols) checkValue(HEAD_SPEC, `columns[${e.index}]`, e.head);
+      commit(this, sheet, change, undefined, { rowWrite: true });
+      return { columns, rows, ...(losses.length > 0 ? { losses } : {}) };
     },
   }),
 
-  /** Prepared-file import, used only inside the worksheet. */
-  importParsedCsv: command({
-    params: { sheetId: text(), parsedSheet: unchecked({ apiWrite: false }),
-      textColumns: list(number({ integer: true, min: 0 }), { optional: true }) },
-    returns: object({ columns: number(), rows: number(), losses: list(object(LOSS_SHAPE), { optional: true }) }),
-    run({ sheetId, parsedSheet, textColumns }) {
+  /**
+   * Replace the content of the sheet with columns of known type, for example
+   * those of a file. Formulas are dropped, the columns get new ids. A shorter
+   * column is filled up with empty cells.
+   */
+  importColumns: command({
+    params: { sheetId: text(), columns: list(object(IMPORT_COLUMN_SHAPE), { minCount: 1 }) },
+    returns: object({ columns: number(), rows: number() }),
+    run({ sheetId, columns }) {
       const sheet = sheetOf(this, sheetId);
-      return commitCsv(this, sheet, planCsvSheet(sheet, { parsedSheet, textColumns }));
+      requireFreeRows(sheet);
+      const rows = columns.reduce((/** @type {number} */ n, /** @type {any} */ c) => Math.max(n, c.values.length), 0);
+      if (rows === 0) throw new Error('invalid columns without values; allowed: at least one column with a value');
+      columns.forEach((/** @type {any} */ c, /** @type {number} */ i) => {
+        const bad = c.values.findIndex((/** @type {any} */ v) => !fitsType(c.type, v));
+        if (bad >= 0) {
+          throw new Error(`invalid columns[${i}].values[${bad}] ${JSON.stringify(c.values[bad])}; allowed: a value of type ${c.type}`);
+        }
+      });
+      const entries = columns.map((/** @type {any} */ c) => ({ name: c.name ?? '', type: c.type, values: c.values, format: c.format ?? {} }));
+      commit(this, sheet, replaceContent(sheet, entries, rows), undefined, { rowWrite: true });
+      return { columns: columns.length, rows };
     },
   }),
 

@@ -13,6 +13,8 @@ import { WorksheetModel } from '../../js/modules/worksheet/domain/model.js';
 import { readWorksheetModel, readWorksheetStored } from '../../js/modules/worksheet/domain/read.js';
 import { createInstances } from '../../js/core/instances.js';
 import { sheetCsv } from '../../js/modules/worksheet/io/export.js';
+import { ACCEPT, formatForFilename } from '../../js/core/parser/index.js';
+import { ensureXLSX } from '../../js/core/export-utils.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
 import { registerCommandDirectives } from '../../js/core/command-directives.js';
 import { registerWidgetDirective } from '../../js/core/widget-directive.js';
@@ -640,11 +642,11 @@ suite('worksheet: Viewmodel der Zielform im Browser', () => {
     assertEqual(h.notes.length, 0, 'kein Erfolgs-Toast');
   });
 
-  test('importFile: CSV ersetzt das Blatt (ein Schritt), Excel meldet nicht unterstützt', async () => {
+  test('importFile: CSV ersetzt das Blatt (ein Schritt), eine fremde Endung meldet sich ab', async () => {
     const h = await mount(twoSheets());
-    assertEqual(h.$('[x-file-drop]').getAttribute('data-file-drop-accept'), '.csv,.tsv');
-    await h.vm().importFile(new File(['x'], 'mappe.xlsx'));
-    assertDeepEqual(h.notes.at(-1), [tr('importUnsupported', { ext: 'xlsx' }), 'error']);
+    assertEqual(h.$('[x-file-drop]').getAttribute('data-file-drop-accept'), ACCEPT, 'the formats of the data import');
+    await h.vm().importFile(new File(['x'], 'mappe.xyz'));
+    assertDeepEqual(h.notes.at(-1), [tr('importUnsupported', { ext: 'xyz' }), 'error']);
     await h.vm().importFile(new File(['A;B\n1;2\n3;4\n'], 'daten.csv'));
     await settle();
     const sheet = h.vm().model.sheets[0];
@@ -654,6 +656,79 @@ suite('worksheet: Viewmodel der Zielform im Browser', () => {
     assertEqual(h.vm().stepHistory('undo'), true);
     await settle();
     assertEqual(h.vm().model.sheets[0].data.columns[0].slice(0, 3).join(), '1,2,3', 'ein Rückgängig stellt das Blatt wieder her');
+  });
+
+  /** @param {Record<string, any[][]>} sheets rows per sheet name @returns {Promise<File>} an Excel file */
+  async function excelFile(sheets) {
+    const XLSX = await ensureXLSX();
+    const book = XLSX.utils.book_new();
+    for (const [name, rows] of Object.entries(sheets)) XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(rows), name);
+    return new File([XLSX.write(book, { type: 'array', bookType: 'xlsx' })], 'mappe.xlsx');
+  }
+
+  /** Reads a file here: the import worker exists only in the bundled app. */
+  const inline = {
+    parse: async (file, _format, opts) => formatForFilename(file.name).parse(await file.arrayBuffer(), { ...opts, filename: file.name }),
+  };
+
+  /** A stand-in for `dialog.form` that picks a sheet. @param {{ pick?: string, confirm: boolean }} answer */
+  function sheetForm({ pick, confirm }) {
+    const seen = [];
+    const form = async ({ title, content }) => {
+      const select = content.querySelector('select');
+      seen.push({ title, labels: [...select.options].map((o) => o.textContent) });
+      if (pick !== undefined) {
+        select.value = pick;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      return confirm;
+    };
+    return { form, seen };
+  }
+
+  test('importFile: an Excel file with one sheet of data goes into the active sheet without a question', async () => {
+    const { form, seen } = sheetForm({ confirm: true });
+    const h = await mount(twoSheets(), { form });
+    await h.vm().importFile(await excelFile({ Leer: [['Nur Kopf']], Daten: [['A', null], [1, 'x'], [2, 'y']] }), inline);
+    await settle();
+    assertEqual(seen.length, 0);
+    const sheet = h.vm().model.sheets[0];
+    assertDeepEqual(sheet.columns.map((c) => [c.name, c.type]), [['A', 'numeric'], ['', 'text']]);
+    assertDeepEqual(sheet.data.columns[0].slice(), [1, 2]);
+    assertDeepEqual(h.notes.at(-1), [tr('importDone', { name: 'mappe.xlsx', cols: 2, rows: 2 }), 'success']);
+    assertEqual(h.vm().model.sheets.length, 2, 'no new sheet');
+  });
+
+  test('importFile: with several sheets it asks for one; cancelled nothing is written', async () => {
+    const file = await excelFile({ Messung: [['A'], [1], [2]], Lager: [['B', 'C'], [3, 4]] });
+    const { form, seen } = sheetForm({ pick: '1', confirm: true });
+    const h = await mount(twoSheets(), { form });
+    await h.vm().importFile(file, inline);
+    await settle();
+    assertDeepEqual(seen, [{
+      title: tr('importSheetTitle'),
+      labels: [tr('importSheetOption', { name: 'Messung', cols: 1, rows: 2 }), tr('importSheetOption', { name: 'Lager', cols: 2, rows: 1 })],
+    }]);
+    assertDeepEqual(h.vm().model.sheets[0].columns.map((c) => c.name), ['B', 'C']);
+
+    const cancelled = await mount(twoSheets(), { form: sheetForm({ confirm: false }).form });
+    const before = JSON.stringify(cancelled.vm().model.toJSON());
+    await cancelled.vm().importFile(file, inline);
+    await settle();
+    assertEqual(JSON.stringify(cancelled.vm().model.toJSON()), before);
+    assertEqual(cancelled.notes.length, 0);
+  });
+
+  test('importFile: a file without data says so and leaves the sheet alone', async () => {
+    const h = await mount(twoSheets());
+    const before = JSON.stringify(h.vm().model.toJSON());
+    for (const file of [new File([''], 'leer.csv'), new File([''], 'leer.json'), await excelFile({ Leer: [['Nur Kopf']] })]) {
+      await h.vm().importFile(file, inline);
+      assertDeepEqual(h.notes.at(-1), [tr('importEmpty'), 'error'], file.name);
+    }
+    await h.vm().importFile(new File(['{kaputt'], 'kaputt.json'), inline);
+    assertDeepEqual(h.notes.at(-1), [tr('importFailed'), 'error']);
+    assertEqual(JSON.stringify(h.vm().model.toJSON()), before);
   });
 
   /** Seven numbers and a text without a number: a numeric column that drops the text. */
@@ -747,8 +822,8 @@ suite('worksheet: Viewmodel der Zielform im Browser', () => {
 
     await h.vm().importFile(csvFile());
     assertEqual(answers.length, 1, 'still one question');
-    assertDeepEqual(h.notes.at(-1), [tr('lossOpen'), 'error']);
-    assertTrue(tr('lossOpen') !== 'lossOpen', 'text exists');
+    assertDeepEqual(h.notes.at(-1), [tr('questionOpen'), 'error']);
+    assertTrue(tr('questionOpen') !== 'questionOpen', 'text exists');
     assertEqual(JSON.stringify(h.vm().model.toJSON()), before, 'nothing written');
 
     answers[0](true);

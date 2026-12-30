@@ -112,6 +112,7 @@ suite('worksheet row ids: assignment on the first row write', () => {
     ['fillRange', { type: 'fillRange', sheetId: 's1', source: { c0: 0, r0: 0, c1: 0, r1: 1 }, target: { c0: 0, r0: 0, c1: 0, r1: 3 } }],
     ['writeColumns', { type: 'writeColumns', sheetId: 's1', columns: [{ to: 'a', values: [1, 2] }] }],
     ['importCsv', { type: 'importCsv', sheetId: 's1', csvText: 'x\n1\n2\n3' }],
+    ['importColumns', { type: 'importColumns', sheetId: 's1', columns: [{ type: 'numeric', values: [1, 2, 3] }] }],
   ]) {
     test(`${name} assigns ids to every row; undo restores the cells and keeps the ids, redo gives the same state`, () => {
       const w = setup();

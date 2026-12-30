@@ -8,7 +8,6 @@ import { StateManager } from '../../js/core/state-manager.js';
 import { LocalAdapter, RevisionedLocalAdapter } from '../../js/core/storage/local-adapter.js';
 import { prepareProjectImport } from '../../js/core/import-file.js';
 import { migrateToLatest } from '../../js/core/migrations.js';
-import { parseCsvText } from '../../js/core/parser/csv.js';
 import { createImportBudget } from '../../js/core/import-limits.js';
 import { VERSION } from '../../js/core/version.js';
 import { stripPatch } from '../../js/core/version-utils.js';
@@ -838,7 +837,7 @@ suite('StateManager — conditional History', () => {
   test('publishes the worksheet import on its receipt, with one Undo and the confirmed foreign view', async () => {
     const fx = await historyFixture({ worksheet: true });
     const target = await fx.record.prepareImport();
-    const parsedSheet = parseCsvText('Price\n3\n5\n', { hasHeader: 'auto', detectTypes: false }).sheets[0];
+    const columns = [{ name: 'Price', type: 'numeric', values: [3, 5] }];
     const sheetId = target.value.sheets[0].id;
     const before = await fx.stored();
     const gridView = { [sheetId]: { colWidths: { [target.value.sheets[0].columns[0].id]: 177 }, selection: null } };
@@ -854,7 +853,7 @@ suite('StateManager — conditional History', () => {
       assertEqual(fx.record.model.sheets[0].data.columns[0][0], 'original');
       return commit(request, guard);
     };
-    await target.commit(model => model.importParsedCsv({ sheetId, parsedSheet }));
+    await target.commit(model => model.importColumns({ sheetId, columns }));
     assertDeepEqual(fx.record.model.sheets[0].data.columns[0], [3, 5]);
     assertDeepEqual(fx.sm.getModuleState(fx.instanceId).gridView, gridView);
     assertDeepEqual((await fx.stored()).value.gridView, gridView);
@@ -869,7 +868,7 @@ suite('StateManager — conditional History', () => {
     const fx = await historyFixture({ worksheet: true });
     fx.record.captureHistoryInput = () => fx.sm.setModuleState(fx.instanceId, fx.record.model.toJSON());
     const target = await fx.record.prepareImport();
-    const parsedSheet = parseCsvText('Price\n3\n5\n', { hasHeader: 'auto', detectTypes: false }).sheets[0];
+    const columns = [{ name: 'Price', type: 'numeric', values: [3, 5] }];
     const sheetId = target.value.sheets[0].id;
     const gridView = { [sheetId]: { colWidths: { [target.value.sheets[0].columns[0].id]: 177 }, selection: null } };
     const commit = fx.adapter.commitProject.bind(fx.adapter);
@@ -882,7 +881,7 @@ suite('StateManager — conditional History', () => {
       fx.record.model.gridView = gridView;
       return receipt;
     };
-    await target.commit(model => model.importParsedCsv({ sheetId, parsedSheet }));
+    await target.commit(model => model.importColumns({ sheetId, columns }));
     assertDeepEqual(fx.record.model.sheets[0].data.columns[0], [3, 5]);
     assertDeepEqual(fx.record.model.gridView, gridView);
     assertEqual(fx.record.history.canUndo, true);
@@ -895,13 +894,13 @@ suite('StateManager — conditional History', () => {
   test('a prepared worksheet import keeps its original revision after another connection changes the sheet', async () => {
     const fx = await historyFixture({ worksheet: true });
     const target = await fx.record.prepareImport();
-    const parsedSheet = parseCsvText('Price\n3\n5\n', { hasHeader: 'auto', detectTypes: false }).sheets[0];
+    const columns = [{ name: 'Price', type: 'numeric', values: [3, 5] }];
     const sheetId = target.value.sheets[0].id;
     const foreign = fx.Model.fromJSON(target.value);
     fx.cell(foreign, 0, 'foreign');
     assertEqual((await commitRemote(fx.second, fx.projectId, fx.instanceId, foreign.toJSON())).status, 'committed');
 
-    await assertRejects(() => target.commit(model => model.importParsedCsv({ sheetId, parsedSheet })), /otherTab/);
+    await assertRejects(() => target.commit(model => model.importColumns({ sheetId, columns })), /otherTab/);
     assertEqual(fx.record.history.canUndo, false);
     assertEqual(fx.record.model.sheets[0].data.columns[0][0], 'original');
     const reloaded = new StateManager(new EventBus(), new RevisionedLocalAdapter(fx.adapter.getBrowserPrefix()));
@@ -931,7 +930,7 @@ suite('StateManager — conditional History', () => {
     await fx.edit(model => fx.cell(model, 0, 'local'));
     await fx.sm.flushNow();
     const target = await fx.record.prepareImport();
-    const parsedSheet = parseCsvText('Price\n3\n5\n', { hasHeader: 'auto', detectTypes: false }).sheets[0];
+    const columns = [{ name: 'Price', type: 'numeric', values: [3, 5] }];
     const sheetId = target.value.sheets[0].id;
     const put = IDBObjectStore.prototype.put;
     let failed = false;
@@ -943,7 +942,7 @@ suite('StateManager — conditional History', () => {
       return result;
     };
     try {
-      await assertRejects(() => target.commit(model => model.importParsedCsv({ sheetId, parsedSheet })), /notStored/);
+      await assertRejects(() => target.commit(model => model.importColumns({ sheetId, columns })), /notStored/);
       assertEqual(failed, true);
     } finally {
       IDBObjectStore.prototype.put = put;

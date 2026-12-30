@@ -11,10 +11,10 @@
  */
 import { userError } from '../../../core/user-error.js';
 import { validRolesForType } from '../../../core/datagrid/datagrid-roles.js';
-import { importKind, prepareWorksheetImport } from '../io/import.js';
+import { IMPORT_ACCEPT, canImport, extensionOf, prepareWorksheetImport } from '../io/import.js';
 import { commandErrorText } from '../../../core/command-directives.js';
 import { rejectedText } from '../../../core/async-task.js';
-import { hasLinkedColumns, planCsvSheet, planPaste, sheetOf } from '../domain/commands-cells.js';
+import { hasLinkedColumns, planPaste, requireFreeRows, sheetOf } from '../domain/commands-cells.js';
 import { lossLists, lossTotals } from '../../../core/parser/type-loss.js';
 import { activeSheetOf } from './sheets.js';
 import { createImportBudget } from '../../../core/import-limits.js';
@@ -95,13 +95,13 @@ export function toolbarView(ctx) {
   let onDocClick = null;
   /** Die offene Rollenbestätigung (Dialogdienst), zum Abbrechen beim Abbau. @type {{ cancel: () => void }|null} */
   let roleApi = null;
-  /** The open question about dropped texts, to cancel it on teardown. @type {{ cancel: () => void }|null} */
-  let lossApi = null;
+  /** The open question of an import or a paste, to cancel it on teardown. @type {{ cancel: () => void }|null} */
+  let questionApi = null;
   /**
    * From the request for that question until its answer, also before the dialog
    * stands: its rows and its answer belong to one import or paste.
    */
-  let lossAsked = false;
+  let asked = false;
   /** @type {AbortController|null} */
   let importController = null;
   /** @type {(() => void)|null} */
@@ -123,8 +123,8 @@ export function toolbarView(ctx) {
       roleApi?.cancel();
       roleApi = null;
       this.cancelImport();
-      lossApi?.cancel();
-      lossApi = null;
+      questionApi?.cancel();
+      questionApi = null;
     },
 
     /** Gespeicherte Ansicht des aktiven Blatts (Spaltenbreiten, Auswahl) oder `null`. */
@@ -213,6 +213,9 @@ export function toolbarView(ctx) {
     /** `aria-expanded` des Exportknopfs. */
     get exportExpanded() { return this.state.exportOpen ? 'true' : 'false'; },
 
+    /** Formats of the file choice and of dropping a file. */
+    get importAccept() { return IMPORT_ACCEPT; },
+
     get importStatusText() {
       if (this.state.importStage === 'preparing') return this.t('importPreparing');
       if (this.state.importStage === 'committing') return this.t('importCommitting');
@@ -225,19 +228,19 @@ export function toolbarView(ctx) {
     },
 
     /**
-     * Gewählte oder abgelegte Datei: CSV/TSV ersetzt den Inhalt des aktiven
-     * Blatts. When the type of a column drops or changes texts, it asks
-     * before it writes.
+     * A chosen or dropped file replaces the content of the active sheet (command
+     * `importColumns`). It asks which sheet to take when the file has several,
+     * and before the type of a column drops or changes texts.
      * @param {File} file
      * @param {{ budget?: import('../../../core/import-limits.js').ImportBudget, signal?: AbortSignal,
      *   onProgress?: (p: import('../../../core/parser/import-worker-client.js').ImportProgress) => void,
-     *   onCommitting?: () => void }} [options]
+     *   onCommitting?: () => void, parse?: typeof import('../../../core/parser/index.js').parseImportFile }} [options]
      * @returns {Promise<void>}
      */
-    async importFile(file, { budget, signal: ownerSignal, onProgress, onCommitting } = {}) {
+    async importFile(file, { budget, signal: ownerSignal, onProgress, onCommitting, parse } = {}) {
       if (importController) return;
-      const { kind, ext } = importKind(file?.name);
-      if (kind !== 'csv') {
+      const ext = extensionOf(file.name);
+      if (!canImport(file.name)) {
         ctx.notify(this.t('importUnsupported', { ext }), 'error');
         return;
       }
@@ -253,41 +256,35 @@ export function toolbarView(ctx) {
       };
       try {
         const pending = await ctx.context.prepareInstanceImport?.();
-        const parsedSheet = await prepareWorksheetImport(file, {
-          budget: budget ?? createImportBudget(importLimitProfile(ext === 'tsv' ? 'worksheet.tsv' : 'worksheet.csv'), { signal }),
+        requireFreeRows(sheetOf(pending?.value ?? this.model, sheetId));
+        const { profile } = budget ?? createImportBudget(importLimitProfile(`worksheet.${ext}`));
+        // Totals of a budget add up, so every read gets a budget of its own.
+        const read = (textColumns = []) => prepareWorksheetImport(file, {
+          budget: createImportBudget(profile, { signal }),
           signal,
           onProgress: (progress) => {
             if (progress.totalBytes > 0) this.state.importProgress = Math.round(100 * progress.readBytes / progress.totalBytes);
             onProgress?.(progress);
           },
-        });
-        const { losses } = planCsvSheet(sheetOf(pending?.value ?? this.model, sheetId), { parsedSheet });
-        if (losses.length > 0 && lossAsked) {
-          ctx.notify(this.t('lossOpen'), 'error');
-          return;
-        }
-        const textColumns = await this.askLosses(losses, this.t('lossImport'), signal);
-        if (!textColumns || signal.aborted) {
-          this.state.importCancelled = true;
-          return;
-        }
-        const run = model => model.importParsedCsv({ sheetId, parsedSheet, textColumns });
-        let out;
+        }, { textColumns, parse });
+        const sheet = await this.pickImport(read, signal);
+        if (!sheet) return;
+        const run = model => model.importColumns({ sheetId, columns: sheet.columns });
         if (pending) {
-          out = await pending.commit(run, { sourceBytes: file.size, signal, onCommitting: startCommit });
+          await pending.commit(run, { sourceBytes: file.size, signal, onCommitting: startCommit });
         } else {
           startCommit();
-          out = run(this.model);
+          run(this.model);
         }
-        const done = { name: file.name, cols: out.columns, rows: out.rows };
-        if (out.losses) ctx.notify(this.t('importDoneWithLoss', { ...done, ...lossTotals(out.losses) }), 'warning');
+        const done = { name: file.name, cols: sheet.columns.length, rows: sheet.rowCount };
+        if (sheet.losses.length > 0) ctx.notify(this.t('importDoneWithLoss', { ...done, ...lossTotals(sheet.losses) }), 'warning');
         else ctx.notify(this.t('importDone', done), 'success');
       } catch (err) {
         if (this.state.importStage === 'preparing' && (signal.aborted || (err instanceof ImportError && err.code === 'cancelled'))) {
           this.state.importCancelled = true;
         } else {
           console.warn('[worksheet] import', err);
-          ctx.notify(err instanceof ImportError ? importErrorText(err, ctx.i18n) : this.t('importFailed'), 'error');
+          ctx.notify(err instanceof ImportError ? importErrorText(err, ctx.i18n) : commandErrorText(this._ui, err, this.t('importFailed')), 'error');
         }
       } finally {
         const focused = document.activeElement;
@@ -295,6 +292,100 @@ export function toolbarView(ctx) {
         importController = null;
         this.state.importStage = 'idle';
         if (restoreFocus) this.$nextTick(() => this.$root?.querySelector('[data-action="import"]')?.focus());
+      }
+    },
+
+    /**
+     * The sheet of a file to import, after the questions it raises.
+     * @param {(textColumns?: import('../../../core/parser/column-types.js').TextColumn[]) => Promise<import('../io/import.js').ImportSheet[]>} read
+     * @param {AbortSignal} signal
+     * @returns {Promise<import('../io/import.js').ImportSheet|null>} `null`: cancelled, or said why not
+     */
+    async pickImport(read, signal) {
+      const cancelled = () => {
+        this.state.importCancelled = true;
+        return null;
+      };
+      const refused = () => {
+        if (asked) ctx.notify(this.t('questionOpen'), 'error');
+        return asked;
+      };
+      const sheets = await read();
+      if (sheets.length === 0) {
+        ctx.notify(this.t('importEmpty'), 'error');
+        return null;
+      }
+      let sheet = sheets[0];
+      if (sheets.length > 1) {
+        if (refused()) return null;
+        const picked = await this.askSheet(sheets, signal);
+        if (!picked || signal.aborted) return cancelled();
+        sheet = picked;
+      }
+      if (sheet.losses.length > 0) {
+        if (refused()) return null;
+        const asText = await this.askLosses(sheet.losses, this.t('lossImport'), signal);
+        if (!asText || signal.aborted) return cancelled();
+        if (asText.length > 0) {
+          const { index, losses } = sheet;
+          const textColumns = losses.filter((l) => asText.includes(l.column)).map(({ column, name }) => ({ sheet: index, column, name }));
+          sheet = (await read(textColumns)).find((s) => s.index === index) ?? sheet;
+        }
+      }
+      return signal.aborted ? cancelled() : sheet;
+    },
+
+    /**
+     * Asks which sheet of a file to import. The caller checks `asked` first.
+     * @param {import('../io/import.js').ImportSheet[]} sheets @param {AbortSignal} [signal] closes the question
+     * @returns {Promise<import('../io/import.js').ImportSheet|null>} `null`: cancelled
+     */
+    async askSheet(sheets, signal) {
+      this.state.sheetDraft = sheets.map((s, i) => ({
+        value: String(i), label: this.t('importSheetOption', { name: s.name, cols: s.columns.length, rows: s.rowCount }),
+      }));
+      this.state.sheetPicked = '0';
+      const ok = await this.ask({
+        title: this.t('importSheetTitle'), content: this.$refs.sheetForm, confirmLabel: this.t('lossImport'), focus: 'select', signal,
+      });
+      const picked = sheets[Number(this.state.sheetPicked)] ?? null;
+      this.state.sheetDraft = [];
+      return ok ? picked : null;
+    },
+
+    /** @param {Event} event */
+    onSheetPicked(event) {
+      this.state.sheetPicked = /** @type {HTMLSelectElement} */ (event.target).value;
+    },
+
+    /**
+     * Opens a question of an import or a paste; `asked` holds until it is answered.
+     * @param {{ title: string, content: HTMLElement, confirmLabel: string, focus: string, signal?: AbortSignal }} question
+     *   `focus`: selector of the first field; `signal` closes the question
+     * @returns {Promise<boolean>} confirmed
+     */
+    async ask({ title, content, confirmLabel, focus, signal }) {
+      asked = true;
+      const close = () => questionApi?.cancel();
+      signal?.addEventListener('abort', close, { once: true });
+      try {
+        await this.$nextTick();
+        if (signal?.aborted) return false;
+        return await ctx.dialog.form({
+          title,
+          content,
+          confirmLabel,
+          cancelLabel: ctx.i18n.t('common.cancel'),
+          onMount: (/** @type {HTMLElement} */ body, /** @type {any} */ dialogApi) => {
+            questionApi = dialogApi ?? null;
+            if (signal?.aborted) close();
+            this.$nextTick(() => /** @type {HTMLElement|null} */ (body.querySelector(focus))?.focus());
+          },
+        }) === true;
+      } finally {
+        signal?.removeEventListener('abort', close);
+        questionApi = null;
+        asked = false;
       }
     },
 
@@ -310,9 +401,9 @@ export function toolbarView(ctx) {
         this.model.pasteBlock({ sheetId, ...block });
         return;
       }
-      if (lossAsked) {
-        throw userError(this.t('lossOpen'), {
-          message: 'pasteClipboard has to ask about dropped texts, but such a question is already open; answer it first or use pasteBlock, which does not ask',
+      if (asked) {
+        throw userError(this.t('questionOpen'), {
+          message: 'pasteClipboard has to ask about dropped texts, but another question is still open; answer it first or use pasteBlock, which does not ask',
         });
       }
       const ask = vm => vm.askThenPaste({ sheetId, ...block }, losses);
@@ -345,7 +436,7 @@ export function toolbarView(ctx) {
     /**
      * Names the texts that find no place in the type of their column and lets
      * the user take a column as text. Asks nothing when there is none. The
-     * caller checks `lossAsked` first: one question at a time.
+     * caller checks `asked` first: one question at a time.
      * @param {import('../domain/commands-cells.js').ColumnLoss[]} losses
      * @param {string} confirmLabel
      * @param {AbortSignal} [signal]
@@ -353,7 +444,6 @@ export function toolbarView(ctx) {
      */
     async askLosses(losses, confirmLabel, signal) {
       if (losses.length === 0) return [];
-      lossAsked = true;
       const lang = this._ui.i18n.getLanguage();
       this.state.lossDraft = losses.map((l) => {
         const lists = lossLists(l, this.t, lang);
@@ -366,30 +456,10 @@ export function toolbarView(ctx) {
           asText: false,
         };
       });
-      let ok;
-      const closeQuestion = () => lossApi?.cancel();
-      signal?.addEventListener('abort', closeQuestion, { once: true });
-      try {
-        await this.$nextTick();
-        if (!signal?.aborted) ok = await ctx.dialog.form({
-          title: this.t('lossTitle'),
-          content: this.$refs.lossForm,
-          confirmLabel,
-          cancelLabel: ctx.i18n.t('common.cancel'),
-          onMount: (/** @type {HTMLElement} */ body, /** @type {any} */ dialogApi) => {
-            lossApi = dialogApi ?? null;
-            if (signal?.aborted) closeQuestion();
-            this.$nextTick(() => /** @type {HTMLElement|null} */ (body.querySelector('input'))?.focus());
-          },
-        });
-      } finally {
-        signal?.removeEventListener('abort', closeQuestion);
-        lossApi = null;
-        lossAsked = false;
-      }
+      const ok = await this.ask({ title: this.t('lossTitle'), content: this.$refs.lossForm, confirmLabel, focus: 'input', signal });
       const picked = this.state.lossDraft.filter((r) => r.asText).map((r) => r.column);
       this.state.lossDraft = [];
-      return ok === true ? picked : null;
+      return ok ? picked : null;
     },
 
     /** @param {{ name: string }} row @returns {string} name of the checkbox for screen readers */

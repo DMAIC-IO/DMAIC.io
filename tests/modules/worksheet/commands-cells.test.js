@@ -5,6 +5,7 @@
  */
 import { suite, test, assert, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { WorksheetModel } from '../../../js/modules/worksheet/domain/model.js';
+import { COLUMN_SHAPE, IMPORT_COLUMN_SHAPE } from '../../../js/modules/worksheet/domain/columns.js';
 import { planCsv, planPaste } from '../../../js/modules/worksheet/domain/commands-cells.js';
 import { setCommandObserver, setHistoryMode, collectInverses } from '../../../js/core/model.js';
 import { recalcFormulas } from '../../../js/core/datagrid/table/formulas.js';
@@ -597,6 +598,41 @@ suite('worksheet: importCsv', () => {
   });
 });
 
+suite('worksheet: importColumns', () => {
+  test('takes the types and formats of a column head', () => {
+    assertDeepEqual(IMPORT_COLUMN_SHAPE.type.values, COLUMN_SHAPE.type.values);
+    assertEqual(JSON.stringify(IMPORT_COLUMN_SHAPE.format.shape), JSON.stringify(COLUMN_SHAPE.format.shape));
+  });
+
+  test('replaces the content with typed columns; the inverse restores everything', () => {
+    const w = setup({ cells: [[1, 2, 3], [null, null, null], [null, null, null]], formulas: { b: { 0: '=C1[1]' } } });
+    const r = roundTrip(w, {
+      type: 'importColumns', sheetId: 's1', columns: [
+        { name: 'Price', type: 'currency', values: [1.5, null, 3, 4], format: { decimals: 2 } },
+        { type: 'text', values: ['0001'] },
+      ],
+    });
+    assertDeepEqual(r, { columns: 2, rows: 4 });
+    const s = sheet(w);
+    assertDeepEqual(s.columns.map((c) => [c.name, c.shortName, c.type]), [['Price', 'C1', 'currency'], ['', 'C2', 'text']]);
+    assertDeepEqual({ ...s.columns[0].format }, { decimals: 2 });
+    assertTrue(!['a', 'b'].includes(s.columns[0].id), 'new ids');
+    assertTrue(s.columns.every((c) => c.role !== null && c.roleManual === false), 'roles are inferred');
+    assertDeepEqual(s.formulas, {});
+    assertEqual(s.data.rowCount, 4);
+    assertDeepEqual(values(w, 1), ['0001', null, null, null], 'a shorter column is filled up');
+  });
+
+  test('rejects a cell that does not fit its type, and a table without columns or rows', () => {
+    const w = setup();
+    const call = (columns) => () => w.m.importColumns({ sheetId: 's1', columns });
+    rejects(w, call([{ type: 'numeric', values: [1, 'x'] }]), 'invalid columns[0].values[1] "x"; allowed: a value of type numeric');
+    rejects(w, call([{ type: 'nope', values: [1] }]), 'invalid');
+    rejects(w, call([]), 'invalid');
+    rejects(w, call([{ type: 'numeric', values: [] }]), 'invalid columns without values');
+  });
+});
+
 suite('worksheet: pasteBlock (Verhalten aus importFromClipboard)', () => {
   test('über das Blattende hinaus: Zeilen und Spalten wachsen (wie heute), Umkehrung', () => {
     const w = setup({ heads: [col('a', { shortName: 'C1' }), col('b', { shortName: 'C2' })], cells: [[10, 20, 30], [1, 1, 2]] });
@@ -1061,7 +1097,7 @@ suite('worksheet: moveCells (Bezüge, moveCellRefs über das Kommando)', () => {
 suite('worksheet: API der Zellkommandos', () => {
   test('pasteBlock, fillRange, clearRange, moveCells sind Aktionen; restoreCells (nur Umkehrung) nicht', () => {
     const { actions } = schemaApiEntry(WorksheetModel);
-    for (const name of ['setCells', 'setFormula', 'writeColumns', 'importCsv', 'pasteBlock', 'fillRange', 'clearRange', 'moveCells']) {
+    for (const name of ['setCells', 'setFormula', 'writeColumns', 'importCsv', 'importColumns', 'pasteBlock', 'fillRange', 'clearRange', 'moveCells']) {
       assertTrue(Boolean(actions[name]), `${name} fehlt`);
     }
     assertEqual(actions.restoreCells, undefined);

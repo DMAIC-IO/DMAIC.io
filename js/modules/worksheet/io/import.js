@@ -1,31 +1,72 @@
-/** D.Mike — CSV and TSV file input for the worksheet. */
-import { parseImportFile } from '../../../core/parser/index.js';
+/**
+ * D.Mike — Worksheet: file input (io/import.js)
+ *
+ * Reads a file in any format of the register (`core/parser/index.js`) as sheets
+ * whose columns the command `importColumns` takes. The parsers decide the types;
+ * `losses` names the texts a type drops or changes.
+ */
+import { ACCEPT, formatForFilename, parseImportFile } from '../../../core/parser/index.js';
 
-/** `accept` der Dateiauswahl und des Ablegens (muss zu `data-file-drop-accept` in view.html passen). */
-export const IMPORT_ACCEPT = '.csv,.tsv';
+/** `accept` of the file choice and of dropping a file. */
+export const IMPORT_ACCEPT = ACCEPT;
+
+/** For CSV the header row is guessed: a first row of numbers is data. */
+const OPTIONS = Object.freeze({ csv: { hasHeader: 'auto' } });
+
+/** Codes of the parsers for a file they can read but that holds no data. */
+const EMPTY_CODES = new Set(['errCsvEmpty', 'errXlsxEmpty', 'errJsonEmpty', 'errAqdefEmpty']);
 
 /**
- * Die Art einer Datei nach ihrer Endung.
- * @param {string} fileName
- * @returns {{ kind: 'csv', ext: string }|{ kind: 'unsupported', ext: string }}
+ * @typedef {{ name: string, type: string, values: any[], format?: object }} ImportColumn a column for `importColumns`
+ * @typedef {{ index: number, name: string, rowCount: number, columns: ImportColumn[],
+ *   losses: import('../domain/commands-cells.js').ColumnLoss[] }} ImportSheet
+ *   `index`: position in the file, sheets without data counted
  */
-export function importKind(fileName) {
-  const ext = String(fileName ?? '').split('.').pop()?.toLowerCase() ?? '';
-  return ext === 'csv' || ext === 'tsv' ? { kind: 'csv', ext } : { kind: 'unsupported', ext };
+
+/** @param {any} c a column of a parse result @returns {ImportColumn} */
+function importColumn(c) {
+  const values = c.values.map((/** @type {any} */ v) => (v === undefined || v === '' ? null : v));
+  return {
+    // Some parsers name a column without a header after its position.
+    name: c.name === c.shortName ? '' : c.name ?? '',
+    type: values.some((/** @type {any} */ v) => v !== null) ? c.type : 'numeric',
+    values,
+    ...(c.format ? { format: c.format } : {}),
+  };
 }
 
+/** @param {any[]} columns of a parse result @returns {import('../domain/commands-cells.js').ColumnLoss[]} */
+function lossesOf(columns) {
+  return columns.flatMap((c, column) => (c.detected !== undefined || (!c.lost && !c.changed) ? [] : [{
+    column, name: c.name || c.shortName, type: c.type,
+    ...(c.lost ? { lost: c.lost } : {}), ...(c.changed ? { changed: c.changed } : {}),
+  }]));
+}
+
+/** @param {string} fileName @returns {string} extension in lower case, without the dot */
+export const extensionOf = (fileName) => String(fileName ?? '').split('.').pop()?.toLowerCase() ?? '';
+
+/** @param {string} fileName @returns {boolean} does the register read this file? */
+export const canImport = (fileName) => formatForFilename(fileName) !== null;
+
 /**
- * Stream and prepare the CSV used by both the loss dialog and the command.
- * @param {File} file
- * @param {Parameters<typeof parseImportFile>[3]} context
- * @returns {Promise<import('../../../core/parser/index.js').ParseResult['sheets'][number]|null>}
+ * The sheets of a file that hold data.
+ * @param {File} file a file `canImport` accepts
+ * @param {Parameters<typeof parseImportFile>[3]} context budget, signal and progress of this read
+ * @param {{ textColumns?: import('../../../core/parser/column-types.js').TextColumn[], parse?: typeof parseImportFile }} [opts]
+ *   `textColumns`: columns taken as text; `parse`: stands in for the reader where no worker is bundled (tests)
+ * @returns {Promise<ImportSheet[]>} empty if the file holds no data
  */
-export async function prepareWorksheetImport(file, context) {
+export async function prepareWorksheetImport(file, context, { textColumns = [], parse = parseImportFile } = {}) {
+  const format = /** @type {import('../../../core/parser/index.js').Format} */ (formatForFilename(file.name));
+  let sheets;
   try {
-    const parsed = await parseImportFile(file, 'csv', { hasHeader: 'auto', detectTypes: false }, context);
-    return parsed.sheets[0];
-  } catch (error) {
-    if (error?.code === 'errCsvEmpty') return null;
-    throw error;
+    ({ sheets } = await parse(file, format, { ...OPTIONS[format.id], textColumns }, context));
+  } catch (err) {
+    if (EMPTY_CODES.has(/** @type {any} */ (err)?.code)) return [];
+    throw err;
   }
+  return sheets
+    .map((s, index) => ({ index, name: s.name, rowCount: s.rowCount, columns: s.columns.map(importColumn), losses: lossesOf(s.columns) }))
+    .filter((s) => s.rowCount > 0 && s.columns.length > 0);
 }

@@ -10,7 +10,7 @@
  *
  * Rein: kein DOM, kein i18n.
  */
-import { object, list, map, text, number, boolean, oneOf } from '../../../core/model.js';
+import { object, list, map, text, number, boolean, oneOf, cell } from '../../../core/model.js';
 
 /**
  * Felder eines Spaltenkopfs; `meta` mit den Schlüsseln von `COLUMN_META_KEYS`.
@@ -40,6 +40,23 @@ export const COLUMN_SHAPE = Object.freeze({
     managedRef: text({ optional: true }),
     categoricalCoding: map(text(), number(), { optional: true }),
   }, { nullable: true }),
+});
+
+/**
+ * A column `importColumns` writes: its type is given, not detected. `type` and
+ * `format` repeat `COLUMN_SHAPE` as literals (schema literal gate);
+ * `tests/modules/worksheet/commands-cells.test.js` keeps them equal.
+ */
+export const IMPORT_COLUMN_SHAPE = Object.freeze({
+  name: text({ optional: true }),
+  type: oneOf(['numeric', 'text', 'date', 'time', 'currency', 'percent', 'binary']),
+  values: list(cell()),
+  format: object({
+    decimals: number({ integer: true, min: 0, optional: true }),
+    dateFormat: oneOf(['dd.MM.yyyy', 'yyyy-MM-dd', 'dd/MM/yyyy', 'MM/dd/yyyy', 'd. MMMM yyyy'], { optional: true }),
+    timeFormat: oneOf(['HH:mm', 'HH:mm:ss'], { optional: true }),
+    currencySymbol: text({ optional: true }),
+  }, { optional: true }),
 });
 
 /**

@@ -74,12 +74,12 @@
         "command": "The command as one object with sheetId, csvText and textColumns."
       }
     },
-    "importParsedCsv": {
-      "help": "Applies a prepared CSV or TSV table to the worksheet.",
+    "importColumns": {
+      "help": "Replaces the content of the sheet with columns of known type, for example those of a file. Formulas are dropped and the columns get new ids; the step can be reverted with undo. A shorter column is filled up with empty cells. Returns the number of columns and rows.",
       "params": {
-        "sheetId": "ID of the target sheet.",
-        "parsedSheet": "Prepared table from the file import.",
-        "textColumns": "Zero-based positions of the columns that retain their original text."
+        "sheetId": "The id of the sheet; the list is in the read state under sheets. An inactive sheet is written without showing it.",
+        "columns": "The columns from left to right, each { name?, type, values, format? }, at least one with a value. type is a column type; every value has to fit it (numbers in number columns) or be null, else nothing is written.",
+        "command": "The command as one object with sheetId and columns."
       }
     },
     "pasteBlock": {
@@ -414,7 +414,7 @@
       "help": "Clears the cells of the grid selection (like Delete). Locked columns refuse."
     },
     "importFile": {
-      "help": "Replaces the content of the active sheet with a CSV or TSV file, picked or dropped onto the worksheet. Delimiter and header row are detected; undo restores the previous content."
+      "help": "Replaces the content of the active sheet with a file, picked or dropped onto the worksheet: CSV, TSV, TXT, Excel, ODS, JSON, Minitab (.mpx) or Q-DAS (.dfq, .dfd). If the file has several sheets, you choose one. The first row is taken as the header, for CSV it is detected; the Data Import module offers other settings. Undo restores the previous content."
     },
     "read": {
       "help": "Returns the sheet list, the sheet id and the column headers; the rows come only on request via options.fields = ['rows'].",

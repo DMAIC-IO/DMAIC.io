@@ -215,6 +215,13 @@
   overflow-wrap: anywhere;
 }
 
+.worksheet-sheet-choice__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  padding-inline: var(--spacing-lg);
+}
+
 /* ─── Raster: füllt die Fläche zwischen Werkzeugleiste und Reitern ─── */
 .worksheet__grid {
   border: none;

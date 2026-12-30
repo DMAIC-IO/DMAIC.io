@@ -5,9 +5,11 @@
  * in `fixtures/legacy-csv-export.json`.
  */
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
+import { ACCEPT, formatForFilename } from '../../../js/core/parser/index.js';
 import { TableData } from '../../../js/core/table-data.js';
 import { sheetCsv } from '../../../js/modules/worksheet/io/export.js';
-import { IMPORT_ACCEPT, importKind } from '../../../js/modules/worksheet/io/import.js';
+import { createImportBudget } from '../../../js/core/import-limits.js';
+import { IMPORT_ACCEPT, canImport, extensionOf, prepareWorksheetImport } from '../../../js/modules/worksheet/io/import.js';
 
 /** Ein Blatt der Zielform aus Köpfen und Spaltenwerten. */
 function sheetOf(heads, columns) {
@@ -44,11 +46,44 @@ suite('worksheet io: CSV-Export wie die Altform', () => {
   });
 });
 
-suite('worksheet io: Datei-Eingabe wie die Altform', () => {
-  test('nur CSV und TSV werden angeboten und gelesen', () => {
-    assertEqual(IMPORT_ACCEPT, '.csv,.tsv');
-    assertDeepEqual(importKind('a.CSV'), { kind: 'csv', ext: 'csv' });
-    assertDeepEqual(importKind('a.tsv'), { kind: 'csv', ext: 'tsv' });
-    assertDeepEqual(importKind('a.xlsx'), { kind: 'unsupported', ext: 'xlsx' });
+suite('worksheet io: file input', () => {
+  /** Without the import worker, which only the bundled app has. */
+  const readInline = async (file, _format, opts) => formatForFilename(file.name).parse(await file.arrayBuffer(), { ...opts, filename: file.name });
+  const read = (name, content, textColumns) => prepareWorksheetImport(
+    new File([content], name), { budget: createImportBudget({}) }, { textColumns, parse: readInline },
+  );
+
+  test('offers every format of the register', () => {
+    assertEqual(IMPORT_ACCEPT, ACCEPT);
+    assertDeepEqual([canImport('a.XLSX'), canImport('a.xyz'), canImport('a')], [true, false, false]);
+    assertEqual(extensionOf('Messung.1.XLSX'), 'xlsx');
+  });
+
+  test('CSV: a purely numeric first row is data', async () => {
+    const [sheet] = await read('a.csv', '1;2\n3;4\n');
+    assertEqual(sheet.rowCount, 2);
+    assertDeepEqual(sheet.columns.map((c) => [c.name, c.values]), [['', [1, 3]], ['', [2, 4]]]);
+  });
+
+  test('a column without values stays numeric', async () => {
+    const [sheet] = await read('a.csv', 'A;B\n1;\n2;\n');
+    assertDeepEqual([sheet.columns[1].type, sheet.columns[1].values], ['numeric', [null, null]]);
+  });
+
+  test('names the texts a type drops; taken as text nothing is lost', async () => {
+    const content = 'Wert\n1\n2\n3\n4\nn/a\n';
+    const [sheet] = await read('a.csv', content);
+    assertDeepEqual(sheet.losses, [{ column: 0, name: 'Wert', type: 'numeric', lost: { count: 1, texts: [{ text: 'n/a', count: 1 }], more: 0 } }]);
+    const [asText] = await read('a.csv', content, [{ sheet: 0, column: 0, name: 'Wert' }]);
+    assertDeepEqual(asText.losses, []);
+    assertDeepEqual(asText.columns[0].values, ['1', '2', '3', '4', 'n/a']);
+  });
+
+  test('a file without data gives no sheets, a broken one throws', async () => {
+    assertDeepEqual(await read('a.csv', ''), []);
+    assertDeepEqual(await read('a.json', ''), []);
+    let code = null;
+    try { await read('a.json', '{kaputt'); } catch (e) { code = e.code; }
+    assertEqual(code, 'errJsonStructure');
   });
 });

@@ -1,5 +1,5 @@
 /** @typedef {import('./import-limits.js').ImportLimits} ImportLimits */
-/** @typedef {'project'|'all'|'worksheet.csv'|'worksheet.tsv'|`data.${string}`} ImportProfileKey */
+/** @typedef {'project'|'all'|`worksheet.${string}`|`data.${string}`} ImportProfileKey */
 
 // Populate these entries after the reference runs qualify the numbers for release.
 /** @type {Readonly<Partial<Record<ImportProfileKey, ImportLimits>>>} */

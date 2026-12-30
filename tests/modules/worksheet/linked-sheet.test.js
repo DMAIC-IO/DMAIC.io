@@ -37,6 +37,7 @@ const ROW_COMMANDS = {
   moveRow: { fromRow: 0, toRow: 1 },
   sortRows: { direction: 'asc' },
   importCsv: { csvText: 'x\n1\n' },
+  importColumns: { columns: [{ type: 'numeric', values: [1] }] },
 };
 
 suite('worksheet: linked sheets', () => {
