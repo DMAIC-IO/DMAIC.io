@@ -5,7 +5,7 @@
  * (`null`, wenn es keine gibt) und die Parsefunktion.
  */
 import { object, oneOf, boolean } from '../model.js';
-import { parseCsv, CSV_OPTIONS } from './csv.js';
+import { parseCsv, parseCsvFile, CSV_OPTIONS } from './csv.js';
 import { parseMpx } from './mpx.js';
 import { parseXlsx } from './xlsx.js';
 import { parseJson } from './json.js';
@@ -31,12 +31,13 @@ import { parseAqdef } from './aqdef.js';
  * @property {string[]} extensions  Dateiendungen ohne Punkt, kleingeschrieben
  * @property {object|null} options  Schema der Optionen (`object({...})`) oder `null`
  * @property {(input: ArrayBuffer, opts?: object) => Promise<ParseResult>} parse  liest die Bytes
+ * @property {typeof parseCsvFile} [parseFile] liest eine Datei mit einem Importbudget
  */
 
 /** @type {Format[]} */
 export const FORMATS = [
   { id: 'mpx', extensions: ['mpx'], options: null, parse: parseMpx },
-  { id: 'csv', extensions: ['csv', 'tsv', 'txt'], options: CSV_OPTIONS, parse: parseCsv },
+  { id: 'csv', extensions: ['csv', 'tsv', 'txt'], options: CSV_OPTIONS, parse: parseCsv, parseFile: parseCsvFile },
   {
     id: 'xlsx',
     extensions: ['xlsx', 'xlsm', 'xls', 'ods'],

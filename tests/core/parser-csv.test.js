@@ -4,8 +4,9 @@
  * gemessen; erwartet ist ihr Ergebnis.
  */
 import { suite, test, assertEqual, assertDeepEqual } from '../test-utils.js';
+import { createImportBudget } from '../../js/core/import-limits.js';
 import {
-  parseCsvText, parseCsv, readCsvRecords, detectDelimiter, stripSepLine, CSV_PRESETS, CSV_OPTIONS,
+  parseCsvText, parseCsv, parseCsvFile, readCsvRecords, detectDelimiter, stripSepLine, CSV_PRESETS, CSV_OPTIONS,
 } from '../../js/core/parser/csv.js';
 
 const cases = [
@@ -129,5 +130,193 @@ suite('CSV-Parser — parseCsvText', () => {
     assertEqual(CSV_OPTIONS.shape.skipRows.default, 0);
     assertEqual(CSV_OPTIONS.shape.preset.default, 'generic');
     assertDeepEqual(CSV_PRESETS['zeiss-calypso'], { delimiter: 'semicolon', encoding: 'windows-1252', skipRows: 4, hasHeader: true });
+  });
+});
+
+function byteStreamFile(bytes) {
+  const stream = new ReadableStream({
+    start(controller) {
+      for (const byte of bytes) controller.enqueue(Uint8Array.of(byte));
+      controller.close();
+    },
+  });
+  return { size: bytes.length, stream: () => stream };
+}
+
+suite('CSV-Parser — streaming file', () => {
+  test('streamed UTF-8 and quoted line breaks equal a buffered parse', async () => {
+    const bytes = new TextEncoder().encode('Name;Wert\r\n"Größe\r\nA";2\r\n');
+    const opts = { delimiter: 'semicolon', encoding: 'utf-8' };
+    const expected = await parseCsv(bytes.buffer, opts);
+    const actual = await parseCsvFile(byteStreamFile(bytes), opts, {
+      budget: createImportBudget({ fileBytes: bytes.length, rows: 4, fieldChars: 20 }),
+    });
+    assertDeepEqual(actual, expected);
+  });
+});
+
+suite('CSV-Parser — streamed options and limits', () => {
+  const encode = (text) => new TextEncoder().encode(text);
+  const expectError = async (result, code, params = {}) => {
+    let error;
+    try { await result; } catch (caught) { error = caught; }
+    assertEqual(error?.code, code);
+    assertDeepEqual(error?.params, params);
+  };
+
+  test('split sep directive, skipped physical line and escaped quotes with Windows encoding', async () => {
+    const bytes = Uint8Array.of(...encode('sEp=;\r\n"metadata only\r\nN'), 0xe4,
+      ...encode('me;Wert\r\n"Gr'), 0xf6, ...encode('""'), 0xdf, ...encode('e\r\nA";2\r\n'));
+    const opts = { encoding: 'windows-1252', hasHeader: 'auto', skipRows: 1, filename: 'data.csv' };
+    const seen = [];
+    const result = await parseCsvFile(byteStreamFile(bytes), opts, {
+      budget: createImportBudget({ fileBytes: bytes.length, rows: 1, columns: 2, cells: 2, fieldChars: 20 }),
+      onProgress: (progress) => seen.push(progress),
+    });
+    assertDeepEqual(result, await parseCsv(bytes.buffer, opts));
+    assertEqual(result.sheets[0].columns[0].values[0], 'Grö"ße\nA');
+    assertEqual(seen.length, bytes.length);
+    assertDeepEqual(seen.at(-1), { readBytes: bytes.length, totalBytes: bytes.length });
+  });
+
+  test('UTF-8 BOM, alias fallback and tab auto-detection with multiline records', async () => {
+    const opts = { encoding: 'unknown-encoding', hasHeader: 'auto' };
+    const text = '\ufeffA\tB\r"x\r\n\tz"\t2\r\n' + 'a\t3\n'.repeat(12);
+    const bytes = encode(text);
+    const result = await parseCsvFile(byteStreamFile(bytes), opts, {
+      budget: createImportBudget({ rows: 13, columns: 2, fieldChars: 10 }),
+    });
+    assertDeepEqual(result, await parseCsv(bytes.buffer, opts));
+  });
+
+  test('separator introduced after skipping overrides auto-detection only', async () => {
+    const bytes = encode('ignored\r\nsep=;\nA;B,C\n1;2,3');
+    for (const delimiter of ['auto', 'comma']) {
+      const opts = { skipRows: 1, delimiter };
+      const result = await parseCsvFile(byteStreamFile(bytes), opts, { budget: createImportBudget({}) });
+      assertDeepEqual(result, await parseCsv(bytes.buffer, opts));
+    }
+  });
+
+  test('a whitespace-only file stays empty even with tab delimiters', async () => {
+    const bytes = encode('ignored\r\n \t\ufeff\r\n ');
+    const opts = { skipRows: 1, delimiter: 'tab' };
+    let code;
+    try {
+      await parseCsvFile(byteStreamFile(bytes), opts, { budget: createImportBudget({}) });
+    } catch (error) {
+      code = error.code;
+    }
+    assertEqual(code, 'errCsvEmpty');
+  });
+
+  test('preserves Papa quote recovery and nonstandard delimiter options', async () => {
+    const bytes = encode('A::B\r"bad"junk\r\nline" ::2\r\n12" text::3\n"unterminated');
+    const opts = { delimiter: '::', textColumns: [{ sheet: 0, column: 1, name: 'B' }] };
+    const result = await parseCsvFile(byteStreamFile(bytes), opts, { budget: createImportBudget({}) });
+    assertDeepEqual(result, await parseCsv(bytes.buffer, opts));
+    assertDeepEqual(result.sheets[0].columns[1].values, ['2', '3', null]);
+  });
+
+  test('rejects before opening a file beyond the byte budget', async () => {
+    const file = { size: 5, stream() { throw new Error('must not read'); } };
+    await expectError(parseCsvFile(file, {}, { budget: createImportBudget({ fileBytes: 4 }) }),
+      'limitExceeded', { metric: 'fileBytes', limit: 4, actual: 5 });
+  });
+
+  test('counts bytes read independently of the size metadata', async () => {
+    const file = { ...byteStreamFile(encode('A;B\n1;2')), size: 3 };
+    await expectError(parseCsvFile(file, {}, { budget: createImportBudget({ fileBytes: 4 }) }),
+      'limitExceeded', { metric: 'fileBytes', limit: 4, actual: 5 });
+  });
+
+  test('rejects a long field in the UTF-8 test file', async () => {
+    const bytes = encode('Name;Wert\r\n"Größe\r\nA";2\r\n');
+    await expectError(parseCsvFile(byteStreamFile(bytes), { delimiter: 'semicolon' }, {
+      budget: createImportBudget({ fieldChars: 2 }),
+    }), 'limitExceeded', { metric: 'fieldChars', limit: 2, actual: 3 });
+  });
+
+  test('checks fields and width before a record has ended', async () => {
+    for (const { prefix, limit, field } of [
+      { prefix: '"abcd', limit: 3, field: 'fieldChars' },
+      { prefix: 'a;b;', limit: 2, field: 'columns' },
+    ]) {
+      let reads = 0;
+      const stream = new ReadableStream({
+        pull(controller) {
+          if (++reads !== 1) throw new Error('must stop before another chunk');
+          controller.enqueue(encode(prefix));
+        },
+      }, { highWaterMark: 0 });
+      const result = parseCsvFile({ size: 100, stream: () => stream }, { delimiter: 'semicolon' }, {
+        budget: createImportBudget({ [field]: limit }),
+      });
+      await expectError(result, 'limitExceeded', { metric: field, limit, actual: limit + 1 });
+      assertEqual(reads, 1);
+      assertEqual(stream.locked, false);
+    }
+  });
+
+  test('counts padding when a later row widens the table', async () => {
+    const bytes = encode('A\n1\n2;3;4');
+    const opts = { delimiter: 'semicolon' };
+    const result = parseCsvFile(byteStreamFile(bytes), opts, { budget: createImportBudget({ cells: 5 }) });
+    await expectError(result, 'limitExceeded', { metric: 'cells', limit: 5, actual: 6 });
+  });
+
+  test('does not count the header or empty records against the output row limit', async () => {
+    const bytes = encode('A;B\n  \n1;2\n\n3;4');
+    const opts = { delimiter: 'semicolon' };
+    await expectError(parseCsvFile(byteStreamFile(bytes), opts, { budget: createImportBudget({ rows: 1 }) }),
+      'limitExceeded', { metric: 'rows', limit: 1, actual: 2 });
+    const exact = await parseCsvFile(byteStreamFile(bytes), opts, { budget: createImportBudget({ rows: 2 }) });
+    assertEqual(exact.sheets[0].rowCount, 2);
+  });
+
+  test('auto-detection checks the winning separator budget without rejecting different candidate widths', async () => {
+    const bytes = encode('A;B\n' + 'abc,x,y,z;2\n'.repeat(12));
+    const result = await parseCsvFile(byteStreamFile(bytes), {}, {
+      budget: createImportBudget({ rows: 12, columns: 2, cells: 24, fieldChars: 9 }),
+    });
+    assertDeepEqual(result, await parseCsv(bytes.buffer));
+  });
+
+  test('keeps auto-detected single column if delimiter characters appear after the sample', async () => {
+    const bytes = encode('A\n' + 'word\n'.repeat(12) + 'x\t;y,z|v\u001fw');
+    const result = await parseCsvFile(byteStreamFile(bytes), {}, {
+      budget: createImportBudget({ fieldChars: 20 }),
+    });
+    assertDeepEqual(result, await parseCsv(bytes.buffer));
+  });
+
+  test('aborting in onProgress cancels the stream and releases the reader', async () => {
+    const abort = new AbortController();
+    let reads = 0;
+    let cancelled = false;
+    const stream = new ReadableStream({
+      pull(controller) {
+        reads++;
+        controller.enqueue(encode('A;B\n'));
+      },
+      cancel() { cancelled = true; },
+    }, { highWaterMark: 0 });
+    const file = { size: 100, stream: () => stream };
+    const result = parseCsvFile(file, {}, {
+      budget: createImportBudget({}),
+      signal: abort.signal,
+      onProgress: () => abort.abort(),
+    });
+    await expectError(result, 'cancelled');
+    assertEqual(reads, 1);
+    assertEqual(cancelled, true);
+    assertEqual(stream.locked, false);
+  });
+
+  test('known separator survives an empty initial decoder output and doubled line breaks', async () => {
+    const bytes = encode('sep=;\r\n\r\n\r\n"ä"\r\n\n1;2');
+    const opts = { hasHeader: 'auto' };
+    const result = await parseCsvFile(byteStreamFile(bytes), opts, { budget: createImportBudget({}) });
+    assertDeepEqual(result, await parseCsv(bytes.buffer, opts));
   });
 });
