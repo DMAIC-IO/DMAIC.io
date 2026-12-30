@@ -288,9 +288,6 @@ function manualTaskValues(vm, defs) {
   return Object.fromEntries(names.map((name) => [name, alpine().raw(vm._asyncTasks[name].value)]));
 }
 
-/** @param {any} a @param {any} b @returns {boolean} the same saved state */
-const sameState = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
-
 /**
  * A saved state with other view fields, in the current version of the model.
  * @param {any} Model @param {any} saved @param {object} viewFields
