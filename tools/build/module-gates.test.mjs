@@ -1746,6 +1746,24 @@ test('x-field auf list(<forKind>) nur, wo das Widget Listen bindet (columnRef)',
     ['template: resources/view.html: x-field="model.many": many (list) hat keine Regeln — x-model verwenden']);
 });
 
+test('x-field auto lookup uses generic widgets and native input only', () => {
+  const widgets = new Map([
+    ['sipoc.list-editor', { forKind: 'list' }],
+    ['sipoc.number-editor', { forKind: 'number' }],
+    ['dataset-picker', { forKind: 'datasets' }],
+  ]);
+  const schema = defineModel({ fields: {
+    rows: list(text()), params: object({ p: number() }), datasets: datasets({}),
+  } }).schema;
+  const files = [{ path: 'resources/view.html', text: `
+    <div x-field="model.rows"></div>
+    <input type="number" x-field="model.params[p.id]">
+    <div x-field="model.datasets"></div>
+  ` }];
+  assert.deepEqual(checkTemplateBindings(files, schema, widgets),
+    ['template: resources/view.html: x-field="model.rows": rows (list) hat keine Regeln — x-model verwenden']);
+});
+
 test('x-field auf richText: am Wirtselement (div) ohne Befund, an input/textarea mit Befund', () => {
   const widgets = new Map([['rich-text', defineWidget({ name: 'rich-text', value: richText(), forKind: 'richText' })]]);
   const schema = defineModel({ fields: { body: richText() }, commands: {} }).schema;

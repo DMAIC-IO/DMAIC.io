@@ -67,14 +67,17 @@ test('findet Widget-Listener nach einem quotierten Größerzeichen', () => {
     ['template: resources/view.html: @widget-row-selected.capture="select": .capture ist bei lokalen Widget-Events unzulässig']);
 });
 
-test('beanstandet globale Widget-Listener und erlaubt lokale Modifikatoren', () => {
-  for (const modifier of ['window', 'document', 'away', 'outside']) {
-    const listener = `x-on:widget-row-selected.${modifier}.once`;
+test('Widget-Listener bleiben synchron am Event-Ziel und behalten ihren Namen', () => {
+  for (const [modifier, suffix = ''] of [
+    ['window'], ['document'], ['away'], ['outside'], ['debounce', '.25ms'],
+    ['throttle', '.25ms'], ['camel'], ['dot'],
+  ]) {
+    const listener = `x-on:widget-row-selected.${modifier}${suffix}.once`;
     assert.deepEqual(checkWidgetBindings(tpl(`<div x-widget="pick" ${listener}="select"></div>`), ctx),
       [`template: resources/view.html: ${listener}="select": .${modifier} ist bei lokalen Widget-Events unzulässig`]);
   }
   assert.deepEqual(checkWidgetBindings(tpl(
-    '<div x-widget="pick" @widget-row-selected.once="select" @click.capture.window="toggle"></div>',
+    '<div x-widget="pick" @widget-row-selected.self.once.stop.prevent="select" @click.debounce.25ms.capture.window="toggle"></div>',
   ), ctx), []);
 });
 
@@ -114,6 +117,21 @@ test('collectBindings: nur Getter/computed der obersten Ebene, Zeile des Attribu
   const out = collectBindings([{ path: 'resources/view.html', text }],
     { getters: ['rows'], computed: ['stats'], data: [] });
   assert.deepEqual(out, [{ widget: 'w', prop: 'rows', path: 'stats', computed: true, where: 'resources/view.html:2 x-widget-rows' }]);
+});
+
+test('collectBindings nutzt die echten Widget-Attribute für alle HTML-Quoting-Formen', () => {
+  const count = defineWidget({ name: 'sipoc.summary', props: { count: number() } });
+  const widgets = new Map([[count.name, count]]);
+  const templates = tpl(`<div x-widget='sipoc.summary' title='x-widget-extra="wrongType"'
+x-widget-count='wrongType'></div>
+<div x-widget=sipoc.summary x-widget-count=wrongType></div>
+<template x-for="wrongType in rows"><div x-widget=sipoc.summary x-widget-count=wrongType></div></template>`);
+  assert.deepEqual(checkWidgetBindings(templates, { ...ctx, widgets, viewNames: new Set(['wrongType']) }), []);
+  const bindings = collectBindings(templates, { getters: ['wrongType'], computed: [], data: [] }, widgets);
+  assert.deepEqual(bindings, [2, 3].map((line) => ({
+    widget: count.name, prop: 'count', path: 'wrongType', computed: false,
+    where: `resources/view.html:${line} x-widget-count`,
+  })));
 });
 
 test('x-for mit mehreren Aliassen: auch der Index ist bekannt', () => {
@@ -268,7 +286,7 @@ test('Widget-Outlets verlangen deklarierte Namen und lesbare Pfade für ihre Wer
 test('Generierte Host-Typprüfungen berücksichtigen im Slot überschriebene Namen', () => {
   const parent = defineWidget({ name: 'parent', slots: { content: { values: { row: object({ title: text() }) } } } });
   const html = `<div x-widget="parent"><template x-slot="content">
-    <div x-widget="child" x-widget-title="row.title" x-widget-label="helper"></div>
+    <div x-widget="child" x-widget-title='row.title' x-widget-label=helper></div>
   </template></div>
   <div x-widget="child" x-widget-title="row.title"></div>`;
   const bindings = collectBindings(tpl(html), { getters: ['row', 'helper'], computed: [], data: [] }, new Map([['parent', parent]]));

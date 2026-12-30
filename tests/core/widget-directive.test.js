@@ -286,10 +286,10 @@ suite('x-widget', () => {
       },
     }, async () => {
       const ctx = await host(
-        '<div id="outer" x-widget="event-test" @widget-row-selected.capture="onOuter">'
+        '<div id="outer" x-widget="event-test" @widget-row-selected.self="onOuter">'
         + '<div id="one" x-widget="event-test" @widget-row-selected="onOne"></div></div>'
         + '<div id="two" x-widget="event-test" x-on:widget-row-selected="onTwo"></div>'
-        + '<div x-on:widget-row-selected.document.capture="onOuter"></div>',
+        + '<div @widget-row-selected="onOuter"></div>',
         {
           received: [],
           onOne(event) { this.received.push(['one', event.detail.id]); },
@@ -318,6 +318,44 @@ suite('x-widget', () => {
         assertEqual(JSON.stringify(ctx.data.received), '[["one","r1"],["two","r3"]]');
         Alpine.destroyTree(root.parentElement);
         assertEqual(emit('row-selected', { id: 'late' }), false);
+      } finally { ctx.root.remove(); }
+    });
+  });
+
+  test('Widget-Listener registrieren keine verzögerten oder umbenannten Events', async () => {
+    const schema = defineWidget({ name: 'listener-fixture', events: { 'row-selected': text() } });
+    let emit;
+    await withWidgets({
+      'listener-fixture': { schema, mount(_root, options) { emit = options.emit; } },
+    }, async () => {
+      let ctx;
+      const warnings = await withWarnings(async () => {
+        ctx = await host(
+          '<div x-widget="listener-fixture" @widget-row-selected.debounce.25ms="selected"'
+          + ' x-on:widget-row-selected.camel="selected" @widget-row-selected.dot="selected"'
+          + ' @widget-row-selected.document.capture="selected" @click.once="clicked"></div>',
+          {
+            selections: 0,
+            clicks: 0,
+            selected() { this.selections++; },
+            clicked() { this.clicks++; },
+          },
+        );
+      });
+      try {
+        const widget = ctx.root.querySelector('[x-widget]');
+        widget.click();
+        widget.click();
+        assertEqual(ctx.data.clicks, 1);
+        assertEqual(emit('row-selected', 'id'), true);
+        widget.dispatchEvent(new CustomEvent('widgetRowSelected'));
+        widget.dispatchEvent(new CustomEvent('widget.row.selected'));
+        Alpine.destroyTree(widget);
+        widget.remove();
+        await new Promise((resolve) => setTimeout(resolve, 40));
+        assertEqual(ctx.data.selections, 0);
+        assertEqual(warnings.length, 4);
+        assertTrue(warnings.every((warning) => warning.includes('unsupported modifier for a local widget event')));
       } finally { ctx.root.remove(); }
     });
   });

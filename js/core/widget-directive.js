@@ -28,6 +28,21 @@ const registered = new WeakMap();
 /** Zeichenkettenliteral als gebundener Wert: `'text'` (ohne Apostroph im Inneren). */
 export const WIDGET_LITERAL = /^'([^']*)'$/;
 const PROP_ATTR = /^x-widget-([a-z][a-z0-9-]*)$/;
+const EVENT_ATTR = /^(?:@|x-on:)widget-([^.]+)(.*)$/;
+const LOCAL_EVENT_MODIFIERS = new Set(['self', 'once', 'stop', 'prevent']);
+
+/**
+ * Gemeinsamer Vertrag für synchrone Alpine-Listener am Widget-Wirt.
+ * @param {string} name Attributname vor oder nach Alpines @-Umschreibung
+ * @returns {{ event: string, modifiers: string[], unsupported: string|undefined }|null}
+ */
+export function widgetListener(name) {
+  const match = EVENT_ATTR.exec(name);
+  if (!match) return null;
+  const [, event, suffix] = match;
+  const modifiers = suffix.split('.').slice(1);
+  return { event, modifiers, unsupported: modifiers.find((modifier) => !LOCAL_EVENT_MODIFIERS.has(modifier)) };
+}
 
 /** @param {string} kebab @returns {string} */
 const camel = (kebab) => kebab.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
@@ -339,10 +354,19 @@ export function registerWidgetDirective(Alpine, { i18n, widgets, loadWidget }) {
   registerWidgetOutlets(Alpine, { readPath, cloneInput, freeze: freezeProp });
   // Ein nicht-bubbelndes DOM-Event ist in der Capture-Phase weiterhin
   // beobachtbar. Deklarative Alpine-Handler reagieren nur am Event-Ziel.
-  Alpine.mapAttributes(({ name, value }) => ({
-    name: name.startsWith('x-on:widget-') && !name.split('.').includes('self') ? `${name}.self` : name,
-    value,
-  }));
+  Alpine.directive('invalid-widget-listener', (el, { original }) => {
+    console.warn(`${original}: unsupported modifier for a local widget event`, el);
+  });
+  Alpine.mapAttributes((attr) => {
+    const listener = widgetListener(attr.name);
+    if (!listener) return attr;
+    if (listener.unsupported !== undefined) {
+      // Alpine must never register the rejected listener or schedule a delayed callback.
+      return { name: attr.name.replace(/^(?:@|x-on:)/, 'x-invalid-widget-listener:'), value: attr.value };
+    }
+    if (listener.modifiers.includes('self')) return attr;
+    return { name: `${attr.name}.self`, value: attr.value };
+  });
   Alpine.directive('widget', (el, { expression }, { effect, cleanup }) => {
     const name = String(expression).trim();
     const opts = {

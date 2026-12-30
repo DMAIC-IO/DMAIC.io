@@ -16,21 +16,28 @@ import { viewNamesDetailOf } from './view-names.mjs';
 import ts from 'typescript';
 import { TAG, bodyEnd, parseJs } from './template-scan.mjs';
 import { parseFieldPath } from '../../js/core/field-path.js';
-import { WIDGET_LITERAL } from '../../js/core/widget-directive.js';
+import { widgetListener, WIDGET_LITERAL } from '../../js/core/widget-directive.js';
 import { renderBindingCheck } from './model-types.mjs';
 import { asyncTaskContainers } from './async-task-gates.mjs';
 
-const ATTR = /\bx-widget-([a-z][a-z0-9-]*)\s*=\s*"([^"]*)"/g;
+const PROP_ATTR = /^x-widget-([a-z][a-z0-9-]*)$/;
 const TAG_ATTR = /\s([^\s=<>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
-const EVENT_ATTR = /^(?:@|x-on:)widget-([^.]+)(.*)$/;
 const FOR_HEAD = /^([\s\S]*?)\s+(?:in|of)\s+/;
 const FOR_NAMES = /^(\{[^}]*\}|\[[^\]]*\]|[^,]+)\s*(?:,([^,]+))?(?:,([^,]+))?$/;
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
-const NONLOCAL_EVENT_MODIFIER = new Set(['capture', 'window', 'document', 'away', 'outside']);
 
-const tagAttributes = (source) => [...source.matchAll(TAG_ATTR)].map(([, name, dq, sq, unquoted]) => ({
-  name: name.toLowerCase(), value: dq ?? sq ?? unquoted ?? '',
+const tagAttributes = (source) => [...source.matchAll(TAG_ATTR)].map(({ 1: name, 2: dq, 3: sq, 4: unquoted, index }) => ({
+  name: name.toLowerCase(), value: dq ?? sq ?? unquoted ?? '', offset: index + 1,
 }));
+
+function widgetBindings(attributes) {
+  const bindings = new Map();
+  for (const { name, value, offset } of attributes) {
+    const match = PROP_ATTR.exec(name);
+    if (match && !bindings.has(match[1])) bindings.set(match[1], { path: value.trim(), offset });
+  }
+  return bindings;
+}
 
 /** Wirt und Attribute eines Widgets. Der gemeinsame Tag-Scan berücksichtigt Anführungszeichen. */
 function* widgetTags(text) {
@@ -97,7 +104,7 @@ function* scopedTags(text, widgets, prefix = '', findings = [], resolveLoop) {
       iterationLocals = new Map(locals);
       for (const alias of aliases) iterationLocals.set(alias, fields?.get(alias) ?? null);
     }
-    yield { name: widget, attributes, source: tag[0], index: tag.index, locals, iterationLocals };
+    yield { name: widget, attributes, index: tag.index + tag[1].length + 1, locals, iterationLocals };
     const start = tag.index + tag[0].length;
     ancestors.push({ widget, end: bodyEnd(structure, start, tagName), slots: new Set(), locals: iterationLocals });
   }
@@ -284,21 +291,19 @@ export function checkWidgetBindings(templates, { widgets, schema, stateSchema, v
   for (const { path, text } of templates) {
     const P = `template: ${path}:`;
     for (const { name, attributes, locals } of scopedTags(text, widgets, P, out)) {
-      if (name === undefined) continue;
       const w = widgets.get(name);
-      if (!w) { out.push(`${P} x-widget="${name}": unbekanntes Widget`); continue; }
       for (const { name: attr, value } of attributes) {
-        const listener = EVENT_ATTR.exec(attr);
+        const listener = widgetListener(attr);
         if (!listener) continue;
-        const [, event, modifiers] = listener;
+        const { event, unsupported } = listener;
         const shown = `${P} ${attr}="${value}":`;
-        if (!Object.hasOwn(w.events ?? {}, event)) out.push(`${shown} ${name} hat kein Event ${event}`);
-        const nonlocal = modifiers.split('.').find((modifier) => NONLOCAL_EVENT_MODIFIER.has(modifier));
-        if (nonlocal) out.push(`${shown} .${nonlocal} ist bei lokalen Widget-Events unzulässig`);
+        if (w && !Object.hasOwn(w.events ?? {}, event)) out.push(`${shown} ${name} hat kein Event ${event}`);
+        if (unsupported !== undefined) out.push(`${shown} .${unsupported} ist bei lokalen Widget-Events unzulässig`);
       }
-      const bound = new Map(attributes.filter(({ name }) => /^x-widget-[a-z][a-z0-9-]*$/.test(name))
-        .map(({ name, value }) => [name.slice('x-widget-'.length), value.trim()]));
-      for (const [attr, p] of bound) {
+      if (name === undefined) continue;
+      if (!w) { out.push(`${P} x-widget="${name}": unbekanntes Widget`); continue; }
+      const bound = widgetBindings(attributes);
+      for (const [attr, { path: p }] of bound) {
         const shown = `x-widget-${attr}="${p}"`;
         let spec;
         if (attr === 'value') {
@@ -412,14 +417,13 @@ export function collectBindings(templates, names, widgets = new Map()) {
   const computed = new Set(names.computed);
   const out = [];
   for (const { path, text } of templates) {
-    for (const { name: widget, source, index, locals } of scopedTags(text, widgets)) {
+    for (const { name: widget, attributes, index, locals } of scopedTags(text, widgets)) {
       if (widget === undefined) continue;
-      for (const m of source.matchAll(ATTR)) {
-        const p = m[2].trim();
-        const head = rootName(p);
-        if (m[1] === 'value' || !known.has(head) || locals?.has(head)) continue;
-        const line = text.slice(0, index + m.index).split('\n').length;
-        out.push({ widget, prop: camel(m[1]), path: p, computed: computed.has(head) && !names.getters.includes(head), where: `${path}:${line} x-widget-${m[1]}` });
+      for (const [prop, { path: binding, offset }] of widgetBindings(attributes)) {
+        const head = rootName(binding);
+        if (prop === 'value' || !known.has(head) || locals?.has(head)) continue;
+        const line = text.slice(0, index + offset).split('\n').length;
+        out.push({ widget, prop: camel(prop), path: binding, computed: computed.has(head) && !names.getters.includes(head), where: `${path}:${line} x-widget-${prop}` });
       }
     }
   }

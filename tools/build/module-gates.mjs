@@ -825,12 +825,14 @@ export function modelMembersOf(text) {
  * `x-field` nur auf Felder mit Regeln.
  * @param {{ path: string, text: string }[]} files view.html und *.part.html
  * @param {{ fields: object, view: object }} schema
- * @param {Map<string, any>} [widgets] registrierte Widgets; eines mit passendem `forKind` macht das Feld für `x-field` bindbar
+ * @param {Map<string, any>} [widgets] generische und modulbezogene Widgets; `x-field` nutzt nur generische Widgets mit passendem `forKind`
  * @param {Set<string>} [members] Getter/Methoden der Model-Klasse (modelMembersOf) — lesbar für x-text, nicht bindbar
  * @returns {string[]}
  */
 export function checkTemplateBindings(files, schema, widgets = new Map(), members = new Set()) {
-  const widgetKinds = new Set([...widgets.values()].map((w) => w.forKind).filter(Boolean));
+  const widgetKinds = new Set([...widgets]
+    .filter(([name]) => !name.includes('.'))
+    .map(([, widget]) => widget.forKind).filter(Boolean));
   const all = { ...schema.fields, ...schema.view };
   const out = [];
   for (const { path, text } of files) {
