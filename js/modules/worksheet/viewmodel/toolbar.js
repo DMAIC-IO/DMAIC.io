@@ -11,12 +11,14 @@
  */
 import { userError } from '../../../core/user-error.js';
 import { validRolesForType } from '../../../core/datagrid/datagrid-roles.js';
-import { importKind, readImportText } from '../io/import.js';
+import { importKind, prepareWorksheetImport } from '../io/import.js';
 import { commandErrorText } from '../../../core/command-directives.js';
 import { rejectedText } from '../../../core/async-task.js';
-import { hasLinkedColumns, planCsv, planPaste, sheetOf } from '../domain/commands-cells.js';
+import { hasLinkedColumns, planCsvSheet, planPaste, sheetOf } from '../domain/commands-cells.js';
 import { lossLists, lossTotals } from '../../../core/parser/type-loss.js';
 import { activeSheetOf } from './sheets.js';
+import { createImportBudget } from '../../../core/import-limits.js';
+import { ImportError, importErrorText } from '../../../core/import-file.js';
 
 /** Rollen des Rasters → Kommandos (Model; `pasteClipboard`, `gridView`, `openFormulaEditor`, `exportAs`: Viewmodel). */
 const GRID_COMMANDS = Object.freeze({
@@ -209,12 +211,15 @@ export function toolbarView(ctx) {
 
     /**
      * Gewählte oder abgelegte Datei: CSV/TSV ersetzt den Inhalt des aktiven
-     * Blatts (Kommando `importCsv`), andere Endungen melden sich ab. When the
-     * type of a column drops or changes texts, it asks before it writes.
+     * Blatts. When the type of a column drops or changes texts, it asks
+     * before it writes.
      * @param {File} file
+     * @param {{ budget?: import('../../../core/import-limits.js').ImportBudget, signal?: AbortSignal,
+     *   onProgress?: (p: import('../../../core/parser/import-worker-client.js').ImportProgress) => void,
+     *   onCommitting?: () => void }} [options]
      * @returns {Promise<void>}
      */
-    async importFile(file) {
+    async importFile(file, { budget, signal, onProgress, onCommitting } = {}) {
       const { kind, ext } = importKind(file?.name);
       if (kind !== 'csv') {
         ctx.notify(this.t('importUnsupported', { ext }), 'error');
@@ -223,18 +228,22 @@ export function toolbarView(ctx) {
       const sheetId = activeSheetOf(this).id;
       let out;
       try {
-        const csvText = await readImportText(file);
-        const { losses } = planCsv(sheetOf(this.model, sheetId), { csvText });
+        const record = ctx.context.modelRecord;
+        const pending = await record?.prepareImport?.();
+        if (!pending && ctx.context.stateManager.supportsRevisionedWrites) throw new ImportError('notStored');
+        const parsedSheet = await prepareWorksheetImport(file, { budget: budget ?? createImportBudget({}, { signal }), signal, onProgress });
+        const { losses } = planCsvSheet(sheetOf(pending?.value ?? this.model, sheetId), { parsedSheet });
         if (losses.length > 0 && lossAsked) {
           ctx.notify(this.t('lossOpen'), 'error');
           return;
         }
         const textColumns = await this.askLosses(losses, this.t('lossImport'));
         if (!textColumns) return;
-        out = this.model.importCsv({ sheetId, csvText, textColumns });
+        const run = model => model.importParsedCsv({ sheetId, parsedSheet, textColumns });
+        out = pending ? await pending.commit(run, { sourceBytes: file.size, signal, onCommitting }) : run(this.model);
       } catch (err) {
-        console.warn('[worksheet] importCsv', err);
-        ctx.notify(this.t('importFailed'), 'error');
+        console.warn('[worksheet] import', err);
+        ctx.notify(err instanceof ImportError ? importErrorText(err, ctx.i18n) : this.t('importFailed'), 'error');
         return;
       }
       const done = { name: file.name, cols: out.columns, rows: out.rows };

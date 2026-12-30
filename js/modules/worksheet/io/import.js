@@ -1,12 +1,5 @@
-/**
- * D.Mike — Arbeitsblatt: Datei-Eingabe (io/import.js)
- *
- * Welche Dateien das Arbeitsblatt annimmt und ihr Text. Wie in der Altform
- * (`DataGrid._handleFileImport`) liest es CSV und TSV; der Text geht als
- * Kommando `importCsv` ans Model (Parser aus `core/parser/`). Andere Endungen
- * melden `unsupported`. Excel bot die Altform in der Dateiauswahl an, las es
- * aber nicht — die Zielform bietet es darum nicht mehr an.
- */
+/** D.Mike — CSV and TSV file input for the worksheet. */
+import { parseImportFile } from '../../../core/parser/index.js';
 
 /** `accept` der Dateiauswahl und des Ablegens (muss zu `data-file-drop-accept` in view.html passen). */
 export const IMPORT_ACCEPT = '.csv,.tsv';
@@ -22,10 +15,17 @@ export function importKind(fileName) {
 }
 
 /**
- * Den Text einer Datei lesen.
- * @param {{ text: () => Promise<string> }} file
- * @returns {Promise<string>}
+ * Stream and prepare the CSV used by both the loss dialog and the command.
+ * @param {File} file
+ * @param {Parameters<typeof parseImportFile>[3]} context
+ * @returns {Promise<import('../../../core/parser/index.js').ParseResult['sheets'][number]|null>}
  */
-export function readImportText(file) {
-  return file.text();
+export async function prepareWorksheetImport(file, context) {
+  try {
+    const parsed = await parseImportFile(file, 'csv', { hasHeader: 'auto', detectTypes: false }, context);
+    return parsed.sheets[0];
+  } catch (error) {
+    if (error?.code === 'errCsvEmpty') return null;
+    throw error;
+  }
 }

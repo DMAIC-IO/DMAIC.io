@@ -26,6 +26,17 @@ import { collectInverses, schemaOf, setHistoryMode } from './model.js';
 import { sameState } from './plain-state.js';
 import { committedInstanceValue } from './storage/storage-adapter.js';
 import { stripPaths } from './view-fields.js';
+import { ImportError, importCommitError } from './import-file.js';
+import { assertImportQuota, importStorageBytes, measureImportData } from './import-limits.js';
+import { uid } from './uid.js';
+
+/**
+ * @typedef {{ value: any, commit: <T>(run: (model: any) => T, options?: {
+ *   sourceBytes?: number, signal?: AbortSignal, estimate?: () => Promise<StorageEstimate>,
+ *   onCommitting?: () => void
+ * }) => Promise<T> }} PreparedInstanceImport
+ * @typedef {import('./instance-models.js').InstanceModel} InstanceModel
+ */
 
 /**
  * @typedef {{ model: any, viewKeys: string[], mode: 'snapshot'|'inverse'|null,
@@ -167,10 +178,100 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
     if (!record) return null;
     if (models.get(instanceId) !== record) throw codeError('unknown_instance');
     if (!workspace.getLiveViewmodel(instanceId)) models.remoteChanged(instanceId);
-    if (stateManager.supportsRevisionedWrites && record.history) {
-      record.stepHistory ??= async dir => models.get(instanceId) === record && applyHistoryStep(instanceId, dir);
+    if (stateManager.supportsRevisionedWrites) {
+      record.prepareImport ??= () => prepareInstanceImport(record);
+      if (record.history) record.stepHistory ??= async dir => models.get(instanceId) === record && applyHistoryStep(instanceId, dir);
     }
     return record;
+  }
+
+  /**
+   * Read the Store's revision before file preparation begins. Stage the model
+   * command privately and use the normal History publication on a receipt.
+   * @param {InstanceModel} record
+   * @returns {Promise<PreparedInstanceImport>}
+   */
+  async function prepareInstanceImport(record) {
+    const { projectId, incarnation, epoch, instanceId } = record;
+    const capture = record.captureHistoryInput;
+    const inScope = () => models.get(instanceId) === record && record.captureHistoryInput === capture;
+    if (!inScope() || !incarnation) throw new ImportError('projectChanged');
+    if (stateManager.isCompleted()) throw new ImportError('projectCompleted');
+    if (capture) stateManager.captureAgentDraft(capture);
+    if (await stateManager.flushHistoryInputs()) throw new ImportError('notStored');
+    if (!inScope()) throw new ImportError('projectChanged');
+
+    const viewKeys = Object.keys(schemaOf(record.model)?.view ?? {});
+    const content = value => stripPaths(value, viewKeys);
+    const hasContentDraft = () => {
+      const draft = stateManager.getAgentDraft(instanceId);
+      return Boolean(draft && !sameState(content(draft.local), content(draft.base.value)));
+    };
+    const before = record.model.toJSON();
+    const writes = record.model.$contentWrites;
+    const startingRevision = stateManager.getConfirmedInstance(instanceId)?.revision;
+    let snapshot;
+    try { snapshot = await stateManager.readRevisionedProject(projectId, { instanceIds: [instanceId] }); }
+    catch (cause) { throw new ImportError('notStored', { cause }); }
+    if (!inScope()) throw new ImportError('projectChanged');
+    if (snapshot.status === 'missing') throw new ImportError('projectDeleted');
+    if (!snapshot.writable) throw new ImportError('projectCompleted');
+    const base = snapshot.instances.get(instanceId);
+    if (!base || snapshot.incarnation !== incarnation || base.revision !== startingRevision
+        || base.revision !== stateManager.getConfirmedInstance(instanceId)?.revision
+        || writes !== record.model.$contentWrites || hasContentDraft()) throw new ImportError('otherTab');
+
+    const current = () => inScope() && record.model.$contentWrites === writes && !hasContentDraft()
+      && stateManager.getConfirmedInstance(instanceId)?.revision === base.revision
+      && !stateManager.hasProjectConflict?.();
+    const mod = moduleRegistry.getLoaded(record.moduleId);
+    const assertCurrent = () => {
+      if (!inScope()) throw new ImportError('projectChanged');
+      if (stateManager.isCompleted()) throw new ImportError('projectCompleted');
+      if (!current()) throw new ImportError('otherTab');
+    };
+    return {
+      value: before,
+      async commit(run, { sourceBytes, signal, estimate, onCommitting } = {}) {
+        if (signal?.aborted) throw new ImportError('cancelled');
+        assertCurrent();
+        const events = [];
+        const deferred = [];
+        const stagedBus = { emit: (...args) => events.push(args), defer: (_id, fn) => deferred.push(fn) };
+        const model = mod.loadDetached(before, { instanceId, eventBus: stagedBus, stateManager });
+        if (record.mode === 'inverse') setHistoryMode(model, 'inverse');
+        const startedAt = model.$contentWrites;
+        let result;
+        const inverses = collectInverses(model, () => { result = run(model); });
+        if (model.$contentWrites === startedAt) return result;
+        const preparedState = model.toJSON();
+        const requiredBytes = importStorageBytes(measureImportData(preparedState), { sourceBytes });
+        const quotaEstimate = estimate ?? globalThis.navigator?.storage?.estimate?.bind(globalThis.navigator.storage);
+        await assertImportQuota(requiredBytes, quotaEstimate);
+        if (signal?.aborted) throw new ImportError('cancelled');
+        assertCurrent();
+        onCommitting?.();
+        const outcome = await stateManager.commitProject({
+          projectId, incarnation, operationId: uid(), abortOnTimeout: true,
+          instances: [{ instanceId, expectedRevision: base.revision, value: preparedState,
+            view: { keys: viewKeys, changed: {}, removed: [] } }],
+        }, () => current() ? null : 'conflict');
+        if (outcome.status !== 'committed') throw importCommitError(outcome);
+
+        if (inScope() && capture) stateManager.captureAgentDraft(capture);
+        const revision = outcome.instanceRevisions.get(instanceId);
+        const after = committedInstanceValue(preparedState, viewKeys, outcome, instanceId);
+        const history = record.mode === 'inverse'
+          ? /** @type {const} */ ({ kind: 'inverse', commands: inverses }) : /** @type {const} */ ({ kind: 'snapshot' });
+        if (models.publishCommitted({ record, projectId, incarnation, epoch, instanceId, before, after,
+          beforeRevision: base.revision, revision, history })) {
+          if (!record.refresh) for (const fn of deferred) fn(eventBus);
+          for (const args of events) eventBus?.emit?.(...args);
+          eventBus?.emit?.('data:changed', `module:${instanceId}`);
+        }
+        return result;
+      },
+    };
   }
 
   const historyInFlight = new Set();

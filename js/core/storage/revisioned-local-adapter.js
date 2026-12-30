@@ -15,6 +15,7 @@ import { StorageAdapter, committedInstanceValue, projectStructure } from './stor
 /** @typedef {import('./storage-adapter.js').CommitOutcome} CommitOutcome */
 /** @typedef {import('./storage-adapter.js').CommittedProject} CommittedProject */
 /** @typedef {import('./storage-adapter.js').ExpectedProjects} ExpectedProjects */
+/** @typedef {import('./storage-adapter.js').ReplaceOptions} ReplaceOptions */
 /** @typedef {import('./storage-adapter.js').StoreNotice} StoreNotice */
 /** @typedef {Extract<import('./storage-adapter.js').RevisionedProject, {status: 'current'}>} CurrentProject */
 /** @typedef {{ structure?: ProjectStructure, values: Map<string, object|null>, base?: CurrentProject, projection?: ProjectStructure, request?: CommitRequest, next?: Pending }} Pending */
@@ -85,8 +86,6 @@ export class RevisionedLocalAdapter extends StorageAdapter {
     this._unreadable = new Set();
     /** @type {Set<() => void>} */
     this._statusListeners = new Set();
-    /** @type {Array<[string, string]>} */
-    this._browserWrites = [];
     this._lifecycle = Promise.resolve();
     this._flushing = Promise.resolve();
     void this.ready();
@@ -536,25 +535,26 @@ export class RevisionedLocalAdapter extends StorageAdapter {
   }
 
   /** @override */
-  async retry() { await this.flush(); this._writeBrowserMetadata(); }
+  async retry() { await this.flush(); }
 
-  /** @private */
-  _writeBrowserMetadata() {
-    try { writeAll(this._browserWrites); this._browserWrites = []; } catch { /* keep metadata for retry */ }
-    this._fail('metadata', this._browserWrites.length > 0);
-  }
-
-  /** @override @param {ProjectReplacement[]} items @param {Array<[string, string]>} [extra] @param {{ expectedProjects?: ExpectedProjects }} [options] */
-  async replaceProjects(items, extra = [], { expectedProjects } = {}) {
+  /** @override @param {ProjectReplacement[]} items @param {Array<[string, string]>} [extra] @param {ReplaceOptions} [options] */
+  async replaceProjects(items, extra = [], { expectedProjects, beforeReplace } = {}) {
     // Freeze the set of old drafts now. A generation entered during the
     // replacement must keep its old base and encounter the incarnation check.
     const pendingBefore = new Map(items.map(item => [item.id, this._pending.get(item.id)]));
     for (const { id } of items) this._replacing.set(id, (this._replacing.get(id) ?? 0) + 1);
     try {
       await this._changeLifecycle(async () => {
-        await this._store.replace(items, expectedProjects);
-        this._browserWrites.push(...extra);
-        this._writeBrowserMetadata();
+        let undo = () => {};
+        try {
+          await this._store.replace(items, expectedProjects, () => {
+            beforeReplace?.();
+            undo = writeAll(extra);
+          });
+        } catch (error) {
+          undo();
+          throw error;
+        }
         for (const { id } of items) {
           const previous = pendingBefore.get(id);
           const pending = this._pending.get(id);

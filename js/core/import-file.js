@@ -9,6 +9,13 @@ import { VERSION } from './version.js';
 import { parseVersion } from './version-utils.js';
 import { migrateToLatest } from './migrations.js';
 import { ImportError } from './import-errors.js';
+import { createImportBudget, importStorageBytes, measureImportData } from './import-limits.js';
+import { createImportWorker, runImportWorker } from './parser/import-worker-client.js';
+
+/** @typedef {import('./import-limits.js').ImportBudget} ImportBudget */
+/** @typedef {import('./parser/import-worker-client.js').ImportProgress} ImportProgress */
+/** @typedef {{ data: any, multi: boolean, fileVersion: string, requiredBytes: number }} PreparedProjectImport */
+/** @typedef {{ size: number, text: () => Promise<string> }} ProjectImportFile */
 
 export { ImportError };
 
@@ -50,12 +57,17 @@ function isProject(project) {
 /**
  * Parse, check and migrate an export file.
  * @param {string} json
- * @returns {{ data: any, multi: boolean, fileVersion: string }}
+ * @param {{budget?: ImportBudget, migrate?: typeof migrateToLatest, sourceBytes?: number}} [options]
+ * @returns {PreparedProjectImport}
  * @throws {ImportError}
  */
-export function readImportFile(json) {
+export function readImportFile(json, { budget, migrate = migrateToLatest, sourceBytes = 0 } = {}) {
   let data;
   try { data = JSON.parse(json); } catch (cause) { throw new ImportError('notJson', { cause }); }
+  if (budget) {
+    measureImportData(data, budget);
+    projectRecordCount(data, budget);
+  }
   const multi = Array.isArray(data?.projects);
   // Without phases a single file is no project: it would empty the open one.
   const valid = isObject(data)
@@ -68,6 +80,74 @@ export function readImportFile(json) {
   if (parseVersion(fileVersion).major > parseVersion(VERSION).major) {
     throw new ImportError('newerVersion', { params: { file: fileVersion, app: VERSION } });
   }
-  try { data = migrateToLatest(data, VERSION); } catch (cause) { throw new ImportError('notExport', { cause }); }
-  return { data, multi, fileVersion };
+  try { data = migrate(data, VERSION); } catch (cause) { throw new ImportError('notExport', { cause }); }
+  const bytes = measureImportData(data, budget);
+  const records = projectRecordCount(data, budget);
+  return { data, multi, fileVersion, requiredBytes: importStorageBytes(bytes, { records, sourceBytes }) };
+}
+
+/** @param {any} data @param {ImportBudget} [budget] */
+function projectRecordCount(data, budget) {
+  const projects = Array.isArray(data?.projects) ? data.projects : [data];
+  budget?.check('projects', projects.length);
+  let total = 0;
+  for (const project of projects) {
+    const moduleStates = isObject(project?.moduleStates) ? Object.keys(project.moduleStates).length : 0;
+    const instances = isObject(project?.phases) ? Object.values(project.phases)
+      .reduce((n, list) => n + (Array.isArray(list) ? list.length : 0), 0) : 0;
+    total += Math.max(moduleStates, instances);
+    budget?.check('moduleStates', total);
+  }
+  return 1 + projects.length + total;
+}
+
+/**
+ * Read a bounded project in the import worker, with the same validation used by
+ * callers that already have project text.
+ * @param {ProjectImportFile} file
+ * @param {{ budget: ImportBudget, signal?: AbortSignal, onProgress?: (p: ImportProgress) => void,
+ *   dependencies?: { migrate: typeof migrateToLatest } }} options
+ * @returns {Promise<PreparedProjectImport>}
+ */
+export async function prepareProjectImport(file, { budget, signal, onProgress, dependencies }) {
+  if (signal?.aborted) throw new ImportError('cancelled');
+  budget.check('fileBytes', file.size);
+  if (dependencies) {
+    return readProjectImport(file, createImportBudget(budget.profile, { signal }), onProgress, dependencies.migrate);
+  }
+  return runImportWorker(createImportWorker(), { file, format: 'project', profile: budget.profile }, { signal, onProgress });
+}
+
+/**
+ * Worker entry for project files. Both the text and the full JSON tree stay
+ * off the UI thread until the validated, migrated result is ready.
+ * @param {ProjectImportFile} file
+ * @param {ImportBudget} budget
+ * @param {(p: ImportProgress) => void} [onProgress]
+ * @param {typeof migrateToLatest} [migrate]
+ * @returns {Promise<PreparedProjectImport>}
+ */
+export async function readProjectImport(file, budget, onProgress, migrate) {
+  budget.check('fileBytes', file.size);
+  onProgress?.({ readBytes: 0, totalBytes: file.size });
+  const json = await file.text();
+  budget.check('fileBytes', file.size);
+  const result = readImportFile(json, { budget, migrate, sourceBytes: file.size });
+  onProgress?.({ readBytes: file.size, totalBytes: file.size });
+  return result;
+}
+
+/**
+ * Turn an uncommitted worksheet receipt into the same reason as a project import.
+ * @param {Exclude<import('./storage/storage-adapter.js').CommitOutcome, { status: 'committed' }>} result
+ * @returns {ImportError}
+ */
+export function importCommitError(result) {
+  switch (result.status) {
+    case 'conflict': return new ImportError('otherTab');
+    case 'missing': return new ImportError('projectDeleted');
+    case 'read_only': return new ImportError('projectCompleted');
+    case 'cancelled': return new ImportError('cancelled');
+    default: return new ImportError('notStored');
+  }
 }

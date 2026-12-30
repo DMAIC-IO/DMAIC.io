@@ -11,7 +11,8 @@ import { stripPatch }      from '../../core/version-utils.js';
 import { VERSION }         from '../../core/version.js';
 import { shortcutRegistry } from '../../core/shortcut-registry.js';
 import { buildExportScopeDialog } from '../../dialogs/export-scope/export-scope.js';
-import { readImportFile, importErrorText } from '../../core/import-file.js';
+import { prepareProjectImport, importErrorText } from '../../core/import-file.js';
+import { createImportBudget } from '../../core/import-limits.js';
 import { downloadJSON, exportAllProjects, exportStamp, notifyExported, notifyExportFailed } from '../../core/export-all.js';
 
 export { exportStamp };
@@ -48,7 +49,7 @@ function initFullscreen() {
 function initExportImport({ stateManager, eventBus, i18n }, { dialog, notify }) {
   const exportBtn = document.getElementById('export-btn');
   const importBtn = document.getElementById('import-btn');
-  const importInput = document.getElementById('import-file-input');
+  const importInput = /** @type {HTMLInputElement|null} */ (document.getElementById('import-file-input'));
 
   const exportScopeDialog = buildExportScopeDialog({ i18n, eventBus });
 
@@ -97,18 +98,16 @@ function initExportImport({ stateManager, eventBus, i18n }, { dialog, notify }) 
     const file = importInput.files[0];
     if (!file) return;
     try {
-      const text = await file.text();
-      const { data, multi, fileVersion } = readImportFile(text);
+      const expectedProject = stateManager.captureProjectImport();
+      const prepared = await prepareProjectImport(file, { budget: createImportBudget({}) });
+      const { data, multi, fileVersion } = prepared;
       const sourceMM = stripPatch(fileVersion);
       const targetMM = stripPatch(VERSION);
       const migrated = sourceMM !== targetMM;
+      await stateManager.importPrepared(prepared, { expectedProject });
       if (multi) {
-        // Multi-project import
-        await stateManager.importAllJSON(text);
         notify(i18n.t('app.importAllSuccess', { count: data.projects.length }), 'success');
       } else {
-        // Single-project import
-        await stateManager.importJSON(text);
         notify(i18n.t('app.import'), 'success', 'status.ok');
       }
       if (migrated) {

@@ -592,11 +592,24 @@ export function planCsv(sheet, { csvText, textColumns = [] }) {
     if (e && /** @type {any} */ (e).code === 'errCsvEmpty') return { change: null, columns: 0, rows: 0, losses: [] };
     throw e;
   }
-  requireTextColumns(textColumns, parsed.columns.length);
-  const rows = parsed.columns.reduce((n, c) => Math.max(n, c.values.length), 0);
+  return planCsvSheet(sheet, { parsedSheet: parsed, textColumns });
+}
+
+/**
+ * What a prepared, untyped CSV sheet would write, without changing the model.
+ * @param {any} sheet
+ * @param {{ parsedSheet: import('../../../core/parser/index.js').ParseResult['sheets'][number]|null,
+ *   textColumns?: number[] }} args
+ * @returns {Plan}
+ */
+export function planCsvSheet(sheet, { parsedSheet, textColumns = [] }) {
+  requireFreeRows(sheet);
+  if (!parsedSheet) return { change: null, columns: 0, rows: 0, losses: [] };
+  requireTextColumns(textColumns, parsedSheet.columns.length);
+  const rows = parsedSheet.columns.reduce((n, c) => Math.max(n, c.values.length), 0);
   const oldCols = sheet.columns.length;
   /** @type {ColumnLoss[]} */ const losses = [];
-  const cols = parsed.columns.map((c, i) => {
+  const cols = parsedSheet.columns.map((c, i) => {
     const asText = textColumns.includes(i);
     const typed = detectColumnType(c.values, { asText });
     const values = padded((typed?.values ?? c.values).map((v) => (isCell(v) ? v : null)), rows);
@@ -613,7 +626,15 @@ export function planCsv(sheet, { csvText, textColumns = [] }) {
     }
     return e;
   });
-  return { change: { rowCount: rows, columnCount: cols.length, cols }, columns: cols.length, rows: parsed.rowCount, losses };
+  return { change: { rowCount: rows, columnCount: cols.length, cols }, columns: cols.length, rows: parsedSheet.rowCount, losses };
+}
+
+/** @param {any} model @param {any} sheet @param {Plan} plan */
+function commitCsv(model, sheet, { change, columns, rows, losses }) {
+  if (!change) return { columns: 0, rows: 0 };
+  for (const e of change.cols) checkValue(HEAD_SPEC, `columns[${e.index}]`, e.head);
+  commit(model, sheet, change, undefined, { rowWrite: true });
+  return { columns, rows, ...(losses.length > 0 ? { losses } : {}) };
 }
 
 /**
@@ -861,11 +882,18 @@ export const cellCommands = {
     returns: object({ columns: number(), rows: number(), losses: list(object(LOSS_SHAPE), { optional: true }) }),
     run({ sheetId, csvText, textColumns }) {
       const sheet = sheetOf(this, sheetId);
-      const { change, columns, rows, losses } = planCsv(sheet, { csvText, textColumns });
-      if (!change) return { columns: 0, rows: 0 };
-      for (const e of change.cols) checkValue(HEAD_SPEC, `columns[${e.index}]`, e.head);
-      commit(this, sheet, change, undefined, { rowWrite: true });
-      return { columns, rows, ...(losses.length > 0 ? { losses } : {}) };
+      return commitCsv(this, sheet, planCsv(sheet, { csvText, textColumns }));
+    },
+  }),
+
+  /** Prepared-file import, used only inside the worksheet. */
+  importParsedCsv: command({
+    params: { sheetId: text(), parsedSheet: unchecked({ apiWrite: false }),
+      textColumns: list(number({ integer: true, min: 0 }), { optional: true }) },
+    returns: object({ columns: number(), rows: number(), losses: list(object(LOSS_SHAPE), { optional: true }) }),
+    run({ sheetId, parsedSheet, textColumns }) {
+      const sheet = sheetOf(this, sheetId);
+      return commitCsv(this, sheet, planCsvSheet(sheet, { parsedSheet, textColumns }));
     },
   }),
 

@@ -870,9 +870,9 @@ export class LocalAdapter extends StorageAdapter {
    * @override
    * @param {import('./storage-adapter.js').ProjectReplacement[]} items
    * @param {Array<[string, string]>} [extra]
-   * @param {{ expectedProjects?: import('./storage-adapter.js').ExpectedProjects }} [options]
+   * @param {import('./storage-adapter.js').ReplaceOptions} [options]
    */
-  async replaceProjects(items, extra = [], { expectedProjects } = {}) {
+  async replaceProjects(items, extra = [], { expectedProjects, beforeReplace } = {}) {
     if (expectedProjects) throw new Error('Conditional replacement requires the revisioned namespace');
     const ids = items.map((i) => i.id);
     const queues = new Map(ids.map((id) => [id, this._takeQueue(id)]));
@@ -883,6 +883,7 @@ export class LocalAdapter extends StorageAdapter {
     let added = [];
     try {
       await this._idb.idbReplaceProjects(new Map(items.map(({ id, doc }) => [id, doc.moduleStates || {}])), () => {
+        beforeReplace?.();
         const entries = [...extra];
         const listed = items.filter((i) => i.entry).map((i) => i.entry);
         if (listed.length) {

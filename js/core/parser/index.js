@@ -6,13 +6,12 @@
  */
 import { object, oneOf, boolean } from '../model.js';
 import { ImportError } from '../import-errors.js';
-import { IMPORT_WORKER_URL, scriptUrl } from '../service-worker.js';
 import { parseCsv, parseCsvFile, CSV_OPTIONS } from './csv.js';
 import { parseMpx } from './mpx.js';
 import { parseXlsx } from './xlsx.js';
 import { parseJson } from './json.js';
 import { parseAqdef } from './aqdef.js';
-import { runImportWorker } from './import-worker-client.js';
+import { createImportWorker, runImportWorker } from './import-worker-client.js';
 
 /**
  * Ergebnis eines Parsers.
@@ -96,8 +95,6 @@ export async function parseImportFile(file, format, opts = {}, { budget, signal,
   if (entry.parseFile) return entry.parseFile(file, options, { budget, signal, onProgress });
   const { filename, hasHeader, encoding, detectTypes } = options;
   const textColumns = options.textColumns?.map(({ sheet, column, name }) => ({ sheet, column, name }));
-  if (!IMPORT_WORKER_URL || typeof Worker !== 'function') throw new Error('The import worker is unavailable');
-  const worker = new Worker(scriptUrl(IMPORT_WORKER_URL, globalThis.trustedTypes));
-  return runImportWorker(worker, { file, format: id, opts: { filename, hasHeader, encoding, detectTypes, textColumns },
+  return runImportWorker(createImportWorker(), { file, format: id, opts: { filename, hasHeader, encoding, detectTypes, textColumns },
     profile: budget.profile }, { signal, onProgress });
 }

@@ -18,7 +18,7 @@ import { writeAll } from './local-store.js';
  * @typedef {{ revision: string, value: object|null }} RevisionedInstance
  * @typedef {{ status: 'missing' } | { status: 'current', projectId: string, incarnation: string, writable: boolean, structure: { revision: string, value: ProjectStructure }, instances: Map<string, RevisionedInstance>, unassignedStates?: Record<string, object> }} RevisionedProject
  * @typedef {{ instanceId: string, expectedRevision: string|null, value: object|null, view?: { keys: string[], changed: Record<string, unknown>, removed: string[] } }} InstanceChange
- * @typedef {{ projectId: string, incarnation: string, operationId: string, structure?: { expectedRevision: string, value: ProjectStructure }, expectedInstances?: ReadonlyMap<string, string>, instances: InstanceChange[] }} CommitRequest
+ * @typedef {{ projectId: string, incarnation: string, operationId: string, abortOnTimeout?: boolean, structure?: { expectedRevision: string, value: ProjectStructure }, expectedInstances?: ReadonlyMap<string, string>, instances: InstanceChange[] }} CommitRequest
  * @typedef {{ status: 'committed', operationId: string, structureRevision: string, instanceRevisions: Map<string, string>, instanceViews: Map<string, Record<string, unknown>> }} CommittedProject
  * @typedef {{ incarnation: string, structureRevision: string, instanceRevisions: Map<string, string>, requireWritable?: boolean }} ExpectedProject
  * @typedef {Map<string, ExpectedProject>} ExpectedProjects
@@ -63,9 +63,11 @@ export function committedInstanceValue(value, viewKeys, outcome, instanceId) {
 
 const NI = (name) => { throw new Error(`StorageAdapter.${name}() not implemented`); };
 
+/** @typedef {{ expectedProjects?: ExpectedProjects, beforeReplace?: () => void }} ReplaceOptions */
+
 /**
  * Abstract persistence + project-registry seam. Exactly one concrete adapter
- * is wired per build (LocalAdapter on web; Excel/Graph adapters downstream).
+ * is wired per build.
  */
 export class StorageAdapter {
   /** @type {boolean} True only for adapters that manage a project registry. */
@@ -259,16 +261,17 @@ export class StorageAdapter {
   async retry() { await this.flush(); }
 
   /**
-   * Replace projects completely. LocalAdapter changes all or nothing.
+   * Replace projects and the associated browser settings in one operation.
    * @param {ProjectReplacement[]} items
    *   entry: added to the registry or merged into the existing entry.
    *   renewLocalBinding: replace the browser identity together with the project.
    * @param {Array<[string, string]>} [extra] localStorage keys written along
-   * @param {{ expectedProjects?: ExpectedProjects }} [options] compare every expected revision and required writability atomically
+   * @param {ReplaceOptions} [options]
    * @returns {Promise<void>} rejects when nothing was changed
    */
-  async replaceProjects(items, extra = [], { expectedProjects } = {}) {
+  async replaceProjects(items, extra = [], { expectedProjects, beforeReplace } = {}) {
     if (expectedProjects) return NI('conditional replaceProjects');
+    beforeReplace?.();
     for (const { id, doc, entry } of items) {
       await this.importProjectDoc(id, { ...projectStructure(doc), moduleStates: doc.moduleStates ?? {} });
       if (!entry) continue;

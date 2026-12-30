@@ -404,10 +404,17 @@ suite('Storage full or unavailable', () => {
 
   test('a failed import keeps a project another tab created meanwhile', async () => {
     tab.sm.save();
+    let started;
+    const transactionStarted = new Promise(resolve => { started = resolve; });
     let fail;
-    tab.adapter._idb.idbReplaceProjects = (_projects, beforeCommit) => new Promise((_, reject) => { beforeCommit(); fail = reject; });
+    tab.adapter._idb.idbReplaceProjects = (_projects, beforeCommit) => new Promise((_, reject) => {
+      beforeCommit();
+      fail = reject;
+      started();
+    });
     const file = JSON.stringify({ appVersion: VERSION, projects: [{ projectMeta: { name: 'Imported' }, phases: {} }] });
     const result = rejection(tab.sm.importAllJSON(file));
+    await Promise.race([transactionStarted, result.then(error => { throw error ?? new Error('Expected a pending import'); })]);
     const other = await openTab(db);
     other.sm.createProject('From the other tab');
     fail(new Error('commit'));

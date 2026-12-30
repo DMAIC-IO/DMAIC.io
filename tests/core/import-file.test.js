@@ -1,6 +1,8 @@
 /** Tests for js/core/import-file.js. DOM-free. */
-import { suite, test, assertEqual, assertTrue } from '../test-utils.js';
-import { readImportFile, importErrorText, ImportError } from '../../js/core/import-file.js';
+import { suite, test, assertEqual, assertRejects, assertTrue } from '../test-utils.js';
+import { prepareProjectImport, readImportFile, importErrorText, ImportError } from '../../js/core/import-file.js';
+import { createImportBudget } from '../../js/core/import-limits.js';
+import { migrateToLatest } from '../../js/core/migrations.js';
 import { VERSION } from '../../js/core/version.js';
 
 /** Code of the rejection, or 'accepted'. */
@@ -63,6 +65,37 @@ suite('readImportFile', () => {
       const projects = data.projects ?? [data];
       assertTrue(projects.every((p) => p.projectMeta.cycle), `${file} went through the migration chain`);
     }
+  });
+});
+
+suite('prepareProjectImport', () => {
+  test('reads and migrates a project file exactly once', async () => {
+    const json = JSON.stringify(project());
+    let reads = 0;
+    let migrations = 0;
+    const file = { size: json.length, text: async () => { reads++; return json; } };
+    const prepared = await prepareProjectImport(file, { budget: createImportBudget({ fileBytes: json.length }),
+      dependencies: { migrate(raw, target) { migrations++; return migrateToLatest(raw, target); } } });
+    assertEqual(prepared.data.projectMeta.name, 'P');
+    assertEqual(reads, 1);
+    assertEqual(migrations, 1);
+    assertTrue(prepared.requiredBytes >= json.length);
+  });
+
+  test('checks the file size before reading and the project shape before migrating', async () => {
+    const json = JSON.stringify({ projects: [project(), project()] });
+    let reads = 0;
+    let migrations = 0;
+    const file = { size: json.length, text: async () => { reads++; return json; } };
+    const prepare = (limits) => prepareProjectImport(file, { budget: createImportBudget(limits),
+      dependencies: { migrate(raw, target) { migrations++; return migrateToLatest(raw, target); } } });
+    await assertRejects(() => prepare({ fileBytes: json.length - 1 }), /limitExceeded/);
+    assertEqual(reads, 0);
+    for (const limits of [{ projects: 1 }, { moduleStates: 1 }, { fieldChars: 4 }, { depth: 3 }]) {
+      await assertRejects(() => prepare(limits), /limitExceeded/);
+    }
+    assertEqual(reads, 4);
+    assertEqual(migrations, 0);
   });
 });
 

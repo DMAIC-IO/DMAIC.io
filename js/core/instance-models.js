@@ -12,6 +12,7 @@ import { stripPaths } from './view-fields.js';
  *   identity: symbol, model: any, history: ModuleHistory|null, mode: 'snapshot'|'inverse'|null, saved: object|null,
  *   revision: string|null, observedRevision: string|null, released: boolean, joinDetached: boolean,
  *   draftHistory?: ModuleHistory, captureHistoryInput?: () => void,
+ *   prepareImport?: () => Promise<import('./instances.js').PreparedInstanceImport>,
  *   stepHistory?: (direction: 'undo'|'redo') => Promise<boolean>,
  *   refresh?: (value: object|null) => void, syncHistory?: () => void,
  *   restore: (model: object, value: object|null) => void,

@@ -24,6 +24,7 @@ import { stripPaths } from './view-fields.js';
 import { VERSION } from './version.js';
 import { stripPatch } from './version-utils.js';
 import { ImportError, readImportFile } from './import-file.js';
+import { assertImportQuota, importStorageBytes, measureImportData } from './import-limits.js';
 import { instanceModuleIds, redactImportedModuleStates, redactModuleStates } from './redact.js';
 import { adoptProjectModels, hasLegacyProjectModels } from './project-models.js';
 import { idbDeleteAllForProject } from './idb-store.js';
@@ -39,6 +40,13 @@ import {
   getAllPhaseIds,
 } from './cycles/cycles.js';
 
+/**
+ * @typedef {{id: string, epoch: number, revisions?: import('./storage/storage-adapter.js').ExpectedProjects,
+ *   structureDraft?: RevisionedSession['structureDraft'], drafts?: RevisionedSession['drafts']}} ProjectImportTarget
+ * @typedef {import('./import-file.js').PreparedProjectImport} PreparedProjectImport
+ * @typedef {{ expectedProject?: ProjectImportTarget, signal?: AbortSignal, estimate?: () => Promise<StorageEstimate>,
+ *   onCommitting?: () => void }} ProjectImportOptions
+ */
 /** @typedef {import('./storage/revisioned-session.js').CurrentProject} CurrentProject */
 /** @typedef {import('./storage/revisioned-session.js').ProjectMerge & {
  *   getConflict?: ReturnType<typeof import('./project-merge/coordinator.js').createProjectMerge>['getConflict']
@@ -1794,11 +1802,9 @@ export class StateManager {
    * @throws {ImportError}
    */
   async importAllJSON(jsonString) {
-    const { items, settings } = this._readAllJSON(jsonString);
-    await this._enqueue(async () => {
-      for (const item of items) item.doc = await this._redactImport(item.doc);
-      await this._storeImport(items, settings);
-    });
+    const prepared = readImportFile(jsonString);
+    if (!prepared.multi) throw new ImportError('notExport');
+    await this.importPrepared(prepared);
   }
 
   /**
@@ -1806,13 +1812,14 @@ export class StateManager {
    * @param {string} jsonString
    * @throws {ImportError}
    */
-  checkAllJSON(jsonString) { this._readAllJSON(jsonString); }
-
-  /** @private */
-  _readAllJSON(jsonString) {
+  checkAllJSON(jsonString) {
     const { data, multi } = readImportFile(jsonString);
     if (!multi) throw new ImportError('notExport');
+    this._allImportItems(data);
+  }
 
+  /** @private @param {any} data */
+  _allImportItems(data) {
     const items = data.projects.map((raw) => {
       const id = genId();
       const proj = this._adoptImport(raw);
@@ -1840,7 +1847,7 @@ export class StateManager {
         },
       };
     });
-    return { items, settings: data.settings };
+    return items;
   }
 
   /**
@@ -1870,13 +1877,32 @@ export class StateManager {
     }
   }
 
-  /** @private */
-  async _storeImport(items, settings, expectedProjects = undefined) {
+  /**
+   * @private
+   * @param {import('./storage/storage-adapter.js').ProjectReplacement[]} items
+   * @param {any} settings
+   * @param {number} requiredBytes
+   * @param {ProjectImportOptions} options
+   */
+  async _storeImport(items, settings, requiredBytes, { expectedProject, signal, estimate, onCommitting }) {
+    const expectedProjects = expectedProject?.revisions ?? (this.supportsRevisionedWrites ? new Map() : undefined);
+    const extra = /** @type {Array<[string, string]>} */ (settings
+      ? [[`${this._browserPrefix}settings`, JSON.stringify(settings)]] : []);
+    const records = items.reduce((total, { doc }) => total + 1 + Object.keys(doc.moduleStates ?? {}).length
+      + instanceModuleIds(doc.phases).size, extra.length);
+    const storeBytes = importStorageBytes(measureImportData({ items, extra }), { records });
+    const quotaEstimate = estimate ?? globalThis.navigator?.storage?.estimate?.bind(globalThis.navigator.storage);
+    await assertImportQuota(Math.max(requiredBytes, storeBytes), quotaEstimate);
+    if (signal?.aborted) throw new ImportError('cancelled');
+    const beforeReplace = expectedProject && (() => this._assertProjectImportTarget(expectedProject));
+    beforeReplace?.();
+    onCommitting?.();
     try {
       await this._adapter.replaceProjects(items.map((item) => ({ ...item, renewLocalBinding: true })),
-        settings ? [[`${this._browserPrefix}settings`, JSON.stringify(settings)]] : [], { expectedProjects });
+        extra, { expectedProjects, beforeReplace });
     } catch (cause) {
-      if (cause?.code === 'projectCompleted') throw new ImportError('projectCompleted', { cause });
+      if (cause instanceof ImportError) throw cause;
+      if (cause?.code === 'projectCompleted' || cause?.code === 'otherTab') throw new ImportError(cause.code, { cause });
       console.error('[StateManager] Import not stored:', cause);
       throw new ImportError('notStored', { cause });
     }
@@ -2000,24 +2026,77 @@ export class StateManager {
    * @throws {ImportError}
    */
   async importJSON(jsonString) {
-    const { data: file, multi } = readImportFile(jsonString);
-    if (multi) throw new ImportError('notExport');
-    // Ohne die Übernahme gingen die Modelle eines Einzelexports verloren (Altfehler K3).
-    const data = this._adoptImport(file);
-    const id = this._projectId;
+    const expectedProject = this.captureProjectImport();
+    const prepared = readImportFile(jsonString);
+    if (prepared.multi) throw new ImportError('notExport');
+    await this.importPrepared(prepared, { expectedProject });
+  }
+
+  /**
+   * Bind a single-project import to the active project and its revisions
+   * before opening a file or waiting for the user.
+   * @returns {ProjectImportTarget}
+   */
+  captureProjectImport() {
+    this.flushPendingWork();
+    const session = this._revisioned;
+    return {
+      id: this._projectId,
+      epoch: this._projectEpoch,
+      ...(session && {
+        revisions: this._replacementExpectation(session, { requireWritable: true }),
+        structureDraft: session.structureDraft,
+        drafts: new Map(session.drafts),
+      }),
+    };
+  }
+
+  /** @private @param {ProjectImportTarget} expected */
+  _assertProjectImportTarget({ id, epoch, structureDraft, drafts }) {
+    if (this._projectId !== id) throw new ImportError('projectChanged');
+    if (!this.getProjects().some((p) => p.id === id)) throw new ImportError('projectDeleted');
+    if (this.isCompleted()) throw new ImportError('projectCompleted');
+    if (this.getStorageStatus().conflict || this._projectEpoch !== epoch) throw new ImportError('otherTab');
+    this.flushPendingWork();
+    const session = this._revisioned;
+    if (session?.structureDraft !== structureDraft || session && (session.drafts.size !== drafts?.size
+        || [...session.drafts].some(([key, draft]) => drafts?.get(key) !== draft))) throw new ImportError('otherTab');
+  }
+
+  /**
+   * Store a previously validated and migrated import. Cancellation is only
+   * observed before the store operation begins.
+   * @param {PreparedProjectImport} prepared
+   * @param {ProjectImportOptions} [options]
+   * @returns {Promise<void>}
+   */
+  async importPrepared({ data, multi, requiredBytes }, { expectedProject, signal, estimate, onCommitting } = {}) {
+    const options = { signal, estimate, onCommitting };
+    if (signal?.aborted) throw new ImportError('cancelled');
+    if (multi) {
+      const items = this._allImportItems(data);
+      await this._enqueue(async () => {
+        for (const item of items) {
+          if (signal?.aborted) throw new ImportError('cancelled');
+          item.doc = await this._redactImport(item.doc);
+        }
+        await this._storeImport(items, data.settings, requiredBytes, options);
+        if (data.settings) this._loadBrowserSettings();
+      });
+      return;
+    }
+    if (!expectedProject) throw new ImportError('projectChanged');
+    const target = expectedProject;
     await this._enqueue(async () => {
-      if (this._projectId !== id) throw new ImportError('projectChanged');
-      await this._replaceOpenProject(await this._redactImport(data));
+      this._assertProjectImportTarget(target);
+      if (signal?.aborted) throw new ImportError('cancelled');
+      const doc = await this._redactImport(this._adoptImport(data));
+      await this._replaceOpenProject(doc, requiredBytes, { ...options, expectedProject: target });
     });
   }
 
-  /** @private */
-  async _replaceOpenProject(data) {
-    // Deleted by this tab, the next project is not open yet.
-    if (!this.getProjects().some((p) => p.id === this._projectId)) throw new ImportError('projectDeleted');
-    if (this.isCompleted()) throw new ImportError('projectCompleted');
-    if (this.getStorageStatus().conflict) throw new ImportError('otherTab');
-
+  /** @private @param {any} data @param {number} requiredBytes @param {ProjectImportOptions} options */
+  async _replaceOpenProject(data, requiredBytes, options) {
     const defaults = this._defaultState();
     const next = {
       ...this._state,
@@ -2031,9 +2110,9 @@ export class StateManager {
       version: VERSION,
     };
     const moduleStates = data.moduleStates ?? {};
-    const expected = this._revisioned ? this._replacementExpectation(this._revisioned, { requireWritable: true }) : undefined;
     try {
-      await this._storeImport([{ id: this._projectId, doc: { ...this._projectDoc(next), moduleStates } }], next.settings, expected);
+      await this._storeImport([{ id: this._projectId, doc: { ...this._projectDoc(next), moduleStates } }],
+        next.settings, requiredBytes, options);
     } catch (err) {
       // What was edited while writing.
       this._scheduleSave({ quiet: true });
@@ -2048,8 +2127,9 @@ export class StateManager {
     if (this._revisioned) {
       const id = this._projectId;
       await this._openRevisioned(id, () => this._eventBus.emit('project:before-import'));
-      if (this._revisionedReadFailed) throw new ImportError('notStored');
-      this._eventBus.emit('project:imported', { data });
+      // A refresh may fail after the replacement has been confirmed. The
+      // storage notice handles the refresh; a reload can read the stored import.
+      if (!this._revisionedReadFailed) this._eventBus.emit('project:imported', { data });
       return;
     }
     this._eventBus.emit('project:before-import');

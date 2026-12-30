@@ -48,7 +48,8 @@ async function transact(open, mode, work, limit, abortOnTimeout, beforeTransacti
   const deadline = new Promise((_, reject) => {
     timer = setTimeout(() => {
       if (abortOnTimeout && tx) {
-        try { tx.abort(); } catch { return; } // the terminal event will establish the result
+        try { tx.abort(); } catch { /* a finishing transaction can no longer abort */ }
+        return; // the terminal event establishes whether this rolled back
       }
       expired = true;
       reject(new DOMException('IndexedDB did not confirm the transaction', 'TimeoutError'));
@@ -179,13 +180,13 @@ export function createRevisionedStore(open, namespace, limit = () => ANSWER_LIMI
       let refused;
       try {
         return await transact(open, 'readwrite', tx => /** @type {Promise<CommitOutcome>} */ (
-          new Promise(resolve => commitInTransaction(tx, namespace, request, resolve, beforeCommit))), limit(), false, () => {
+          new Promise(resolve => commitInTransaction(tx, namespace, request, resolve, beforeCommit))), limit(), request.abortOnTimeout === true, () => {
           refused = beforeCommit?.();
           if (refused) throw new DOMException('Submission no longer authorized', 'AbortError');
         });
       } catch (error) {
         if (refused) return { status: refused };
-        return error?.name === 'AbortError' ? { status: 'conflict', aborted: true } : { status: 'unconfirmed' };
+        return error?.name === 'AbortError' && !request.abortOnTimeout ? { status: 'conflict', aborted: true } : { status: 'unconfirmed' };
       }
     },
 
@@ -270,13 +271,17 @@ export function createRevisionedStore(open, namespace, limit = () => ANSWER_LIMI
       return run('readonly', async tx => (await read(tx.objectStore(projects).get(namespaceKey)))?.migration ?? null);
     },
 
-    /** @param {ProjectReplacement[]} items @param {ExpectedProjects} [expected] */
-    replace(items, expected) {
+    /**
+     * @param {ProjectReplacement[]} items @param {ExpectedProjects} [expected]
+     * @param {() => void} [afterWrites] runs while the transaction can still roll back
+     */
+    replace(items, expected, afterWrites) {
       return run('readwrite', async tx => {
         const store = tx.objectStore(projects);
         const meta = await read(store.get(namespaceKey));
         const installed = await install(tx, namespace, items, expected, false);
         if (installed.length) store.put({ ...meta, order: [...meta?.order ?? [], ...installed] }, namespaceKey);
+        afterWrites?.();
       }, true);
     },
 

@@ -1,4 +1,5 @@
 import { DOMParser, onWarningStopParsing } from '@xmldom/xmldom';
+import { readProjectImport } from '../import-file.js';
 import { createImportBudget } from '../import-limits.js';
 import { parseAqdef } from './aqdef.js';
 import { parseJson } from './json.js';
@@ -41,11 +42,16 @@ async function readFile(file, budget, progress) {
 globalThis.addEventListener('message', async ({ data }) => {
   try {
     const { file, format, opts, profile } = data;
-    if (!Object.hasOwn(parsers, format)) throw new Error('Unknown import format');
     const budget = createImportBudget(profile);
-    const buffer = await readFile(file, budget, progress => globalThis.postMessage({ progress }));
-    const result = await parsers[format](buffer, opts, { budget, parseXml });
-    globalThis.postMessage({ result });
+    const progress = (value) => globalThis.postMessage({ progress: value });
+    if (format === 'project') {
+      const result = await readProjectImport(file, budget, progress);
+      globalThis.postMessage({ result });
+      return;
+    }
+    if (!Object.hasOwn(parsers, format)) throw new Error('Unknown import format');
+    const buffer = await readFile(file, budget, progress);
+    globalThis.postMessage({ result: await parsers[format](buffer, opts, { budget, parseXml }) });
   } catch (error) {
     const { code, params } = error ?? {};
     globalThis.postMessage({ error: { code, params } });

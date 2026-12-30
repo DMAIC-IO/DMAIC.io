@@ -6,6 +6,10 @@ import { suite, test, assertDeepEqual, assertEqual, assertRejects } from '../tes
 import { EventBus } from '../../js/core/event-bus.js';
 import { StateManager } from '../../js/core/state-manager.js';
 import { LocalAdapter, RevisionedLocalAdapter } from '../../js/core/storage/local-adapter.js';
+import { prepareProjectImport } from '../../js/core/import-file.js';
+import { migrateToLatest } from '../../js/core/migrations.js';
+import { parseCsvText } from '../../js/core/parser/csv.js';
+import { createImportBudget } from '../../js/core/import-limits.js';
 import { VERSION } from '../../js/core/version.js';
 import { stripPatch } from '../../js/core/version-utils.js';
 
@@ -333,6 +337,127 @@ suite('StateManager — revisioned persistence', () => {
     assertEqual(warned, true);
   });
 
+  test('a prepared import cannot overwrite a confirmed write from another DB connection', async () => {
+    const { sm, second, adapter, projectId, instanceId, closePeer } = await revisionedFixture({ independent: true });
+    try {
+      const expectedProject = sm.captureProjectImport();
+      const current = await readCurrent(second, projectId);
+      const incoming = JSON.stringify({ appVersion: VERSION, projectMeta: { name: 'Incoming project' },
+        phases: current.structure.value.phases, moduleStates: { [instanceId]: { n: 99 } } });
+      const prepared = await prepareProjectImport({ size: incoming.length, text: async () => incoming },
+        { budget: createImportBudget({ fileBytes: incoming.length }), dependencies: { migrate: migrateToLatest } });
+      const foreign = { n: 25, tab: 'foreign' };
+      const receipt = await commitRemote(second, projectId, instanceId, foreign);
+      assertEqual(receipt.status, 'committed');
+      await sm.load();
+      assertEqual(sm.getModuleState(instanceId).n, 25, 'this tab observed the foreign commit during preparation');
+
+      await assertRejects(() => sm.importPrepared(prepared, { expectedProject }), /otherTab/);
+      const reloaded = new StateManager(new EventBus(), new RevisionedLocalAdapter(adapter.getBrowserPrefix()));
+      await reloaded.load();
+      assertDeepEqual(reloaded.getModuleState(instanceId), foreign);
+      assertEqual(reloaded.get('projectMeta.name'), 'Revisioned fixture');
+    } finally {
+      closePeer();
+    }
+  });
+
+  test('a bulk settings write failure rolls back the project registry and settings after reopening', async () => {
+    const { sm, adapter, projectId } = await revisionedFixture();
+    const prefix = adapter.getBrowserPrefix();
+    const key = `${prefix}settings`;
+    const before = JSON.stringify({ language: 'en', theme: 'dark' });
+    localStorage.setItem(key, before);
+    const setItem = Storage.prototype.setItem;
+    const put = IDBObjectStore.prototype.put;
+    let projectWrite = false;
+    IDBObjectStore.prototype.put = function (value, key) {
+      if (value?.entry?.name === 'Incoming project') projectWrite = true;
+      return put.call(this, value, key);
+    };
+    Storage.prototype.setItem = function (key, value) {
+      if (key === `${prefix}settings`) throw new DOMException('Settings write failed', 'QuotaExceededError');
+      return setItem.call(this, key, value);
+    };
+    try {
+      const incoming = JSON.stringify({ appVersion: VERSION, settings: { language: 'de', theme: 'light' },
+        projects: [{ projectMeta: { name: 'Incoming project' }, phases: {} }] });
+      await assertRejects(() => sm.importAllJSON(incoming), /notStored/);
+      assertEqual(projectWrite, true, 'the project write started before settings failed');
+    } finally {
+      Storage.prototype.setItem = setItem;
+      IDBObjectStore.prototype.put = put;
+    }
+    const reloaded = new StateManager(new EventBus(), new RevisionedLocalAdapter(prefix));
+    await reloaded.load();
+    assertDeepEqual(reloaded.getProjects().map(({ id }) => id), [projectId]);
+    assertEqual(reloaded.get('settings.language'), 'en');
+    assertEqual(localStorage.getItem(key), before);
+  });
+
+  test('an IndexedDB rollback after writing settings restores both stores', async () => {
+    const { sm, adapter, projectId, instanceId } = await revisionedFixture();
+    const prefix = adapter.getBrowserPrefix();
+    const settingsKey = `${prefix}settings`;
+    const before = JSON.stringify({ language: 'en', theme: 'dark' });
+    localStorage.setItem(settingsKey, before);
+    const put = IDBObjectStore.prototype.put;
+    const setItem = Storage.prototype.setItem;
+    let tx;
+    let failed = false;
+    IDBObjectStore.prototype.put = function (value, key) {
+      if (value?.value?.n === 99) tx = this.transaction;
+      return put.call(this, value, key);
+    };
+    Storage.prototype.setItem = function (key, value) {
+      const result = setItem.call(this, key, value);
+      if (key === settingsKey && tx && !failed) {
+        failed = true;
+        tx.abort();
+      }
+      return result;
+    };
+    const incoming = JSON.stringify({ appVersion: VERSION, projectMeta: { name: 'Incoming project' },
+      phases: sm.get('phases'), moduleStates: { [instanceId]: { n: 99 } }, settings: { language: 'de' } });
+    try {
+      await assertRejects(() => sm.importJSON(incoming), /notStored/);
+      assertEqual(failed, true);
+    } finally {
+      Storage.prototype.setItem = setItem;
+      IDBObjectStore.prototype.put = put;
+    }
+    const reloaded = new StateManager(new EventBus(), new RevisionedLocalAdapter(prefix));
+    await reloaded.load();
+    assertEqual(reloaded.getActiveProjectId(), projectId);
+    assertEqual(reloaded.getModuleState(instanceId).n, 1);
+    assertEqual(reloaded.get('projectMeta.name'), 'Revisioned fixture');
+    assertEqual(localStorage.getItem(settingsKey), before);
+  });
+
+  test('accepts and stores one migrated file after the final quota check', async () => {
+    const { sm, adapter, instanceId } = await revisionedFixture();
+    const expectedProject = sm.captureProjectImport();
+    const incoming = JSON.stringify({ appVersion: VERSION, projectMeta: { name: 'Incoming project' },
+      phases: sm.get('phases'), moduleStates: { [instanceId]: { n: 99 } } });
+    let reads = 0;
+    let migrations = 0;
+    const prepared = await prepareProjectImport({ size: incoming.length, text: async () => { reads++; return incoming; } },
+      { budget: createImportBudget({ fileBytes: incoming.length }),
+        dependencies: { migrate(raw, target) { migrations++; return migrateToLatest(raw, target); } } });
+    await assertRejects(() => sm.importPrepared(prepared, { expectedProject, estimate: async () => ({ quota: 1, usage: 1 }) }),
+      /insufficientQuota/);
+    assertEqual(sm.getModuleState(instanceId).n, 1);
+    const controller = new AbortController();
+    await sm.importPrepared(prepared, { expectedProject, signal: controller.signal, onCommitting: () => controller.abort() });
+    assertEqual(reads, 1);
+    assertEqual(migrations, 1);
+
+    const reloaded = new StateManager(new EventBus(), new RevisionedLocalAdapter(adapter.getBrowserPrefix()));
+    await reloaded.load();
+    assertEqual(reloaded.get('projectMeta.name'), 'Incoming project');
+    assertEqual(reloaded.getModuleState(instanceId).n, 99);
+  });
+
   test('a single import cannot replace a project completed through another DB connection', async () => {
     const { sm, second, adapter, projectId, instanceId, closePeer } = await revisionedFixture({ independent: true });
     try {
@@ -480,6 +605,101 @@ suite('StateManager — conditional History', () => {
     assertEqual(fx.record.history.previewStep('redo').kind, 'inverse');
     assertEqual(await fx.step('redo'), true);
     assertEqual((await fx.stored()).value.sheets[0].data.columns[0][0], 'local');
+  });
+
+  test('publishes the worksheet import on its receipt, with one Undo and the confirmed foreign view', async () => {
+    const fx = await historyFixture({ worksheet: true });
+    const target = await fx.record.prepareImport();
+    const parsedSheet = parseCsvText('Price\n3\n5\n', { hasHeader: 'auto', detectTypes: false }).sheets[0];
+    const sheetId = target.value.sheets[0].id;
+    const before = await fx.stored();
+    const gridView = { [sheetId]: { colWidths: { [target.value.sheets[0].columns[0].id]: 177 }, selection: null } };
+    const commit = fx.adapter.commitProject.bind(fx.adapter);
+    fx.adapter.commitProject = async (request, guard) => {
+      fx.adapter.commitProject = commit;
+      const foreign = await fx.second.commitProject({ ...request, operationId: uid(), instances: [{
+        instanceId: fx.instanceId, expectedRevision: before.revision, value: { ...before.value, gridView },
+        view: { keys: ['activeSheetId', 'gridView'], changed: { gridView }, removed: [] },
+      }] });
+      assertEqual(foreign.instanceRevisions.get(fx.instanceId), before.revision);
+      assertEqual(fx.record.history.canUndo, false);
+      assertEqual(fx.record.model.sheets[0].data.columns[0][0], 'original');
+      return commit(request, guard);
+    };
+    await target.commit(model => model.importParsedCsv({ sheetId, parsedSheet }));
+    assertDeepEqual(fx.record.model.sheets[0].data.columns[0], [3, 5]);
+    assertDeepEqual(fx.sm.getModuleState(fx.instanceId).gridView, gridView);
+    assertDeepEqual((await fx.stored()).value.gridView, gridView);
+    assertEqual(await fx.step('undo'), true);
+    assertEqual(await fx.step('undo'), false);
+    assertEqual((await fx.stored()).value.sheets[0].data.columns[0][0], 'original');
+    assertEqual(await fx.step('redo'), true);
+    assertDeepEqual((await fx.stored()).value.sheets[0].data.columns[0], [3, 5]);
+  });
+
+  test('a prepared worksheet import keeps its original revision after another connection changes the sheet', async () => {
+    const fx = await historyFixture({ worksheet: true });
+    const target = await fx.record.prepareImport();
+    const parsedSheet = parseCsvText('Price\n3\n5\n', { hasHeader: 'auto', detectTypes: false }).sheets[0];
+    const sheetId = target.value.sheets[0].id;
+    const foreign = fx.Model.fromJSON(target.value);
+    fx.cell(foreign, 0, 'foreign');
+    assertEqual((await commitRemote(fx.second, fx.projectId, fx.instanceId, foreign.toJSON())).status, 'committed');
+
+    await assertRejects(() => target.commit(model => model.importParsedCsv({ sheetId, parsedSheet })), /otherTab/);
+    assertEqual(fx.record.history.canUndo, false);
+    assertEqual(fx.record.model.sheets[0].data.columns[0][0], 'original');
+    const reloaded = new StateManager(new EventBus(), new RevisionedLocalAdapter(fx.adapter.getBrowserPrefix()));
+    await reloaded.load();
+    assertEqual(reloaded.getModuleState(fx.instanceId).sheets[0].data.columns[0][0], 'foreign');
+  });
+
+  test('a foreign worksheet commit during the initial Store read invalidates the captured content', async () => {
+    const fx = await historyFixture({ worksheet: true });
+    const read = fx.sm.readRevisionedProject.bind(fx.sm);
+    fx.sm.readRevisionedProject = async (id, opts) => {
+      if (opts?.instanceIds) {
+        const foreign = fx.Model.fromJSON((await fx.stored()).value);
+        fx.cell(foreign, 0, 'foreign');
+        assertEqual((await commitRemote(fx.second, fx.projectId, fx.instanceId, foreign.toJSON())).status, 'committed');
+        await fx.sm.load();
+      }
+      return read(id, opts);
+    };
+    await assertRejects(() => fx.record.prepareImport(), /otherTab/);
+    assertEqual(fx.record.model.sheets[0].data.columns[0][0], 'foreign');
+    assertEqual(fx.record.history.canUndo, false);
+  });
+
+  test('a worksheet transaction failure leaves the existing Undo and stored data untouched', async () => {
+    const fx = await historyFixture({ worksheet: true });
+    await fx.edit(model => fx.cell(model, 0, 'local'));
+    await fx.sm.flushNow();
+    const target = await fx.record.prepareImport();
+    const parsedSheet = parseCsvText('Price\n3\n5\n', { hasHeader: 'auto', detectTypes: false }).sheets[0];
+    const sheetId = target.value.sheets[0].id;
+    const put = IDBObjectStore.prototype.put;
+    let failed = false;
+    IDBObjectStore.prototype.put = function (value, key) {
+      const result = put.call(this, value, key);
+      if (value?.value?.sheets?.[0].data.columns[0][0] === 3) {
+        result.addEventListener('success', () => { failed = true; this.transaction.abort(); });
+      }
+      return result;
+    };
+    try {
+      await assertRejects(() => target.commit(model => model.importParsedCsv({ sheetId, parsedSheet })), /notStored/);
+      assertEqual(failed, true);
+    } finally {
+      IDBObjectStore.prototype.put = put;
+    }
+    const reloaded = new StateManager(new EventBus(), new RevisionedLocalAdapter(fx.adapter.getBrowserPrefix()));
+    await reloaded.load();
+    assertEqual(reloaded.getModuleState(fx.instanceId).sheets[0].data.columns[0][0], 'local');
+    assertEqual(fx.record.model.sheets[0].data.columns[0][0], 'local');
+    assertEqual(await fx.step('undo'), true);
+    assertEqual(await fx.step('undo'), false);
+    assertEqual((await fx.stored()).value.sheets[0].data.columns[0][0], 'original');
   });
 
   for (const direction of ['undo', 'redo']) {
