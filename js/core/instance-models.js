@@ -322,7 +322,7 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
    * `beforeRevision` is null only when no confirmed instance state exists.
    * @param {{projectId: string, incarnation: string, epoch: number, instanceId: string, before: object|null,
    *   after: object|null, revision: string, history: PublishedHistory, record: InstanceModel, beforeRevision: string|null,
-   *   intent?: import('./storage/revisioned-session.js').InteractiveIntent}} change
+   *   rebaseViewDraft?: boolean, intent?: import('./storage/revisioned-session.js').InteractiveIntent}} change
    */
   function publishCommitted(change) {
     const { instanceId: id, beforeRevision, revision, before, after, history: contribution } = change;
@@ -366,7 +366,7 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
     }
     if (record.revision === revision) return false;
     const alreadyObserved = confirmed?.revision === revision;
-    const viewKeys = alreadyObserved ? Object.keys(schemaOf(record.model)?.view ?? {}) : [];
+    const viewKeys = alreadyObserved || change.rebaseViewDraft ? Object.keys(schemaOf(record.model)?.view ?? {}) : [];
     const sameResult = (left, right) => sameState(stripPaths(left, viewKeys), stripPaths(right, viewKeys));
     // Storage invalidation can deliver the committed revision before its receipt.
     // View-only saves share that revision; keep the latest confirmed view.
@@ -374,15 +374,16 @@ export function createInstanceModels({ stateManager, loadModule, findModule, eve
 
     const previouslyVisible = stateManager.getModuleState(id);
     const result = alreadyObserved ? confirmed.value : after;
-    if (!alreadyObserved || change.intent) {
+    const publishReceipt = !alreadyObserved || change.intent || change.rebaseViewDraft;
+    if (publishReceipt) {
       if (!publish(result)) return false;
       if (get(id) !== record) return false;
     }
     const visible = stateManager.getModuleState(id);
-    const pending = change.intent && stateManager.getAgentDraft(id);
+    const pending = (change.intent || change.rebaseViewDraft) && stateManager.getAgentDraft(id);
     const keepsDraft = pending?.mergeView ? !sameContent(record, visible, result)
       : !sameResult(visible, result) || Boolean(pending);
-    if ((!alreadyObserved || change.intent) && !keepsDraft && visible !== record.saved) restore(record, visible);
+    if (publishReceipt && !keepsDraft && visible !== record.saved) restore(record, visible);
     record.revision = revision;
     record.observedRevision = revision;
     const merged = Boolean(change.intent && !keepsDraft);

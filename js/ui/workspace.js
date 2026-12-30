@@ -4,6 +4,7 @@
  * Handles tab switching, module activation, and empty state.
  */
 
+import { ImportError } from '../core/import-errors.js';
 import { takeDetachedSteps } from '../core/detached-history.js';
 import { isTextEditTarget } from '../core/edit-target.js';
 import { h, isShown } from '../core/dom.js';
@@ -1175,6 +1176,11 @@ export class Workspace {
       [EXAMPLE_CHANNEL]: exampleChannel,
       instanceId,
       instances: svc ? Object.freeze({ list: svc.list, read: svc.read, readSync: svc.readSync, interact }) : undefined,
+      prepareInstanceImport: this._stateManager.supportsRevisionedWrites ? async () => {
+        const record = svc?.getRunModelRecord(instanceId);
+        if (!record?.prepareImport) throw new ImportError('notStored');
+        return record.prepareImport();
+      } : undefined,
       eventBus: this._eventBus,
       stateManager: this._stateManager,
       i18n: this._i18n,

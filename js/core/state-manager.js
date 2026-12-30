@@ -24,7 +24,8 @@ import { stripPaths } from './view-fields.js';
 import { VERSION } from './version.js';
 import { stripPatch } from './version-utils.js';
 import { ImportError, readImportFile } from './import-file.js';
-import { assertImportQuota, importStorageBytes, measureImportData } from './import-limits.js';
+import { assertImportQuota, createImportBudget, importStorageBytes, measureImportData } from './import-limits.js';
+import { checkPreparedProjectData } from './project-import-data.js';
 import { instanceModuleIds, redactImportedModuleStates, redactModuleStates } from './redact.js';
 import { adoptProjectModels, hasLegacyProjectModels } from './project-models.js';
 import { idbDeleteAllForProject } from './idb-store.js';
@@ -515,13 +516,14 @@ export class StateManager {
   }
 
   /** @param {{ projectId: string, incarnation: string, instanceId: string, revision: string, value: object|null,
-   *   preserveDraft?: boolean, intent?: import('./storage/revisioned-session.js').InteractiveIntent }} result
+   *   preserveDraft?: boolean, rebaseViewDraft?: boolean, intent?: import('./storage/revisioned-session.js').InteractiveIntent }} result
    */
-  publishRevisionedInstance({ projectId, incarnation, instanceId, revision, value, preserveDraft, intent }) {
+  publishRevisionedInstance({ projectId, incarnation, instanceId, revision, value, preserveDraft, rebaseViewDraft, intent }) {
     const session = this._revisioned;
     if (session?.projectId !== projectId || session.incarnation !== incarnation || session.lifecycleConflict
         || !instanceModuleIds(session.confirmed.structure.value.phases).has(instanceId)) return false;
-    session.publishInstance(instanceId, { revision, value: cloneState(value) }, preserveDraft, intent);
+    session.publishInstance(instanceId, { revision, value: cloneState(value) }, { preserveDraft, intent, rebaseViewDraft });
+    if (rebaseViewDraft && session.hasDrafts) this._scheduleFlush();
     return true;
   }
 
@@ -2070,8 +2072,9 @@ export class StateManager {
    * @param {ProjectImportOptions} [options]
    * @returns {Promise<void>}
    */
-  async importPrepared({ data, multi, requiredBytes }, { expectedProject, signal, estimate, onCommitting } = {}) {
+  async importPrepared({ data, multi, requiredBytes, profile }, { expectedProject, signal, estimate, onCommitting } = {}) {
     const options = { signal, estimate, onCommitting };
+    const budget = profile && createImportBudget(profile, { signal });
     if (signal?.aborted) throw new ImportError('cancelled');
     if (multi) {
       const items = this._allImportItems(data);
@@ -2080,6 +2083,7 @@ export class StateManager {
           if (signal?.aborted) throw new ImportError('cancelled');
           item.doc = await this._redactImport(item.doc);
         }
+        if (budget) checkPreparedProjectData({ projects: items.map(item => item.doc), settings: data.settings }, budget);
         await this._storeImport(items, data.settings, requiredBytes, options);
         if (data.settings) this._loadBrowserSettings();
       });
@@ -2091,6 +2095,7 @@ export class StateManager {
       this._assertProjectImportTarget(target);
       if (signal?.aborted) throw new ImportError('cancelled');
       const doc = await this._redactImport(this._adoptImport(data));
+      if (budget) checkPreparedProjectData(doc, budget);
       await this._replaceOpenProject(doc, requiredBytes, { ...options, expectedProject: target });
     });
   }

@@ -72,6 +72,14 @@
         "command": "Das Kommando als ein Objekt mit sheetId, csvText und textColumns."
       }
     },
+    "importParsedCsv": {
+      "help": "Übernimmt eine bereits gelesene CSV- oder TSV-Tabelle in das Arbeitsblatt.",
+      "params": {
+        "sheetId": "ID des Zielblatts.",
+        "parsedSheet": "Vorbereitete Tabelle aus dem Dateiimport.",
+        "textColumns": "Spaltenpositionen ab null, die den Originaltext behalten."
+      }
+    },
     "pasteBlock": {
       "help": "Fügt einen Block wie aus der Zwischenablage ab einer Zelle ein, wie Strg+V im Raster. Ist jede Zelle der ersten Zeile ein Text und enthält die zweite Zeile eine Zahl, gilt die erste als Kopfzeile und benennt unbenannte Spalten. Jede getroffene Spalte bekommt ihren Typ aus ihren Werten. Fehlende Zeilen und Spalten kommen dazu. Formeln in den getroffenen Zellen fallen weg. Gesperrte Spalten im Block bleiben unverändert wie beim Ausfüllen, die übrigen werden geschrieben; trifft der Block nur gesperrte Spalten, wird das Kommando abgelehnt. Liefert die Zahl geschriebener Spalten und der Zeilen ohne Kopfzeile. Passen Texte nicht zum erkannten Typ einer Spalte, werden sie leer oder zu einem anderen Wert; losses nennt dann je Spalte die Zahl der Zellen und die Texte. Fehlt losses, ging nichts verloren.",
       "params": {

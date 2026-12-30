@@ -267,12 +267,24 @@ export class RevisionedSession {
   }
 
   /** @param {string} id @param {import('./storage-adapter.js').RevisionedInstance} state
-   * @param {boolean} [preserveDraft] @param {InteractiveIntent} [intent]
+   * @param {{ preserveDraft?: boolean, intent?: InteractiveIntent, rebaseViewDraft?: boolean }} [options]
    */
-  publishInstance(id, state, preserveDraft = false, intent) {
+  publishInstance(id, state, { preserveDraft = false, intent, rebaseViewDraft } = {}) {
     const draft = this.drafts.get(id);
     if (intent) this._acknowledgeMergedInstance(intent, state, state);
     else if (draft && (!preserveDraft && draft.viewed || sameState(draft.local, state.value))) this.drafts.delete(id);
+    else if (rebaseViewDraft && draft?.local && !draft.contested && !draft.hidden && state.value) {
+      const keys = this._instanceViewKeys(id);
+      if (sameState(withoutView(draft.base.value, keys), withoutView(draft.local, keys))) {
+        const local = applyView(state.value, changedView(keys, draft.base.value, draft.local));
+        this.drafts.delete(id);
+        this.viewRetries.delete(id);
+        if (!sameState(local, state.value)) {
+          this.drafts.set(id, { base: state, local, mergeView: true });
+          this._cache(id, local);
+        }
+      }
+    }
     this.accept({ ...this.confirmed, instances: new Map(this.confirmed.instances).set(id, state) });
   }
 

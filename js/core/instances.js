@@ -264,7 +264,7 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
         const history = record.mode === 'inverse'
           ? /** @type {const} */ ({ kind: 'inverse', commands: inverses }) : /** @type {const} */ ({ kind: 'snapshot' });
         if (models.publishCommitted({ record, projectId, incarnation, epoch, instanceId, before, after,
-          beforeRevision: base.revision, revision, history })) {
+          beforeRevision: base.revision, revision, history, rebaseViewDraft: true })) {
           if (!record.refresh) for (const fn of deferred) fn(eventBus);
           for (const args of events) eventBus?.emit?.(...args);
           eventBus?.emit?.('data:changed', `module:${instanceId}`);

@@ -97,6 +97,35 @@ suite('prepareProjectImport', () => {
     assertEqual(reads, 4);
     assertEqual(migrations, 0);
   });
+
+  test('counts stored states and phase slots as a union before and after migration', async () => {
+    const prepare = (raw, moduleStates, migrate = migrateToLatest) => {
+      const json = JSON.stringify(raw);
+      return prepareProjectImport({ size: json.length, text: async () => json },
+        { budget: createImportBudget({ moduleStates }), dependencies: { migrate } });
+    };
+    const overlap = project({ moduleStates: { i1: { n: 1 } } });
+    const disjoint = project({ moduleStates: { orphan: { n: 1 } } });
+    assertEqual((await prepare(overlap, 1)).data.moduleStates.i1.n, 1);
+    assertEqual((await prepare(disjoint, 2)).data.moduleStates.orphan.n, 1);
+    await assertRejects(() => prepare(disjoint, 1), /limitExceeded/);
+    await assertRejects(() => prepare(overlap, 1, (data, target) => {
+      const migrated = migrateToLatest(data, target);
+      migrated.moduleStates.orphan = { n: 1 };
+      return migrated;
+    }), /limitExceeded/);
+  });
+
+  test('reserves potential orphan slots in a shipped legacy export before adoption', async () => {
+    const res = await fetch(new URL('../fixtures/exports/v1.9.6_models_project.json', import.meta.url));
+    const json = await res.text();
+    const prepare = (moduleStates) => prepareProjectImport({ size: json.length, text: async () => json },
+      { budget: createImportBudget({ moduleStates }), dependencies: { migrate: migrateToLatest } });
+    await assertRejects(() => prepare(7), /limitExceeded/);
+    const prepared = await prepare(8);
+    assertEqual(prepared.fileVersion, '1.9.6');
+    assertEqual(prepared.profile.moduleStates, 8);
+  });
 });
 
 suite('importErrorText', () => {

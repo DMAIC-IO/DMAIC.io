@@ -1,5 +1,5 @@
 import { DOMParser, onWarningStopParsing } from '@xmldom/xmldom';
-import { readProjectImport } from '../import-file.js';
+import { readProjectImport } from '../project-import-data.js';
 import { createImportBudget } from '../import-limits.js';
 import { parseAqdef } from './aqdef.js';
 import { parseJson } from './json.js';

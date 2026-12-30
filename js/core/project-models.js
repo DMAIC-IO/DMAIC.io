@@ -139,11 +139,25 @@ export function adoptProjectModels(doc, { phaseFor } = {}) {
   return { doc: out, changed: [...changed], phasesChanged };
 }
 
-/** @param {unknown} models @returns {object[]} records with an id */
-function modelRecords(models) {
-  if (!models || typeof models !== 'object') return [];
-  const list = Array.isArray(models) ? models : Object.values(models);
-  return list.filter(m => m && typeof m === 'object' && typeof m.id === 'string' && m.id);
+/**
+ * Bound the module slots that legacy model adoption could add.
+ * @param {unknown} models
+ * @returns {number}
+ */
+export function countLegacyModelRecords(models) {
+  let count = 0;
+  for (const record of modelRecords(models)) count++;
+  return count;
+}
+
+/** @param {unknown} models @returns {IterableIterator<object>} records with an id */
+function* modelRecords(models) {
+  if (!models || typeof models !== 'object') return;
+  for (const key in models) {
+    if (!Object.hasOwn(models, key)) continue;
+    const record = models[key];
+    if (record && typeof record === 'object' && typeof record.id === 'string' && record.id) yield record;
+  }
 }
 
 /**

@@ -228,9 +228,7 @@ export function toolbarView(ctx) {
       const sheetId = activeSheetOf(this).id;
       let out;
       try {
-        const record = ctx.context.modelRecord;
-        const pending = await record?.prepareImport?.();
-        if (!pending && ctx.context.stateManager.supportsRevisionedWrites) throw new ImportError('notStored');
+        const pending = await ctx.context.prepareInstanceImport?.();
         const parsedSheet = await prepareWorksheetImport(file, { budget: budget ?? createImportBudget({}, { signal }), signal, onProgress });
         const { losses } = planCsvSheet(sheetOf(pending?.value ?? this.model, sheetId), { parsedSheet });
         if (losses.length > 0 && lossAsked) {
