@@ -201,16 +201,25 @@ export class ColumnPicker {
     // EventBus subscriptions
     this._unsubs = [];
     const refresh = () => this.refresh();
+    const refreshWorksheets = () => this.refresh({ keepCheckboxFocus: true });
     const eb = context.eventBus;
     eb.on('state:saved', refresh);
     this._unsubs.push(() => eb.off('state:saved', refresh));
-    const onMod = ({ moduleId }) => { if (moduleId === 'worksheet') refresh(); };
+    const onMod = ({ moduleId }) => { if (moduleId === 'worksheet') refreshWorksheets(); };
     eb.on('module:added', onMod);
     this._unsubs.push(() => eb.off('module:added', onMod));
     eb.on('module:removed', onMod);
     this._unsubs.push(() => eb.off('module:removed', onMod));
-    eb.on('worksheet:dataChanged', refresh);
-    this._unsubs.push(() => eb.off('worksheet:dataChanged', refresh));
+    eb.on('worksheet:dataChanged', refreshWorksheets);
+    this._unsubs.push(() => eb.off('worksheet:dataChanged', refreshWorksheets));
+    const onRemote = ({ instanceIds }) => {
+      if (!instanceIds.length) return;
+      // Sync can replace a stored worksheet even when it has no live model.
+      const worksheets = createSource(context.stateManager).list({ modules: ['worksheet'] });
+      if (worksheets.some(({ instanceId }) => instanceIds.includes(instanceId))) refreshWorksheets();
+    };
+    eb.on('state:remote-changed', onRemote);
+    this._unsubs.push(() => eb.off('state:remote-changed', onRemote));
 
     this._render();
   }
@@ -304,12 +313,16 @@ export class ColumnPicker {
    * sheet that is gone.
    * Solange ein Arbeitsblatt nicht lesbar ist (`not_loaded`, siehe
    * `worksheetsReadable`), nur zeichnen.
+   * @param {{ keepCheckboxFocus?: boolean }} [options] redraw a focused checkbox list after a worksheet change
    */
-  refresh() {
-    if (isPickerFocused(this._container)) return;
-    if (!worksheetsReadable(this._ctx.stateManager)) { this._render(); return; }
+  refresh({ keepCheckboxFocus = false } = {}) {
+    const active = isPickerFocused(this._container) ? document.activeElement : null;
+    const focusKey = keepCheckboxFocus && !this._isSingle() ? active?.getAttribute('data-col-key') : null;
+    if (active && !focusKey) return;
 
-    const ruledOut = this._unofferedKeys(this._discover()).filter((k) => this._isRuledOut(k));
+    const ruledOut = worksheetsReadable(this._ctx.stateManager)
+      ? this._unofferedKeys(this._discover()).filter((k) => this._isRuledOut(k))
+      : [];
     if (this._isSingle()) {
       if (ruledOut.length > 0) this._selectedKey = null;
     } else {
@@ -317,6 +330,12 @@ export class ColumnPicker {
     }
 
     this._render();
+    if (focusKey) {
+      const checkbox = /** @type {HTMLInputElement|null} */ (
+        this._container.querySelector(`input[data-col-key="${CSS.escape(focusKey)}"]`)
+      );
+      checkbox?.focus({ preventScroll: true });
+    }
     if (ruledOut.length > 0 && this._onChange) this._onChange(this.value);
   }
 
