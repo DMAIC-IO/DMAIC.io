@@ -178,7 +178,7 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
       const before = model?.toJSON() ?? base.value;
       const target = { ...loaded, model, base, record, moduleId,
         liveWrites: record?.model.$contentWrites,
-        before, activeWrites: 0, projectedInput: loaded?.mode === 'inverse' ? startWrites : before,
+        before, startWrites, activeWrites: 0, projectedInput: loaded?.mode === 'inverse' ? startWrites : before,
         history: () => loaded?.mode === 'snapshot' ? { kind: 'snapshot' }
           : loaded?.mode === 'inverse' && model.$contentWrites - startWrites === covered
             ? { kind: 'inverse', commands } : { kind: 'remote' },
@@ -371,12 +371,26 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
       if (isAdded(id) || !sameState(target.before, after)) changes.push({ id, target, after });
     }
     const empty = !structureChanged && !changes.length;
+    const changedIds = new Set(changes.map(({ id }) => id));
+    // A command can produce a display result without changing stored content.
+    // A run that wrote and then reverted content must still omit its events.
+    const displayEvents = events.filter(({ name, payload }) => {
+      if (name !== 'command:executed' || changedIds.has(payload?.instanceId)) return false;
+      const target = targets.get(payload?.instanceId);
+      return target?.model && target.startWrites === target.model.$contentWrites;
+    });
+    const publishDisplayEvents = () => {
+      for (const { name, payload } of displayEvents) {
+        const id = payload.instanceId;
+        if (sameScope() && moduleOf(id) && targetCurrent(id, targets.get(id))) instances.emitRunEvent(name, payload);
+      }
+    };
     /** @returns {CommitOutcome} */
     const emptyReceipt = () => {
       return { status: 'committed', operationId, structureRevision: stateManager.getAgentStructure()?.revision,
         instanceRevisions: new Map(), instanceViews: new Map() };
     };
-    if (empty && ![...views.values()].some(view => view.afterCommit.size)) return emptyReceipt();
+    if (empty && !displayEvents.length && ![...views.values()].some(view => view.afterCommit.size)) return emptyReceipt();
     const bases = new Map([...dependencies, ...targets]);
     let guardError;
     /** @type {import('../storage/storage-adapter.js').BeforeCommit} */
@@ -397,6 +411,7 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
     if (refused) return { status: refused };
     if (stateManager.isCompleted()) return { status: 'read_only' };
     if (empty) {
+      publishDisplayEvents();
       await publishViews(id => targetCurrent(id, bases.get(id)));
       return emptyReceipt();
     }
@@ -465,6 +480,7 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
       for (const { name, payload } of events) {
         if (published.has(payload?.instanceId)) instances.emitRunEvent(name, payload);
       }
+      publishDisplayEvents();
       if (structureChanged && stateManager.getAgentStructure()?.revision === outcome.structureRevision) {
         const before = instanceModuleIds(originalStructure.phases);
         const after = instanceModuleIds(structure.value.phases);

@@ -192,7 +192,8 @@ export class State extends defineModel({
       }),
       run({ type }) {
         const r = statOf(this.dataset, type);
-        this.lastResult = r.value === null ? null : finite(r.value);
+        const lastResult = r.value === null ? null : finite(r.value);
+        if (this.lastResult !== lastResult) this.lastResult = lastResult;
         return notFinite(r);
       },
     }),
@@ -208,7 +209,8 @@ export class State extends defineModel({
       }),
       run({ type }) {
         const r = capabilityOf(this.ssDataset, this.lsl, this.usl, type);
-        this.lastResult = r.value === null ? null : finite(r.value);
+        const lastResult = r.value === null ? null : finite(r.value);
+        if (this.lastResult !== lastResult) this.lastResult = lastResult;
         return notFinite(r);
       },
     }),
