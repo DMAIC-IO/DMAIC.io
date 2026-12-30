@@ -41,9 +41,11 @@ function world(trees = {}) {
   /** @type {Map<string, any>} */
   let models = new Map(Object.entries(trees).map(([id, s]) => [id, Tree.fromJSON(s)]));
   const stacks = [];
+  const options = [];
   let seq = 0;
   return {
     stacks,
+    options,
     models: () => models,
     instances: {
       list: ({ modules } = {}) => (modules && !modules.includes('voc-ctx-tree') ? []
@@ -53,17 +55,16 @@ function world(trees = {}) {
         if (!m) throw Object.assign(new Error('unknown_instance'), { code: 'unknown_instance' });
         return { vocs: plain(m.vocs) };
       },
-      interact: async (stack) => {
+      interact: async (stack, opts) => {
         stacks.push(stack);
+        options.push(opts);
         const next = new Map([...models].map(([id, m]) => [id, Tree.fromJSON(plain(m.toJSON()))]));
         const done = new Map();
         const results = [];
         try {
           for (const op of stack) {
             let result;
-            if (op.op === 'instance.open') {
-              result = { instanceId: op.instance, module: 'kano', phase: 'define' };
-            } else if (op.op === 'module.add') {
+            if (op.op === 'module.add') {
               seq += 1;
               const instanceId = `tree-new-${seq}`;
               next.set(instanceId, new Tree());
@@ -126,16 +127,6 @@ suite('kano: Beispiel mit Baum (Stapel)', () => {
     assertDeepEqual(refs, { v1: 'voc:v1', n1: 'need:n1', d1: 'drv:d1', r1: 'req:r1' });
   });
 
-  test('Stapel ohne Baum: zum Schluss die eigene Instanz wieder anzeigen (module.add wechselt die Ansicht)', () => {
-    const tree = { vocs: [{ id: 'v1', text: 'V', needs: [] }] };
-    const { stack } = exampleTreeStack({ tree, instanceId: null, showAfter: 'kano-1' });
-    assertDeepEqual(stack.at(-1), { op: 'instance.open', instance: 'kano-1' });
-    assertEqual(stack.filter((s) => s.op === 'instance.open').length, 1);
-    assertEqual(exampleTreeStack({ tree, instanceId: null }).stack.some((s) => s.op === 'instance.open'), false);
-    assertEqual(exampleTreeStack({ tree, instanceId: 't1', showAfter: 'kano-1' }).stack.some((s) => s.op === 'instance.open'), false,
-      'ohne module.add bleibt die Ansicht');
-  });
-
   test('Stapel an vorhandenen Baum: kein module.add, zuerst removeVoc je alter Stimme', () => {
     const { stack } = exampleTreeStack({ tree: { vocs: [{ id: 'v1', text: 'V', needs: [] }] }, instanceId: 't1', clearVocIds: ['a', 'b'] });
     assertDeepEqual(stack.map((s) => s.method), ['removeVoc', 'removeVoc', 'addVoc']);
@@ -175,7 +166,8 @@ suite('kano: Beispiel mit Baum (drei Lagen)', () => {
     assertEqual(w.stacks.length, 1);
     assertEqual(w.stacks[0][0].op, 'module.add');
     assertEqual(w.stacks[0].some((s) => s.op === 'instance.set'), false, 'Vorgabe-Darstellung wird nicht geschrieben');
-    assertDeepEqual(w.stacks[0].at(-1), { op: 'instance.open', instance: 'kano-1' }, 'Ansicht zurück auf Kano');
+    assertDeepEqual(w.options, [{ quiet: true }], 'Baum im Hintergrund anlegen');
+    assertEqual(w.stacks[0].some((s) => s.op === 'instance.open'), false);
     const [id] = [...w.models().keys()];
     assertEqual(out.source.instanceId, id);
     const tree = w.models().get(id);

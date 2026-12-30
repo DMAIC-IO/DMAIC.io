@@ -1730,7 +1730,7 @@ export function createModule(base) {
         };
         const interact = channel
           ? (/** @type {any} */ stack) => channel.interact(stack, collect)
-          : (/** @type {any} */ stack) => this._context.instances.interact(stack);
+          : (/** @type {any} */ stack) => this._context.instances.interact(stack, { quiet: true });
         try {
           exampleData = await beforeLoadExample.call(this, payload.data, { interact });
         } catch (err) {

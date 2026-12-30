@@ -817,7 +817,9 @@ export function createApiRuntime(deps) {
     // `onBackgroundChange` the caller gets the hidden changed instances and
     // reports them itself (the example loader names them in its message).
     const report = typeof caller?.onBackgroundChange === 'function' ? caller.onBackgroundChange : null;
-    const toast = (ids) => { if (!(caller && (caller.instanceId === null || caller.quiet))) notifyBackground(ids, report); };
+    const toast = (ids) => {
+      if (report || !(caller && (caller.instanceId === null || caller.quiet))) notifyBackground(ids, report);
+    };
 
     if (instanceRun) {
       if (!authorized()) return { ...localDenied(), results, rolledBack: true };

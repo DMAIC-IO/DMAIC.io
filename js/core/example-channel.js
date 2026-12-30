@@ -7,8 +7,9 @@
  * this way: the public `interact` options do not carry it.
  *
  * Shape of `ctx[EXAMPLE_CHANNEL]`:
- * - `interact(stack, report)`: a module stack whose changed, not displayed
- *   instances go to `report(ids)` instead of the background toast;
+ * - `interact(stack, report)`: runs a module stack in the background without
+ *   activating newly created instances. Changed, undisplayed instances go to
+ *   `report(ids)` for the example loader’s success message;
  * - `notifyBackground(ids)`: the background toast for ids that the loader
  *   collected but could not name in its own message.
  */

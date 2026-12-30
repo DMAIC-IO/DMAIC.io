@@ -1171,7 +1171,7 @@ export class Workspace {
     // goes to that toast after all.
     /** @type {import('../core/example-channel.js').ExampleChannel} */
     const exampleChannel = Object.freeze({
-      interact: (stack, report) => this._interactAs(stack, { instanceId, moduleId, onBackgroundChange: report }),
+      interact: (stack, report) => this._interactAs(stack, { instanceId, moduleId, quiet: true, onBackgroundChange: report }),
       notifyBackground: (ids) => this._backgroundNotifier?.(ids),
     });
     return {

@@ -8,8 +8,7 @@
  *   3. ein Baum mit Inhalt — nach Rückfrage wird er überschrieben; ohne
  *      Zustimmung (und ausgehängt, beim Szenario-Laden, ohne Rückfrage) lädt
  *      das Beispiel ohne Baumbezug.
- * Legt der Stapel den Baum an, zeigt er zum Schluss Kano wieder an
- * (`module.add` wechselt die Ansicht auf den neuen Baum).
+ * Einen neuen Baum legt der Stapel im Hintergrund an. Der Kano-Tab bleibt aktiv.
  * Geschrieben wird ganz oder gar nicht über das `interact`, das der Kern dem
  * Hook mitgibt (sonst `ctx.instances.interact`); danach
  * hängen die Merkmale an den neuen Knoten-ids (`domain/example.js`). Wirft
@@ -48,11 +47,9 @@ export async function beforeLoadExample(data, scope = {}) {
       clearVocIds = vocs.map((/** @type {any} */ v) => v.id);
     }
   }
-  // `module.add` zeigt den neuen Baum an; eingehängt kehrt die Ansicht im
-  // selben Stapel zu Kano zurück (ausgehängt gibt es keine Ansicht).
-  const showAfter = ctx.detached ? null : (ctx.instanceId ?? null);
-  const { stack, refs } = exampleTreeStack({ tree: data.tree, instanceId: target, clearVocIds, showAfter });
-  const interact = scope.interact ?? instances.interact;
+  const { stack, refs } = exampleTreeStack({ tree: data.tree, instanceId: target, clearVocIds });
+  // Der Baum wird im Hintergrund angelegt. Seine Aktivierung bleibt der Toast-Aktion vorbehalten.
+  const interact = scope.interact ?? ((stack) => instances.interact(stack, { quiet: true }));
   const res = /** @type {any} */ (await interact(stack));
   if (res?.ok !== true) throw Object.assign(new Error('kano example: tree stack failed'), { cause: res });
   const instanceId = target ?? res.results?.find((/** @type {any} */ r) => r.id === 'tree')?.result?.instanceId ?? null;

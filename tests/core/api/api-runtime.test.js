@@ -2079,11 +2079,11 @@ suite('api runtime — Toast für Änderungen im Hintergrund', () => {
     assertDeepEqual(notified, [['ws-1']]);
   });
 
-  test('onBackgroundChange gets the hidden changed instances instead of the toast', async () => {
+  test('onBackgroundChange reports hidden changes even when a stack opens modules quietly', async () => {
     const { runtime, notified } = make({ displayed: (id) => id === 'ws-2' });
     const stack = [{ ...write('ws-1'), module: 'worksheet' }, { ...write('ws-2'), module: 'worksheet' }];
     const reported = [];
-    const caller = { instanceId: 'kano-1', moduleId: 'kano', onBackgroundChange: (ids) => reported.push(ids) };
+    const caller = { instanceId: 'kano-1', moduleId: 'kano', quiet: true, onBackgroundChange: (ids) => reported.push(ids) };
     const out = await runtime.interactAsModule(stack, caller);
     assertEqual(out.ok, true);
     assertDeepEqual(reported, [['ws-1']]);
