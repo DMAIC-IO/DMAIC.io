@@ -254,6 +254,8 @@ export class StorageAdapter {
    * @returns {() => void} unsubscribe
    */
   onStatusChange(_cb) { return () => {}; }
+  /** Subscribe to changes in the confirmed project list. @param {() => void} _cb */
+  onRegistryChange(_cb) {}
   /** The top-level state as this tab would write it right after loading. */
   markLoaded(_id, _doc) {}
   /** Whether the open project has content that differs from what this tab loaded or stored last. */

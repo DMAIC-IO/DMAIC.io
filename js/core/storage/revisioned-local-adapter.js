@@ -90,6 +90,8 @@ export class RevisionedLocalAdapter extends StorageAdapter {
     this._unreadable = new Set();
     /** @type {Set<() => void>} */
     this._statusListeners = new Set();
+    /** @type {Set<() => void>} */
+    this._registryListeners = new Set();
     /** @type {Array<[string, string]>} */
     this._browserWrites = [];
     this._lifecycle = Promise.resolve();
@@ -123,10 +125,15 @@ export class RevisionedLocalAdapter extends StorageAdapter {
   /** @private */
   async _refreshEntries() {
     const { entries, settingsImport } = await this._store.registry();
+    const changed = !sameState(entries, this._entries);
     this._entries = entries;
     this._settingsImport = settingsImport;
     writeItem(`${this._P}projects`, JSON.stringify(this._entries));
+    if (changed) for (const listener of this._registryListeners) listener();
   }
+
+  /** @override */
+  onRegistryChange(cb) { this._registryListeners.add(cb); }
 
   /** @override */
   readBrowserSettings() { return readRevisionedSettings(this._P, this._settingsImport).value; }

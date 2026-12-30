@@ -124,16 +124,11 @@ export function initProjectSwitcher({ stateManager, eventBus, i18n }) {
     await rehydrate();
   });
 
-  // stateManager.switchCycle() persists synchronously and emits `cycle:changed`
-  // unconditionally (state-manager.js) — independent of whether the caller also
-  // reloads. Every current UI-driven switch happens to reload right after (see
-  // above), which already repaints a closed dropdown; this listener additionally
-  // keeps an ALREADY-OPEN dropdown (and the header display) in sync without
-  // requiring a close/reopen, and hardens future non-reloading callers against
-  // Bug 021 (per-row cycle label staying stale until the dropdown is reopened).
+  // Legacy adapters persist the cycle synchronously. The revisioned adapter
+  // publishes the project list after reading back the committed registry.
   eventBus.on('cycle:changed', () => {
     refresh();
-    if (dropdownOpen) renderDropdown();
+    if (dropdownOpen && !stateManager.supportsRevisionedWrites) renderDropdown();
   });
 
   // rehydrateProject() (frame/project-rehydrate.js) rebuilds workspace/tiles
@@ -160,11 +155,14 @@ export function initProjectSwitcher({ stateManager, eventBus, i18n }) {
   refresh();
 
   // ── Dropdown rendering ──
+  eventBus.on('project:registry-changed', () => {
+    if (dropdownOpen) renderDropdown();
+  });
   eventBus.on('state:remote-changed', ({ metaChanged }) => {
     if (!metaChanged) return;
     refresh();
     updateReadOnlyMode(stateManager, i18n);
-    if (dropdownOpen) renderDropdown();
+    if (dropdownOpen && !stateManager.supportsRevisionedWrites) renderDropdown();
   });
 
   const renderDropdown = () => {
@@ -218,7 +216,7 @@ export function initProjectSwitcher({ stateManager, eventBus, i18n }) {
         if (dragIdx < toIdx) toIdx--;
         if (dragIdx !== toIdx) {
           stateManager.reorderProjects(dragIdx, toIdx);
-          renderDropdown();
+          if (!stateManager.supportsRevisionedWrites) renderDropdown();
         }
         dragIdx = null;
       });

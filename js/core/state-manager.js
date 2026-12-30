@@ -180,6 +180,7 @@ export class StateManager {
     this._exportIncomplete = false;
     this._writeLimit = WRITE_LIMIT;
     this._adapter.onStatusChange?.(() => this._reportStorageStatus());
+    this._adapter.onRegistryChange?.(() => this._eventBus?.emit('project:registry-changed'));
     this._eventBus?.on?.('project:conflict', ({ projectId }) => {
       if (this._projectId === projectId) this._reportStorageStatus();
     });

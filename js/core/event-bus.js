@@ -14,6 +14,7 @@
  *   project:exported  {}
  *   project:before-import {}  (importJSON: gespeichert, vor dem Ersetzen im Speicher der Seite)
  *   project:imported  { data }
+ *   project:registry-changed {} (confirmed project list refreshed)
  *   project:reopened  { projectId }  (bestätigter Store-Stand nach Ausfall oder fremder Ersetzung)
  *   state:saved       {}
  *   storage:status    { unsaved, conflict, restorable }  (StateManager.getStorageStatus)
