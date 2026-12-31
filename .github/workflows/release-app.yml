@@ -109,11 +109,12 @@ jobs:
       - name: Install Chromium for the DOM test runner
         run: npx playwright install --with-deps chromium
 
-      - name: Run DOM unit tests in headless Chromium (deploy gate)
-        run: npm run test:browser
-
+      # Before the DOM tests: they load the import worker from the built shell.
       - name: Build app (generate index.html + bundle)
         run: npm run build
+
+      - name: Run DOM unit tests in headless Chromium (deploy gate)
+        run: npm run test:browser
 
       - name: Build static handbook → docs/
         run: |

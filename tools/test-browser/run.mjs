@@ -7,6 +7,8 @@
  * headless Chromium so those suites gate a release too, instead of being green
  * only in somebody's browser tab.
  *
+ * Needs the generated `index.html` and the bundle: run `npm run build` first.
+ *
  *   node tools/test-browser/run.mjs            # run, exit non-zero on failure
  *   node tools/test-browser/run.mjs --headed   # watch it in a real window
  *
@@ -58,7 +60,9 @@ const MIME = {
  */
 async function serveRoot() {
   const server = createServer(async (req, res) => {
-    const urlPath = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    let urlPath = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    // Like every web server: suites look up the built import worker in the shell at `/`.
+    if (urlPath.endsWith('/')) urlPath += 'index.html';
     const filePath = join(ROOT, normalize(urlPath));
     // Path traversal guard — the URL must stay inside the repo.
     if (filePath !== ROOT && !filePath.startsWith(ROOT + sep)) {

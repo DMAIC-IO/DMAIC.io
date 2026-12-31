@@ -59,7 +59,7 @@ jobs:
 
       # ── Deploy-Gates ────────────────────────────────────────────────
       # Wortgleich mit release-app.yml. Ein Fehlschlag bricht den Job ab,
-      # bevor irgendetwas gebaut oder per rsync ausgeliefert wird.
+      # bevor irgendetwas per rsync ausgeliefert wird.
       - name: Run DOM-free unit tests (deploy gate — no build/deploy on failure)
         run: npm run test:unit
 
@@ -72,11 +72,12 @@ jobs:
       - name: Install Chromium for the DOM test runner
         run: npx playwright install --with-deps chromium
 
-      - name: Run DOM unit tests in headless Chromium (deploy gate)
-        run: npm run test:browser
-
+      # Before the DOM tests: they load the import worker from the built shell.
       - name: Build app (generate index.html + bundle)
         run: npm run build
+
+      - name: Run DOM unit tests in headless Chromium (deploy gate)
+        run: npm run test:browser
 
       - name: Configure SSH (deploy key, known_hosts)
         run: |
