@@ -32,9 +32,9 @@ suite('doe-planner blocks — rules', () => {
     for (const designType of ['full', 'ccd', 'bb', 'taguchi']) assertEqual(reason({ designType }), null, designType);
     assertEqual(reason({ hard: [0] }), null);
   });
-  test('one replicate and an optimal design are refused, a project is not', () => {
+  test('one replicate is refused, an optimal design with its replicates and a project are not', () => {
     assertEqual(reason({ options: { replicates: 1 } }), 'blocksNeedReplicates');
-    assertEqual(reason({ designType: 'dopt', options: { optimalRuns: 12 } }), 'blocksDesignType');
+    assertEqual(reason({ designType: 'dopt', options: { optimalRuns: 12, replicates: 2, optimalActiveTerms: ['M0'] } }), null);
     assertEqual(reason({ projectMode: true }), null);
   });
 });

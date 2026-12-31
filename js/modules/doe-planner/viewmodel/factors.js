@@ -19,7 +19,8 @@ import { MIN_LEVELS, MIN_RESPONSES } from '../domain/model.js';
  */
 
 /** Reasons of an invalid plan that come from its hard-to-change factors. */
-const SPLIT_PLOT_REASONS = Object.freeze(['allFactorsHard', 'splitPlotDesignType', 'splitPlotSmallPlots']);
+const SPLIT_PLOT_REASONS = Object.freeze(['allFactorsHard', 'splitPlotDesignType', 'splitPlotSmallPlots',
+  'splitPlotSource', 'wholePlotsTooFew', 'wholePlotsTooMany']);
 
 /** @param {any} v @returns {any} a plain deep copy */
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -117,7 +118,7 @@ export const factorsView = (ctx) => ({
 
   /** Why the hard factors allow no design; '' without such a reason. @returns {string} */
   get splitPlotProblem() {
-    return SPLIT_PLOT_REASONS.includes(this.invalidReason) ? this.t(`splitPlotReason_${this.invalidReason}`) : '';
+    return SPLIT_PLOT_REASONS.includes(this.invalidReason) ? this.t(`splitPlotReason_${this.invalidReason}`, this.settingsParams) : '';
   },
 
   /** What to know about the current split-plot design. @returns {Array<{ key: string, text: string }>} */
@@ -125,7 +126,7 @@ export const factorsView = (ctx) => ({
     const sp = this.splitPlot;
     if (!sp) return [];
     const keys = [sp.minRuns === sp.maxRuns ? 'splitPlotInfo' : 'splitPlotInfoSizes'];
-    if (sp.errorDf < 1) keys.push('splitPlotNoError');
+    if (sp.errorDf < 1) keys.push(this.isOptimal ? 'splitPlotNoErrorOptimal' : 'splitPlotNoError');
     if (this.model.options.replicates > 1 && !this.isBlocked) keys.push('splitPlotNoDispersion');
     return keys.map((key) => ({ key, text: this.t(key, { plots: sp.wholePlots, runs: sp.maxRuns, min: sp.minRuns }) }));
   },

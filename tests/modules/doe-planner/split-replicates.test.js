@@ -39,7 +39,7 @@ suite('doe-planner split replicates — rules', () => {
     assertEqual(reason({ split: 3 }), 'blocksNotPossible');
     assertEqual(reason({ split: 8 }), 'blocksNotPossible');
     assertEqual(reason({ ...FRAC_5_1, split: 8 }), 'blocksNotPossible');
-    assertEqual(reason({ designType: 'dopt', options: { optimalRuns: 12 } }), 'blocksDesignType');
+    assertEqual(reason({ designType: 'dopt', options: { optimalRuns: 12, optimalActiveTerms: ['M0', 'M1', 'M2'] } }), null);
   });
   test('only possible splits are offered, with the runs per block', () => {
     assertDeepEqual(possibleSplits(plan({})), [{ blocks: 2, runs: 4 }, { blocks: 4, runs: 2 }]);

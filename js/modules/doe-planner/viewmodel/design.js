@@ -43,7 +43,7 @@ const DESIGN_TYPES = Object.freeze([
 ]);
 
 /** Reasons of an invalid plan that come from its blocks. */
-const BLOCK_REASONS = Object.freeze(['blocksNeedReplicates', 'blocksDesignType', 'blocksTwoLevelOnly', 'blocksHardFactors', 'blocksNotPossible',
+const BLOCK_REASONS = Object.freeze(['blocksNeedReplicates', 'blocksSource', 'blocksTwoLevelOnly', 'blocksHardFactors', 'blocksNotPossible',
   'blocksContinuousOnly', 'blocksNoOrthogonal', 'blocksNeedAlpha', 'alphaNeedsBlocks']);
 
 /** Longer interactions listed by name; the rest is counted. */
@@ -150,10 +150,16 @@ export const designView = (ctx) => ({
     const chosen = blocksPerReplicate(this.model);
     /** @type {Array<{ value: string, label: string }>} */
     const out = [{ value: 'none', label: this.t('blocksNone') }];
-    const fixed = !this.isOptimal;
-    if ((replicates > 1 && fixed) || this.blockChoice === 'replicate') out.push({ value: 'replicate', label: this.t('blocksReplicate') });
+    const source = this.isOptimal && this.model.sourceWorksheet !== null;
+    if ((replicates > 1 && !source) || this.blockChoice === 'replicate') out.push({ value: 'replicate', label: this.t('blocksReplicate') });
     const splits = this.splits;
     for (const s of splits) {
+      if (this.isOptimal) {
+        const key = s.minRuns === s.runs ? 'Even' : 'Sizes';
+        const params = { blocks: s.blocks, added: s.blocks - 1, min: s.minRuns ?? s.runs, runs: s.runs };
+        out.push({ value: String(s.blocks), label: this.t(source ? `blocksSource${key}` : `blocksOptimal${key}`, params) });
+        continue;
+      }
       const label = s.starRuns
         ? this.t(replicates > 1 ? 'blocksSplitCcdReplicates' : 'blocksSplitCcd', { ...s, cube: s.blocks - 1, alpha: this.alphaText(s.alpha ?? 0) })
         : this.t(replicates > 1 ? 'blocksSplitReplicates' : 'blocksSplit', { blocks: s.blocks, runs: s.runs });
@@ -225,6 +231,7 @@ export const designView = (ctx) => ({
     const notes = [note('blocksInfo', { blocks: b.blocks, runs })];
     if (isSplitCcd(this.model)) notes.push(note('blocksInfoCcd', { alpha: this.alphaText(requiredAlpha(this.model)) }));
     if (this.centerPointsPerBlock) notes.push(note('blocksOrthogonal'));
+    else if (this.isOptimal && blocksPerReplicate(this.model) > 1) notes.push(note('blocksInSearch'));
     else if (blocksPerReplicate(this.model) > 1) {
       notes.push(b.twoFactor.length ? note('blocksLostTwoFactor', { terms: named(b.twoFactor) }) : note('blocksKeepTwoFactor'));
     }

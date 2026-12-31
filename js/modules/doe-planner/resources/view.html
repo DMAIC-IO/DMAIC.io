@@ -418,6 +418,13 @@
                      :value="optimalRunsText" @change="optimalRunsChanged($event)" />
               <span class="doe__optimal-hint" x-text="optimalRunsHint"></span>
             </div>
+            <template x-if="showSettings">
+              <div class="field-group">
+                <label class="doe__input-label" data-help-key="modules.doe-planner.fields.options.optimalWholePlots.help" x-text="t('optimalSettings')"></label>
+                <input class="field doe__optimal-settings-input" data-help-key="" :placeholder="settingsSuggested" x-field="model.options.optimalWholePlots" />
+                <span class="doe__optimal-hint" x-text="settingsHint"></span>
+              </div>
+            </template>
 
             <template x-if="hasFactors">
               <div class="doe__term-list-wrap">

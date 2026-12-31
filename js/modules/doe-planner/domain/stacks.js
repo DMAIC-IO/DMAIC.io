@@ -53,9 +53,10 @@ const copy = (meta) => JSON.parse(JSON.stringify(meta));
  * @param {SheetColumn[]} columns the sheet's columns, in sheet order
  * @param {Array<Array<number|string>>} newRows actual values of the new runs, one row per run, factors in order
  * @param {number} rowCount rows of the sheet before appending
+ * @param {{ wholePlotIds?: number[], blockIds?: number[] }} [added] whole plot and block of the new runs (addedGroups)
  * @returns {WorksheetCall[]|null} null without new rows
  */
-export function augmentStack(ref, columns, newRows, rowCount) {
+export function augmentStack(ref, columns, newRows, rowCount, added = {}) {
   if (!Array.isArray(newRows) || newRows.length === 0) return null;
   const call = caller(ref.instanceId);
   const sheet = ref.sheetId;
@@ -87,7 +88,9 @@ export function augmentStack(ref, columns, newRows, rowCount) {
   for (const col of columns) {
     let values = null;
     if (col.id === ref.runOrderColumnId || col.id === ref.stdOrderColumnId) values = numbers;
-    else if (col.meta?.reason === 'block-column' || col.meta?.reason === 'replicate-id') values = ones;
+    else if (col.meta?.reason === 'block-column') values = added.blockIds ?? ones;
+    else if (col.meta?.reason === 'whole-plot-id') values = added.wholePlotIds ?? null;
+    else if (col.meta?.reason === 'replicate-id') values = ones;
     else if (factorIdx.has(col.id)) {
       const fi = /** @type {number} */ (factorIdx.get(col.id));
       values = newRows.map((row) => row[fi]);

@@ -30,8 +30,11 @@ export const REASON_TABS = Object.freeze({
   'source-not-found': 'design',
   splitPlotDesignType: 'design',
   splitPlotSmallPlots: 'design',
+  splitPlotSource: 'design',
+  wholePlotsTooFew: 'design',
+  wholePlotsTooMany: 'design',
   blocksNeedReplicates: 'design',
-  blocksDesignType: 'design',
+  blocksSource: 'design',
   blocksTwoLevelOnly: 'design',
   blocksHardFactors: 'design',
   blocksNotPossible: 'design',
@@ -60,8 +63,11 @@ const REASON_TEXTS = Object.freeze({
   'source-not-found': 'missing_sourceNotFound',
   splitPlotDesignType: 'splitPlotReason_splitPlotDesignType',
   splitPlotSmallPlots: 'splitPlotReason_splitPlotSmallPlots',
+  splitPlotSource: 'splitPlotReason_splitPlotSource',
+  wholePlotsTooFew: 'splitPlotReason_wholePlotsTooFew',
+  wholePlotsTooMany: 'splitPlotReason_wholePlotsTooMany',
   blocksNeedReplicates: 'blockReason_blocksNeedReplicates',
-  blocksDesignType: 'blockReason_blocksDesignType',
+  blocksSource: 'blockReason_blocksSource',
   blocksTwoLevelOnly: 'blockReason_blocksTwoLevelOnly',
   blocksHardFactors: 'blockReason_blocksHardFactors',
   blocksNotPossible: 'blockReason_blocksNotPossible',
@@ -97,7 +103,7 @@ export const tabsView = () => ({
       const open = factors.findIndex((f) => f.levels.length < 2 || f.levels[0] === '' || f.levels[f.levels.length - 1] === '');
       return this.t('missing_factorLevels', { factor: letter(open) });
     }
-    return this.t(/** @type {Record<string, string>} */ (REASON_TEXTS)[reason] ?? 'configIncomplete', this.blockReasonParams);
+    return this.t(/** @type {Record<string, string>} */ (REASON_TEXTS)[reason] ?? 'configIncomplete', { ...this.blockReasonParams, ...this.settingsParams });
   },
 
   /**

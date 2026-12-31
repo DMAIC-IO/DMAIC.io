@@ -2,8 +2,8 @@
  * D.Mike — DoE Planner: D-/A-/G-optimal designs (designs/optimal.js)
  * One module for all three criteria; the criterion is model.designType.
  */
-import { minRunsForTerms } from '../../../../engines/doe-planner-engine.js';
 import { OK, fail } from './check.js';
+import { leastRuns } from '../optimal-groups.js';
 
 const LABELS = { dopt: 'D-Opt', aopt: 'A-Opt', gopt: 'G-Opt' };
 
@@ -33,8 +33,8 @@ const optimal = {
   /** @param {object} model @returns {string} 'D-Opt', 'A-Opt' or 'G-Opt' */
   resolution(model) { return LABELS[model.designType] || ''; },
 
-  /** @param {object} model @returns {number} runs the active model terms need */
-  minRuns(model) { return minRunsForTerms(model.getActiveTerms()); },
+  /** @param {object} model @returns {number} runs the active model terms, whole plots and blocks need */
+  minRuns(model) { return leastRuns(model); },
   /**
    * New runs needed on top of a source worksheet (at least 1 when there is one).
    * @param {object} model
@@ -42,9 +42,7 @@ const optimal = {
    * @returns {number}
    */
   minNewRuns(model, env) {
-    const minRuns = optimal.minRuns(model);
-    const m = env.sourceRowCount;
-    return m > 0 ? Math.max(1, minRuns - m) : minRuns;
+    return leastRuns(model, env.sourceRowCount);
   },
   /**
    * The minimum number of runs the active terms and the source need.

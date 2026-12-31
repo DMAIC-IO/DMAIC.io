@@ -77,8 +77,8 @@ suite('doe-planner tabs: what is missing', () => {
   test('every reason has a tab and a text in both languages', async () => {
     const onFactors = ['tooFewFactors', 'duplicateFactorNames', 'incompleteFactor', 'noResponse', 'unnamedResponse', 'allFactorsHard'];
     const onDesign = ['noDesignType', 'twoLevelOnly', 'noResolution', 'noPBDesign', 'pbUnavailable', 'ccdTooFewContinuous', 'bbUnavailable', 'noTaguchiArray',
-      'tooFewOptimalRuns', 'source-not-found', 'splitPlotDesignType', 'splitPlotSmallPlots',
-      'blocksNeedReplicates', 'blocksDesignType', 'blocksTwoLevelOnly', 'blocksHardFactors', 'blocksNotPossible',
+      'tooFewOptimalRuns', 'source-not-found', 'splitPlotDesignType', 'splitPlotSmallPlots', 'splitPlotSource', 'wholePlotsTooFew', 'wholePlotsTooMany',
+      'blocksNeedReplicates', 'blocksSource', 'blocksTwoLevelOnly', 'blocksHardFactors', 'blocksNotPossible',
       'blocksContinuousOnly', 'blocksNoOrthogonal', 'blocksNeedAlpha', 'alphaNeedsBlocks'];
     assertDeepEqual({ ...REASON_TABS }, Object.fromEntries([...onFactors.map((r) => [r, 'factors']), ...onDesign.map((r) => [r, 'design'])]));
     const v = await view({ factors: [FACTORS[0], { ...FACTORS[1], name: '' }] });

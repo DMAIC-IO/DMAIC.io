@@ -10,7 +10,8 @@ import { fractionalFactorial, SPLIT_PLOT_TYPES } from '../../../engines/doe-plan
 import { wholePlotErrorDf, MIN_PLOT_SIZE } from '../../../engines/split-plot-engine.js';
 import { termValue } from '../../../engines/doe-terms.js';
 import { OK, fail } from './designs/check.js';
-import { modelTerms } from './design.js';
+import { isOptimal, modelTerms } from './design.js';
+import { settingsOf, settingsRange } from './optimal-groups.js';
 
 /**
  * Positions of the hard-to-change factors.
@@ -43,6 +44,21 @@ function fractionPlotSize(m, hard) {
 }
 
 /**
+ * Whether the hard factors of an optimal design can be set as often as chosen. The whole plots of rows on a
+ * source worksheet are not known.
+ * @param {any} m planner model of an optimal type with a hard factor
+ * @returns {{ ok: boolean, reason: string|null }}
+ */
+function optimalSettingsCheck(m) {
+  if (m.sourceWorksheet) return fail('splitPlotSource');
+  const range = settingsRange(m);
+  const settings = settingsOf(m);
+  if (!range || settings === null) return OK;
+  if (settings < range.min) return fail('wholePlotsTooFew');
+  return settings > range.max ? fail('wholePlotsTooMany') : OK;
+}
+
+/**
  * Whether the plan can be a split-plot design; without a hard factor it
  * passes. Expects a plan its design type accepts.
  * @param {any} m planner model
@@ -52,6 +68,7 @@ export function splitPlotCheck(m) {
   const hard = hardFactors(m);
   if (hard.length === 0) return OK;
   if (hard.length === m.factors.length) return fail('allFactorsHard');
+  if (isOptimal(m)) return optimalSettingsCheck(m);
   if (!SPLIT_PLOT_TYPES.includes(m.designType)) return fail('splitPlotDesignType');
   if (m.designType === 'frac' && m.selectedRes.k === m.factors.length && fractionPlotSize(m, hard) < MIN_PLOT_SIZE) {
     return fail('splitPlotSmallPlots');

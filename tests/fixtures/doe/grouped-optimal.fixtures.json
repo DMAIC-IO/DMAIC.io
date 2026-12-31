@@ -1,0 +1,311 @@
+{
+  "algorithm_id": "grouped-optimal-designs",
+  "generated_with": {
+    "R": "R version 4.6.2 (2026-10-29)",
+    "skpr": "1.9.2",
+    "AlgDesign": "1.2.1.2",
+    "method": "designs by skpr::gen_design and AlgDesign::optBlock; values by solve() and determinant() on X' V^-1 X"
+  },
+  "generator_script": "tools/fixture-generator/grouped_optimal_reference.R",
+  "generator_version": "1.0.0",
+  "tolerances": {
+    "default": {
+      "relative": 1e-08,
+      "absolute": 1e-08
+    }
+  },
+  "test_cases": [
+    {
+      "id": "split-main",
+      "evidence": { "kind": "r", "source": "R packages skpr (gen_design) and AlgDesign (optBlock), criteria by base R solve() and determinant() (tools/fixture-generator/grouped_optimal_reference.R): log determinant, trace, largest prediction variance", "retrieved_at": "2026-12-31" },
+      "tier": "standard",
+      "description": "3 factors, A hard, main effects, 6 whole plots of 2 runs",
+      "inputs": {
+        "coded": [
+          [1, 1, -1],
+          [1, -1, 1],
+          [1, 1, 1],
+          [1, -1, -1],
+          [-1, 1, -1],
+          [-1, -1, 1],
+          [-1, 1, 1],
+          [-1, -1, -1],
+          [1, 1, 1],
+          [1, -1, -1],
+          [-1, -1, 1],
+          [-1, 1, -1]
+        ],
+        "terms": ["M0", "M1", "M2"],
+        "hard": [0],
+        "plots": [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6],
+        "blocks": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+        "levels": [
+          [-1, 1],
+          [-1, 1],
+          [-1, 1]
+        ],
+        "varianceRatio": 1
+      },
+      "expected": {
+        "logDet": 7.74240202181578,
+        "trace": 0.416666666666667
+      }
+    },
+    {
+      "id": "split-interactions",
+      "evidence": { "kind": "r", "source": "R packages skpr (gen_design) and AlgDesign (optBlock), criteria by base R solve() and determinant() (tools/fixture-generator/grouped_optimal_reference.R): log determinant, trace, largest prediction variance", "retrieved_at": "2026-12-31" },
+      "tier": "standard",
+      "description": "3 factors, A hard, two-factor interactions, 4 whole plots of 4 runs",
+      "inputs": {
+        "coded": [
+          [1, -1, 1],
+          [1, 1, 1],
+          [1, 1, -1],
+          [1, -1, -1],
+          [1, -1, 1],
+          [1, -1, -1],
+          [1, 1, 1],
+          [1, 1, -1],
+          [-1, -1, -1],
+          [-1, 1, -1],
+          [-1, -1, 1],
+          [-1, 1, 1],
+          [-1, -1, -1],
+          [-1, 1, -1],
+          [-1, -1, 1],
+          [-1, 1, 1]
+        ],
+        "terms": ["M0", "M1", "M2", "I0_1", "I0_2", "I1_2"],
+        "hard": [0],
+        "plots": [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4],
+        "blocks": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+        "levels": [
+          [-1, 1],
+          [-1, 1],
+          [-1, 1]
+        ],
+        "varianceRatio": 1
+      },
+      "expected": {
+        "logDet": 16.1892452308103,
+        "trace": 0.625
+      }
+    },
+    {
+      "id": "split-ratio-10",
+      "evidence": { "kind": "r", "source": "R packages skpr (gen_design) and AlgDesign (optBlock), criteria by base R solve() and determinant() (tools/fixture-generator/grouped_optimal_reference.R): log determinant, trace, largest prediction variance", "retrieved_at": "2026-12-31" },
+      "tier": "standard",
+      "description": "the same with a variance ratio of 10",
+      "inputs": {
+        "coded": [
+          [1, -1, 1],
+          [1, 1, 1],
+          [1, 1, -1],
+          [1, -1, -1],
+          [1, -1, 1],
+          [1, -1, -1],
+          [1, 1, 1],
+          [1, 1, -1],
+          [-1, -1, -1],
+          [-1, 1, -1],
+          [-1, -1, 1],
+          [-1, 1, 1],
+          [-1, -1, -1],
+          [-1, 1, -1],
+          [-1, -1, 1],
+          [-1, 1, 1]
+        ],
+        "terms": ["M0", "M1", "M2", "I0_1", "I0_2", "I1_2"],
+        "hard": [0],
+        "plots": [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4],
+        "blocks": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+        "levels": [
+          [-1, 1],
+          [-1, 1],
+          [-1, 1]
+        ],
+        "varianceRatio": 10
+      },
+      "expected": {
+        "logDet": 11.9809769222699,
+        "trace": 2.875
+      }
+    },
+    {
+      "id": "split-quadratic",
+      "tier": "standard",
+      "description": "2 factors, A hard, quadratic model, 6 whole plots of 3 runs",
+      "inputs": {
+        "coded": [
+          [0, 0],
+          [0, -1],
+          [0, 1],
+          [-1, -1],
+          [-1, 1],
+          [-1, 0],
+          [1, 1],
+          [1, 0],
+          [1, -1],
+          [0, 0],
+          [0, -1],
+          [0, 1],
+          [1, -1],
+          [1, 0],
+          [1, 1],
+          [-1, 0],
+          [-1, -1],
+          [-1, 1]
+        ],
+        "terms": ["M0", "M1", "Q0", "Q1", "I0_1"],
+        "hard": [0],
+        "plots": [1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6],
+        "blocks": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+        "levels": [
+          [-1, 0, 1],
+          [-1, 0, 1]
+        ],
+        "varianceRatio": 1
+      },
+      "expected": {
+        "logDet": 8.55333223803211,
+        "trace": 1.79166666666667
+      }
+    },
+    {
+      "id": "split-two-hard",
+      "tier": "standard",
+      "description": "3 factors, A and B hard, main effects, 5 whole plots of 2 runs",
+      "inputs": {
+        "coded": [
+          [-1, -1, 1],
+          [-1, -1, -1],
+          [1, -1, -1],
+          [1, -1, 1],
+          [1, 1, -1],
+          [1, 1, 1],
+          [-1, 1, 1],
+          [-1, 1, -1],
+          [1, -1, 1],
+          [1, -1, -1]
+        ],
+        "terms": ["M0", "M1", "M2"],
+        "hard": [0, 1],
+        "plots": [1, 1, 2, 2, 3, 3, 4, 4, 5, 5],
+        "blocks": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+        "levels": [
+          [-1, 1],
+          [-1, 1],
+          [-1, 1]
+        ],
+        "varianceRatio": 1
+      },
+      "expected": {
+        "logDet": 5.80468863996465,
+        "trace": 0.742857142857143
+      }
+    },
+    {
+      "id": "blocks-interactions",
+      "tier": "standard",
+      "description": "3 factors, two-factor interactions, 3 blocks of 4 runs",
+      "inputs": {
+        "coded": [
+          [1, -1, -1],
+          [-1, 1, -1],
+          [-1, -1, 1],
+          [1, 1, 1],
+          [-1, -1, -1],
+          [1, 1, -1],
+          [1, -1, 1],
+          [-1, 1, 1],
+          [-1, -1, -1],
+          [1, 1, -1],
+          [1, -1, 1],
+          [-1, 1, 1]
+        ],
+        "terms": ["M0", "M1", "M2", "I0_1", "I0_2", "I1_2"],
+        "hard": [],
+        "plots": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        "blocks": [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3],
+        "levels": [
+          [-1, 1],
+          [-1, 1],
+          [-1, 1]
+        ],
+        "varianceRatio": 1
+      },
+      "expected": {
+        "logDet": 14.6738738274152,
+        "trace": 1.125
+      }
+    },
+    {
+      "id": "blocks-unequal",
+      "tier": "standard",
+      "description": "a factor with three levels, main effects, blocks of 4, 4 and 3 runs",
+      "inputs": {
+        "coded": [
+          [-1, -1, -1],
+          [-1, 1, -1],
+          [0, 1, -1],
+          [1, 1, 1],
+          [1, -1, -1],
+          [1, 1, -1],
+          [-1, -1, 1],
+          [0, 1, 1],
+          [0, -1, -1],
+          [1, -1, 1],
+          [-1, 1, 1]
+        ],
+        "terms": ["M0", "M1", "M2"],
+        "hard": [],
+        "plots": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+        "blocks": [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3],
+        "levels": [
+          [-1, 0, 1],
+          [-1, 1],
+          [-1, 1]
+        ],
+        "varianceRatio": 1
+      },
+      "expected": {
+        "logDet": 8.39264985634164,
+        "trace": 0.711009174311927
+      }
+    },
+    {
+      "id": "blocks-quadratic",
+      "tier": "standard",
+      "description": "2 factors, quadratic model, 2 blocks of 6 runs",
+      "inputs": {
+        "coded": [
+          [0, -1],
+          [1, -1],
+          [-1, 0],
+          [0, 0],
+          [-1, 1],
+          [1, 1],
+          [-1, -1],
+          [1, -1],
+          [1, 0],
+          [-1, 1],
+          [0, 1],
+          [1, 1]
+        ],
+        "terms": ["M0", "M1", "Q0", "Q1", "I0_1"],
+        "hard": [],
+        "plots": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        "blocks": [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2],
+        "levels": [
+          [-1, 0, 1],
+          [-1, 0, 1]
+        ],
+        "varianceRatio": 1
+      },
+      "expected": {
+        "logDet": 7.85554467791566,
+        "trace": 2.66317829457364
+      }
+    }
+  ]
+}

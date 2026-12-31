@@ -29,6 +29,17 @@ function blockKey(o) {
 }
 
 /**
+ * How often the hard factors of an optimal design are set, as the signature names it; nothing while the planner
+ * chooses or the number is not used.
+ * @param {any} m planner model
+ * @returns {string[]}
+ */
+function settingsKey(m) {
+  const used = isOptimal(m) && m.factors.some((/** @type {any} */ f) => f.hardToChange === true);
+  return used && m.options.optimalWholePlots ? [`settings:${m.options.optimalWholePlots}`] : [];
+}
+
+/**
  * A freshly added factor that nobody has touched yet.
  * @param {{ name: string, unit: string, kind: string, levels: string[] }} f
  * @returns {boolean}
@@ -57,7 +68,7 @@ export function configSignature(m) {
     selectedRes: m.selectedRes ? [m.selectedRes.k, m.selectedRes.runs] : null,
     selectedPBIdx: m.selectedPBIdx,
     options: [o.randomize, o.centerPoints, o.replicates, o.alphaType, o.ccdCenterPoints, o.bbCenterPoints,
-      o.taguchiArray, o.optimalRuns, o.optimalActiveTerms, o.forbiddenVertices, ...blockKey(o)],
+      o.taguchiArray, o.optimalRuns, o.optimalActiveTerms, o.forbiddenVertices, ...blockKey(o), ...settingsKey(m)],
     source: m.sourceWorksheet ? `${m.sourceWorksheet.instanceId}::${m.sourceWorksheet.sheetId}` : null,
     seed: m.seed ?? 0,
     responses: withSource ? m.responses.map((r) => r.name) : null,

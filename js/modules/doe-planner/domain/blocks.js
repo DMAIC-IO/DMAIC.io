@@ -19,6 +19,7 @@ import { boxBehnkenBlockCount, centralCompositeBlocks, orthogonalAlpha } from '.
 import { MIN_BLOCK_SIZE, splitReplicate } from '../../../engines/block-confounding-engine.js';
 import { OK, fail, hasMultiLevel } from './designs/check.js';
 import { isOptimal, letter } from './design.js';
+import { optimalSplits } from './optimal-groups.js';
 import { BOX_BEHNKEN } from './tables.js';
 
 /**
@@ -84,6 +85,7 @@ export const requiredAlpha = (m, blocks = blocksPerReplicate(m)) => orthogonalAl
  * @typedef {object} Split
  * @property {number} blocks blocks per replicate
  * @property {number} runs runs per block with center points, in a central composite design those of the cube blocks
+ * @property {number} [minRuns] runs of the smallest block, optimal designs only
  * @property {number} [starRuns] runs of the block with the star points, central composite design only
  * @property {number} [alpha] axial distance the blocks need, central composite design only
  */
@@ -118,6 +120,7 @@ function surfaceSplits(m) {
  * @returns {Split[]}
  */
 export function possibleSplits(m) {
+  if (isOptimal(m)) return optimalSplits(m);
   if (hasHardFactor(m)) return [];
   if (isSurface(m)) return surfaceSplits(m);
   const coded = replicateOf(m);
@@ -144,8 +147,7 @@ function surfaceCheck(m) {
 }
 
 /**
- * Whether the plan can have its blocks; without blocks it passes. An optimal
- * design can grow by runs that belong to no block.
+ * Whether the plan can have its blocks; without blocks it passes.
  * @param {any} m planner model
  * @returns {{ ok: boolean, reason: string|null }}
  */
@@ -153,7 +155,9 @@ export function blockCheck(m) {
   const split = blocksPerReplicate(m) > 1;
   if (!split && m.designType === 'ccd' && m.options.alphaType === 'orthogonal') return fail('alphaNeedsBlocks');
   if (!split && m.options.blockReplicates !== true) return OK;
-  if (isOptimal(m)) return fail('blocksDesignType');
+  // The run count of an optimal design already covers its blocks.
+  if (isOptimal(m) && split) return OK;
+  if (isOptimal(m) && m.sourceWorksheet) return fail('blocksSource');
   if (!split) return m.options.replicates < 2 ? fail('blocksNeedReplicates') : OK;
   if (isSurface(m)) return surfaceCheck(m);
   if (!SPLIT_REPLICATE_TYPES.includes(m.designType) || hasMultiLevel(m)) return fail('blocksTwoLevelOnly');

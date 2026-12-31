@@ -7,7 +7,10 @@
  * back as text, the stored form of a design. A seed of 0 lets the engine
  * derive its seed from the configuration.
  */
-import { generateDesign, augmentOptimalDesign, minRunsForTerms } from '../../../engines/doe-planner-engine.js';
+import { createRng, generateDesign, augmentOptimalDesign, minRunsForTerms } from '../../../engines/doe-planner-engine.js';
+import { groupedOptimalDesign, groupedOrder } from '../../../engines/grouped-optimal-engine.js';
+import { parseTermId } from '../../../engines/doe-terms.js';
+import { addedGroups, layoutOf } from './optimal-groups.js';
 import optimal from './designs/optimal.js';
 import taguchiType from './designs/taguchi.js';
 import { activeTerms, isOptimal } from './design.js';
@@ -23,6 +26,70 @@ import { codedToActualRows } from './runtable.js';
  * @property {number} rowCount valid rows
  * @property {number} [sheetRowCount] all rows of the source sheet
  */
+
+/** Coded levels a continuous factor with a square in the model may take between its two. */
+const INNER_LEVELS = Object.freeze([-1, -0.5, 0, 0.5, 1]);
+
+/**
+ * What the search of a grouped design takes from the plan. The assumed variance ratio is not part of it: it is
+ * about the power, and optimal designs hardly depend on it.
+ * @param {any} m planner model of an optimal type
+ * @returns {{ terms: string[], criterion: any, levels: number[][], hard: number[], seed: number, forbiddenVertices: any }}
+ */
+function searchOf(m) {
+  const terms = activeTerms(m);
+  const squared = new Set(terms.flatMap((id) => { const t = parseTermId(id); return t?.kind === 'quad' ? t.factors : []; }));
+  return {
+    terms,
+    criterion: m.designType,
+    levels: m.factors.map((/** @type {any} */ f, /** @type {number} */ i) => {
+      const n = f.levels.length;
+      if (n === 2 && f.kind !== 'categorical' && squared.has(i)) return [...INNER_LEVELS];
+      return Array.from({ length: n }, (_v, l) => -1 + (2 * l) / (n - 1));
+    }),
+    hard: hardFactors(m),
+    seed: m.seed || 1,
+    forbiddenVertices: m.options.forbiddenVertices,
+  };
+}
+
+/** @param {any} m planner model @returns {boolean} an optimal design whose search has to know whole plots or blocks */
+const isGrouped = (m) => isOptimal(m) && (hardFactors(m).length > 0 || (m.options.blocksPerReplicate ?? 1) > 1);
+
+/**
+ * An optimal design with whole plots or several blocks per replicate.
+ * @param {any} m planner model
+ * @returns {object} the design without its signature
+ */
+function groupedDesign(m) {
+  const o = m.options;
+  const hard = hardFactors(m);
+  const runs = o.optimalRuns || optimal.minRuns(m);
+  const { plotOf, blockOf } = layoutOf(m, runs);
+  const base = groupedOptimalDesign({ ...searchOf(m), plotOf, blockOf });
+  const replicates = Math.max(1, o.replicates || 1);
+  const [plots, split] = [Math.max(...plotOf), Math.max(...blockOf)];
+  const inBlocks = split > 1 || (o.blockReplicates === true && replicates > 1);
+  const all = Array.from({ length: replicates }, (_v, r) => base.map((row, i) => ({
+    row, std: i + 1, replicate: r + 1, plot: r * plots + plotOf[i], block: inBlocks ? r * split + blockOf[i] : 1,
+  }))).flat();
+  const rng = o.randomize ? createRng(m.seed || 1) : null;
+  const { order, plotIds, blockIds } = groupedOrder(all.map((x) => x.plot), all.map((x) => x.block), rng);
+  const made = order.map((i) => all[i]);
+  const coded = made.map((x) => [...x.row]);
+  return {
+    codedMatrix: coded,
+    actualMatrix: asText(codedToActualRows(coded, m.factors)),
+    stdOrder: made.map((x) => x.std),
+    runOrder: made.map((_x, i) => i + 1),
+    replicateIds: made.map((x) => x.replicate),
+    resolution: optimal.resolution(m),
+    p: 0,
+    designType: m.designType,
+    ...(hard.length > 0 ? { wholePlotIds: plotIds } : {}),
+    ...(inBlocks ? { blockIds } : {}),
+  };
+}
 
 /**
  * @param {Array<Array<number|string|null>>} rows
@@ -43,10 +110,19 @@ export function designFromSource(m, source) {
   const terms = activeTerms(m);
   const minR = minRunsForTerms(terms);
   const rows = source.rowCount;
-  const addRuns = Math.max(m.options.optimalRuns || 0, Math.max(0, minR - rows));
+  const grouped = isGrouped(m);
+  const addRuns = Math.max(m.options.optimalRuns || 0, grouped ? optimal.minNewRuns(m, { sourceRowCount: rows }) : Math.max(0, minR - rows));
+  // The measured rows are the first block, the new runs the ones after it.
+  const added = grouped ? layoutOf(m, addRuns, m.options.blocksPerReplicate - 1).blockOf.map((b) => b + 1) : [];
+  const blockIds = [...new Array(rows).fill(1), ...added];
   let newCoded = [];
   let newRows = [];
-  if (addRuns > 0) {
+  if (grouped) {
+    newCoded = groupedOptimalDesign({
+      ...searchOf(m), fixedRows: source.codedMatrix, blockOf: blockIds, plotOf: blockIds.map((_b, i) => i + 1),
+    }).slice(rows);
+    newRows = codedToActualRows(newCoded, factors);
+  } else if (addRuns > 0) {
     /** @type {any} the engine's JSDoc predates term lists */
     const opts = {
       terms,
@@ -70,6 +146,7 @@ export function designFromSource(m, source) {
     designType: m.designType,
     sourceResponseSeeds: source.responseValues.map((col) => [...col]),
     sourceRowCount: rows,
+    ...(grouped ? { blockIds } : {}),
   };
 }
 
@@ -82,6 +159,7 @@ export function designFromSource(m, source) {
  */
 export function designFor(m, source) {
   if (source) return designFromSource(m, source);
+  if (isGrouped(m)) return groupedDesign(m);
   const o = m.options;
   const opt = isOptimal(m);
   /** @type {any} the engine's JSDoc predates term lists and forbidden combinations */
@@ -121,7 +199,8 @@ export function designFor(m, source) {
 /**
  * New optimal runs for the current design: the engine adds them to the
  * design's coded rows with the plan's terms, forbidden combinations and
- * seed (`seed || 1`, so the same plan gives the same runs).
+ * seed (`seed || 1`, so the same plan gives the same runs). In a design in
+ * whole plots or blocks they form new ones (`addedGroups`).
  * @param {any} m planner model with a design of an optimal type
  * @param {number} count new runs, at least 1
  * @returns {number[][]} coded rows of the new runs
@@ -129,6 +208,15 @@ export function designFor(m, source) {
  */
 export function augmentRows(m, count) {
   const factors = m.factors;
+  const { codedMatrix, wholePlotIds, blockIds } = m.design;
+  if (wholePlotIds || blockIds) {
+    const added = addedGroups(m, count);
+    const total = codedMatrix.length + count;
+    // Without whole plots every run is its own, without blocks all runs are in one.
+    const plotOf = wholePlotIds ? [...wholePlotIds, .../** @type {number[]} */ (added.wholePlotIds)] : Array.from({ length: total }, (_v, i) => i + 1);
+    const blockOf = blockIds ? [...blockIds, .../** @type {number[]} */ (added.blockIds)] : new Array(total).fill(1);
+    return groupedOptimalDesign({ ...searchOf(m), fixedRows: codedMatrix, plotOf, blockOf }).slice(codedMatrix.length);
+  }
   /** @type {any} the engine's JSDoc predates term lists */
   const opts = {
     terms: activeTerms(m),

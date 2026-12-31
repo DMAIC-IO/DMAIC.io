@@ -40,6 +40,7 @@ import { snapshotOf, appendedRuns } from '../domain/experiment.js';
 import { designSignature } from '../domain/signatures.js';
 import { applyEdits, codedToActualRows } from '../domain/runtable.js';
 import { augmentRows } from '../domain/generate.js';
+import { addedGroups } from '../domain/optimal-groups.js';
 import { augmentStack, responseSyncPlan, regressionHandoverStack } from '../domain/stacks.js';
 import { UiState } from './state.js';
 import { tabsView } from './tabs.js';
@@ -325,7 +326,7 @@ export default createModule({
         } catch (err) {
           throw failure(this.t('augmentFailed'), 'augment', err);
         }
-        const stack = augmentStack(ref, sheet.columns, codedToActualRows(rows, m.factors), sheet.rowCount);
+        const stack = augmentStack(ref, sheet.columns, codedToActualRows(rows, m.factors), sheet.rowCount, addedGroups(m, runs));
         let res;
         try {
           res = await this._ui.services.instances.interact(stack);

@@ -10,6 +10,8 @@
  * ones appear without a reload. Commands that raise the runs get the row
  * count of the source sheet.
  */
+import { blocksPerReplicate } from '../domain/blocks.js';
+import { settingsRange } from '../domain/optimal-groups.js';
 import { enumerateTerms, termDisplay } from '../../../engines/doe-terms.js';
 import { checkValue, setFields } from '../../../core/model.js';
 import { parseNumber, formatNumber } from '../../../core/number-format.js';
@@ -86,8 +88,24 @@ export const optimalView = (ctx) => ({
   /** @returns {string} */
   get optimalRunsHint() {
     const m = this.sourceRows;
-    return m > 0 ? this.t('optimalMinRunsNew', { min: this.optimalMinNew, m }) : this.t('optimalMinRuns', { min: this.optimalMinNew });
+    if (m > 0) return this.t('optimalMinRunsNew', { min: this.optimalMinNew, m });
+    const grouped = this.showSettings || blocksPerReplicate(this.model) > 1;
+    return this.t(grouped ? 'optimalMinRunsGroups' : 'optimalMinRuns', { min: this.optimalMinNew });
   },
+
+  // ── Settings of the hard-to-change factors ────────────────
+
+  /** @returns {boolean} the plan asks how often the hard factors are set */
+  get showSettings() { return this.isOptimal && settingsRange(this.model) !== null; },
+
+  /** Least, most and suggested number of settings, for the texts. @returns {Record<string, number>} {} without a hard factor */
+  get settingsParams() { return (this.isOptimal && settingsRange(this.model)) || {}; },
+
+  /** @returns {string} the number the planner takes while none is typed */
+  get settingsSuggested() { return formatNumber(this.settingsParams.suggested ?? 0, ctx.context.language); },
+
+  /** @returns {string} */
+  get settingsHint() { return this.t('optimalSettingsHint', this.settingsParams); },
 
   /** @returns {string} */
   get optimalTooFewText() {

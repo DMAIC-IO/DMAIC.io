@@ -79,7 +79,7 @@ export function checkConfig(model, env) {
 export function plannedRuns(model, sourceRows = null) {
   const type = designOf(model);
   if (type === optimal && sourceRows !== null) {
-    return sourceRows + Math.max(model.options.optimalRuns || 0, optimal.minRuns(model) - sourceRows);
+    return sourceRows + Math.max(model.options.optimalRuns || 0, optimal.minNewRuns(model, { sourceRowCount: sourceRows }));
   }
   const runs = type ? type.runs(model) : null;
   if (typeof runs !== 'number') return null;

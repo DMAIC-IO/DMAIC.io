@@ -1203,7 +1203,7 @@ export function addCenterPoints(matrix, count) {
  * @param {number} [seed]
  * @returns {() => number}
  */
-function createRng(seed) {
+export function createRng(seed) {
   if (seed == null) return Math.random;
   let s = seed;
   return () => {

@@ -388,6 +388,7 @@ export class State extends defineModel({
       blockReplicates: boolean({ optional: true }),
       blocksPerReplicate: number({ integer: true, min: 2, max: 64, optional: true }),
       wholePlotVarianceRatio: number({ min: 0, max: 1000, nullable: true, optional: true }),
+      optimalWholePlots: number({ integer: true, min: 2, max: 200, nullable: true, optional: true }),
       alphaType: oneOf(['rotatable', 'face-centered', 'spherical', 'orthogonal']),
       ccdCenterPoints: number({ integer: true, min: 1, max: 100, default: 3 }),
       bbCenterPoints: number({ integer: true, min: 1, max: 100, default: 3 }),
@@ -479,6 +480,7 @@ export class State extends defineModel({
         blockReplicates: boolean({ optional: true }),
         blocksPerReplicate: number({ integer: true, min: 2, max: 64, optional: true }),
         wholePlotVarianceRatio: number({ min: 0, max: 1000, nullable: true, optional: true }),
+        optimalWholePlots: number({ integer: true, min: 2, max: 200, nullable: true, optional: true }),
         alphaType: oneOf(['rotatable', 'face-centered', 'spherical', 'orthogonal']),
         ccdCenterPoints: number({ integer: true, min: 1, max: 100, default: 3 }),
         bbCenterPoints: number({ integer: true, min: 1, max: 100, default: 3 }),
@@ -875,7 +877,7 @@ export class State extends defineModel({
         this.responses = ph.responses.length ? ph.responses : [{ name: '', unit: '' }];
         this.designType = ph.designType;
         // An optional option the phase does not name is off there, not the one of the phase shown before.
-        const { blockReplicates: _r, blocksPerReplicate: _b, wholePlotVarianceRatio: _v, ...required } = plain(this.options);
+        const { blockReplicates: _r, blocksPerReplicate: _b, wholePlotVarianceRatio: _v, optimalWholePlots: _w, ...required } = plain(this.options);
         this.options = { ...required, ...ph.options };
         // Phases saved before they kept their selection and seed keep the current ones.
         for (const key of ['seed', 'selectedRes', 'selectedPBIdx', 'sourceWorksheet']) {
@@ -936,8 +938,9 @@ export class State extends defineModel({
      * 'noResponse', 'unnamedResponse', 'noDesignType', 'twoLevelOnly', 'noResolution', 'noPBDesign',
      * 'pbUnavailable', 'ccdTooFewContinuous', 'bbUnavailable', 'noTaguchiArray', 'tooFewOptimalRuns' or
      * 'source-not-found'; for a split-plot design
-     * 'allFactorsHard', 'splitPlotDesignType' or 'splitPlotSmallPlots'; for replicates as blocks
-     * 'blocksNeedReplicates' or 'blocksDesignType', for several blocks per replicate also
+     * 'allFactorsHard', 'splitPlotDesignType' or 'splitPlotSmallPlots', in an optimal one 'splitPlotSource',
+     * 'wholePlotsTooFew' or 'wholePlotsTooMany'; for replicates as blocks
+     * 'blocksNeedReplicates' or 'blocksSource', for several blocks per replicate also
      * 'blocksTwoLevelOnly', 'blocksHardFactors' or 'blocksNotPossible', in a central composite or Box-Behnken design
      * 'blocksContinuousOnly', 'blocksNoOrthogonal' or 'blocksNeedAlpha'; for an orthogonal axial distance without
      * such blocks 'alphaNeedsBlocks'; null while valid.

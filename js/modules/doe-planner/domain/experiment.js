@@ -10,6 +10,7 @@
  */
 import { decimalOr } from '../../../core/parse-decimal.js';
 import { modelTerms } from './design.js';
+import { addedGroups } from './optimal-groups.js';
 import { codedToActualRows } from './runtable.js';
 import { designSignature } from './signatures.js';
 
@@ -185,6 +186,7 @@ export function appendedRuns(model, rows) {
   const d = JSON.parse(JSON.stringify(model.design));
   const n = d.codedMatrix.length;
   const numbers = rows.map((_, i) => n + i + 1);
+  const added = addedGroups(model, rows.length);
   const design = {
     ...d,
     codedMatrix: [...d.codedMatrix, ...rows.map((r) => [...r])],
@@ -192,6 +194,8 @@ export function appendedRuns(model, rows) {
     runOrder: [...d.runOrder, ...numbers],
     stdOrder: [...d.stdOrder, ...numbers],
     replicateIds: [...d.replicateIds, ...rows.map(() => 1)],
+    ...(d.wholePlotIds ? { wholePlotIds: [...d.wholePlotIds, .../** @type {number[]} */ (added.wholePlotIds)] } : {}),
+    ...(d.blockIds ? { blockIds: [...d.blockIds, .../** @type {number[]} */ (added.blockIds)] } : {}),
   };
   const worksheetRef = JSON.parse(JSON.stringify(model.worksheetRef));
   worksheetRef.designSignature = designSignature({ design, factors: model.factors });
