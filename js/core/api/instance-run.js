@@ -242,7 +242,9 @@ export function createInstanceRun({ projectId, incarnation, instances, stateMana
       // Capture local input before asking the Store for the command's base.
       await host?.prepareAgentTarget?.(id, assertCurrent);
       assertCurrent();
-      await stateManager.flushAgentDraft(id);
+      // Not only this instance: `read` also computes from the confirmed values
+      // of its sources, and a local change there may still be a draft.
+      await stateManager.flushAgentDrafts();
       assertCurrent();
       await synchronize([id]);
       assertCurrent();

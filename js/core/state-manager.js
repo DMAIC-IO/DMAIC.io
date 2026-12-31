@@ -351,6 +351,11 @@ export class StateManager {
     if (this.getAgentDraft(instanceId)) await this._revisioned.flush(false);
   }
 
+  /** Save every pending local input, so that confirmed values are the latest ones. */
+  async flushAgentDrafts() {
+    if (this._revisioned?.hasDrafts) await this._revisioned.flush(false);
+  }
+
   /**
    * Retry receipt lookup or publication through the existing storage notice.
    * @param {import('./storage/storage-adapter.js').CommitRequest} request

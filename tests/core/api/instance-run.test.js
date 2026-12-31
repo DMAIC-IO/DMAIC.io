@@ -5,7 +5,7 @@ import { registerReader } from '../../../js/core/source-reader.js';
 import { createApiHost } from '../../../js/ui/api-host.js';
 import worksheet from '../../../js/modules/worksheet/viewmodel/viewmodel.js';
 import { buildInitialWorksheetState } from '../../../js/core/worksheet-sheets.js';
-import { Doc, makeRevisionedInstances } from '../../helpers/instances-setup.js';
+import { Doc, makeRevisionedInstances, targetModule } from '../../helpers/instances-setup.js';
 
 async function setup(options = {}) {
   const fixture = await makeRevisionedInstances(options);
@@ -93,6 +93,23 @@ suite('Agent instance run', () => {
     assertEqual((await run.commit()).status, 'committed');
     assertEqual(record.model.zoom, 3);
     assertEqual(record.history.canUndo, false);
+  });
+
+  test('a read computes from the latest local change of a foreign source, not from its last stored state', async () => {
+    const module = { ...targetModule(), readDetached: (model, data) => ({ ...model.toJSON(), fromSource: data.read('d2').n }) };
+    // The source itself reads nothing foreign.
+    const plain = module.readDetached;
+    module.readDetached = (model, data, options) => (options?.own ? model.toJSON() : plain(model, { read: id => data.read(id, { own: true }) }));
+    const { run, adapter, stateManager, makeValue, projectId } = await setup({ module });
+    // A Store that is slower than the read: the local change is still a draft.
+    const commit = adapter.commitProject.bind(adapter);
+    adapter.commitProject = async (...args) => {
+      await new Promise(resolve => { setTimeout(resolve, 50); });
+      return commit(...args);
+    };
+    stateManager.setModuleState('d2', makeValue(8));
+    assertEqual((await run.read('d1')).fromSource, 8);
+    assertEqual((await stateManager.readRevisionedProject(projectId)).instances.get('d2').value.n, 8);
   });
 
   test('a Viewmodel invocation computes through its prepared receiver and foreign source', async () => {
