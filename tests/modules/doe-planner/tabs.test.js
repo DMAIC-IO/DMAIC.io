@@ -76,7 +76,7 @@ suite('doe-planner tabs: what is missing', () => {
 
   test('every reason has a tab and a text in both languages', async () => {
     const onFactors = ['tooFewFactors', 'duplicateFactorNames', 'incompleteFactor', 'noResponse', 'unnamedResponse', 'allFactorsHard'];
-    const onDesign = ['noDesignType', 'twoLevelOnly', 'noResolution', 'noPBDesign', 'pbUnavailable', 'bbUnavailable', 'noTaguchiArray',
+    const onDesign = ['noDesignType', 'twoLevelOnly', 'noResolution', 'noPBDesign', 'pbUnavailable', 'ccdTooFewContinuous', 'bbUnavailable', 'noTaguchiArray',
       'tooFewOptimalRuns', 'source-not-found', 'splitPlotDesignType', 'splitPlotSmallPlots',
       'blocksNeedReplicates', 'blocksDesignType', 'blocksProject', 'blocksTwoLevelOnly', 'blocksHardFactors', 'blocksNotPossible',
       'blocksContinuousOnly', 'blocksNoOrthogonal', 'blocksNeedAlpha', 'alphaNeedsBlocks'];

@@ -17,11 +17,22 @@ suite('doe-planner designs — bb', () => {
     assertEqual(bb.dispersion, true);
   });
 
-  test('available for 3 to 7 factors only', () => {
+  test('available for 3 to 7 continuous factors only', () => {
     assertEqual(bb.available(three()), true);
     assertEqual(bb.available(stateWith({ designType: 'bb' })), false);
     assertDeepEqual(bb.check(stateWith({ designType: 'bb' }), NO_SOURCE), { ok: false, reason: 'bbUnavailable' });
     assertEqual(bb.isValid(three(), NO_SOURCE), true);
+  });
+
+  test('categorical factors do not count', () => {
+    const mixed = (/** @type {number} */ continuous) => stateWith({
+      designType: 'bb',
+      factors: Array.from({ length: continuous + 1 }, (_, i) => ['ABCDEFGHJ'[i], ['1', '2'], i < continuous ? 'continuous' : 'categorical']),
+    });
+    assertDeepEqual(bb.check(mixed(2), NO_SOURCE), { ok: false, reason: 'bbUnavailable' });
+    assertEqual(bb.isValid(mixed(3), NO_SOURCE), true);
+    assertEqual(bb.isValid(mixed(7), NO_SOURCE), true);
+    assertEqual(bb.isValid(mixed(8), NO_SOURCE), false);
   });
 
   test('pairs × 4 + center points; ? when unavailable', () => {

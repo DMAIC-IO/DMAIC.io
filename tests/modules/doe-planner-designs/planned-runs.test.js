@@ -41,7 +41,7 @@ suite('doe-planner designs — announced runs equal the generated plan', () => {
     });
 
     test(`Box-Behnken with categorical factors${suffix}`, () => {
-      for (const [n, cat] of /** @type {Array<[number, number[]]>} */ ([[3, []], [3, [2]], [3, [3]], [3, [2, 3]], [4, [2]], [6, [2]]])) {
+      for (const [n, cat] of /** @type {Array<[number, number[]]>} */ ([[3, []], [3, [2]], [3, [3]], [3, [2, 3]], [4, [2]], [6, [2]], [7, [2]]])) {
         for (const bbCenterPoints of [0, 3, 5]) {
           assertAnnounced(`bb ${n}+[${cat}], ${bbCenterPoints} center`, { designType: 'bb', factors: factors(n, cat), options: of({ bbCenterPoints }) });
         }
@@ -90,7 +90,10 @@ suite('doe-planner designs — announced runs equal the generated plan', () => {
   });
 
   test('no number where the plan cannot be made: too few continuous factors', () => {
-    assertEqual(plannedRuns(stateWith({ designType: 'ccd', factors: factors(1, [2]) })), null);
-    assertEqual(plannedRuns(stateWith({ designType: 'bb', factors: factors(2, [2]) })), null);
+    for (const [designType, n, reason] of /** @type {Array<[string, number, string]>} */ ([['ccd', 1, 'ccdTooFewContinuous'], ['bb', 2, 'bbUnavailable']])) {
+      const m = stateWith({ designType, factors: factors(n, [2]) });
+      assertEqual(plannedRuns(m), null);
+      assertEqual(checkConfig(m, NO_SOURCE).reason, reason);
+    }
   });
 });

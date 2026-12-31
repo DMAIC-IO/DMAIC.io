@@ -932,7 +932,8 @@ export class State extends defineModel({
     /**
      * Why the configuration yields no design: 'tooFewFactors', 'duplicateFactorNames', 'incompleteFactor',
      * 'noResponse', 'unnamedResponse', 'noDesignType', 'twoLevelOnly', 'noResolution', 'noPBDesign',
-     * 'pbUnavailable', 'bbUnavailable', 'noTaguchiArray', 'tooFewOptimalRuns' or 'source-not-found'; for a split-plot design
+     * 'pbUnavailable', 'ccdTooFewContinuous', 'bbUnavailable', 'noTaguchiArray', 'tooFewOptimalRuns' or
+     * 'source-not-found'; for a split-plot design
      * 'allFactorsHard', 'splitPlotDesignType' or 'splitPlotSmallPlots'; for replicates as blocks
      * 'blocksNeedReplicates', 'blocksDesignType' or 'blocksProject', for several blocks per replicate also
      * 'blocksTwoLevelOnly', 'blocksHardFactors' or 'blocksNotPossible', in a central composite or Box-Behnken design

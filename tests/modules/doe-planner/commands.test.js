@@ -423,12 +423,13 @@ suite('doe-planner commands — regenerate and reshuffle', () => {
   });
 
   test('a failing generation keeps the design and throws', () => {
-    const s = planned({ designType: 'ccd' });
+    const s = planned();
     s.regenerate();
     const kept = JSON.stringify(s.design);
-    // CCD with a categorical factor needs two continuous ones.
-    s.factors = [{ ...s.factors[0], kind: 'categorical', levels: ['a', 'b'] }, s.factors[1]];
-    errorOf(() => s.regenerate());
+    // No valid configuration fails on its own, so the last step before the new design is stored does.
+    Object.defineProperty(s, 'evaluateFor', { value() { throw new Error('generation fails'); } });
+    s.seed = 99;
+    assertEqual(errorOf(() => s.regenerate()).message, 'generation fails');
     assertEqual(JSON.stringify(s.design), kept);
   });
 });

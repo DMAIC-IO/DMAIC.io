@@ -31,8 +31,8 @@ const bb = {
   },
   /** @returns {string} */
   resolution() { return 'BB'; },
-  /** @param {object} model @returns {boolean} a Box-Behnken table exists for this factor count */
-  available(model) { return Boolean(BOX_BEHNKEN[model.factors.length]); },
+  /** @param {object} model @returns {boolean} a Box-Behnken table exists for the continuous factors */
+  available(model) { return Boolean(BOX_BEHNKEN[splitByKind(model.factors).continuous]); },
 };
 
 export default bb;

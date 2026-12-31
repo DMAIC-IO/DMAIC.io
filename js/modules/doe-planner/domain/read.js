@@ -5,6 +5,7 @@
  * (`src`, `core/source.js`); the model's `derived` entries call these. The
  * worksheet is only read through `readSheet` and `readColumn`.
  */
+import bb from './designs/bb.js';
 import { checkConfig, designOf, plannedRuns } from './designs/registry.js';
 import { evaluateDesign, computeDispersionAnalysis, computeEVOPEffects, evopSetting } from './analysis.js';
 import { designSignature } from './signatures.js';
@@ -84,7 +85,7 @@ export function recommendation(m) {
   if (k <= 4 && !has3) return 'full';
   if (k <= 6 && !has3) return 'frac';
   if (k >= 7 && !has3) return 'pb';
-  if (k >= 3 && k <= 7 && has3) return 'bb';
+  if (has3 && bb.available(m)) return 'bb';
   if (has3) return 'taguchi';
   return '';
 }

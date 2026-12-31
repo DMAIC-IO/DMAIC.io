@@ -269,7 +269,7 @@
       "help": "Ob die Konfiguration einen Plan ergibt. Ein gültiger Plan entsteht nach etwa einer Sekunde von selbst."
     },
     "invalidReason": {
-      "help": "Warum noch kein Plan entsteht: zu wenige Faktoren, doppelte Faktornamen, ein unvollständiger Faktor, keine oder eine unbenannte Zielgröße, kein Plantyp, mehrstufige Faktoren bei einem zweistufigen Plantyp, eine fehlende typeigene Auswahl oder zu wenige Läufe im optimalen Plan. Bei einem gültigen Plan gibt es keinen Grund. Bei schwer änderbaren Faktoren außerdem: alle Faktoren schwer änderbar, ein anderer Plantyp als voll- oder teilfaktoriell, CCD oder Box-Behnken, oder nur ein Lauf je Whole Plot. Bei Replikationen als Blöcken außerdem: nur eine Replikation, ein optimaler Plantyp oder ein EVOP-Projekt. Bei mehreren Blöcken je Replikation außerdem: ein anderer als ein zweistufiger voll- oder teilfaktorieller Plan, ein schwer änderbarer Faktor oder eine Zahl von Blöcken, die der Plan nicht hergibt; bei CCD und Box-Behnken kategoriale Faktoren, beim CCD auch ein Faktor mit mehr als zwei Stufen oder ein Abstand der Sternpunkte, der nicht zu orthogonalen Blöcken passt. Der Alpha-Typ orthogonal ohne solche Blöcke ist ebenfalls ein Grund."
+      "help": "Warum noch kein Plan entsteht: zu wenige Faktoren, doppelte Faktornamen, ein unvollständiger Faktor, keine oder eine unbenannte Zielgröße, kein Plantyp, mehrstufige Faktoren bei einem zweistufigen Plantyp, eine fehlende typeigene Auswahl, zu wenige stetige Faktoren für CCD oder Box-Behnken oder zu wenige Läufe im optimalen Plan. Bei einem gültigen Plan gibt es keinen Grund. Bei schwer änderbaren Faktoren außerdem: alle Faktoren schwer änderbar, ein anderer Plantyp als voll- oder teilfaktoriell, CCD oder Box-Behnken, oder nur ein Lauf je Whole Plot. Bei Replikationen als Blöcken außerdem: nur eine Replikation, ein optimaler Plantyp oder ein EVOP-Projekt. Bei mehreren Blöcken je Replikation außerdem: ein anderer als ein zweistufiger voll- oder teilfaktorieller Plan, ein schwer änderbarer Faktor oder eine Zahl von Blöcken, die der Plan nicht hergibt; bei CCD und Box-Behnken kategoriale Faktoren, beim CCD auch ein Faktor mit mehr als zwei Stufen oder ein Abstand der Sternpunkte, der nicht zu orthogonalen Blöcken passt. Der Alpha-Typ orthogonal ohne solche Blöcke ist ebenfalls ein Grund."
     },
     "summary": {
       "help": "Geplante Läufe mit Wiederholungen, Auflösung und Läufe des erzeugten Plans."
@@ -412,7 +412,7 @@
       }
     },
     "applyRecommendation": {
-      "help": "Den empfohlenen Plantyp übernehmen: bis 4 zweistufige Faktoren vollfaktoriell, bis 6 teilfaktoriell, ab 7 Plackett-Burman; mit mehrstufigen Faktoren Box-Behnken (3 bis 7 Faktoren), sonst Taguchi. Liefert den gewählten Typ; ohne Empfehlung bleibt der Plantyp, wie er ist.",
+      "help": "Den empfohlenen Plantyp übernehmen: bis 4 zweistufige Faktoren vollfaktoriell, bis 6 teilfaktoriell, ab 7 Plackett-Burman; mit mehrstufigen Faktoren Box-Behnken (3 bis 7 stetige Faktoren), sonst Taguchi. Liefert den gewählten Typ; ohne Empfehlung bleibt der Plantyp, wie er ist.",
       "params": {
         "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
       }

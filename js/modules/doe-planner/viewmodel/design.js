@@ -304,7 +304,7 @@ export const designView = (ctx) => ({
   },
 
   /** @returns {string} */
-  get bbWarningText() { return this.t('bbNotAvailable', { k: this.model.factors.length, min: 3, max: 7 }); },
+  get bbWarningText() { return this.t('bbNotAvailable', { k: splitByKind(this.model.factors).continuous, min: 3, max: 7 }); },
 
   /** @returns {string} */
   get taguchiInfoText() { return this.t(taguchi.levelsKey(this.model)); },

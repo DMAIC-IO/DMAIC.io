@@ -107,6 +107,8 @@ suite('doe-planner derived — Plan', () => {
       { id: 3, name: 'C', unit: '', kind: 'continuous', levels: ['1', '2'] },
     ] });
     assertEqual(read(three).recommendation, 'bb');
+    three.factors = three.factors.map((f, i) => (i === 0 ? { ...f, kind: 'categorical' } : f));
+    assertEqual(read(three).recommendation, 'taguchi', 'Box-Behnken needs three continuous factors');
   });
 
   test('Quelle eines optimalen Plans: Zeilenzahl aus dem Blatt', () => {

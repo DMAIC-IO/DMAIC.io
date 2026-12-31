@@ -269,7 +269,7 @@
       "help": "Whether the configuration yields a design. A valid design is built by itself after about a second."
     },
     "invalidReason": {
-      "help": "Why no design is built yet: too few factors, duplicate factor names, an incomplete factor, no or an unnamed response, no design type, multi-level factors with a two-level design type, a missing selection of the design type or too few runs in the optimal design. A valid plan has no reason. With hard-to-change factors also: all factors hard to change, a design type other than full or fractional factorial, CCD or Box-Behnken, or only one run per whole plot. With replicates as blocks also: a single replicate, an optimal design type or an EVOP project. With several blocks per replicate also: a design other than a two-level full or fractional factorial, a hard-to-change factor, or a number of blocks the design cannot have; in CCD and Box-Behnken designs categorical factors, in a CCD also a factor with more than two levels or a distance of the star points that does not fit orthogonal blocks. The alpha type orthogonal without such blocks is a reason as well."
+      "help": "Why no design is built yet: too few factors, duplicate factor names, an incomplete factor, no or an unnamed response, no design type, multi-level factors with a two-level design type, a missing selection of the design type, too few continuous factors for a CCD or Box-Behnken design or too few runs in the optimal design. A valid plan has no reason. With hard-to-change factors also: all factors hard to change, a design type other than full or fractional factorial, CCD or Box-Behnken, or only one run per whole plot. With replicates as blocks also: a single replicate, an optimal design type or an EVOP project. With several blocks per replicate also: a design other than a two-level full or fractional factorial, a hard-to-change factor, or a number of blocks the design cannot have; in CCD and Box-Behnken designs categorical factors, in a CCD also a factor with more than two levels or a distance of the star points that does not fit orthogonal blocks. The alpha type orthogonal without such blocks is a reason as well."
     },
     "summary": {
       "help": "Planned runs including replicates, resolution and runs of the generated design."
@@ -412,7 +412,7 @@
       }
     },
     "applyRecommendation": {
-      "help": "Adopt the recommended design type: up to 4 two-level factors full factorial, up to 6 fractional factorial, from 7 Plackett-Burman; with multi-level factors Box-Behnken (3 to 7 factors), otherwise Taguchi. Returns the chosen type; without a recommendation the design type stays as it is.",
+      "help": "Adopt the recommended design type: up to 4 two-level factors full factorial, up to 6 fractional factorial, from 7 Plackett-Burman; with multi-level factors Box-Behnken (3 to 7 continuous factors), otherwise Taguchi. Returns the chosen type; without a recommendation the design type stays as it is.",
       "params": {
         "command": "An empty object; the command takes no inputs."
       }
