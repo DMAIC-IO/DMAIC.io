@@ -874,7 +874,9 @@ export class State extends defineModel({
         this.factors = ph.factors;
         this.responses = ph.responses.length ? ph.responses : [{ name: '', unit: '' }];
         this.designType = ph.designType;
-        this.options = { ...plain(this.options), ...ph.options };
+        // An optional option the phase does not name is off there, not the one of the phase shown before.
+        const { blockReplicates: _r, blocksPerReplicate: _b, wholePlotVarianceRatio: _v, ...required } = plain(this.options);
+        this.options = { ...required, ...ph.options };
         // Phases saved before they kept their selection and seed keep the current ones.
         for (const key of ['seed', 'selectedRes', 'selectedPBIdx', 'sourceWorksheet']) {
           if (ph[key] !== undefined) this[key] = ph[key];
@@ -935,7 +937,7 @@ export class State extends defineModel({
      * 'pbUnavailable', 'ccdTooFewContinuous', 'bbUnavailable', 'noTaguchiArray', 'tooFewOptimalRuns' or
      * 'source-not-found'; for a split-plot design
      * 'allFactorsHard', 'splitPlotDesignType' or 'splitPlotSmallPlots'; for replicates as blocks
-     * 'blocksNeedReplicates', 'blocksDesignType' or 'blocksProject', for several blocks per replicate also
+     * 'blocksNeedReplicates' or 'blocksDesignType', for several blocks per replicate also
      * 'blocksTwoLevelOnly', 'blocksHardFactors' or 'blocksNotPossible', in a central composite or Box-Behnken design
      * 'blocksContinuousOnly', 'blocksNoOrthogonal' or 'blocksNeedAlpha'; for an orthogonal axial distance without
      * such blocks 'alphaNeedsBlocks'; null while valid.

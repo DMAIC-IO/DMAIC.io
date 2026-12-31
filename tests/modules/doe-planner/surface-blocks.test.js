@@ -55,7 +55,6 @@ suite('doe-planner surface blocks — rules', () => {
     assertEqual(reason({ hard: [0] }), 'blocksHardFactors');
     assertEqual(reason({ kind: 'categorical' }), 'blocksContinuousOnly');
     assertEqual(reason({ levels: ['1', '2', '3'] }), 'blocksContinuousOnly');
-    assertEqual(reason({ projectMode: true }), 'blocksProject');
   });
   test('the choices name runs and axial distance', () => {
     const two = possibleSplits(plan({ options: { ccdCenterPoints: 2 } }));

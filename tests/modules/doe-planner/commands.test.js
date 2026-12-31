@@ -619,6 +619,23 @@ suite('doe-planner commands — EVOP', () => {
     assertEqual(read(s).pending, false);
   });
 
+  test('viewPhase: a phase without blocks does not take those of the phase shown before', () => {
+    const s = planned();
+    s.setProjectMode({ on: true });
+    s.regenerate();
+    s.completePhase({ decision: 'repeat', yValues: [[1, 2, 3, 4]] });
+    s.options = { ...s.options, replicates: 2, blockReplicates: true, wholePlotVarianceRatio: 3 };
+    s.regenerate();
+    s.syncActivePhase();
+    s.viewPhase({ index: 0 });
+    assertEqual(s.options.blockReplicates, undefined);
+    assertEqual(s.options.wholePlotVarianceRatio, undefined);
+    assertEqual(read(s).pending, false, 'the design of phase 1 still fits its plan');
+    s.viewPhase({ index: 1 });
+    assertEqual(s.options.blockReplicates, true);
+    assert(s.design.blockIds.length > 0, 'phase 2 has its blocks');
+  });
+
   test('recenter without values keeps the levels', () => {
     const s = planned();
     s.setProjectMode({ on: true });

@@ -29,6 +29,7 @@ suite('doe-planner split replicates — rules', () => {
   test('full and fractional factorials of two-level factors are valid', () => {
     assertEqual(reason({}), null);
     assertEqual(reason({ split: 4 }), null);
+    assertEqual(reason({ projectMode: true }), null);
     assertEqual(reason({ ...FRAC_5_1, split: 4 }), null);
   });
   test('every other plan is refused with its reason', () => {
@@ -39,7 +40,6 @@ suite('doe-planner split replicates — rules', () => {
     assertEqual(reason({ split: 8 }), 'blocksNotPossible');
     assertEqual(reason({ ...FRAC_5_1, split: 8 }), 'blocksNotPossible');
     assertEqual(reason({ designType: 'dopt', options: { optimalRuns: 12 } }), 'blocksDesignType');
-    assertEqual(reason({ projectMode: true }), 'blocksProject');
   });
   test('only possible splits are offered, with the runs per block', () => {
     assertDeepEqual(possibleSplits(plan({})), [{ blocks: 2, runs: 4 }, { blocks: 4, runs: 2 }]);

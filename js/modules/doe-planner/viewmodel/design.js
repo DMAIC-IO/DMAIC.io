@@ -43,7 +43,7 @@ const DESIGN_TYPES = Object.freeze([
 ]);
 
 /** Reasons of an invalid plan that come from its blocks. */
-const BLOCK_REASONS = Object.freeze(['blocksNeedReplicates', 'blocksDesignType', 'blocksProject', 'blocksTwoLevelOnly', 'blocksHardFactors', 'blocksNotPossible',
+const BLOCK_REASONS = Object.freeze(['blocksNeedReplicates', 'blocksDesignType', 'blocksTwoLevelOnly', 'blocksHardFactors', 'blocksNotPossible',
   'blocksContinuousOnly', 'blocksNoOrthogonal', 'blocksNeedAlpha', 'alphaNeedsBlocks']);
 
 /** Longer interactions listed by name; the rest is counted. */
@@ -150,7 +150,7 @@ export const designView = (ctx) => ({
     const chosen = blocksPerReplicate(this.model);
     /** @type {Array<{ value: string, label: string }>} */
     const out = [{ value: 'none', label: this.t('blocksNone') }];
-    const fixed = !this.isOptimal && !this.model.projectMode;
+    const fixed = !this.isOptimal;
     if ((replicates > 1 && fixed) || this.blockChoice === 'replicate') out.push({ value: 'replicate', label: this.t('blocksReplicate') });
     const splits = this.splits;
     for (const s of splits) {

@@ -190,6 +190,14 @@ suite('doe-planner evop: no judgement possible', () => {
     assertDeepEqual(v.effects, []);
     assertEqual(v.aliasedText, de('dispersionAliased', { terms: `A (${de('evopPhaseDifference')}), B (C, ${de('evopPhaseDifference')})` }));
   });
+
+  test('effects aliased with the blocks are named with them', () => {
+    const summary = { effects: [], aliasedTerms: [{ term: 'A×B', with: [], withPhases: false, withBlocks: true }, { term: 'C', with: ['A', 'B', 'D'], withPhases: true, withBlocks: true }], cycleMean: 1, cycleCount: 2, totalRuns: 2, residualDf: 0, overallRecommendation: 'repeat', bestPointDescription: '', bestPointCoded: [] };
+    const { evopSummaryView } = evopView(Object.assign(partContext(), { context: { language: 'de' } })).computed;
+    const v = evopSummaryView.call({ evop: { summary }, model: { projectPhases: [] }, t: de });
+    const [phases, blocks] = [de('evopPhaseDifference'), de('evopBlockDifference')];
+    assertEqual(v.aliasedText, de('dispersionAliased', { terms: `A×B (${blocks}), C (A, ${phases}, ${blocks})` }));
+  });
 });
 
 suite('doe-planner evop: direction of the response', () => {

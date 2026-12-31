@@ -5,10 +5,10 @@
   "numpy": "2.5.1",
   "scipy": "1.18.0",
   "statsmodels": "0.14.6",
-  "method": "statsmodels OLS on the pooled runs with an intercept per phase; estimable terms by numpy matrix rank; t quantile from scipy"
+  "method": "statsmodels OLS on the pooled runs with an intercept per phase or block; estimable terms by numpy matrix rank; t quantile from scipy"
  },
  "generator_script": "tools/fixture-generator/evop_reference.py",
- "generator_version": "2.0.0",
+ "generator_version": "2.1.0",
  "tolerances": {
   "default": {
    "relative": 1e-08,
@@ -18,7 +18,7 @@
  "test_cases": [
   {
    "id": "frac-3-1",
-   "evidence": { "kind": "scipy", "source": "statsmodels OLS on the pooled runs with an intercept per phase (tools/fixture-generator/evop_reference.py): effect", "retrieved_at": "2026-12-24" },
+   "evidence": { "kind": "scipy", "source": "statsmodels OLS on the pooled runs with an intercept per phase or block (tools/fixture-generator/evop_reference.py): effect", "retrieved_at": "2026-12-31" },
    "tier": "standard",
    "description": "2^(3-1), C = AB, two phases, only A acts",
    "inputs": {
@@ -125,7 +125,7 @@
   },
   {
    "id": "frac-5-2",
-   "evidence": { "kind": "scipy", "source": "statsmodels OLS on the pooled runs with an intercept per phase (tools/fixture-generator/evop_reference.py): effect", "retrieved_at": "2026-12-24" },
+   "evidence": { "kind": "scipy", "source": "statsmodels OLS on the pooled runs with an intercept per phase or block (tools/fixture-generator/evop_reference.py): effect", "retrieved_at": "2026-12-31" },
    "tier": "standard",
    "description": "2^(5-2), D = AB, E = AC, two phases",
    "inputs": {
@@ -350,7 +350,7 @@
   },
   {
    "id": "pb-12",
-   "evidence": { "kind": "scipy", "source": "statsmodels OLS on the pooled runs with an intercept per phase (tools/fixture-generator/evop_reference.py): effect", "retrieved_at": "2026-12-24" },
+   "evidence": { "kind": "scipy", "source": "statsmodels OLS on the pooled runs with an intercept per phase or block (tools/fixture-generator/evop_reference.py): effect", "retrieved_at": "2026-12-31" },
    "tier": "standard",
    "description": "Plackett-Burman, 12 runs, 5 factors, main effects only",
    "inputs": {
@@ -1684,6 +1684,801 @@
      }
     ],
     "residualDf": 0,
+    "dropped": 0
+   }
+  },
+  {
+   "id": "replicates-as-blocks",
+   "tier": "standard",
+   "description": "2^2 twice per phase, every replicate a block at its own level, two phases",
+   "inputs": {
+    "phases": [
+     {
+      "codedMatrix": [
+       [
+        -1.0,
+        -1.0
+       ],
+       [
+        -1.0,
+        1.0
+       ],
+       [
+        1.0,
+        -1.0
+       ],
+       [
+        1.0,
+        1.0
+       ],
+       [
+        -1.0,
+        -1.0
+       ],
+       [
+        -1.0,
+        1.0
+       ],
+       [
+        1.0,
+        -1.0
+       ],
+       [
+        1.0,
+        1.0
+       ]
+      ],
+      "terms": [
+       "M0",
+       "M1",
+       "I0_1"
+      ],
+      "y": [
+       48.81,
+       46.78,
+       53.59,
+       50.98,
+       55.17,
+       53.57,
+       59.12,
+       57.22
+      ],
+      "blocks": [
+       1,
+       1,
+       1,
+       1,
+       2,
+       2,
+       2,
+       2
+      ]
+     },
+     {
+      "codedMatrix": [
+       [
+        -1.0,
+        -1.0
+       ],
+       [
+        -1.0,
+        1.0
+       ],
+       [
+        1.0,
+        -1.0
+       ],
+       [
+        1.0,
+        1.0
+       ],
+       [
+        -1.0,
+        -1.0
+       ],
+       [
+        -1.0,
+        1.0
+       ],
+       [
+        1.0,
+        -1.0
+       ],
+       [
+        1.0,
+        1.0
+       ]
+      ],
+      "terms": [
+       "M0",
+       "M1",
+       "I0_1"
+      ],
+      "y": [
+       49.43,
+       47.3,
+       53.01,
+       50.93,
+       54.41,
+       52.81,
+       59.46,
+       57.02
+      ],
+      "blocks": [
+       1,
+       1,
+       1,
+       1,
+       2,
+       2,
+       2,
+       2
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "effects": [
+     {
+      "term": "A",
+      "effect": 4.131250000000002,
+      "errorLimit": 0.3845401493484517
+     },
+     {
+      "term": "B",
+      "effect": -2.0487499999999983,
+      "errorLimit": 0.3845401493484517
+     },
+     {
+      "term": "A\u00d7B",
+      "effect": -0.20875000000000554,
+      "errorLimit": 0.384540149348452
+     }
+    ],
+    "residualDf": 9,
+    "dropped": 0
+   }
+  },
+  {
+   "id": "split-replicate",
+   "tier": "standard",
+   "description": "2^3 in two blocks by ABC, two phases, the second with the blocks in the other order",
+   "inputs": {
+    "phases": [
+     {
+      "codedMatrix": [
+       [
+        -1.0,
+        -1.0,
+        -1.0
+       ],
+       [
+        -1.0,
+        -1.0,
+        1.0
+       ],
+       [
+        -1.0,
+        1.0,
+        -1.0
+       ],
+       [
+        -1.0,
+        1.0,
+        1.0
+       ],
+       [
+        1.0,
+        -1.0,
+        -1.0
+       ],
+       [
+        1.0,
+        -1.0,
+        1.0
+       ],
+       [
+        1.0,
+        1.0,
+        -1.0
+       ],
+       [
+        1.0,
+        1.0,
+        1.0
+       ]
+      ],
+      "terms": [
+       "M0",
+       "M1",
+       "M2",
+       "I0_1",
+       "I0_2",
+       "I1_2"
+      ],
+      "y": [
+       37.41,
+       41.21,
+       40.81,
+       37.41,
+       49.37,
+       41.72,
+       41.77,
+       49.15
+      ],
+      "blocks": [
+       1,
+       2,
+       2,
+       1,
+       2,
+       1,
+       1,
+       2
+      ]
+     },
+     {
+      "codedMatrix": [
+       [
+        -1.0,
+        -1.0,
+        -1.0
+       ],
+       [
+        -1.0,
+        -1.0,
+        1.0
+       ],
+       [
+        -1.0,
+        1.0,
+        -1.0
+       ],
+       [
+        -1.0,
+        1.0,
+        1.0
+       ],
+       [
+        1.0,
+        -1.0,
+        -1.0
+       ],
+       [
+        1.0,
+        -1.0,
+        1.0
+       ],
+       [
+        1.0,
+        1.0,
+        -1.0
+       ],
+       [
+        1.0,
+        1.0,
+        1.0
+       ]
+      ],
+      "terms": [
+       "M0",
+       "M1",
+       "M2",
+       "I0_1",
+       "I0_2",
+       "I1_2"
+      ],
+      "y": [
+       37.64,
+       39.66,
+       40.32,
+       38.21,
+       47.62,
+       41.61,
+       42.14,
+       48.28
+      ],
+      "blocks": [
+       2,
+       1,
+       1,
+       2,
+       1,
+       2,
+       2,
+       1
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "effects": [
+     {
+      "term": "A",
+      "effect": 6.123750000000006,
+      "errorLimit": 0.42660076585560464
+     },
+     {
+      "term": "B",
+      "effect": 0.23125000000000284,
+      "errorLimit": 0.4266007658556047
+     },
+     {
+      "term": "C",
+      "effect": 0.021249999999994884,
+      "errorLimit": 0.42660076585560464
+     },
+     {
+      "term": "A\u00d7B",
+      "effect": 0.023750000000001048,
+      "errorLimit": 0.4266007658556046
+     },
+     {
+      "term": "A\u00d7C",
+      "effect": -0.05625000000000657,
+      "errorLimit": 0.4266007658556045
+     },
+     {
+      "term": "B\u00d7C",
+      "effect": 1.9812499999999984,
+      "errorLimit": 0.4266007658556046
+     }
+    ],
+    "residualDf": 6,
+    "dropped": 0
+   }
+  },
+  {
+   "id": "lost-in-every-phase",
+   "tier": "standard",
+   "description": "2^3 in two blocks by AB in both phases: AB cannot be told from the blocks",
+   "inputs": {
+    "phases": [
+     {
+      "codedMatrix": [
+       [
+        -1.0,
+        -1.0,
+        -1.0
+       ],
+       [
+        -1.0,
+        -1.0,
+        1.0
+       ],
+       [
+        -1.0,
+        1.0,
+        -1.0
+       ],
+       [
+        -1.0,
+        1.0,
+        1.0
+       ],
+       [
+        1.0,
+        -1.0,
+        -1.0
+       ],
+       [
+        1.0,
+        -1.0,
+        1.0
+       ],
+       [
+        1.0,
+        1.0,
+        -1.0
+       ],
+       [
+        1.0,
+        1.0,
+        1.0
+       ]
+      ],
+      "terms": [
+       "M0",
+       "M1",
+       "M2",
+       "I0_1",
+       "I0_2",
+       "I1_2"
+      ],
+      "y": [
+       42.06,
+       41.88,
+       36.49,
+       36.99,
+       43.02,
+       42.75,
+       47.87,
+       47.63
+      ],
+      "blocks": [
+       2,
+       2,
+       1,
+       1,
+       1,
+       1,
+       2,
+       2
+      ]
+     },
+     {
+      "codedMatrix": [
+       [
+        -1.0,
+        -1.0,
+        -1.0
+       ],
+       [
+        -1.0,
+        -1.0,
+        1.0
+       ],
+       [
+        -1.0,
+        1.0,
+        -1.0
+       ],
+       [
+        -1.0,
+        1.0,
+        1.0
+       ],
+       [
+        1.0,
+        -1.0,
+        -1.0
+       ],
+       [
+        1.0,
+        -1.0,
+        1.0
+       ],
+       [
+        1.0,
+        1.0,
+        -1.0
+       ],
+       [
+        1.0,
+        1.0,
+        1.0
+       ]
+      ],
+      "terms": [
+       "M0",
+       "M1",
+       "M2",
+       "I0_1",
+       "I0_2",
+       "I1_2"
+      ],
+      "y": [
+       42.0,
+       42.27,
+       36.93,
+       36.64,
+       43.63,
+       43.4,
+       48.16,
+       48.66
+      ],
+      "blocks": [
+       2,
+       2,
+       1,
+       1,
+       1,
+       1,
+       2,
+       2
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "effects": [
+     {
+      "term": "A",
+      "effect": 6.232500000000003,
+      "errorLimit": 0.3639126871700578
+     },
+     {
+      "term": "B",
+      "effect": -0.20500000000000185,
+      "errorLimit": 0.3639126871700575
+     },
+     {
+      "term": "C",
+      "effect": 0.00750000000000739,
+      "errorLimit": 0.3639126871700578
+     },
+     {
+      "term": "A\u00d7C",
+      "effect": -0.06749999999999723,
+      "errorLimit": 0.3639126871700578
+     },
+     {
+      "term": "B\u00d7C",
+      "effect": 0.10999999999999588,
+      "errorLimit": 0.36391268717005776
+     }
+    ],
+    "residualDf": 7,
+    "dropped": 1
+   }
+  },
+  {
+   "id": "lost-in-one-phase",
+   "tier": "standard",
+   "description": "2^3 in two blocks by AB, then the same without blocks: the second phase gives AB",
+   "inputs": {
+    "phases": [
+     {
+      "codedMatrix": [
+       [
+        -1.0,
+        -1.0,
+        -1.0
+       ],
+       [
+        -1.0,
+        -1.0,
+        1.0
+       ],
+       [
+        -1.0,
+        1.0,
+        -1.0
+       ],
+       [
+        -1.0,
+        1.0,
+        1.0
+       ],
+       [
+        1.0,
+        -1.0,
+        -1.0
+       ],
+       [
+        1.0,
+        -1.0,
+        1.0
+       ],
+       [
+        1.0,
+        1.0,
+        -1.0
+       ],
+       [
+        1.0,
+        1.0,
+        1.0
+       ]
+      ],
+      "terms": [
+       "M0",
+       "M1",
+       "M2",
+       "I0_1",
+       "I0_2",
+       "I1_2"
+      ],
+      "y": [
+       43.91,
+       44.24,
+       34.98,
+       35.84,
+       41.35,
+       41.09,
+       50.3,
+       49.81
+      ],
+      "blocks": [
+       2,
+       2,
+       1,
+       1,
+       1,
+       1,
+       2,
+       2
+      ]
+     },
+     {
+      "codedMatrix": [
+       [
+        -1.0,
+        -1.0,
+        -1.0
+       ],
+       [
+        -1.0,
+        -1.0,
+        1.0
+       ],
+       [
+        -1.0,
+        1.0,
+        -1.0
+       ],
+       [
+        -1.0,
+        1.0,
+        1.0
+       ],
+       [
+        1.0,
+        -1.0,
+        -1.0
+       ],
+       [
+        1.0,
+        -1.0,
+        1.0
+       ],
+       [
+        1.0,
+        1.0,
+        -1.0
+       ],
+       [
+        1.0,
+        1.0,
+        1.0
+       ]
+      ],
+      "terms": [
+       "M0",
+       "M1",
+       "M2",
+       "I0_1",
+       "I0_2",
+       "I1_2"
+      ],
+      "y": [
+       42.38,
+       42.35,
+       38.15,
+       38.32,
+       43.8,
+       44.32,
+       48.11,
+       47.84
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "effects": [
+     {
+      "term": "A",
+      "effect": 5.806250000000005,
+      "errorLimit": 0.33903236447981133
+     },
+     {
+      "term": "B",
+      "effect": -0.011250000000003979,
+      "errorLimit": 0.33903236447981144
+     },
+     {
+      "term": "C",
+      "effect": 0.10375000000000512,
+      "errorLimit": 0.33903236447981117
+     },
+     {
+      "term": "A\u00d7B",
+      "effect": 4.022500000000013,
+      "errorLimit": 0.4794641679307674
+     },
+     {
+      "term": "A\u00d7C",
+      "effect": -0.22875000000000156,
+      "errorLimit": 0.33903236447981133
+     },
+     {
+      "term": "B\u00d7C",
+      "effect": -0.036249999999999005,
+      "errorLimit": 0.33903236447981117
+     }
+    ],
+    "residualDf": 7,
+    "dropped": 0
+   }
+  },
+  {
+   "id": "blocks-missing-run",
+   "tier": "standard",
+   "description": "2^2 twice in blocks, one run of the second block without a value",
+   "inputs": {
+    "phases": [
+     {
+      "codedMatrix": [
+       [
+        -1.0,
+        -1.0
+       ],
+       [
+        -1.0,
+        1.0
+       ],
+       [
+        1.0,
+        -1.0
+       ],
+       [
+        1.0,
+        1.0
+       ],
+       [
+        -1.0,
+        -1.0
+       ],
+       [
+        -1.0,
+        1.0
+       ],
+       [
+        1.0,
+        -1.0
+       ],
+       [
+        1.0,
+        1.0
+       ]
+      ],
+      "terms": [
+       "M0",
+       "M1",
+       "I0_1"
+      ],
+      "y": [
+       48.78,
+       47.16,
+       53.48,
+       51.6,
+       54.71,
+       null,
+       58.68,
+       56.79
+      ],
+      "blocks": [
+       1,
+       1,
+       1,
+       1,
+       2,
+       2,
+       2,
+       2
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "effects": [
+     {
+      "term": "A",
+      "effect": 4.324999999999999,
+      "errorLimit": 1.0542230906152281
+     },
+     {
+      "term": "B",
+      "effect": -1.8750000000000016,
+      "errorLimit": 1.0542230906152281
+     },
+     {
+      "term": "A\u00d7B",
+      "effect": -0.01000000000000767,
+      "errorLimit": 1.0542230906152277
+     }
+    ],
+    "residualDf": 2,
     "dropped": 0
    }
   }

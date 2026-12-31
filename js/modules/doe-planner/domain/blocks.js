@@ -118,7 +118,7 @@ function surfaceSplits(m) {
  * @returns {Split[]}
  */
 export function possibleSplits(m) {
-  if (m.projectMode || hasHardFactor(m)) return [];
+  if (hasHardFactor(m)) return [];
   if (isSurface(m)) return surfaceSplits(m);
   const coded = replicateOf(m);
   /** @type {Split[]} */
@@ -145,8 +145,7 @@ function surfaceCheck(m) {
 
 /**
  * Whether the plan can have its blocks; without blocks it passes. An optimal
- * design can grow by runs that belong to no block, and the effects over the
- * phases of a project have no block term.
+ * design can grow by runs that belong to no block.
  * @param {any} m planner model
  * @returns {{ ok: boolean, reason: string|null }}
  */
@@ -154,7 +153,6 @@ export function blockCheck(m) {
   const split = blocksPerReplicate(m) > 1;
   if (!split && m.designType === 'ccd' && m.options.alphaType === 'orthogonal') return fail('alphaNeedsBlocks');
   if (!split && m.options.blockReplicates !== true) return OK;
-  if (m.projectMode) return fail('blocksProject');
   if (isOptimal(m)) return fail('blocksDesignType');
   if (!split) return m.options.replicates < 2 ? fail('blocksNeedReplicates') : OK;
   if (isSurface(m)) return surfaceCheck(m);

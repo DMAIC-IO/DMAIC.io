@@ -9,7 +9,7 @@ import bb from './designs/bb.js';
 import { checkConfig, designOf, plannedRuns } from './designs/registry.js';
 import { evaluateDesign, computeDispersionAnalysis, computeEVOPEffects, evopSetting } from './analysis.js';
 import { designSignature } from './signatures.js';
-import { actualRows, modelTerms, isOptimal, letter } from './design.js';
+import { actualRows, modelTerms, requestedTerms, isOptimal, letter } from './design.js';
 import { varianceRatioOf } from './split-plot.js';
 import { runRows } from './runtable.js';
 import { numberOf, sourceData } from './source.js';
@@ -247,7 +247,8 @@ export function evopCycles(m) {
       codedMatrix: ph.design.codedMatrix,
       y: ph.yValues[0] || [],
       factorNames: (ph.factors || []).map((f, i) => f.name || letter(i)),
-      terms: modelTerms(ph, ph.design),
+      terms: requestedTerms(ph, ph.design),
+      ...(ph.design.blockIds ? { blocks: ph.design.blockIds } : {}),
       setting: evopSetting(ph.factors || []),
     }))
     .filter((c) => c.y.length > 0);
@@ -264,8 +265,8 @@ export function evopOf(m) {
   let summary = null;
   if (cycles.length) {
     const evop = computeEVOPEffects(cycles, undefined, m.evopGoal);
-    // Effects that cannot be told from the phases are named, even if none is left.
-    summary = evop.effects.length === 0 && !evop.aliasedTerms.some((a) => a.withPhases) ? null : evop;
+    // Effects that cannot be told from the phases or blocks are named, even if none is left.
+    summary = evop.effects.length === 0 && !evop.aliasedTerms.some((a) => a.withPhases || a.withBlocks) ? null : evop;
   }
   return {
     projectMode: true,

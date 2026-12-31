@@ -119,12 +119,21 @@ function withoutConfounded(terms, m, design) {
  * @returns {string[]}
  */
 export function modelTerms(model, design) {
+  return withoutConfounded(requestedTerms(model, design), model, design);
+}
+
+/**
+ * The model terms of a design with the interactions given up to its blocks. Runs of another phase can still tell those.
+ * @param {{ designType: string, factors: Array<{ kind?: string }>, options: object }} model
+ * @param {{ codedMatrix: number[][] }} design
+ * @returns {string[]}
+ */
+export function requestedTerms(model, design) {
   if (model.designType === 'pb') return model.factors.map((_f, i) => mainTermId(i));
-  const terms = designModelTerms(design.codedMatrix, {
+  return designModelTerms(design.codedMatrix, {
     activeTerms: isOptimal(model) ? activeTerms(model) : undefined,
     categoricalFlags: model.factors.map((f) => f.kind === 'categorical'),
   });
-  return withoutConfounded(terms, model, design);
 }
 
 /**

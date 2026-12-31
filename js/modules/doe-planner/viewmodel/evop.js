@@ -147,7 +147,10 @@ export const evopView = (ctx) => ({
           cls: x.significant ? 'doe__evop-sig' : '',
         })),
         aliasedText: e.aliasedTerms.length ? this.t('dispersionAliased', {
-          terms: aliasList(e.aliasedTerms.map((/** @type {any} */ a) => (a.withPhases ? { ...a, with: [...a.with.slice(0, 2), this.t('evopPhaseDifference')] } : a))),
+          terms: aliasList(e.aliasedTerms.map((/** @type {any} */ a) => {
+            const levels = [...(a.withPhases ? [this.t('evopPhaseDifference')] : []), ...(a.withBlocks ? [this.t('evopBlockDifference')] : [])];
+            return levels.length ? { ...a, with: [...a.with.slice(0, 3 - levels.length), ...levels] } : a;
+          })),
         }) : '',
         noLimitText: noLimit ? this.t('evopNoLimit') : '',
         mainEffectsText: evaluated.every((/** @type {any} */ ph) => ph.designType === 'pb') ? this.t('evopMainEffectsOnly') : '',

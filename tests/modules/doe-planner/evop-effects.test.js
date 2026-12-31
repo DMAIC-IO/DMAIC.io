@@ -135,6 +135,32 @@ suite('doe-planner evop effects: phases and error', () => {
   });
 });
 
+suite('doe-planner evop effects: blocks', () => {
+  const AB = FULL.map((r) => (r[0] * r[1] < 0 ? 1 : 2));
+  test('an interaction given up to the blocks in every phase is named with them, whatever block comes first', () => {
+    const swapped = AB.map((b) => 3 - b);
+    const r = computeEVOPEffects([cycle(FULL, { blocks: AB }), cycle(FULL, { blocks: swapped })]);
+    assertDeepEqual(r.aliasedTerms, [{ term: 'A×B', with: [], withPhases: false, withBlocks: true }]);
+  });
+
+  test('the level of a block does not decide on the best point', () => {
+    // The higher block has values only for runs with A low.
+    const y = FULL.map((r, i) => (AB[i] === 1 ? (r[0] > 0 ? null : 145) : 50 + 5 * r[0]));
+    const r = computeEVOPEffects([cycle(FULL, { y, blocks: AB, terms: ['M0'] })]);
+    assertDeepEqual(r.bestPointCoded, FULL[3], 'the first run with A high');
+  });
+
+  test('a phase in blocks hands over its blocks and the interactions they take', () => {
+    const phase = {
+      cycleNumber: 1, designType: 'full', factors: ABC.map((name) => ({ name, levels: ['1', '2'], kind: 'continuous' })),
+      options: { blocksPerReplicate: 2 }, design: { codedMatrix: FULL, blockIds: AB }, yValues: [FULL.map((r) => r[0])],
+    };
+    const [c] = evopCycles({ projectPhases: [phase] });
+    assertDeepEqual(c.blocks, AB);
+    assertTrue(c.terms.includes('I0_1'), 'AB is asked for, so that it can be named');
+  });
+});
+
 suite('doe-planner evop effects: best operating point', () => {
   const SQUARE = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
   const at = (setting, y) => ({ cycleNumber: 1, codedMatrix: SQUARE, y, factorNames: ['A', 'B'], setting });

@@ -276,8 +276,9 @@ function powerGroups(codedMatrix, terms, alpha, { wholePlotIds = null, blockIds 
 /** Two-sided significance level of the EVOP error limit, per effect. */
 const EVOP_ALPHA = 0.05;
 
-/** Block id of the phase intercepts in `estimableModel`. */
+/** Block ids of the levels of phases and of blocks in `estimableModel`. */
 const PHASES = 'Phases';
+const BLOCKS = 'Blocks';
 
 /**
  * Splits model terms into those the design can estimate and those aliased
@@ -286,17 +287,19 @@ const PHASES = 'Phases';
  * @param {number[][]} codedMatrix - n×k coded design matrix
  * @param {string[]} [terms] - Canonical term ids; default mains + all 2FI
  * @param {number[][]} [phaseColumns] - indicator columns of the phases after the first; checked before the terms
+ * @param {number[][]} [blockColumns] - columns of the blocks within the phases; checked after the phases
  * @returns {{ terms: string[], aliased: Array<{ id: string, with: string[] }> }}
  */
-function estimableModel(codedMatrix, terms, phaseColumns = []) {
+function estimableModel(codedMatrix, terms, phaseColumns = [], blockColumns = []) {
   const requested = [...(terms?.length ? terms : defaultActiveTerms(codedMatrix[0].length))].sort(compareTermIds);
   const blocks = [
     { id: 'Intercept', columns: [codedMatrix.map(() => 1)] },
     ...(phaseColumns.length ? [{ id: PHASES, columns: phaseColumns }] : []),
+    ...(blockColumns.length ? [{ id: BLOCKS, columns: blockColumns }] : []),
     ...requested.map(id => ({ id, columns: [codedMatrix.map(row => termValue(id, row))] })),
   ];
   const { kept, aliased } = estimableTerms(blocks, codedMatrix.length);
-  return { terms: kept.filter(id => id !== 'Intercept' && id !== PHASES), aliased };
+  return { terms: kept.filter(id => id !== 'Intercept' && id !== PHASES && id !== BLOCKS), aliased };
 }
 
 /**
@@ -513,6 +516,7 @@ export { normalOrderStatistics };
  * @property {string[]} factorNames - Factor names
  * @property {string[]} [terms] - Canonical model terms of the cycle's design (modelTerms);
  *   default mains + all 2FI
+ * @property {number[]} [blocks] - Block of each run, for a phase in blocks
  * @property {string} [setting] - Factors and levels of the cycle (evopSetting); cycles without one count as run at the same levels
  */
 
@@ -527,8 +531,9 @@ export { normalOrderStatistics };
 /**
  * @typedef {object} EVOPResult
  * @property {EVOPEffectEntry[]} effects - Cumulative effects of the estimable main effects and interactions
- * @property {Array<{ term: string, with: string[], withPhases: boolean }>} aliasedTerms - Terms left out because
- *   the pooled runs cannot separate them from the terms in `with` or from the differences between the phases
+ * @property {Array<{ term: string, with: string[], withPhases: boolean, withBlocks?: true }>} aliasedTerms - Terms
+ *   left out because the pooled runs cannot separate them from the terms in `with` or from the differences between
+ *   the phases or, within them, between the blocks
  * @property {number} residualDf - Degrees of freedom left for the error; 0 gives no error limit and no verdict
  * @property {number} cycleMean - Overall mean of all cycles
  * @property {number} cycleCount - Number of cycles processed
@@ -549,15 +554,33 @@ export function evopSetting(factors) {
 }
 
 /**
+ * Columns of the blocks within their phases: one for every block of a phase but its first, 1 in the block and
+ * centered over the phase. Centered, they say nothing about the level of the phase.
+ * @param {number[]} phaseOf - phase of each run
+ * @param {Array<number|undefined>} blockOf - block of each run within its phase; undefined without blocks
+ * @returns {number[][]}
+ */
+function blockColumnsOf(phaseOf, blockOf) {
+  return [...new Set(phaseOf)].flatMap(phase => {
+    const inPhase = phaseOf.map(p => p === phase);
+    const size = inPhase.filter(Boolean).length;
+    return [...new Set(blockOf.filter((_b, i) => inPhase[i]))].slice(1).map(block => {
+      const share = blockOf.filter((b, i) => inPhase[i] && b === block).length / size;
+      return blockOf.map((b, i) => (inPhase[i] ? (b === block ? 1 : 0) - share : 0));
+    });
+  });
+}
+
+/**
  * Compute cumulative EVOP effect table from multiple cycles.
  * All cycles pooled. The error limit is the t quantile (two-sided 5 %, residual degrees of
  * freedom) times the standard error of the effect. Effects and error come from one
- * least-squares fit with an intercept per phase and the terms the pooled runs
+ * least-squares fit with an intercept per phase, in a phase in blocks per block, and the terms the pooled runs
  * can separate, by the same rank rule as `analyzeResponse`: a level shift between
- * the phases enters neither. Aliased terms are reported, never dropped silently.
+ * the phases or blocks enters neither. Aliased terms are reported, never dropped silently.
  *
  * The best operating point is the highest run among the phases at one setting, the lowest one with
- * the goal `min`, after the level of its phase is taken out. Phases at other levels do not compete: their coded points mean
+ * the goal `min`, after the level of its phase and block is taken out. Phases at other levels do not compete: their coded points mean
  * other settings.
  *
  * @param {EVOPCycleData[]} cycles - Array of completed cycles
@@ -575,12 +598,15 @@ export function computeEVOPEffects(cycles, setting, goal = 'max') {
   const allCoded = [];
   /** @type {number[]} index of the phase of each run */
   const phaseOf = [];
+  /** @type {Array<number|undefined>} block of each run within its phase */
+  const blockOf = [];
   for (const [phase, cycle] of cycles.entries()) {
     for (let i = 0; i < cycle.y.length; i++) {
       if (cycle.y[i] != null && !isNaN(cycle.y[i])) {
         allY.push(cycle.y[i]);
         allCoded.push(cycle.codedMatrix[i]);
         phaseOf.push(phase);
+        blockOf.push(cycle.blocks?.[i]);
       }
     }
   }
@@ -597,16 +623,18 @@ export function computeEVOPEffects(cycles, setting, goal = 'max') {
   // A phase with fewer factors counts as run at the center of the others.
   const runs = allCoded.map(row => Array.from({ length: k }, (_, i) => row[i] ?? 0));
 
-  // One least-squares fit with an intercept per phase and the terms that the pooled runs
-  // can separate from the phases and from each other, main effects first.
+  // One least-squares fit with an intercept per phase and block and the terms that the pooled runs
+  // can separate from these and from each other, main effects first.
   const requested = [...new Set(cycles.flatMap(c => c.terms ?? defaultActiveTerms(k)))]
     .filter(id => parseTermId(id)?.factors.every(f => f < k));
   const phases = [...new Set(phaseOf)].slice(1);
   const phaseColumns = phases.map(p => phaseOf.map(q => (q === p ? 1 : 0)));
-  const { terms, aliased } = estimableModel(runs, requested, phaseColumns);
-  const first = 1 + phases.length;
+  const blockColumns = blockColumnsOf(phaseOf, blockOf);
+  const { terms, aliased } = estimableModel(runs, requested, phaseColumns, blockColumns);
+  const levels = [...phaseColumns, ...blockColumns];
+  const first = 1 + levels.length;
   const residualDf = n - first - terms.length;
-  const X = buildModelMatrix(runs, { terms }).X.map((row, i) => [row[0], ...phaseColumns.map(c => c[i]), ...row.slice(1)]);
+  const X = buildModelMatrix(runs, { terms }).X.map((row, i) => [row[0], ...levels.map(c => c[i]), ...row.slice(1)]);
   const ols = terms.length > 0 ? olsRegression(X, allY) : null;
   const sigma = ols && residualDf > 0 ? Math.sqrt(ols.SSE / residualDf) : null;
   const tQuantile = residualDf > 0 ? tInv(1 - EVOP_ALPHA / 2, residualDf) : 0;
@@ -627,24 +655,28 @@ export function computeEVOPEffects(cycles, setting, goal = 'max') {
       significant: errorLimit === null ? null : Math.abs(effect) > Math.max(errorLimit, noise),
     });
   });
-  const aliasedTerms = aliased.filter(a => listed(a.id)).map(a => ({
-    term: termName(a.id, factorNames),
-    with: a.with.filter(id => id !== PHASES && !(id === 'Intercept' && a.with.includes(PHASES))).map(id => termName(id, factorNames)),
-    withPhases: a.with.includes(PHASES),
-  }));
+  const aliasedTerms = aliased.filter(a => listed(a.id)).map(a => {
+    const [withPhases, withBlocks] = [a.with.includes(PHASES), a.with.includes(BLOCKS)];
+    return {
+      term: termName(a.id, factorNames),
+      with: a.with.filter(id => id !== PHASES && id !== BLOCKS && !(id === 'Intercept' && (withPhases || withBlocks))).map(id => termName(id, factorNames)),
+      withPhases,
+      ...(withBlocks ? { withBlocks } : {}),
+    };
+  });
 
   // Best operating point. The first of equal runs wins, rounding noise does not decide.
   const wanted = setting ?? cycles[phaseOf[n - 1]].setting;
   const candidates = allY.map((_v, i) => i).filter(i => cycles[phaseOf[i]].setting === wanted);
-  /** @type {(phase: number) => number} level of a phase relative to the first one */
-  const levelOf = phase => (ols && phases.includes(phase) ? ols.beta[1 + phases.indexOf(phase)] : 0);
-  // Without any term the runs of several phases cannot be told from the levels of the phases.
-  const comparable = ols !== null || new Set(candidates.map(i => phaseOf[i])).size === 1;
+  /** @type {(run: number) => number} level of the phase and block of a run relative to the first phase */
+  const levelOf = run => (ols ? levels.reduce((sum, c, j) => sum + c[run] * ols.beta[1 + j], 0) : 0);
+  // Without any term the runs of several phases or blocks cannot be told from the levels of these.
+  const comparable = ols !== null || new Set(candidates.map(i => `${phaseOf[i]}|${blockOf[i] ?? ''}`)).size === 1;
   let bestIdx = -1;
   let bestVal = -Infinity;
   const sign = goal === 'min' ? -1 : 1;
   for (const i of comparable ? candidates : []) {
-    const value = sign * (allY[i] - levelOf(phaseOf[i]));
+    const value = sign * (allY[i] - levelOf(i));
     if (value > bestVal + noise) { bestVal = value; bestIdx = i; }
   }
   const bestPointCoded = bestIdx < 0 ? [] : [...allCoded[bestIdx]];
