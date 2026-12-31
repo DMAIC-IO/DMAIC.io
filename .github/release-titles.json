@@ -234,5 +234,9 @@
   "2.16.0": {
     "de": "Sicherer Datenimport, Selbsttest und Tabellen ohne Summenzeile",
     "en": "Safer data import, self-test and tables without the total row"
+  },
+  "2.17.0": {
+    "de": "Arbeitsblatt liest alle Importformate, dasselbe Projekt in zwei Tabs, Ansichten bleiben beim Wechsel erhalten",
+    "en": "Worksheet reads every import format, the same project in two tabs, views stay as they were when switching"
   }
 }

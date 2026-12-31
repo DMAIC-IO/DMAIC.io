@@ -62,6 +62,7 @@ Aktueller Stand:
 | v2.14.0_single_project.json     | 1        | 11              |
 | v2.15.0_single_project.json     | 1        | 11              |
 | v2.16.0_single_project.json     | 1        | 11              |
+| v2.17.0_single_project.json     | 1        | 11              |
 | v2.0.0_schema_project.json      | 1        | 77              |
 | v2.3.0_schema_project.json      | 1        | 77              |
 | v2.4.0_schema_project.json      | 1        | 77              |
@@ -343,6 +344,11 @@ Die v2.16.0-Fixture ist die v2.15.0-Fixture mit auf 2.16.0 gesetzten
 Versionsfeldern. 2.16 bringt keinen neuen Formatstand des Projekts; 17 Module
 haben eine neue Schemaversion und migrieren ihren Zustand selbst (Tabelle
 unten). Deshalb gibt es keinen Migrationsschritt `2.15→2.16`.
+
+Die v2.17.0-Fixture ist die v2.16.0-Fixture mit auf 2.17.0 gesetzten
+Versionsfeldern. 2.17 ändert, wie der Browser Projekte ablegt (Revisionen je
+Instanz), nicht das Exportformat. Deshalb gibt es keinen Migrationsschritt
+`2.16→2.17`.
 
 ## v2-Form mit `_schema` (erzeugt)
 
