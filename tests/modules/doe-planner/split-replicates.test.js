@@ -35,7 +35,8 @@ suite('doe-planner split replicates — rules', () => {
   test('every other plan is refused with its reason', () => {
     assertEqual(reason({ designType: 'taguchi' }), 'blocksTwoLevelOnly');
     assertEqual(reason({ levels: ['1', '2', '3'] }), 'blocksTwoLevelOnly');
-    assertEqual(reason({ hard: [0] }), 'blocksHardFactors');
+    assertEqual(reason({ hard: [0], split: 4 }), 'blocksNotPossible');
+    assertEqual(reason({ hard: [0, 1, 2] }), 'allFactorsHard');
     assertEqual(reason({ split: 3 }), 'blocksNotPossible');
     assertEqual(reason({ split: 8 }), 'blocksNotPossible');
     assertEqual(reason({ ...FRAC_5_1, split: 8 }), 'blocksNotPossible');
@@ -45,7 +46,7 @@ suite('doe-planner split replicates — rules', () => {
     assertDeepEqual(possibleSplits(plan({})), [{ blocks: 2, runs: 4 }, { blocks: 4, runs: 2 }]);
     assertDeepEqual(possibleSplits(plan({ options: { centerPoints: true } })), [{ blocks: 2, runs: 7 }, { blocks: 4, runs: 5 }]);
     assertDeepEqual(possibleSplits(plan(FRAC_5_1)).map((s) => s.blocks), [2, 4]);
-    assertDeepEqual(possibleSplits(plan({ hard: [0] })), []);
+    assertDeepEqual(possibleSplits(plan({ hard: [0] })), [{ blocks: 2, runs: 4 }]);
     assertDeepEqual(possibleSplits(plan({ designType: 'taguchi' })), []);
   });
 });
@@ -96,6 +97,66 @@ suite('doe-planner split replicates — what is lost', () => {
     const whole = made({ split: 0, options: { replicates: 2, blockReplicates: true } });
     assertDeepEqual(read(whole).blocking, { blocks: 2, runsPerBlock: 8, twoFactor: [], higher: [] });
     assertEqual(read(made({ split: 0 })).blocking, null);
+  });
+});
+
+suite('doe-planner split replicates — different interactions per replicate', () => {
+  const partial = { replicates: 2, partialConfounding: true };
+  test('nothing is lost for good, what only one replicate estimates is named', () => {
+    const m = made({ options: partial });
+    const { blocks, twoFactor, higher, partial: some, coarse } = read(m).blocking;
+    assertDeepEqual([blocks, twoFactor, higher, coarse], [4, [], [], undefined]);
+    assertEqual(some.length, 2);
+    assertDeepEqual(some[1], { term: 'ABC', replicates: 1 });
+    assertEqual(some[0].term.length, 2);
+    assertEqual(snapshotOf(m, m.design).plannedTerms.terms.length, 6);
+  });
+  test('2^4 in 4 blocks: the same split loses a two-factor interaction, different ones do not', () => {
+    const same = made({ k: 4, split: 4, options: { replicates: 2 } });
+    const varied = made({ k: 4, split: 4, options: partial });
+    assertEqual(read(same).blocking.twoFactor.length, 1);
+    assertDeepEqual(read(varied).blocking.twoFactor, []);
+    assertEqual(snapshotOf(varied, varied.design).plannedTerms.terms.length, 10);
+  });
+  test('2^3 in 4 blocks has one split only: the interactions stay lost', () => {
+    assertDeepEqual(read(made({ split: 4, options: partial })).blocking.twoFactor, ['AB', 'AC', 'BC']);
+  });
+  test('the option counts only where it can work', () => {
+    const at = (options, more = {}) => configSignature(plan({ options, ...more }));
+    assert(at({ replicates: 2 }) !== at(partial));
+    assertEqual(at({ replicates: 1 }), at({ replicates: 1, partialConfounding: true }));
+    assertEqual(at({ replicates: 2 }, { split: 0 }), at(partial, { split: 0 }));
+  });
+  test('the power of interactions falls, that of main effects does not', () => {
+    const powerOf = (options) => {
+      const { power, powerGroups } = read(made({ options })).evaluation;
+      const at = (kind) => (powerGroups?.find((g) => g.kinds.includes(kind))?.rows ?? power)[2].power;
+      return { main: at('main'), two: at('interaction') };
+    };
+    const [same, varied] = [powerOf({ replicates: 2 }), powerOf(partial)];
+    assert(same.two === same.main, JSON.stringify(same));
+    assert(varied.two < varied.main - 0.05, JSON.stringify(varied));
+  });
+});
+
+suite('doe-planner split replicates — whole plots within the blocks', () => {
+  test('2^3, A hard: BC moves to the error between whole plots and is named', () => {
+    const m = made({ hard: [0], options: { replicates: 2 } });
+    const { blocking, splitPlot } = read(m);
+    assertDeepEqual(blocking, { blocks: 4, runsPerBlock: 4, twoFactor: [], higher: ['ABC'], coarse: ['BC'] });
+    assertDeepEqual([splitPlot.wholePlots, splitPlot.runsPerPlot], [8, 2]);
+    // 8 whole plots: 4 blocks, A and BC leave 2.
+    assertEqual(splitPlot.errorDf, 2);
+    assertEqual(read(m).pending, false);
+  });
+  test('2^4 with two hard factors and center points: runs of a whole plot stand together in one block', () => {
+    const { design } = made({ k: 4, hard: [0, 1], options: { centerPoints: true } });
+    const plots = new Map();
+    design.wholePlotIds.forEach((w, i) => plots.set(w, [...(plots.get(w) ?? []), i]));
+    for (const at of plots.values()) {
+      assertEqual(at[at.length - 1] - at[0] + 1, at.length);
+      assertEqual(new Set(at.map((i) => `${design.blockIds[i]}|${design.codedMatrix[i].slice(0, 2)}`)).size, 1);
+    }
   });
 });
 

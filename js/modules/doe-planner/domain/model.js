@@ -344,6 +344,10 @@ function startPhase(m, recenter) {
  * @property {number} [maxRuns] runs of the largest block, only when they differ
  * @property {string[]} twoFactor two-factor interactions that cannot be estimated, as letters ("AB")
  * @property {string[]} higher interactions of three factors, and of more where a block effect has no shorter one
+ * @property {Array<{ term: string, replicates: number }>} [partial] interactions that only so many replicates can
+ *   estimate, because the others give them up; only when there are such
+ * @property {string[]} [coarse] interactions with an easy factor that the blocks move to the error between whole plots,
+ *   at least in one replicate; only when there are such
  */
 
 /**
@@ -387,6 +391,7 @@ export class State extends defineModel({
       replicates: number({ integer: true, min: 1, max: 10, default: 1 }),
       blockReplicates: boolean({ optional: true }),
       blocksPerReplicate: number({ integer: true, min: 2, max: 64, optional: true }),
+      partialConfounding: boolean({ optional: true }),
       wholePlotVarianceRatio: number({ min: 0, max: 1000, nullable: true, optional: true }),
       optimalWholePlots: number({ integer: true, min: 2, max: 200, nullable: true, optional: true }),
       alphaType: oneOf(['rotatable', 'face-centered', 'spherical', 'orthogonal']),
@@ -479,6 +484,7 @@ export class State extends defineModel({
         replicates: number({ integer: true, min: 1, max: 10, default: 1 }),
         blockReplicates: boolean({ optional: true }),
         blocksPerReplicate: number({ integer: true, min: 2, max: 64, optional: true }),
+        partialConfounding: boolean({ optional: true }),
         wholePlotVarianceRatio: number({ min: 0, max: 1000, nullable: true, optional: true }),
         optimalWholePlots: number({ integer: true, min: 2, max: 200, nullable: true, optional: true }),
         alphaType: oneOf(['rotatable', 'face-centered', 'spherical', 'orthogonal']),
@@ -877,7 +883,7 @@ export class State extends defineModel({
         this.responses = ph.responses.length ? ph.responses : [{ name: '', unit: '' }];
         this.designType = ph.designType;
         // An optional option the phase does not name is off there, not the one of the phase shown before.
-        const { blockReplicates: _r, blocksPerReplicate: _b, wholePlotVarianceRatio: _v, optimalWholePlots: _w, ...required } = plain(this.options);
+        const { blockReplicates: _r, blocksPerReplicate: _b, partialConfounding: _p, wholePlotVarianceRatio: _v, optimalWholePlots: _w, ...required } = plain(this.options);
         this.options = { ...required, ...ph.options };
         // Phases saved before they kept their selection and seed keep the current ones.
         for (const key of ['seed', 'selectedRes', 'selectedPBIdx', 'sourceWorksheet']) {

@@ -1,0 +1,769 @@
+{
+  "algorithm_id": "block-splits",
+  "generated_with": {
+    "R": "4.6.2",
+    "conf.design": "2.0.0",
+    "lme4": "2.1.0",
+    "pbkrtest": "0.5.5",
+    "method": "conf.design::conf.set over all generators; lme4::lmer and pbkrtest::KRmodcomp"
+  },
+  "generator_script": "tools/fixture-generator/block_split_reference.R",
+  "generator_version": "1.0.0",
+  "tolerances": {
+    "default": {
+      "relative": 1e-05,
+      "absolute": 1e-07
+    },
+    "overrides": {}
+  },
+  "test_cases": [
+    {
+      "id": "hard-3-0-in-2-A",
+      "evidence": { "kind": "r", "source": "R package conf.design 2.0.0, lme4 and pbkrtest with Kenward-Roger (tools/fixture-generator/block_split_reference.R): lost and coarse interactions, coefficients, tests", "retrieved_at": "2026-12-31" },
+      "tier": "standard",
+      "description": "2^(3-0) in 2 blocks, A hard to change: fewest interactions lost and moved to the whole plot error",
+      "inputs": {
+        "k": 3,
+        "p": 0,
+        "blocks": 2,
+        "hard": [0]
+      },
+      "expected": {
+        "possible": true,
+        "twoFactorLost": 0,
+        "twoFactorCoarse": 1,
+        "threeFactorLost": 1,
+        "threeFactorCoarse": 1
+      }
+    },
+    {
+      "id": "hard-3-0-in-2-AB",
+      "evidence": { "kind": "r", "source": "R package conf.design 2.0.0, lme4 and pbkrtest with Kenward-Roger (tools/fixture-generator/block_split_reference.R): lost and coarse interactions, coefficients, tests", "retrieved_at": "2026-12-31" },
+      "tier": "standard",
+      "description": "2^(3-0) in 2 blocks, A, B hard to change: fewest interactions lost and moved to the whole plot error",
+      "inputs": {
+        "k": 3,
+        "p": 0,
+        "blocks": 2,
+        "hard": [0, 1]
+      },
+      "expected": {
+        "possible": true,
+        "twoFactorLost": 1,
+        "twoFactorCoarse": 0,
+        "threeFactorLost": 0,
+        "threeFactorCoarse": 0
+      }
+    },
+    {
+      "id": "hard-3-0-in-4-A",
+      "evidence": { "kind": "r", "source": "R package conf.design 2.0.0, lme4 and pbkrtest with Kenward-Roger (tools/fixture-generator/block_split_reference.R): lost and coarse interactions, coefficients, tests", "retrieved_at": "2026-12-31" },
+      "tier": "standard",
+      "description": "2^(3-0) in 4 blocks, A hard to change: fewest interactions lost and moved to the whole plot error",
+      "inputs": {
+        "k": 3,
+        "p": 0,
+        "blocks": 4,
+        "hard": [0]
+      },
+      "expected": {
+        "possible": false
+      }
+    },
+    {
+      "id": "hard-4-0-in-2-A",
+      "tier": "standard",
+      "description": "2^(4-0) in 2 blocks, A hard to change: fewest interactions lost and moved to the whole plot error",
+      "inputs": {
+        "k": 4,
+        "p": 0,
+        "blocks": 2,
+        "hard": [0]
+      },
+      "expected": {
+        "possible": true,
+        "twoFactorLost": 0,
+        "twoFactorCoarse": 0,
+        "threeFactorLost": 0,
+        "threeFactorCoarse": 1
+      }
+    },
+    {
+      "id": "hard-4-0-in-2-AB",
+      "tier": "standard",
+      "description": "2^(4-0) in 2 blocks, A, B hard to change: fewest interactions lost and moved to the whole plot error",
+      "inputs": {
+        "k": 4,
+        "p": 0,
+        "blocks": 2,
+        "hard": [0, 1]
+      },
+      "expected": {
+        "possible": true,
+        "twoFactorLost": 0,
+        "twoFactorCoarse": 1,
+        "threeFactorLost": 0,
+        "threeFactorCoarse": 2
+      }
+    },
+    {
+      "id": "hard-4-0-in-2-ABC",
+      "tier": "standard",
+      "description": "2^(4-0) in 2 blocks, A, B, C hard to change: fewest interactions lost and moved to the whole plot error",
+      "inputs": {
+        "k": 4,
+        "p": 0,
+        "blocks": 2,
+        "hard": [0, 1, 2]
+      },
+      "expected": {
+        "possible": true,
+        "twoFactorLost": 0,
+        "twoFactorCoarse": 0,
+        "threeFactorLost": 1,
+        "threeFactorCoarse": 0
+      }
+    },
+    {
+      "id": "hard-4-0-in-4-A",
+      "tier": "standard",
+      "description": "2^(4-0) in 4 blocks, A hard to change: fewest interactions lost and moved to the whole plot error",
+      "inputs": {
+        "k": 4,
+        "p": 0,
+        "blocks": 4,
+        "hard": [0]
+      },
+      "expected": {
+        "possible": true,
+        "twoFactorLost": 1,
+        "twoFactorCoarse": 3,
+        "threeFactorLost": 2,
+        "threeFactorCoarse": 3
+      }
+    },
+    {
+      "id": "hard-4-0-in-4-AB",
+      "tier": "standard",
+      "description": "2^(4-0) in 4 blocks, A, B hard to change: fewest interactions lost and moved to the whole plot error",
+      "inputs": {
+        "k": 4,
+        "p": 0,
+        "blocks": 4,
+        "hard": [0, 1]
+      },
+      "expected": {
+        "possible": true,
+        "twoFactorLost": 1,
+        "twoFactorCoarse": 1,
+        "threeFactorLost": 2,
+        "threeFactorCoarse": 2
+      }
+    },
+    {
+      "id": "hard-5-0-in-2-A",
+      "tier": "standard",
+      "description": "2^(5-0) in 2 blocks, A hard to change: fewest interactions lost and moved to the whole plot error",
+      "inputs": {
+        "k": 5,
+        "p": 0,
+        "blocks": 2,
+        "hard": [0]
+      },
+      "expected": {
+        "possible": true,
+        "twoFactorLost": 0,
+        "twoFactorCoarse": 0,
+        "threeFactorLost": 0,
+        "threeFactorCoarse": 0
+      }
+    },
+    {
+      "id": "hard-5-0-in-2-ABC",
+      "tier": "standard",
+      "description": "2^(5-0) in 2 blocks, A, B, C hard to change: fewest interactions lost and moved to the whole plot error",
+      "inputs": {
+        "k": 5,
+        "p": 0,
+        "blocks": 2,
+        "hard": [0, 1, 2]
+      },
+      "expected": {
+        "possible": true,
+        "twoFactorLost": 0,
+        "twoFactorCoarse": 0,
+        "threeFactorLost": 1,
+        "threeFactorCoarse": 0
+      }
+    },
+    {
+      "id": "hard-5-0-in-4-A",
+      "tier": "standard",
+      "description": "2^(5-0) in 4 blocks, A hard to change: fewest interactions lost and moved to the whole plot error",
+      "inputs": {
+        "k": 5,
+        "p": 0,
+        "blocks": 4,
+        "hard": [0]
+      },
+      "expected": {
+        "possible": true,
+        "twoFactorLost": 0,
+        "twoFactorCoarse": 1,
+        "threeFactorLost": 2,
+        "threeFactorCoarse": 3
+      }
+    },
+    {
+      "id": "hard-5-0-in-4-AB",
+      "tier": "standard",
+      "description": "2^(5-0) in 4 blocks, A, B hard to change: fewest interactions lost and moved to the whole plot error",
+      "inputs": {
+        "k": 5,
+        "p": 0,
+        "blocks": 4,
+        "hard": [0, 1]
+      },
+      "expected": {
+        "possible": true,
+        "twoFactorLost": 0,
+        "twoFactorCoarse": 3,
+        "threeFactorLost": 2,
+        "threeFactorCoarse": 6
+      }
+    },
+    {
+      "id": "hard-5-0-in-8-A",
+      "tier": "standard",
+      "description": "2^(5-0) in 8 blocks, A hard to change: fewest interactions lost and moved to the whole plot error",
+      "inputs": {
+        "k": 5,
+        "p": 0,
+        "blocks": 8,
+        "hard": [0]
+      },
+      "expected": {
+        "possible": true,
+        "twoFactorLost": 2,
+        "twoFactorCoarse": 6,
+        "threeFactorLost": 4,
+        "threeFactorCoarse": 6
+      }
+    },
+    {
+      "id": "hard-5-1-in-2-A",
+      "tier": "standard",
+      "description": "2^(5-1) in 2 blocks, A hard to change: fewest interactions lost and moved to the whole plot error",
+      "inputs": {
+        "k": 5,
+        "p": 1,
+        "blocks": 2,
+        "hard": [0]
+      },
+      "expected": {
+        "possible": true,
+        "twoFactorLost": 1,
+        "twoFactorCoarse": 2,
+        "threeFactorLost": 1,
+        "threeFactorCoarse": 2
+      }
+    },
+    {
+      "id": "hard-5-1-in-2-AB",
+      "tier": "standard",
+      "description": "2^(5-1) in 2 blocks, A, B hard to change: fewest interactions lost and moved to the whole plot error",
+      "inputs": {
+        "k": 5,
+        "p": 1,
+        "blocks": 2,
+        "hard": [0, 1]
+      },
+      "expected": {
+        "possible": true,
+        "twoFactorLost": 1,
+        "twoFactorCoarse": 0,
+        "threeFactorLost": 1,
+        "threeFactorCoarse": 0
+      }
+    },
+    {
+      "id": "hard-5-1-in-4-A",
+      "tier": "standard",
+      "description": "2^(5-1) in 4 blocks, A hard to change: fewest interactions lost and moved to the whole plot error",
+      "inputs": {
+        "k": 5,
+        "p": 1,
+        "blocks": 4,
+        "hard": [0]
+      },
+      "expected": {
+        "possible": true,
+        "twoFactorLost": 3,
+        "twoFactorCoarse": 6,
+        "threeFactorLost": 3,
+        "threeFactorCoarse": 6
+      }
+    },
+    {
+      "id": "hard-6-2-in-2-A",
+      "tier": "standard",
+      "description": "2^(6-2) in 2 blocks, A hard to change: fewest interactions lost and moved to the whole plot error",
+      "inputs": {
+        "k": 6,
+        "p": 2,
+        "blocks": 2,
+        "hard": [0]
+      },
+      "expected": {
+        "possible": true,
+        "twoFactorLost": 0,
+        "twoFactorCoarse": 2,
+        "threeFactorLost": 4,
+        "threeFactorCoarse": 4
+      }
+    },
+    {
+      "id": "hard-6-1-in-4-B",
+      "tier": "standard",
+      "description": "2^(6-1) in 4 blocks, B hard to change: fewest interactions lost and moved to the whole plot error",
+      "inputs": {
+        "k": 6,
+        "p": 1,
+        "blocks": 4,
+        "hard": [1]
+      },
+      "expected": {
+        "possible": true,
+        "twoFactorLost": 1,
+        "twoFactorCoarse": 3,
+        "threeFactorLost": 4,
+        "threeFactorCoarse": 6
+      }
+    },
+    {
+      "id": "vary-3-0-in-2-x2",
+      "tier": "standard",
+      "description": "2^(3-0) in 2 blocks, 2 replicates: fewest interactions that no replicate can estimate",
+      "inputs": {
+        "k": 3,
+        "p": 0,
+        "blocks": 2,
+        "replicates": 2
+      },
+      "expected": {
+        "twoFactorNever": 0,
+        "threeFactorNever": 0,
+        "allNever": 0
+      }
+    },
+    {
+      "id": "vary-3-0-in-4-x2",
+      "tier": "standard",
+      "description": "2^(3-0) in 4 blocks, 2 replicates: fewest interactions that no replicate can estimate",
+      "inputs": {
+        "k": 3,
+        "p": 0,
+        "blocks": 4,
+        "replicates": 2
+      },
+      "expected": {
+        "twoFactorNever": 3,
+        "threeFactorNever": 0,
+        "allNever": 3
+      }
+    },
+    {
+      "id": "vary-4-0-in-2-x2",
+      "tier": "standard",
+      "description": "2^(4-0) in 2 blocks, 2 replicates: fewest interactions that no replicate can estimate",
+      "inputs": {
+        "k": 4,
+        "p": 0,
+        "blocks": 2,
+        "replicates": 2
+      },
+      "expected": {
+        "twoFactorNever": 0,
+        "threeFactorNever": 0,
+        "allNever": 0
+      }
+    },
+    {
+      "id": "vary-4-0-in-4-x2",
+      "tier": "standard",
+      "description": "2^(4-0) in 4 blocks, 2 replicates: fewest interactions that no replicate can estimate",
+      "inputs": {
+        "k": 4,
+        "p": 0,
+        "blocks": 4,
+        "replicates": 2
+      },
+      "expected": {
+        "twoFactorNever": 0,
+        "threeFactorNever": 0,
+        "allNever": 0
+      }
+    },
+    {
+      "id": "vary-4-0-in-4-x3",
+      "tier": "standard",
+      "description": "2^(4-0) in 4 blocks, 3 replicates: fewest interactions that no replicate can estimate",
+      "inputs": {
+        "k": 4,
+        "p": 0,
+        "blocks": 4,
+        "replicates": 3
+      },
+      "expected": {
+        "twoFactorNever": 0,
+        "threeFactorNever": 0,
+        "allNever": 0
+      }
+    },
+    {
+      "id": "vary-4-0-in-8-x2",
+      "tier": "standard",
+      "description": "2^(4-0) in 8 blocks, 2 replicates: fewest interactions that no replicate can estimate",
+      "inputs": {
+        "k": 4,
+        "p": 0,
+        "blocks": 8,
+        "replicates": 2
+      },
+      "expected": {
+        "twoFactorNever": 6,
+        "threeFactorNever": 0,
+        "allNever": 7
+      }
+    },
+    {
+      "id": "vary-5-0-in-2-x2",
+      "tier": "standard",
+      "description": "2^(5-0) in 2 blocks, 2 replicates: fewest interactions that no replicate can estimate",
+      "inputs": {
+        "k": 5,
+        "p": 0,
+        "blocks": 2,
+        "replicates": 2
+      },
+      "expected": {
+        "twoFactorNever": 0,
+        "threeFactorNever": 0,
+        "allNever": 0
+      }
+    },
+    {
+      "id": "vary-5-0-in-4-x2",
+      "tier": "standard",
+      "description": "2^(5-0) in 4 blocks, 2 replicates: fewest interactions that no replicate can estimate",
+      "inputs": {
+        "k": 5,
+        "p": 0,
+        "blocks": 4,
+        "replicates": 2
+      },
+      "expected": {
+        "twoFactorNever": 0,
+        "threeFactorNever": 0,
+        "allNever": 0
+      }
+    },
+    {
+      "id": "vary-5-0-in-8-x2",
+      "tier": "standard",
+      "description": "2^(5-0) in 8 blocks, 2 replicates: fewest interactions that no replicate can estimate",
+      "inputs": {
+        "k": 5,
+        "p": 0,
+        "blocks": 8,
+        "replicates": 2
+      },
+      "expected": {
+        "twoFactorNever": 0,
+        "threeFactorNever": 0,
+        "allNever": 1
+      }
+    },
+    {
+      "id": "vary-4-1-in-2-x2",
+      "tier": "standard",
+      "description": "2^(4-1) in 2 blocks, 2 replicates: fewest interactions that no replicate can estimate",
+      "inputs": {
+        "k": 4,
+        "p": 1,
+        "blocks": 2,
+        "replicates": 2
+      },
+      "expected": {
+        "twoFactorNever": 0,
+        "threeFactorNever": 0,
+        "allNever": 0
+      }
+    },
+    {
+      "id": "vary-5-1-in-2-x2",
+      "tier": "standard",
+      "description": "2^(5-1) in 2 blocks, 2 replicates: fewest interactions that no replicate can estimate",
+      "inputs": {
+        "k": 5,
+        "p": 1,
+        "blocks": 2,
+        "replicates": 2
+      },
+      "expected": {
+        "twoFactorNever": 0,
+        "threeFactorNever": 0,
+        "allNever": 0
+      }
+    },
+    {
+      "id": "vary-5-1-in-4-x2",
+      "tier": "standard",
+      "description": "2^(5-1) in 4 blocks, 2 replicates: fewest interactions that no replicate can estimate",
+      "inputs": {
+        "k": 5,
+        "p": 1,
+        "blocks": 4,
+        "replicates": 2
+      },
+      "expected": {
+        "twoFactorNever": 0,
+        "threeFactorNever": 0,
+        "allNever": 0
+      }
+    },
+    {
+      "id": "vary-5-1-in-4-x3",
+      "tier": "standard",
+      "description": "2^(5-1) in 4 blocks, 3 replicates: fewest interactions that no replicate can estimate",
+      "inputs": {
+        "k": 5,
+        "p": 1,
+        "blocks": 4,
+        "replicates": 3
+      },
+      "expected": {
+        "twoFactorNever": 0,
+        "threeFactorNever": 0,
+        "allNever": 0
+      }
+    },
+    {
+      "id": "vary-6-2-in-2-x2",
+      "tier": "standard",
+      "description": "2^(6-2) in 2 blocks, 2 replicates: fewest interactions that no replicate can estimate",
+      "inputs": {
+        "k": 6,
+        "p": 2,
+        "blocks": 2,
+        "replicates": 2
+      },
+      "expected": {
+        "twoFactorNever": 0,
+        "threeFactorNever": 0,
+        "allNever": 0
+      }
+    },
+    {
+      "id": "vary-6-2-in-4-x2",
+      "tier": "standard",
+      "description": "2^(6-2) in 4 blocks, 2 replicates: fewest interactions that no replicate can estimate",
+      "inputs": {
+        "k": 6,
+        "p": 2,
+        "blocks": 4,
+        "replicates": 2
+      },
+      "expected": {
+        "twoFactorNever": 0,
+        "threeFactorNever": 0,
+        "allNever": 0
+      }
+    },
+    {
+      "id": "plasma-etch-partial",
+      "tier": "standard",
+      "description": "Plasma etch, 2^3 in two replicates, ABC confounded in the first and AB in the second; blocks shifted by -90, 60, 110, -80",
+      "inputs": {
+        "X": [
+          [1, -1, -1, -1, 1, 1, 1, -1],
+          [1, 1, -1, -1, -1, -1, 1, 1],
+          [1, -1, 1, -1, -1, 1, -1, 1],
+          [1, 1, 1, -1, 1, -1, -1, -1],
+          [1, -1, -1, 1, 1, -1, -1, 1],
+          [1, 1, -1, 1, -1, 1, -1, -1],
+          [1, -1, 1, 1, -1, -1, 1, -1],
+          [1, 1, 1, 1, 1, 1, 1, 1],
+          [1, -1, -1, -1, 1, 1, 1, -1],
+          [1, 1, -1, -1, -1, -1, 1, 1],
+          [1, -1, 1, -1, -1, 1, -1, 1],
+          [1, 1, 1, -1, 1, -1, -1, -1],
+          [1, -1, -1, 1, 1, -1, -1, 1],
+          [1, 1, -1, 1, -1, 1, -1, -1],
+          [1, -1, 1, 1, -1, -1, 1, -1],
+          [1, 1, 1, 1, 1, 1, 1, 1]
+        ],
+        "y": [460, 729, 693, 552, 1097, 659, 985, 789, 524, 760, 711, 555, 972, 978, 1173, 780],
+        "blocks": [1, 2, 2, 1, 2, 1, 1, 2, 4, 3, 3, 4, 4, 3, 3, 4],
+        "terms": ["A", "B", "C", "AB", "AC", "BC", "ABC"]
+      },
+      "expected": {
+        "terms": [
+          {
+            "id": "A",
+            "coeff": -50.8125,
+            "se": 12.6796520596097,
+            "dfError": 5.00316008140859,
+            "f": 16.0592941627725,
+            "p": 0.0102347120348884
+          },
+          {
+            "id": "B",
+            "coeff": 3.6875,
+            "se": 12.6796520596097,
+            "dfError": 5.00316008140859,
+            "f": 0.0845764369896488,
+            "p": 0.782858743727498
+          },
+          {
+            "id": "C",
+            "coeff": 153.0625,
+            "se": 12.6796520596097,
+            "dfError": 5.00316008140859,
+            "f": 145.72126488525,
+            "p": 6.85946555215371e-05
+          },
+          {
+            "id": "AB",
+            "coeff": -26.1288721530543,
+            "se": 18.5317143263942,
+            "dfError": 5.71779413526606,
+            "f": 1.98797140992898,
+            "p": 0.210560717297916
+          },
+          {
+            "id": "AC",
+            "coeff": -76.8125,
+            "se": 12.6796520596097,
+            "dfError": 5.00316008140859,
+            "f": 36.6985688201902,
+            "p": 0.00176445033593735
+          },
+          {
+            "id": "BC",
+            "coeff": -1.0625,
+            "se": 12.6796520596097,
+            "dfError": 5.00316008140859,
+            "f": 0.00702171510773011,
+            "p": 0.936468416495951
+          },
+          {
+            "id": "ABC",
+            "coeff": 4.55024357762872,
+            "se": 18.5317143263942,
+            "dfError": 5.71779413526605,
+            "f": 0.0602890023332016,
+            "p": 0.814614003573275
+          }
+        ]
+      }
+    },
+    {
+      "id": "cube-hard-abc-confounded",
+      "tier": "standard",
+      "description": "2^3 in four replicates of two blocks, ABC confounded, A hard to change",
+      "inputs": {
+        "X": [
+          [1, -1, -1, -1, 1, 1, 1],
+          [1, -1, -1, 1, 1, -1, -1],
+          [1, -1, 1, -1, -1, 1, -1],
+          [1, -1, 1, 1, -1, -1, 1],
+          [1, 1, -1, -1, -1, -1, 1],
+          [1, 1, -1, 1, -1, 1, -1],
+          [1, 1, 1, -1, 1, -1, -1],
+          [1, 1, 1, 1, 1, 1, 1],
+          [1, -1, -1, -1, 1, 1, 1],
+          [1, -1, -1, 1, 1, -1, -1],
+          [1, -1, 1, -1, -1, 1, -1],
+          [1, -1, 1, 1, -1, -1, 1],
+          [1, 1, -1, -1, -1, -1, 1],
+          [1, 1, -1, 1, -1, 1, -1],
+          [1, 1, 1, -1, 1, -1, -1],
+          [1, 1, 1, 1, 1, 1, 1],
+          [1, -1, -1, -1, 1, 1, 1],
+          [1, -1, -1, 1, 1, -1, -1],
+          [1, -1, 1, -1, -1, 1, -1],
+          [1, -1, 1, 1, -1, -1, 1],
+          [1, 1, -1, -1, -1, -1, 1],
+          [1, 1, -1, 1, -1, 1, -1],
+          [1, 1, 1, -1, 1, -1, -1],
+          [1, 1, 1, 1, 1, 1, 1],
+          [1, -1, -1, -1, 1, 1, 1],
+          [1, -1, -1, 1, 1, -1, -1],
+          [1, -1, 1, -1, -1, 1, -1],
+          [1, -1, 1, 1, -1, -1, 1],
+          [1, 1, -1, -1, -1, -1, 1],
+          [1, 1, -1, 1, -1, 1, -1],
+          [1, 1, 1, -1, 1, -1, -1],
+          [1, 1, 1, 1, 1, 1, 1]
+        ],
+        "y": [56.692, 57.434, 48.301, 55.047, 65.725, 63.53, 58.489, 67.964, 55.756, 59.852, 52.231, 53.107, 65.343, 65.321, 61.512, 64.207, 56.494, 62.505, 55.112, 54.747, 64.911, 65.376, 61.883, 65.741, 58.457, 66.526, 58.745, 55.365, 66.16, 62.695, 59.694, 66.167],
+        "blocks": [1, 2, 2, 1, 2, 1, 1, 2, 3, 4, 4, 3, 4, 3, 3, 4, 5, 6, 6, 5, 6, 5, 5, 6, 7, 8, 8, 7, 8, 7, 7, 8],
+        "wholePlots": [1, 3, 3, 1, 4, 2, 2, 4, 5, 7, 7, 5, 8, 6, 6, 8, 9, 11, 11, 9, 12, 10, 10, 12, 13, 15, 15, 13, 16, 14, 14, 16],
+        "terms": ["A", "B", "C", "AB", "AC", "BC"]
+      },
+      "expected": {
+        "terms": [
+          {
+            "id": "A",
+            "coeff": 3.69834374999997,
+            "se": 0.618665639543423,
+            "dfError": 5.99999999999991,
+            "f": 35.7357217461392,
+            "p": 0.000983352873290611
+          },
+          {
+            "id": "B",
+            "coeff": -1.70203125,
+            "se": 0.123134595185534,
+            "dfError": 12,
+            "f": 191.062248941967,
+            "p": 9.86101096425685e-09
+          },
+          {
+            "id": "C",
+            "coeff": 1.25246875,
+            "se": 0.123134595185534,
+            "dfError": 12,
+            "f": 103.46027383075,
+            "p": 2.97918122150037e-07
+          },
+          {
+            "id": "AB",
+            "coeff": 0.864281250000001,
+            "se": 0.123134595185534,
+            "dfError": 12,
+            "f": 49.2663070062633,
+            "p": 1.39672804265315e-05
+          },
+          {
+            "id": "AC",
+            "coeff": -0.17221875,
+            "se": 0.123134595185534,
+            "dfError": 12,
+            "f": 1.95614341284165,
+            "p": 0.187236163825677
+          },
+          {
+            "id": "BC",
+            "coeff": 0.396156249999977,
+            "se": 0.618665639543423,
+            "dfError": 5.99999999999988,
+            "f": 0.41003509694855,
+            "p": 0.545613283630473
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -15134,7 +15134,7 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "options": {
-        "type": "{ randomize: boolean, centerPoints: boolean, replicates: number, blockReplicates?: boolean, blocksPerReplicate?: number, wholePlotVarianceRatio?: number|null, optimalWholePlots?: number|null, alphaType: 'rotatable'|'face-centered'|'spherical'|'orthogonal', ccdCenterPoints: number, bbCenterPoints: number, taguchiArray: string, optimalRuns: number, optimalActiveTerms: string[]|null, forbiddenVertices: Array<Array<number|null>> }",
+        "type": "{ randomize: boolean, centerPoints: boolean, replicates: number, blockReplicates?: boolean, blocksPerReplicate?: number, partialConfounding?: boolean, wholePlotVarianceRatio?: number|null, optimalWholePlots?: number|null, alphaType: 'rotatable'|'face-centered'|'spherical'|'orthogonal', ccdCenterPoints: number, bbCenterPoints: number, taguchiArray: string, optimalRuns: number, optimalActiveTerms: string[]|null, forbiddenVertices: Array<Array<number|null>> }",
         "help": "",
         "bulk": false
       },
@@ -15192,7 +15192,7 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "projectPhases": {
-        "type": "Array<{ cycleNumber: number, doeName: string, factors: Array<{ id: number, name: string, unit: string, kind: 'continuous'|'categorical', levels: string[], hardToChange?: boolean }>, responses: { name: string, unit: string }[], designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt', options: { randomize: boolean, centerPoints: boolean, replicates: number, blockReplicates?: boolean, blocksPerReplicate?: number, wholePlotVarianceRatio?: number|null, optimalWholePlots?: number|null, alphaType: 'rotatable'|'face-centered'|'spherical'|'orthogonal', ccdCenterPoints: number, bbCenterPoints: number, taguchiArray: string, optimalRuns: number, optimalActiveTerms: string[]|null, forbiddenVertices: Array<Array<number|null>> }, design: { codedMatrix: number[][], actualMatrix: string[][], stdOrder: number[], runOrder: number[], replicateIds: number[], wholePlotIds?: number[], blockIds?: number[], resolution: string, p: number, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt', sourceResponseSeeds?: Array<Array<number|null>>, sourceRowCount?: number, configSignature: string }|null, worksheetRef: { instanceId: string, sheetId: string, factorColumnIds: string[], responseColumnIds: string[], meanColumnIds: string[], lnVarColumnIds: string[], runOrderColumnId: string|null, stdOrderColumnId: string|null, wholePlotColumnId?: string, blockColumnId?: string, designSignature: string|null, snapshot: { name: string, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt'|null, factors: Array<{ name: string, kind: 'continuous'|'categorical', unit: string|null, levels: string[]|null }>, plannedTerms: { linear: boolean, terms: string[], blockColumn: boolean }, aliasing: { aliases: { term: string, aliasedWith: string[] }[], generatorStrings: string[], definingRelation: string[] }|null, centerPointRows: number[], replicateGroups: number[][], responses: Array<{ name: string, unit: string|null }> }|null }|null, decision: 'recenter'|'repeat'|'stop'|null, completedAt: string|null, yValues: Array<Array<number|null>>|null, selectedRes?: { k: number, runs: number, res: string, p: number }|null, selectedPBIdx?: number|null, sourceWorksheet?: { instanceId: string, sheetId: string }|null, seed?: number }>",
+        "type": "Array<{ cycleNumber: number, doeName: string, factors: Array<{ id: number, name: string, unit: string, kind: 'continuous'|'categorical', levels: string[], hardToChange?: boolean }>, responses: { name: string, unit: string }[], designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt', options: { randomize: boolean, centerPoints: boolean, replicates: number, blockReplicates?: boolean, blocksPerReplicate?: number, partialConfounding?: boolean, wholePlotVarianceRatio?: number|null, optimalWholePlots?: number|null, alphaType: 'rotatable'|'face-centered'|'spherical'|'orthogonal', ccdCenterPoints: number, bbCenterPoints: number, taguchiArray: string, optimalRuns: number, optimalActiveTerms: string[]|null, forbiddenVertices: Array<Array<number|null>> }, design: { codedMatrix: number[][], actualMatrix: string[][], stdOrder: number[], runOrder: number[], replicateIds: number[], wholePlotIds?: number[], blockIds?: number[], resolution: string, p: number, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt', sourceResponseSeeds?: Array<Array<number|null>>, sourceRowCount?: number, configSignature: string }|null, worksheetRef: { instanceId: string, sheetId: string, factorColumnIds: string[], responseColumnIds: string[], meanColumnIds: string[], lnVarColumnIds: string[], runOrderColumnId: string|null, stdOrderColumnId: string|null, wholePlotColumnId?: string, blockColumnId?: string, designSignature: string|null, snapshot: { name: string, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt'|null, factors: Array<{ name: string, kind: 'continuous'|'categorical', unit: string|null, levels: string[]|null }>, plannedTerms: { linear: boolean, terms: string[], blockColumn: boolean }, aliasing: { aliases: { term: string, aliasedWith: string[] }[], generatorStrings: string[], definingRelation: string[] }|null, centerPointRows: number[], replicateGroups: number[][], responses: Array<{ name: string, unit: string|null }> }|null }|null, decision: 'recenter'|'repeat'|'stop'|null, completedAt: string|null, yValues: Array<Array<number|null>>|null, selectedRes?: { k: number, runs: number, res: string, p: number }|null, selectedPBIdx?: number|null, sourceWorksheet?: { instanceId: string, sheetId: string }|null, seed?: number }>",
         "help": "",
         "bulk": false,
         "omit": [
@@ -15359,6 +15359,16 @@ export const API_REGISTRY = {
           "higher": {
             "type": "string[]",
             "help": "interactions of three factors, and of more where a block effect has no shorter one"
+          },
+          "partial": {
+            "type": "Array<{ term: string, replicates: number }>",
+            "help": "interactions that only so many replicates can estimate, because the others give them up; only when there are such",
+            "optional": true
+          },
+          "coarse": {
+            "type": "string[]",
+            "help": "interactions with an easy factor that the blocks move to the error between whole plots, at least in one replicate; only when there are such",
+            "optional": true
           }
         }
       },

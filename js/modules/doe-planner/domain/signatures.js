@@ -9,6 +9,7 @@
  *   count: renaming, adding or removing one is carried into the sheet.
  */
 import { isOptimal } from './design.js';
+import { canVary } from './blocks.js';
 
 /**
  * A factor as both signatures name it. The flag counts only when set, so
@@ -19,12 +20,13 @@ import { isOptimal } from './design.js';
 const factorKey = (f) => [f.name, f.unit, f.kind, f.levels, ...(f.hardToChange === true ? ['hard'] : [])];
 
 /**
- * The blocks as the signature names them; nothing without blocks.
- * @param {{ blockReplicates?: boolean, blocksPerReplicate?: number }} o
+ * The blocks as the signature names them; nothing without blocks. That the replicates differ counts only where they can.
+ * @param {any} m planner model
  * @returns {string[]}
  */
-function blockKey(o) {
-  if ((o.blocksPerReplicate ?? 1) > 1) return [`blocks:${o.blocksPerReplicate}`];
+function blockKey(m) {
+  const o = m.options;
+  if ((o.blocksPerReplicate ?? 1) > 1) return [`blocks:${o.blocksPerReplicate}`, ...(o.partialConfounding === true && canVary(m) ? ['partial'] : [])];
   return o.blockReplicates === true ? ['blocks'] : [];
 }
 
@@ -68,7 +70,7 @@ export function configSignature(m) {
     selectedRes: m.selectedRes ? [m.selectedRes.k, m.selectedRes.runs] : null,
     selectedPBIdx: m.selectedPBIdx,
     options: [o.randomize, o.centerPoints, o.replicates, o.alphaType, o.ccdCenterPoints, o.bbCenterPoints,
-      o.taguchiArray, o.optimalRuns, o.optimalActiveTerms, o.forbiddenVertices, ...blockKey(o), ...settingsKey(m)],
+      o.taguchiArray, o.optimalRuns, o.optimalActiveTerms, o.forbiddenVertices, ...blockKey(m), ...settingsKey(m)],
     source: m.sourceWorksheet ? `${m.sourceWorksheet.instanceId}::${m.sourceWorksheet.sheetId}` : null,
     seed: m.seed ?? 0,
     responses: withSource ? m.responses.map((r) => r.name) : null,

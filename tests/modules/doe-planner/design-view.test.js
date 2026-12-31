@@ -246,6 +246,26 @@ suite('doe-planner design: blocks', () => {
     assertEqual('blocksPerReplicate' in h.vm().model.toJSON().options, false);
   });
 
+  test('different interactions per replicate: offered with several blocks, named with their share', async () => {
+    const h = await ready(plan({ factors: threeFactors(), options: { ...plan().options, replicates: 2 } }));
+    const box = () => h.$('.doe__partial-check');
+    assertEqual(box(), null);
+    await choose(h, '2');
+    assertEqual(box().checked, false);
+    box().checked = true;
+    box().dispatchEvent(new Event('change', { bubbles: true }));
+    await h.done();
+    assertEqual(h.vm().model.options.partialConfounding, true);
+    assert(notes(h).some((n) => n.startsWith('Nur in einem Teil der Replikationen') && n.includes('(in 1 von 2)')), notes(h).join('|'));
+    assert(!notes(h).includes(de('blocksKeepTwoFactor')));
+    assertEqual(h.vm().assessment.powerNote, de('powerKindsBlocks'), 'the reason is the blocks, not runs in the middle');
+    box().checked = false;
+    box().dispatchEvent(new Event('change', { bubbles: true }));
+    await h.done();
+    assertEqual('partialConfounding' in h.vm().model.toJSON().options, false);
+    assert(notes(h).includes(de('blocksKeepTwoFactor')));
+  });
+
   test('one replicate with blocks: the reason, and the choice stays visible', async () => {
     const h = await ready(plan({ options: { ...plan().options, replicates: 1, blockReplicates: true } }));
     assertEqual(select(h).value, 'replicate');

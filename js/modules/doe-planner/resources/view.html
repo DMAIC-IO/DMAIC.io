@@ -543,6 +543,12 @@
               </select>
             </div>
           </template>
+          <template x-if="showPartialOption">
+            <label class="field-check">
+              <input type="checkbox" class="doe__partial-check" :checked="isPartial" @change="partialChanged($event)" />
+              <span data-help-key="modules.doe-planner.fields.options.partialConfounding.help" x-text="t('optPartialConfounding')"></span>
+            </label>
+          </template>
           <template x-if="blockProblem">
             <p class="doe__split-plot-problem" role="status" x-text="blockProblem"></p>
           </template>

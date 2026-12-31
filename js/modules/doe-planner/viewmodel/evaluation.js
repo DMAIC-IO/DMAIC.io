@@ -180,6 +180,7 @@ export const evaluationView = (ctx) => ({
         }];
       };
       const quadratic = groups.some((g) => g.kinds.includes('quadratic'));
+      const reason = quadratic ? 'powerKindsQuadratic' : this.blocking?.partial?.length ? 'powerKindsBlocks' : 'powerKinds';
       const powerTables = [
         ...table('wholePlot', 'powerHardTitle', 'powerHardDesc', 'powerNoPlotError'),
         ...table('run', 'powerOtherTitle', 'powerDesc', 'powerSaturated'),
@@ -194,7 +195,7 @@ export const evaluationView = (ctx) => ({
         aliasGenerators: al ? [...al.generators] : [],
         aliasRows: al ? al.aliases.map((a) => ({ term: a.term, ...shownAliases(a, (w) => w) })) : [],
         powerTables,
-        powerNote: powerTables.some((p) => p.columns.length > 1) ? this.t(quadratic ? 'powerKindsQuadratic' : 'powerKinds') : '',
+        powerNote: powerTables.some((p) => p.columns.length > 1) ? this.t(reason) : '',
       };
     },
   },

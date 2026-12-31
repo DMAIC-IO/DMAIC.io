@@ -17,7 +17,7 @@
  */
 
 import { wholePlotOrder, blockOrder } from './split-plot-engine.js';
-import { splitReplicate, splitBlockOrder } from './block-confounding-engine.js';
+import { splitReplicates, splitBlockOrder } from './block-confounding-engine.js';
 import { orthogonalAlpha, centralCompositeBlocks, boxBehnkenBlocks } from './response-surface-blocks-engine.js';
 import { parseDecimalInput, decimalOr } from '../core/parse-decimal.js';
 import { GENERATORS, PB_SEEDS, BOX_BEHNKEN, TAGUCHI } from '../modules/doe-planner/domain/tables.js';
@@ -1299,6 +1299,8 @@ export function formatValue(value, decimals = 2) {
  * @param {number} [opts.blocksPerReplicate] - Splits every replicate of a two-level full or fractional
  *   factorial into this many blocks (a power of two), or a central composite or Box-Behnken design into orthogonal
  *   blocks; wins over `blockReplicates`
+ * @param {boolean} [opts.partialConfounding] - Every replicate of such a factorial gives up other interactions to its
+ *   blocks, as far as there are any
  * @param {number[]} [opts.hardToChange] - Indices of hard-to-change factors; any
  *   makes a split-plot design (full and fractional factorials without center points)
  * @param {number} [opts.seed]
@@ -1462,18 +1464,21 @@ export function generateDesign(factors, opts) {
       resLabel = 'Full';
   }
 
-  const blockOf = surfaceSplit?.blockOf
-    ?? (blocksPerReplicate > 1 ? blocksOfReplicate(coded, blocksPerReplicate, opts.designType, hard) : null);
+  const nReplicates = Math.max(1, opts.replicates || 1);
+  /** Block of each run, per replicate. @type {number[][]|null} */
+  let blockOf = null;
+  if (surfaceSplit) blockOf = Array.from({ length: nReplicates }, () => surfaceSplit.blockOf);
+  else if (blocksPerReplicate > 1) blockOf = blocksOfReplicates(coded, opts, nReplicates, hard);
 
   // Add center points (except types that already include them or don't support them)
   if (opts.centerPoints && !['ccd', 'bb', 'taguchi', 'dopt', 'aopt', 'gopt'].includes(opts.designType)) {
     // Every block of a split replicate gets its own, so that blocks stay equal in size.
     coded = addCenterPoints(coded, CENTER_POINTS * blocksPerReplicate);
-    blockOf?.push(...Array.from({ length: CENTER_POINTS * blocksPerReplicate }, (_, i) => i % blocksPerReplicate));
+    const ofCenter = Array.from({ length: CENTER_POINTS * blocksPerReplicate }, (_, i) => i % blocksPerReplicate);
+    blockOf = blockOf?.map((own) => [...own, ...ofCenter]) ?? null;
   }
 
   // Replicate the design (duplicate the entire matrix n times)
-  const nReplicates = Math.max(1, opts.replicates || 1);
   const baseRunCount = coded.length;
   const replicateIds = [];
   if (nReplicates > 1) {
@@ -1500,9 +1505,16 @@ export function generateDesign(factors, opts) {
 
   // Randomize
   if (blockOf) {
-    const plan = splitBlockOrder(replicateIds.map((_, i) => blockOf[i % baseRunCount]), replicateIds, blocksPerReplicate,
-      opts.randomize ? createRng(seed) : null, opts.designType === 'ccd');
-    const pick = (list) => plan.order.map((i) => list[i]);
+    const rng = opts.randomize ? createRng(seed) : null;
+    const plan = splitBlockOrder(blockOf.flat(), replicateIds, blocksPerReplicate, rng, opts.designType === 'ccd');
+    let { order } = plan;
+    if (hard.length > 0) {
+      // The whole plots lie within the blocks; center runs are one of their own.
+      const inner = blockOrder(order.map((i) => coded[i]), hard, plan.blockIds, rng, opts.centerPoints ? 'atLeastTwo' : 'equal');
+      order = inner.order.map((i) => order[i]);
+      wholePlotIds = inner.wholePlotIds;
+    }
+    const pick = (list) => order.map((i) => list[i]);
     coded = pick(coded);
     stdOrder.splice(0, stdOrder.length, ...pick(stdOrder));
     replicateIds.splice(0, replicateIds.length, ...pick(replicateIds));
@@ -1608,21 +1620,20 @@ export function isOrthogonalAlpha(k, alphaType, blocks, centerPoints) {
 }
 
 /**
- * Block of each run of a replicate that is split into blocks.
+ * Block of each run of the replicates that are split into blocks.
  * @param {number[][]} coded - one replicate without center points
- * @param {number} blocks - blocks per replicate
- * @param {string} designType
+ * @param {object} opts - options of `generateDesign` with `blocksPerReplicate`
+ * @param {number} replicates
  * @param {number[]} hard - indices of the hard-to-change factors
- * @returns {number[]}
+ * @returns {number[][]} per replicate
  * @throws {Error} when the design cannot be split into that many blocks
  */
-function blocksOfReplicate(coded, blocks, designType, hard) {
-  if (!SPLIT_REPLICATE_TYPES.includes(designType) || hard.length > 0) {
-    throw new Error('Blocks within a replicate need a full or fractional factorial without hard-to-change factors');
-  }
-  const split = splitReplicate(coded, blocks);
-  if (!split) throw new Error(`A replicate of ${coded.length} runs cannot be split into ${blocks} blocks without losing a main effect`);
-  return split.blockOf;
+function blocksOfReplicates(coded, opts, replicates, hard) {
+  const blocks = opts.blocksPerReplicate;
+  if (!SPLIT_REPLICATE_TYPES.includes(opts.designType)) throw new Error('Blocks within a replicate need a full or fractional factorial');
+  const splits = splitReplicates(coded, blocks, { replicates, hard, vary: opts.partialConfounding === true });
+  if (!splits) throw new Error(`A replicate of ${coded.length} runs cannot be split into ${blocks} blocks without losing a main effect`);
+  return splits.map((s) => s.blockOf);
 }
 
 // ─── Unified Dispatcher for Algorithm Lab / Fixture Replay ────────

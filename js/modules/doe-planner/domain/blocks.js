@@ -5,7 +5,9 @@
  * replicate is split into several (`options.blocksPerReplicate`, which wins).
  * A split gives up some interactions: they are the differences between the
  * blocks. Here are the rules for both, the splits a plan can have and what the
- * chosen one gives up; the split itself comes from the engine.
+ * chosen one gives up; the split itself comes from the engine. With
+ * `options.partialConfounding` every replicate gives up other interactions, with
+ * hard-to-change factors the whole plots lie within the blocks.
  *
  * A central composite or Box-Behnken design is split into orthogonal blocks. They
  * give up no term of the quadratic model, but need center points in every block
@@ -16,10 +18,11 @@ import {
   fractionalFactorial, fullFactorial2k, isOrthogonalAlpha, CENTER_POINTS, SPLIT_REPLICATE_TYPES, SPLIT_SURFACE_TYPES,
 } from '../../../engines/doe-planner-engine.js';
 import { boxBehnkenBlockCount, centralCompositeBlocks, orthogonalAlpha } from '../../../engines/response-surface-blocks-engine.js';
-import { MIN_BLOCK_SIZE, splitReplicate } from '../../../engines/block-confounding-engine.js';
+import { MIN_BLOCK_SIZE, splitReplicate, splitReplicates } from '../../../engines/block-confounding-engine.js';
 import { OK, fail, hasMultiLevel } from './designs/check.js';
 import { isOptimal, letter } from './design.js';
 import { optimalSplits } from './optimal-groups.js';
+import { hardFactors } from './split-plot.js';
 import { BOX_BEHNKEN } from './tables.js';
 
 /**
@@ -62,7 +65,14 @@ export const isSurface = (m) => SPLIT_SURFACE_TYPES.includes(m.designType);
 export const isSplitCcd = (m) => m.designType === 'ccd' && blocksPerReplicate(m) > 1;
 
 /** @param {any} m planner model @returns {boolean} a factor is hard to change */
-const hasHardFactor = (m) => m.factors.some((/** @type {any} */ f) => f.hardToChange === true);
+const hasHardFactor = (m) => hardFactors(m).length > 0;
+
+/**
+ * Whether the replicates of a plan can give up different interactions: a factorial in several blocks, replicated.
+ * @param {any} m planner model
+ * @returns {boolean}
+ */
+export const canVary = (m) => SPLIT_REPLICATE_TYPES.includes(m.designType) && blocksPerReplicate(m) > 1 && m.options.replicates > 1;
 
 /**
  * Whether the factors allow orthogonal blocks. Star points lie outside the
@@ -121,13 +131,12 @@ function surfaceSplits(m) {
  */
 export function possibleSplits(m) {
   if (isOptimal(m)) return optimalSplits(m);
-  if (hasHardFactor(m)) return [];
-  if (isSurface(m)) return surfaceSplits(m);
+  if (isSurface(m)) return hasHardFactor(m) ? [] : surfaceSplits(m);
   const coded = replicateOf(m);
   /** @type {Split[]} */
   const out = [];
   for (let blocks = 2; coded && blocks * MIN_BLOCK_SIZE <= coded.length; blocks *= 2) {
-    if (splitReplicate(coded, blocks)) out.push({ blocks, runs: coded.length / blocks + (m.options.centerPoints ? CENTER_POINTS : 0) });
+    if (splitReplicate(coded, blocks, hardFactors(m))) out.push({ blocks, runs: coded.length / blocks + (m.options.centerPoints ? CENTER_POINTS : 0) });
   }
   return out;
 }
@@ -161,23 +170,51 @@ export function blockCheck(m) {
   if (!split) return m.options.replicates < 2 ? fail('blocksNeedReplicates') : OK;
   if (isSurface(m)) return surfaceCheck(m);
   if (!SPLIT_REPLICATE_TYPES.includes(m.designType) || hasMultiLevel(m)) return fail('blocksTwoLevelOnly');
-  if (hasHardFactor(m)) return fail('blocksHardFactors');
+  const hard = hardFactors(m);
+  // Why no factor may be left is told by the check of the whole plots.
+  if (hard.length === m.factors.length) return OK;
   const coded = replicateOf(m);
-  return coded && !splitReplicate(coded, blocksPerReplicate(m)) ? fail('blocksNotPossible') : OK;
+  return coded && !splitReplicate(coded, blocksPerReplicate(m), hard) ? fail('blocksNotPossible') : OK;
 }
 
 /**
- * The interactions the chosen split gives up.
- * @param {any} m planner model
- * @returns {number[][]} factor indices per interaction
+ * What the chosen splits give up, as factor indices per interaction.
+ * @typedef {object} Loss
+ * @property {number[][]} never no replicate can estimate them
+ * @property {Array<{ word: number[], replicates: number }>} partial only so many replicates can estimate them
+ * @property {number[][]} coarse in some replicate the blocks move them to the error between whole plots
  */
-function lostWords(m) {
+
+/**
+ * What the chosen splits give up.
+ * @param {any} m planner model
+ * @returns {Loss}
+ */
+function lossOf(m) {
+  /** @type {Loss} */
+  const loss = { never: [], partial: [], coarse: [] };
   const blocks = blocksPerReplicate(m);
-  if (blocks < 2) return [];
-  if (isSplitCcd(m) && blocks === 2) return [];
-  if (isSplitCcd(m)) return centralCompositeBlocks(fullFactorial2k(m.factors.length), blocks)?.confounded ?? [];
+  if (blocks < 2) return loss;
+  if (isSplitCcd(m)) return { ...loss, never: (blocks > 2 && centralCompositeBlocks(fullFactorial2k(m.factors.length), blocks)?.confounded) || [] };
   const coded = replicateOf(m);
-  return (coded && splitReplicate(coded, blocks)?.confounded) ?? [];
+  const replicates = canVary(m) && m.options.partialConfounding === true ? m.options.replicates : 1;
+  const splits = coded && splitReplicates(coded, blocks, { replicates, hard: hardFactors(m), vary: true });
+  if (!splits) return loss;
+  /** @param {number[][][]} lists @returns {Array<{ word: number[], uses: number }>} by order, then by factors */
+  const tally = (lists) => {
+    /** @type {Map<string, { word: number[], uses: number }>} */
+    const seen = new Map();
+    for (const word of lists.flat()) {
+      const known = seen.get(word.join());
+      if (known) known.uses += 1; else seen.set(word.join(), { word, uses: 1 });
+    }
+    return [...seen.values()].sort((x, y) => x.word.length - y.word.length || (x.word.map(letter).join('') < y.word.map(letter).join('') ? -1 : 1));
+  };
+  const lost = tally(splits.map((s) => s.confounded));
+  loss.never = lost.filter((l) => l.uses === replicates).map((l) => l.word);
+  loss.partial = lost.filter((l) => l.uses < replicates).map((l) => ({ word: l.word, replicates: replicates - l.uses }));
+  loss.coarse = tally(splits.map((s) => s.coarse)).map((l) => l.word);
+  return loss;
 }
 
 /**
@@ -194,13 +231,15 @@ export function blockingOf(m, pending) {
   for (const id of ids) sizes.set(id, (sizes.get(id) ?? 0) + 1);
   const [minRuns, maxRuns] = [Math.min(...sizes.values()), Math.max(...sizes.values())];
   const blocks = sizes.size;
-  const lost = lostWords(m);
-  const names = (/** @type {number[][]} */ words) => words.map((w) => w.map(letter).join(''));
+  const { never, partial, coarse } = lossOf(m);
+  const name = (/** @type {number[]} */ word) => word.map(letter).join('');
   return {
     blocks,
     runsPerBlock: ids.length / blocks,
     ...(minRuns < maxRuns ? { minRuns, maxRuns } : {}),
-    twoFactor: names(lost.filter((w) => w.length === 2)),
-    higher: names(lost.filter((w) => w.length > 2)),
+    twoFactor: never.filter((w) => w.length === 2).map(name),
+    higher: never.filter((w) => w.length > 2).map(name),
+    ...(partial.length ? { partial: partial.map((p) => ({ term: name(p.word), replicates: p.replicates })) } : {}),
+    ...(coarse.length ? { coarse: coarse.map(name) } : {}),
   };
 }

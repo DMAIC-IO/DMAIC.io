@@ -18,7 +18,7 @@ import { splitByKind } from '../domain/designs/crossed.js';
 import taguchiType from '../domain/designs/taguchi.js';
 import { fractionGenerators, overstatedResolution } from '../domain/designs/fraction.js';
 import { correlatedPB, isOptimal, letter } from '../domain/design.js';
-import { blocksPerReplicate, isSplitCcd, isSurface, possibleSplits, requiredAlpha } from '../domain/blocks.js';
+import { blocksPerReplicate, canVary, isSplitCcd, isSurface, possibleSplits, requiredAlpha } from '../domain/blocks.js';
 import { ccdAlpha } from '../../../engines/doe-planner-engine.js';
 import { formatNumber } from '../../../core/number-format.js';
 import { setFields } from '../../../core/model.js';
@@ -192,6 +192,23 @@ export const designView = (ctx) => ({
     setFields(this.model, { options: { ...rest, ...own } });
   },
 
+  /** @returns {boolean} the replicates can give up different interactions */
+  get showPartialOption() { return canVary(this.model); },
+
+  /** @returns {boolean} every replicate gives up other interactions */
+  get isPartial() { return this.model.options.partialConfounding === true; },
+
+  /**
+   * Whether every replicate gives up other interactions; an option that is off is not stored.
+   * @param {Event} event change of the checkbox
+   * @returns {void}
+   */
+  partialChanged(event) {
+    const { partialConfounding: _old, ...rest } = JSON.parse(JSON.stringify(this.model.options));
+    const on = /** @type {HTMLInputElement} */ (event.target).checked;
+    setFields(this.model, { options: on ? { ...rest, partialConfounding: true } : rest });
+  },
+
   /** Why the plan cannot have its blocks; '' without such a reason. @returns {string} */
   get blockProblem() {
     return BLOCK_REASONS.includes(this.invalidReason ?? '') ? this.t(`blockReason_${this.invalidReason}`, this.blockReasonParams) : '';
@@ -233,13 +250,23 @@ export const designView = (ctx) => ({
     if (this.centerPointsPerBlock) notes.push(note('blocksOrthogonal'));
     else if (this.isOptimal && blocksPerReplicate(this.model) > 1) notes.push(note('blocksInSearch'));
     else if (blocksPerReplicate(this.model) > 1) {
-      notes.push(b.twoFactor.length ? note('blocksLostTwoFactor', { terms: named(b.twoFactor) }) : note('blocksKeepTwoFactor'));
+      if (b.twoFactor.length) notes.push(note('blocksLostTwoFactor', { terms: named(b.twoFactor) }));
+      else if (!b.partial?.some((p) => p.term.length === 2)) notes.push(note('blocksKeepTwoFactor'));
     }
     if (blocksPerReplicate(this.model) > 1) {
       const rest = b.higher.length - HIGHER_SHOWN;
       if (rest > 0) notes.push(note('blocksLostHigherMore', { terms: named(b.higher.slice(0, HIGHER_SHOWN)), more: rest }));
       else if (b.higher.length) notes.push(note('blocksLostHigher', { terms: named(b.higher) }));
     }
+    /** Notes on a list of interactions, the long ones cut. @param {string} key @param {string[]} terms */
+    const listed = (key, terms) => {
+      const rest = terms.length - HIGHER_SHOWN;
+      const params = { terms: terms.slice(0, HIGHER_SHOWN).join(', ') };
+      if (terms.length) notes.push(rest > 0 ? note(`${key}More`, { ...params, more: rest }) : note(key, params));
+    };
+    listed('blocksPartial', (b.partial ?? []).map((p) => this.t('blocksPartialTerm',
+      { term: this.interactionName(p.term), replicates: p.replicates, all: this.model.options.replicates })));
+    listed('blocksCoarse', (b.coarse ?? []).map((w) => this.interactionName(w)));
     if (this.model.options.replicates > 1) notes.push(note('blocksNoDispersion'));
     return notes;
   },

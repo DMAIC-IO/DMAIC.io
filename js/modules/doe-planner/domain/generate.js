@@ -171,6 +171,7 @@ export function designFor(m, source) {
     replicates: o.replicates,
     blockReplicates: o.blockReplicates === true,
     blocksPerReplicate: o.blocksPerReplicate,
+    partialConfounding: o.partialConfounding === true,
     alphaType: o.alphaType,
     ccdCenterPoints: o.ccdCenterPoints,
     bbCenterPoints: o.bbCenterPoints,

@@ -21,7 +21,7 @@ export const PROCEDURES = [
   { id: 'split-plot', engine: 'split-plot-engine', fixtures: fx('doe/split-plot') },
   { id: 'split-plot-reml', engine: 'split-plot-reml-engine', fixtures: fx('doe/split-plot-reml') },
   { id: 'split-plot-power', engine: 'split-plot-power-engine', fixtures: fx('doe/split-plot-power') },
-  { id: 'block-confounding', engine: 'block-confounding-engine', fixtures: fx('doe/block-confounding') },
+  { id: 'block-confounding', engine: 'block-confounding-engine', fixtures: fx('doe/block-confounding', 'doe/block-splits') },
   { id: 'response-surface-blocks', engine: 'response-surface-blocks-engine', fixtures: fx('doe/response-surface-blocks') },
   { id: 'grouped-optimal', engine: 'grouped-optimal-engine', fixtures: fx('doe/grouped-optimal') },
   { id: 'fraction-catalogue', engine: null, fixtures: fx('doe/fraction-catalogue') }, // table in doe-planner/domain/tables.js
