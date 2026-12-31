@@ -61,8 +61,17 @@ const numbered = (sizes) => sizes.flatMap((size, i) => new Array(size).fill(i + 
 export function groupLayout(runs, { wholePlots = null, blocks = 1 }) {
   const plots = wholePlots ?? runs;
   if (plots > runs || blocks > plots) throw new Error('More groups than runs');
-  const plotOf = numbered(spread(runs, plots));
-  const blockOfPlot = numbered(spread(plots, blocks));
+  const plotsIn = spread(plots, blocks);
+  const size = Math.floor(runs / plots);
+  // Whole plots with one run more, per block: each goes to the block with the fewest runs that has room for it.
+  const larger = plotsIn.map(() => 0);
+  const runsIn = (/** @type {number} */ b) => plotsIn[b] * size + larger[b];
+  for (let left = runs % plots; left > 0; left--) {
+    const open = plotsIn.flatMap((n, b) => (larger[b] < n ? [b] : []));
+    larger[open.reduce((best, b) => (runsIn(b) < runsIn(best) ? b : best))] += 1;
+  }
+  const plotOf = numbered(plotsIn.flatMap((n, b) => Array.from({ length: n }, (_v, i) => size + (i < larger[b] ? 1 : 0))));
+  const blockOfPlot = numbered(plotsIn);
   return { plotOf, blockOf: plotOf.map((p) => blockOfPlot[p - 1]) };
 }
 

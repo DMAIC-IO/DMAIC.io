@@ -44,6 +44,13 @@ suite('Grouped optimal designs — layout', () => {
     assertDeepEqual(groupLayout(8, { wholePlots: 4, blocks: 2 }), { plotOf: [1, 1, 2, 2, 3, 3, 4, 4], blockOf: [1, 1, 1, 1, 2, 2, 2, 2] });
     assertDeepEqual(groupLayout(5, { blocks: 2 }), { plotOf: [1, 2, 3, 4, 5], blockOf: [1, 1, 1, 2, 2] });
   });
+  test('larger whole plots go where they even out the blocks', () => {
+    const sizes = (/** @type {any} */ l) => [...new Set(l.blockOf)].map((b) => l.blockOf.filter((/** @type {number} */ x) => x === b).length);
+    const five = groupLayout(12, { wholePlots: 5, blocks: 2 });
+    assertDeepEqual(five, { plotOf: [1, 1, 2, 2, 3, 3, 4, 4, 4, 5, 5, 5], blockOf: [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2] });
+    assertDeepEqual(sizes(groupLayout(14, { wholePlots: 6, blocks: 2 })), [7, 7]);
+    assertDeepEqual(sizes(groupLayout(20, { wholePlots: 7, blocks: 3 })), [8, 6, 6]);
+  });
   test('more groups than runs are refused', () => {
     assertThrows(() => groupLayout(4, { blocks: 5 }));
     assertThrows(() => groupLayout(8, { wholePlots: 2, blocks: 3 }));

@@ -9,6 +9,7 @@ import { possibleSplits } from '../../../js/modules/doe-planner/domain/blocks.js
 import { settingsRange, addedGroups } from '../../../js/modules/doe-planner/domain/optimal-groups.js';
 import { configCheckWith } from '../../../js/modules/doe-planner/domain/read.js';
 import { augmentRows, designFor } from '../../../js/modules/doe-planner/domain/generate.js';
+import { appendedRuns } from '../../../js/modules/doe-planner/domain/experiment.js';
 import { augmentStack } from '../../../js/modules/doe-planner/domain/stacks.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
 
@@ -121,6 +122,23 @@ suite('doe-planner grouped optimal — new runs', () => {
     assertEqual(new Set(rows.slice(0, 3).map((r) => r[0])).size, 1);
     assertEqual(new Set(rows.slice(3).map((r) => r[0])).size, 1);
     assertDeepEqual(addedGroups(made({}), 3), {});
+  });
+  test('the evaluation of the grown design counts its new whole plots and blocks', () => {
+    const ref = { instanceId: 'w', sheetId: 's', factorColumnIds: [], responseColumnIds: [], meanColumnIds: [], lnVarColumnIds: [], runOrderColumnId: 'r', stdOrderColumnId: 'o' };
+    const grow = (/** @type {any} */ m, /** @type {number} */ n) => {
+      const grown = appendedRuns({ ...m.toJSON(), worksheetRef: ref }, augmentRows(m, n));
+      return read(State.fromJSON({ ...m.toJSON(), design: grown.design }));
+    };
+    // 6 whole plots: 5 df between them less the effect of F1; 18 runs - 6 whole plots - 2 easy effects within.
+    const split = grow(made({ hard: [0], options: { optimalWholePlots: 4 } }), 6);
+    assertEqual(split.splitPlot.wholePlots, 6);
+    assertEqual(split.splitPlot.errorDf, 4);
+    const df = Object.fromEntries(split.evaluation.powerGroups.map((/** @type {any} */ g) => [g.error, g.rows[0].dfError]));
+    assertDeepEqual(df, { wholePlot: 4, run: 10 });
+    // 15 runs - mean - 3 effects - 2 further blocks.
+    const blocked = grow(made({ options: { blocksPerReplicate: 2 } }), 3);
+    assertEqual(blocked.blocking.blocks, 3);
+    assertEqual(blocked.evaluation.power[0].dfError, 9);
   });
   test('the datasheet gets their block and whole plot', () => {
     const ref = { instanceId: 'w', sheetId: 's', factorColumnIds: ['a'], responseColumnIds: [], meanColumnIds: [], lnVarColumnIds: [], runOrderColumnId: 'r', stdOrderColumnId: 'o' };

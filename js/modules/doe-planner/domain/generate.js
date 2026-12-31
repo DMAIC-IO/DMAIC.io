@@ -67,7 +67,7 @@ function groupedDesign(m) {
   const runs = o.optimalRuns || optimal.minRuns(m);
   const { plotOf, blockOf } = layoutOf(m, runs);
   const base = groupedOptimalDesign({ ...searchOf(m), plotOf, blockOf });
-  const replicates = Math.max(1, o.replicates || 1);
+  const replicates = o.replicates;
   const [plots, split] = [Math.max(...plotOf), Math.max(...blockOf)];
   const inBlocks = split > 1 || (o.blockReplicates === true && replicates > 1);
   const all = Array.from({ length: replicates }, (_v, r) => base.map((row, i) => ({

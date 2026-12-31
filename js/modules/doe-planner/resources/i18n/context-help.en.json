@@ -317,7 +317,7 @@
       "help": "Generators, defining relation and aliases of the chosen fractional design, with the factor names. Display only."
     },
     "splits": {
-      "help": "The possible splits of a replicate into blocks, each with the number of blocks (blocks) and the runs per block (runs), in a CCD those of a cube block, with the runs of the star block (starRuns) and the distance the star points need (alpha); empty when the design allows none. Chosen with options.blocksPerReplicate. Display only."
+      "help": "The possible splits of a replicate into blocks, each with the number of blocks (blocks) and the runs per block (runs), in a CCD those of a cube block, with the runs of the star block (starRuns) and the distance the star points need (alpha), in an optimal design the runs of the largest block (runs) and of the smallest one (minRuns); empty when the design allows none. Chosen with options.blocksPerReplicate. Display only."
     },
     "taguchiCandidates": {
       "help": "The Taguchi arrays that fit the factors and their levels. Display only."

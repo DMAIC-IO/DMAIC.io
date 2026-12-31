@@ -22,6 +22,7 @@ export const OUTSIDE_LAB = [
   { id: 'split-plot-power', name: { de: 'Power von Split-Plot-Plänen', en: 'Power of split-plot designs' } },
   { id: 'block-confounding', name: { de: 'Vermengung mit Blöcken', en: 'Confounding with blocks' } },
   { id: 'response-surface-blocks', name: { de: 'CCD und Box-Behnken in orthogonalen Blöcken', en: 'Central composite and Box-Behnken designs in orthogonal blocks' } },
+  { id: 'grouped-optimal', name: { de: 'Optimale Pläne in Blöcken und Whole Plots', en: 'Optimal designs in blocks and whole plots' } },
   { id: 'fraction-aliases', name: { de: 'Vermengungen teilfaktorieller Pläne', en: 'Aliases of fractional factorial designs' } },
   { id: 'fraction-catalogue', name: { de: 'Katalog der teilfaktoriellen Pläne', en: 'Catalogue of fractional factorial designs' } },
   { id: 'nested-reml', name: { de: 'Geschachtelte Varianzkomponenten mit REML', en: 'Nested variance components with REML' } },

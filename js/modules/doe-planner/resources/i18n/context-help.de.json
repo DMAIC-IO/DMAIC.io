@@ -317,7 +317,7 @@
       "help": "Generatoren, definierende Relation und Vermengungen des gewählten teilfaktoriellen Plans, mit den Faktornamen. Reine Darstellung."
     },
     "splits": {
-      "help": "Die möglichen Aufteilungen einer Replikation in Blöcke, je mit Blockzahl (blocks) und Läufen je Block (runs), beim CCD Läufen je Würfelblock, dazu die Läufe des Sternblocks (starRuns) und der nötige Abstand der Sternpunkte (alpha); leer, wenn der Plan keine zulässt. Gewählt wird mit options.blocksPerReplicate. Reine Darstellung."
+      "help": "Die möglichen Aufteilungen einer Replikation in Blöcke, je mit Blockzahl (blocks) und Läufen je Block (runs), beim CCD Läufen je Würfelblock, dazu die Läufe des Sternblocks (starRuns) und der nötige Abstand der Sternpunkte (alpha), beim optimalen Plan Läufe des größten Blocks (runs) und des kleinsten (minRuns); leer, wenn der Plan keine zulässt. Gewählt wird mit options.blocksPerReplicate. Reine Darstellung."
     },
     "taguchiCandidates": {
       "help": "Die Taguchi-Arrays, die zu den Faktoren und ihren Stufen passen. Reine Darstellung."
