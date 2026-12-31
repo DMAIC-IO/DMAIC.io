@@ -477,12 +477,21 @@ export class RevisionedSession {
     this.ports.status();
   }
 
-  /** Resolve the Model schema before committing a dormant module. */
+  /**
+   * Resolve the Model schema before committing a dormant module. An edit made
+   * while a schema loads can bring in another module, so look again: without
+   * its schema the batch could not be built, and the flush would end unsaved.
+   */
   async _loadSchemas() {
-    const members = instanceModuleIds((this.structureDraft?.local ?? this.confirmed.structure.value).phases);
-    const modules = new Set([...this.drafts.keys()].map(id => members.get(id)).filter(Boolean));
-    await Promise.all([...modules].filter(id => this.ports.viewKeys(id) === undefined)
-      .map(id => this.ports.loadViewKeys(id)));
+    const requested = new Set();
+    for (;;) {
+      const members = instanceModuleIds((this.structureDraft?.local ?? this.confirmed.structure.value).phases);
+      const missing = new Set([...this.drafts.keys()].map(id => members.get(id))
+        .filter(id => id && !requested.has(id) && this.ports.viewKeys(id) === undefined));
+      if (!missing.size) return;
+      for (const id of missing) requested.add(id);
+      await Promise.all([...missing].map(id => this.ports.loadViewKeys(id)));
+    }
   }
 
   /** @param {string} id @param {InstanceDraft} draft @param {string} moduleId */
