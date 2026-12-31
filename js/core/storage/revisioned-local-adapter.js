@@ -3,7 +3,7 @@ import { DEFAULT_CYCLE, getCycle } from '../cycles/cycles.js';
 import { cloneState, sameState } from '../plain-state.js';
 import { instanceModuleIds } from '../redact.js';
 import { uid } from '../uid.js';
-import { projectMetadataKey, readItem, readProjectRoute, storageKeys, writeAll, writeItem, writeProjectRoute } from './local-store.js';
+import { projectMetadataKey, readItem, readProjectRoute, removeItem, storageKeys, writeAll, writeItem, writeProjectRoute } from './local-store.js';
 import { readBrowserSettings, readRevisionedSettings, writeRevisionedSettings } from './revisioned-settings.js';
 import { createRevisionedStore, revisionedProjectDoc } from './revisioned-idb.js';
 import { StorageAdapter, committedInstanceValue, projectStructure } from './storage-adapter.js';
@@ -103,6 +103,7 @@ export class RevisionedLocalAdapter extends StorageAdapter {
   _ensureReady() {
     if (!this._ready) {
       this._ready = Promise.resolve().then(() => this._initialize?.(this._store))
+        .then(() => this._replayUnload())
         .then(() => this._refreshEntries()).then(() => { this._initialize = undefined; this._fail('open', false); })
         .catch(error => { this._ready = null; this._fail('open', true); throw error; });
     }
@@ -280,10 +281,39 @@ export class RevisionedLocalAdapter extends StorageAdapter {
   /** @override */
   commitProjectSync(request, settled) {
     if (this._initialize || this._creating.has(request.projectId)) return false;
-    return this._store.commitSync(request, result => {
+    // The transaction reads before it writes. A page that is going down no
+    // longer answers that read, so the next start may have to repeat the write.
+    const key = `${this._P}unload:${request.operationId}`;
+    writeItem(key, JSON.stringify({ ...request, expectedInstances: [...request.expectedInstances ?? []] }));
+    const started = this._store.commitSync(request, result => {
+      if (result.status !== 'unconfirmed') removeItem(key);
       this._afterCommit(request, result);
       settled(result);
     });
+    if (!started) removeItem(key);
+    return started;
+  }
+
+  /**
+   * Repeat writes a closing page has submitted without seeing their outcome.
+   * Their receipts keep a stored one from counting twice, and their expected
+   * revisions keep an overtaken one from replacing newer data.
+   * @private
+   */
+  async _replayUnload() {
+    const prefix = `${this._P}unload:`;
+    for (const key of storageKeys().filter(name => name.startsWith(prefix))) {
+      /** @type {CommitRequest} */
+      let request;
+      try {
+        const saved = JSON.parse(readItem(key));
+        request = { ...saved, expectedInstances: new Map(saved.expectedInstances) };
+      } catch { removeItem(key); continue; }
+      try {
+        const outcome = await this._store.commit(request);
+        if (outcome.status !== 'unconfirmed') removeItem(key);
+      } catch { /* The entry stays for the next start. */ }
+    }
   }
 
   /** @override */

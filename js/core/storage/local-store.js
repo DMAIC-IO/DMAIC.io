@@ -22,6 +22,11 @@ export function writeItem(key, value) {
   try { localStorage.setItem(key, value); return true; } catch { return false; }
 }
 
+/** @param {string} key */
+export function removeItem(key) {
+  try { localStorage.removeItem(key); } catch { /* blocked storage holds nothing to remove */ }
+}
+
 /** @returns {string[]} all stored keys, [] when the storage cannot be read */
 export function storageKeys() {
   try { return Object.keys(localStorage); } catch { return []; }

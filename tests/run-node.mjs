@@ -181,6 +181,7 @@ const SKIP = new Set([
   'core/state-manager-idb.test.js',
   'core/storage/local-adapter-idb.test.js',
   'core/storage/revisioned-adapter.test.js',
+  'core/storage/unload-journal.test.js',
   'core/template-module-descriptor.test.js',
   'core/interaction/announce.test.js',
   'core/interaction/auto-scroll.test.js',
