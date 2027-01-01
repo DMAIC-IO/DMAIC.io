@@ -63,6 +63,7 @@ Aktueller Stand:
 | v2.15.0_single_project.json     | 1        | 11              |
 | v2.16.0_single_project.json     | 1        | 11              |
 | v2.17.0_single_project.json     | 1        | 11              |
+| v2.18.0_single_project.json     | 1        | 11              |
 | v2.0.0_schema_project.json      | 1        | 77              |
 | v2.3.0_schema_project.json      | 1        | 77              |
 | v2.4.0_schema_project.json      | 1        | 77              |
@@ -349,6 +350,11 @@ Die v2.17.0-Fixture ist die v2.16.0-Fixture mit auf 2.17.0 gesetzten
 Versionsfeldern. 2.17 ändert, wie der Browser Projekte ablegt (Revisionen je
 Instanz), nicht das Exportformat. Deshalb gibt es keinen Migrationsschritt
 `2.16→2.17`.
+
+Die v2.18.0-Fixture ist die v2.17.0-Fixture mit auf 2.18.0 gesetzten
+Versionsfeldern. 2.18 ergänzt im DOE-Planer nur optionale Felder (Blöcke und
+Whole Plots optimaler Pläne, Blöcke in EVOP-Projekten). Deshalb gibt es keinen
+Migrationsschritt `2.17→2.18`.
 
 ## v2-Form mit `_schema` (erzeugt)
 

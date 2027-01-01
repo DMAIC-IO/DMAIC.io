@@ -57,6 +57,7 @@ const KNOWN_FIXTURES = [
   { file: 'v2.15.0_single_project.json', kind: 'single' },
   { file: 'v2.16.0_single_project.json', kind: 'single' },
   { file: 'v2.17.0_single_project.json', kind: 'single' },
+  { file: 'v2.18.0_single_project.json', kind: 'single' },
   // The form v2.x really wrote (`_schema` per module state), one per distinct
   // form; restored word for word in golden-schema-exports.test.js.
   { file: 'v2.0.0_schema_project.json', kind: 'single' },

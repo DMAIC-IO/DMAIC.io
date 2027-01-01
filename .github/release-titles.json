@@ -238,5 +238,9 @@
   "2.17.0": {
     "de": "Arbeitsblatt liest alle Importformate, dasselbe Projekt in zwei Tabs, Ansichten bleiben beim Wechsel erhalten",
     "en": "Worksheet reads every import format, the same project in two tabs, views stay as they were when switching"
+  },
+  "2.18.0": {
+    "de": "Versuchsplanung: optimale Pläne mit schwer änderbaren Faktoren und in Blöcken, Blöcke in EVOP-Projekten",
+    "en": "Design of experiments: optimal designs with hard-to-change factors and in blocks, blocks in EVOP projects"
   }
 }
