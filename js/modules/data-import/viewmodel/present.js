@@ -85,13 +85,15 @@ export const parseFailure = (err, t, tApp) => userError(parseErrorMessage(err, t
 /**
  * A column of a parse result.
  * @typedef {{ name: string, shortName?: string } & Pick<import('../../../core/parser/column-types.js').TypedColumn, 'type'|'detected'|'lost'|'changed'>} ParsedColumn
+ * @typedef {{ name: string, rowCount: number, columns: ParsedColumn[], skipped?: import('../../../core/parser/skipped.js').Skipped }} ParsedSheet
  */
 
 /**
  * Die Zusammenfassung eines Parse-Ergebnisses, ohne Werte. A column names the
- * texts its type drops or changes, and for one taken as text the detected type.
- * @param {{ format: string, sheets: Array<{ name: string, rowCount: number, columns: ParsedColumn[] }> }} parsed
- * @returns {{ format: string, sheets: Array<{ name: string, rowCount: number, columns: ParsedColumn[] }> }}
+ * texts its type drops or changes, and for one taken as text the detected type;
+ * a sheet names the columns and rows of the file it left out.
+ * @param {{ format: string, sheets: ParsedSheet[] }} parsed
+ * @returns {{ format: string, sheets: ParsedSheet[] }}
  */
 export function summarize(parsed) {
   return {
@@ -106,6 +108,7 @@ export function summarize(parsed) {
         ...(c.lost ? { lost: c.lost } : {}),
         ...(c.changed ? { changed: c.changed } : {}),
       })),
+      ...(s.skipped ? { skipped: s.skipped } : {}),
     })),
   };
 }

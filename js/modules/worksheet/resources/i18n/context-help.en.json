@@ -414,7 +414,7 @@
       "help": "Clears the cells of the grid selection (like Delete). Locked columns refuse."
     },
     "importFile": {
-      "help": "Replaces the content of the active sheet with a file, picked or dropped onto the worksheet: CSV, TSV, TXT, Excel, ODS, JSON, Minitab (.mpx) or Q-DAS (.dfq, .dfd). If the file has several sheets, you choose one. The first row is taken as the header, for CSV it is detected; the Data Import module offers other settings. Undo restores the previous content."
+      "help": "Replaces the content of the active sheet with a file, picked or dropped onto the worksheet: CSV, TSV, TXT, Excel, ODS, JSON, Minitab (.mpx) or Q-DAS (.dfq, .dfd). If the file has several sheets, you choose one. The first row is taken as the header, for CSV it is detected; the Data Import module offers other settings. If something in the file cannot be taken over, the import asks first. Undo restores the previous content."
     },
     "read": {
       "help": "Returns the sheet list, the sheet id and the column headers; the rows come only on request via options.fields = ['rows'].",

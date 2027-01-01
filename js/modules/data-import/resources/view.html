@@ -114,6 +114,15 @@
         </template>
       </div>
 
+      <template x-if="hasSkipped">
+        <section class="data-import__loss" data-ref="skipped" :aria-label="t('skippedTitle')">
+          <div class="data-import__loss-title" data-help-key="modules.data-import.skippedHelp" x-text="t('skippedTitle')"></div>
+          <template x-for="(line, i) in skippedTexts" :key="i">
+            <div class="data-import__loss-texts" x-text="line"></div>
+          </template>
+        </section>
+      </template>
+
       <!-- Outside the result: it stays while a choice is read in, so the checkbox keeps the focus. -->
       <template x-if="hasLoss">
         <section class="data-import__loss" data-ref="loss" :aria-label="t('lossTitle')">

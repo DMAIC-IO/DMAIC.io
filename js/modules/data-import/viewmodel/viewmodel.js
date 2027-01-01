@@ -24,6 +24,7 @@ import { ImportError, importErrorText } from '../../../core/import-file.js';
 import { importLimitProfile } from '../../../core/import-limit-profiles.js';
 import { assertImportQuota, createImportBudget, importStorageBytes, measureImportData } from '../../../core/import-limits.js';
 import { lossTotals, nonZero } from '../../../core/parser/type-loss.js';
+import { skippedTexts, skippedTotals, withSkipped } from '../../../core/parser/skipped.js';
 import { worksheetWrite, commitWorksheetWrite } from '../../../core/worksheet-write.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
@@ -145,7 +146,9 @@ export default createModule({
         if (!(await this._asyncTaskHost.settle(SETTLE_MS))) throw userError(this.t('parseTimeout'));
         if (this.importSources().accepted?.file !== file) return null;
         const summary = this.parse;
-        return summary ? { sheets: summary.sheets.length, ...nonZero(lossTotals(summary.sheets.flatMap((s) => s.columns))) } : null;
+        if (!summary) return null;
+        const { sheets } = summary;
+        return { sheets: sheets.length, ...nonZero(lossTotals(sheets.flatMap((s) => s.columns))), ...skippedTotals(sheets) };
       },
     }),
     sendToWorksheet: asyncTask({
@@ -187,9 +190,10 @@ export default createModule({
         }
         const totals = lossTotals(sheet.columns);
         const count = sheet.columns.length;
-        if (totals.lost + totals.changed > 0) this._ui.notify(this.t('sentWithLoss', { count, ...totals }), 'warning');
-        else this._ui.notify(this.t('sentToWorksheet', { count }), 'success');
-        return { instanceId, ...nonZero(totals) };
+        const withLoss = totals.lost + totals.changed > 0;
+        const message = withLoss ? this.t('sentWithLoss', { count, ...totals }) : this.t('sentToWorksheet', { count });
+        this._ui.notify(withSkipped(message, sheet.skipped, this.t), withLoss || sheet.skipped ? 'warning' : 'success');
+        return { instanceId, ...nonZero(totals), ...skippedTotals([sheet]) };
       },
     }),
   },
@@ -392,6 +396,10 @@ export default createModule({
         const on = /** @type {HTMLInputElement} */ (event.target).checked;
         /** @type {any} */ (this).takeAsText({ column: row.column, on });
       },
+      /** What the file holds and the shown sheet does not, a sentence each. */
+      get skippedTexts() { return skippedTexts(this.shownSheet?.skipped, this.t); },
+      /** @returns {boolean} */
+      get hasSkipped() { return this.skippedTexts.length > 0; },
       /** Köpfe der Vorschau. */
       get previewColumns() { return previewColumns(this.shownSheet, this.t); },
       /** Zeilen der Vorschau. */

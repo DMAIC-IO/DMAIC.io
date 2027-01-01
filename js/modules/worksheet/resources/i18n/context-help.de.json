@@ -414,7 +414,7 @@
       "help": "Leert die Zellen der Auswahl im Raster (wie Entf). Gesperrte Spalten lehnen ab."
     },
     "importFile": {
-      "help": "Ersetzt den Inhalt des aktiven Blatts durch eine Datei, gewählt oder auf das Arbeitsblatt gezogen: CSV, TSV, TXT, Excel, ODS, JSON, Minitab (.mpx) oder Q-DAS (.dfq, .dfd). Hat die Datei mehrere Blätter, wählen Sie eines aus. Die erste Zeile gilt als Kopfzeile, bei CSV wird sie erkannt; andere Einstellungen bietet das Modul Datenimport. Rückgängig stellt den alten Inhalt wieder her."
+      "help": "Ersetzt den Inhalt des aktiven Blatts durch eine Datei, gewählt oder auf das Arbeitsblatt gezogen: CSV, TSV, TXT, Excel, ODS, JSON, Minitab (.mpx) oder Q-DAS (.dfq, .dfd). Hat die Datei mehrere Blätter, wählen Sie eines aus. Die erste Zeile gilt als Kopfzeile, bei CSV wird sie erkannt; andere Einstellungen bietet das Modul Datenimport. Kann etwas aus der Datei nicht übernommen werden, fragt der Import vorher. Rückgängig stellt den alten Inhalt wieder her."
     },
     "read": {
       "help": "Liefert Blattverzeichnis, die Blatt-id und Spaltenköpfe; die Zeilen kommen nur auf Nachfrage über options.fields = ['rows'].",

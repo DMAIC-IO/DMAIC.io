@@ -57,6 +57,8 @@ export const UiState = defineState({
   lossDraft: list(object({
     column: number(), name: text(), typeLabel: text(), lost: text(), changed: text(), asText: boolean(),
   })),
+  /** What the file holds and the sheet does not, a sentence each, for the same question. */
+  skippedDraft: list(text()),
   /** Sheets of a file with more than one, for the question which to import. */
   sheetDraft: list(object({ value: text(), label: text() })),
   /** The sheet picked in that question (`value` of its entry). */
@@ -65,7 +67,7 @@ export const UiState = defineState({
   drop: [
     'renamingSheetId', 'renameDraft', 'tabMenu', 'exportOpen', 'formulaTarget', 'formulaText',
     'formulaMenu', 'formulaMenuTop', 'formulaMenuLeft', 'liveSelectionSheetId', 'liveSelection',
-    'projectCompleted', 'roleDraft', 'lossDraft', 'sheetDraft', 'sheetPicked',
+    'projectCompleted', 'roleDraft', 'lossDraft', 'skippedDraft', 'sheetDraft', 'sheetPicked',
     'importStage', 'importProgress', 'importCancelled',
   ],
 });

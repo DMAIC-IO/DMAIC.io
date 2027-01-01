@@ -25,6 +25,7 @@
 import { ImportError } from '../import-errors.js';
 import { typeFileColumn } from './column-types.js';
 import { addTableShape, checkFieldChars } from './table-limits.js';
+import { skippedReport } from './skipped.js';
 
 /** @typedef {import('./table-limits.js').ImportBudget} ImportBudget */
 
@@ -135,13 +136,16 @@ function checkJsonShape(root, budget) {
   }
 }
 
-/** Records-array → column dictionary preserving first-record key order. */
+/** @param {any} rec @returns {boolean} an object whose fields are cells */
+const isRecord = (rec) => Boolean(rec) && typeof rec === 'object' && !Array.isArray(rec);
+
+/** Records-array → column dictionary preserving first-record key order; `strays`: positions of entries without fields. */
 function recordsToColumns(records, budget) {
   budget?.check('rows', records.length);
   const colOrder = [];
   const colSeen = new Set();
   for (const rec of records) {
-    if (!rec || typeof rec !== 'object' || Array.isArray(rec)) continue;
+    if (!isRecord(rec)) continue;
     for (const k of Object.keys(rec)) {
       if (colSeen.has(k)) continue;
       budget?.check('columns', colOrder.length + 1);
@@ -151,13 +155,15 @@ function recordsToColumns(records, budget) {
     }
   }
   addTableShape(budget, records.length, colOrder.length);
-  return colOrder.map((name) => ({
+  const columns = colOrder.map((name) => ({
     name,
     values: records.map((rec) => {
-      if (!rec || typeof rec !== 'object' || Array.isArray(rec)) return null;
+      if (!isRecord(rec)) return null;
       return Object.hasOwn(rec, name) ? prepareCell(rec[name], budget) : null;
     }),
   }));
+  const strays = records.flatMap((rec, i) => (rec === null || isRecord(rec) ? [] : [i + 1]));
+  return { columns, strays };
 }
 
 /** Column-oriented object {col: [v1,v2,...]} where every value is an array. */
@@ -191,7 +197,7 @@ function interpretJson(parsed, budget) {
     for (const key of ['data', 'rows', 'records']) {
       if (Array.isArray(parsed[key])) return recordsToColumns(parsed[key], budget);
     }
-    if (isColumnOrientedObject(parsed)) return columnObjectToColumns(parsed, budget);
+    if (isColumnOrientedObject(parsed)) return { columns: columnObjectToColumns(parsed, budget), strays: [] };
   }
   return null;
 }
@@ -239,30 +245,31 @@ export async function parseJson(buffer, opts = {}, { budget } = {}) {
   const ext = extOf(opts.filename);
   const ndjsonByExt = NDJSON_EXTS.has(ext);
 
-  let columns;
+  /** @type {{ columns: Array<{ name: string, values: any[] }>, strays: number[] }|null} */
+  let table;
 
   if (ndjsonByExt) {
-    columns = recordsToColumns(parseNdjson(text, budget), budget);
+    table = recordsToColumns(parseNdjson(text, budget), budget);
   } else {
     try {
-      columns = interpretJson(JSON.parse(text), budget);
+      table = interpretJson(JSON.parse(text), budget);
     } catch (err) {
       if (!(err instanceof SyntaxError)) throw err;
       // Fall through to NDJSON heuristic — first non-blank line must parse.
       try {
-        columns = recordsToColumns(parseNdjson(text, budget), budget);
+        table = recordsToColumns(parseNdjson(text, budget), budget);
       } catch (err) {
         if (err instanceof ImportError) throw err;
-        columns = null;
+        table = null;
       }
     }
   }
 
-  if (!columns || columns.length === 0) {
+  if (!table || table.columns.length === 0) {
     throw Object.assign(new Error('No tabular data recognized'), { code: 'errJsonStructure' });
   }
 
-  const finalized = finalize(columns, opts);
+  const finalized = finalize(table.columns, opts);
   const rowCount = finalized[0]?.values.length ?? 0;
   if (rowCount === 0) {
     throw Object.assign(new Error('No data rows'), { code: 'errJsonEmpty' });
@@ -274,6 +281,7 @@ export async function parseJson(buffer, opts = {}, { budget } = {}) {
       name: filenameStem(opts.filename),
       rowCount,
       columns: finalized,
+      ...skippedReport({ unit: 'record', at: table.strays }),
     }],
   };
 }

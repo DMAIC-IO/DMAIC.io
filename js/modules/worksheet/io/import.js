@@ -19,8 +19,9 @@ const EMPTY_CODES = new Set(['errCsvEmpty', 'errXlsxEmpty', 'errJsonEmpty', 'err
 /**
  * @typedef {{ name: string, type: string, values: any[], format?: object }} ImportColumn a column for `importColumns`
  * @typedef {{ index: number, name: string, rowCount: number, columns: ImportColumn[],
- *   losses: import('../domain/commands-cells.js').ColumnLoss[] }} ImportSheet
- *   `index`: position in the file, sheets without data counted
+ *   losses: import('../domain/commands-cells.js').ColumnLoss[], skipped?: import('../../../core/parser/skipped.js').Skipped }} ImportSheet
+ *   `index`: position in the file, sheets without data counted; `skipped`: what the
+ *   file holds and the sheet does not
  */
 
 /** @param {any} c a column of a parse result @returns {ImportColumn} */
@@ -50,7 +51,8 @@ export const extensionOf = (fileName) => String(fileName ?? '').split('.').pop()
 export const canImport = (fileName) => formatForFilename(fileName) !== null;
 
 /**
- * The sheets of a file that hold data.
+ * The sheets of a file that hold data. One whose columns were all skipped is
+ * kept without columns, so that the import can say why it takes nothing.
  * @param {File} file a file `canImport` accepts
  * @param {Parameters<typeof parseImportFile>[3]} context budget, signal and progress of this read
  * @param {{ textColumns?: import('../../../core/parser/column-types.js').TextColumn[], parse?: typeof parseImportFile }} [opts]
@@ -67,6 +69,9 @@ export async function prepareWorksheetImport(file, context, { textColumns = [], 
     throw err;
   }
   return sheets
-    .map((s, index) => ({ index, name: s.name, rowCount: s.rowCount, columns: s.columns.map(importColumn), losses: lossesOf(s.columns) }))
-    .filter((s) => s.rowCount > 0 && s.columns.length > 0);
+    .map((s, index) => ({
+      index, name: s.name, rowCount: s.rowCount, columns: s.columns.map(importColumn), losses: lossesOf(s.columns),
+      ...(s.skipped ? { skipped: s.skipped } : {}),
+    }))
+    .filter((s) => s.skipped || (s.rowCount > 0 && s.columns.length > 0));
 }

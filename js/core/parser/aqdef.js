@@ -32,6 +32,7 @@
 
 import { typeFileColumn } from './column-types.js';
 import { addTableShape, checkFieldChars } from './table-limits.js';
+import { skippedReport } from './skipped.js';
 
 /** @typedef {import('./table-limits.js').ImportBudget} ImportBudget */
 
@@ -55,6 +56,9 @@ function basename(filename) {
 }
 
 const KEY_RE = /^K(\d{4})(?:\/(\d+))?\s+(.*)$/;
+
+/** A key other than a measured value: without a value there is nothing to lose. */
+const METADATA_RE = /^K(?!000[12])\d{4}/;
 
 const DATA_DELIMITER_CANDIDATES = ['\t', ';', '|', ',', /\s+/];
 
@@ -134,17 +138,23 @@ export async function parseAqdef(buffer, opts = {}, { budget } = {}) {
   let partCharge = '';
   /** Lines that don't match a K-key — candidates for the compact data section. */
   const dataLines = [];
+  /** Line number in the file of each entry of `dataLines`. */
+  const dataLineNumbers = [];
+  /** Lines with measured values that find no place in the table. */
+  const skippedLines = [];
 
-  for (const rawLine of lines) {
+  for (const [i, rawLine] of lines.entries()) {
     const line = rawLine.replace(/\r$/, '');
     if (!line.trim()) continue;
     if (!line.startsWith('K')) {
       dataLines.push(line);
+      dataLineNumbers.push(i + 1);
       continue;
     }
     const m = KEY_RE.exec(line);
     if (!m) {
       dataLines.push(line);
+      dataLineNumbers.push(i + 1);
       continue;
     }
     const key = m[1];
@@ -171,6 +181,7 @@ export async function parseAqdef(buffer, opts = {}, { budget } = {}) {
       case '0001':  // single variable value
       case '0002':  // attribute / count value
         if (idx > 0) addValue(idx, value);
+        else skippedLines.push(i + 1);
         break;
       default:
         // K2101 nominal, K2110/2111 spec limits, K2142 unit etc. — informational
@@ -195,13 +206,15 @@ export async function parseAqdef(buffer, opts = {}, { budget } = {}) {
       budget?.check('columns', expected);
       // Ensure all expected characteristics exist (data may use 1..expected).
       for (let i = 1; i <= expected; i++) ensureChar(i);
-      for (const line of dataLines) {
-        if (!line.trim()) continue;
-        const parts = splitRow(line, delim);
-        if (parts.length !== expected) continue;
-        for (let i = 0; i < expected; i++) {
-          addValue(i + 1, parts[i].trim() || null);
-        }
+    }
+    for (const [k, line] of dataLines.entries()) {
+      const parts = delim === null ? [] : splitRow(line, delim);
+      if (parts.length !== expected) {
+        if (!METADATA_RE.test(line)) skippedLines.push(dataLineNumbers[k]);
+        continue;
+      }
+      for (let i = 0; i < expected; i++) {
+        addValue(i + 1, parts[i].trim() || null);
       }
     }
   }
@@ -234,6 +247,7 @@ export async function parseAqdef(buffer, opts = {}, { budget } = {}) {
       name: sheetName,
       rowCount: maxLen,
       columns,
+      ...skippedReport({ unit: 'line', at: skippedLines.sort((a, b) => a - b) }),
     }],
   };
 }

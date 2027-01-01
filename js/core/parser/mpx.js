@@ -26,6 +26,7 @@
 import { ImportError } from '../import-errors.js';
 import { readZip, bytesToText } from './zip.js';
 import { addTableShape, checkFieldChars, reserveTableShape } from './table-limits.js';
+import { skippedReport } from './skipped.js';
 
 /** @typedef {{ budget?: import('./table-limits.js').ImportBudget, signal?: AbortSignal, parseXml?: (text: string) => any }} MpxContext */
 
@@ -145,7 +146,7 @@ function _tryParseJsonMpx(entries, budget) {
     if (!json) continue;
 
     const sheet = _buildJsonSheet(json, entries, budget);
-    if (!sheet || sheet.columns.length === 0) continue;
+    if (!sheet) continue;
 
     if (!sheet.name) {
       const baseKey = path.replace(/\.json$/i, '');
@@ -176,6 +177,7 @@ function _buildJsonSheet(sheetJson, entries, budget) {
 
   const sheetName = (data.PrivateTitle || data.Name || '').toString().trim();
   const columns = [];
+  const skipped = [];
   let height = 0;
   const reserveShape = reserveTableShape(budget);
   function reserve(length, width) {
@@ -209,6 +211,7 @@ function _buildJsonSheet(sheetJson, entries, budget) {
     } else {
       // Unknown variable type (e.g. date/time, formula). Skip — keeping the
       // surrounding columns intact is more useful than failing the import.
+      if (cellCt > 0) skipped.push(colName);
       continue;
     }
 
@@ -220,14 +223,14 @@ function _buildJsonSheet(sheetJson, entries, budget) {
     });
   }
 
-  if (columns.length === 0) return null;
+  if (columns.length === 0 && skipped.length === 0) return null;
 
   // Trim trailing empty rows shared across all columns — Minitab pre-allocates
   // CellCt slots (commonly 1000) even when only a fraction is filled.
   const populatedRows = _trailingNullCutoff(columns);
   for (const c of columns) c.values.length = populatedRows;
 
-  return { name: sheetName, columns, rowCount: populatedRows };
+  return { name: sheetName, columns, rowCount: populatedRows, ...skippedReport({ columns: skipped }) };
 }
 
 /**

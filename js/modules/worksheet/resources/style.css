@@ -188,6 +188,13 @@
   font-size: var(--font-size-sm);
 }
 
+.worksheet-loss__skipped {
+  margin: 0 0 var(--spacing-sm);
+  padding: 0 var(--spacing-lg);
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
 .worksheet-loss__row {
   padding: var(--spacing-sm) 0;
   border-top: 1px solid var(--color-border-secondary);

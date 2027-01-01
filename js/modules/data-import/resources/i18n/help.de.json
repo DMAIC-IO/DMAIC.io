@@ -36,7 +36,7 @@
         {
           "type": "definition",
           "term": "Q-DAS AQDEF",
-          "content": "Industriestandard für SPC-/Messdaten im DACH-Raum (Bosch, Daimler, VW, ZF, Continental). Das Modul liest .dfq, .dfd und .dfx und wertet die K-Schlüssel aus: K0100 = Anzahl Merkmale, K2002/n = Merkmalsbezeichnung (Spaltenname), K2001/n = Merkmalsnummer (Fallback-Name), K0001/n / K0002/n = Mess- bzw. Attributwerte, K1002/n = Bauteilbezeichnung (Tabellenname). Werte können verbose als einzelne K0001/n-Zeilen oder kompakt mit einer Zeile pro Messung kommen — das Trennzeichen wird automatisch erkannt. Vorausgewählt ist Windows-1252 (Q-DAS-typisch), UTF-8 mit BOM wird automatisch erkannt."
+          "content": "Industriestandard für SPC-/Messdaten im DACH-Raum (Bosch, Daimler, VW, ZF, Continental). Das Modul liest .dfq, .dfd und .dfx und wertet die K-Schlüssel aus: K0100 = Anzahl Merkmale, K2002/n = Merkmalsbezeichnung (Spaltenname), K2001/n = Merkmalsnummer (Fallback-Name), K0001/n / K0002/n = Mess- bzw. Attributwerte, K1002/n = Bauteilbezeichnung (Tabellenname). Werte können verbose als einzelne K0001/n-Zeilen oder kompakt mit einer Zeile pro Messung kommen — das Trennzeichen wird automatisch erkannt. Vorausgewählt ist Windows-1252 (Q-DAS-typisch), UTF-8 mit BOM wird automatisch erkannt. Zeilen mit falscher Zahl von Feldern werden nicht übernommen; ein Hinweis über der Vorschau nennt ihre Zeilennummern."
         },
         {
           "type": "definition",
@@ -80,7 +80,7 @@
         {
           "type": "definition",
           "term": "Datums- und Zeitspalten",
-          "content": "In CSV-, Excel-, ODS- und JSON-Dateien werden Datums- und Zeitspalten an ihren Werten erkannt. Aus Minitab-Projekten (.mpx) kommen sie nicht immer mit: In der Vorschau prüfen, ob alle Spalten da sind."
+          "content": "In CSV-, Excel-, ODS- und JSON-Dateien werden Datums- und Zeitspalten an ihren Werten erkannt. Aus Minitab-Projekten (.mpx) kommen sie nicht immer mit: Spalten, deren Typ nicht gelesen werden kann, nennt ein Hinweis über der Vorschau."
         },
         {
           "type": "definition",

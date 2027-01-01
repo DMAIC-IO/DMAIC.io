@@ -36,7 +36,7 @@
         {
           "type": "definition",
           "term": "Q-DAS AQDEF",
-          "content": "The de-facto SPC / measurement standard in DACH industry (Bosch, Daimler, VW, ZF, Continental). The module reads .dfq, .dfd, and .dfx files and parses the K-keys: K0100 = number of characteristics, K2002/n = characteristic description (column name), K2001/n = characteristic number (fallback name), K0001/n / K0002/n = measurement / attribute values, K1002/n = part description (sheet name). Values may come verbose as individual K0001/n lines or compact with one row per measurement — the row delimiter is detected automatically. Windows-1252 is pre-selected (typical for Q-DAS); UTF-8 with BOM is detected automatically."
+          "content": "The de-facto SPC / measurement standard in DACH industry (Bosch, Daimler, VW, ZF, Continental). The module reads .dfq, .dfd, and .dfx files and parses the K-keys: K0100 = number of characteristics, K2002/n = characteristic description (column name), K2001/n = characteristic number (fallback name), K0001/n / K0002/n = measurement / attribute values, K1002/n = part description (sheet name). Values may come verbose as individual K0001/n lines or compact with one row per measurement — the row delimiter is detected automatically. Windows-1252 is pre-selected (typical for Q-DAS); UTF-8 with BOM is detected automatically. Lines with a wrong number of fields are not taken over; a note above the preview gives their line numbers."
         },
         {
           "type": "definition",
@@ -80,7 +80,7 @@
         {
           "type": "definition",
           "term": "Date and time columns",
-          "content": "In CSV, Excel, ODS and JSON files, date and time columns are recognised by their values. From Minitab projects (.mpx) they do not always come along: check in the preview that every column is there."
+          "content": "In CSV, Excel, ODS and JSON files, date and time columns are recognised by their values. From Minitab projects (.mpx) they do not always come along: a note above the preview names the columns whose type cannot be read."
         },
         {
           "type": "definition",

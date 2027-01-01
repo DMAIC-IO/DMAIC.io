@@ -242,8 +242,13 @@
     </div>
 
     <div class="worksheet-loss" x-ref="lossForm">
-      <div class="dmike-popout-message" x-text="t('lossIntro')"></div>
-      <ul class="worksheet-loss__list">
+      <ul class="worksheet-loss__skipped" x-show="state.skippedDraft.length > 0">
+        <template x-for="(line, i) in state.skippedDraft" :key="i">
+          <li x-text="line"></li>
+        </template>
+      </ul>
+      <div class="dmike-popout-message" x-show="state.lossDraft.length > 0" x-text="t('lossIntro')"></div>
+      <ul class="worksheet-loss__list" x-show="state.lossDraft.length > 0">
         <template x-for="row in state.lossDraft" :key="row.column">
           <li class="worksheet-loss__row" :data-column="row.column">
             <div class="worksheet-loss__head">

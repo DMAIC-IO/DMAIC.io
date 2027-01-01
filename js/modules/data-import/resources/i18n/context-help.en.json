@@ -109,13 +109,13 @@
   },
   "asyncTasks": {
     "parse": {
-      "help": "Reads the chosen source with the options of its format; runs by itself after a new source and after every change of those options (combined, 120 ms delay). The value names format and sheets with name, row count and columns (name, type), without the values; without a source, also after a reload, it is null without error. If reading fails, the value is null and the error names the reason. A column names under lost the texts its type leaves empty and under changed those that become another value: count cells, up to 20 different texts and under more the number of the others. Both are missing when nothing is lost. detected is only there for a column taken as text and names the detected type.",
+      "help": "Reads the chosen source with the options of its format; runs by itself after a new source and after every change of those options (combined, 120 ms delay). The value names format and sheets with name, row count and columns (name, type), without the values; without a source, also after a reload, it is null without error. If reading fails, the value is null and the error names the reason. A column names under lost the texts its type leaves empty and under changed those that become another value: count cells, up to 20 different texts and under more the number of the others. Both are missing when nothing is lost. detected is only there for a column taken as text and names the detected type. A sheet names under skipped what is in the file and missing in the table: columns the names of the columns, rows the number of rows (count) and the first 20 positions (at, from 1), counted as lines of the file (unit line) or as JSON entries (unit record), whose row stays empty. It is missing when everything was taken over.",
       "cancel": {
         "help": "Cancels the running read; the preview stays as it was."
       }
     },
     "importText": {
-      "help": "Reads CSV or JSON text like a file and waits until parse has finished. Returns the number of sheets, or null when the parse failed; the reason is then in asyncTasks.parse.error. An empty text is a parse failure, not a rejection. If parsing takes longer than 20 seconds, the task fails. If the detected column type leaves cells empty or turns them into another value, their numbers are under lost and changed; parse names them, and takeAsText keeps them.",
+      "help": "Reads CSV or JSON text like a file and waits until parse has finished. Returns the number of sheets, or null when the parse failed; the reason is then in asyncTasks.parse.error. An empty text is a parse failure, not a rejection. If parsing takes longer than 20 seconds, the task fails. If the detected column type leaves cells empty or turns them into another value, their numbers are under lost and changed; parse names them, and takeAsText keeps them. If columns or rows of the source are missing in the table, their numbers are under skippedColumns and skippedRows.",
       "params": {
         "text": "The content as text; CSV is always read as UTF-8.",
         "format": "One of the formats in textFormats, csv or json; any other value is an error."
@@ -125,7 +125,7 @@
       }
     },
     "sendToWorksheet": {
-      "help": "Sends the columns of the shown sheet with type and format to a new worksheet, all or nothing. Without data nothing is sent; without columns a notice appears. The value is the new worksheet; without data or columns none is created. It first waits until parse has finished and sends its result, so a start right after an option change already sends the new result. If that takes longer than 20 seconds it fails without sending. If the column type left cells empty or turned them into another value, the notice and the value (lost, changed) give their number.",
+      "help": "Sends the columns of the shown sheet with type and format to a new worksheet, all or nothing. Without data nothing is sent; without columns a notice appears. The value is the new worksheet; without data or columns none is created. It first waits until parse has finished and sends its result, so a start right after an option change already sends the new result. If that takes longer than 20 seconds it fails without sending. If the column type left cells empty or turned them into another value, the notice and the value (lost, changed) give their number. They also name columns and rows of the file that are missing in the table (skippedColumns, skippedRows).",
       "cancel": {
         "help": "Cancels the task. While it is still waiting for parse, nothing is sent; a send already under way runs to its end."
       }

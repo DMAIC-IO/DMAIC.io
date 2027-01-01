@@ -79,6 +79,15 @@ suite('worksheet io: file input', () => {
     assertDeepEqual(asText.columns[0].values, ['1', '2', '3', '4', 'n/a']);
   });
 
+  test('names what the file holds and the sheet does not; a sheet of skipped columns only is kept', async () => {
+    const [sheet] = await read('a.json', '[{"a":1},5]');
+    assertDeepEqual(sheet.skipped, { rows: { unit: 'record', count: 1, at: [2] } });
+    const skipped = { columns: ['Datum'] };
+    const parse = async () => ({ sheets: [{ name: 'S', rowCount: 0, columns: [], skipped }, { name: 'Leer', rowCount: 0, columns: [] }] });
+    const sheets = await prepareWorksheetImport(new File(['x'], 'a.mpx'), { budget: createImportBudget({}) }, { parse });
+    assertDeepEqual(sheets.map((s) => [s.name, s.skipped]), [['S', skipped]]);
+  });
+
   test('a file without data gives no sheets, a broken one throws', async () => {
     assertDeepEqual(await read('a.csv', ''), []);
     assertDeepEqual(await read('a.json', ''), []);

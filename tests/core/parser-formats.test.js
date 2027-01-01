@@ -263,6 +263,30 @@ suite('Parser — MPX', () => {
     assertDeepEqual(await read('Wert'), ['text', 'numeric', ['1.5', '2']]);
     assertDeepEqual(await read('Anderer'), ['numeric', undefined, [1.5, 2]]);
   });
+
+  /** The sheets of a file with these columns, given as `[name, body of the data]`. */
+  const readColumns = async (...columns) => (await parseMpx(storedZip({
+    'sheets/1/sheet.json': new TextEncoder().encode(JSON.stringify({ Data: { Name: 'Blatt', Columns: columns.map(([Name, VarDataBody]) => (
+      { WorksheetVarBody: { Name, VarData: { VarDataBody } } })) } })),
+    'blobs/blob1': new Uint8Array(new Float64Array([1.5, 2]).buffer),
+  }))).sheets;
+  const NUMBERS = { CellCt: 2, HasNumericData: true, NumericData: '/blobs/blob1?size=2' };
+
+  test('names a column of unknown type and keeps the others', async () => {
+    const [sheet] = await readColumns(['Datum', { CellCt: 2 }], ['Wert', NUMBERS], ['', { CellCt: 2 }]);
+    assertDeepEqual(sheet.columns.map(c => c.name), ['Wert']);
+    assertDeepEqual(sheet.skipped, { columns: ['Datum', 'C3'] });
+  });
+
+  test('a column without cells is no loss', async () => {
+    const [sheet] = await readColumns(['Leer', { CellCt: 0 }], ['Wert', NUMBERS]);
+    assertEqual('skipped' in sheet, false);
+  });
+
+  test('a sheet of unknown columns only stays, so that it can be named', async () => {
+    const [sheet] = await readColumns(['Datum', { CellCt: 2 }]);
+    assertDeepEqual([sheet.columns, sheet.rowCount, sheet.skipped], [[], 0, { columns: ['Datum'] }]);
+  });
 });
 
 suite('Parser — AQDEF', () => {

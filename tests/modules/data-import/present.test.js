@@ -56,6 +56,12 @@ suite('data-import present — Anzeige', () => {
     ]);
   });
 
+  test('summarize: names what the sheet left out', () => {
+    const skipped = { columns: ['Datum'] };
+    const parsed = { format: 'mpx', sheets: [{ name: 'S', rowCount: 0, columns: [], skipped }, { name: 'T', rowCount: 0, columns: [] }] };
+    assertDeepEqual(summarize(parsed).sheets, [{ name: 'S', rowCount: 0, columns: [], skipped }, { name: 'T', rowCount: 0, columns: [] }]);
+  });
+
   test('lossRows: only the columns that lose something, numbers in the language of the app', () => {
     const t = (k, p) => (p ? `${k}(${Object.values(p).join('|')})` : k);
     const many = { count: 7, texts: Array.from({ length: 7 }, (_, i) => ({ text: `t${i}`, count: 1 })), more: 2 };

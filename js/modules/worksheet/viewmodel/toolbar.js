@@ -16,6 +16,7 @@ import { commandErrorText } from '../../../core/command-directives.js';
 import { rejectedText } from '../../../core/async-task.js';
 import { hasLinkedColumns, planPaste, requireFreeRows, sheetOf } from '../domain/commands-cells.js';
 import { lossLists, lossTotals } from '../../../core/parser/type-loss.js';
+import { skippedTexts, withSkipped } from '../../../core/parser/skipped.js';
 import { activeSheetOf } from './sheets.js';
 import { createImportBudget } from '../../../core/import-limits.js';
 import { importLimitProfile } from '../../../core/import-limit-profiles.js';
@@ -230,7 +231,7 @@ export function toolbarView(ctx) {
     /**
      * A chosen or dropped file replaces the content of the active sheet (command
      * `importColumns`). It asks which sheet to take when the file has several,
-     * and before the type of a column drops or changes texts.
+     * and before the sheet leaves out or changes something the file holds.
      * @param {File} file
      * @param {{ budget?: import('../../../core/import-limits.js').ImportBudget, signal?: AbortSignal,
      *   onProgress?: (p: import('../../../core/parser/import-worker-client.js').ImportProgress) => void,
@@ -277,8 +278,9 @@ export function toolbarView(ctx) {
           run(this.model);
         }
         const done = { name: file.name, cols: sheet.columns.length, rows: sheet.rowCount };
-        if (sheet.losses.length > 0) ctx.notify(this.t('importDoneWithLoss', { ...done, ...lossTotals(sheet.losses) }), 'warning');
-        else ctx.notify(this.t('importDone', done), 'success');
+        const withLoss = sheet.losses.length > 0;
+        const message = withLoss ? this.t('importDoneWithLoss', { ...done, ...lossTotals(sheet.losses) }) : this.t('importDone', done);
+        ctx.notify(withSkipped(message, sheet.skipped, this.t), withLoss || sheet.skipped ? 'warning' : 'success');
       } catch (err) {
         if (this.state.importStage === 'preparing' && (signal.aborted || (err instanceof ImportError && err.code === 'cancelled'))) {
           this.state.importCancelled = true;
@@ -322,9 +324,13 @@ export function toolbarView(ctx) {
         if (!picked || signal.aborted) return cancelled();
         sheet = picked;
       }
-      if (sheet.losses.length > 0) {
+      if (sheet.columns.length === 0) {
+        ctx.notify(withSkipped(this.t('importEmpty'), sheet.skipped, this.t), 'error');
+        return null;
+      }
+      if (sheet.losses.length > 0 || sheet.skipped) {
         if (refused()) return null;
-        const asText = await this.askLosses(sheet.losses, this.t('lossImport'), signal);
+        const asText = await this.askLosses(sheet.losses, this.t('lossImport'), signal, sheet.skipped);
         if (!asText || signal.aborted) return cancelled();
         if (asText.length > 0) {
           const { index, losses } = sheet;
@@ -435,15 +441,16 @@ export function toolbarView(ctx) {
 
     /**
      * Names the texts that find no place in the type of their column and lets
-     * the user take a column as text. Asks nothing when there is none. The
-     * caller checks `asked` first: one question at a time.
+     * the user take a column as text; names what a file holds and the sheet does
+     * not. Asks nothing when there is none. The caller checks `asked` first: one question at a time.
      * @param {import('../domain/commands-cells.js').ColumnLoss[]} losses
      * @param {string} confirmLabel
      * @param {AbortSignal} [signal]
+     * @param {import('../../../core/parser/skipped.js').Skipped} [skipped]
      * @returns {Promise<number[]|null>} positions of the columns taken as text; `null`: cancelled
      */
-    async askLosses(losses, confirmLabel, signal) {
-      if (losses.length === 0) return [];
+    async askLosses(losses, confirmLabel, signal, skipped) {
+      if (losses.length === 0 && !skipped) return [];
       const lang = this._ui.i18n.getLanguage();
       this.state.lossDraft = losses.map((l) => {
         const lists = lossLists(l, this.t, lang);
@@ -456,9 +463,12 @@ export function toolbarView(ctx) {
           asText: false,
         };
       });
-      const ok = await this.ask({ title: this.t('lossTitle'), content: this.$refs.lossForm, confirmLabel, focus: 'input', signal });
+      this.state.skippedDraft = skippedTexts(skipped, this.t);
+      const title = this.t(losses.length > 0 ? 'lossTitle' : 'skippedTitle');
+      const ok = await this.ask({ title, content: this.$refs.lossForm, confirmLabel, focus: 'input', signal });
       const picked = this.state.lossDraft.filter((r) => r.asText).map((r) => r.column);
       this.state.lossDraft = [];
+      this.state.skippedDraft = [];
       return ok ? picked : null;
     },
 

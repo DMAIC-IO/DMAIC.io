@@ -767,6 +767,38 @@ suite('worksheet: Viewmodel der Zielform im Browser', () => {
     assertDeepEqual(h.notes.at(-1), [tr('importDoneWithLoss', { name: 'daten.csv', cols: 1, rows: 8, lost: 1, changed: 0 }), 'warning']);
   });
 
+  /** A file with a record that is no row. */
+  const jsonFile = () => new File(['[{"a":1},5,{"a":2}]'], 'daten.json');
+
+  test('importFile: asks when the file holds more than the sheet takes, and names it afterwards', async () => {
+    const named = tr('skippedRecords', { n: 1, list: '2' });
+    const seen = [];
+    const form = async ({ title, content }) => {
+      seen.push([title, [...content.querySelectorAll('.worksheet-loss__skipped li')].map((li) => li.textContent)]);
+      return true;
+    };
+    const h = await mount(twoSheets(), { form });
+    await h.vm().importFile(jsonFile(), inline);
+    await settle();
+    assertDeepEqual(seen, [[tr('skippedTitle'), [named]]]);
+    assertDeepEqual(h.notes.at(-1), [`${tr('importDone', { name: 'daten.json', cols: 1, rows: 3 })}. ${named}`, 'warning']);
+
+    const cancelled = await mount(twoSheets(), { form: async () => false });
+    const before = JSON.stringify(cancelled.vm().model.toJSON());
+    await cancelled.vm().importFile(jsonFile(), inline);
+    await settle();
+    assertEqual(JSON.stringify(cancelled.vm().model.toJSON()), before);
+  });
+
+  test('importFile: a sheet of skipped columns only is refused with their names', async () => {
+    const h = await mount(twoSheets());
+    const before = JSON.stringify(h.vm().model.toJSON());
+    const parse = async () => ({ sheets: [{ name: 'S', rowCount: 0, columns: [], skipped: { columns: ['Datum'] } }] });
+    await h.vm().importFile(new File(['x'], 'daten.mpx'), { parse });
+    assertDeepEqual(h.notes.at(-1), [`${tr('importEmpty')} ${tr('skippedColumns', { n: 1, list: 'Datum' })}`, 'error']);
+    assertEqual(JSON.stringify(h.vm().model.toJSON()), before);
+  });
+
   test('importFile: taken as text nothing is dropped; cancelled nothing is written', async () => {
     const asText = await mount(twoSheets(), { form: lossForm({ asText: true, confirm: true }).form });
     await asText.vm().importFile(csvFile());
