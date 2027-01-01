@@ -19,19 +19,21 @@ suite('Grouped optimal designs — against R', () => {
   for (const { id, description, inputs, expected } of CASES) {
     const { coded, terms, hard, plots: plotOf, blocks: blockOf, levels, varianceRatio } = inputs;
     test(`${id}: criterion values, ${description}`, () => {
-      const c = groupedCriteria(coded, { terms, plotOf, blockOf, varianceRatio });
+      const c = groupedCriteria(coded, { terms, plotOf, blockOf, levels, varianceRatio });
       assertClose(c.logDet, expected.logDet, 1e-8, 'log determinant');
       assertClose(c.trace, expected.trace, 1e-8, 'trace');
+      assertClose(c.maxVariance, expected.maxVariance, 1e-8, 'largest variance in the design space');
     });
-    for (const criterion of ['dopt', 'aopt']) {
+    for (const criterion of ['dopt', 'aopt', 'gopt']) {
       test(`${id}: the ${criterion} search is at least as good as R`, () => {
         const found = groupedOptimalDesign({ terms, criterion, levels, hard, plotOf, blockOf, varianceRatio, seed: 7 });
         assertEqual(found.length, coded.length);
         assertTrue(plotsHold(found, hard, plotOf), 'hard factors stay set');
-        const c = groupedCriteria(found, { terms, plotOf, blockOf, varianceRatio });
+        const c = groupedCriteria(found, { terms, plotOf, blockOf, levels, varianceRatio });
         // Efficiency per coefficient; 1 % less is a local optimum and no error.
         const columns = terms.length + new Set(blockOf).size;
         if (criterion === 'dopt') assertTrue(Math.exp((c.logDet - expected.logDet) / columns) > 0.99, `${c.logDet} against ${expected.logDet}`);
+        else if (criterion === 'gopt') assertTrue(c.maxVariance <= expected.maxVariance * 1.01, `${c.maxVariance} against ${expected.maxVariance}`);
         else assertTrue(c.trace <= expected.trace * 1.01, `${c.trace} against ${expected.trace}`);
       });
     }
@@ -66,6 +68,17 @@ suite('Grouped optimal designs — search', () => {
   test('the G search lowers the largest prediction variance of the D design or keeps it', () => {
     const g = groupedCriteria(groupedOptimalDesign({ ...base, criterion: 'gopt' }), base);
     assertTrue(g.maxVariance <= groupedCriteria(groupedOptimalDesign(base), base).maxVariance * 1.01);
+  });
+  test('the G search judges the whole design space, not its own runs', () => {
+    const inner = [-1, -0.5, 0, 0.5, 1];
+    const spec = { terms: ['M0', 'M1', 'Q0', 'Q1', 'I0_1'], levels: [inner, inner], hard: [], ...groupLayout(12, { blocks: 2 }), seed: 1 };
+    const largest = (/** @type {string} */ criterion) => groupedCriteria(groupedOptimalDesign({ ...spec, criterion }), spec).maxVariance;
+    assertTrue(largest('gopt') < largest('dopt') * 0.9, `${largest('gopt')} against ${largest('dopt')}`);
+  });
+  test('a forbidden corner does not count for the largest variance', () => {
+    const coded = [[-1, -1], [1, -1], [-1, 1], [-1, -1]];
+    const model = { terms: ['M0', 'M1'], levels: [two, two], ...groupLayout(4, {}) };
+    assertTrue(groupedCriteria(coded, { ...model, forbiddenVertices: [[1, 1]] }).maxVariance < groupedCriteria(coded, model).maxVariance - 0.1);
   });
   test('forbidden combinations are kept out, also by a change of the hard factor', () => {
     const forbidden = [[1, 1, null], [-1, null, -1]];

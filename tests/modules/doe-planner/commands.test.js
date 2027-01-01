@@ -636,6 +636,21 @@ suite('doe-planner commands — EVOP', () => {
     assert(s.design.blockIds.length > 0, 'phase 2 has its blocks');
   });
 
+  test('viewPhase: the variance ratio of the phase left is there again on return', () => {
+    const s = planned();
+    s.setProjectMode({ on: true });
+    s.regenerate();
+    s.completePhase({ decision: 'repeat', yValues: [[1, 2, 3, 4]] });
+    s.regenerate();
+    s.options = { ...s.options, wholePlotVarianceRatio: 5 };
+    s.viewPhase({ index: 0 });
+    assertEqual(s.options.wholePlotVarianceRatio, undefined);
+    s.viewPhase({ index: 1 });
+    assertEqual(s.options.wholePlotVarianceRatio, 5);
+    s.viewPhase({ index: 1 });
+    assertEqual(s.options.wholePlotVarianceRatio, 5, 'also when the phase shown is chosen again');
+  });
+
   test('recenter without values keeps the levels', () => {
     const s = planned();
     s.setProjectMode({ on: true });

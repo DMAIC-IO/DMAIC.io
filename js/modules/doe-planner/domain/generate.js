@@ -72,10 +72,21 @@ function groupedDesign(m) {
   const inBlocks = split > 1 || (o.blockReplicates === true && replicates > 1);
   const all = Array.from({ length: replicates }, (_v, r) => base.map((row, i) => ({
     row, std: i + 1, replicate: r + 1, plot: r * plots + plotOf[i], block: inBlocks ? r * split + blockOf[i] : 1,
-  }))).flat();
+  })));
   const rng = o.randomize ? createRng(m.seed || 1) : null;
-  const { order, plotIds, blockIds } = groupedOrder(all.map((x) => x.plot), all.map((x) => x.block), rng);
-  const made = order.map((i) => all[i]);
+  // In blocks one replicate follows the other, so stopping early leaves complete ones.
+  /** @type {typeof all[0]} */
+  const made = [];
+  /** @type {number[]} */
+  const plotIds = [];
+  /** @type {number[]} */
+  const blockIds = [];
+  (inBlocks ? all : [all.flat()]).forEach((part, r) => {
+    const groups = groupedOrder(part.map((x) => x.plot), part.map((x) => x.block), rng);
+    made.push(...groups.order.map((i) => part[i]));
+    plotIds.push(...groups.plotIds.map((p) => r * plots + p));
+    blockIds.push(...groups.blockIds.map((b) => r * split + b));
+  });
   const coded = made.map((x) => [...x.row]);
   return {
     codedMatrix: coded,

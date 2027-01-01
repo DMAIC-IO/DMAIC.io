@@ -876,6 +876,13 @@ export class State extends defineModel({
     viewPhase: command({
       params: { index: index('projectPhases', { existing: true }) },
       run({ index: pi }) {
+        // The variance ratio makes no new design, so nothing has saved it in the phase shown so far.
+        const shown = this.projectPhases[this.activePhaseIdx];
+        if (shown) {
+          const { wholePlotVarianceRatio: _old, ...kept } = plain(shown.options);
+          const { wholePlotVarianceRatio: ratio } = this.options;
+          shown.options = ratio === undefined ? kept : { ...kept, wholePlotVarianceRatio: ratio };
+        }
         const ph = plain(this.projectPhases[pi]);
         this.activePhaseIdx = pi;
         this.doeName = ph.doeName;

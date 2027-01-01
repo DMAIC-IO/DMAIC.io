@@ -68,6 +68,15 @@ suite('doe-planner grouped optimal — rules', () => {
 });
 
 suite('doe-planner grouped optimal — design', () => {
+  test('in blocks one replicate follows the other, with consecutive blocks and whole plots', () => {
+    for (let seed = 1; seed <= 8; seed++) {
+      const d = made({ hard: [0], seed, options: { replicates: 2, blocksPerReplicate: 2 } }).design;
+      for (const ids of [d.replicateIds, d.blockIds, d.wholePlotIds]) {
+        assertDeepEqual(ids, [...ids].sort((a, b) => a - b), `seed ${seed}`);
+      }
+      assertEqual(new Set(d.blockIds).size, 4);
+    }
+  });
   test('hard factors stay set in every whole plot, also in every replicate and block', () => {
     for (const options of [{}, { replicates: 2 }, { replicates: 2, blockReplicates: true }, { blocksPerReplicate: 2 }, { replicates: 2, blocksPerReplicate: 2 }]) {
       const m = made({ hard: [0], options: { ...options, optimalWholePlots: 4 } });

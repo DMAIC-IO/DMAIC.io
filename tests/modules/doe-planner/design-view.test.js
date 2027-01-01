@@ -246,6 +246,25 @@ suite('doe-planner design: blocks', () => {
     assertEqual('blocksPerReplicate' in h.vm().model.toJSON().options, false);
   });
 
+  test('different interactions per replicate are advised only where they help', async () => {
+    const shown = async (/** @type {number} */ blocks, /** @type {object} */ more = {}, factors = threeFactors()) => notes(await ready(plan({
+      factors, options: { ...plan().options, replicates: 2, blocksPerReplicate: blocks, ...more },
+    }))).join('|');
+    const advice = 'je Replikation andere Wechselwirkungen';
+    const four = [...threeFactors(), { ...threeFactors()[0], id: 4, name: 'Vierter' }];
+    assert((await shown(4, {}, four)).includes(advice), 'it keeps an interaction');
+    assert(!(await shown(4, { partialConfounding: true })).includes(advice), 'not when chosen already');
+    assert(!(await shown(4)).includes(advice), 'not when the replicates are too few for it to help');
+    assert(!(await shown(2)).includes(advice), 'not when no two-factor interaction is lost');
+  });
+
+  test('a replicate of an optimal design in blocks: the choice says per replicate', async () => {
+    const o = { ...plan().options, replicates: 2, optimalRuns: 12, optimalActiveTerms: ['M0', 'M1', 'M2'] };
+    const h = await ready(plan({ factors: threeFactors(), designType: 'dopt', options: o }));
+    const two = h.vm().blockChoices.find((/** @type {any} */ c) => c.value === '2');
+    assertEqual(two.label, de('blocksOptimalEvenReplicates', { blocks: 2, runs: 6 }));
+  });
+
   test('different interactions per replicate: offered with several blocks, named with their share', async () => {
     const h = await ready(plan({ factors: threeFactors(), options: { ...plan().options, replicates: 2 } }));
     const box = () => h.$('.doe__partial-check');

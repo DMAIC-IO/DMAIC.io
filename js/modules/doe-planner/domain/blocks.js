@@ -188,16 +188,17 @@ export function blockCheck(m) {
 /**
  * What the chosen splits give up.
  * @param {any} m planner model
+ * @param {boolean} [vary] every replicate gives up other interactions, by default as chosen
  * @returns {Loss}
  */
-function lossOf(m) {
+function lossOf(m, vary = m.options.partialConfounding === true) {
   /** @type {Loss} */
   const loss = { never: [], partial: [], coarse: [] };
   const blocks = blocksPerReplicate(m);
   if (blocks < 2) return loss;
   if (isSplitCcd(m)) return { ...loss, never: (blocks > 2 && centralCompositeBlocks(fullFactorial2k(m.factors.length), blocks)?.confounded) || [] };
   const coded = replicateOf(m);
-  const replicates = canVary(m) && m.options.partialConfounding === true ? m.options.replicates : 1;
+  const replicates = canVary(m) && vary ? m.options.replicates : 1;
   const splits = coded && splitReplicates(coded, blocks, { replicates, hard: hardFactors(m), vary: true });
   if (!splits) return loss;
   /** @param {number[][][]} lists @returns {Array<{ word: number[], uses: number }>} by order, then by factors */
@@ -215,6 +216,17 @@ function lossOf(m) {
   loss.partial = lost.filter((l) => l.uses < replicates).map((l) => ({ word: l.word, replicates: replicates - l.uses }));
   loss.coarse = tally(splits.map((s) => s.coarse)).map((l) => l.word);
   return loss;
+}
+
+/**
+ * Giving up different interactions per replicate would keep two-factor interactions that are lost now.
+ * @param {any} m planner model
+ * @returns {boolean} false when it is chosen already or has no effect
+ */
+export function varyingHelps(m) {
+  if (!canVary(m) || m.options.partialConfounding === true) return false;
+  const lost = (/** @type {Loss} */ loss) => loss.never.filter((w) => w.length === 2).length;
+  return lost(lossOf(m, true)) < lost(lossOf(m, false));
 }
 
 /**

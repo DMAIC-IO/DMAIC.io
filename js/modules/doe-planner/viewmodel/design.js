@@ -18,7 +18,7 @@ import { splitByKind } from '../domain/designs/crossed.js';
 import taguchiType from '../domain/designs/taguchi.js';
 import { fractionGenerators, overstatedResolution } from '../domain/designs/fraction.js';
 import { correlatedPB, isOptimal, letter } from '../domain/design.js';
-import { blocksPerReplicate, canVary, isSplitCcd, isSurface, possibleSplits, requiredAlpha } from '../domain/blocks.js';
+import { blocksPerReplicate, canVary, isSplitCcd, isSurface, possibleSplits, requiredAlpha, varyingHelps } from '../domain/blocks.js';
 import { ccdAlpha } from '../../../engines/doe-planner-engine.js';
 import { formatNumber } from '../../../core/number-format.js';
 import { setFields } from '../../../core/model.js';
@@ -157,7 +157,7 @@ export const designView = (ctx) => ({
       if (this.isOptimal) {
         const key = s.minRuns === s.runs ? 'Even' : 'Sizes';
         const params = { blocks: s.blocks, added: s.blocks - 1, min: s.minRuns ?? s.runs, runs: s.runs };
-        out.push({ value: String(s.blocks), label: this.t(source ? `blocksSource${key}` : `blocksOptimal${key}`, params) });
+        out.push({ value: String(s.blocks), label: this.t(source ? `blocksSource${key}` : `blocksOptimal${key}${replicates > 1 ? 'Replicates' : ''}`, params) });
         continue;
       }
       const label = s.starRuns
@@ -250,7 +250,7 @@ export const designView = (ctx) => ({
     if (this.centerPointsPerBlock) notes.push(note('blocksOrthogonal'));
     else if (this.isOptimal && blocksPerReplicate(this.model) > 1) notes.push(note('blocksInSearch'));
     else if (blocksPerReplicate(this.model) > 1) {
-      if (b.twoFactor.length) notes.push(note('blocksLostTwoFactor', { terms: named(b.twoFactor) }));
+      if (b.twoFactor.length) notes.push(note(varyingHelps(this.model) ? 'blocksLostTwoFactorVary' : 'blocksLostTwoFactor', { terms: named(b.twoFactor) }));
       else if (!b.partial?.some((p) => p.term.length === 2)) notes.push(note('blocksKeepTwoFactor'));
     }
     if (blocksPerReplicate(this.model) > 1) {

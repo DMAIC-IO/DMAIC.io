@@ -27,6 +27,8 @@ const GAIN = 1e-9;
 const STARTS = Object.freeze({ min: 2, max: 40 });
 /** Work of a search in elementary steps, about a second; the G criterion takes longer per step. */
 const WORK = Object.freeze({ dopt: 2e8, aopt: 1e8, gopt: 5e7 });
+/** Most points at which the G criterion looks for the largest variance. */
+const MAX_POINTS = 8000;
 /** Random draws for a run or whole plot outside the forbidden combinations. */
 const DRAWS = 200;
 
@@ -205,30 +207,62 @@ function traceOf(k, size, terms) {
   return sum;
 }
 
-/** Largest variance of a predicted mean over the runs, in an average block. @param {Float64Array} k @param {number} size @param {number} terms @param {Float64Array[]} rows */
-function maxVarianceOf(k, size, terms, rows) {
+/**
+ * Points spread over the design space: every combination of the levels outside the forbidden ones. With too many
+ * of them each factor keeps its ends and its middle, and beyond that a fixed random sample stands for the rest.
+ * @param {number[][]} levels - coded levels per factor
+ * @param {Array<Array<number|null>>|null} forbiddenVertices
+ * @returns {number[][]}
+ */
+function designSpace(levels, forbiddenVertices) {
+  const count = (/** @type {number[][]} */ sets) => sets.reduce((n, l) => n * l.length, 1);
+  const sets = count(levels) <= MAX_POINTS ? levels
+    : levels.map((l) => (l.length > 3 ? [l[0], l[Math.floor(l.length / 2)], l[l.length - 1]] : l));
+  /** @type {number[][]} */
+  let points = [[]];
+  if (count(sets) <= MAX_POINTS) for (const l of sets) points = points.flatMap((p) => l.map((v) => [...p, v]));
+  else {
+    const rng = randomFrom(1);
+    points = Array.from({ length: MAX_POINTS }, () => sets.map((l) => l[Math.floor(rng() * l.length)]));
+  }
+  return points.filter((p) => !isForbiddenRow(p, forbiddenVertices));
+}
+
+/**
+ * Largest variance of a predicted mean over the points, in an average block.
+ * @param {Float64Array} k @param {number} size @param {number} terms
+ * @param {Float64Array[]} points - model rows; the worst one moves to the front, where the next call finds it first
+ * @param {number} [limit] - stop above it
+ * @returns {number} ∞ above the limit
+ */
+function maxVarianceOf(k, size, terms, points, limit = Infinity) {
   let max = 0;
-  for (const x of rows) {
+  let worst = 0;
+  for (let i = 0; i < points.length; i++) {
+    const x = points[i];
     let variance = 0;
     for (let a = 0; a < size; a++) {
       let v = 0;
       for (let b = 0; b <= Math.min(a, terms); b++) v += k[a * size + b] * x[b];
       variance += v * v;
     }
-    if (variance > max) max = variance;
+    if (variance > max) { max = variance; worst = i; }
+    if (max > limit) break;
   }
-  return max;
+  if (worst > 0) [points[0], points[worst]] = [points[worst], points[0]];
+  return max > limit ? Infinity : max;
 }
 
 /**
  * How good a grouped design is.
  * @param {number[][]} coded
- * @param {GroupedModel} model
+ * @param {GroupedModel & { levels: number[][], forbiddenVertices?: Array<Array<number|null>>|null }} model - `levels`:
+ *   coded levels per factor, they span the design space
  * @returns {{ logDet: number, trace: number, maxVariance: number }} logarithm of the determinant of the information
- *   (D), sum of the variances of the terms (A) and largest variance of a prediction (G), in units of the error between
+ *   (D), sum of the variances of the terms (A) and largest variance of a prediction in the design space (G), in units of the error between
  *   runs; −∞, ∞ and ∞ when the design cannot estimate the model
  */
-export function groupedCriteria(coded, { terms, plotOf, blockOf, varianceRatio = 1 }) {
+export function groupedCriteria(coded, { terms, plotOf, blockOf, levels, varianceRatio = 1, forbiddenVertices = null }) {
   const { size, row } = rowBuilder(terms, new Set(blockOf).size);
   const rows = coded.map((levels, i) => row(levels, blockOf[i]));
   const m = new Float64Array(size * size);
@@ -236,7 +270,8 @@ export function groupedCriteria(coded, { terms, plotOf, blockOf, varianceRatio =
   const c = cholesky(m, size, 0);
   if (!c) return { logDet: -Infinity, trace: Infinity, maxVariance: Infinity };
   const k = inverseFactor(c.factor, size);
-  return { logDet: c.logDet, trace: traceOf(k, size, terms.length), maxVariance: maxVarianceOf(k, size, terms.length, rows) };
+  const points = designSpace(levels, forbiddenVertices).map((p) => row(p, 1));
+  return { logDet: c.logDet, trace: traceOf(k, size, terms.length), maxVariance: maxVarianceOf(k, size, terms.length, points) };
 }
 
 // ─── Search ────────────────────────────────────────────────────────
@@ -273,6 +308,8 @@ export function groupedOptimalDesign(spec) {
   const pass = plotOf.length * levels.reduce((sum, l) => sum + l.length - 1, 0) * size ** 3;
   const nStarts = spec.nStarts ?? Math.min(STARTS.max, Math.max(STARTS.min, Math.floor(WORK[criterion] / pass)));
 
+  const points = criterion === 'gopt' ? designSpace(levels, forbiddenVertices).map((p) => row(p, 1)) : [];
+
   /** @type {number[][]|null} */
   let best = null;
   let bestValue = -Infinity;
@@ -286,15 +323,16 @@ export function groupedOptimalDesign(spec) {
     const info = new Float64Array(size * size);
     for (const plot of plots) addPlot(info, plot.map((i) => rows[i]), varianceRatio, 1);
 
-    // Within the runs of a design that estimates too little the predictions look precise. The G search
-    // therefore improves a D-optimal design and keeps to those that estimate the model.
+    // The largest variance says nothing about a design that does not estimate the model. The G search
+    // therefore improves a D-optimal design and keeps to those that do.
     let goal = criterion === 'gopt' ? 'dopt' : criterion;
-    const valueOf = (/** @type {Float64Array} */ m) => {
+    /** @param {Float64Array} m @param {number} [least] value to beat; a G value below it is not worked out */
+    const valueOf = (m, least = -Infinity) => {
       const c = cholesky(m, size, goal === 'gopt' ? 0 : RIDGE);
       if (!c) return -Infinity;
       if (goal === 'dopt') return c.logDet;
       const k = inverseFactor(c.factor, size);
-      return goal === 'aopt' ? -traceOf(k, size, terms.length) : -maxVarianceOf(k, size, terms.length, rows);
+      return goal === 'aopt' ? -traceOf(k, size, terms.length) : -maxVarianceOf(k, size, terms.length, points, -least);
     };
     let value = valueOf(info);
 
@@ -311,7 +349,7 @@ export function groupedOptimalDesign(spec) {
         if (runs.every((i) => allowed(design[i]))) {
           const m = rest.slice();
           addPlot(m, plot.map((i) => rows[i]), varianceRatio, 1);
-          const next = valueOf(m);
+          const next = valueOf(m, value);
           if (next > value + GAIN * Math.max(1, Math.abs(value))) {
             value = next;
             level = v;
@@ -339,7 +377,7 @@ export function groupedOptimalDesign(spec) {
     if (criterion === 'gopt') { goal = 'gopt'; value = valueOf(info); improve(); }
     if (best === null || value > bestValue) { best = design; bestValue = value; }
   }
-  if (!best || groupedCriteria(best, { terms, plotOf, blockOf, varianceRatio }).logDet === -Infinity) {
+  if (!best || groupedCriteria(best, { terms, plotOf, blockOf, levels, varianceRatio, forbiddenVertices }).logDet === -Infinity) {
     throw new Error('The groups cannot estimate the model');
   }
   return best;
