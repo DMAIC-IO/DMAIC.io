@@ -117,9 +117,9 @@
       "verdict": "Verdict according to AIAG MSA: red when slope or intercept is significant or the larger of %linearity and largest %bias exceeds 10 %; yellow when it exceeds 5 %; green otherwise."
     },
     "KpiVda5": {
-      "u_BI": "Standard uncertainty from bias and linearity: u_BI = √(largest |bias|² + (standard error of the slope · measuring range)²); the measuring range is the largest minus the smallest reference value.",
+      "u_BI": "Standard uncertainty from bias and linearity: u_BI = √(largest |bias|² / 3 + (standard error of the slope · measuring range)²); the measuring range is the largest minus the smallest reference value.",
       "U": "Expanded uncertainty from bias and linearity: U = 2 · u_BI.",
-      "Q_MS_BI": "Capability figure according to VDA 5: Q_MS_BI = U / T · 100 % with the tolerance T = USL − LSL, also in 6 · σP mode. Up to 15 % capable, up to 30 % conditionally capable, above that not capable. Empty when T is not positive.",
+      "Q_MS_BI": "Capability figure according to VDA 5: Q_MS_BI = 2 · U / T · 100 % with the tolerance T = USL − LSL, also in 6 · σP mode. Up to 15 % capable, up to 30 % conditionally capable, above that not capable. Empty when T is not positive.",
       "verdict": "Verdict according to VDA 5: green up to Q_MS_BI 15 %, yellow up to 30 %, red above that."
     },
     "Verdict": {

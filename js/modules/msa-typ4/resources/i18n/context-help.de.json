@@ -117,9 +117,9 @@
       "verdict": "Urteil nach AIAG MSA: rot, wenn Steigung oder Achsenabschnitt signifikant sind oder der größere Wert aus %Linearität und größtem %Bias 10 % übersteigt; gelb, wenn er 5 % übersteigt; sonst grün."
     },
     "KpiVda5": {
-      "u_BI": "Standardunsicherheit aus Bias und Linearität: u_BI = √(größter |Bias|² + (Standardfehler der Steigung · Messbereich)²); der Messbereich ist größter minus kleinster Referenzwert.",
+      "u_BI": "Standardunsicherheit aus Bias und Linearität: u_BI = √(größter |Bias|² / 3 + (Standardfehler der Steigung · Messbereich)²); der Messbereich ist größter minus kleinster Referenzwert.",
       "U": "Erweiterte Unsicherheit aus Bias und Linearität: U = 2 · u_BI.",
-      "Q_MS_BI": "Eignungskennwert nach VDA 5: Q_MS_BI = U / T · 100 % mit der Toleranz T = OSG − USG, auch im Modus 6 · σP. Bis 15 % geeignet, bis 30 % bedingt geeignet, darüber nicht geeignet. Leer, wenn T nicht positiv ist.",
+      "Q_MS_BI": "Eignungskennwert nach VDA 5: Q_MS_BI = 2 · U / T · 100 % mit der Toleranz T = OSG − USG, auch im Modus 6 · σP. Bis 15 % geeignet, bis 30 % bedingt geeignet, darüber nicht geeignet. Leer, wenn T nicht positiv ist.",
       "verdict": "Urteil nach VDA 5: grün bis Q_MS_BI 15 %, gelb bis 30 %, darüber rot."
     },
     "Verdict": {

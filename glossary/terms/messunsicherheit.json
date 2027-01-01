@@ -25,7 +25,7 @@
       },
       {
         "type": "formula",
-        "latex": "Q_{MS} = \\frac{U}{T} \\cdot 100\\,\\%"
+        "latex": "Q_{MS} = \\frac{2 \\cdot U}{T} \\cdot 100\\,\\%"
       },
       {
         "type": "list",
@@ -37,7 +37,7 @@
       },
       {
         "type": "paragraph",
-        "text": "Typische Beiträge sind {{term:wiederholbarkeit|Wiederholbarkeit}}, {{term:reproduzierbarkeit|Vergleichspräzision}}, Auflösung, Kalibrierunsicherheit des {{term:referenzteil|Referenzteils}} sowie Bias und {{term:linearitaet|Linearität}}. Letztere gehen als $u_{BI} = \\sqrt{\\max_i |b_i|^2 + (SE(a) \\cdot \\text{Range})^2}$ ein."
+        "text": "Typische Beiträge sind {{term:wiederholbarkeit|Wiederholbarkeit}}, {{term:reproduzierbarkeit|Vergleichspräzision}}, Auflösung, Kalibrierunsicherheit des {{term:referenzteil|Referenzteils}} sowie Bias und {{term:linearitaet|Linearität}}. Letztere gehen als $u_{BI} = \\sqrt{\\tfrac{1}{3}\\max_i |b_i|^2 + (SE(a) \\cdot \\text{Range})^2}$ ein."
       },
       {
         "type": "note",
@@ -59,7 +59,7 @@
       },
       {
         "type": "formula",
-        "latex": "Q_{MS} = \\frac{U}{T} \\cdot 100\\,\\%"
+        "latex": "Q_{MS} = \\frac{2 \\cdot U}{T} \\cdot 100\\,\\%"
       },
       {
         "type": "list",
@@ -71,7 +71,7 @@
       },
       {
         "type": "paragraph",
-        "text": "Typical contributions are {{term:wiederholbarkeit|repeatability}}, {{term:reproduzierbarkeit|comparison precision}}, resolution, the calibration uncertainty of the {{term:referenzteil|reference part}}, plus bias and {{term:linearitaet|linearity}}. The latter enter as $u_{BI} = \\sqrt{\\max_i |b_i|^2 + (SE(a) \\cdot \\text{Range})^2}$."
+        "text": "Typical contributions are {{term:wiederholbarkeit|repeatability}}, {{term:reproduzierbarkeit|comparison precision}}, resolution, the calibration uncertainty of the {{term:referenzteil|reference part}}, plus bias and {{term:linearitaet|linearity}}. The latter enter as $u_{BI} = \\sqrt{\\tfrac{1}{3}\\max_i |b_i|^2 + (SE(a) \\cdot \\text{Range})^2}$."
       },
       {
         "type": "note",

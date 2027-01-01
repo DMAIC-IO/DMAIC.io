@@ -84,17 +84,17 @@
         {
           "type": "definition",
           "term": "VDA 5 uncertainty contribution u_BI",
-          "content": "$u_{BI} = \\sqrt{\\max_i |b_i|^2 + (SE(a) \\cdot \\text{Range})^2}$. Combines the largest observed bias magnitude with the slope uncertainty extrapolated across the measurement range."
+          "content": "$u_{BI} = \\sqrt{\\tfrac{1}{3}\\max_i |b_i|^2 + (SE(a) \\cdot \\text{Range})^2}$. As in VDA 5, the largest bias magnitude enters with the divisor √3 (rectangular distribution). The slope uncertainty extrapolated across the measurement range is an addition of this module."
         },
         {
           "type": "definition",
           "term": "VDA 5 expanded uncertainty U",
-          "content": "U = 2 · $u_{BI}$ (coverage factor k = 2 for approximately 95 % coverage). U is used directly against the tolerance in the traffic-light verdict."
+          "content": "U = 2 · $u_{BI}$ (coverage factor k = 2 for approximately 95 % coverage). The measurement result lies within ±U."
         },
         {
           "type": "definition",
           "term": "VDA 5 Q_MS,BI",
-          "content": "$Q_{MS,BI}$ = U / T · 100 % — share of the tolerance T consumed by the bias/linearity contribution. Together with the other Q-shares (repeatability, reproducibility, resolution) it makes up the total $Q_{MS}$."
+          "content": "$Q_{MS,BI}$ = 2 · U / T · 100 % — share of the tolerance T consumed by the interval ±U from the bias/linearity contribution. Together with the other Q-shares (repeatability, reproducibility, resolution) it makes up the total $Q_{MS}$."
         }
       ]
     },

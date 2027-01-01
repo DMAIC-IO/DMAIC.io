@@ -194,17 +194,20 @@ export function aiagKpis(perRef, regression, params) {
 
 /**
  * VDA 5 bias/linearity contribution to measurement uncertainty.
+ * The largest |bias| is the half-width of a rectangular distribution, hence / √3
+ * (VDA volume 5.1, eq. 7). Q_MS = 2·U / T (VDA volume 5.3, p. 64): the whole
+ * interval ±U against the tolerance. The slope term is our addition, not VDA 5.
  * Tolerance T = USL − LSL (also required when pvMode='sixSigma' for Q_MS_BI).
  */
 export function vda5Kpis(perRef, regression, params) {
   const xs = perRef.map(p => p.xRef);
   const range = Math.max(...xs) - Math.min(...xs);
   const maxAbsBias = Math.max(...perRef.map(p => Math.abs(p.bias)));
-  const u_BI = Math.sqrt(maxAbsBias * maxAbsBias + (regression.seSlope * range) ** 2);
+  const u_BI = Math.sqrt(maxAbsBias * maxAbsBias / 3 + (regression.seSlope * range) ** 2);
   const U = 2 * u_BI;
   const T = Number(params.USL) - Number(params.LSL);
-  // U is already the expanded uncertainty (2·u_BI); do not double it again.
-  const Q_MS_BI = T > 0 ? (U / T) * 100 : Infinity;
+  // Two different factors of 2: coverage k = 2 in U, and the interval ±U here.
+  const Q_MS_BI = T > 0 ? (2 * U / T) * 100 : Infinity;
   let color, key;
   if (Q_MS_BI <= 15) { color = 'green';  key = 'modules.msa-typ4.verdictVdaOk'; }
   else if (Q_MS_BI <= 30) { color = 'yellow'; key = 'modules.msa-typ4.verdictVdaMarginal'; }

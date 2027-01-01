@@ -7,7 +7,7 @@
   "category": "msa",
   "subcategory": "typ4",
   "status": "validated",
-  "version": "1.0.0",
+  "version": "1.1.0",
 
   "description": {
     "short": {
@@ -15,8 +15,8 @@
       "en": "VDA 5 KPI: share of the tolerance consumed by the linearity/bias contribution."
     },
     "long": {
-      "de": "Kombiniert den größten beobachteten Einzel-Bias-Betrag mit der Unsicherheit der Regressionssteigung: u_BI = √(max|b_i|² + (SE(a)·Range)²). Die erweiterte Unsicherheit U = 2·u_BI (Erweiterungsfaktor k = 2 für ≈ 95 %) wird direkt gegen die Toleranz T = USL − LSL bewertet: Q_MS,BI = U / T · 100 %. Ampel: grün ≤ 15 %, gelb 15–30 %, rot > 30 %.",
-      "en": "Combines the largest observed single-point bias with the slope uncertainty of the regression: u_BI = √(max|b_i|² + (SE(a)·Range)²). The expanded uncertainty U = 2·u_BI (coverage factor k = 2 for ≈ 95 %) is compared directly to the tolerance T = USL − LSL: Q_MS,BI = U / T · 100 %. Traffic light: green ≤ 15 %, yellow 15–30 %, red > 30 %."
+      "de": "Kombiniert den größten beobachteten Einzel-Bias-Betrag mit der Unsicherheit der Regressionssteigung: u_BI = √(max|b_i|² / 3 + (SE(a)·Range)²). Die erweiterte Unsicherheit U = 2·u_BI (Erweiterungsfaktor k = 2 für ≈ 95 %) wird als Bereich ±U gegen die Toleranz T = USL − LSL bewertet: Q_MS,BI = 2 · U / T · 100 %. Ampel: grün ≤ 15 %, gelb 15–30 %, rot > 30 %.",
+      "en": "Combines the largest observed single-point bias with the slope uncertainty of the regression: u_BI = √(max|b_i|² / 3 + (SE(a)·Range)²). The expanded uncertainty U = 2·u_BI (coverage factor k = 2 for ≈ 95 %) is compared as the interval ±U to the tolerance T = USL − LSL: Q_MS,BI = 2 · U / T · 100 %. Traffic light: green ≤ 15 %, yellow 15–30 %, red > 30 %."
     }
   },
 
@@ -24,7 +24,7 @@
     "formulas": [
       {
         "label": "u_BI",
-        "latex": "u_{BI} = \\sqrt{ \\max_i |b_i|^2 + (SE(a) \\cdot \\text{Range})^2 }",
+        "latex": "u_{BI} = \\sqrt{ \\tfrac{1}{3} \\max_i |b_i|^2 + (SE(a) \\cdot \\text{Range})^2 }",
         "description": {
           "de": "Bias-/Linearitätsbeitrag zur Standardunsicherheit — quadratisch kombiniert aus schlimmstem Bias-Punkt und Steigungsunsicherheit über den Messbereich",
           "en": "Bias/linearity contribution to the standard uncertainty — RSS of the worst bias point and the slope uncertainty extrapolated across the range"
@@ -40,7 +40,7 @@
       },
       {
         "label": "Q_MS,BI",
-        "latex": "Q_{MS,BI} = \\frac{U}{T} \\cdot 100 \\, \\%",
+        "latex": "Q_{MS,BI} = \\frac{2 \\cdot U}{T} \\cdot 100 \\, \\%",
         "description": {
           "de": "Anteil der Toleranz T = USL − LSL, den der Bias-/Linearitätsbeitrag aufbraucht",
           "en": "Share of the tolerance T = USL − LSL consumed by the bias/linearity contribution"
@@ -80,6 +80,12 @@
       }
     ],
     "references": [
+   {
+    "source": "VDA Band 5.1 (2023), Gl. 7: u_BI = |Bias| / √3"
+   },
+   {
+    "source": "VDA Band 5.3 (2024), S. 64: Q_MS = 2 · U_MS / T"
+   },
       {
         "source": "VDA Band 5 — Prüfprozesseignung: Eignung von Messsystemen, Mess- und Prüfprozessen, Erweiterte Messunsicherheit, 3. Auflage"
       },
@@ -183,6 +189,16 @@
   },
 
   "changelog": [
+    {
+      "version": "1.1.0",
+      "date": "2027-01-01",
+      "type": "fix",
+      "description": {
+        "de": "Wie in VDA 5: Bias mit Teiler √3, Q_MS,BI = 2·U/T·100 %. Bisher fehlten beide Faktoren; überwiegt der Bias, steigt Q_MS,BI um rund 15 %, sonst mehr",
+        "en": "As in VDA 5: bias with divisor √3, Q_MS,BI = 2·U/T·100 %. Both factors were missing; where the bias dominates Q_MS,BI rises by about 15 %, otherwise by more"
+      },
+      "breaking": true
+    },
     {
       "version": "1.0.0",
       "date": "2026-07-16",

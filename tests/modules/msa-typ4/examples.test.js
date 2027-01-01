@@ -34,17 +34,17 @@ async function load(name) {
 }
 
 // Altform (msa-typ4-model.js State.fromJSON + _buildDataArrays + Engine) an denselben Dateien gerechnet;
-// das ganze Ergebnis war zeichengleich mit der Ableitung der Zielform. percentLinearity seit 2026-12-24: 100 · |Steigung|.
+// das ganze Ergebnis war zeichengleich mit der Ableitung der Zielform. percentLinearity seit 2026-12-24: 100 · |Steigung|; Q_MS_BI seit 2027-01-01: Bias / √3 und 2 · U / T.
 const LEGACY = {
   'msa-typ4-linear': {
     percentLinearity: 0.11095000000000209, maxPercentBias: 0.05583333333333088,
-    slope: 0.0011095000000000208, pSlope: 0.15057613070807885, Q_MS_BI: 0.15074582759411922,
+    slope: 0.0011095000000000208, pSlope: 0.15057613070807885, Q_MS_BI: 0.24009449451475293,
     aiag: 'green', vda: 'green', textKey: 'modules.msa-typ4.interpAIAG_green', refs: 5,
   },
   'msa-typ4-drift': {
     percentLinearity: 20.110950000000003, maxPercentBias: 13.42558333333333,
-    slope: 0.20110950000000002, pSlope: 0, Q_MS_BI: 26.85138019279904,
-    aiag: 'red', vda: 'yellow', textKey: 'modules.msa-typ4.interpAIAG_red', refs: 5,
+    slope: 0.20110950000000002, pSlope: 0, Q_MS_BI: 31.005796276449125,
+    aiag: 'red', vda: 'red', textKey: 'modules.msa-typ4.interpAIAG_red', refs: 5,
   },
 };
 
