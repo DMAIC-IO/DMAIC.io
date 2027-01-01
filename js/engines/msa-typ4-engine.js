@@ -195,7 +195,8 @@ export function aiagKpis(perRef, regression, params) {
 /**
  * VDA 5 bias/linearity contribution to measurement uncertainty.
  * The largest |bias| is the half-width of a rectangular distribution, hence / √3
- * (VDA volume 5.1, eq. 7). Q_MS = 2·U / T (VDA volume 5.3, p. 64): the whole
+ * (VDA volume 5.1, Gelbband 2023, eq. 7, for one reference; taking the largest
+ * is ours). Q_MS = 2·U / T (VDA volume 5.3, Gelbband 2024, p. 64): the whole
  * interval ±U against the tolerance. The slope term is our addition, not VDA 5.
  * Tolerance T = USL − LSL (also required when pvMode='sixSigma' for Q_MS_BI).
  */

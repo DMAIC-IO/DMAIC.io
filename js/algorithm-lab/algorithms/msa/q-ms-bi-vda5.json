@@ -56,6 +56,10 @@
       }
     ],
     "assumptions": [
+   {
+    "de": "Der Teiler √3 ist in VDA Band 5.1 für den Bias an einer Referenz angegeben; hier wird er auf den größten Bias aller Referenzen angewandt",
+    "en": "VDA volume 5.1 gives the divisor √3 for the bias at one reference; here it is applied to the largest bias of all references"
+   },
       {
         "de": "Toleranz T = USL − LSL ist bekannt und > 0 (auch im 6σ-PV-Modus notwendig)",
         "en": "Tolerance T = USL − LSL is known and > 0 (also required in six-sigma PV mode)"
@@ -81,10 +85,10 @@
     ],
     "references": [
    {
-    "source": "VDA Band 5.1 (2023), Gl. 7: u_BI = |Bias| / √3"
+    "source": "VDA Band 5.1 (Gelbband, August 2023), Gl. 7: u_BI = |Bias| / √3 für eine Referenz"
    },
    {
-    "source": "VDA Band 5.3 (2024), S. 64: Q_MS = 2 · U_MS / T"
+    "source": "VDA Band 5.3 (Gelbband, Mai 2024), S. 64: Q_MS = 2 · U_MS / T"
    },
       {
         "source": "VDA Band 5 — Prüfprozesseignung: Eignung von Messsystemen, Mess- und Prüfprozessen, Erweiterte Messunsicherheit, 3. Auflage"

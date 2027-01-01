@@ -84,7 +84,7 @@
         {
           "type": "definition",
           "term": "VDA 5 Unsicherheitsbeitrag u_BI",
-          "content": "$u_{BI} = \\sqrt{\\tfrac{1}{3}\\max_i |b_i|^2 + (SE(a) \\cdot \\text{Range})^2}$. Der größte Bias-Betrag geht wie in VDA 5 mit dem Teiler √3 ein (Rechteckverteilung). Die Unsicherheit der Steigung, hochgerechnet über den Messbereich, ist eine Ergänzung dieses Moduls."
+          "content": "$u_{BI} = \\sqrt{\\tfrac{1}{3}\\max_i |b_i|^2 + (SE(a) \\cdot \\text{Range})^2}$. Der Teiler √3 (Rechteckverteilung) folgt VDA Band 5.1 (Gelbband 2023), der ihn für den Bias an einer Referenz nennt. Dieses Modul setzt dafür den größten Bias-Betrag aller Referenzen ein. Die Unsicherheit der Steigung, hochgerechnet über den Messbereich, ist eine Ergänzung dieses Moduls."
         },
         {
           "type": "definition",

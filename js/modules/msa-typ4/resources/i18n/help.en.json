@@ -84,7 +84,7 @@
         {
           "type": "definition",
           "term": "VDA 5 uncertainty contribution u_BI",
-          "content": "$u_{BI} = \\sqrt{\\tfrac{1}{3}\\max_i |b_i|^2 + (SE(a) \\cdot \\text{Range})^2}$. As in VDA 5, the largest bias magnitude enters with the divisor √3 (rectangular distribution). The slope uncertainty extrapolated across the measurement range is an addition of this module."
+          "content": "$u_{BI} = \\sqrt{\\tfrac{1}{3}\\max_i |b_i|^2 + (SE(a) \\cdot \\text{Range})^2}$. The divisor √3 (rectangular distribution) follows VDA volume 5.1 (draft edition “Gelbband”, 2023), which gives it for the bias at one reference. This module applies it to the largest bias magnitude of all references. The slope uncertainty extrapolated across the measurement range is an addition of this module."
         },
         {
           "type": "definition",

@@ -173,7 +173,7 @@ suite('msa-typ4-engine — %Linearität = 100 · |Steigung| wie in Minitab', () 
 });
 
 suite('msa-typ4-engine — vda5Kpis', () => {
-  // VDA volume 5.1 (2023), eq. 7: u_BI = |bias| / √3; VDA volume 5.3 (2024), p. 64: Q_MS = 2·U_MS / T.
+  // VDA volume 5.1 (Gelbband 2023), eq. 7: u_BI = |bias| / √3; VDA volume 5.3 (Gelbband 2024), p. 64: Q_MS = 2·U_MS / T.
   test('bias 0.3 on T = 12 without slope uncertainty: 4 · 0.3 / (√3 · 12)', () => {
     const per = [{ xRef: 2, bias: 0.1 }, { xRef: 6, bias: -0.3 }, { xRef: 10, bias: 0.2 }];
     const kpi = vda5Kpis(per, { seSlope: 0 }, { LSL: 0, USL: 12 });
