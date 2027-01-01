@@ -39,14 +39,21 @@ export function nextTask() {
 }
 
 /**
- * A case before it ran. Independent is a case whose expected values come from
- * another source; a case without `evidence` is a regression test.
+ * Independent is a case whose expected values come from another source; a case
+ * without `evidence` is a regression test.
+ * @param {{ expected?: unknown, evidence?: Evidence }} tc
+ * @returns {boolean}
+ */
+export const isIndependent = (tc) => Boolean(tc.evidence && tc.expected);
+
+/**
+ * A case before it ran.
  * @param {object} fixtures @param {object} tc @returns {CaseRecord}
  */
 function openCase(fixtures, tc) {
   return {
     id: tc.id, status: 'notRun', key: null, details: '',
-    evidence: tc.evidence && tc.expected ? tc.evidence : null,
+    evidence: isIndependent(tc) ? tc.evidence : null,
     tolerance: tc.expected ? toleranceOf(fixtures, tc) : null,
   };
 }

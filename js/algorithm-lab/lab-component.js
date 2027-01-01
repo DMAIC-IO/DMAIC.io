@@ -8,6 +8,7 @@ import { labInlineNodes } from './lab-inline.js';
 import { messageText } from './lab-messages.js';
 import { buildFunction, runCase } from './lab-exec.js';
 import { algoPlainName, locValue } from './lab-text.js';
+import { isIndependent } from './self-test/runner.js';
 import { SOURCES } from './lab-data.generated.js';
 
 const TABS = ['docs', 'source', 'validation', 'tryit', 'history'];
@@ -22,7 +23,7 @@ const TIERS = ['standard', 'edge', 'stress', 'robustness'];
 export function createLabComponent({ registry, i18n, eventBus }) {
   return {
     TABS,
-    categories: [],          // [{id, name, open, algos:[{id,name,status}]}]
+    categories: [],          // [{id, name, open, algos:[{id,name,status,hasCases}]}]
     search: '',
     lang: i18n.getLanguage(),
     selectedAlgo: null,
@@ -64,11 +65,16 @@ export function createLabComponent({ registry, i18n, eventBus }) {
       // Keep ALL categories (including empty ones) so the overview shows a card
       // per category; the sidebar drops empties via `visibleCategories`.
       const grouped = await registry.getAlgorithmsByCategory();
-      return registry.getCategories()
-        .map(cat => ({
-          id: cat.id, name: cat.name, open: true,
-          algos: (grouped.get(cat.id) || []).map(a => ({ id: a.id, name: a.name, status: a.status })),
-        }));
+      return Promise.all(registry.getCategories().map(async cat => ({
+        id: cat.id, name: cat.name, open: true,
+        algos: await Promise.all((grouped.get(cat.id) || []).map(a => this._buildEntry(a))),
+      })));
+    },
+    /** An entry of the sidebar; `status` is `reference` when a case has an independent expected value. */
+    async _buildEntry({ id, name, status }) {
+      const cases = (await registry.getFixtures(id))?.test_cases ?? [];
+      const reference = status === 'validated' && cases.some(isIndependent);
+      return { id, name, status: reference ? 'reference' : status, hasCases: cases.length > 0 };
     },
     async _refreshCategories() {
       const open = new Set(this.categories.filter(c => c.open).map(c => c.id));
@@ -97,10 +103,14 @@ export function createLabComponent({ registry, i18n, eventBus }) {
       const all = this.categories.flatMap(c => c.algos);
       return {
         total: all.length,
-        validated: all.filter(a => a.status === 'validated').length,
+        withCases: all.filter(a => a.hasCases).length,
+        withReference: all.filter(a => a.status === 'reference').length,
         inProgress: all.filter(a => a.status === 'in-progress').length,
       };
     },
+
+    /** The status shown for an entry. @param {string} algoId */
+    statusOf(algoId) { return this.categories.flatMap(c => c.algos).find(a => a.id === algoId)?.status ?? ''; },
 
     // ── Navigation ──
     async navigate(algoId, tab = 'docs') {

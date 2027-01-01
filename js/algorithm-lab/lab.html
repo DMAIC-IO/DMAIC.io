@@ -28,7 +28,7 @@
                       :data-algo-id="algo.id"
                       x-show="algoMatches(algo)"
                       @click="navigate(algo.id)">
-                <span class="lab__status-dot" :class="'lab__status-dot--' + algo.status"></span>
+                <span class="lab__status-dot" :class="'lab__status-dot--' + algo.status" :title="t('lab.status.' + algo.status)"></span>
                 <span x-text="algoName(algo)"></span>
               </button>
             </template>
@@ -45,15 +45,19 @@
       <div class="lab__overview">
         <h2 class="lab__overview-title" x-text="t('lab.overview.title')"></h2>
         <div class="lab__overview-stats">
-          <div class="lab__stat-card">
+          <div class="lab__stat-card" data-stat="total">
             <div class="lab__stat-value" x-text="stats.total"></div>
             <div class="lab__stat-label" x-text="t('lab.overview.totalAlgorithms')"></div>
           </div>
-          <div class="lab__stat-card">
-            <div class="lab__stat-value" style="color: var(--color-success)" x-text="stats.validated"></div>
+          <div class="lab__stat-card" data-stat="withCases">
+            <div class="lab__stat-value" x-text="stats.withCases"></div>
             <div class="lab__stat-label" x-text="t('lab.status.validated')"></div>
           </div>
-          <div class="lab__stat-card">
+          <div class="lab__stat-card" data-stat="withReference">
+            <div class="lab__stat-value" style="color: var(--color-success)" x-text="stats.withReference"></div>
+            <div class="lab__stat-label" x-text="t('lab.status.reference')"></div>
+          </div>
+          <div class="lab__stat-card" data-stat="inProgress">
             <div class="lab__stat-value" style="color: var(--color-warning)" x-text="stats.inProgress"></div>
             <div class="lab__stat-label" x-text="t('lab.status.in-progress')"></div>
           </div>
@@ -145,8 +149,8 @@
           <div class="lab__algo-header">
             <span class="lab__algo-name" x-text="algoName(selectedAlgo)"></span>
             <span class="lab__algo-version" x-text="'v' + selectedAlgo.version"></span>
-            <span class="lab__status-badge" :class="'lab__status-badge--' + selectedAlgo.status"
-                  x-text="t('lab.status.' + selectedAlgo.status)"></span>
+            <span class="lab__status-badge" :class="'lab__status-badge--' + statusOf(selectedAlgo.id)"
+                  x-text="t('lab.status.' + statusOf(selectedAlgo.id))"></span>
           </div>
         </div>
 

@@ -1473,7 +1473,8 @@
       "totalAlgorithms": "Algorithms"
     },
     "status": {
-      "validated": "Validated",
+      "reference": "With independent reference",
+      "validated": "With test cases",
       "in-progress": "In Progress",
       "experimental": "Experimental",
       "draft": "Draft",

@@ -130,7 +130,8 @@
   flex-shrink: 0;
 }
 
-.lab__status-dot--validated { background: var(--color-success); }
+.lab__status-dot--reference { background: var(--color-success); }
+.lab__status-dot--validated { background: var(--color-text-tertiary); }
 .lab__status-dot--in-progress { background: var(--color-warning); }
 .lab__status-dot--experimental { background: var(--color-warning); opacity: 0.6; }
 .lab__status-dot--deprecated { background: var(--color-error); }
@@ -196,9 +197,14 @@
   font-weight: var(--font-weight-medium);
 }
 
-.lab__status-badge--validated {
+.lab__status-badge--reference {
   background: rgb(52 199 89 / 15%);
   color: var(--color-success);
+}
+
+.lab__status-badge--validated {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
 }
 
 .lab__status-badge--in-progress {
