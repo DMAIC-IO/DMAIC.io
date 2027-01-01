@@ -31,6 +31,7 @@ import { defaultActiveTerms, termValue, compareTermIds, parseTermId } from '../.
 import { decimalOr } from '../../../core/parse-decimal.js';
 import { computeVIF } from '../../../engines/vif-engine.js';
 import { errorDegreesOfFreedom, coefficientVariances } from '../../../engines/split-plot-power-engine.js';
+import { isBalancedSplitPlot } from '../../../engines/split-plot-engine.js';
 import { computeDesignEfficiency } from '../../../engines/design-efficiency-engine.js';
 import { GENERATORS } from './tables.js';
 import { aliasesOf, definingWords, fractionGenerators } from './designs/fraction.js';
@@ -217,6 +218,7 @@ export function powerDisplay(power) {
  * @property {Array<'main'|'interaction'|'quadratic'>} kinds - kinds of terms with this power
  * @property {string[]} terms - canonical ids
  * @property {number} [varianceRatio] - assumed variance between whole plots over the one between runs; whole plots only
+ * @property {boolean} [approximate] - the whole plots are unbalanced and few, see `APPROXIMATE_DF`
  * @property {PowerResult[]} rows - for the least precise term of a kind; the effect is twice the coefficient
  */
 
@@ -228,6 +230,14 @@ const POWER_KINDS = Object.freeze(/** @type {const} */ ([['main', 'main'], ['int
 
 /** Relative difference below which two variances or powers count as equal. */
 const SAME = 1e-9;
+
+/**
+ * Up to this many degrees of freedom between whole plots the power of an unbalanced design is approximate only. The
+ * mixed model then tests with a level that is not 5 %, mostly below it, and no formula gives its power. Simulated with
+ * the analysis of the Regression at variance ratio 0.25: up to 27 points lower with 2 to 5 degrees of freedom, up to
+ * 12 with 6, at most 6 from 7 on. Balanced designs are exact.
+ */
+const APPROXIMATE_DF = 6;
 
 /**
  * Power per error and kind of terms, from the model matrix the design really has. Runs in the middle carry nothing
@@ -251,6 +261,10 @@ function powerGroups(codedMatrix, terms, alpha, { wholePlotIds = null, blockIds 
   const between = terms.map((_, j) => wholePlotIds !== null
     && X.every((row, i) => row[j + 1] === X[/** @type {number} */ (first.get(wholePlotIds[i]))][j + 1]));
 
+  const plotDf = df.wholePlot ?? 0;
+  const withBlocks = () => X.map((row, i) => [...row, ...[...new Set(blockIds)].map((b) => (blockIds?.[i] === b ? 1 : 0))]);
+  const approximate = wholePlotIds !== null && plotDf > 0 && plotDf <= APPROXIMATE_DF && !isBalancedSplitPlot(withBlocks(), wholePlotIds);
+
   /** @type {PowerGroup[]} */
   const groups = [];
   for (const error of /** @type {const} */ (['wholePlot', 'run'])) {
@@ -267,7 +281,7 @@ function powerGroups(codedMatrix, terms, alpha, { wholePlotIds = null, blockIds 
       if (same) {
         same.kinds.push(kind);
         same.terms.push(...ids);
-      } else groups.push({ error, kinds: [kind], terms: ids, ...(error === 'wholePlot' ? { varianceRatio } : {}), rows });
+      } else groups.push({ error, kinds: [kind], terms: ids, ...(error === 'wholePlot' ? { varianceRatio, ...(approximate ? { approximate } : {}) } : {}), rows });
     }
   }
   return groups;

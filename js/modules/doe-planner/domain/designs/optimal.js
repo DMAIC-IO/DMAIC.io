@@ -55,4 +55,17 @@ const optimal = {
   },
 };
 
+/**
+ * A G-optimal design of an older version: without whole plots and blocks its search looked at the prediction variance
+ * of its own runs only, which can leave the rest of the design space with many times that variance.
+ * @param {any} design stored design, or null
+ * @returns {boolean} false for designs with whole plots, always searched over the design space
+ */
+export function judgedAtRunsOnly(design) {
+  return design?.designType === 'gopt' && design.designSpaceSearch !== true && !design.wholePlotIds && !hasSplitReplicates(design);
+}
+
+/** @param {{ blockIds?: number[], replicateIds: number[] }} design @returns {boolean} several blocks within one replicate */
+const hasSplitReplicates = ({ blockIds, replicateIds }) => Boolean(blockIds) && new Set(blockIds).size > new Set(replicateIds).size;
+
 export default optimal;

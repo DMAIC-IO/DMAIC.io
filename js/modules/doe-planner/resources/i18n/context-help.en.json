@@ -687,6 +687,7 @@
       "kinds": "The kinds of terms with this power: main (main effects), interaction (interactions), quadratic (quadratic terms).",
       "terms": "The terms of the group as letters, for example A, AB or A².",
       "varianceRatio": "The assumed ratio of the variance between whole plots to the variance between runs; only for wholePlot.",
+      "approximate": "true when the power is a rough value only: the whole plots are unbalanced and at most 6 degrees of freedom remain; missing otherwise.",
       "rows": "Power per effect size for the least precise term; empty without degrees of freedom for the error. The effect is twice the coefficient."
     },
     "SplitPlot": {

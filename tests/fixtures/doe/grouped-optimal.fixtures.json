@@ -4,7 +4,7 @@
     "R": "R version 4.6.2 (2026-10-29)",
     "skpr": "1.9.2",
     "AlgDesign": "1.2.1.2",
-    "method": "designs by skpr::gen_design and AlgDesign::optBlock; values by solve() and determinant() on X' V^-1 X"
+    "method": "designs by skpr::gen_design and AlgDesign::optBlock and optFederov; values by solve() and determinant() on X' V^-1 X"
   },
   "generator_script": "tools/fixture-generator/grouped_optimal_reference.R",
   "generator_version": "1.0.0",
@@ -17,7 +17,7 @@
   "test_cases": [
     {
       "id": "split-main",
-      "evidence": { "kind": "r", "source": "R packages skpr (gen_design) and AlgDesign (optBlock), criteria by base R solve() and determinant() (tools/fixture-generator/grouped_optimal_reference.R): log determinant, trace, largest prediction variance", "retrieved_at": "2026-12-31" },
+      "evidence": { "kind": "r", "source": "R packages skpr (gen_design) and AlgDesign (optBlock, optFederov), criteria by base R solve() and determinant() (tools/fixture-generator/grouped_optimal_reference.R): log determinant, trace, largest prediction variance", "retrieved_at": "2027-01-01" },
       "tier": "standard",
       "description": "3 factors, A hard, main effects, 6 whole plots of 2 runs",
       "inputs": {
@@ -54,7 +54,7 @@
     },
     {
       "id": "split-interactions",
-      "evidence": { "kind": "r", "source": "R packages skpr (gen_design) and AlgDesign (optBlock), criteria by base R solve() and determinant() (tools/fixture-generator/grouped_optimal_reference.R): log determinant, trace, largest prediction variance", "retrieved_at": "2026-12-31" },
+      "evidence": { "kind": "r", "source": "R packages skpr (gen_design) and AlgDesign (optBlock, optFederov), criteria by base R solve() and determinant() (tools/fixture-generator/grouped_optimal_reference.R): log determinant, trace, largest prediction variance", "retrieved_at": "2027-01-01" },
       "tier": "standard",
       "description": "3 factors, A hard, two-factor interactions, 4 whole plots of 4 runs",
       "inputs": {
@@ -95,7 +95,7 @@
     },
     {
       "id": "split-ratio-10",
-      "evidence": { "kind": "r", "source": "R packages skpr (gen_design) and AlgDesign (optBlock), criteria by base R solve() and determinant() (tools/fixture-generator/grouped_optimal_reference.R): log determinant, trace, largest prediction variance", "retrieved_at": "2026-12-31" },
+      "evidence": { "kind": "r", "source": "R packages skpr (gen_design) and AlgDesign (optBlock, optFederov), criteria by base R solve() and determinant() (tools/fixture-generator/grouped_optimal_reference.R): log determinant, trace, largest prediction variance", "retrieved_at": "2027-01-01" },
       "tier": "standard",
       "description": "the same with a variance ratio of 10",
       "inputs": {
@@ -313,6 +313,106 @@
         "logDet": 7.85554467791566,
         "trace": 2.66317829457364,
         "maxVariance": 1.59447674418605
+      }
+    },
+    {
+      "id": "single-quadratic",
+      "tier": "standard",
+      "description": "2 factors, quadratic model, 12 runs without groups",
+      "inputs": {
+        "coded": [
+          [-1, -1],
+          [0, -1],
+          [1, -1],
+          [-1, 0],
+          [0, 0],
+          [1, 0],
+          [-1, 1],
+          [0, 1],
+          [1, 1],
+          [1, -1],
+          [-1, 1],
+          [1, 1]
+        ],
+        "terms": ["M0", "M1", "Q0", "Q1", "I0_1"],
+        "hard": [],
+        "plots": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        "blocks": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+        "levels": [
+          [-1, -0.5, 0, 0.5, 1],
+          [-1, -0.5, 0, 0.5, 1]
+        ],
+        "varianceRatio": 1
+      },
+      "expected": {
+        "logDet": 6.16067975639664,
+        "trace": 2.59841688654354,
+        "maxVariance": 1.58839050131926
+      }
+    },
+    {
+      "id": "single-quadratic-few",
+      "tier": "standard",
+      "description": "2 factors, quadratic model, 8 runs without groups",
+      "inputs": {
+        "coded": [
+          [-1, -1],
+          [1, -1],
+          [0, -0.5],
+          [-1, 0],
+          [1, 0],
+          [0, 1],
+          [-1, 1],
+          [1, 1]
+        ],
+        "terms": ["M0", "M1", "Q0", "Q1", "I0_1"],
+        "hard": [],
+        "plots": [1, 2, 3, 4, 5, 6, 7, 8],
+        "blocks": [1, 1, 1, 1, 1, 1, 1, 1],
+        "levels": [
+          [-1, -0.5, 0, 0.5, 1],
+          [-1, -0.5, 0, 0.5, 1]
+        ],
+        "varianceRatio": 1
+      },
+      "expected": {
+        "logDet": 3.57829699447496,
+        "trace": 3.89092495636998,
+        "maxVariance": 1.94764397905759
+      }
+    },
+    {
+      "id": "single-interactions",
+      "tier": "standard",
+      "description": "3 factors, two-factor interactions, 10 runs without groups",
+      "inputs": {
+        "coded": [
+          [-1, -1, -1],
+          [1, -1, -1],
+          [-1, 1, -1],
+          [1, 1, -1],
+          [-1, -1, 1],
+          [1, -1, 1],
+          [1, 1, 1],
+          [-1, -1, 1],
+          [-1, 1, 1],
+          [1, 1, 1]
+        ],
+        "terms": ["M0", "M1", "M2", "I0_1", "I0_2", "I1_2"],
+        "hard": [],
+        "plots": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+        "blocks": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+        "levels": [
+          [-1, 1],
+          [-1, 1],
+          [-1, 1]
+        ],
+        "varianceRatio": 1
+      },
+      "expected": {
+        "logDet": 10.9568234963346,
+        "trace": 1.30357142857143,
+        "maxVariance": 1.71428571428571
       }
     }
   ]

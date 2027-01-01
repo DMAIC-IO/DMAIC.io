@@ -89,6 +89,19 @@ suite('doe-planner design: own choice of the type', () => {
     assertEqual(h.$('.doe__pb-flaw'), null, 'gone while the new design is due');
   });
 
+  test('a stored G-optimal design of an older version carries a note until it is made anew', async () => {
+    const stored = designed(plan({ designType: 'gopt', options: { ...plan().options, optimalRuns: 6 } }));
+    assertEqual((await mount(stored)).$('.doe__pb-flaw'), null, 'a design of this version');
+
+    const { designSpaceSearch: _mark, ...older } = stored.design;
+    const h = await mount({ ...stored, design: older });
+    assertEqual(h.$('.doe__pb-flaw').textContent, de('gRunsOnlyNote', { button: de('reshuffle') }));
+    assertDeepEqual(h.vm().model.design.codedMatrix, older.codedMatrix, 'the stored design stays');
+    h.vm().model.reshuffle();
+    await h.done();
+    assertEqual(h.$('.doe__pb-flaw'), null, 'gone with the new design');
+  });
+
   test('Plackett-Burman row and Taguchi array by click', async () => {
     const h = await mount(plan({ designType: 'pb' }));
     assertEqual(h.$('.doe__pb-info').textContent, de('pbSelectPrompt'));

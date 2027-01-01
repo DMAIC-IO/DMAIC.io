@@ -74,6 +74,9 @@
     <template x-if="fracFlawText">
       <p class="doe__pb-flaw" role="status" x-text="fracFlawText"></p>
     </template>
+    <template x-if="gCriterionText">
+      <p class="doe__pb-flaw" role="status" x-text="gCriterionText"></p>
+    </template>
 
     <!-- ════ Factors & responses ══════════════════════════════════ -->
     <section class="doe__tab doe__tab--factors" x-show="isTab('factors')">
@@ -726,6 +729,7 @@
                             <template x-if="table.title"><h5 class="doe__power-part-title" x-text="table.title"></h5></template>
                             <p class="doe__eval-note" x-text="table.desc"></p>
                             <template x-if="table.missing"><p class="doe__eval-note" x-text="table.missing"></p></template>
+                            <template x-if="table.caution"><p class="doe__eval-note" x-text="table.caution"></p></template>
                             <table class="doe__power-table" :class="table.cls">
                               <thead><tr><th><span data-help-key="modules.doe-planner.types.DoeColumns.effectSize" x-text="t('effectSize')"></span></th><template x-for="(name, ci) in table.columns" :key="ci"><th><span data-help-key="modules.doe-planner.types.DoeColumns.power" x-text="name"></span></th></template></tr></thead>
                               <tbody>

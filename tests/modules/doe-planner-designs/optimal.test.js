@@ -2,7 +2,7 @@
  * D.Mike — design types "dopt"/"aopt"/"gopt" (designs/optimal.js)
  */
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
-import optimal from '../../../js/modules/doe-planner/domain/designs/optimal.js';
+import optimal, { judgedAtRunsOnly } from '../../../js/modules/doe-planner/domain/designs/optimal.js';
 import { stateWith, NO_SOURCE } from './state.js';
 
 suite('doe-planner designs — optimal', () => {
@@ -44,5 +44,16 @@ suite('doe-planner designs — optimal', () => {
     assertEqual(optimal.resolution(stateWith({ designType: 'dopt' })), 'D-Opt');
     assertEqual(optimal.resolution(stateWith({ designType: 'aopt' })), 'A-Opt');
     assertEqual(optimal.resolution(stateWith({ designType: 'gopt' })), 'G-Opt');
+  });
+
+  test('a G-optimal design of an older version was judged at its own runs only', () => {
+    const design = { designType: 'gopt', replicateIds: [1, 1, 2, 2] };
+    assertEqual(judgedAtRunsOnly(design), true);
+    assertEqual(judgedAtRunsOnly({ ...design, blockIds: [1, 1, 2, 2] }), true, 'replicates as blocks used the same search');
+    assertEqual(judgedAtRunsOnly({ ...design, blockIds: [1, 2, 3, 4] }), false, 'several blocks per replicate');
+    assertEqual(judgedAtRunsOnly({ ...design, wholePlotIds: [1, 1, 2, 2] }), false);
+    assertEqual(judgedAtRunsOnly({ ...design, designSpaceSearch: true }), false);
+    assertEqual(judgedAtRunsOnly({ ...design, designType: 'dopt' }), false);
+    assertEqual(judgedAtRunsOnly(null), false);
   });
 });

@@ -16,6 +16,7 @@ import fracType from '../domain/designs/frac.js';
 import bbType from '../domain/designs/bb.js';
 import { splitByKind } from '../domain/designs/crossed.js';
 import taguchiType from '../domain/designs/taguchi.js';
+import { judgedAtRunsOnly } from '../domain/designs/optimal.js';
 import { fractionGenerators, overstatedResolution } from '../domain/designs/fraction.js';
 import { correlatedPB, isOptimal, letter } from '../domain/design.js';
 import { blocksPerReplicate, canVary, isSplitCcd, isSurface, possibleSplits, requiredAlpha, varyingHelps } from '../domain/blocks.js';
@@ -310,6 +311,11 @@ export const designView = (ctx) => ({
   /** What is wrong with a stored Plackett-Burman design of an older version; '' for a correct one or while a new one is due. @returns {string} */
   get pbFlawText() {
     return !this.pending && correlatedPB(this.model.design) ? this.t('pbCorrelatedNote', { button: this.t('reshuffle') }) : '';
+  },
+
+  /** That a stored G-optimal design of an older version may be far from optimal; '' for a later one or while a new one is due. @returns {string} */
+  get gCriterionText() {
+    return !this.pending && judgedAtRunsOnly(this.model.design) ? this.t('gRunsOnlyNote', { button: this.t('reshuffle') }) : '';
   },
 
   /** What is wrong with a stored fraction whose resolution was stated too high; '' for a correct one or while a new one is due. @returns {string} */

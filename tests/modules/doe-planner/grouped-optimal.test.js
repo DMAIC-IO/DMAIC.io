@@ -12,6 +12,7 @@ import { augmentRows, designFor } from '../../../js/modules/doe-planner/domain/g
 import { appendedRuns } from '../../../js/modules/doe-planner/domain/experiment.js';
 import { augmentStack } from '../../../js/modules/doe-planner/domain/stacks.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
+import { groupedCriteria, groupLayout } from '../../../js/engines/grouped-optimal-engine.js';
 
 const base = () => /** @type {any} */ (new State().toJSON());
 const MAINS = ['M0', 'M1', 'M2'];
@@ -174,5 +175,47 @@ suite('doe-planner grouped optimal — signatures', () => {
     assertEqual(sig({ hard: [0], options: { optimalWholePlots: null } }), sig({ hard: [0] }));
     assert(sig({ hard: [0], options: { optimalWholePlots: 4 } }) !== sig({ hard: [0] }));
     assertEqual(sig({ hard: [0], options: { wholePlotVarianceRatio: 5 } }), sig({ hard: [0] }), 'the assumed ratio changes the power only');
+  });
+});
+
+suite('doe-planner G-optimal — without groups', () => {
+  const INNER = [-1, -0.5, 0, 0.5, 1];
+  const QUADRATIC = ['M0', 'M1', 'Q0', 'Q1', 'I0_1'];
+  const factors = ['A', 'B'].map((name, i) => ({ id: i + 1, name, unit: '', kind: 'continuous', levels: ['10', '20'] }));
+  const surface = (/** @type {any} */ over = {}) => made({ factors, terms: QUADRATIC, designType: 'gopt', seed: 1, ...over });
+  const largest = (/** @type {number[][]} */ coded) => groupedCriteria(coded, { terms: QUADRATIC, levels: [INNER, INNER], ...groupLayout(coded.length, {}) }).maxVariance;
+
+  test('the largest variance in the design space is lower than that of the D-optimal design', () => {
+    const [g, d] = [largest(surface().design.codedMatrix), largest(surface({ designType: 'dopt' }).design.codedMatrix)];
+    assert(g < d * 0.9, `${g} against ${d}`);
+  });
+  test('new runs for a design are judged over the design space too', () => {
+    const m = surface({ runs: 8 });
+    const start = m.design.codedMatrix;
+    const grown = (/** @type {string} */ designType) => { m.designType = designType; return largest([...start, ...augmentRows(m, 4)]); };
+    assert(grown('gopt') <= grown('dopt') * 1.001);
+  });
+  test('on a source worksheet the measured runs stay and the new ones are judged over the design space', () => {
+    const rows = [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 0]];
+    const source = { codedMatrix: rows, actualRows: rows.map((r) => r.map((v) => String(15 + 5 * v))), responseValues: [rows.map(() => 1)], rowCount: 5, sheetRowCount: 5 };
+    const on = (/** @type {string} */ designType) => designFor(plan({ factors, terms: QUADRATIC, designType, seed: 1, runs: 5, sourceWorksheet: { instanceId: 'w', sheetId: 's' } }), source);
+    const g = on('gopt');
+    assertDeepEqual(g.codedMatrix.slice(0, 5), rows);
+    assertEqual(g.codedMatrix.length, 10);
+    assertEqual(g.blockIds, undefined);
+    assert(largest(g.codedMatrix) <= largest(on('dopt').codedMatrix) * 1.001);
+  });
+  test('replicates and runs keep their order columns, no groups are named', () => {
+    const d = surface({ options: { replicates: 2 } }).design;
+    assertEqual(d.codedMatrix.length, 24);
+    assertDeepEqual([...d.runOrder], Array.from({ length: 24 }, (_v, i) => i + 1));
+    assertEqual(d.replicateIds.filter((/** @type {number} */ r) => r === 2).length, 12);
+    assertEqual(d.wholePlotIds, undefined);
+    assertEqual(d.blockIds, undefined);
+  });
+  test('a design says that it was judged over the design space; others do not', () => {
+    assertEqual(surface().design.designSpaceSearch, true);
+    assertEqual(surface({ designType: 'dopt' }).design.designSpaceSearch, undefined);
+    assertEqual(made({ designType: 'gopt', hard: [0] }).design.designSpaceSearch, true);
   });
 });

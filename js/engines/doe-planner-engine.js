@@ -13,7 +13,6 @@
  *   - Taguchi Orthogonal Arrays (L4–L27)
  *   - D-Optimal (coordinate exchange, maximizes |X'X|)
  *   - A-Optimal (coordinate exchange, minimizes tr((X'X)⁻¹))
- *   - G-Optimal (coordinate exchange, minimizes max leverage)
  */
 
 import { wholePlotOrder, blockOrder } from './split-plot-engine.js';
@@ -539,7 +538,7 @@ export function taguchiDesign(arg1, arg2, arg3) {
  * Coordinate exchange is only used for second-order (quadratic) models
  * where interior points between factor levels are needed.  The 5-level
  * grid [-1, -0.5, 0, 0.5, 1] gives the algorithm enough freedom to
- * express the differences between D-, A-, and G-optimality.
+ * express the differences between D- and A-optimality.
  *
  * First-order models (with or without multi-level factors) use point
  * exchange on the actual factorial candidate set instead.
@@ -625,35 +624,6 @@ function aCriterion(coded, ctx) {
   const inv = matInverse(XtX);
   if (!inv) return -Infinity;
   return -matTrace(inv);
-}
-
-/**
- * Compute G-criterion: max leverage h_ii.
- * Lower is better, so we return -maxLev for maximization.
- * @param {number[][]} coded
- * @param {Array<[number, number]>} [excluded] - 2FI pairs to omit from the model
- * @returns {number}
- */
-function gCriterion(coded, ctx) {
-  const { X } = buildModelMatrix(coded, modelMatrixOpts(ctx));
-  const n = X.length;
-  const p = X[0].length;
-  const Xt = matTranspose(X);
-  const XtX = matMul(Xt, X);
-  const inv = matInverse(XtX);
-  if (!inv) return -Infinity;
-
-  let maxLev = 0;
-  for (let i = 0; i < n; i++) {
-    let h = 0;
-    for (let a = 0; a < p; a++) {
-      for (let b = 0; b < p; b++) {
-        h += X[i][a] * inv[a][b] * X[i][b];
-      }
-    }
-    if (h > maxLev) maxLev = h;
-  }
-  return -maxLev;
 }
 
 /**
@@ -1018,18 +988,7 @@ export function aOptimalDesign(k, nRuns, opts = {}) {
 }
 
 /**
- * Generate a G-optimal design (minimizes max prediction variance).
- * @param {number} k - Number of factors
- * @param {number} nRuns - Desired number of runs
- * @param {object} [opts] - Options (quadratic, maxIter, nStarts, seed)
- * @returns {number[][]} Coded design matrix
- */
-export function gOptimalDesign(k, nRuns, opts = {}) {
-  return optimalDesign(k, nRuns, gCriterion, opts);
-}
-
-/**
- * Augment an existing optimal design with additional D/A/G-optimal runs.
+ * Augment an existing optimal design with additional D- or A-optimal runs.
  *
  * The coordinate-exchange algorithm runs over (M + addRuns) rows but pins
  * the first M to the existing matrix, so only the new runs are optimized.
@@ -1038,7 +997,7 @@ export function gOptimalDesign(k, nRuns, opts = {}) {
  * @param {number[][]} existingCoded - M × k coded matrix of already-conducted runs
  * @param {number} k - Number of factors
  * @param {number} addRuns - Number of additional runs to generate (>0)
- * @param {'dopt'|'aopt'|'gopt'} criterionType - Optimality criterion
+ * @param {'dopt'|'aopt'} criterionType - Optimality criterion; G is searched by `grouped-optimal-engine.js`
  * @param {object} [opts]
  * @param {boolean} [opts.quadratic=false] - Include squared terms in the model
  * @param {number[]} [opts.levelCounts] - Levels per factor (for categorical handling)
@@ -1054,9 +1013,7 @@ export function augmentOptimalDesign(existingCoded, k, addRuns, criterionType, o
   if (!Number.isFinite(addRuns) || addRuns <= 0) {
     throw new Error('augmentOptimalDesign: addRuns must be > 0');
   }
-  const criterion = criterionType === 'aopt' ? aCriterion
-                  : criterionType === 'gopt' ? gCriterion
-                  : dCriterion;
+  const criterion = criterionType === 'aopt' ? aCriterion : dCriterion;
   const terms = modelTerms(k, opts);
   const excluded = opts.excludedInteractions;
   const ctx = terms ? { terms } : { excluded };
@@ -1443,21 +1400,7 @@ export function generateDesign(factors, opts) {
       break;
     }
 
-    case 'gopt': {
-      const terms = Array.isArray(opts.optimalActiveTerms) ? opts.optimalActiveTerms : null;
-      const ex = opts.optimalExcludedInteractions;
-      const fv = opts.forbiddenVertices;
-      const minR = terms ? minRunsForTerms(terms) : minRunsForModel(k, opts.optimalQuadratic, ex);
-      const nRuns = opts.optimalRuns || (minR + 2);
-      const lc = factors.map(f => f.levels.length);
-      const cf = factors.map(f => f.kind === 'categorical');
-      const passOpts = terms
-        ? { terms, levelCounts: lc, categoricalFlags: cf, seed, forbiddenVertices: fv }
-        : { quadratic: opts.optimalQuadratic, levelCounts: lc, categoricalFlags: cf, seed, excludedInteractions: ex, forbiddenVertices: fv };
-      coded = gOptimalDesign(k, nRuns, passOpts);
-      resLabel = 'G-Opt';
-      break;
-    }
+    case 'gopt': throw new Error('G-optimal designs are searched by groupedOptimalDesign');
 
     default:
       coded = fullFactorial2k(k);

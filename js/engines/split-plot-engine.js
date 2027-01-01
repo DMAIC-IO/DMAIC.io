@@ -216,6 +216,24 @@ export function wholePlotErrorDf(X, wholePlots) {
   }), PURE_TOL);
 }
 
+/**
+ * Whether a split-plot design is balanced, so that its tests are exact: whole plots of equal size with at least two
+ * runs, and whole plot means that stay in the space of the model. Needs no response, so a plan can be judged before
+ * its runs.
+ * @param {number[][]} X - model matrix with the intercept; dependent columns do not matter
+ * @param {Array<string|number>} wholePlots - whole plot of each run
+ * @returns {boolean}
+ */
+export function isBalancedSplitPlot(X, wholePlots) {
+  const plots = groupPlots(wholePlots);
+  if (plots[0].length < MIN_PLOT_SIZE || plots.some((rows) => rows.length !== plots[0].length)) return false;
+  const columns = X[0].map((_, j) => X.map((row) => row[j]));
+  /** @type {Float64Array[]} */
+  const basis = [];
+  appendBlock(basis, /** @type {any} */ (columns), PURE_TOL);
+  return columns.every((c) => inSpan(basis, plotMeans(c, plots), c));
+}
+
 /** @param {number[]} v @returns {number} sum of squares */
 const squares = (v) => v.reduce((s, x) => s + x * x, 0);
 

@@ -6,6 +6,7 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, assertClose, assertTrue } from '../test-utils.js';
 import { errorDegreesOfFreedom, coefficientVariances } from '../../js/engines/split-plot-power-engine.js';
+import { isBalancedSplitPlot } from '../../js/engines/split-plot-engine.js';
 import { termValue } from '../../js/engines/doe-terms.js';
 import { evaluateDesign } from '../../js/modules/doe-planner/domain/analysis.js';
 
@@ -64,4 +65,31 @@ suite('Split-plot power — variance', () => {
     for (const v of coefficientVariances(X, null, 1)) assertClose(v, 1 / 4, 1e-12);
   });
   test('a singular model has none', () => assertEqual(coefficientVariances(X.map(([i, a]) => [i, a, a]), [1, 1, 2, 2], 1), null));
+});
+
+suite('Split-plot power — how far to trust it', () => {
+  const plots = (/** @type {number[]} */ ...sizes) => sizes.flatMap((n, i) => new Array(n).fill(i + 1));
+  const rows = (/** @type {number[]} */ hard, /** @type {number[]} */ ids) => {
+    const seen = new Map();
+    return ids.map((w) => { const i = seen.get(w) ?? 0; seen.set(w, i + 1); return [hard[w - 1], i % 2 ? 1 : -1]; });
+  };
+  const wholePlotGroup = (/** @type {number[]} */ hard, /** @type {number[]} */ ids) => evaluateDesign(rows(hard, ids), 2, 0, 'dopt', 0.05, { terms: ['M0', 'M1'], wholePlotIds: ids })
+    .powerGroups.find((g) => g.error === 'wholePlot');
+
+  test('balanced: equal whole plots whose means stay in the model', () => {
+    const X = (/** @type {number[]} */ ids) => rows([-1, 1, -1, 1], ids).map((r) => [1, ...r]);
+    assertEqual(isBalancedSplitPlot(X(plots(2, 2, 2, 2)), plots(2, 2, 2, 2)), true);
+    assertEqual(isBalancedSplitPlot(X(plots(2, 2, 2, 4)), plots(2, 2, 2, 4)), false, 'different sizes');
+    assertEqual(isBalancedSplitPlot(rows([-1, 1, -1, 1], plots(3, 3, 3, 3)).map(([a, b], i) => [1, a, i < 6 ? b : -b]), plots(3, 3, 3, 3)), false, 'the easy factor does not even out within a plot');
+  });
+  test('unbalanced with few degrees of freedom between whole plots: the power is approximate', () => {
+    assertEqual(wholePlotGroup([-1, 1, -1, 1], plots(2, 4, 2, 4)).approximate, true);
+  });
+  test('balanced: exact, however few degrees of freedom', () => {
+    assertEqual(wholePlotGroup([-1, 1, -1, 1], plots(2, 2, 2, 2)).approximate, undefined);
+  });
+  test('from 7 degrees of freedom on the difference is small', () => {
+    assertEqual(wholePlotGroup([-1, 1, -1, 1, -1, 1, -1, 1, -1], plots(2, 4, 2, 4, 2, 4, 2, 4, 2)).approximate, undefined);
+    assertEqual(wholePlotGroup([-1, 1, -1, 1, -1, 1, -1, 1], plots(2, 4, 2, 4, 2, 4, 2, 4)).approximate, true);
+  });
 });

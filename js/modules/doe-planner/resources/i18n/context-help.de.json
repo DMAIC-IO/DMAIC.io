@@ -687,6 +687,7 @@
       "kinds": "Die Termarten mit dieser Power: main (Haupteffekte), interaction (Wechselwirkungen), quadratic (quadratische Terme).",
       "terms": "Die Terme der Gruppe als Buchstaben, zum Beispiel A, AB oder A².",
       "varianceRatio": "Das angenommene Verhältnis der Varianz zwischen Whole Plots zur Varianz zwischen Läufen; nur bei wholePlot.",
+      "approximate": "true, wenn die Power nur ein grober Wert ist: Die Whole Plots sind nicht ausgewogen und es bleiben höchstens 6 Freiheitsgrade; fehlt sonst.",
       "rows": "Power je Effektgröße für den Term, der sich am ungenauesten schätzen lässt; leer ohne Freiheitsgrade für den Fehler. Der Effekt ist das Doppelte des Koeffizienten."
     },
     "SplitPlot": {

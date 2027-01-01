@@ -57,7 +57,18 @@ function searchOf(m) {
 const isGrouped = (m) => isOptimal(m) && (hardFactors(m).length > 0 || (m.options.blocksPerReplicate ?? 1) > 1);
 
 /**
- * An optimal design with whole plots or several blocks per replicate.
+ * A G-optimal design is judged over the whole design space, which only the search for grouped designs does; without
+ * groups every run is a group of its own.
+ * @param {any} m planner model
+ * @returns {boolean}
+ */
+const isSpaceJudged = (m) => m.designType === 'gopt';
+
+/** @param {any} m planner model @returns {{ designSpaceSearch?: true }} the mark that tells such a design from those of older versions */
+const searchMark = (m) => (isSpaceJudged(m) ? { designSpaceSearch: true } : {});
+
+/**
+ * An optimal design with whole plots or several blocks per replicate, or a G-optimal one.
  * @param {any} m planner model
  * @returns {object} the design without its signature
  */
@@ -99,6 +110,7 @@ function groupedDesign(m) {
     designType: m.designType,
     ...(hard.length > 0 ? { wholePlotIds: plotIds } : {}),
     ...(inBlocks ? { blockIds } : {}),
+    ...searchMark(m),
   };
 }
 
@@ -128,9 +140,9 @@ export function designFromSource(m, source) {
   const blockIds = [...new Array(rows).fill(1), ...added];
   let newCoded = [];
   let newRows = [];
-  if (grouped) {
+  if (addRuns > 0 && (grouped || isSpaceJudged(m))) {
     newCoded = groupedOptimalDesign({
-      ...searchOf(m), fixedRows: source.codedMatrix, blockOf: blockIds, plotOf: blockIds.map((_b, i) => i + 1),
+      ...searchOf(m), fixedRows: source.codedMatrix, blockOf: grouped ? blockIds : new Array(rows + addRuns).fill(1), plotOf: Array.from({ length: rows + addRuns }, (_v, i) => i + 1),
     }).slice(rows);
     newRows = codedToActualRows(newCoded, factors);
   } else if (addRuns > 0) {
@@ -158,6 +170,7 @@ export function designFromSource(m, source) {
     sourceResponseSeeds: source.responseValues.map((col) => [...col]),
     sourceRowCount: rows,
     ...(grouped ? { blockIds } : {}),
+    ...searchMark(m),
   };
 }
 
@@ -170,7 +183,7 @@ export function designFromSource(m, source) {
  */
 export function designFor(m, source) {
   if (source) return designFromSource(m, source);
-  if (isGrouped(m)) return groupedDesign(m);
+  if (isGrouped(m) || isSpaceJudged(m)) return groupedDesign(m);
   const o = m.options;
   const opt = isOptimal(m);
   /** @type {any} the engine's JSDoc predates term lists and forbidden combinations */
@@ -221,7 +234,7 @@ export function designFor(m, source) {
 export function augmentRows(m, count) {
   const factors = m.factors;
   const { codedMatrix, wholePlotIds, blockIds } = m.design;
-  if (wholePlotIds || blockIds) {
+  if (wholePlotIds || blockIds || isSpaceJudged(m)) {
     const added = addedGroups(m, count);
     const total = codedMatrix.length + count;
     // Without whole plots every run is its own, without blocks all runs are in one.

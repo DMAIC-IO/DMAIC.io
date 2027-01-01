@@ -180,6 +180,22 @@ suite('doe-planner evaluation: power with hard-to-change factors', () => {
   });
 });
 
+suite('doe-planner evaluation: power with few whole plots', () => {
+  const hardFirst = () => threeFactors().map((f, i) => (i === 0 ? { ...f, hardToChange: true } : f));
+  const cautions = (h) => h.vm().assessment.powerTables.map((table) => table.caution);
+  const optimalRuns = { replicates: 1, optimalRuns: 12, optimalWholePlots: 4, optimalActiveTerms: ['M0', 'M1', 'M2'] };
+
+  test('unbalanced: only the power of the hard factors is called a rough value', async () => {
+    const h = await ready(plan({ designType: 'dopt', factors: hardFirst(), options: { ...plan().options, ...optimalRuns } }));
+    assertDeepEqual(cautions(h), [de('powerApproximate'), '']);
+    assertEqual(h.$$('.doe__power-part .doe__eval-note').filter((el) => el.textContent === de('powerApproximate')).length, 1);
+  });
+  test('balanced: no caution', async () => {
+    const h = await ready(plan({ designType: 'full', factors: hardFirst(), options: { ...plan().options, replicates: 2 } }));
+    assertDeepEqual(cautions(h), ['', '']);
+  });
+});
+
 suite('doe-planner evaluation: power per kind of terms', () => {
   const heads = (h) => [...h.$$('.doe__power-table thead th')].slice(1).map((el) => el.textContent);
   test('center points: main effects and interactions share a column, the quadratic term has its own', async () => {

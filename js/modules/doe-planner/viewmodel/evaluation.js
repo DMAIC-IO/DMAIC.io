@@ -40,6 +40,7 @@ import { hardFactors, DEFAULT_VARIANCE_RATIO } from '../domain/split-plot.js';
  * @property {string} title '' for the only table
  * @property {string} desc
  * @property {string} missing why there is no power; '' with one
+ * @property {string} caution that the power is a rough value only; '' otherwise
  * @property {string} cls wider with several power columns
  * @property {string[]} columns headers of the power columns, one per group of kinds
  * @property {Array<{ effectSize: string, cells: PowerCell[] }>} rows
@@ -171,6 +172,7 @@ export const evaluationView = (ctx) => ({
           title: split ? this.t(title) : '',
           desc: this.t(desc, { n: runs, dfError: rows[0].dfError ?? '?', alpha: formatNumber(0.05, lang), terms: own.flatMap((g) => g.terms).map(termName).join(', ') }),
           missing: rows[0].power === null ? this.t(missing) : '',
+          caution: own.some((g) => g.approximate) ? this.t('powerApproximate') : '',
           cls: several ? 'doe__power-table--kinds' : '',
           columns: several ? own.map((g) => g.kinds.map((/** @type {string} */ k) => this.t(`powerKind_${k}`)).join(', ')) : [this.t('power')],
           rows: rows.map((/** @type {any} */ row, /** @type {number} */ i) => ({

@@ -280,6 +280,7 @@ function startPhase(m, recenter) {
  * @property {Array<'main'|'interaction'|'quadratic'>} kinds kinds of terms with this power
  * @property {string[]} terms these terms as letters ("A", "AB", "A²")
  * @property {number} [varianceRatio] assumed variance between whole plots over the one between runs; whole plots only
+ * @property {boolean} [approximate] true when the whole plots are unbalanced and few: the real power can differ clearly
  * @property {Array<{ effectSize: number, power: number|null, dfError: number }>} rows per effect size, for the least
  *   precise term; power null without degrees of freedom
  */
@@ -418,6 +419,7 @@ export class State extends defineModel({
       replicateIds: list(number({ integer: true })),
       wholePlotIds: list(number({ integer: true }), { optional: true }),
       blockIds: list(number({ integer: true }), { optional: true }),
+      designSpaceSearch: boolean({ optional: true }),
       resolution: text(),
       p: number({ integer: true, min: 0 }),
       designType: oneOf(['full', 'frac', 'pb', 'ccd', 'bb', 'taguchi', 'dopt', 'aopt', 'gopt']),
@@ -503,6 +505,7 @@ export class State extends defineModel({
         replicateIds: list(number({ integer: true })),
         wholePlotIds: list(number({ integer: true }), { optional: true }),
         blockIds: list(number({ integer: true }), { optional: true }),
+        designSpaceSearch: boolean({ optional: true }),
         resolution: text(),
         p: number({ integer: true, min: 0 }),
         designType: oneOf(['full', 'frac', 'pb', 'ccd', 'bb', 'taguchi', 'dopt', 'aopt', 'gopt']),
