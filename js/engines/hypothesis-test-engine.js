@@ -33,7 +33,7 @@ import {
 } from './math-utils.js';
 
 import { mean, variance, stddev } from './stats-utils.js';
-import { oneWayModelSummary } from './anova-engine.js';
+import { centerGroups, oneWayModelSummary } from './anova-engine.js';
 
 export { bonettVarianceTest, bonettRatioTest, bonettMultipleComparisons, bonettPooledKurtosis, powerBonett } from './bonett-engine.js';
 export { welchANOVA, tukeyHSD, gamesHowell } from './anova-engine.js';
@@ -824,14 +824,15 @@ export function oneWayANOVA(groups, alpha = 0.05) {
   if (k < 2) throw new Error('At least 2 groups required');
   for (const g of groups) if (g.length < 2) throw new Error('Each group needs at least 2 observations');
 
-  const groupMeans = groups.map(g => mean(g));
+  const { center, centered } = centerGroups(groups);
+  const offsets = centered.map(g => mean(g));
   const groupSizes = groups.map(g => g.length);
-  const groupVariances = groups.map(g => variance(g));
+  const groupVariances = centered.map(g => variance(g));
   const N = groupSizes.reduce((s, n) => s + n, 0);
-  const grandMean = groups.reduce((s, g, i) => s + groupSizes[i] * groupMeans[i], 0) / N;
+  const grandOffset = offsets.reduce((s, m, i) => s + groupSizes[i] * m, 0) / N;
 
   let SSB = 0;
-  for (let i = 0; i < k; i++) SSB += groupSizes[i] * (groupMeans[i] - grandMean) ** 2;
+  for (let i = 0; i < k; i++) SSB += groupSizes[i] * (offsets[i] - grandOffset) ** 2;
 
   let SSW = 0;
   for (let i = 0; i < k; i++) SSW += (groupSizes[i] - 1) * groupVariances[i];
@@ -852,10 +853,10 @@ export function oneWayANOVA(groups, alpha = 0.05) {
     pValue: Math.min(1, Math.max(0, pValue)),
     SSB, SSW, SST,
     MSB, MSW,
-    groupMeans,
+    groupMeans: offsets.map(m => center + m),
     groupSizes,
     groupVariances,
-    grandMean,
+    grandMean: center + grandOffset,
     k,
     N,
     ...oneWayModelSummary(groups, alpha, true),

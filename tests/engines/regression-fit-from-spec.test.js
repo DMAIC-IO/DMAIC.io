@@ -213,3 +213,24 @@ suite('fitFromSpec — mixed RSM with categorical block', () => {
     assertAlmostEqual(yHat, 48, 1e-9);
   });
 });
+
+// ─── fitFromSpec — model through the origin ───────────────────────
+
+suite('fitFromSpec — model without an intercept', () => {
+  // NIST StRD NoInt1: y = 130 … 140, x = 60 … 70, certified R² 0.999365492298663.
+  const x = Array.from({ length: 11 }, (_, i) => 60 + i);
+  const y = Array.from({ length: 11 }, (_, i) => 130 + i);
+  const fit = fitFromSpec({
+    predictors: [{ id: 'X', kind: 'continuous' }],
+    terms: [{ id: 'X', factors: [{ id: 'X' }] }],
+    includeIntercept: false,
+  }, { columns: { X: x }, y });
+
+  test('adjusted R² compares with the n degrees of freedom of the uncorrected total', () => {
+    assertAlmostEqual(fit.diagnostics.adjR2, 1 - (1 - 0.999365492298663) * 11 / 10, 1e-10);
+  });
+
+  test('the equation starts with the first term, not with a constant', () => {
+    assertEqual(fit.equation, 'ŷ = 2.0744·X');
+  });
+});

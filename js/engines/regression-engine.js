@@ -330,7 +330,7 @@ export function buildModelMatrix(codedMatrix, opts = {}) {
  * @property {number[]} beta - Regression coefficients (length p)
  * @property {number[]} predicted - Predicted (fitted) values (length n)
  * @property {number[]} residuals - Residuals y - ŷ (length n)
- * @property {number} SST - Total sum of squares
+ * @property {number} SST - Total sum of squares; about zero instead of the mean without an intercept
  * @property {number} SSR - Regression sum of squares
  * @property {number} SSE - Error (residual) sum of squares
  * @property {number} rSquared - R²
@@ -340,7 +340,7 @@ export function buildModelMatrix(codedMatrix, opts = {}) {
  * @property {number[]} seBeta - Standard errors of coefficients
  * @property {number[]} tValues - t-statistics for coefficients
  * @property {number[]} pValues - p-values for coefficients (two-tailed)
- * @property {number} dfModel - Model degrees of freedom (p-1, excl. intercept)
+ * @property {number} dfModel - Model degrees of freedom (p-1, excl. intercept; p without one)
  * @property {number} dfError - Error degrees of freedom (n-p)
  * @property {number} fStatistic - Overall F-statistic
  * @property {number} fPValue - p-value for overall F-test
@@ -349,8 +349,28 @@ export function buildModelMatrix(codedMatrix, opts = {}) {
 
 /** Inflation of a coefficient's variance from which the normal equations lose too many digits. */
 const ILL_CONDITIONED = 1e8;
+/** Offset of the response, in units of its range, from which the plain fit loses too many digits. */
+const LARGE_OFFSET = 1e4;
 /** Share of a column that must be left beside the other columns; below, it is aliased (as in `estimableTerms`). */
 const RANK_TOL = 1e-8;
+
+/**
+ * What to subtract from a response before the fit: its mean if it lies far from
+ * zero compared with its range, otherwise 0, so that ordinary data keep the
+ * results of stored projects to the last bit.
+ * @param {number[]} y
+ * @returns {number}
+ */
+function offsetOf(y) {
+  const center = mean(y);
+  let min = Infinity;
+  let max = -Infinity;
+  for (const v of y) {
+    if (v < min) min = v;
+    if (v > max) max = v;
+  }
+  return max > min && Math.abs(center) > LARGE_OFFSET * (max - min) ? center : 0;
+}
 
 /**
  * Least squares by X = QR (Gram-Schmidt, each column orthogonalised twice).
@@ -406,13 +426,20 @@ function solveByOrthogonalisation(X, y) {
  * For polynomial regression from raw columns, use runMultiRegression().
  * For DOE designs, build the matrix with buildModelMatrix() first.
  *
- * @param {number[][]} X - n×p model matrix (including intercept column)
- * @param {number[]} y - n×1 response vector
+ * @param {number[][]} X - n×p model matrix; the intercept, if any, is column 0 (all 1).
+ *   Without it, sums of squares, R² and F refer to zero instead of the mean.
+ * @param {number[]} response - n×1 response vector
  * @returns {OLSResult|null} null if X'X is singular
  */
-export function olsRegression(X, y) {
+export function olsRegression(X, response) {
   const n = X.length;
   const p = X[0].length;
+
+  // A large common offset would use up the digits of the products and
+  // residuals; the intercept takes it back in after the fit.
+  const hasIntercept = X.every(row => row[0] === 1);
+  const center = hasIntercept ? offsetOf(response) : 0;
+  const y = center === 0 ? response : response.map(v => v - center);
 
   // Build X'X and X'y
   const XtX = Array.from({ length: p }, () => Array(p).fill(0));
@@ -439,19 +466,22 @@ export function olsRegression(X, y) {
   }
 
   // Fitted values & residuals
-  const predicted = X.map(row =>
+  const fitted = X.map(row =>
     row.reduce((s, xij, j) => s + xij * beta[j], 0)
   );
-  const residuals = y.map((yi, i) => yi - predicted[i]);
+  const residuals = y.map((yi, i) => yi - fitted[i]);
+  const predicted = fitted.map(v => v + center);
+  beta[0] += center;
 
   // Sum of squares
-  const yMean = y.reduce((s, v) => s + v, 0) / n;
+  const yMean = hasIntercept ? mean(y) : 0;
   const SST = y.reduce((s, v) => s + (v - yMean) ** 2, 0);
   const SSE = residuals.reduce((s, r) => s + r * r, 0);
   const SSR = SST - SSE;
 
   // Degrees of freedom
-  const dfModel = p - 1;
+  const dfTotal = hasIntercept ? n - 1 : n;
+  const dfModel = hasIntercept ? p - 1 : p;
   const dfError = Math.max(n - p, 1);
 
   // Mean squares
@@ -462,7 +492,7 @@ export function olsRegression(X, y) {
   // R²
   const rSquared = SST > 0 ? SSR / SST : 0;
   const rSquaredAdj = SST > 0 && n > p
-    ? 1 - (SSE / dfError) / (SST / (n - 1))
+    ? 1 - (SSE / dfError) / (SST / dfTotal)
     : 0;
 
   // Coefficient standard errors, t-values, p-values
@@ -1233,9 +1263,11 @@ export function fitFromSpec(spec, data, opts = {}) {
   // Equation string — collapses each block to a "+ β·name" or "+ β·col[level]"
   // line. Useful for the sticky panel and the help overlay.
   const f = (v) => (v == null || !isFinite(v)) ? '?' : v.toFixed(4);
-  let equation = `ŷ = ${f(ols.beta[0])}`;
-  for (const cd of coefDetails) {
-    equation += ` ${cd.coeff >= 0 ? '+' : '−'} ${f(Math.abs(cd.coeff))}·${cd.columnName}`;
+  const hasIntercept = blockMap.some(b => b.id === 'Intercept');
+  let equation = hasIntercept ? `ŷ = ${f(ols.beta[0])}` : 'ŷ =';
+  for (const [i, cd] of coefDetails.entries()) {
+    if (i === 0 && !hasIntercept) equation += ` ${f(cd.coeff)}·${cd.columnName}`;
+    else equation += ` ${cd.coeff >= 0 ? '+' : '−'} ${f(Math.abs(cd.coeff))}·${cd.columnName}`;
   }
 
   return {

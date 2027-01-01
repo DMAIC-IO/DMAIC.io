@@ -2,9 +2,8 @@
  * D.Mike — engines against the NIST Statistical Reference Datasets (certified
  * values, https://www.itl.nist.gov/div898/strd/).
  *
- * The fixtures hold only what NIST certifies. Where an engine misses the
- * tolerance, the tolerance stays and the case is listed in DEVIATIONS with the
- * measured error: it must neither grow nor stay listed once it is gone.
+ * The fixtures hold only what NIST certifies. Every engine meets the tolerance
+ * of every dataset; it is never loosened for one of them.
  */
 
 import { suite, test, assertEqual, assertTrue } from '../test-utils.js';
@@ -35,68 +34,6 @@ function deviation(actual, certified, tol) {
 }
 
 /**
- * Known misses: `engine/dataset` → fields and a bound just above the measured
- * relative error. The list only gets shorter.
- *
- * The ANOVA misses need 2001 values per group with 7 constant leading digits,
- * or 13 constant leading digits. The real measurements (SiRstv, AtmWtAg) pass.
- */
-const MEAN_ROUNDING = 'rounding error of the plainly summed means';
-const UNCENTRED_FIT = 'the response enters the least squares fit without being centred';
-const THROUGH_ORIGIN = 'R², F and degrees of freedom assume an intercept; no module offers a model without one';
-const DEVIATIONS = {
-  'oneWayANOVA/SmLs06': {
-    reason: MEAN_ROUNDING,
-    fields: { ss_between: 4e-7, ms_between: 4e-7, f_statistic: 4e-7, r_squared: 2e-7 },
-  },
-  'oneWayANOVA/SmLs07': {
-    reason: MEAN_ROUNDING,
-    fields: { ss_between: 2.1e-3, ms_between: 2.1e-3, f_statistic: 2e-3, r_squared: 1e-3 },
-  },
-  'oneWayANOVA/SmLs08': {
-    reason: MEAN_ROUNDING,
-    fields: { ss_between: 7e-3, ms_between: 7e-3, f_statistic: 7e-3, r_squared: 4e-3 },
-  },
-  'oneWayANOVA/SmLs09': {
-    reason: MEAN_ROUNDING,
-    fields: {
-      ss_between: 0.31, ms_between: 0.31, f_statistic: 0.34, r_squared: 0.22,
-      ss_within: 0.06, ms_within: 0.06, residual_sd: 0.03,
-    },
-  },
-  'regression, categorical factor/SmLs06': {
-    reason: UNCENTRED_FIT,
-    fields: { ss_between: 4e-7, ms_between: 4e-7, f_statistic: 4e-7 },
-  },
-  'regression, categorical factor/SmLs07': {
-    reason: UNCENTRED_FIT,
-    fields: { ss_between: 2e-3, ms_between: 2e-3, f_statistic: 2e-3 },
-  },
-  'regression, categorical factor/SmLs08': {
-    reason: UNCENTRED_FIT,
-    fields: {
-      ss_between: 8e-3, ms_between: 8e-3, f_statistic: 0.03, r_squared: 9e-3,
-      ss_within: 0.02, ms_within: 0.02, residual_sd: 8e-3,
-    },
-  },
-  'regression, categorical factor/SmLs09': {
-    reason: UNCENTRED_FIT,
-    fields: {
-      ss_between: 0.31, ms_between: 0.31, f_statistic: 0.91, r_squared: 0.78,
-      ss_within: 6.1, ms_within: 6.1, residual_sd: 1.7,
-    },
-  },
-  'fitFromSpec/NoInt1': {
-    reason: THROUGH_ORIGIN,
-    fields: { r_squared: 1.2, df_regression: 1, ss_regression: 1.01, f_statistic: 1 },
-  },
-  'fitFromSpec/NoInt2': {
-    reason: THROUGH_ORIGIN,
-    fields: { r_squared: 0.42, df_regression: 1, ss_regression: 1, f_statistic: 1 },
-  },
-};
-
-/**
  * One test per dataset: every returned field against its certified value.
  * @param {string} engine
  * @param {object} fixture
@@ -104,18 +41,15 @@ const DEVIATIONS = {
  */
 function checkAll(engine, fixture, run) {
   for (const tc of fixture.test_cases) {
-    const known = DEVIATIONS[`${engine}/${tc.id}`];
     test(`${engine}: ${tc.description}`, () => {
       const tol = fixture.tolerances.overrides[tc.tolerance_override];
       const got = run(tc.inputs);
       const problems = [];
       for (const [field, value] of Object.entries(got)) {
         const dev = deviation(value, tc.expected[field], tol);
-        const worst = known?.fields[field];
-        const text = `${field} = ${value}, certified ${tc.expected[field]}, error ${dev.toExponential(1)}`;
-        if (worst === undefined && dev > tol.relative) problems.push(`${text} > ${tol.relative}`);
-        if (worst !== undefined && dev > worst) problems.push(`${text} > recorded ${worst}`);
-        if (worst !== undefined && dev <= tol.relative) problems.push(`${text}: within tolerance, remove it from DEVIATIONS`);
+        if (dev > tol.relative) {
+          problems.push(`${field} = ${value}, certified ${tc.expected[field]}, error ${dev.toExponential(1)} > ${tol.relative}`);
+        }
       }
       assertTrue(problems.length === 0, problems.join('; '));
     });

@@ -26,6 +26,17 @@ function assertGroups(groups) {
 }
 
 /**
+ * The groups around their common mean. A large common offset would otherwise
+ * use up the digits of the group means, and so of their differences.
+ * @param {number[][]} groups
+ * @returns {{ center: number, centered: number[][] }}
+ */
+export function centerGroups(groups) {
+  const center = mean(groups.flat());
+  return { center, centered: groups.map(g => g.map(x => x - center)) };
+}
+
+/**
  * Group statistics from centered sums: means, sizes, sums of squares, variances.
  * @param {number[][]} groups
  */
@@ -50,7 +61,8 @@ function groupStats(groups) {
  */
 export function oneWayModelSummary(groups, alpha, pooled) {
   const k = groups.length;
-  const { sizes, means, ssq, variances, N } = groupStats(groups);
+  const { center, centered } = centerGroups(groups);
+  const { sizes, means, ssq, variances, N } = groupStats(centered);
   const SSW = ssq.reduce((s, v) => s + v, 0);
   const grand = groups.reduce((s, g, i) => s + sizes[i] * means[i], 0) / N;
   let SSB = 0;
@@ -62,7 +74,7 @@ export function oneWayModelSummary(groups, alpha, pooled) {
   let R2pred = null;
   if (sizes.every(n => n >= 2)) {
     let press = 0;
-    groups.forEach((g, i) => {
+    centered.forEach((g, i) => {
       for (const x of g) press += ((x - means[i]) * sizes[i] / (sizes[i] - 1)) ** 2;
     });
     R2pred = 1 - press / SST;
@@ -73,7 +85,7 @@ export function oneWayModelSummary(groups, alpha, pooled) {
     const half = pooled
       ? tInv(1 - alpha / 2, N - k) * S / Math.sqrt(n)
       : tInv(1 - alpha / 2, n - 1) * Math.sqrt(variances[i]) / Math.sqrt(n);
-    return [m - half, m + half];
+    return [center + m - half, center + m + half];
   });
 
   return {
@@ -82,8 +94,8 @@ export function oneWayModelSummary(groups, alpha, pooled) {
     R2adj: 1 - MSW / (SST / (N - 1)),
     R2pred,
     groupCIs,
-    residuals: groups.flatMap((g, i) => g.map(x => x - means[i])),
-    fitted: groups.flatMap((g, i) => g.map(() => means[i])),
+    residuals: centered.flatMap((g, i) => g.map(x => x - means[i])),
+    fitted: groups.flatMap((g, i) => g.map(() => center + means[i])),
   };
 }
 
