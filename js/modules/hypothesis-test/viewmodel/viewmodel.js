@@ -9,7 +9,8 @@ import { createModule } from '../../../core/template-module.js';
 import { setFields } from '../../../core/model.js';
 import { asyncTask } from '../../../core/async-task.js';
 import { userError } from '../../../core/user-error.js';
-import { createInlineRunner } from '../../../engines/resampling-runner.js';
+import { createWorkerRunner } from '../../../engines/resampling-runner.js';
+import { openResamplingWorker } from '../../../core/resampling-worker.js';
 import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State, permutationInput } from '../domain/model.js';
@@ -292,7 +293,7 @@ const mod = createModule({
   },
 });
 
-/** Replaceable (tests, a later worker runner). */
-mod.runnerFactory = () => createInlineRunner();
+/** Replaceable (tests). Computes in a web worker, inline where none starts. */
+mod.runnerFactory = () => createWorkerRunner({ openWorker: openResamplingWorker });
 
 export default mod;
