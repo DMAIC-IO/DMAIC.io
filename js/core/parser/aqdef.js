@@ -25,7 +25,8 @@
  * After the metadata block, files often contain a compact data section
  * with one row per measurement and values separated by `;`, `\t`, space,
  * `|`, or `,`. We auto-detect the delimiter against the known number of
- * characteristics and distribute values left-to-right.
+ * characteristics and distribute values left-to-right. With a single
+ * characteristic there is no delimiter: a line that is one number is a value.
  *
  * Output: see `ParseResult` in index.js.
  */
@@ -91,6 +92,15 @@ function pickDelimiter(lines, expected) {
 
 function splitRow(line, delim) {
   return typeof delim === 'string' ? line.split(delim) : line.trim().split(delim);
+}
+
+/**
+ * The fields of a compact data row. A single characteristic takes only a
+ * number: without a delimiter any other line could be a remark.
+ */
+function rowFields(line, delim, expected) {
+  if (expected === 1) return parseNumber(line) === null ? [] : [line];
+  return delim === null ? [] : splitRow(line, delim);
 }
 
 /**
@@ -202,13 +212,13 @@ export async function parseAqdef(buffer, opts = {}, { budget } = {}) {
 
   if (expected > 0 && dataLines.length > 0) {
     const delim = pickDelimiter(dataLines, expected);
-    if (delim !== null) {
+    if (delim !== null || expected === 1) {
       budget?.check('columns', expected);
       // Ensure all expected characteristics exist (data may use 1..expected).
       for (let i = 1; i <= expected; i++) ensureChar(i);
     }
     for (const [k, line] of dataLines.entries()) {
-      const parts = delim === null ? [] : splitRow(line, delim);
+      const parts = rowFields(line, delim, expected);
       if (parts.length !== expected) {
         if (!METADATA_RE.test(line)) skippedLines.push(dataLineNumbers[k]);
         continue;

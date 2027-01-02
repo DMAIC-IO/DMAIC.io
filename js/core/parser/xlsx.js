@@ -15,29 +15,36 @@ import { typeFileColumn } from './column-types.js';
 import { preflightOds } from './ods-limits.js';
 import { readZip } from './zip.js';
 import { addTableShape, checkFieldChars } from './table-limits.js';
+import { dateText } from './date-text.js';
+import { skippedReport } from './skipped.js';
 
 /**
  * @typedef {import('./table-limits.js').ImportBudget} ImportBudget
  * @typedef {{budget?: ImportBudget, signal?: AbortSignal, parseXml?: (text: string) => any}} SpreadsheetContext
  */
 
-/** Format a JS Date in compact ISO; drop trailing midnight time. */
-function formatDate(d) {
-  if (Number.isNaN(d.getTime())) return null;
-  const pad = (n) => String(n).padStart(2, '0');
-  const ymd = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
-  const hms = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
-  return hms === '00:00:00' ? ymd : `${ymd} ${hms}`;
-}
-
 /** Convert raw SheetJS values into our internal cell representation. */
 function normalize(v) {
   if (v === null || v === undefined) return null;
   if (typeof v === 'number') return Number.isFinite(v) ? v : null;
   if (typeof v === 'boolean') return v ? 'true' : 'false';
-  if (v instanceof Date) return formatDate(v);
+  if (v instanceof Date) return dateText(v);
   if (typeof v === 'string') return v === '' ? null : v;
   return String(v);
+}
+
+/**
+ * The cells that hold an error instead of a value; `sheet_to_json` leaves them empty.
+ * @param {Record<string, any>} sheet of SheetJS, without an order of its cells
+ * @param {{ decode_cell: (address: string) => { r: number, c: number } }} utils
+ * @returns {import('./skipped.js').ErrorCell[]} row by row
+ */
+function errorCells(sheet, utils) {
+  return Object.keys(sheet)
+    .filter((address) => address[0] !== '!' && sheet[address]?.t === 'e')
+    .map((address) => ({ at: address, text: String(sheet[address].w ?? '#ERROR'), ...utils.decode_cell(address) }))
+    .sort((a, b) => a.r - b.r || a.c - b.c)
+    .map(({ at, text }) => ({ at, text }));
 }
 
 const CFB_SIGNATURE = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
@@ -244,6 +251,7 @@ export async function parseXlsx(buffer, opts = {}, context = {}) {
       name,
       rowCount: dataRows.length,
       columns,
+      ...skippedReport({ cells: errorCells(sheet, XLSX.utils) }),
     });
   }
 

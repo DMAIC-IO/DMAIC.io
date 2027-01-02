@@ -7,7 +7,9 @@
  *   A) Modern JSON format (Minitab 21+): `project_metadata_NN.json` lists
  *      worksheets, each `sheets/N/sheet.json` describes its columns, and the
  *      raw cell data lives in `blobs/blobN` (numeric = Float64 LE array,
- *      text = UTF-16 LE strings terminated by U+0000).
+ *      text = UTF-16 LE strings terminated by U+0000) or as a list in
+ *      `sheet.json` itself. Dates and times are numeric columns with a date
+ *      format: days since 1899-12-30, the fraction is the time of day.
  *
  *   B) Legacy XML format (older Minitab, .mwx-style): worksheet data is
  *      embedded directly in XML payloads inside the archive. Minitab does not
@@ -20,13 +22,18 @@
  * present it takes the JSON path, otherwise it falls back to the XML strategies.
  *
  * Output: see `ParseResult` in index.js. Column types come from the file
- * (`numeric` or `text`); they are not re-detected.
+ * (`numeric`, `text`, `date` or `time`); they are not re-detected. A column with
+ * date and time becomes text, as from Excel: the worksheet has no type for both.
  */
 
 import { ImportError } from '../import-errors.js';
 import { readZip, bytesToText } from './zip.js';
 import { addTableShape, checkFieldChars, reserveTableShape } from './table-limits.js';
 import { skippedReport } from './skipped.js';
+import { dateText, serialDate, timeText } from './date-text.js';
+
+/** `Format.Key` of a column shown as date or time. */
+const DATE_FORMAT_KEY = 2;
 
 /** @typedef {{ budget?: import('./table-limits.js').ImportBudget, signal?: AbortSignal, parseXml?: (text: string) => any }} MpxContext */
 
@@ -196,7 +203,18 @@ function _buildJsonSheet(sheetJson, entries, budget) {
     const cellCt = Number.isFinite(varBody.CellCt) ? Math.max(0, Math.ceil(varBody.CellCt)) : 0;
 
     let type, values;
-    if (varBody.HasTextData && typeof varBody.TextData === 'string') {
+    if (varBody.HasTextData && Array.isArray(varBody.TextData)) {
+      type = 'text';
+      reserve(Math.max(cellCt, varBody.TextData.length), columns.length + 1);
+      values = varBody.TextData.map((v) => {
+        checkFieldChars(budget, v);
+        return v == null || v === '' ? null : String(v);
+      });
+    } else if (varBody.HasNumericData && Array.isArray(varBody.NumericData)) {
+      type = 'numeric';
+      reserve(Math.max(cellCt, varBody.NumericData.length), columns.length + 1);
+      values = varBody.NumericData.map((v) => (typeof v !== 'number' || _isMissingNumeric(v) ? null : v));
+    } else if (varBody.HasTextData && typeof varBody.TextData === 'string') {
       type = 'text';
       reserve(cellCt, columns.length + 1);
       values = _readTextBlob(entries, varBody.TextData, cellCt, (count, value) => {
@@ -209,7 +227,7 @@ function _buildJsonSheet(sheetJson, entries, budget) {
       reserve(cellCt || Math.floor((bytes?.byteLength ?? 0) / 8), columns.length + 1);
       values = _readNumericBlob(bytes, cellCt);
     } else {
-      // Unknown variable type (e.g. date/time, formula). Skip — keeping the
+      // Unknown variable type. Skip — keeping the
       // surrounding columns intact is more useful than failing the import.
       if (cellCt > 0) skipped.push(colName);
       continue;
@@ -218,8 +236,7 @@ function _buildJsonSheet(sheetJson, entries, budget) {
     columns.push({
       name: colName,
       shortName: `C${i + 1}`,
-      type,
-      values,
+      ...(type === 'numeric' && body.Format?.Key === DATE_FORMAT_KEY ? _dateColumn(values) : { type, values }),
     });
   }
 
@@ -231,6 +248,21 @@ function _buildJsonSheet(sheetJson, entries, budget) {
   for (const c of columns) c.values.length = populatedRows;
 
   return { name: sheetName, columns, rowCount: populatedRows, ...skippedReport({ columns: skipped }) };
+}
+
+/**
+ * A column of serial day numbers as dates, as times of day, or as text when it holds both.
+ * @param {Array<number|null>} serials
+ * @returns {{ type: 'date'|'time'|'text'|'numeric', values: Array<string|number|null> }}
+ *   `numeric`: unchanged, because a number is no day a date can name
+ */
+function _dateColumn(serials) {
+  const days = serials.map((v) => (v === null ? null : serialDate(v)));
+  const given = days.filter((d) => d !== null);
+  if (given.some((d) => !(d.getUTCFullYear() >= 1000 && d.getUTCFullYear() <= 9999))) return { type: 'numeric', values: serials };
+  const inTable = (type, text) => ({ type, values: days.map((d) => (d === null ? null : text(d))) });
+  if (given.length > 0 && serials.every((v) => v === null || (v >= 0 && v < 1))) return inTable('time', timeText);
+  return inTable(given.every((d) => d.getTime() % 86400000 === 0) ? 'date' : 'text', dateText);
 }
 
 /**

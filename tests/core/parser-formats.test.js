@@ -264,13 +264,54 @@ suite('Parser — MPX', () => {
     assertDeepEqual(await read('Anderer'), ['numeric', undefined, [1.5, 2]]);
   });
 
-  /** The sheets of a file with these columns, given as `[name, body of the data]`. */
+  /** The sheets of a file with these columns, given as `[name, body of the data, format]`. */
   const readColumns = async (...columns) => (await parseMpx(storedZip({
-    'sheets/1/sheet.json': new TextEncoder().encode(JSON.stringify({ Data: { Name: 'Blatt', Columns: columns.map(([Name, VarDataBody]) => (
-      { WorksheetVarBody: { Name, VarData: { VarDataBody } } })) } })),
+    'sheets/1/sheet.json': new TextEncoder().encode(JSON.stringify({ Data: { Name: 'Blatt', Columns: columns.map(([Name, VarDataBody, Format]) => (
+      { WorksheetVarBody: { Name, Format, VarData: { VarDataBody } } })) } })),
     'blobs/blob1': new Uint8Array(new Float64Array([1.5, 2]).buffer),
   }))).sheets;
   const NUMBERS = { CellCt: 2, HasNumericData: true, NumericData: '/blobs/blob1?size=2' };
+
+  // Shape and numbers as in ShippingData.MWX of the Minitab Data Set Library:
+  // 45720.356944444444 is the order of 2025-03-04, 8:34.
+  const MISSING = 1.23456e+30;
+  const DATE = { Key: 2, Value: { ClassId: 19 } };
+  const inline = (NumericData) => ({ CellCt: NumericData.length, HasNumericData: true, NumericData, HasTextData: false });
+  const typed = async (...columns) => (await readColumns(...columns))[0].columns.map(c => [c.type, c.values]);
+
+  test('reads numbers and texts that stand in the sheet itself', async () => {
+    assertDeepEqual(await typed(
+      ['Days', inline([4.28264, MISSING, 3.5]), { Key: 1 }],
+      ['Status', { CellCt: 3, HasNumericData: false, HasTextData: true, TextData: ['On time', '', 'Late'] }, { Key: 3 }],
+    ), [['numeric', [4.28264, null, 3.5]], ['text', ['On time', null, 'Late']]]);
+  });
+
+  test('reads date columns, from the sheet and from a blob', async () => {
+    assertDeepEqual(await typed(['Date', inline([45755, MISSING, 40210]), DATE]), [['date', ['2025-04-08', null, '2010-02-01']]]);
+    const day = new Uint8Array(new Float64Array([45691, MISSING]).buffer);
+    const sheet = { Data: { Columns: [{ WorksheetVarBody: { Name: 'D', Format: DATE, VarData: { VarDataBody: {
+      CellCt: 2, HasNumericData: true, NumericData: '/blobs/blob1?size=2' } } } }, { WorksheetVarBody: { Name: 'N', VarData: { VarDataBody: inline([1, 2]) } } }] } };
+    const { sheets } = await parseMpx(storedZip({ 'sheets/1/sheet.json': new TextEncoder().encode(JSON.stringify(sheet)), 'blobs/blob1': day }));
+    assertDeepEqual(sheets[0].columns[0].values, ['2025-02-03', null]);
+  });
+
+  test('a column of times is a time, one of date and time is text as from Excel', async () => {
+    assertDeepEqual(await typed(
+      ['Time', inline([0.25, 0.356944444444]), DATE],
+      ['Order', inline([45720.356944444444, 45720]), DATE],
+    ), [['time', ['06:00:00', '08:34:00']], ['text', ['2025-03-04 08:34:00', '2025-03-04']]]);
+  });
+
+  test('a date format on numbers no date can name leaves the numbers', async () => {
+    assertDeepEqual(await typed(['D', inline([1e12, 1]), DATE]), [['numeric', [1e12, 1]]]);
+  });
+
+  test('a date column can be taken as text', async () => {
+    const [sheet] = (await parseMpx(storedZip({ 'sheets/1/sheet.json': new TextEncoder().encode(JSON.stringify(
+      { Data: { Columns: [{ WorksheetVarBody: { Name: 'D', Format: DATE, VarData: { VarDataBody: inline([45755]) } } }] } })) }),
+    { textColumns: [{ sheet: 0, column: 0, name: 'D' }] })).sheets;
+    assertDeepEqual(sheet.columns.map(c => [c.type, c.detected, c.values]), [['text', 'date', ['2025-04-08']]]);
+  });
 
   test('names a column of unknown type and keeps the others', async () => {
     const [sheet] = await readColumns(['Datum', { CellCt: 2 }], ['Wert', NUMBERS], ['', { CellCt: 2 }]);

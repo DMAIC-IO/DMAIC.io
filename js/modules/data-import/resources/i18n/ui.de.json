@@ -93,9 +93,10 @@
   "lossKept": "Wird als Text übernommen, es geht nichts verloren.",
   "sentWithLoss": "{count} Spalte(n) ans Worksheet gesendet. Leer geworden: {lost} Zelle(n), anderer Wert als in der Datei: {changed} Zelle(n).",
   "skippedTitle": "Nicht alles aus der Datei wird übernommen",
-  "skippedHelp": "Nennt Spalten und Zeilen, die in der Datei stehen, in der Tabelle aber fehlen: Spalten eines Minitab-Projekts, deren Typ nicht gelesen werden kann (etwa Datum), Zeilen einer Q-DAS-Datei mit falscher Zahl von Feldern und JSON-Einträge ohne Felder. Brauchen Sie die Daten, korrigieren Sie die Datei oder exportieren Sie sie als CSV oder Excel.",
+  "skippedHelp": "Nennt, was in der Datei steht, in der Tabelle aber fehlt: Spalten eines Minitab-Projekts, deren Typ nicht gelesen werden kann, Zeilen einer Q-DAS-Datei mit falscher Zahl von Feldern, JSON-Einträge ohne Felder und Zellen einer Tabellendatei mit einem Fehlerwert (etwa #N/A). Brauchen Sie die Daten, korrigieren Sie die Datei oder exportieren Sie sie als CSV oder Excel.",
   "skippedColumns": "{n} Spalte(n) nicht übernommen, weil der Spaltentyp nicht gelesen werden kann: {list}.",
   "skippedLines": "{n} Zeile(n) der Datei nicht übernommen, weil sie nicht zu den Merkmalen passen: Zeile {list}.",
   "skippedRecords": "{n} Eintrag/Einträge ohne Felder nicht übernommen, ihre Zeile bleibt leer: Eintrag {list}.",
+  "skippedCells": "{n} Zelle(n) mit einem Fehlerwert bleiben leer: {list}.",
   "skippedMore": "{list} und {n} weitere"
 }

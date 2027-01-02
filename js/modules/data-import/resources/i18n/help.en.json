@@ -80,7 +80,7 @@
         {
           "type": "definition",
           "term": "Date and time columns",
-          "content": "In CSV, Excel, ODS and JSON files, date and time columns are recognised by their values. From Minitab projects (.mpx) they do not always come along: a note above the preview names the columns whose type cannot be read."
+          "content": "In CSV, Excel, ODS and JSON files, date and time columns are recognised by their values. From Minitab projects (.mpx) they come along with their type. A column that holds date and time together is taken over as text, from Excel too."
         },
         {
           "type": "definition",

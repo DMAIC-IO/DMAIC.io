@@ -80,7 +80,7 @@
         {
           "type": "definition",
           "term": "Datums- und Zeitspalten",
-          "content": "In CSV-, Excel-, ODS- und JSON-Dateien werden Datums- und Zeitspalten an ihren Werten erkannt. Aus Minitab-Projekten (.mpx) kommen sie nicht immer mit: Spalten, deren Typ nicht gelesen werden kann, nennt ein Hinweis über der Vorschau."
+          "content": "In CSV-, Excel-, ODS- und JSON-Dateien werden Datums- und Zeitspalten an ihren Werten erkannt. Aus Minitab-Projekten (.mpx) kommen sie mit ihrem Typ mit. Steht in einer Spalte Datum und Uhrzeit zusammen, wird sie als Text übernommen, auch aus Excel."
         },
         {
           "type": "definition",

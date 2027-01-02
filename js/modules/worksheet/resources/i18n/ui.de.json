@@ -160,6 +160,7 @@
   "skippedColumns": "{n} Spalte(n) nicht übernommen, weil der Spaltentyp nicht gelesen werden kann: {list}.",
   "skippedLines": "{n} Zeile(n) der Datei nicht übernommen, weil sie nicht zu den Merkmalen passen: Zeile {list}.",
   "skippedRecords": "{n} Eintrag/Einträge ohne Felder nicht übernommen, ihre Zeile bleibt leer: Eintrag {list}.",
+  "skippedCells": "{n} Zelle(n) mit einem Fehlerwert bleiben leer: {list}.",
   "skippedMore": "{list} und {n} weitere",
   "typeNumeric": "Numerisch",
   "typeCurrency": "Währung",
