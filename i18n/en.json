@@ -1247,7 +1247,7 @@
       "tip1": "Session window: Qprovement has no classic session window. Each analysis appears in the output area of its module and stays there while the module is open.",
       "tip2": "Everything stays local: your projects and data are stored only in the browser (localStorage/IndexedDB) — there is no server and no cloud. That keeps them private, but it also means they can be lost if the browser cache is cleared, the profile is reset, or you switch to a different machine. Save your projects regularly via the Export button in the top header as a JSON file — you can restore them at any time through \"Import\".",
       "tip3": "Module help: as soon as a module is active, a question-mark icon appears in the top-right header — directly to the left of this training icon. Clicking it opens a module-specific guide with methodology, examples and common pitfalls. The icon is only visible when the active module has help content registered.",
-      "tip4": "Validation: every statistical algorithm is validated against reference values (Minitab, R, NIST). The \"Developing\" area contains the Algorithm Lab with source code, formulas and test cases."
+      "tip4": "Validation: most statistical algorithms are checked against independent reference values, for example from NIST, R or SciPy. The Algorithm Lab in the \"Developing\" area shows which ones, along with source code, formulas and test cases."
     },
     "jmp": {
       "intro": "Welcome to Qprovement! Coming from JMP, a lot will feel familiar — interactive charts, column roles, a central data-table model. This section shows where to find your usual analyses and what is deliberately organised differently here.",
